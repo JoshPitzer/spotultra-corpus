@@ -1,0 +1,116 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "114",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "caller",
+      "paging": {
+        "by": "none"
+      },
+      "show": [
+        "response:value[].name"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].columns[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].columns[].dataType",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].columns[].sortByColumn",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].columns[].dataCategory",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].columns[].isHidden",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].columns[].summarizeBy",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].measures[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].measures[].isHidden",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].isHidden",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:datasetId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/90",
+        "collection": "/v1.0/myorg/datasets",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].configuredBy",
+          "response:value[].ContentProviderType",
+          "response:value[].createReportEmbedURL",
+          "response:value[].qnaEmbedURL",
+          "response:value[].webUrl",
+          "response:value[].targetStorageMode"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/91",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    }
+  ]
+}

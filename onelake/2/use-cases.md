@@ -1,0 +1,20 @@
+---
+plane: OneLake
+spotultra_id: "2"
+operation_id: BlockBlob_GetBlockList
+capability: onelake/storage-blob/get-block-list
+method: GET
+path: /{workspaceGUID}/{itemGUID}/{itemRelativePath}
+host: api.onelake.fabric.microsoft.com
+is_write: false
+document: use-cases
+---
+# OneLake 2 — BlockBlob_GetBlockList
+
+## 1. Get Block List through a Storage-compatible client
+
+A person or tool already using Azure Storage Explorer, the ADLS Gen2 SDK, or a compatible open-source library against OneLake needs the identical wire operation: GET `/{workspaceGUID}/{itemGUID}/{itemRelativePath}` on `api.onelake.fabric.microsoft.com`. This admission captures that exact published Microsoft interface into the corpus so the same request can be constructed and verified here.
+
+## 2. Automating get block list for a Fabric data item
+
+An integration working directly against a Fabric lakehouse or warehouse's OneLake surface needs to get block list without going through a Fabric-specific control-plane API, because this is a file/table data-plane operation Fabric's own item APIs do not substitute for.

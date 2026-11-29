@@ -1,0 +1,874 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "226",
+  "rules": "value-source-rules.json",
+  "content": [
+    {
+      "input": "body:statusRules",
+      "handed_over_by": [
+        {
+          "operation": "power-bi/225",
+          "returns": "response:statusRules"
+        }
+      ]
+    },
+    {
+      "input": "body:goalValues",
+      "handed_over_by": [
+        {
+          "operation": "power-bi/225",
+          "returns": "response:goalValues"
+        }
+      ]
+    },
+    {
+      "input": "body:aggregations",
+      "handed_over_by": [
+        {
+          "operation": "power-bi/225",
+          "returns": "response:aggregations"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:groupId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/132",
+        "collection": "/v1.0/myorg/groups",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].logAnalyticsWorkspace.resourceGroup",
+          "response:value[].logAnalyticsWorkspace.resourceName"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/133",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:scorecardId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/216",
+        "collection": "/v1.0/myorg/groups/{groupId}/scorecards",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:@odata.nextLink"
+        },
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "path_parameters:groupId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "power-bi/217",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:groupId",
+                "from_producer": "path_parameters:groupId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:goalId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/222",
+        "collection": "/v1.0/myorg/groups/{groupId}/scorecards({scorecardId})/goals",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "path_parameters:groupId"
+          },
+          {
+            "input": "path_parameters:scorecardId",
+            "from": "path_parameters:scorecardId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "power-bi/223",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:groupId",
+                "from_producer": "path_parameters:groupId"
+              },
+              {
+                "input": "path_parameters:scorecardId",
+                "from_producer": "path_parameters:scorecardId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:id",
+      "required": false,
+      "kind": "gap",
+      "gap": "refused-by-service",
+      "basis": "ruling:M-PBI-226-ID-REFUSED",
+      "reason": "The service refuses a goal update whose body carries the goal's id: it answers HTTP 400 with the error code InvalidPatchRequest and lists the properties a goal update may set, which do not include Id. The goal is named by the path, and the body's id is not a property this operation takes, so nothing supplies it and it is never sent."
+    },
+    {
+      "member": "body:name",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:scorecardId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/216",
+        "collection": "/v1.0/myorg/groups/{groupId}/scorecards",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:@odata.nextLink"
+        },
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "path_parameters:groupId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "power-bi/217",
+            "returns": "response:id",
+            "unbound": [
+              {
+                "input": "path_parameters:groupId",
+                "why": "not-in-path"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner"
+    },
+    {
+      "member": "body:createdTime",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:lastModifiedTime",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:startDate",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:completionDate",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:parentId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/222",
+        "collection": "/v1.0/myorg/groups/{groupId}/scorecards({scorecardId})/goals",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "path_parameters:groupId"
+          },
+          {
+            "input": "path_parameters:scorecardId",
+            "from": "body:scorecardId",
+            "when_absent": "resolve-independently"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "power-bi/223",
+            "returns": "response:id",
+            "unbound": [
+              {
+                "input": "path_parameters:groupId",
+                "why": "not-in-path"
+              },
+              {
+                "input": "path_parameters:scorecardId",
+                "why": "not-in-path"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "ruling:R-PBI-GOALS",
+      "reason": "Parent goal ids and status-rule goal ids identify goals of the scorecard; the scorecard's goals collection lists them."
+    },
+    {
+      "member": "body:notesCount",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:valuesFormatString",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:datesFormatString",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:description",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:hasStatusRules",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:statusRules.scorecardObjectId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/216",
+        "collection": "/v1.0/myorg/groups/{groupId}/scorecards",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:@odata.nextLink"
+        },
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "path_parameters:groupId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "power-bi/217",
+            "returns": "response:id",
+            "unbound": [
+              {
+                "input": "path_parameters:groupId",
+                "why": "not-in-path"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "ruling:R-PBI-SCORECARD",
+      "reason": "A status-rule scorecard id identifies a scorecard of the workspace; the workspace's scorecards collection lists them."
+    },
+    {
+      "member": "body:statusRules.goalObjectId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/222",
+        "collection": "/v1.0/myorg/groups/{groupId}/scorecards({scorecardId})/goals",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "path_parameters:groupId"
+          },
+          {
+            "input": "path_parameters:scorecardId",
+            "from": "path_parameters:scorecardId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "power-bi/223",
+            "returns": "response:id",
+            "unbound": [
+              {
+                "input": "path_parameters:groupId",
+                "why": "not-in-path"
+              },
+              {
+                "input": "path_parameters:scorecardId",
+                "why": "not-in-path"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "ruling:R-PBI-GOALS",
+      "reason": "Parent goal ids and status-rule goal ids identify goals of the scorecard; the scorecard's goals collection lists them."
+    },
+    {
+      "member": "body:statusRules.lastModifiedTime",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:statusRules.rules",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:permissions",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 223
+      },
+      "basis": "rule:enum-ref",
+      "meanings": {
+        "None": [
+          "No access"
+        ],
+        "UpdateNotes": [
+          "Notes can be updated"
+        ],
+        "UpdateStatus": [
+          "Status can be updated"
+        ]
+      }
+    },
+    {
+      "member": "body:level",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:rank",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:goalValues[].timestamp",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:goalValues[].goalId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/222",
+        "collection": "/v1.0/myorg/groups/{groupId}/scorecards({scorecardId})/goals",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "path_parameters:groupId"
+          },
+          {
+            "input": "path_parameters:scorecardId",
+            "from": "body:goalValues[].scorecardId",
+            "when_absent": "resolve-independently"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "power-bi/223",
+            "returns": "response:id",
+            "unbound": [
+              {
+                "input": "path_parameters:groupId",
+                "why": "not-in-path"
+              },
+              {
+                "input": "path_parameters:scorecardId",
+                "why": "not-in-path"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner",
+      "many": {
+        "element": "each goalValues[] element's goalId",
+        "fill": "either"
+      }
+    },
+    {
+      "member": "body:goalValues[].scorecardId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/216",
+        "collection": "/v1.0/myorg/groups/{groupId}/scorecards",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:@odata.nextLink"
+        },
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "path_parameters:groupId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "power-bi/217",
+            "returns": "response:id",
+            "unbound": [
+              {
+                "input": "path_parameters:groupId",
+                "why": "not-in-path"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner",
+      "many": {
+        "element": "each goalValues[] element's scorecardId",
+        "fill": "either"
+      }
+    },
+    {
+      "member": "body:goalValues[].createdTime",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:goalValues[].lastModifiedTime",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:goalValues[].value",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:goalValues[].target",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:goalValues[].valueDisplayString",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:goalValues[].targetDisplayString",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:goalValues[].trend",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:goalValues[].forecast",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:goalValues[].status",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:goalValues[].notes[].id",
+      "required": false,
+      "kind": "gap",
+      "gap": "nested-content-unlisted",
+      "basis": "ruling:M-PBI-226-NESTED",
+      "reason": "Notes and aggregations nested inside goal values have no list reachable from this operation's inputs; which nested ids the update honours is not established by the contract."
+    },
+    {
+      "member": "body:goalValues[].notes[].valueTimestamp",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:goalValues[].notes[].goalId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/222",
+        "collection": "/v1.0/myorg/groups/{groupId}/scorecards({scorecardId})/goals",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "path_parameters:groupId"
+          },
+          {
+            "input": "path_parameters:scorecardId",
+            "from": "body:goalValues[].notes[].scorecardId",
+            "when_absent": "resolve-independently"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "power-bi/223",
+            "returns": "response:id",
+            "unbound": [
+              {
+                "input": "path_parameters:groupId",
+                "why": "not-in-path"
+              },
+              {
+                "input": "path_parameters:scorecardId",
+                "why": "not-in-path"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner",
+      "many": {
+        "element": "each goalValues[].notes[] element's goalId",
+        "fill": "either"
+      }
+    },
+    {
+      "member": "body:goalValues[].notes[].scorecardId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/216",
+        "collection": "/v1.0/myorg/groups/{groupId}/scorecards",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:@odata.nextLink"
+        },
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "path_parameters:groupId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "power-bi/217",
+            "returns": "response:id",
+            "unbound": [
+              {
+                "input": "path_parameters:groupId",
+                "why": "not-in-path"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner",
+      "many": {
+        "element": "each goalValues[].notes[] element's scorecardId",
+        "fill": "either"
+      }
+    },
+    {
+      "member": "body:goalValues[].notes[].lastModifiedTime",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:goalValues[].notes[].content",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "The content of this note in special format"
+      }
+    },
+    {
+      "member": "body:goalValues[].notes[].createdTime",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:goalValues[].notes[].body",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:aggregations[].id",
+      "required": false,
+      "kind": "gap",
+      "gap": "nested-content-unlisted",
+      "basis": "ruling:M-PBI-226-NESTED",
+      "reason": "Notes and aggregations nested inside goal values have no list reachable from this operation's inputs; which nested ids the update honours is not established by the contract."
+    },
+    {
+      "member": "body:aggregations[].timestamp",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:aggregations[].calculationTime",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:aggregations[].scorecardId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/216",
+        "collection": "/v1.0/myorg/groups/{groupId}/scorecards",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:@odata.nextLink"
+        },
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "path_parameters:groupId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "power-bi/217",
+            "returns": "response:id",
+            "unbound": [
+              {
+                "input": "path_parameters:groupId",
+                "why": "not-in-path"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner",
+      "many": {
+        "element": "each aggregations[] element's scorecardId",
+        "fill": "either"
+      }
+    },
+    {
+      "member": "body:aggregations[].goalId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/222",
+        "collection": "/v1.0/myorg/groups/{groupId}/scorecards({scorecardId})/goals",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "path_parameters:groupId"
+          },
+          {
+            "input": "path_parameters:scorecardId",
+            "from": "body:aggregations[].scorecardId",
+            "when_absent": "resolve-independently"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "power-bi/223",
+            "returns": "response:id",
+            "unbound": [
+              {
+                "input": "path_parameters:groupId",
+                "why": "not-in-path"
+              },
+              {
+                "input": "path_parameters:scorecardId",
+                "why": "not-in-path"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner",
+      "many": {
+        "element": "each aggregations[] element's goalId",
+        "fill": "either"
+      }
+    },
+    {
+      "member": "body:aggregations[].value",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:aggregations[].valueDisplayString",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:aggregations[].type",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 253
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:aggregations[].maxLastModifiedTime",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    }
+  ]
+}

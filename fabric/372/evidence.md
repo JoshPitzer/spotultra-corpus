@@ -1,0 +1,32 @@
+---
+plane: Fabric
+spotultra_id: "372"
+operation_id: JobScheduler_CreateItemSchedule
+capability: fabric-items/job-schedules/create
+method: POST
+path: /v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/schedules
+host: api.fabric.microsoft.com
+is_write: true
+document: evidence
+---
+
+# Fabric 372 — JobScheduler_CreateItemSchedule
+
+## Spec source
+
+`tools/sources/authoring/fabric-items/actions/job-schedules.json` — the operation located by `"x-spotultra-spotultra-id": "372"` on the Fabric plane.
+
+## Documentation sources
+
+### `tools/sources/authoring/fabric-items/actions/job-schedules.json` (spec record)
+
+"Create a new schedule for an item. An item can create maximum 20 schedulers." (`paths["/v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/schedules"]["post"].summary`)
+Required Delegated Scopes: "Item.Execute.All and Item.ReadWrite.All" (`paths["/v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/schedules"]["post"].description`).
+Common error codes: "InsufficientPrivileges - The caller does not have sufficient permissions to access the item" (`paths["/v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/schedules"]["post"].responses.default.description`), "ItemNotFound - Requested item id not found" (`paths["/v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/schedules"]["post"].responses.default.description`), "ScheduleExceedsLimit - The number of created schedules for the item exceeds the limit" (`paths["/v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/schedules"]["post"].responses.default.description`).
+
+### https://learn.microsoft.com/en-us/rest/api/fabric/core/job-scheduler/create-item-schedule
+
+Microsoft Entra supported identities: User — Yes; Service principal and Managed identities — Yes.
+Interface: `POST https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/schedules`.
+Request body (`CreateScheduleRequest`): `enabled` (boolean, required) — whether the schedule is enabled; `configuration` (required) — the recurrence settings (Cron, Daily, Weekly, or Monthly, each with start/end time and time zone); `executionData` (optional) — fixed static data defined by the item's job type.
+Response 201 returns the created `ItemSchedule` and a `Location` header pointing to the new schedule's URL.

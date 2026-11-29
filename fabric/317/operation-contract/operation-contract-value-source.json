@@ -1,0 +1,284 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "317",
+  "rules": "value-source-rules.json",
+  "choices": [
+    {
+      "at": "body:options.deploymentPlan",
+      "choose": "exactly_one",
+      "applies": "when-present",
+      "selected_by": {
+        "member": "body:options.deploymentPlan.referenceType",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "ByItemId",
+          "members": [
+            "body:options.deploymentPlan.itemId"
+          ],
+          "required": [
+            "body:options.deploymentPlan.itemId"
+          ]
+        },
+        {
+          "value": "ByLogicalId",
+          "members": [
+            "body:options.deploymentPlan.logicalId"
+          ],
+          "required": [
+            "body:options.deploymentPlan.logicalId"
+          ]
+        }
+      ],
+      "basis": "contract:discriminators"
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "query_parameters:beta",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:workspaceHead",
+      "required": false,
+      "kind": "runtime",
+      "source": {
+        "handled_by": "git-status",
+        "produced_by": "fabric/316",
+        "returns": "response:workspaceHead",
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ]
+      },
+      "basis": "ruling:M-GIT-UPDATE-WORKSPACEHEAD",
+      "reason": "The workspaceHead is the current Git state of the workspace, read from its Git status just before the update."
+    },
+    {
+      "member": "body:remoteCommitHash",
+      "required": true,
+      "kind": "runtime",
+      "source": {
+        "handled_by": "git-status",
+        "produced_by": "fabric/316",
+        "returns": "response:remoteCommitHash",
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ]
+      },
+      "basis": "ruling:M-GIT-UPDATE-REMOTECOMMITHASH",
+      "reason": "The remoteCommitHash is the current Git state of the workspace, read from its Git status just before the update."
+    },
+    {
+      "member": "body:conflictResolution.conflictResolutionType",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 74
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:conflictResolution.conflictResolutionPolicy",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 73
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:options.allowOverrideItems",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:options.itemOptionsByLogicalId[].logicalId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/316",
+        "collection": "/v1/workspaces/{workspaceId}/git/status",
+        "scope": "caller",
+        "records": "response:changes[]",
+        "identity": "response:changes[].itemMetadata.itemIdentifier.logicalId",
+        "name": "response:changes[].itemMetadata.displayName",
+        "match_on": [
+          "response:changes[].itemMetadata.displayName"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ]
+      },
+      "basis": "ruling:M-FABRIC-317-OPTION-LOGICAL",
+      "reason": "The source schema says 'Each entry targets its item by logical ID and applies its options to that item'; an update from Git applies the incoming changes, which the workspace Git status lists with each item's logical id.",
+      "many": {
+        "element": "each options.itemOptionsByLogicalId[] element's logicalId",
+        "fill": "either"
+      }
+    },
+    {
+      "member": "body:options.itemOptionsByLogicalId[].options",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:options.deploymentPlan.referenceType",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 326
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:options.deploymentPlan.itemId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/343",
+        "collection": "/v1/workspaces/{workspaceId}/items",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "select_by": [
+          {
+            "member": "response:value[].type",
+            "enum_ref": 8,
+            "filter": "query_parameters:type"
+          }
+        ],
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/344",
+            "returns": "response:id",
+            "unbound": [
+              {
+                "input": "path_parameters:workspaceId",
+                "why": "not-in-path"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "ruling:R-ITEM",
+      "reason": "A generic item id identifies a Fabric item of any type; the workspace's generic items collection lists every item. Type-specific collections (lakehouses, warehouses ...) list subsets and are not chosen for an untyped item id."
+    },
+    {
+      "member": "body:options.deploymentPlan.logicalId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/774",
+        "collection": "/v1/workspaces/{workspaceId}/deploymentPlans",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].logicalId",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/823",
+            "returns": "response:logicalId",
+            "unbound": [
+              {
+                "input": "path_parameters:workspaceId",
+                "why": "not-in-path"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "ruling:M-DEPLOYMENT-PLAN-LOGICAL-ID",
+      "reason": "The source schema platform.DeploymentPlanReferenceByLogicalId says 'The logical ID of the deployment plan item.' A workspace's deployment plans list (fabric/774) returns each deployment plan item with its logicalId."
+    }
+  ]
+}

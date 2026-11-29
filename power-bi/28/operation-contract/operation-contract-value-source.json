@@ -1,0 +1,311 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "28",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "tenant",
+      "paging": {
+        "by": "offset",
+        "top": "query_parameters:$top",
+        "skip": "query_parameters:$skip",
+        "page_size": 5000
+      },
+      "show": [
+        "response:value[].name"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].isReadOnly",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].isOnDedicatedCapacity",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].capacityId",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/9",
+            "collection": "/v1.0/myorg/admin/capacities",
+            "scope": "tenant",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName",
+              "response:value[].sku",
+              "response:value[].region"
+            ],
+            "paging": {
+              "by": "none"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].dataflowStorageId",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/89",
+            "collection": "/v1.0/myorg/dataflowStorageAccounts",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].name",
+            "match_on": [
+              "response:value[].name"
+            ],
+            "paging": {
+              "by": "none"
+            },
+            "basis": "ruling:R-DATAFLOW-STORAGE"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].defaultDatasetStorageFormat",
+          "compare": "fixed_values",
+          "enum_ref": 26,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].logAnalyticsWorkspace.id",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:azure-resource-manager",
+            "basis": "ruling:CR-LOG-ANALYTICS"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].logAnalyticsWorkspace.subscriptionId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:azure-resource-manager",
+            "basis": "ruling:N-B-AZURE"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].logAnalyticsWorkspace.resourceGroup",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].logAnalyticsWorkspace.resourceName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].type",
+          "compare": "fixed_values",
+          "enum_ref": 207,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].state",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].pipelineId",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/45",
+            "collection": "/v1.0/myorg/admin/pipelines",
+            "scope": "tenant",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName"
+            ],
+            "paging": {
+              "by": "offset",
+              "top": "query_parameters:$top",
+              "skip": "query_parameters:$skip",
+              "page_size": 5000
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].hasWorkspaceLevelSettings",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].id",
+          "compare": "child_list",
+          "child": {
+            "operation": "power-bi/31",
+            "records": "response:value[]",
+            "context": [
+              {
+                "input": "path_parameters:groupId",
+                "from_member": "response:value[].id"
+              }
+            ]
+          },
+          "applied": "after-reading",
+          "basis": "rule:child-list"
+        },
+        {
+          "member": "response:value[].id",
+          "compare": "child_list",
+          "child": {
+            "operation": "power-bi/32",
+            "records": "response:value[]",
+            "context": [
+              {
+                "input": "path_parameters:groupId",
+                "from_member": "response:value[].id"
+              }
+            ]
+          },
+          "applied": "after-reading",
+          "basis": "rule:child-list"
+        },
+        {
+          "member": "response:value[].id",
+          "compare": "child_list",
+          "child": {
+            "operation": "power-bi/34",
+            "records": "response:value[]",
+            "context": [
+              {
+                "input": "path_parameters:groupId",
+                "from_member": "response:value[].id"
+              }
+            ]
+          },
+          "applied": "after-reading",
+          "basis": "rule:child-list"
+        },
+        {
+          "member": "response:value[].id",
+          "compare": "child_list",
+          "child": {
+            "operation": "power-bi/35",
+            "records": "response:value[]",
+            "context": [
+              {
+                "input": "path_parameters:groupId",
+                "from_member": "response:value[].id"
+              }
+            ]
+          },
+          "applied": "after-reading",
+          "basis": "rule:child-list"
+        },
+        {
+          "member": "response:value[].id",
+          "compare": "child_list",
+          "child": {
+            "operation": "power-bi/36",
+            "records": "response:value[]",
+            "context": [
+              {
+                "input": "path_parameters:groupId",
+                "from_member": "response:value[].id"
+              }
+            ]
+          },
+          "applied": "after-reading",
+          "basis": "rule:child-list"
+        },
+        {
+          "member": "response:value[].id",
+          "compare": "child_list",
+          "child": {
+            "operation": "power-bi/38",
+            "records": "response:unusedArtifactEntities[]",
+            "context": [
+              {
+                "input": "path_parameters:groupId",
+                "from_member": "response:value[].id"
+              }
+            ]
+          },
+          "applied": "after-reading",
+          "basis": "rule:child-list"
+        },
+        {
+          "member": "response:value[].id",
+          "compare": "child_list",
+          "child": {
+            "operation": "power-bi/39",
+            "records": "response:value[]",
+            "context": [
+              {
+                "input": "path_parameters:groupId",
+                "from_member": "response:value[].id"
+              }
+            ]
+          },
+          "applied": "after-reading",
+          "basis": "rule:child-list"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "query_parameters:$expand",
+      "required": false,
+      "kind": "option",
+      "basis": "ruling:N-Q-OPTIONS",
+      "reason": "Expansion, filtering, selection, ordering, result limits, definition format and included extras shape what this call returns; the caller chooses them from the goal. No operation supplies them."
+    },
+    {
+      "member": "query_parameters:$filter",
+      "required": false,
+      "kind": "option",
+      "basis": "ruling:N-Q-OPTIONS",
+      "reason": "Expansion, filtering, selection, ordering, result limits, definition format and included extras shape what this call returns; the caller chooses them from the goal. No operation supplies them."
+    },
+    {
+      "member": "query_parameters:$top",
+      "required": true,
+      "kind": "runtime",
+      "source": {
+        "handled_by": "offset-paging"
+      },
+      "basis": "rule:offset-paging"
+    },
+    {
+      "member": "query_parameters:$skip",
+      "required": false,
+      "kind": "runtime",
+      "source": {
+        "handled_by": "offset-paging"
+      },
+      "basis": "rule:offset-paging"
+    }
+  ]
+}

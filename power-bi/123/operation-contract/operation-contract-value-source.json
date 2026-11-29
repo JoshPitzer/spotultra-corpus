@@ -1,0 +1,115 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "123",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "caller",
+      "paging": {
+        "by": "none"
+      },
+      "show": [
+        "response:value[].id",
+        "response:value[].credentialType",
+        "response:value[].credentialDetails.useEndUserOAuth2Credentials",
+        "response:value[].datasourceName",
+        "response:value[].datasourceType"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].gatewayId",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/121",
+            "collection": "/v1.0/myorg/gateways",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].name",
+            "match_on": [
+              "response:value[].name",
+              "response:value[].type",
+              "response:value[].gatewayStatus"
+            ],
+            "paging": {
+              "by": "none"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].datasourceName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].datasourceType",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].credentialType",
+          "compare": "fixed_values",
+          "enum_ref": 171,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].credentialDetails.useEndUserOAuth2Credentials",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].id",
+          "compare": "child_list",
+          "child": {
+            "operation": "power-bi/129",
+            "records": "response:value[]",
+            "context": [
+              {
+                "input": "path_parameters:gatewayId",
+                "from": "path_parameters:gatewayId"
+              },
+              {
+                "input": "path_parameters:datasourceId",
+                "from_member": "response:value[].id"
+              }
+            ]
+          },
+          "applied": "after-reading",
+          "basis": "rule:child-list"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:gatewayId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/121",
+        "collection": "/v1.0/myorg/gateways",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].type",
+          "response:value[].gatewayStatus"
+        ],
+        "paging": {
+          "by": "none"
+        }
+      },
+      "basis": "rule:path-collection-list"
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "27",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "tenant",
+      "paging": {
+        "by": "none"
+      },
+      "show": [
+        "response:value[].displayName"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].datasetUserAccessRight",
+          "compare": "fixed_values",
+          "enum_ref": 165,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].emailAddress",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].displayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].identifier",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].graphId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-entra",
+            "basis": "ruling:N-B-ENTRA"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].userType",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].principalType",
+          "compare": "fixed_values",
+          "enum_ref": 166,
+          "meanings": {
+            "App": [
+              "Service principal type"
+            ],
+            "User": [
+              "person",
+              "people"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].profile.id",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/49",
+            "collection": "/v1.0/myorg/admin/profiles",
+            "scope": "tenant",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName"
+            ],
+            "paging": {
+              "by": "offset",
+              "top": "query_parameters:$top",
+              "skip": "query_parameters:$skip",
+              "page_size": 5000
+            },
+            "basis": "ruling:R-PROFILE-ADMIN"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].profile.displayName",
+          "compare": "value",
+          "applied": "after-reading"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:datasetId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/25",
+        "collection": "/v1.0/myorg/admin/datasets",
+        "scope": "tenant",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].configuredBy",
+          "response:value[].ContentProviderType",
+          "response:value[].createReportEmbedURL",
+          "response:value[].qnaEmbedURL",
+          "response:value[].webUrl",
+          "response:value[].targetStorageMode"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip"
+        }
+      },
+      "basis": "rule:path-collection-list"
+    }
+  ]
+}

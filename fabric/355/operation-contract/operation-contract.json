@@ -1,0 +1,288 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "355",
+  "operation": "OneLakeDataAccessSecurity_CreateOrUpdateSingleDataAccessRole",
+  "method": "POST",
+  "path": "/v1/workspaces/{workspaceId}/items/{itemId}/dataAccessRoles",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "itemId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "query_parameters": {
+    "members": [
+      {
+        "name": "dataAccessRoleConflictPolicy",
+        "type": "string",
+        "required": false,
+        "enum_ref": 88
+      },
+      {
+        "name": "preview",
+        "type": "boolean",
+        "required": true
+      }
+    ]
+  },
+  "body": {
+    "required": true,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": true,
+        "pattern": "^[A-Za-z][A-Za-z0-9]*$"
+      },
+      {
+        "name": "kind",
+        "type": "string",
+        "required": false,
+        "enum_ref": 295
+      },
+      {
+        "name": "decisionRules",
+        "type": "array",
+        "required": true,
+        "items": {
+          "type": "object",
+          "members": [
+            {
+              "name": "effect",
+              "type": "string",
+              "required": false,
+              "enum_ref": 294
+            },
+            {
+              "name": "permission",
+              "type": "array",
+              "required": true,
+              "min_items": 2,
+              "max_items": 2,
+              "items": {
+                "type": "object",
+                "members": [
+                  {
+                    "name": "attributeName",
+                    "type": "string",
+                    "required": true,
+                    "enum_ref": 225
+                  },
+                  {
+                    "name": "attributeValueIncludedIn",
+                    "type": "array",
+                    "required": true,
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "name": "constraints.columns",
+              "type": "array",
+              "required": false,
+              "items": {
+                "type": "object",
+                "members": [
+                  {
+                    "name": "tablePath",
+                    "type": "string",
+                    "required": true
+                  },
+                  {
+                    "name": "columnNames",
+                    "type": "array",
+                    "required": true,
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  {
+                    "name": "columnEffect",
+                    "type": "string",
+                    "required": true,
+                    "enum_ref": 294
+                  },
+                  {
+                    "name": "columnAction",
+                    "type": "array",
+                    "required": true,
+                    "items": {
+                      "type": "string",
+                      "enum_ref": 296
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "name": "constraints.rows",
+              "type": "array",
+              "required": false,
+              "items": {
+                "type": "object",
+                "members": [
+                  {
+                    "name": "tablePath",
+                    "type": "string",
+                    "required": true
+                  },
+                  {
+                    "name": "value",
+                    "type": "string",
+                    "required": true
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "members.fabricItemMembers",
+        "type": "array",
+        "required": false,
+        "items": {
+          "type": "object",
+          "members": [
+            {
+              "name": "itemAccess",
+              "type": "array",
+              "required": true,
+              "items": {
+                "type": "string",
+                "enum_ref": 266
+              }
+            },
+            {
+              "name": "sourcePath",
+              "type": "string",
+              "required": true,
+              "pattern": "^[{]?[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}[}]?/[{]?[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}[}]?$"
+            }
+          ]
+        }
+      },
+      {
+        "name": "members.microsoftEntraMembers",
+        "type": "array",
+        "required": false,
+        "items": {
+          "type": "object",
+          "members": [
+            {
+              "name": "tenantId",
+              "type": "string",
+              "required": true,
+              "format": "uuid"
+            },
+            {
+              "name": "objectId",
+              "type": "string",
+              "required": true,
+              "format": "uuid"
+            }
+          ]
+        }
+      }
+    ],
+    "required_wrappers": [
+      {
+        "path": "members",
+        "when": "always"
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "headers": {
+          "members": [
+            {
+              "name": "etag",
+              "type": "string",
+              "always_present": false
+            },
+            {
+              "name": "location",
+              "type": "string",
+              "always_present": false
+            }
+          ]
+        }
+      },
+      {
+        "status": 201,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "headers": {
+          "members": [
+            {
+              "name": "etag",
+              "type": "string",
+              "always_present": false
+            },
+            {
+              "name": "location",
+              "type": "string",
+              "always_present": false
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "concurrency": {
+    "kind": "etag",
+    "read": {
+      "plane": "Fabric",
+      "spotultra_id": "358",
+      "bindings": [
+        {
+          "from": "path:workspaceId",
+          "to": "path:workspaceId"
+        },
+        {
+          "from": "path:itemId",
+          "to": "path:itemId"
+        },
+        {
+          "from": "body:name",
+          "to": "path:roleName"
+        }
+      ],
+      "etag": {
+        "source": "header",
+        "name": "ETag"
+      }
+    },
+    "apply": {
+      "location": "header",
+      "name": "If-Match"
+    }
+  }
+}

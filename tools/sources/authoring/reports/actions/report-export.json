@@ -1,0 +1,977 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — reports / report-export",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for report-export operations in the reports API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1.0/myorg/groups/{groupId}/reports/{reportId}/Export": {
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Exports the specified report from the specified workspace to a Power BI .pbix or .rdl file.",
+        "description": "\n- For .pbix reports - \n You can set the `preferClientRouting` URL query parameter to `true` as a [workaround](/power-bi/developer/embedded/troubleshoot-rest-api#fix-timeout-exceptions-when-using-import-and-export-apis) for timeout issues.\n- Large files are downloaded to a temporary blob. Their URL is returned in the response and stored in the locally downloaded Power BI .pbix file.\n- For more information on requirements and limitations, see [Download a report from the Power BI service to Power BI Desktop](/power-bi/create-reports/service-export-to-pbix).\n\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n> [!NOTE]\n> Try-it feature is not supported for this API.\n See [Export Power BI Report](https://github.com/microsoft/PowerBI-Developer-Samples/blob/master/PowerShell%20Scripts/Export-PowerBIReport.ps1) Powershell script for an example of how to use this API.\n\n## Required Scope\n\nReport.ReadWrite.All or both Report.Read.All and Dataset.Read.All\n\n## Limitations\n\n* For .pbix reports, exporting a report is subject to the same limitation as [downloading a report .pbix file](/power-bi/create-reports/service-export-to-pbix#limitations-when-downloading-a-report-pbix-file).\n\n* After calling [Rebind Report](/rest/api/power-bi/reports/rebind-report), exporting a report with a [Power BI service live connection](/power-bi/connect-data/desktop-report-lifecycle-datasets) isn't supported.\n<br><br>",
+        "operationId": "Reports_ExportReportInGroup",
+        "consumes": [],
+        "produces": [
+          "application/zip",
+          "application/octet-stream"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "reportId",
+            "in": "path",
+            "required": true,
+            "description": "The report ID",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "downloadType",
+            "description": "The type of download. Valid values are LiveConnect and IncludeModel",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "IncludeModel",
+              "LiveConnect"
+            ],
+            "x-ms-enum": {
+              "name": "DownloadType",
+              "modelAsExtensible": true,
+              "values": [
+                {
+                  "value": "IncludeModel",
+                  "description": "Export the report with the semantic model included."
+                },
+                {
+                  "value": "LiveConnect",
+                  "description": "Export the report with a live connection to the semantic model."
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "file"
+            },
+            "description": "Exported File"
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "export",
+        "x-spotultra-spotultra-id": "206",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/reports/{reportId}/Export"
+      }
+    },
+    "/v1.0/myorg/reports/{reportId}/Export": {
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Exports the specified report from **My workspace** to a Power BI .pbix or .rdl file.",
+        "description": "\n- For .pbix reports - \n As a [workaround](/power-bi/developer/embedded/troubleshoot-rest-api#fix-timeout-exceptions-when-using-import-and-export-apis) for timeout issues, set the `preferClientRouting` URL query parameter to `true`.\n- Large files are downloaded to a temporary blob. Their URL is returned in the response, and stored in the locally downloaded Power BI .pbix file.\n- For more information on requirements and limitations, see [Download a report from the Power BI service to Power BI Desktop](/power-bi/create-reports/service-export-to-pbix).\n\n> [!NOTE]\n> Try-it feature is not supported for this API.\n See [Export Power BI Report](https://github.com/microsoft/PowerBI-Developer-Samples/blob/master/PowerShell%20Scripts/Export-PowerBIReport.ps1) Powershell script for an example of how to use this API.\n\n## Required Scope\n\nReport.ReadWrite.All or both Report.Read.All and Dataset.Read.All\n\n## Limitations\n\nFor .pbix report, after calling [Rebind Report](/rest/api/power-bi/reports/rebind-report), export of a report with a [Power BI service live connection](/power-bi/desktop-report-lifecycle-datasets) isn't supported.\n<br><br>",
+        "operationId": "Reports_ExportReport",
+        "consumes": [],
+        "produces": [
+          "application/zip",
+          "application/octet-stream"
+        ],
+        "parameters": [
+          {
+            "name": "reportId",
+            "in": "path",
+            "description": "The report ID",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "file"
+            },
+            "description": "Exported File"
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "export",
+        "x-spotultra-spotultra-id": "279",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/reports/{reportId}/Export"
+      }
+    },
+    "/v1.0/myorg/groups/{groupId}/reports/{reportId}/ExportTo": {
+      "post": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Exports the specified report from the specified workspace to the requested [file format](/rest/api/power-bi/reports/export-to-file-in-group#fileformat).",
+        "description": "\nThe API is asynchronous. When the API is called, it triggers an export job. After triggering an export job, use [GetExportToFileStatus API](/rest/api/power-bi/reports/get-export-to-file-status-in-group) to track the job status. \nRead more about the entire flow: [Export Power BI reports](/power-bi/developer/embedded/export-to) and [Export Paginated reports](/power-bi/developer/embedded/export-paginated-report)\n\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nAll of the following:\n\n- Report.ReadWrite.All or Report.Read.All\n- Dataset.ReadWrite.All or Dataset.Read.All\n\n## Limitations\n\nCheck the limitations in [Export Power BI report to file](/power-bi/developer/embedded/export-to#considerations-and-limitations) and [Export paginated report to file](/power-bi/developer/embedded/export-paginated-report#considerations-and-limitations).\n<br><br>",
+        "operationId": "Reports_ExportToFileInGroup",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "reportId",
+            "in": "path",
+            "description": "The report ID",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "requestParameters",
+            "description": "Export to file request parameters",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ExportReportRequest"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "schema": {
+              "$ref": "#/definitions/Export"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "export-to-file",
+        "x-spotultra-spotultra-id": "207",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/reports/{reportId}/ExportTo",
+        "x-spotultra-tracking": {
+          "202": {
+            "kind": "accepted_with_reconciliation_read",
+            "read": {
+              "plane": "PowerBI",
+              "spotultra_id": "212",
+              "bindings": [
+                {
+                  "from": "path:groupId",
+                  "to": "path:groupId"
+                },
+                {
+                  "from": "path:reportId",
+                  "to": "path:reportId"
+                },
+                {
+                  "from": "response:id",
+                  "to": "path:exportId"
+                }
+              ],
+              "completion": {
+                "path": "response:status",
+                "pending_values": [
+                  "NotStarted",
+                  "Running"
+                ],
+                "succeeded_values": [
+                  "Succeeded"
+                ],
+                "failed_values": [
+                  "Failed"
+                ]
+              },
+              "result": {
+                "plane": "PowerBI",
+                "spotultra_id": "213",
+                "bindings": [
+                  {
+                    "from": "path:groupId",
+                    "to": "path:groupId"
+                  },
+                  {
+                    "from": "path:reportId",
+                    "to": "path:reportId"
+                  },
+                  {
+                    "from": "path:exportId",
+                    "to": "path:exportId"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1.0/myorg/reports/{reportId}/ExportTo": {
+      "post": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Exports the specified report from **My workspace** to the requested [file format](/rest/api/power-bi/reports/export-to-file#fileformat).",
+        "description": "\nThe API is asynchronous. When the API is called, it triggers an export job. After triggering an export job, use [GetExportToFileStatus API](/rest/api/power-bi/reports/get-export-to-file-status) to track the job status. \nRead more about the entire flow: [Export Power BI reports](/power-bi/developer/embedded/export-to) and [Export Paginated reports](/power-bi/developer/embedded/export-paginated-report)\n\n## Required Scope\n\nAll of the following:\n\n- Report.ReadWrite.All or Report.Read.All\n- Dataset.ReadWrite.All or Dataset.Read.All\n\n## Limitations\n\nCheck the limitations in [Export Power BI report to file](/power-bi/developer/embedded/export-to#considerations-and-limitations) and [Export paginated report to file](/power-bi/developer/embedded/export-paginated-report#considerations-and-limitations).\n<br><br>",
+        "operationId": "Reports_ExportToFile",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "reportId",
+            "in": "path",
+            "description": "The report ID",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "requestParameters",
+            "description": "Export to file request parameters",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ExportReportRequest"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "schema": {
+              "$ref": "#/definitions/Export"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "export-to-file",
+        "x-spotultra-spotultra-id": "280",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/reports/{reportId}/ExportTo",
+        "x-spotultra-tracking": {
+          "202": {
+            "kind": "accepted_with_reconciliation_read",
+            "read": {
+              "plane": "PowerBI",
+              "spotultra_id": "284",
+              "bindings": [
+                {
+                  "from": "path:reportId",
+                  "to": "path:reportId"
+                },
+                {
+                  "from": "response:id",
+                  "to": "path:exportId"
+                }
+              ],
+              "completion": {
+                "path": "response:status",
+                "pending_values": [
+                  "NotStarted",
+                  "Running"
+                ],
+                "succeeded_values": [
+                  "Succeeded"
+                ],
+                "failed_values": [
+                  "Failed"
+                ]
+              },
+              "result": {
+                "plane": "PowerBI",
+                "spotultra_id": "285",
+                "bindings": [
+                  {
+                    "from": "path:reportId",
+                    "to": "path:reportId"
+                  },
+                  {
+                    "from": "path:exportId",
+                    "to": "path:exportId"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1.0/myorg/groups/{groupId}/reports/{reportId}/exports/{exportId}": {
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Returns the current status of the [Export to File In Group](/rest/api/power-bi/reports/export-to-file-in-group) job for the specified report from the specified workspace.",
+        "description": "\nWhen the export job status is 'Succeeded' use the [GetFileOfExportToFile API](/rest/api/power-bi/reports/get-file-of-export-to-file-in-group) to retrieve the file.\n\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nReport.ReadWrite.All or Report.Read.All\n<br><br>",
+        "operationId": "Reports_GetExportToFileStatusInGroup",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "reportId",
+            "in": "path",
+            "description": "The report ID",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "exportId",
+            "in": "path",
+            "required": true,
+            "description": "The export ID",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Export"
+            }
+          },
+          "202": {
+            "description": "Accepted",
+            "schema": {
+              "$ref": "#/definitions/Export"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "get-export-status",
+        "x-spotultra-spotultra-id": "212",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/reports/{reportId}/exports/{exportId}",
+        "x-spotultra-tracking": {
+          "202": {
+            "kind": "accepted_with_reconciliation_read",
+            "read": {
+              "plane": "PowerBI",
+              "spotultra_id": "212",
+              "bindings": [
+                {
+                  "from": "path:groupId",
+                  "to": "path:groupId"
+                },
+                {
+                  "from": "path:reportId",
+                  "to": "path:reportId"
+                },
+                {
+                  "from": "path:exportId",
+                  "to": "path:exportId"
+                }
+              ],
+              "completion": {
+                "path": "response:status",
+                "pending_values": [
+                  "NotStarted",
+                  "Running"
+                ],
+                "succeeded_values": [
+                  "Succeeded"
+                ],
+                "failed_values": [
+                  "Failed"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1.0/myorg/reports/{reportId}/exports/{exportId}": {
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Returns the current status of the [Export to File](/rest/api/power-bi/reports/export-to-file) job for the specified report from **My workspace**.",
+        "description": "\nWhen the export job status is 'Succeeded' use the [GetFileOfExportToFile API](/rest/api/power-bi/reports/get-file-of-export-to-file) to retrieve the file.\n\n## Required Scope\n\nReport.ReadWrite.All or Report.Read.All\n<br><br>",
+        "operationId": "Reports_GetExportToFileStatus",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "reportId",
+            "in": "path",
+            "description": "The report ID",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "exportId",
+            "in": "path",
+            "required": true,
+            "description": "The export ID",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Export"
+            }
+          },
+          "202": {
+            "description": "Accepted",
+            "schema": {
+              "$ref": "#/definitions/Export"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "get-export-status",
+        "x-spotultra-spotultra-id": "284",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/reports/{reportId}/exports/{exportId}",
+        "x-spotultra-tracking": {
+          "202": {
+            "kind": "accepted_with_reconciliation_read",
+            "read": {
+              "plane": "PowerBI",
+              "spotultra_id": "284",
+              "bindings": [
+                {
+                  "from": "path:reportId",
+                  "to": "path:reportId"
+                },
+                {
+                  "from": "path:exportId",
+                  "to": "path:exportId"
+                }
+              ],
+              "completion": {
+                "path": "response:status",
+                "pending_values": [
+                  "NotStarted",
+                  "Running"
+                ],
+                "succeeded_values": [
+                  "Succeeded"
+                ],
+                "failed_values": [
+                  "Failed"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1.0/myorg/groups/{groupId}/reports/{reportId}/exports/{exportId}/file": {
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Returns the file from the [Export to File In Group](/rest/api/power-bi/reports/export-to-file-in-group) job for the specified report from the specified workspace.",
+        "description": "\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nReport.ReadWrite.All or Report.Read.All\n<br><br>",
+        "operationId": "Reports_GetFileOfExportToFileInGroup",
+        "consumes": [],
+        "produces": [
+          "application/*",
+          "image/*",
+          "text/csv",
+          "text/xml",
+          "multipart/related"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "reportId",
+            "in": "path",
+            "description": "The report ID",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "exportId",
+            "in": "path",
+            "required": true,
+            "description": "The export ID",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "file"
+            },
+            "description": "The exported file"
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "get-export-file",
+        "x-spotultra-spotultra-id": "213",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/reports/{reportId}/exports/{exportId}/file"
+      }
+    },
+    "/v1.0/myorg/reports/{reportId}/exports/{exportId}/file": {
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Returns the file from the [Export to File](/rest/api/power-bi/reports/export-to-file) job for the specified report from **My workspace**.",
+        "description": "\n## Required Scope\n\nReport.ReadWrite.All or Report.Read.All\n<br><br>",
+        "operationId": "Reports_GetFileOfExportToFile",
+        "consumes": [],
+        "produces": [
+          "application/*",
+          "image/*",
+          "text/csv",
+          "text/xml",
+          "multipart/related"
+        ],
+        "parameters": [
+          {
+            "name": "reportId",
+            "in": "path",
+            "description": "The report ID",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "exportId",
+            "in": "path",
+            "required": true,
+            "description": "The export ID",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "file"
+            },
+            "description": "The exported file"
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "get-export-file",
+        "x-spotultra-spotultra-id": "285",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/reports/{reportId}/exports/{exportId}/file"
+      }
+    }
+  },
+  "definitions": {
+    "ExportReportRequest": {
+      "required": [
+        "format"
+      ],
+      "description": "The export to file request",
+      "properties": {
+        "format": {
+          "type": "string",
+          "description": "The requested format for the exported file",
+          "enum": [
+            "PPTX",
+            "PDF",
+            "PNG",
+            "IMAGE",
+            "XLSX",
+            "DOCX",
+            "CSV",
+            "XML",
+            "MHTML",
+            "ACCESSIBLEPDF"
+          ],
+          "x-ms-enum": {
+            "name": "FileFormat",
+            "values": [
+              {
+                "value": "PPTX",
+                "description": "Microsoft PowerPoint"
+              },
+              {
+                "value": "PDF",
+                "description": "PDF"
+              },
+              {
+                "value": "PNG",
+                "description": "PNG (only supported for Power BI reports)"
+              },
+              {
+                "value": "IMAGE",
+                "description": "BMP, EMF, GIF, JPEG, PNG, or TIFF [image](/sql/reporting-services/image-device-information-settings) formats (only supported for paginated reports)"
+              },
+              {
+                "value": "XLSX",
+                "description": "Microsoft Excel (only supported for paginated reports)"
+              },
+              {
+                "value": "DOCX",
+                "description": "Microsoft Word (only supported for paginated reports)"
+              },
+              {
+                "value": "CSV",
+                "description": "CSV (only supported for paginated reports)"
+              },
+              {
+                "value": "XML",
+                "description": "XML (only supported for paginated reports)"
+              },
+              {
+                "value": "MHTML",
+                "description": "MHTML (only supported for paginated reports)"
+              },
+              {
+                "value": "ACCESSIBLEPDF",
+                "description": "Accessible PDF (only supported for paginated reports)"
+              }
+            ]
+          }
+        },
+        "powerBIReportConfiguration": {
+          "$ref": "#/definitions/PowerBIReportExportConfiguration"
+        },
+        "paginatedReportConfiguration": {
+          "$ref": "#/definitions/PaginatedReportExportConfiguration"
+        }
+      }
+    },
+    "PowerBIReportExportConfiguration": {
+      "description": "The export to file configuration for a Power BI report",
+      "properties": {
+        "settings": {
+          "$ref": "#/definitions/ExportReportSettings"
+        },
+        "datasetToBind": {
+          "type": "string",
+          "description": "The dataset ID to export the report with. Only needed if exporting with a dataset other than the report's default dataset."
+        },
+        "defaultBookmark": {
+          "$ref": "#/definitions/PageBookmark"
+        },
+        "reportLevelFilters": {
+          "type": "array",
+          "description": "A list of report level filters to apply. Currently, only one filter is supported.",
+          "items": {
+            "$ref": "#/definitions/ExportFilter"
+          }
+        },
+        "pages": {
+          "type": "array",
+          "description": "A list of pages to export and their properties. The same page may appear more than once with different visuals.",
+          "items": {
+            "$ref": "#/definitions/ExportReportPage"
+          }
+        },
+        "identities": {
+          "type": "array",
+          "description": "A list of identities to use for row-level security rules",
+          "items": {
+            "$ref": "#/definitions/EffectiveIdentity"
+          }
+        }
+      }
+    },
+    "ExportReportSettings": {
+      "description": "Export to file request settings",
+      "properties": {
+        "locale": {
+          "type": "string",
+          "description": "The locale to apply"
+        },
+        "includeHiddenPages": {
+          "type": "boolean",
+          "description": "Whether to include hidden pages when exporting an entire report. If not provided, the default behavior is to exclude hidden pages. This property will be ignored when specific pages are exported."
+        }
+      }
+    },
+    "PageBookmark": {
+      "description": "The bookmark to apply on a single page. Provide name or state, but not both.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The bookmark name"
+        },
+        "state": {
+          "type": "string",
+          "description": "The bookmark state"
+        }
+      }
+    },
+    "ExportFilter": {
+      "description": "A filter to be applied during the export operation",
+      "properties": {
+        "filter": {
+          "type": "string",
+          "description": "The filter to apply. For information about the filter syntax, see [Filter a report](/power-bi/collaborate-share/service-url-filters)."
+        }
+      }
+    },
+    "ExportReportPage": {
+      "description": "A single page configuration for the export request",
+      "required": [
+        "pageName"
+      ],
+      "properties": {
+        "pageName": {
+          "type": "string",
+          "description": "The page name"
+        },
+        "visualName": {
+          "type": "string",
+          "description": "The name of the visual to export. Specify a name, in case only a single visual from this page is exported."
+        },
+        "bookmark": {
+          "$ref": "#/definitions/PageBookmark"
+        }
+      }
+    },
+    "EffectiveIdentity": {
+      "description": "Defines the user identity and roles. For more information, see [Row-level security with Power BI Embedded](/power-bi/developer/embedded/embedded-row-level-security).",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "The effective username within a token that applies row-level security rules. For an on-premises model, the username can contain alphanumeric or any of the following characters `.`, `-`, `_`, `!`, `#`, `^`, `~`, `\\\\`, `@`. For cloud models, the username can contain any ASCII character. For either model, the username length must not exceed 256 characters, and the username shouldn't contain spaces."
+        },
+        "auditableContext": {
+          "type": "string",
+          "description": "The EffectiveIdentity auditable context. If this parameter is provided and isn't empty, it will enable auditing of the EffectiveIdentity and its value will be set to the username in the audit record. Otherwise, the EffectiveIdentity context will be omitted from the GenerateToken audit record."
+        },
+        "datasets": {
+          "type": "array",
+          "description": "An array of datasets for which this identity applies",
+          "items": {
+            "type": "string"
+          }
+        },
+        "roles": {
+          "type": "array",
+          "description": "An array of row-level security (RLS) roles within a token that applies RLS rules. An identity can contain up to 50 roles. A role can contain any character except `,`, and its length must not exceed 50 characters.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "customData": {
+          "type": "string",
+          "description": "[Custom data](/power-bi/developer/embedded/embedded-row-level-security#using-the-customdata-feature) that's used to apply row-level security rules. Supported for live connection to Azure Analysis Services models and cloud models only."
+        },
+        "identityBlob": {
+          "$ref": "#/definitions/IdentityBlob"
+        },
+        "reports": {
+          "type": "array",
+          "description": "An array of reports for which this identity applies. Only supported for paginated reports.",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "IdentityBlob": {
+      "required": [
+        "value"
+      ],
+      "description": "A blob for specifying an identity. Only supported for datasets with a DirectQuery connection to Azure SQL",
+      "properties": {
+        "value": {
+          "type": "string",
+          "description": "An OAuth 2.0 access token for Azure SQL",
+          "x-spotultra-sensitivity": {
+            "kind": "credential",
+            "when": "always"
+          },
+          "x-spotultra-credential-input": {
+            "mode": "sql_token",
+            "max_decoded_bytes": 4096,
+            "sql_token": {
+              "encoding": "token"
+            }
+          }
+        }
+      }
+    },
+    "PaginatedReportExportConfiguration": {
+      "description": "The export to file configuration for a paginated report ",
+      "properties": {
+        "identities": {
+          "type": "array",
+          "description": "The single identity to use when exporting a report. Required when a report uses a Power BI dataset or an Azure Analysis Services data source.",
+          "items": {
+            "$ref": "#/definitions/EffectiveIdentity"
+          }
+        },
+        "formatSettings": {
+          "type": "object",
+          "description": "A dictionary of format settings. The keys are the device information property names for the requested file format.",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "parameterValues": {
+          "type": "array",
+          "description": "A list of report parameters",
+          "items": {
+            "$ref": "#/definitions/ParameterValue"
+          }
+        },
+        "locale": {
+          "type": "string",
+          "description": "The locale to apply"
+        }
+      }
+    },
+    "ParameterValue": {
+      "description": "Data contract for paginated report parameters",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The parameter name"
+        },
+        "value": {
+          "type": "string",
+          "description": "The parameter value"
+        }
+      }
+    },
+    "Export": {
+      "description": "An object describing the details and current state of an export to file job",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The export to file job ID"
+        },
+        "createdDateTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The start date and time of the export to file job"
+        },
+        "lastActionDateTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The date and time of the last change to the export to file job"
+        },
+        "reportId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The ID of the exported report"
+        },
+        "reportName": {
+          "type": "string",
+          "description": "The name of the exported report"
+        },
+        "status": {
+          "type": "string",
+          "description": "The current state of the export to file job",
+          "enum": [
+            "Undefined",
+            "NotStarted",
+            "Running",
+            "Succeeded",
+            "Failed"
+          ],
+          "x-ms-enum": {
+            "name": "ExportState",
+            "values": [
+              {
+                "value": "Undefined",
+                "description": "The state of the export to file job is undefined"
+              },
+              {
+                "value": "NotStarted",
+                "description": "The export to file job didn't start"
+              },
+              {
+                "value": "Running",
+                "description": "The export to file job is running"
+              },
+              {
+                "value": "Succeeded",
+                "description": "The export to file job finished successfully"
+              },
+              {
+                "value": "Failed",
+                "description": "The export to file job failed"
+              }
+            ]
+          }
+        },
+        "percentComplete": {
+          "type": "integer",
+          "description": "Job progress as a percentage",
+          "format": "int32",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "resourceLocation": {
+          "type": "string",
+          "description": "The retrieval URL for the exported file"
+        },
+        "resourceFileExtension": {
+          "type": "string",
+          "description": "The extension of the exported file"
+        },
+        "expirationTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The expiration date and time of the retrieval URL"
+        }
+      }
+    }
+  }
+}

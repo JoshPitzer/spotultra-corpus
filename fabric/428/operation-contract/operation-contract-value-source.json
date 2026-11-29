@@ -1,0 +1,85 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "428",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "caller",
+      "paging": {
+        "by": "continuation",
+        "uri": "response:continuationUri",
+        "token": "response:continuationToken",
+        "token_query_parameter": "continuationToken"
+      },
+      "show": [
+        "response:value[].name"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].targetPrivateLinkResourceId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:azure-resource-manager",
+            "basis": "ruling:N-B-AZURE"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].targetSubresourceType",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].provisioningState",
+          "compare": "fixed_values",
+          "enum_ref": 110,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].connectionState.status",
+          "compare": "fixed_values",
+          "enum_ref": 109,
+          "applied": "after-reading"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    }
+  ]
+}

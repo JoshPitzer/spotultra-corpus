@@ -1,0 +1,220 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "769",
+  "operation": "Feedback_Get_Feedback_(beta)",
+  "method": "GET",
+  "path": "/v1/workspaces/{workspaceId}/dataAgents/{dataAgentId}/feedback/{feedbackId}",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "delegated_only",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "dataAgentId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "feedbackId",
+        "type": "string",
+        "required": true,
+        "max_length": 200,
+        "pattern": "^(?!\\.)(?!.*\\.\\.)[A-Za-z0-9][A-Za-z0-9._:-]*$"
+      }
+    ]
+  },
+  "query_parameters": {
+    "members": [
+      {
+        "name": "beta",
+        "type": "boolean",
+        "required": true
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "id",
+            "type": "string",
+            "always_present": true,
+            "max_length": 200,
+            "pattern": "^(?!\\.)(?!.*\\.\\.)[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          {
+            "name": "comment",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "app",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "submittedDateTime",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "feedbackType",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "feedbackSubType",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "submitter.id",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "submitter.displayName",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "submitter.type",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 21
+          },
+          {
+            "name": "channel",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "platform",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "product",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "aiContext.prompt",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "aiContext.responseMessage",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "aiContext.chatHistory",
+            "type": "array",
+            "always_present": false,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "user",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "message",
+                  "type": "string",
+                  "always_present": false
+                }
+              ]
+            }
+          },
+          {
+            "name": "hasAttachments",
+            "type": "boolean",
+            "always_present": true
+          },
+          {
+            "name": "submitter.groupDetails.groupType",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 379
+          },
+          {
+            "name": "submitter.servicePrincipalDetails.aadAppId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "submitter.servicePrincipalProfileDetails.parentPrincipal",
+            "type": "object",
+            "always_present": false,
+            "recursive": true
+          },
+          {
+            "name": "submitter.userDetails.userPrincipalName",
+            "type": "string",
+            "always_present": false
+          }
+        ],
+        "discriminators": [
+          {
+            "path": "submitter.type",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "EntireTenant",
+                "members": [],
+                "required": []
+              },
+              {
+                "value": "Group",
+                "members": [
+                  "submitter.groupDetails.groupType"
+                ],
+                "required": []
+              },
+              {
+                "value": "ServicePrincipal",
+                "members": [
+                  "submitter.servicePrincipalDetails.aadAppId"
+                ],
+                "required": []
+              },
+              {
+                "value": "ServicePrincipalProfile",
+                "members": [
+                  "submitter.servicePrincipalProfileDetails.parentPrincipal"
+                ],
+                "required": []
+              },
+              {
+                "value": "User",
+                "members": [
+                  "submitter.userDetails.userPrincipalName"
+                ],
+                "required": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

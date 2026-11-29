@@ -1,0 +1,970 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — user-access / user-access",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for user-access operations in the user-access API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/admin/users/{userId}/access": {
+      "get": {
+        "summary": "Returns a list of permission details for Fabric and PowerBI items the specified user can access.",
+        "description": "> [!NOTE]\n> This API is part of a Preview release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use.\n\n\nThis API supports [pagination](/rest/api/fabric/articles/pagination). A maximum of 10,000 records can be returned per request. With the continuous token provided in the response, you can get the next 10,000 records.\n\nPage order:\n 1. Fabric items\n 2. Datamarts\n 3. Reports\n 4. Dashboards\n 5. SemanticModels\n 6. Apps\n 7. Dataflows\n\n## Permissions\n\nThe caller must be a Fabric administrator or authenticate using a service principal.\n\n## Required Delegated Scopes\n\nTenant.Read.All or Tenant.ReadWrite.All\n\n## Limitations\n\nMaximum 200 requests per hour.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Users"
+        ],
+        "operationId": "Users_ListAccessEntities",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri",
+          "itemName": "accessEntities"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "userId",
+            "description": "The user graph ID or User Principal Name (UPN).",
+            "type": "string",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "description": "The item type.",
+            "type": "string",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "Continuous token used to get the next page items.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The operation was successful.",
+            "schema": {
+              "$ref": "#/definitions/admin.AccessEntityResponse"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidPrincipal - User ID doesn't exist in Microsoft Entra, or the caller doesn't have permissions to call the API.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list-access-entities",
+        "x-spotultra-spotultra-id": "100",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1/admin",
+        "x-spotultra-full-path": "/v1/admin/users/{userId}/access"
+      }
+    },
+    "/v1.0/myorg/admin/users/{userId}/artifactAccess": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Returns a list of Power BI items (such as reports or dashboards) that the specified user has access to.",
+        "description": "\n## Permissions\n\n- The user must be a Fabric administrator or authenticate using a service principal.\n- Delegated permissions are supported.\n\n## Required Scope\n\nTenant.Read.All or Tenant.ReadWrite.All\n\n## Limitations\n\nMaximum 200 requests per hour.\n<br><br>",
+        "operationId": "Users_GetUserArtifactAccessAsAdmin",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "description": "The graph ID or user principal name (UPN) of the user",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "continuationToken",
+            "in": "query",
+            "description": "Token required to get the next chunk of the result set",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "artifactTypes",
+            "in": "query",
+            "description": "Comma separated list of artifact types.",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/ArtifactAccessResponse"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "list-artifact-access",
+        "x-spotultra-spotultra-id": "57",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/admin/users/{userId}/artifactAccess"
+      }
+    },
+    "/v1.0/myorg/admin/users/{userId}/subscriptions": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Returns a list of subscriptions for the specified user. This is a preview API call.",
+        "description": "\n### Permissions\n\n- The user must be a Fabric administrator or authenticate using a service principal.\n- Delegated permissions are supported.\n\n## Required Scope\n\nTenant.Read.All or Tenant.ReadWrite.All\n\n## Limitations\n\nMaximum 200 requests per hour.\n<br><br>",
+        "operationId": "Users_GetUserSubscriptionsAsAdmin",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "description": "The graph ID or user principal name (UPN) of the user",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "continuationToken",
+            "in": "query",
+            "description": "Token required to get the next chunk of the result set",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/SubscriptionsByUserResponse"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "list-subscriptions",
+        "x-spotultra-spotultra-id": "58",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/admin/users/{userId}/subscriptions",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        }
+      }
+    }
+  },
+  "definitions": {
+    "ArtifactAccessResponse": {
+      "description": "The OData response wrapper for a list of Power BI items (such as reports or dashboards) that a user can access",
+      "properties": {
+        "@odata.context": {
+          "type": "string",
+          "x-spotultra-name-semantics": "literal"
+        },
+        "artifactAccessEntities": {
+          "type": "array",
+          "description": "The list of Power BI items that a user can access",
+          "items": {
+            "$ref": "#/definitions/ArtifactAccessEntry"
+          }
+        },
+        "continuationUri": {
+          "type": "string",
+          "description": "The URI of the next chunk in the result set"
+        },
+        "continuationToken": {
+          "type": "string",
+          "description": "The token for the next chunk in the result set"
+        }
+      }
+    },
+    "ArtifactAccessEntry": {
+      "required": [
+        "artifactId",
+        "displayName",
+        "artifactType",
+        "accessRight"
+      ],
+      "description": "A user access entry for a Power BI item",
+      "properties": {
+        "artifactId": {
+          "type": "string",
+          "description": "The Power BI item ID"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The display name of the Power BI item"
+        },
+        "artifactType": {
+          "$ref": "#/definitions/ArtifactType"
+        },
+        "accessRight": {
+          "type": "string",
+          "description": "The access right that the user has for the Power BI item"
+        },
+        "shareType": {
+          "type": "string",
+          "description": "The type of how the access is given to the Power BI item. Only available for widely shared artifacts APIs."
+        },
+        "sharer": {
+          "$ref": "#/definitions/User"
+        }
+      }
+    },
+    "ArtifactType": {
+      "type": "string",
+      "description": "The artifact type",
+      "enum": [
+        "Report",
+        "PaginatedReport",
+        "Dashboard",
+        "Dataset",
+        "Dataflow",
+        "PersonalGroup",
+        "Group",
+        "Workspace",
+        "Capacity",
+        "App"
+      ],
+      "x-ms-enum": {
+        "name": "ArtifactType",
+        "modelAsExtensible": true,
+        "modelAsString": false,
+        "values": [
+          {
+            "value": "Report",
+            "description": "Power BI Report"
+          },
+          {
+            "value": "PaginatedReport",
+            "description": "Power BI Paginated Report"
+          },
+          {
+            "value": "Dashboard",
+            "description": "Power BI Dashboard"
+          },
+          {
+            "value": "Dataset",
+            "description": "Power BI Dataset"
+          },
+          {
+            "value": "Dataflow",
+            "description": "Power BI Dataflow "
+          },
+          {
+            "value": "PersonalGroup",
+            "description": "My workspace object"
+          },
+          {
+            "value": "Group",
+            "description": "V1 shared workspace object"
+          },
+          {
+            "value": "Workspace",
+            "description": "Shared workspace object"
+          },
+          {
+            "value": "Capacity",
+            "description": "Capacity object"
+          },
+          {
+            "value": "App",
+            "description": "Power BI Apps"
+          }
+        ]
+      }
+    },
+    "User": {
+      "required": [
+        "principalType",
+        "identifier"
+      ],
+      "description": "A Power BI user",
+      "properties": {
+        "emailAddress": {
+          "type": "string",
+          "description": "Email address of the user"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name of the principal"
+        },
+        "identifier": {
+          "type": "string",
+          "description": "Identifier of the principal"
+        },
+        "graphId": {
+          "type": "string",
+          "description": "Identifier of the principal in Microsoft Graph. Only available for admin APIs."
+        },
+        "userType": {
+          "type": "string",
+          "description": "Type of the user."
+        },
+        "principalType": {
+          "$ref": "#/definitions/PrincipalType"
+        },
+        "profile": {
+          "$ref": "#/definitions/ServicePrincipalProfile"
+        }
+      }
+    },
+    "PrincipalType": {
+      "type": "string",
+      "description": "The principal type",
+      "enum": [
+        "None",
+        "User",
+        "Group",
+        "App"
+      ],
+      "x-ms-enum": {
+        "name": "PrincipalType",
+        "modelAsExtensible": true,
+        "values": [
+          {
+            "value": "None",
+            "description": "No principal type. Use for whole organization level access."
+          },
+          {
+            "value": "User",
+            "description": "User principal type"
+          },
+          {
+            "value": "Group",
+            "description": "Group principal type"
+          },
+          {
+            "value": "App",
+            "description": "Service principal type"
+          }
+        ]
+      }
+    },
+    "ServicePrincipalProfile": {
+      "required": [
+        "id"
+      ],
+      "description": "A Power BI service principal profile. Only relevant for [Power BI Embedded multi-tenancy solution](/power-bi/developer/embedded/embed-multi-tenancy).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The service principal profile ID"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The service principal profile name"
+        }
+      }
+    },
+    "SubscriptionsByUserResponse": {
+      "description": "OData response wrapper for a Power BI subscriptions for user",
+      "properties": {
+        "@odata.context": {
+          "type": "string",
+          "x-spotultra-name-semantics": "literal"
+        },
+        "subscriptionEntities": {
+          "type": "array",
+          "description": "The subscriptions for user",
+          "items": {
+            "$ref": "#/definitions/Subscription"
+          }
+        },
+        "continuationUri": {
+          "type": "string",
+          "description": "The URI for the next chunk in the result set"
+        },
+        "continuationToken": {
+          "type": "string",
+          "description": "Token to get the next chunk of the result set"
+        }
+      }
+    },
+    "Subscription": {
+      "required": [
+        "id"
+      ],
+      "description": "An email subscription for a Power BI item (such as a report or a dashboard)",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The subscription ID"
+        },
+        "title": {
+          "type": "string",
+          "description": "The app name"
+        },
+        "artifactId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The ID of the subscribed Power BI item (such as a report or a dashboard)"
+        },
+        "artifactDisplayName": {
+          "type": "string",
+          "description": "The name of the subscribed Power BI item (such as a report or a dashboard)"
+        },
+        "subArtifactDisplayName": {
+          "type": "string",
+          "description": "The page name of the subscribed Power BI item, if it's a report."
+        },
+        "artifactType": {
+          "type": "string",
+          "description": "The type of Power BI item (for example a `Report`, `Dashboard`, or `Dataset`)"
+        },
+        "isEnabled": {
+          "type": "boolean",
+          "description": "Whether the email subscription is enabled"
+        },
+        "frequency": {
+          "type": "string",
+          "description": "The frequency of the email subscription"
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The start date and time of the email subscription"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The end date and time of the email subscription"
+        },
+        "linkToContent": {
+          "type": "boolean",
+          "description": "Whether a subscription link exists in the email subscription"
+        },
+        "previewImage": {
+          "type": "boolean",
+          "description": "Whether a screenshot of the report exists in the email subscription"
+        },
+        "attachmentFormat": {
+          "type": "string",
+          "description": "Format of the report attached in the email subscription"
+        },
+        "users": {
+          "type": "array",
+          "description": "The details of each email subscriber. When using the [Get User Subscriptions As Admin](/rest/api/power-bi/admin/users-get-user-subscriptions-as-admin) API call, the returned value is an empty array (null). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information on a Power BI report or dashboard by using the [Get Report Subscriptions As Admin](/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) or [Get Dashboard Subscriptions As Admin](/rest/api/power-bi/admin/dashboards-get-dashboard-subscriptions-as-admin) API calls.",
+          "items": {
+            "$ref": "#/definitions/SubscriptionUser"
+          },
+          "nullable": true
+        }
+      }
+    },
+    "SubscriptionUser": {
+      "required": [
+        "emailAddress",
+        "principalType",
+        "identifier"
+      ],
+      "description": "A Power BI email subscription user",
+      "allOf": [
+        {
+          "$ref": "#/definitions/User"
+        }
+      ]
+    },
+    "admin.AccessEntityResponse": {
+      "description": "A list of entities and permissions.",
+      "properties": {
+        "accessEntities": {
+          "type": "array",
+          "description": "A list of users with access to an entity.",
+          "items": {
+            "$ref": "#/definitions/admin.AccessEntity"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "admin.AccessEntity": {
+      "description": "Access details for the given user.",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "description": "Entity name."
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true,
+          "description": "The object ID of the entity."
+        },
+        "category": {
+          "$ref": "#/definitions/admin.Category"
+        },
+        "type": {
+          "type": "string",
+          "description": "Entity type."
+        },
+        "itemAccessDetails": {
+          "$ref": "#/definitions/admin.ItemAccessDetail"
+        }
+      }
+    },
+    "admin.Category": {
+      "type": "string",
+      "description": "The category of the item type. Additional category types may be added over time.",
+      "enum": [
+        "Item"
+      ],
+      "x-ms-enum": {
+        "name": "Category",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Item",
+            "description": "Fabric items such as Notebook, Synapse and KQL Database."
+          }
+        ]
+      }
+    },
+    "admin.ItemAccessDetail": {
+      "type": "object",
+      "description": "Item permission details such as *read* and *reshare*. ",
+      "properties": {
+        "type": {
+          "$ref": "#/definitions/common.ItemType"
+        },
+        "permissions": {
+          "type": "array",
+          "description": "Item permissions such as *read* and *reshare*.",
+          "items": {
+            "$ref": "#/definitions/common.ItemPermissions"
+          }
+        },
+        "additionalPermissions": {
+          "type": "array",
+          "description": "Workload permissions such as *readAll* and *viewOutput*.",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "common.ItemType": {
+      "description": "The type of the item. Additional item types may be added over time.",
+      "type": "string",
+      "enum": [
+        "Dashboard",
+        "Report",
+        "SemanticModel",
+        "PaginatedReport",
+        "Datamart",
+        "Lakehouse",
+        "Eventhouse",
+        "Environment",
+        "KQLDatabase",
+        "KQLQueryset",
+        "KQLDashboard",
+        "DataPipeline",
+        "Notebook",
+        "SparkJobDefinition",
+        "MLExperiment",
+        "MLModel",
+        "Warehouse",
+        "Eventstream",
+        "SQLEndpoint",
+        "MirroredWarehouse",
+        "MirroredDatabase",
+        "Reflex",
+        "GraphQLApi",
+        "MountedDataFactory",
+        "SQLDatabase",
+        "CopyJob",
+        "VariableLibrary",
+        "Dataflow",
+        "ApacheAirflowJob",
+        "WarehouseSnapshot",
+        "DigitalTwinBuilder",
+        "DigitalTwinBuilderFlow",
+        "MirroredAzureDatabricksCatalog",
+        "Map",
+        "AnomalyDetector",
+        "UserDataFunction",
+        "GraphModel",
+        "GraphQuerySet",
+        "SnowflakeDatabase",
+        "OperationsAgent",
+        "CosmosDBDatabase",
+        "Ontology",
+        "EventSchemaSet",
+        "DataAgent",
+        "MirroredCatalog",
+        "AppBackend",
+        "OrgApp",
+        "OrgAppAudience",
+        "DataBuildToolJob",
+        "AzureDatabricksStorage"
+      ],
+      "x-ms-enum": {
+        "name": "ItemType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Dashboard",
+            "description": "PowerBI dashboard."
+          },
+          {
+            "value": "Report",
+            "description": "PowerBI report."
+          },
+          {
+            "value": "SemanticModel",
+            "description": "PowerBI semantic model."
+          },
+          {
+            "value": "PaginatedReport",
+            "description": "PowerBI paginated report."
+          },
+          {
+            "value": "Datamart",
+            "description": "PowerBI datamart."
+          },
+          {
+            "value": "Lakehouse",
+            "description": "A lakehouse."
+          },
+          {
+            "value": "Eventhouse",
+            "description": "An eventhouse."
+          },
+          {
+            "value": "Environment",
+            "description": "An environment."
+          },
+          {
+            "value": "KQLDatabase",
+            "description": "A KQL database."
+          },
+          {
+            "value": "KQLQueryset",
+            "description": "A KQL queryset."
+          },
+          {
+            "value": "KQLDashboard",
+            "description": "A KQL dashboard."
+          },
+          {
+            "value": "DataPipeline",
+            "description": "A data pipeline."
+          },
+          {
+            "value": "Notebook",
+            "description": "A notebook."
+          },
+          {
+            "value": "SparkJobDefinition",
+            "description": "A spark job definition."
+          },
+          {
+            "value": "MLExperiment",
+            "description": "A machine learning experiment."
+          },
+          {
+            "value": "MLModel",
+            "description": "A machine learning model."
+          },
+          {
+            "value": "Warehouse",
+            "description": "A warehouse."
+          },
+          {
+            "value": "Eventstream",
+            "description": "An eventstream."
+          },
+          {
+            "value": "SQLEndpoint",
+            "description": "An SQL endpoint."
+          },
+          {
+            "value": "MirroredWarehouse",
+            "description": "A mirrored warehouse."
+          },
+          {
+            "value": "MirroredDatabase",
+            "description": "A mirrored database."
+          },
+          {
+            "value": "Reflex",
+            "description": "A Reflex."
+          },
+          {
+            "value": "GraphQLApi",
+            "description": "An API for GraphQL item."
+          },
+          {
+            "value": "MountedDataFactory",
+            "description": "A MountedDataFactory."
+          },
+          {
+            "value": "ApacheAirflowJob",
+            "description": "An ApacheAirflowJob."
+          },
+          {
+            "value": "SQLDatabase",
+            "description": "A SQLDatabase."
+          },
+          {
+            "value": "CopyJob",
+            "description": "A Copy job."
+          },
+          {
+            "value": "VariableLibrary",
+            "description": "A VariableLibrary."
+          },
+          {
+            "value": "MirroredAzureDatabricksCatalog",
+            "description": "A mirrored azure databricks catalog."
+          },
+          {
+            "value": "Dataflow",
+            "description": "A Dataflow."
+          },
+          {
+            "value": "WarehouseSnapshot",
+            "description": "A Warehouse snapshot."
+          },
+          {
+            "value": "DigitalTwinBuilder",
+            "description": "A DigitalTwinBuilder."
+          },
+          {
+            "value": "DigitalTwinBuilderFlow",
+            "description": "A Digital Twin Builder Flow."
+          },
+          {
+            "value": "AnomalyDetector",
+            "description": "An Anomaly Detector."
+          },
+          {
+            "value": "Map",
+            "description": "A Map."
+          },
+          {
+            "value": "Ontology",
+            "description": "An Ontology."
+          },
+          {
+            "value": "UserDataFunction",
+            "description": "A User Data Function."
+          },
+          {
+            "value": "GraphModel",
+            "description": "A GraphModel."
+          },
+          {
+            "value": "GraphQuerySet",
+            "description": "A Graph QuerySet."
+          },
+          {
+            "value": "SnowflakeDatabase",
+            "description": "A Snowflake Database to store Iceberg tables created from Snowflake account."
+          },
+          {
+            "value": "OperationsAgent",
+            "description": "A OperationsAgent."
+          },
+          {
+            "value": "CosmosDBDatabase",
+            "description": "A Cosmos DB Database."
+          },
+          {
+            "value": "EventSchemaSet",
+            "description": "An EventSchemaSet."
+          },
+          {
+            "value": "DataAgent",
+            "description": "A DataAgent."
+          },
+          {
+            "value": "MirroredCatalog",
+            "description": "A MirroredCatalog."
+          },
+          {
+            "value": "AppBackend",
+            "description": "An AppBackend."
+          },
+          {
+            "value": "OrgApp",
+            "description": "An Org App."
+          },
+          {
+            "value": "OrgAppAudience",
+            "description": "An Org App Audience."
+          },
+          {
+            "value": "DataBuildToolJob",
+            "description": "A DataBuildToolJob."
+          },
+          {
+            "value": "AzureDatabricksStorage",
+            "description": "A OneLake-backed storage item for Azure Databricks."
+          }
+        ]
+      },
+      "readOnly": false
+    },
+    "common.ItemPermissions": {
+      "type": "string",
+      "description": "Item permissions. Additional item permissions may be added over time.",
+      "enum": [
+        "Read",
+        "Write",
+        "Reshare",
+        "Explore",
+        "Execute"
+      ],
+      "x-ms-enum": {
+        "name": "ItemPermissions",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Read",
+            "description": "User can read the metadata about an item."
+          },
+          {
+            "value": "Write",
+            "description": "User can perform write operations on an item."
+          },
+          {
+            "value": "Reshare",
+            "description": "User can share an item with other users."
+          },
+          {
+            "value": "Explore",
+            "description": "User can build items on other items."
+          },
+          {
+            "value": "Execute",
+            "description": "User can execute and cancel item jobs."
+          }
+        ]
+      }
+    },
+    "common.PaginatedResponse": {
+      "properties": {
+        "continuationToken": {
+          "type": "string",
+          "description": "The token for the next result set batch. If there are no more records, it's removed from the response."
+        },
+        "continuationUri": {
+          "type": "string",
+          "description": "The URI of the next result set batch. If there are no more records, it's removed from the response."
+        }
+      }
+    },
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "$ref": "#/definitions/common.ErrorRelatedResource"
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    }
+  }
+}

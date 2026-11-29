@@ -1,0 +1,100 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "425",
+  "operation": "Tables_ListTables",
+  "method": "GET",
+  "path": "/v1/workspaces/{workspaceId}/lakehouses/{lakehouseId}/tables",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "lakehouseId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "query_parameters": {
+    "members": [
+      {
+        "name": "maxResults",
+        "type": "integer",
+        "required": false,
+        "format": "int32",
+        "minimum": 1,
+        "maximum": 100
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "continuationToken",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "continuationUri",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "data",
+            "type": "array",
+            "always_present": true,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "type",
+                  "type": "string",
+                  "always_present": true,
+                  "enum_ref": 108
+                },
+                {
+                  "name": "name",
+                  "type": "string",
+                  "always_present": true
+                },
+                {
+                  "name": "location",
+                  "type": "string",
+                  "always_present": true
+                },
+                {
+                  "name": "format",
+                  "type": "string",
+                  "always_present": true
+                }
+              ]
+            }
+          }
+        ],
+        "pagination": {
+          "collection_path": "data",
+          "continuation_uri_path": "continuationUri",
+          "continuation_token_path": "continuationToken",
+          "token_query_parameter": "continuationToken"
+        }
+      }
+    ]
+  }
+}

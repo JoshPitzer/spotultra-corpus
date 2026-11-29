@@ -1,0 +1,190 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "72",
+  "rules": "value-source-rules.json",
+  "choices": [
+    {
+      "at": "body:",
+      "choose": "exactly_one",
+      "applies": "always",
+      "selected_by": {
+        "member": "body:type",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "OnPremises",
+          "members": [
+            "body:loadBalancingSetting",
+            "body:allowCloudConnectionRefresh",
+            "body:allowCustomConnectors"
+          ],
+          "required": []
+        },
+        {
+          "value": "StreamingVirtualNetwork",
+          "members": [],
+          "required": []
+        },
+        {
+          "value": "VirtualNetwork",
+          "members": [
+            "body:capacityId",
+            "body:inactivityMinutesBeforeSleep",
+            "body:numberOfMemberGateways",
+            "body:maxMemberGatewayCount",
+            "body:minMemberGatewayCount"
+          ],
+          "required": []
+        },
+        {
+          "value": "OnPremisesPersonal",
+          "members": [],
+          "required": []
+        }
+      ],
+      "basis": "contract:discriminators"
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:gatewayId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/68",
+        "collection": "/v1/gateways",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].version",
+          "response:value[].virtualNetworkAzureResource.resourceGroupName",
+          "response:value[].virtualNetworkAzureResource.virtualNetworkName",
+          "response:value[].virtualNetworkAzureResource.subnetName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/69",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:type",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 286
+      },
+      "basis": "rule:enum-ref",
+      "meanings": {
+        "OnPremisesPersonal": [
+          "on-premises gateway (personal mode)"
+        ]
+      }
+    },
+    {
+      "member": "body:displayName",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:loadBalancingSetting",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 382
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:allowCloudConnectionRefresh",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:allowCustomConnectors",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:capacityId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/1",
+        "collection": "/v1/capacities",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].sku",
+          "response:value[].region"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        }
+      },
+      "basis": "rule:identity-name-owner"
+    },
+    {
+      "member": "body:inactivityMinutesBeforeSleep",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "The minutes of inactivity before the virtual network gateway goes into auto-sleep."
+      }
+    },
+    {
+      "member": "body:numberOfMemberGateways",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:maxMemberGatewayCount",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:minMemberGatewayCount",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    }
+  ]
+}

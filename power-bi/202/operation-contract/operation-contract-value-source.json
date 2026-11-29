@@ -1,0 +1,151 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "202",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:groupId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/132",
+        "collection": "/v1.0/myorg/groups",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].logAnalyticsWorkspace.resourceGroup",
+          "response:value[].logAnalyticsWorkspace.resourceName"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/133",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:reportId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/198",
+        "collection": "/v1.0/myorg/groups/{groupId}/reports",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].format",
+          "response:value[].webUrl",
+          "response:value[].embedUrl"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "path_parameters:groupId"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:name",
+      "required": true,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:targetWorkspaceId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/132",
+        "collection": "/v1.0/myorg/groups",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].logAnalyticsWorkspace.resourceGroup",
+          "response:value[].logAnalyticsWorkspace.resourceName"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/133",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "ruling:R-PBI-WORKSPACE",
+      "reason": "Source and target workspace ids identify Power BI workspaces the caller can access; the groups collection lists them."
+    },
+    {
+      "member": "body:targetModelId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/160",
+        "collection": "/v1.0/myorg/groups/{groupId}/datasets",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].configuredBy",
+          "response:value[].ContentProviderType",
+          "response:value[].createReportEmbedURL",
+          "response:value[].qnaEmbedURL",
+          "response:value[].webUrl",
+          "response:value[].targetStorageMode"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "body:targetWorkspaceId",
+            "fallback": "path_parameters:groupId",
+            "when_absent": "fallback"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "power-bi/161",
+            "returns": "response:id",
+            "unbound": [
+              {
+                "input": "path_parameters:groupId",
+                "why": "not-in-path"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "ruling:M-PBI-REPORT-CLONE-GROUP-MODEL",
+      "reason": "The dataset the clone binds to lives in the target workspace when targetWorkspaceId is given and otherwise in the consumer's own workspace; that workspace's datasets list returns it."
+    }
+  ]
+}

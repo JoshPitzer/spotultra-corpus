@@ -1,0 +1,157 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "102",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "tenant",
+      "paging": {
+        "by": "continuation",
+        "uri": "response:continuationUri",
+        "token": "response:continuationToken",
+        "token_query_parameter": "continuationToken"
+      },
+      "show": [
+        "response:value[].id",
+        "response:value[].type",
+        "response:value[].capacityName",
+        "response:value[].workspaceName"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].type",
+          "compare": "fixed_values",
+          "enum_ref": 10,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].workloadId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/101",
+            "collection": "/v1/admin/workloads",
+            "scope": "tenant",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].name",
+            "match_on": [
+              "response:value[].name",
+              "response:value[].publisher"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "basis": "ruling:R-WORKLOAD"
+          },
+          "filter": {
+            "input": "query_parameters:workloadId"
+          },
+          "applied": "filter"
+        },
+        {
+          "member": "response:value[].capacityId",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/9",
+            "collection": "/v1.0/myorg/admin/capacities",
+            "scope": "tenant",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName",
+              "response:value[].sku",
+              "response:value[].region"
+            ],
+            "paging": {
+              "by": "none"
+            },
+            "basis": "ruling:R-CAPACITY-ADMIN"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].capacityName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].workspaceId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/105",
+            "collection": "/v1/admin/workspaces",
+            "scope": "tenant",
+            "records": "response:workspaces[]",
+            "identity": "response:workspaces[].id",
+            "name": "response:workspaces[].name",
+            "match_on": [
+              "response:workspaces[].name"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "select_by": [
+              {
+                "member": "response:workspaces[].type",
+                "enum_ref": 15,
+                "filter": "query_parameters:type"
+              }
+            ],
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].workspaceName",
+          "compare": "value",
+          "applied": "after-reading"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "query_parameters:Type",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 251
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "query_parameters:workloadId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/101",
+        "collection": "/v1/admin/workloads",
+        "scope": "tenant",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].publisher"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        }
+      },
+      "basis": "ruling:R-WORKLOAD",
+      "reason": "A workload id identifies a Fabric workload; the admin workloads collection is the only list of workloads."
+    }
+  ]
+}

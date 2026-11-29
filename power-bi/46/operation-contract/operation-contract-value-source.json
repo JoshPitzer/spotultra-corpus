@@ -1,0 +1,73 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "46",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "tenant",
+      "paging": {
+        "by": "none"
+      },
+      "show": [
+        "response:value[].accessRight",
+        "response:value[].principalType",
+        "response:value[].identifier"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].accessRight",
+          "compare": "fixed_values",
+          "enum_ref": 81,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].identifier",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].principalType",
+          "compare": "fixed_values",
+          "enum_ref": 166,
+          "meanings": {
+            "App": [
+              "Service principal type"
+            ],
+            "User": [
+              "person",
+              "people"
+            ]
+          },
+          "applied": "after-reading"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:pipelineId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/45",
+        "collection": "/v1.0/myorg/admin/pipelines",
+        "scope": "tenant",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip",
+          "page_size": 5000
+        }
+      },
+      "basis": "rule:path-collection-list"
+    }
+  ]
+}

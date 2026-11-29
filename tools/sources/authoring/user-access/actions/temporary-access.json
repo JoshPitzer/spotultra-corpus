@@ -1,0 +1,196 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — user-access / temporary-access",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for temporary-access operations in the user-access API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/admin/workspaces/{workspaceId}/grantAdminTemporaryAccess": {
+      "post": {
+        "summary": "Grants admin temporary (24h) access to a user's 'My Workspace'.",
+        "description": "## Permissions\n\nThe caller must be a Fabric administrator or authenticate using a service principal.\n\n## Required Delegated Scopes\n\nTenant.ReadWrite.All\n\n## Limitations\n\nMaximum 25 requests per minute.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Workspaces"
+        ],
+        "operationId": "Workspaces_GrantAdminTemporaryAccess",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* EntityNotFound - The workspace ID doesn't exist or the workspace is not a 'My Workspace'.\n\n* InsufficientScopes - The caller doesn't have permissions to call the API.\n\n* BadRequest - Access to the personal workspace has already been granted.\n\n* Unauthorized - Only tenant admins and service principals with tenant admin role are authorized to call the API.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "grant",
+        "x-spotultra-spotultra-id": "318",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1/admin",
+        "x-spotultra-full-path": "/v1/admin/workspaces/{workspaceId}/grantAdminTemporaryAccess"
+      }
+    },
+    "/v1/admin/workspaces/{workspaceId}/removeAdminTemporaryAccess": {
+      "post": {
+        "summary": "Removes admin temporary access from a user's 'My Workspace'.",
+        "description": "## Permissions\n\nThe caller must be a Fabric administrator or authenticate using a service principal.\n\n## Required Delegated Scopes\n\nTenant.ReadWrite.All\n\n## Limitations\n\nMaximum 25 requests per minute.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Workspaces"
+        ],
+        "operationId": "Workspaces_RemoveAdminTemporaryAccess",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* EntityNotFound - The workspace ID doesn't exist or the workspace is not a 'My Workspace'.\n\n* InsufficientScopes - The caller doesn't have permissions to call the API.\n\n* BadRequest - The caller does not currently have access to the designated personal workspace.\n\n* Unauthorized - Only tenant admins and service principals with tenant admin role are authorized to call the API.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "remove",
+        "x-spotultra-spotultra-id": "566",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1/admin",
+        "x-spotultra-full-path": "/v1/admin/workspaces/{workspaceId}/removeAdminTemporaryAccess"
+      }
+    }
+  },
+  "definitions": {
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "$ref": "#/definitions/common.ErrorRelatedResource"
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    }
+  }
+}

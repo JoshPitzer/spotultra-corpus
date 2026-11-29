@@ -1,0 +1,240 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — dataflows / refresh-dataflow",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for refresh-dataflow operations in the dataflows API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1.0/myorg/groups/{groupId}/dataflows/{dataflowId}/refreshes": {
+      "post": {
+        "tags": [
+          "Dataflows"
+        ],
+        "summary": "Triggers a refresh for the specified dataflow.",
+        "description": "\nSupported email notification options are **MailOnFailure** and **NoNotification**. **MailOnCompletion** isn't supported.\n\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nDataflow.ReadWrite.All\n<br><br>",
+        "operationId": "Dataflows_RefreshDataflow",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "dataflowId",
+            "description": "The dataflow ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "refreshRequest",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/RefreshRequest"
+            }
+          },
+          {
+            "name": "processType",
+            "description": "Type of refresh process to use.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "default",
+              "processFull"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "refresh",
+        "x-spotultra-spotultra-id": "156",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/dataflows/{dataflowId}/refreshes"
+      }
+    },
+    "/v1.0/myorg/groups/{groupId}/dataflows/{dataflowId}/refreshSchedule": {
+      "patch": {
+        "tags": [
+          "Dataflows"
+        ],
+        "summary": "Creates or updates the refresh schedule for a specified dataflow.",
+        "description": "\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nDataflow.ReadWrite.All\n<br><br>",
+        "operationId": "Dataflows_UpdateRefreshSchedule",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "dataflowId",
+            "description": "The dataflow ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "refreshScheduleRequest",
+            "in": "body",
+            "description": "The dataflow refresh schedule to create or update",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/RefreshScheduleRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "update-refresh-schedule",
+        "x-spotultra-spotultra-id": "155",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/dataflows/{dataflowId}/refreshSchedule"
+      }
+    }
+  },
+  "definitions": {
+    "RefreshRequest": {
+      "description": "Power BI refresh request",
+      "properties": {
+        "notifyOption": {
+          "type": "string",
+          "description": "Mail notification options",
+          "enum": [
+            "NoNotification",
+            "MailOnFailure",
+            "MailOnCompletion"
+          ],
+          "x-ms-enum": {
+            "name": "NotifyOption",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "NoNotification",
+                "description": "No notification will be sent"
+              },
+              {
+                "value": "MailOnFailure",
+                "description": "A mail notification will be sent on refresh failure"
+              },
+              {
+                "value": "MailOnCompletion",
+                "description": "A mail notification indicating success or failure will be sent on refresh completion"
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "notifyOption"
+      ]
+    },
+    "RefreshScheduleRequest": {
+      "required": [
+        "value"
+      ],
+      "description": "Power BI refresh schedule request",
+      "properties": {
+        "value": {
+          "$ref": "#/definitions/RefreshSchedule"
+        }
+      }
+    },
+    "RefreshSchedule": {
+      "description": "A Power BI refresh schedule for [imported model](/power-bi/connect-data/refresh-data#datasets-in-import-mode)",
+      "properties": {
+        "days": {
+          "type": "array",
+          "description": "The days on which to execute the refresh",
+          "items": {
+            "type": "string",
+            "description": "Days of week",
+            "enum": [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Thursday",
+              "Friday",
+              "Saturday",
+              "Sunday"
+            ],
+            "x-ms-enum": {
+              "name": "days",
+              "modelAsExtensible": true
+            }
+          }
+        },
+        "times": {
+          "type": "array",
+          "description": "The times of day to execute the refresh",
+          "items": {
+            "type": "string",
+            "description": "A time of day in the format of `hh:mm`, where `hh` is the hour (from *00* to *23*) and `mm` is the minute (can only be *00* or *30*)."
+          }
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether the refresh is enabled"
+        },
+        "localTimeZoneId": {
+          "type": "string",
+          "description": "The ID of the time zone to use. For more information, see [Time zone info](/dotnet/api/system.timezoneinfo.id)."
+        },
+        "notifyOption": {
+          "type": "string",
+          "description": "The notification option on termination of a scheduled refresh. Service principals only support the `NoNotification` value.",
+          "enum": [
+            "NoNotification",
+            "MailOnFailure"
+          ],
+          "x-ms-enum": {
+            "name": "ScheduleNotifyOption",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "NoNotification",
+                "description": "No notification will be sent"
+              },
+              {
+                "value": "MailOnFailure",
+                "description": "A mail notification will be sent on refresh failure"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

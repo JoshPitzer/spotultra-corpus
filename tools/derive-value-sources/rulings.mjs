@@ -1,0 +1,122 @@
+import { publishedLabel, recordKind } from "./published-labels.mjs";
+import { fail, readJson } from "./files.mjs";
+import { CONFIG, ORDERED, RULING_GROUPS, RULING_REPORT_ORDER } from "./settings.mjs";
+
+export function loadRulings(file, kinds) {
+  const rulings = readJson(file);
+  if (rulings.document !== "operation-contract-value-source-rulings") fail("rulings_document", file);
+  const unknownKeys = Object.keys(rulings).filter((key) => !["document", ...RULING_GROUPS].includes(key));
+  if (unknownKeys.length) fail("rulings_key_unknown", unknownKeys);
+  const missingGroups = RULING_GROUPS.filter((group) => !Array.isArray(rulings[group]));
+  if (missingGroups.length) fail("rulings_group_missing", missingGroups);
+  const ids = new Set();
+  for (const group of RULING_GROUPS) {
+    for (const row of rulings[group]) {
+      if (row === null || typeof row !== "object" || Array.isArray(row)) fail("ruling_invalid", { group, row });
+      if (!row.id || ids.has(row.id)) fail("ruling_id_invalid", row.id ?? row);
+      if (typeof row.reason !== "string" || row.reason.length < CONFIG.minimum_ruling_reason_length) fail("ruling_reason_missing", row.id);
+      if (row.kind !== undefined && !kinds.includes(row.kind)) fail("ruling_kind_invalid", row.id);
+      ids.add(row.id);
+      if (row.flags !== undefined && (typeof row.flags !== "string" || !/^[imsu]*$/.test(row.flags) || new Set(row.flags).size !== row.flags.length)) fail("ruling_flags_invalid", { id: row.id, flags: row.flags, allowed: "i, m, s, u" });
+      if (row.pattern) row.regex = new RegExp(row.pattern, row.flags ?? "");
+      if (row.name_pattern) row.nameRegex = new RegExp(row.name_pattern);
+      if (row.member_pattern) row.memberRegex = new RegExp(row.member_pattern);
+      row.used = 0;
+    }
+  }
+  for (const row of rulings.handover_contexts ?? []) {
+    if (typeof row.evidence !== "string" || row.evidence.length < CONFIG.handover_evidence_minimum) fail("handover_context_evidence_missing", row.id);
+  }
+  for (const row of rulings.match_filters ?? []) {
+    const texts = [row.input, row.between, row.after, row.join];
+    const escapes = Array.isArray(row.escape) && row.escape.every((entry) => typeof entry?.text === "string" && entry.text.length > 0 && typeof entry.as === "string" && entry.as.length > 0);
+    if (!Array.isArray(row.collections) || !row.collections.length || texts.some((text) => typeof text !== "string" || text.length === 0) || !escapes) fail("match_filter_ruling_invalid", row.id);
+  }
+  for (const row of rulings.resources ?? []) {
+    if (row.lookup === undefined) continue;
+    const lists = row.lookup.lists;
+    if (row.kind !== recordKind("record_gap") || typeof row.lookup.sibling !== "string" || lists === null || typeof lists !== "object" || !Object.keys(lists).length) fail("lookup_ruling_invalid", row.id);
+  }
+  const requirements = (list) => Array.isArray(list) && list.length > 0 && list.every((entry) => typeof entry?.member === "string" && Array.isArray(entry.values) && entry.values.length > 0);
+  for (const row of rulings.record_rules ?? []) {
+    const stated = [row.requires, row.excludes].filter((list) => list !== undefined);
+    if (typeof row.operation !== "string" || typeof row.member !== "string" || !stated.length || !stated.every(requirements)) fail("record_rule_ruling_invalid", row.id);
+  }
+  for (const row of rulings.sign_in_names ?? []) {
+    const named = Array.isArray(row.operations) && row.operations.length > 0 && row.operations.every((operation) => typeof operation === "string");
+    if (typeof row.operation !== "string" || typeof row.member !== "string" || typeof row.for !== "string" || !named) fail("sign_in_name_ruling_invalid", row.id);
+  }
+  for (const row of rulings.value_names ?? []) {
+    const names = row.names !== null && typeof row.names === "object" && !Array.isArray(row.names) ? Object.values(row.names) : [];
+    const named = (list) => Array.isArray(list) && list.length > 0 && list.every((name) => typeof name === "string" && name.length > 0);
+    if (!Array.isArray(row.enums) || !row.enums.length || !row.enums.every(Number.isInteger) || !names.length || !names.every(named)) fail("value_name_ruling_invalid", row.id);
+  }
+  for (const row of rulings.condition_resources ?? []) {
+    if (row.values === undefined && row.names === undefined) continue;
+    const scalars = Array.isArray(row.values) && row.values.length > 0 && row.values.every((value) => ["string", "number", "boolean"].includes(typeof value));
+    const named = row.names === undefined || row.names !== null && typeof row.names === "object" && Object.entries(row.names).every(([value, names]) => scalars && row.values.some((allowed) => String(allowed) === value) && Array.isArray(names) && names.length > 0 && names.every((name) => typeof name === "string" && name.length > 0));
+    if (!scalars || !named || row.exclude !== undefined || row.compare !== undefined) fail("condition_values_ruling_invalid", row.id);
+  }
+  for (const row of rulings.stated_text ?? []) {
+    if (typeof row.pattern !== "string" || row.pattern.length === 0) fail("stated_text_pattern_missing", row.id);
+    if (row.compare !== undefined && !ORDERED.text_compare.includes(row.compare)) fail("stated_text_compare_invalid", { id: row.id, compare: publishedLabel("compare", row.compare), allowed: ORDERED.text_compare });
+  }
+  for (const row of rulings.service_refusals ?? []) {
+    const texts = [row.operation, row.member, row.error_code, row.correction, row.evidence];
+    const values = Array.isArray(row.values) && row.values.length > 0 && row.values.every((value) => ["string", "number", "boolean"].includes(typeof value)) && new Set(row.values.map((value) => JSON.stringify(value))).size === row.values.length;
+    if (texts.some((text) => typeof text !== "string" || text.length === 0) || !values || !Number.isSafeInteger(row.http_status)) fail("service_refusal_ruling_invalid", row.id);
+  }
+  return rulings;
+}
+
+export const allRulings = (rulings) => RULING_REPORT_ORDER.flatMap((group) => rulings[group] ?? []);
+
+export function serviceRefusals(rulings, key) {
+  return (rulings.service_refusals ?? []).filter((row) => row.operation === key).map((row) => {
+    row.used += 1;
+    return { member: row.member, values: row.values, http_status: row.http_status, error_code: row.error_code, correction: row.correction, evidence: row.evidence };
+  });
+}
+
+export function nameRuling(rulings, input, host) {
+  return (rulings.names ?? []).find(
+    (row) =>
+      row.section === input.section &&
+      (row.host === undefined || row.host === host) &&
+      (row.regex ? row.regex.test(input.leaf) : row.name === input.leaf),
+  );
+}
+
+export function memberRuling(rulings, key, member) {
+  return (rulings.members ?? []).find(
+    (row) =>
+      (row.operation === key || (row.operations ?? []).includes(key)) &&
+      (row.member === member ||
+        (row.memberRegex !== undefined && row.memberRegex.test(member)) ||
+        (row.members ?? []).includes(member) ||
+        (row.member_prefixes ?? []).some((prefix) => member.startsWith(prefix))),
+  );
+}
+
+export function collectionRuling(rulings, collection, parameter, key) {
+  return (rulings.collections ?? []).find(
+    (row) =>
+      row.collection === collection &&
+      (row.parameter === undefined || row.parameter === parameter) &&
+      (row.operations === undefined || row.operations.includes(key)),
+  );
+}
+
+export function resourceRuling(rulings, input, host, admin) {
+  return (rulings.resources ?? []).find(
+    (row) =>
+      (row.name !== undefined
+        ? row.name === input.leaf
+        : row.names !== undefined
+          ? row.names.includes(input.leaf)
+          : row.nameRegex.test(input.name)) &&
+      (row.section === undefined || row.section === input.section) &&
+      (row.host === undefined || row.host === host) &&
+      (row.scope === undefined || row.scope === (admin ? "admin" : "non-admin")),
+  );
+}

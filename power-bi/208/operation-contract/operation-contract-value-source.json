@@ -1,0 +1,183 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "208",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:groupId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/132",
+        "collection": "/v1.0/myorg/groups",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].logAnalyticsWorkspace.resourceGroup",
+          "response:value[].logAnalyticsWorkspace.resourceName"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/133",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:reportId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/198",
+        "collection": "/v1.0/myorg/groups/{groupId}/reports",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].format",
+          "response:value[].webUrl",
+          "response:value[].embedUrl"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "path_parameters:groupId"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:accessLevel",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 177
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:datasetId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/160",
+        "collection": "/v1.0/myorg/groups/{groupId}/datasets",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].configuredBy",
+          "response:value[].ContentProviderType",
+          "response:value[].createReportEmbedURL",
+          "response:value[].qnaEmbedURL",
+          "response:value[].webUrl",
+          "response:value[].targetStorageMode"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "path_parameters:groupId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "power-bi/161",
+            "returns": "response:id",
+            "unbound": [
+              {
+                "input": "path_parameters:groupId",
+                "why": "not-in-path"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner"
+    },
+    {
+      "member": "body:allowSaveAs",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:identities[].username",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:identities[].auditableContext",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:identities[].datasets",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:identities[].roles",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:identities[].customData",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:identities[].identityBlob.value",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:identities[].reports",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:lifetimeInMinutes",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "The maximum lifetime of the token in minutes, starting from the time it was generated."
+      }
+    }
+  ]
+}

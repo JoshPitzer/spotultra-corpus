@@ -1,0 +1,83 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "837",
+  "operation": "Activation_Activate",
+  "method": "POST",
+  "path": "/v1/workspaces/{workspaceId}/policySets/{policySetId}/activate",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "policySetId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "query_parameters": {
+    "members": [
+      {
+        "name": "allowReplace",
+        "type": "boolean",
+        "required": false
+      }
+    ]
+  },
+  "body": {
+    "required": true,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "scopeType",
+        "type": "string",
+        "required": true,
+        "enum_ref": 360
+      },
+      {
+        "name": "capacityId",
+        "type": "string",
+        "required": false,
+        "format": "uuid"
+      }
+    ],
+    "discriminators": [
+      {
+        "path": "scopeType",
+        "ownership": "person_owned",
+        "branches": [
+          {
+            "value": "Capacity",
+            "members": [
+              "capacityId"
+            ],
+            "required": [
+              "capacityId"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        }
+      }
+    ]
+  }
+}

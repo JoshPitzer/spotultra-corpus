@@ -1,0 +1,69 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "429",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:name",
+      "required": true,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:targetPrivateLinkResourceId",
+      "required": true,
+      "kind": "gap",
+      "gap": "external:azure-resource-manager",
+      "basis": "ruling:N-B-AZURE",
+      "reason": "The value identifies an Azure resource (subscription, private-link resource, Key Vault key or resource id). Azure Resource Manager and Key Vault are not part of this corpus."
+    },
+    {
+      "member": "body:targetSubresourceType",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:requestMessage",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:targetFQDNs",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    }
+  ]
+}

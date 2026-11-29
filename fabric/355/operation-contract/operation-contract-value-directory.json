@@ -1,0 +1,43 @@
+{
+  "document": "operation-contract-value-directory",
+  "plane": "Fabric",
+  "spotultra_id": "355",
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "instruction": "Resolve the workspace named by the task from mapped earlier results and copy its identifier. If the task does not identify the intended workspace, ask which workspace in business terms; never guess or ask for an opaque identifier."
+    },
+    {
+      "member": "path_parameters:itemId",
+      "instruction": "Resolve the item named by the task from mapped earlier results and copy its identifier. If the task does not identify the intended item, ask which item in business terms; never guess or ask for an opaque identifier."
+    },
+    {
+      "member": "query_parameters:dataAccessRoleConflictPolicy",
+      "instruction": "For this operation, use the conflict policy the task requires, matched to the value that carries it. When the task record stated no conflict policy, leave this unfilled."
+    },
+    {
+      "member": "query_parameters:preview",
+      "instruction": "This operation's captured Microsoft route fixes preview to true. Send exactly true. This value is fixed by the route, so never ask the person for it and never infer a different value from task wording."
+    },
+    {
+      "member": "body:name",
+      "instruction": "Use the data-access role name the task establishes. Microsoft accepts only letters and digits and requires the first character to be a letter — `^[A-Za-z][A-Za-z0-9]*$` — and refuses anything else with `400 RequestBodyValidationFailed`. If the recorded name does not satisfy that rule, report it and ask for a conforming name in business terms; never rewrite, truncate, or strip characters from the recorded name to make it fit, and never invent one."
+    },
+    {
+      "member": "body:kind",
+      "instruction": "For this operation, use the role kind, matched to the value that carries it, only where a role kind is being included. Where none is being included, leave this unfilled."
+    },
+    {
+      "member": "body:decisionRules",
+      "instruction": "Build the required rules from the recorded access policy. For each rule, use the form's fixed effect and exactly two permission scopes: the recorded OneLake paths in the path scope and the recorded access in the action scope, mapped through the form. Add row or column constraints only when established, using documented table paths and recorded predicates or columns. If the required scope or access is missing, ask for it in business terms; never invent a rule."
+    },
+    {
+      "member": "body:members.fabricItemMembers",
+      "instruction": "Where the role includes Fabric-item members, create one entry per recorded item-access condition and map its access through the form. Build each `sourcePath` as `<workspaceId>/<itemId>` from this same request's own recorded path values — Microsoft refuses a path naming any other item with `400 RequestBodyValidationFailed`. Never guess identifiers. Microsoft requires the members wrapper on every call, so where the task establishes only Microsoft Entra members leave this list unfilled and still send the wrapper."
+    },
+    {
+      "member": "body:members.microsoftEntraMembers",
+      "instruction": "Where the role includes Microsoft Entra members, create one entry per recorded member, copying its tenant and object identifiers from mapped earlier results and mapping its recorded object kind through the form. Otherwise leave this unfilled; never guess or request opaque identifiers. Microsoft requires the members wrapper on every call, so a role with no Entra member still sends the wrapper carrying whatever member lists the task establishes."
+    }
+  ]
+}

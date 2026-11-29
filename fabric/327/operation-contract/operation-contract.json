@@ -1,0 +1,76 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "327",
+  "operation": "BackgroundJobs_RunOnDemandRefreshGraph",
+  "method": "POST",
+  "path": "/v1/workspaces/{workspaceId}/graphModels/{graphModelId}/jobs/refreshGraph/instances",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "graphModelId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        }
+      },
+      {
+        "status": 202,
+        "lifecycle": {
+          "kind": "accepted_with_reconciliation_read",
+          "read": {
+            "plane": "Fabric",
+            "spotultra_id": "368",
+            "target": {
+              "kind": "response_location",
+              "header": "Location",
+              "retry_after_header": "Retry-After"
+            },
+            "bindings": [
+              {
+                "from": "path:workspaceId",
+                "to": "path:workspaceId"
+              },
+              {
+                "from": "path:graphModelId",
+                "to": "path:itemId"
+              }
+            ],
+            "completion": {
+              "path": "response:status",
+              "pending_values": [
+                "NotStarted",
+                "InProgress"
+              ],
+              "succeeded_values": [
+                "Completed",
+                "Deduped"
+              ],
+              "failed_values": [
+                "Failed",
+                "Cancelled"
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

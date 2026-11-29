@@ -1,0 +1,586 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — tenant-inventory-audit / admin-datasets",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for admin-datasets operations in the tenant-inventory-audit API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1.0/myorg/admin/datasets": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Returns a list of datasets for the organization.",
+        "description": "\n## Permissions\n\n- The user must be a Fabric administrator or authenticate using a service principal.\n- Delegated permissions are supported.\n\nWhen running under service prinicipal authentication, an app **must not** have any admin-consent required premissions for Power BI set on it in the Azure portal. \n\n## Required Scope\n\nTenant.Read.All or Tenant.ReadWrite.All\n\nRelevant only when authenticating via a standard delegated admin access token. Must not be present when authentication via a service principal is used.\n\n## Limitations\n\nMaximum 50 requests per hour or 5 requests per minute, per tenant.\n<br><br>",
+        "operationId": "Datasets_GetDatasetsAsAdmin",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "$filter",
+            "in": "query",
+            "description": "Returns a subset of a results based on [Odata](https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part2-url-conventions.html#sec_SystemQueryOptions) filter query parameter condition.",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "$top",
+            "in": "query",
+            "description": "Returns only the first n results",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "$skip",
+            "in": "query",
+            "description": "Skips the first n results",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/AdminDatasets"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "25",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/admin/datasets"
+      }
+    },
+    "/v1.0/myorg/admin/datasets/{datasetId}/datasources": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Returns a list of data sources for the specified dataset.",
+        "description": "\n\n## Permissions\n\n- The user must be a Fabric administrator or authenticate using a service principal. \n- Delegated permissions are supported.\n\nWhen running under service prinicipal authentication, an app **must not** have any admin-consent required premissions for Power BI set on it in the Azure portal.\n\n## Required Scope\n\nTenant.Read.All or Tenant.ReadWrite.All\n\nRelevant only when authenticating via a standard delegated admin access token. Must not be present when authentication via a service principal is used.\n\n## Limitations\n\nMaximum 300 requests per hour.\n<br><br>",
+        "operationId": "Datasets_GetDatasourcesAsAdmin",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "datasetId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Datasources"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "datasources",
+        "x-spotultra-spotultra-id": "26",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/admin/datasets/{datasetId}/datasources"
+      }
+    }
+  },
+  "definitions": {
+    "AdminDatasets": {
+      "description": "A dataset odata list wrapper",
+      "properties": {
+        "@odata.context": {
+          "type": "string",
+          "description": "OData context",
+          "x-spotultra-name-semantics": "literal"
+        },
+        "value": {
+          "type": "array",
+          "description": "The datasets",
+          "items": {
+            "$ref": "#/definitions/AdminDataset"
+          }
+        }
+      }
+    },
+    "AdminDataset": {
+      "description": "A Power BI dataset returned by Admin APIs. The API returns a subset of the following list of dataset properties. The subset depends on the API called, caller permissions, and the availability of the data in the Power BI database.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/DatasetBaseProperties"
+        },
+        {
+          "$ref": "#/definitions/DatasetNavigationProperties"
+        },
+        {
+          "$ref": "#/definitions/DatasetSecurityProperties"
+        },
+        {
+          "$ref": "#/definitions/DatasetUserProperties"
+        },
+        {
+          "$ref": "#/definitions/DatasetMiscProperties"
+        },
+        {
+          "$ref": "#/definitions/DatasetStorageMode"
+        },
+        {
+          "$ref": "#/definitions/DatasetWorkspaceIdProperty"
+        },
+        {
+          "properties": {
+            "queryScaleOutSettings": {
+              "$ref": "#/definitions/DatasetQueryScaleOutSettings"
+            }
+          }
+        }
+      ]
+    },
+    "DatasetBaseProperties": {
+      "required": [
+        "id"
+      ],
+      "description": "A Power BI dataset. The API returns a subset of the following list of dataset properties. The subset depends on the API called, caller permissions, and the availability of the data in the Power BI database.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The dataset ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "The dataset name"
+        },
+        "configuredBy": {
+          "type": "string",
+          "description": "The dataset owner"
+        },
+        "createdDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The dataset creation date and time"
+        },
+        "ContentProviderType": {
+          "type": "string",
+          "description": "The content provider type for the semantic model.\n\nThe following ContentProviderTypes are stored in the tenant home region:\n\n| ContentProviderType |\n|-|\n| Excel |\n| CSV |\n| UsageMetricsUserReport |\n| UsageMetricsUserDashboard |\n| RealTimeInPushMode |\n| RealTimeInPubNubMode |\n| RealTimeInStreamingMode |\n\nThe following ContentProviderTypes are stored in the Capacity region:\n\n| ContentProviderType |\n|-|\n| PowerBIDesktop |\n| PowerBIModelingService |\n| PbixInImportMode |\n| PbixInDirectQueryMode |\n| PbixInCompositeMode |\n| InImportMode |\n| InDirectQueryMode |\n| InCompositeMode |"
+        },
+        "description": {
+          "type": "string",
+          "description": "The dataset description"
+        },
+        "upstreamDataflows": {
+          "type": "array",
+          "description": "The list of all the dataflows this item depends on",
+          "items": {
+            "$ref": "#/definitions/DependentDataflow"
+          }
+        }
+      }
+    },
+    "DependentDataflow": {
+      "description": "A Power BI dependent dataflow",
+      "properties": {
+        "targetDataflowId": {
+          "type": "string",
+          "description": "The target dataflow ID"
+        },
+        "groupId": {
+          "type": "string",
+          "description": "The target group ID"
+        }
+      }
+    },
+    "DatasetNavigationProperties": {
+      "description": "A list of navigation related properties of a dataset.",
+      "properties": {
+        "createReportEmbedURL": {
+          "type": "string",
+          "description": "The dataset create report embed URL"
+        },
+        "qnaEmbedURL": {
+          "type": "string",
+          "description": "The dataset Q&A embed URL"
+        },
+        "webUrl": {
+          "type": "string",
+          "description": "The web URL of the dataset"
+        }
+      }
+    },
+    "DatasetSecurityProperties": {
+      "description": "A list of security related properties of a Power BI dataset.",
+      "properties": {
+        "isEffectiveIdentityRequired": {
+          "type": "boolean",
+          "description": "Whether the dataset requires an effective identity, which you must send in a [GenerateToken](/rest/api/power-bi/embed-token/generate-token) API call."
+        },
+        "isEffectiveIdentityRolesRequired": {
+          "type": "boolean",
+          "description": "Whether row-level security is defined inside the Power BI .pbix file. If so, you must specify a role."
+        },
+        "isOnPremGatewayRequired": {
+          "type": "boolean",
+          "description": "Whether the dataset requires an on-premises data gateway"
+        },
+        "Encryption": {
+          "$ref": "#/definitions/Encryption"
+        }
+      }
+    },
+    "Encryption": {
+      "description": "Encryption information for a dataset",
+      "properties": {
+        "EncryptionStatus": {
+          "type": "string",
+          "description": "Dataset encryption status",
+          "enum": [
+            "Unknown",
+            "NotSupported",
+            "InSyncWithWorkspace",
+            "NotInSyncWithWorkspace"
+          ],
+          "x-ms-enum": {
+            "name": "EncryptionStatus",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "Unknown",
+                "description": "The encryption status is unknown due to dataset corruption"
+              },
+              {
+                "value": "NotSupported",
+                "description": "Encryption isn't supported for this dataset"
+              },
+              {
+                "value": "InSyncWithWorkspace",
+                "description": "Encryption is supported and is in sync with the encryption settings"
+              },
+              {
+                "value": "NotInSyncWithWorkspace",
+                "description": "Encryption is supported but isn't in sync with the encryption settings"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "DatasetUserProperties": {
+      "properties": {
+        "users": {
+          "type": "array",
+          "description": "(Empty value) The dataset user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI item (such as a report or a dashboard) by using the [Get Dataset Users as Admin](/rest/api/power-bi/admin/datasets-get-dataset-users-as-admin) API, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API with the `getArtifactUsers` parameter.",
+          "items": {
+            "$ref": "#/definitions/DatasetUser"
+          }
+        }
+      }
+    },
+    "DatasetUser": {
+      "required": [
+        "datasetUserAccessRight"
+      ],
+      "description": "A Power BI user access right entry for a dataset",
+      "properties": {
+        "datasetUserAccessRight": {
+          "type": "string",
+          "description": "The access right that the user has for the dataset (permission level)",
+          "enum": [
+            "None",
+            "Read",
+            "ReadWrite",
+            "ReadReshare",
+            "ReadWriteReshare",
+            "ReadExplore",
+            "ReadReshareExplore",
+            "ReadWriteExplore",
+            "ReadWriteReshareExplore"
+          ],
+          "x-ms-enum": {
+            "name": "DatasetUserAccessRight",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "None",
+                "description": "Removes permission to the content in the dataset"
+              },
+              {
+                "value": "Read",
+                "description": "Grants Read access to the content in the dataset"
+              },
+              {
+                "value": "ReadWrite",
+                "description": "Grants Read and Write access to the content in the dataset"
+              },
+              {
+                "value": "ReadReshare",
+                "description": "Grants Read and Reshare access to the content in the dataset"
+              },
+              {
+                "value": "ReadWriteReshare",
+                "description": "Grants Read, Write, and Reshare access to the content in the dataset"
+              },
+              {
+                "value": "ReadExplore",
+                "description": "Grants Read and Explore access to the content in the dataset"
+              },
+              {
+                "value": "ReadReshareExplore",
+                "description": "Grants Read, Reshare, and Explore access to the content in the dataset"
+              },
+              {
+                "value": "ReadWriteExplore",
+                "description": "Grants Read, Write, and Explore access to the content in the dataset"
+              },
+              {
+                "value": "ReadWriteReshareExplore",
+                "description": "Grants Read, Write, Reshare, and Explore access to the content in the dataset"
+              }
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/User"
+        }
+      ]
+    },
+    "User": {
+      "required": [
+        "principalType",
+        "identifier"
+      ],
+      "description": "A Power BI user",
+      "properties": {
+        "emailAddress": {
+          "type": "string",
+          "description": "Email address of the user"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name of the principal"
+        },
+        "identifier": {
+          "type": "string",
+          "description": "Identifier of the principal"
+        },
+        "graphId": {
+          "type": "string",
+          "description": "Identifier of the principal in Microsoft Graph. Only available for admin APIs."
+        },
+        "userType": {
+          "type": "string",
+          "description": "Type of the user."
+        },
+        "principalType": {
+          "$ref": "#/definitions/PrincipalType"
+        },
+        "profile": {
+          "$ref": "#/definitions/ServicePrincipalProfile"
+        }
+      }
+    },
+    "PrincipalType": {
+      "type": "string",
+      "description": "The principal type",
+      "enum": [
+        "None",
+        "User",
+        "Group",
+        "App"
+      ],
+      "x-ms-enum": {
+        "name": "PrincipalType",
+        "modelAsExtensible": true,
+        "values": [
+          {
+            "value": "None",
+            "description": "No principal type. Use for whole organization level access."
+          },
+          {
+            "value": "User",
+            "description": "User principal type"
+          },
+          {
+            "value": "Group",
+            "description": "Group principal type"
+          },
+          {
+            "value": "App",
+            "description": "Service principal type"
+          }
+        ]
+      }
+    },
+    "ServicePrincipalProfile": {
+      "required": [
+        "id"
+      ],
+      "description": "A Power BI service principal profile. Only relevant for [Power BI Embedded multi-tenancy solution](/power-bi/developer/embedded/embed-multi-tenancy).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The service principal profile ID"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The service principal profile name"
+        }
+      }
+    },
+    "DatasetMiscProperties": {
+      "description": "A list of miscellaneous properties returned for a dataset. Returned by User and Admin APIs.",
+      "properties": {
+        "addRowsAPIEnabled": {
+          "type": "boolean",
+          "description": "Whether the dataset allows adding new rows"
+        },
+        "isRefreshable": {
+          "type": "boolean",
+          "description": "This field returns `true` when the dataset is either recently refreshed or is configured for automatic refresh, with the connection mode specifically set to 'Import'. The value will return `false` for other connection modes, such as 'DirectQuery' and 'LiveConnection', regardless of whether the dataset is manually refreshed or is set up for automatic refresh."
+        },
+        "isInPlaceSharingEnabled": {
+          "type": "boolean",
+          "description": "Whether the dataset can be shared with external users to be consumed in their own tenant"
+        }
+      }
+    },
+    "DatasetStorageMode": {
+      "properties": {
+        "targetStorageMode": {
+          "type": "string",
+          "description": "The dataset storage mode"
+        }
+      }
+    },
+    "DatasetWorkspaceIdProperty": {
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The dataset workspace ID. This property will be returned only in GetDatasetsAsAdmin."
+        }
+      }
+    },
+    "DatasetQueryScaleOutSettings": {
+      "description": "Query scale-out settings of a dataset",
+      "properties": {
+        "autoSyncReadOnlyReplicas": {
+          "type": "boolean",
+          "description": "Whether the dataset automatically syncs read-only replicas"
+        },
+        "maxReadOnlyReplicas": {
+          "type": "integer",
+          "minimum": -1,
+          "maximum": 64,
+          "description": "Maximum number of read-only replicas for the dataset (0-64, -1 for automatic number of replicas)"
+        }
+      }
+    },
+    "Datasources": {
+      "description": "The OData response wrapper for a Power BI data source collection",
+      "properties": {
+        "@odata.context": {
+          "type": "string",
+          "description": "OData context",
+          "x-spotultra-name-semantics": "literal"
+        },
+        "value": {
+          "type": "array",
+          "description": "The data source collection",
+          "items": {
+            "$ref": "#/definitions/Datasource"
+          }
+        }
+      }
+    },
+    "Datasource": {
+      "description": "A Power BI data source",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "(Deprecated) The data source name. Available only for DirectQuery."
+        },
+        "connectionString": {
+          "type": "string",
+          "description": "(Deprecated) The data source connection string. Available only for DirectQuery."
+        },
+        "datasourceType": {
+          "type": "string",
+          "description": "The data source type"
+        },
+        "connectionDetails": {
+          "$ref": "#/definitions/DatasourceConnectionDetails"
+        },
+        "gatewayId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The bound gateway ID, which is empty when not bound to a gateway. When using a gateway cluster, the gateway ID refers to the primary (first) gateway in the cluster and is similar to the gateway cluster ID."
+        },
+        "datasourceId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The bound data source ID, which is empty when not bound to a gateway"
+        }
+      }
+    },
+    "DatasourceConnectionDetails": {
+      "description": "The Power BI data source connection details. See examples in [Get Datasources](/rest/api/power-bi/datasets/get-datasources#examples) or [Get Datasources In Group](/rest/api/power-bi/datasets/get-datasources-in-group#examples).",
+      "properties": {
+        "server": {
+          "type": "string",
+          "description": "The connection server"
+        },
+        "database": {
+          "type": "string",
+          "description": "The connection database"
+        },
+        "url": {
+          "type": "string",
+          "description": "The connection URL"
+        },
+        "path": {
+          "type": "string",
+          "description": "The connection path"
+        },
+        "kind": {
+          "type": "string",
+          "description": "The connection kind"
+        },
+        "account": {
+          "type": "string",
+          "description": "The connection account"
+        },
+        "domain": {
+          "type": "string",
+          "description": "The connection domain"
+        },
+        "emailAddress": {
+          "type": "string",
+          "description": "The connection email address"
+        },
+        "loginServer": {
+          "type": "string",
+          "description": "The connection login server"
+        },
+        "classInfo": {
+          "type": "string",
+          "description": "The connection class information"
+        }
+      }
+    }
+  }
+}

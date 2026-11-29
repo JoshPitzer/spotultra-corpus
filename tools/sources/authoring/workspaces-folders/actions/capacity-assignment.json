@@ -1,0 +1,453 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — workspaces-folders / capacity-assignment",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for capacity-assignment operations in the workspaces-folders API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/workspaces/{workspaceId}/assignToCapacity": {
+      "post": {
+        "summary": "Assigns the specified workspace to the specified capacity.",
+        "description": "## Permissions\n\n- The caller must have *contributor* permissions or be an capacity Admin. \n- The caller must have *admin* workspace role.\n\n## Required Scope\n\nCapacity.ReadWrite.All and Workspace.ReadWrite.All\n\n## Limitations \n\n- Fabric items (non-PowerBI) don't support migration across region. For more information see [moving data around](/fabric/admin/portal-workspaces#moving-data-around). \n- Workspaces with Fabric items (non-PowerBI) can only be assigned to Fabric, Fabric trial or Power BI Premium capacity. For more information see [Microsoft Fabric license types](/fabric/enterprise/licenses#microsoft-fabric-license-types).\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Workspaces"
+        ],
+        "operationId": "Workspaces_AssignToCapacity",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "assignWorkspaceToCapacityRequest",
+            "description": "Assign to capacity parameters",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/platform.AssignWorkspaceToCapacityRequest"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Request accepted, assignment is in progress."
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* UnknownError - An error occurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "assign",
+        "x-spotultra-spotultra-id": "153",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/assignToCapacity"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/unassignFromCapacity": {
+      "post": {
+        "summary": "Unassigns the specified workspace from capacity.",
+        "description": "## Permissions\n\n The caller must have *admin* role on the workspace. \n\n## Required Delegated Scopes\n\nCapacity.ReadWrite.All and Workspace.ReadWrite.All\n\n## Limitations \n\n Workspaces with Fabric items (non-PowerBI) cannot be unassigned from capacity of supported type. For more information see: [moving data around](/fabric/admin/portal-workspaces#moving-data-around).\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Workspaces"
+        ],
+        "operationId": "Workspaces_UnassignFromCapacity",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Request accepted, unassignment is in progress."
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* UnknownError - An error occurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "unassign",
+        "x-spotultra-spotultra-id": "635",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/unassignFromCapacity"
+      }
+    },
+    "/v1.0/myorg/groups/{groupId}/AssignToCapacity": {
+      "post": {
+        "tags": [
+          "Capacities"
+        ],
+        "summary": "Assigns the specified workspace to the specified capacity.",
+        "description": "\nTo unassign **My workspace** from a capacity, provide an empty GUID (`00000000-0000-0000-0000-000000000000`) as the `capacityId`.\n\n## Permissions\n\n- The user must have administrator rights or assign permissions on the capacity.\n- This API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nCapacity.ReadWrite.All and Workspace.ReadWrite.All\n<br><br>",
+        "operationId": "Groups_AssignToCapacity",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "description": "The workspace ID",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "requestParameters",
+            "in": "body",
+            "description": "Assign to capacity parameters",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AssignToCapacityRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "assign",
+        "x-spotultra-spotultra-id": "137",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/AssignToCapacity"
+      }
+    },
+    "/v1.0/myorg/groups/{groupId}/CapacityAssignmentStatus": {
+      "get": {
+        "tags": [
+          "Capacities"
+        ],
+        "summary": "Gets the status of the assignment-to-capacity operation for the specified workspace.",
+        "description": "\n## Permissions\n\n- The user must have administrator rights or assign permissions on the capacity.\n- This API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nWorkspace.Read.All and Workspace.ReadWrite.All\n<br><br>",
+        "operationId": "Groups_CapacityAssignmentStatus",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "description": "The workspace ID",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/WorkspaceCapacityAssignmentStatus"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "status",
+        "x-spotultra-spotultra-id": "139",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/CapacityAssignmentStatus"
+      }
+    },
+    "/v1.0/myorg/AssignToCapacity": {
+      "post": {
+        "tags": [
+          "Capacities"
+        ],
+        "summary": "Assigns **My workspace** to the specified capacity.",
+        "description": "\nTo unassign **My workspace** from a capacity, provide an empty GUID (`00000000-0000-0000-0000-000000000000`) as the `capacityId`.\n\n## Permissions\n\nThe user must have administrator rights or Assign permission on the capacity.\n\n## Required Scope\n\nCapacity.ReadWrite.All and Workspace.ReadWrite.All\n<br><br>",
+        "operationId": "Groups_AssignMyWorkspaceToCapacity",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "requestParameters",
+            "in": "body",
+            "description": "Assign to capacity parameters",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AssignToCapacityRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "assign",
+        "x-spotultra-spotultra-id": "1",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/AssignToCapacity"
+      }
+    },
+    "/v1.0/myorg/CapacityAssignmentStatus": {
+      "get": {
+        "tags": [
+          "Capacities"
+        ],
+        "summary": "Gets the status of the **My workspace** assignment-to-capacity operation.",
+        "description": "\n## Required Scope\n\nWorkspace.Read.All and Workspace.ReadWrite.All\n<br><br>",
+        "operationId": "Groups_CapacityAssignmentStatusMyWorkspace",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/WorkspaceCapacityAssignmentStatus"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "status",
+        "x-spotultra-spotultra-id": "2",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/CapacityAssignmentStatus"
+      }
+    }
+  },
+  "definitions": {
+    "AssignToCapacityRequest": {
+      "required": [
+        "capacityId"
+      ],
+      "description": "A Power BI assign-to-capacity request",
+      "properties": {
+        "capacityId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The capacity ID. To unassign from a capacity, use an empty GUID (`00000000-0000-0000-0000-000000000000`)."
+        }
+      }
+    },
+    "WorkspaceCapacityAssignmentStatus": {
+      "required": [
+        "status"
+      ],
+      "description": "A Power BI response with the status of a workspace assign-to-capacity operation",
+      "properties": {
+        "status": {
+          "type": "string",
+          "description": "The status of a workspace assign-to-capacity operation",
+          "enum": [
+            "Pending",
+            "InProgress",
+            "CompletedSuccessfully",
+            "AssignmentFailed"
+          ],
+          "x-ms-enum": {
+            "name": "AssignmentStatus",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "Pending",
+                "description": "The assignment request was received, but the assignment operation hasn't started."
+              },
+              {
+                "value": "InProgress",
+                "description": "The assignment operation is in progress"
+              },
+              {
+                "value": "CompletedSuccessfully",
+                "description": "The assignment operation has completed successfully"
+              },
+              {
+                "value": "AssignmentFailed",
+                "description": "The assignment operation failed"
+              }
+            ]
+          }
+        },
+        "startTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The start date and time of a workspace assignment operation"
+        },
+        "endTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The end date and time of a workspace assignment operation"
+        },
+        "capacityId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The capacity ID"
+        },
+        "activityId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The activity ID of the assignment operation (provided in case of an assignment failure)."
+        }
+      }
+    },
+    "platform.AssignWorkspaceToCapacityRequest": {
+      "type": "object",
+      "description": "A capacity assignment request.",
+      "required": [
+        "capacityId"
+      ],
+      "properties": {
+        "capacityId": {
+          "description": "The ID of the capacity the workspace should be assigned to.",
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "$ref": "#/definitions/common.ErrorRelatedResource"
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    }
+  }
+}

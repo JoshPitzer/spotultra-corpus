@@ -1,0 +1,157 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "668",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "caller",
+      "paging": {
+        "by": "continuation",
+        "uri": "response:continuationUri",
+        "token": "response:continuationToken",
+        "token_query_parameter": "continuationToken"
+      },
+      "show": [
+        "response:value[].displayName"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].displayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].creationMode",
+          "compare": "fixed_values",
+          "enum_ref": 140,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].creationDetails.eventDateTime",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].creationDetails.eventInitiator.id",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-entra",
+            "basis": "ruling:CR-RESTORE-POINT-INITIATOR"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].creationDetails.eventInitiator.displayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].creationDetails.eventInitiator.type",
+          "compare": "fixed_values",
+          "enum_ref": 21,
+          "meanings": {
+            "User": [
+              "person",
+              "people"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].creationDetails.eventInitiator.groupDetails.groupType",
+          "compare": "fixed_values",
+          "enum_ref": 379,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].creationDetails.eventInitiator.servicePrincipalDetails.aadAppId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-entra",
+            "basis": "ruling:N-B-ENTRA"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].creationDetails.eventInitiator.userDetails.userPrincipalName",
+          "compare": "value",
+          "applied": "after-reading"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:warehouseId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/657",
+        "collection": "/v1/workspaces/{workspaceId}/warehouses",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/658",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    }
+  ]
+}

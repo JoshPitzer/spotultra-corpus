@@ -1,0 +1,44 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ["18", "lts/*"]
+    name: check (Node ${{ matrix.node-version }})
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Value-source check
+        run: node tools/derive-value-sources.mjs --mode check
+      - name: Value-source derivation tests
+        run: node --test tools/derive-tests/
+      - name: Structural check
+        run: node tools/check-corpus/cli.mjs
+      - name: Structural check tests
+        run: node --test tools/check-corpus/
+      - name: Card sources check
+        run: node tools/card-sources/cli.mjs check
+      - name: Upstream refresh tests
+        run: node --test tools/upstream-refresh/test/
+      - name: Update operations tests
+        run: node --test tools/update-operations/test/
+      - name: Card sources tests
+        run: node --test tools/card-sources/
+      - name: Job tracking check
+        run: node tools/job-tracking/cli.mjs check
+      - name: Job tracking tests
+        run: node --test tools/job-tracking/test/

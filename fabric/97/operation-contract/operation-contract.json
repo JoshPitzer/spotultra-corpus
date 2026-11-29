@@ -1,0 +1,92 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "97",
+  "operation": "Tags_UpdateTag",
+  "method": "PATCH",
+  "path": "/v1/admin/tags/{tagId}",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "tagId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "body": {
+    "required": true,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "displayName",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "id",
+            "type": "string",
+            "always_present": true,
+            "format": "uuid"
+          },
+          {
+            "name": "displayName",
+            "type": "string",
+            "always_present": true
+          },
+          {
+            "name": "scope.type",
+            "type": "string",
+            "always_present": true,
+            "enum_ref": 151
+          },
+          {
+            "name": "scope.domainId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          }
+        ],
+        "discriminators": [
+          {
+            "path": "scope.type",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "Domain",
+                "members": [
+                  "scope.domainId"
+                ],
+                "required": []
+              },
+              {
+                "value": "Tenant",
+                "members": [],
+                "required": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

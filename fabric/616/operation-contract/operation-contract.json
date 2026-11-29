@@ -1,0 +1,434 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "616",
+  "operation": "Items_CreateSQLDatabase",
+  "method": "POST",
+  "path": "/v1/workspaces/{workspaceId}/sqlDatabases",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "body": {
+    "required": true,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "displayName",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "folderId",
+        "type": "string",
+        "required": false,
+        "format": "uuid"
+      },
+      {
+        "name": "creationPayload.creationMode",
+        "type": "string",
+        "required": false,
+        "enum_ref": 134
+      },
+      {
+        "name": "definition.format",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "definition.parts",
+        "type": "array",
+        "required": false,
+        "items": {
+          "type": "object",
+          "members": [
+            {
+              "name": "path",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "payload",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "payloadType",
+              "type": "string",
+              "required": false,
+              "enum_ref": 272
+            }
+          ]
+        }
+      },
+      {
+        "name": "sensitivityLabelSettings.labelId",
+        "type": "string",
+        "required": false,
+        "format": "uuid"
+      },
+      {
+        "name": "sensitivityLabelSettings.sensitivityLabelApplyStrategy",
+        "type": "string",
+        "required": false,
+        "enum_ref": 24
+      },
+      {
+        "name": "creationPayload.backupRetentionDays",
+        "type": "integer",
+        "required": false,
+        "format": "int32",
+        "minimum": 1,
+        "maximum": 35
+      },
+      {
+        "name": "creationPayload.collation",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "creationPayload.restorePointInTime",
+        "type": "string",
+        "required": false,
+        "format": "date-time"
+      },
+      {
+        "name": "creationPayload.sourceDatabaseReference.itemId",
+        "type": "string",
+        "required": false,
+        "format": "uuid"
+      },
+      {
+        "name": "creationPayload.sourceDatabaseReference.workspaceId",
+        "type": "string",
+        "required": false,
+        "format": "uuid"
+      },
+      {
+        "name": "creationPayload.sourceDatabaseReference.referenceType",
+        "type": "string",
+        "required": false,
+        "enum_ref": 303
+      },
+      {
+        "name": "creationPayload.restorableDeletedDatabaseName",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "discriminators": [
+      {
+        "path": "creationPayload.creationMode",
+        "ownership": "person_owned",
+        "branches": [
+          {
+            "value": "New",
+            "members": [
+              "creationPayload.backupRetentionDays",
+              "creationPayload.collation"
+            ],
+            "required": []
+          },
+          {
+            "value": "Restore",
+            "members": [
+              "creationPayload.restorePointInTime",
+              "creationPayload.sourceDatabaseReference.itemId",
+              "creationPayload.sourceDatabaseReference.workspaceId",
+              "creationPayload.sourceDatabaseReference.referenceType"
+            ],
+            "required": []
+          },
+          {
+            "value": "RestoreDeletedDatabase",
+            "members": [
+              "creationPayload.restorePointInTime",
+              "creationPayload.restorableDeletedDatabaseName"
+            ],
+            "required": [
+              "creationPayload.restorePointInTime",
+              "creationPayload.restorableDeletedDatabaseName"
+            ]
+          }
+        ]
+      },
+      {
+        "path": "creationPayload.sourceDatabaseReference.referenceType",
+        "ownership": "person_owned",
+        "scope": {
+          "path": "creationPayload.creationMode",
+          "values": [
+            "Restore"
+          ]
+        },
+        "branches": [
+          {
+            "value": "ById",
+            "members": [
+              "creationPayload.sourceDatabaseReference.itemId",
+              "creationPayload.sourceDatabaseReference.workspaceId"
+            ],
+            "required": [
+              "creationPayload.sourceDatabaseReference.itemId",
+              "creationPayload.sourceDatabaseReference.workspaceId"
+            ]
+          }
+        ]
+      }
+    ],
+    "required_wrappers": [
+      {
+        "path": "definition.parts",
+        "when": "parent_present"
+      },
+      {
+        "path": "sensitivityLabelSettings.labelId",
+        "when": "parent_present"
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 201,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "properties.connectionString",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "properties.databaseName",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "properties.serverFqdn",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "properties.earliestRestorePoint",
+            "type": "string",
+            "always_present": false,
+            "format": "date-time"
+          },
+          {
+            "name": "properties.latestRestorePoint",
+            "type": "string",
+            "always_present": false,
+            "format": "date-time"
+          },
+          {
+            "name": "properties.backupRetentionDays",
+            "type": "integer",
+            "always_present": false,
+            "format": "int32"
+          },
+          {
+            "name": "properties.collation",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "displayName",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "type",
+            "type": "string",
+            "always_present": true,
+            "enum_ref": 8
+          },
+          {
+            "name": "workspaceId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "folderId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "tags",
+            "type": "array",
+            "always_present": false,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "id",
+                  "type": "string",
+                  "always_present": true,
+                  "format": "uuid"
+                },
+                {
+                  "name": "displayName",
+                  "type": "string",
+                  "always_present": true
+                }
+              ]
+            }
+          },
+          {
+            "name": "defaultIdentity.id",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "defaultIdentity.displayName",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "defaultIdentity.type",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 21
+          },
+          {
+            "name": "sensitivityLabel.id",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "logicalId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "defaultIdentity.groupDetails.groupType",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 379
+          },
+          {
+            "name": "defaultIdentity.servicePrincipalDetails.aadAppId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "defaultIdentity.servicePrincipalProfileDetails.parentPrincipal",
+            "type": "object",
+            "always_present": false,
+            "recursive": true
+          },
+          {
+            "name": "defaultIdentity.userDetails.userPrincipalName",
+            "type": "string",
+            "always_present": false
+          }
+        ],
+        "discriminators": [
+          {
+            "path": "defaultIdentity.type",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "EntireTenant",
+                "members": [],
+                "required": []
+              },
+              {
+                "value": "Group",
+                "members": [
+                  "defaultIdentity.groupDetails.groupType"
+                ],
+                "required": []
+              },
+              {
+                "value": "ServicePrincipal",
+                "members": [
+                  "defaultIdentity.servicePrincipalDetails.aadAppId"
+                ],
+                "required": []
+              },
+              {
+                "value": "ServicePrincipalProfile",
+                "members": [
+                  "defaultIdentity.servicePrincipalProfileDetails.parentPrincipal"
+                ],
+                "required": []
+              },
+              {
+                "value": "User",
+                "members": [
+                  "defaultIdentity.userDetails.userPrincipalName"
+                ],
+                "required": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "status": 202,
+        "lifecycle": {
+          "kind": "fabric_core_lro",
+          "result_status": 201
+        },
+        "headers": {
+          "members": [
+            {
+              "name": "location",
+              "type": "string",
+              "always_present": false
+            },
+            {
+              "name": "retry-after",
+              "type": "integer",
+              "always_present": false
+            },
+            {
+              "name": "x-ms-operation-id",
+              "type": "string",
+              "format": "uuid",
+              "always_present": false
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

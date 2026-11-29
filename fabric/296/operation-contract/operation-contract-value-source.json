@@ -1,0 +1,96 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "296",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:eventstreamId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/285",
+        "collection": "/v1/workspaces/{workspaceId}/eventstreams",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/286",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:startType",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 61
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:customStartDateTime",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "The custom start time of the data source in UTC, using the YYYY-MM-DDTHH:mm:ssZ format."
+      }
+    }
+  ]
+}

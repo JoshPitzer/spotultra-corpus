@@ -1,0 +1,215 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "786",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "caller",
+      "paging": {
+        "by": "continuation",
+        "uri": "response:continuationUri",
+        "token": "response:continuationToken",
+        "token_query_parameter": "continuationToken"
+      },
+      "show": [
+        "response:value[].displayName"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].displayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].policy",
+          "compare": "fixed_values",
+          "enum_ref": 331,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].conditions[].type",
+          "compare": "fixed_values",
+          "enum_ref": 332,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].conditions[].targetProperty",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].conditions[].predicate.operator",
+          "compare": "fixed_values",
+          "enum_ref": 394,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].conditions[].predicate.values[]",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].conditions[].value",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].createdDateTime",
+          "compare": "date",
+          "basis": "ruling:ST-TIME-AS-TEXT",
+          "reason": "A timestamp declared as plain text ('The last sync date time in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.', 'Job start time in UTC') never equals the date a person states, so whole-value equality gives a wrongly empty set; it is compared as a date.",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].lastModifiedDateTime",
+          "compare": "date",
+          "basis": "ruling:ST-TIME-AS-TEXT",
+          "reason": "A timestamp declared as plain text ('The last sync date time in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.', 'Job start time in UTC') never equals the date a person states, so whole-value equality gives a wrongly empty set; it is compared as a date.",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].modifiedByUser.id",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-entra",
+            "basis": "ruling:CR-MODIFIED-BY-USER"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].modifiedByUser.displayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].modifiedByUser.type",
+          "compare": "fixed_values",
+          "enum_ref": 21,
+          "meanings": {
+            "User": [
+              "person",
+              "people"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].effects[].type",
+          "compare": "fixed_values",
+          "enum_ref": 333,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].modifiedByUser.groupDetails.groupType",
+          "compare": "fixed_values",
+          "enum_ref": 379,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].modifiedByUser.servicePrincipalDetails.aadAppId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-entra",
+            "basis": "ruling:N-B-ENTRA"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].modifiedByUser.userDetails.userPrincipalName",
+          "compare": "value",
+          "applied": "after-reading"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:policySetId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/784",
+        "collection": "/v1/workspaces/{workspaceId}/policySets",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/836",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "query_parameters:beta",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    }
+  ]
+}

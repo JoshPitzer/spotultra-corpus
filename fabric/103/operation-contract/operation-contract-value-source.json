@@ -1,0 +1,132 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "103",
+  "rules": "value-source-rules.json",
+  "choices": [
+    {
+      "at": "body:",
+      "choose": "exactly_one",
+      "applies": "always",
+      "selected_by": {
+        "member": "body:type",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "Capacity",
+          "members": [
+            "body:capacityId"
+          ],
+          "required": [
+            "body:capacityId"
+          ]
+        },
+        {
+          "value": "Tenant",
+          "members": [],
+          "required": []
+        },
+        {
+          "value": "Workspace",
+          "members": [
+            "body:workspaceId"
+          ],
+          "required": [
+            "body:workspaceId"
+          ]
+        }
+      ],
+      "basis": "contract:discriminators"
+    }
+  ],
+  "members": [
+    {
+      "member": "body:type",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 251
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:workloadId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/101",
+        "collection": "/v1/admin/workloads",
+        "scope": "tenant",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].publisher"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        }
+      },
+      "basis": "ruling:R-WORKLOAD",
+      "reason": "A workload id identifies a Fabric workload; the admin workloads collection is the only list of workloads."
+    },
+    {
+      "member": "body:capacityId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/9",
+        "collection": "/v1.0/myorg/admin/capacities",
+        "scope": "tenant",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].sku",
+          "response:value[].region"
+        ],
+        "paging": {
+          "by": "none"
+        }
+      },
+      "basis": "ruling:R-CAPACITY-ADMIN",
+      "reason": "A capacity id on a tenant-wide Fabric admin operation names any capacity in the tenant. Fabric has no admin capacity list; power-bi/9 is the tenant-wide list of the same capacities, which fabric/1's own disambiguation names as the choice for a Fabric administrator who needs every capacity in the tenant."
+    },
+    {
+      "member": "body:workspaceId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/105",
+        "collection": "/v1/admin/workspaces",
+        "scope": "tenant",
+        "records": "response:workspaces[]",
+        "identity": "response:workspaces[].id",
+        "name": "response:workspaces[].name",
+        "match_on": [
+          "response:workspaces[].name"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "select_by": [
+          {
+            "member": "response:workspaces[].type",
+            "enum_ref": 15,
+            "filter": "query_parameters:type"
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner"
+    }
+  ]
+}

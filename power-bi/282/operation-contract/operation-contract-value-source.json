@@ -1,0 +1,102 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "282",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:reportId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/273",
+        "collection": "/v1.0/myorg/reports",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].format",
+          "response:value[].webUrl",
+          "response:value[].embedUrl"
+        ],
+        "paging": {
+          "by": "none"
+        }
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:sourceType",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 195
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:sourceReport.sourceReportId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/198",
+        "collection": "/v1.0/myorg/groups/{groupId}/reports",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].format",
+          "response:value[].webUrl",
+          "response:value[].embedUrl"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "body:sourceReport.sourceWorkspaceId",
+            "when_absent": "my-workspace"
+          }
+        ]
+      },
+      "basis": "ruling:M-PBI-UPDATE-REPORT-CONTENT",
+      "reason": "The source report lives in the workspace named by sourceWorkspaceId; that workspace's reports list returns it. When the workspace input is omitted the value lives in the caller's My workspace (the operation's evidence: omitted means My workspace for a My-workspace source), which no workspace list covers, so the consumer asks."
+    },
+    {
+      "member": "body:sourceReport.sourceWorkspaceId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/132",
+        "collection": "/v1.0/myorg/groups",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].logAnalyticsWorkspace.resourceGroup",
+          "response:value[].logAnalyticsWorkspace.resourceName"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/133",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "ruling:R-PBI-WORKSPACE",
+      "reason": "Source and target workspace ids identify Power BI workspaces the caller can access; the groups collection lists them."
+    }
+  ]
+}

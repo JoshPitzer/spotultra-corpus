@@ -1,0 +1,189 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "OneLake",
+  "spotultra_id": "38",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:workspaceGUID",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "ruling:C-ONELAKE-WORKSPACE",
+      "reason": "The first OneLake path segment is a workspace id. OneLake has no workspace list of its own; the approved designation for OneLake workspace discovery is fabric/106."
+    },
+    {
+      "member": "path_parameters:itemGUID",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/343",
+        "collection": "/v1/workspaces/{workspaceId}/items",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "select_by": [
+          {
+            "member": "response:value[].type",
+            "enum_ref": 8,
+            "filter": "query_parameters:type"
+          }
+        ],
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceGUID"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/344",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceGUID",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ],
+            "basis": "ruling:HC-ONELAKE-ITEM-GUID",
+            "reason": "A OneLake path names the Fabric workspace and item by their Fabric identifiers, on another host than the Fabric API, so the paths share nothing. An item created by fabric/344 is in the workspace 344 was called on, so the OneLake path's workspaceGUID is that workspace's id."
+          }
+        ]
+      },
+      "basis": "ruling:C-ONELAKE-ITEM",
+      "reason": "The second OneLake path segment is the id of an item in that workspace; the workspace's generic items collection lists them."
+    },
+    {
+      "member": "path_parameters:itemRelativePath",
+      "required": true,
+      "kind": "person",
+      "existing": "onelake-path",
+      "form": {
+        "named": "onelake-item-path",
+        "evidence": "The remaining relative path within that item; content is addressed beneath a Fabric-managed folder's subtree (e.g. .../Files/..., .../Tables/...) or within a user-created folder."
+      },
+      "basis": "ruling:C-ONELAKE-PATH",
+      "reason": "The path names an existing OneLake file or directory. No corpus operation lists OneLake paths, so no list can confirm it; the person states the path exactly, and it is never composed or guessed."
+    },
+    {
+      "member": "query_parameters:timeout",
+      "required": false,
+      "kind": "runtime",
+      "source": {
+        "handled_by": "server-timeout"
+      },
+      "basis": "ruling:N-Q-TIMEOUT",
+      "reason": "The server-side timeout is a transport setting of the runtime, not a value about the resource."
+    },
+    {
+      "member": "query_parameters:comp",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "fixed_value": "seal"
+      },
+      "basis": "rule:fixed-value"
+    },
+    {
+      "member": "header_parameters:x-ms-version",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "fixed_value": "2026-06-06"
+      },
+      "basis": "rule:fixed-value"
+    },
+    {
+      "member": "header_parameters:x-ms-lease-id",
+      "required": false,
+      "kind": "runtime",
+      "source": {
+        "handled_by": "lease"
+      },
+      "basis": "ruling:N-H-LEASE-ID",
+      "reason": "A lease id is an execution handle: proposed by the caller when acquiring a lease and returned by the lease operation, then presented on later calls. It is a newly produced execution value, not an identity of an existing resource."
+    },
+    {
+      "member": "header_parameters:If-Modified-Since",
+      "required": false,
+      "kind": "runtime",
+      "source": {
+        "handled_by": "precondition"
+      },
+      "basis": "ruling:N-H-PRECONDITION",
+      "reason": "Conditional-request headers (ETag, time, tag and sequence-number preconditions) guard a write against concurrent change; their values are the current state the runtime reads just before the call, not a value any operation supplies as a discovery source."
+    },
+    {
+      "member": "header_parameters:If-Unmodified-Since",
+      "required": false,
+      "kind": "runtime",
+      "source": {
+        "handled_by": "precondition"
+      },
+      "basis": "ruling:N-H-PRECONDITION",
+      "reason": "Conditional-request headers (ETag, time, tag and sequence-number preconditions) guard a write against concurrent change; their values are the current state the runtime reads just before the call, not a value any operation supplies as a discovery source."
+    },
+    {
+      "member": "header_parameters:If-None-Match",
+      "required": false,
+      "kind": "runtime",
+      "source": {
+        "handled_by": "precondition"
+      },
+      "basis": "ruling:N-H-PRECONDITION",
+      "reason": "Conditional-request headers (ETag, time, tag and sequence-number preconditions) guard a write against concurrent change; their values are the current state the runtime reads just before the call, not a value any operation supplies as a discovery source."
+    },
+    {
+      "member": "header_parameters:If-Match",
+      "required": false,
+      "kind": "runtime",
+      "source": {
+        "handled_by": "precondition"
+      },
+      "basis": "ruling:N-H-PRECONDITION",
+      "reason": "Conditional-request headers (ETag, time, tag and sequence-number preconditions) guard a write against concurrent change; their values are the current state the runtime reads just before the call, not a value any operation supplies as a discovery source."
+    },
+    {
+      "member": "header_parameters:x-ms-blob-condition-appendpos",
+      "required": false,
+      "kind": "runtime",
+      "source": {
+        "handled_by": "precondition"
+      },
+      "basis": "ruling:N-H-PRECONDITION",
+      "reason": "Conditional-request headers (ETag, time, tag and sequence-number preconditions) guard a write against concurrent change; their values are the current state the runtime reads just before the call, not a value any operation supplies as a discovery source."
+    }
+  ]
+}

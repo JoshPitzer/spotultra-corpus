@@ -1,0 +1,292 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "69",
+  "operation": "Gateways_CreateGateway",
+  "method": "POST",
+  "path": "/v1/gateways",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "body": {
+    "required": true,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "type",
+        "type": "string",
+        "required": true,
+        "enum_ref": 304
+      },
+      {
+        "name": "displayName",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "virtualNetworkAzureResource.subscriptionId",
+        "type": "string",
+        "required": false,
+        "format": "uuid"
+      },
+      {
+        "name": "virtualNetworkAzureResource.resourceGroupName",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "virtualNetworkAzureResource.virtualNetworkName",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "virtualNetworkAzureResource.subnetName",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "capacityId",
+        "type": "string",
+        "required": false,
+        "format": "uuid"
+      },
+      {
+        "name": "inactivityMinutesBeforeSleep",
+        "type": "integer",
+        "required": false
+      },
+      {
+        "name": "maxMemberGatewayCount",
+        "type": "integer",
+        "required": false
+      },
+      {
+        "name": "minMemberGatewayCount",
+        "type": "integer",
+        "required": false
+      },
+      {
+        "name": "numberOfMemberGateways",
+        "type": "integer",
+        "required": false
+      }
+    ],
+    "discriminators": [
+      {
+        "path": "type",
+        "ownership": "person_owned",
+        "branches": [
+          {
+            "value": "StreamingVirtualNetwork",
+            "members": [
+              "displayName",
+              "virtualNetworkAzureResource.subscriptionId",
+              "virtualNetworkAzureResource.resourceGroupName",
+              "virtualNetworkAzureResource.virtualNetworkName",
+              "virtualNetworkAzureResource.subnetName"
+            ],
+            "required": [
+              "displayName"
+            ]
+          },
+          {
+            "value": "VirtualNetwork",
+            "members": [
+              "capacityId",
+              "displayName",
+              "inactivityMinutesBeforeSleep",
+              "virtualNetworkAzureResource.subscriptionId",
+              "virtualNetworkAzureResource.resourceGroupName",
+              "virtualNetworkAzureResource.virtualNetworkName",
+              "virtualNetworkAzureResource.subnetName",
+              "maxMemberGatewayCount",
+              "minMemberGatewayCount",
+              "numberOfMemberGateways"
+            ],
+            "required": [
+              "capacityId",
+              "displayName",
+              "inactivityMinutesBeforeSleep"
+            ]
+          }
+        ]
+      }
+    ],
+    "required_wrappers": [
+      {
+        "path": "virtualNetworkAzureResource",
+        "when": "always"
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 201,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "id",
+            "type": "string",
+            "always_present": true,
+            "format": "uuid"
+          },
+          {
+            "name": "type",
+            "type": "string",
+            "always_present": true,
+            "enum_ref": 142
+          },
+          {
+            "name": "displayName",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "loadBalancingSetting",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 381
+          },
+          {
+            "name": "numberOfMemberGateways",
+            "type": "integer",
+            "always_present": false
+          },
+          {
+            "name": "publicKey.exponent",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "publicKey.modulus",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "version",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "allowCloudConnectionRefresh",
+            "type": "boolean",
+            "always_present": false
+          },
+          {
+            "name": "allowCustomConnectors",
+            "type": "boolean",
+            "always_present": false
+          },
+          {
+            "name": "virtualNetworkAzureResource.subscriptionId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "virtualNetworkAzureResource.resourceGroupName",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "virtualNetworkAzureResource.virtualNetworkName",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "virtualNetworkAzureResource.subnetName",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "capacityId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "inactivityMinutesBeforeSleep",
+            "type": "integer",
+            "always_present": false
+          },
+          {
+            "name": "maxMemberGatewayCount",
+            "type": "integer",
+            "always_present": false
+          },
+          {
+            "name": "minMemberGatewayCount",
+            "type": "integer",
+            "always_present": false
+          }
+        ],
+        "discriminators": [
+          {
+            "path": "type",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "OnPremises",
+                "members": [
+                  "displayName",
+                  "loadBalancingSetting",
+                  "numberOfMemberGateways",
+                  "publicKey.exponent",
+                  "publicKey.modulus",
+                  "version",
+                  "allowCloudConnectionRefresh",
+                  "allowCustomConnectors"
+                ],
+                "required": []
+              },
+              {
+                "value": "OnPremisesPersonal",
+                "members": [
+                  "publicKey.exponent",
+                  "publicKey.modulus",
+                  "version"
+                ],
+                "required": []
+              },
+              {
+                "value": "StreamingVirtualNetwork",
+                "members": [
+                  "displayName",
+                  "virtualNetworkAzureResource.subscriptionId",
+                  "virtualNetworkAzureResource.resourceGroupName",
+                  "virtualNetworkAzureResource.virtualNetworkName",
+                  "virtualNetworkAzureResource.subnetName"
+                ],
+                "required": []
+              },
+              {
+                "value": "VirtualNetwork",
+                "members": [
+                  "capacityId",
+                  "displayName",
+                  "inactivityMinutesBeforeSleep",
+                  "maxMemberGatewayCount",
+                  "minMemberGatewayCount",
+                  "numberOfMemberGateways",
+                  "virtualNetworkAzureResource.subscriptionId",
+                  "virtualNetworkAzureResource.resourceGroupName",
+                  "virtualNetworkAzureResource.virtualNetworkName",
+                  "virtualNetworkAzureResource.subnetName"
+                ],
+                "required": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "35",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "tenant",
+      "paging": {
+        "by": "none"
+      },
+      "show": [
+        "response:value[].datasetObjectId"
+      ],
+      "conditions": []
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:groupId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/28",
+        "collection": "/v1.0/myorg/admin/groups",
+        "scope": "tenant",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].logAnalyticsWorkspace.resourceGroup",
+          "response:value[].logAnalyticsWorkspace.resourceName",
+          "response:value[].state"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip",
+          "page_size": 5000
+        }
+      },
+      "basis": "rule:path-collection-list"
+    }
+  ]
+}

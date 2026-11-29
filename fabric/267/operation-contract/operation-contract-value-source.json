@@ -1,0 +1,272 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "267",
+  "rules": "value-source-rules.json",
+  "content": [
+    {
+      "input": "body:instancePool",
+      "handed_over_by": [
+        {
+          "operation": "fabric/266",
+          "returns": "response:instancePool"
+        },
+        {
+          "operation": "fabric/268",
+          "returns": "response:instancePool"
+        }
+      ]
+    },
+    {
+      "input": "body:dynamicExecutorAllocation",
+      "handed_over_by": [
+        {
+          "operation": "fabric/266",
+          "returns": "response:dynamicExecutorAllocation"
+        },
+        {
+          "operation": "fabric/268",
+          "returns": "response:dynamicExecutorAllocation"
+        }
+      ]
+    },
+    {
+      "input": "body:sparkProperties",
+      "handed_over_by": [
+        {
+          "operation": "fabric/266",
+          "returns": "response:sparkProperties"
+        }
+      ]
+    },
+    {
+      "input": "body:customLivePoolSettings",
+      "handed_over_by": [
+        {
+          "operation": "fabric/266",
+          "returns": "response:customLivePoolSettings"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:environmentId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/243",
+        "collection": "/v1/workspaces/{workspaceId}/environments",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/244",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "query_parameters:beta",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "fixed_value": false
+      },
+      "basis": "rule:variant-flag"
+    },
+    {
+      "member": "body:instancePool.name",
+      "required": false,
+      "kind": "person",
+      "existing": "spark-pool",
+      "basis": "ruling:M-EXISTING-POOL-NAME",
+      "reason": "The value names an existing Spark pool, which lives in the workspace or the capacity pools collection depending on the sibling type; the person states it exactly."
+    },
+    {
+      "member": "body:instancePool.type",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 252
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:instancePool.id",
+      "required": false,
+      "kind": "gap",
+      "gap": "collection-depends-on-type",
+      "basis": "ruling:R-SPARK-POOL",
+      "reason": "A Spark pool id belongs to the workspace pools collection when the sibling type is Workspace and to the capacity pools collection when it is Capacity; one definitive source cannot be named until the type is chosen."
+    },
+    {
+      "member": "body:instancePool.maxClustersToHydrateLimit",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:driverCores",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:driverMemory",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 224
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:executorCores",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:executorMemory",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 224
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:dynamicExecutorAllocation.enabled",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:dynamicExecutorAllocation.minExecutors",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:dynamicExecutorAllocation.maxExecutors",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:sparkProperties[].key",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:sparkProperties[].value",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:runtimeVersion",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "For example: 1.3"
+      }
+    },
+    {
+      "member": "body:customLivePoolSupport",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 261
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:customLivePoolSettings.maxClustersToHydrate",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:customLivePoolSettings.clusterIdleTimeout",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "Idle-time threshold after which a hydrated cluster is released, using the ISO 8601 duration format."
+      }
+    },
+    {
+      "member": "body:customLivePoolSettings.customLivePoolLifespan",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "Maximum lifetime of a live pool activation, using the ISO 8601 duration format."
+      }
+    }
+  ]
+}

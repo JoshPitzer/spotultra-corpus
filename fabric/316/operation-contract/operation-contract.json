@@ -1,0 +1,165 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "316",
+  "operation": "Git_GetStatus",
+  "method": "GET",
+  "path": "/v1/workspaces/{workspaceId}/git/status",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "query_parameters": {
+    "members": [
+      {
+        "name": "includeFilesDetails",
+        "type": "boolean",
+        "required": false
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "workspaceHead",
+            "type": "string",
+            "always_present": true
+          },
+          {
+            "name": "remoteCommitHash",
+            "type": "string",
+            "always_present": true
+          },
+          {
+            "name": "changes",
+            "type": "array",
+            "always_present": true,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "itemMetadata.itemIdentifier.objectId",
+                  "type": "string",
+                  "always_present": false,
+                  "format": "uuid"
+                },
+                {
+                  "name": "itemMetadata.itemIdentifier.logicalId",
+                  "type": "string",
+                  "always_present": false,
+                  "format": "uuid"
+                },
+                {
+                  "name": "itemMetadata.itemType",
+                  "type": "string",
+                  "always_present": true,
+                  "enum_ref": 8
+                },
+                {
+                  "name": "itemMetadata.displayName",
+                  "type": "string",
+                  "always_present": true
+                },
+                {
+                  "name": "remoteChange",
+                  "type": "string",
+                  "always_present": false,
+                  "enum_ref": 72
+                },
+                {
+                  "name": "workspaceChange",
+                  "type": "string",
+                  "always_present": false,
+                  "enum_ref": 72
+                },
+                {
+                  "name": "conflictType",
+                  "type": "string",
+                  "always_present": true,
+                  "enum_ref": 71
+                },
+                {
+                  "name": "fileChanges",
+                  "type": "array",
+                  "always_present": false,
+                  "items": {
+                    "type": "object",
+                    "members": [
+                      {
+                        "name": "path",
+                        "type": "string",
+                        "always_present": true
+                      },
+                      {
+                        "name": "workspaceChange",
+                        "type": "string",
+                        "always_present": false,
+                        "enum_ref": 72
+                      },
+                      {
+                        "name": "remoteChange",
+                        "type": "string",
+                        "always_present": false,
+                        "enum_ref": 72
+                      },
+                      {
+                        "name": "conflictType",
+                        "type": "string",
+                        "always_present": true,
+                        "enum_ref": 71
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "status": 202,
+        "lifecycle": {
+          "kind": "fabric_core_lro",
+          "result_status": 200
+        },
+        "headers": {
+          "members": [
+            {
+              "name": "location",
+              "type": "string",
+              "always_present": false
+            },
+            {
+              "name": "retry-after",
+              "type": "integer",
+              "always_present": false
+            },
+            {
+              "name": "x-ms-operation-id",
+              "type": "string",
+              "format": "uuid",
+              "always_present": false
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

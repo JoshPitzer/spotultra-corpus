@@ -1,0 +1,599 @@
+{
+  "rules_sha256": "5182c219d8710d06efaedea6f8ba85b93fb4e5dace1261ecca7234e513beae11",
+  "patterns": {
+    "request_member": "^(path_parameters|query_parameters|header_parameters|body):.+$",
+    "response_member": "^response:.+$",
+    "returned": "^(response|header):.+$",
+    "operation": "^[a-z0-9][a-z0-9-]*/[0-9]+$",
+    "choice_at": "^body:",
+    "basis": "^(rule:.+|ruling:.+|contract:discriminators)$",
+    "max_items_basis": "^(contract|evidence|ruling:.+)$"
+  },
+  "vocabularies": {
+    "document": ["operation-contract-value-source"],
+    "rules_document": ["operation-contract-value-source-rules"],
+    "rules_file": ["value-source-rules.json"],
+    "kind": ["identity", "fixed_values", "person", "same_record", "option", "runtime", "gap"],
+    "scope": ["tenant", "caller"],
+    "paging": ["continuation", "offset", "none", "first-page-only"],
+    "compare": ["identity", "fixed_values", "value", "date", "number", "child_list"],
+    "applied": ["filter", "after-reading"],
+    "when_absent": ["fallback", "branch-required", "my-workspace", "resolve-independently"],
+    "choose": ["exactly_one", "at_least_one", "at_most_one"],
+    "applies": ["always", "when-present"],
+    "selected_by": ["presence"],
+    "ownership": ["person_owned", "derived"],
+    "fill": ["either", "named"],
+    "accepts_from": ["person", "gap"],
+    "form_named": ["time-of-day-hh:mm", "windows-time-zone-id", "onelake-item-path", "file-bytes"],
+    "encoding": ["base64"],
+    "unbound_why": ["producer-path-differs", "not-in-path"],
+    "applies_to": ["items"],
+    "anchor_absent": ["omit"],
+    "default_basis": ["prose"]
+  },
+  "objects": {
+    "document": {
+      "keys": {
+        "document": "@document",
+        "plane": "text",
+        "spotultra_id": "text",
+        "rules": "@rules_file",
+        "lists?": "[list]",
+        "choices?": "[choice]",
+        "content?": "[content]",
+        "service_refusals?": "[service_refusal]",
+        "members": "[record]"
+      }
+    },
+    "service_refusal": {
+      "keys": {
+        "member": "~request_member",
+        "values": "[scalar]",
+        "http_status": "integer",
+        "error_code": "text",
+        "correction": "text",
+        "evidence": "text"
+      }
+    },
+    "content": {
+      "keys": {
+        "input": "~request_member",
+        "handed_over_by": "[content_hand_over]"
+      }
+    },
+    "content_hand_over": {
+      "keys": {
+        "operation": "~operation",
+        "returns": "~response_member",
+        "carries?": "[producer_binding]"
+      }
+    },
+    "record": {
+      "select": "kind",
+      "by": {
+        "identity": "record_identity",
+        "fixed_values": "record_fixed_values",
+        "person": "record_person",
+        "same_record": "record_same_record",
+        "option": "record_option",
+        "runtime": "record_runtime",
+        "gap": "record_gap"
+      }
+    },
+    "record_identity": {
+      "keys": {
+        "member": "~request_member",
+        "required": "boolean",
+        "kind": "@kind",
+        "source": "identity_source",
+        "basis": "~basis",
+        "reason?": "text",
+        "many?": "many",
+        "records?": "record_rules",
+        "meanings?": "{[text]}"
+      }
+    },
+    "record_fixed_values": {
+      "keys": {
+        "member": "~request_member",
+        "required": "boolean",
+        "kind": "@kind",
+        "source": "fixed_source",
+        "basis": "~basis",
+        "reason?": "text",
+        "meanings?": "{[text]}"
+      }
+    },
+    "record_person": {
+      "keys": {
+        "member": "~request_member",
+        "required": "boolean",
+        "kind": "@kind",
+        "accepts?": "[accepts]",
+        "existing?": "text",
+        "form?": "form",
+        "encoded?": "encoded",
+        "basis": "~basis",
+        "reason?": "text",
+        "qualifies?": "[~request_member]"
+      }
+    },
+    "encoded": {
+      "keys": {
+        "as": "@encoding",
+        "when": "encoded_when"
+      }
+    },
+    "encoded_when": {
+      "keys": {
+        "member": "~request_member",
+        "values": "[text]"
+      }
+    },
+    "record_same_record": {
+      "keys": {
+        "member": "~request_member",
+        "required": "boolean",
+        "kind": "@kind",
+        "source": "same_record_source",
+        "basis": "~basis",
+        "reason?": "text"
+      }
+    },
+    "record_option": {
+      "keys": {
+        "member": "~request_member",
+        "required": "boolean",
+        "kind": "@kind",
+        "basis": "~basis",
+        "reason?": "text"
+      }
+    },
+    "record_runtime": {
+      "keys": {
+        "member": "~request_member",
+        "required": "boolean",
+        "kind": "@kind",
+        "source": "runtime_source",
+        "basis": "~basis",
+        "reason?": "text"
+      }
+    },
+    "record_gap": {
+      "keys": {
+        "member": "~request_member",
+        "required": "boolean",
+        "kind": "@kind",
+        "gap": "text",
+        "lookup?": "lookup",
+        "sign_in_name?": "sign_in_name",
+        "basis": "~basis",
+        "reason?": "text"
+      }
+    },
+    "sign_in_name": {
+      "keys": {
+        "for": "text",
+        "operations": "[~operation]",
+        "basis": "~basis"
+      }
+    },
+    "lookup": {
+      "keys": {
+        "by": "~request_member",
+        "sources": "{identity_source}"
+      }
+    },
+    "resource_lookup": {
+      "keys": {
+        "by": "~response_member",
+        "sources": "{identity_source}"
+      }
+    },
+    "match_filter": {
+      "keys": {
+        "input": "~request_member",
+        "between": "text",
+        "after": "text",
+        "escape": "[match_filter_escape]",
+        "join": "text",
+        "basis": "~basis"
+      }
+    },
+    "match_filter_escape": {
+      "keys": {
+        "text": "text",
+        "as": "text"
+      }
+    },
+    "identity_source": {
+      "keys": {
+        "operation": "~operation",
+        "collection": "text",
+        "scope": "@scope",
+        "records": "~response_member",
+        "identity": "~response_member",
+        "name": "~response_member|null",
+        "match_on": "[~response_member]",
+        "paging": "paging",
+        "select_by?": "[select_by]",
+        "handed_over_by?": "[hand_over]",
+        "context?": "[binding_from|binding_value]",
+        "match?": "[record_match]",
+        "scope_limitation?": "text",
+        "match_filter?": "match_filter"
+      }
+    },
+    "binding_from": {
+      "keys": {
+        "input": "~request_member",
+        "from": "~request_member",
+        "fallback?": "~request_member",
+        "when_absent?": "@when_absent"
+      }
+    },
+    "binding_value": {
+      "keys": {
+        "input": "~request_member",
+        "value": "json"
+      }
+    },
+    "binding_member": {
+      "keys": {
+        "input": "~request_member",
+        "from_member": "~response_member"
+      }
+    },
+    "binding_unbound": {
+      "keys": {
+        "input": "~request_member",
+        "when_absent": "@when_absent"
+      }
+    },
+    "fixed_source": {
+      "keys": {
+        "enum_ref?": "integer",
+        "values?": "[scalar]",
+        "fixed_value?": "scalar",
+        "applies_to?": "@applies_to"
+      },
+      "one_key_of": ["enum_ref", "values", "fixed_value"]
+    },
+    "runtime_source": {
+      "keys": {
+        "handled_by": "text",
+        "produced_by?": "~operation",
+        "returns?": "~returned",
+        "context?": "[runtime_binding]"
+      }
+    },
+    "runtime_binding": {
+      "keys": {
+        "input": "~request_member",
+        "from": "~request_member",
+        "when_absent?": "@when_absent"
+      }
+    },
+    "same_record_source": {
+      "keys": {
+        "input": "~request_member",
+        "record_member": "~response_member",
+        "when_anchor_absent?": "@anchor_absent|anchor_value",
+        "allowed?": "allowed"
+      }
+    },
+    "anchor_value": {
+      "keys": {
+        "value": "json"
+      }
+    },
+    "allowed": {
+      "keys": {
+        "enum_ref": "integer"
+      }
+    },
+    "paging": {
+      "select": "by",
+      "by": {
+        "continuation": "paging_continuation",
+        "offset": "paging_offset",
+        "none": "paging_none",
+        "first-page-only": "paging_first_page_only"
+      }
+    },
+    "paging_continuation": {
+      "keys": {
+        "by": "@paging",
+        "uri?": "~response_member",
+        "token?": "~response_member",
+        "token_query_parameter?": "text",
+        "token_body_member?": "text"
+      }
+    },
+    "paging_offset": {
+      "keys": {
+        "by": "@paging",
+        "top": "~request_member",
+        "skip": "~request_member",
+        "page_size?": "integer"
+      }
+    },
+    "paging_none": {
+      "keys": {
+        "by": "@paging"
+      }
+    },
+    "paging_first_page_only": {
+      "keys": {
+        "by": "@paging",
+        "next": "~response_member"
+      }
+    },
+    "select_by": {
+      "keys": {
+        "member": "~response_member",
+        "enum_ref": "integer",
+        "filter": "~request_member"
+      }
+    },
+    "record_match": {
+      "keys": {
+        "record_member": "~response_member",
+        "equals": "~request_member"
+      }
+    },
+    "hand_over": {
+      "keys": {
+        "operation": "~operation",
+        "returns": "~returned",
+        "context?": "[producer_binding]",
+        "unbound?": "[unbound]",
+        "basis?": "~basis",
+        "reason?": "text"
+      }
+    },
+    "producer_binding": {
+      "keys": {
+        "input": "~request_member",
+        "from_producer": "~request_member|~returned"
+      }
+    },
+    "unbound": {
+      "keys": {
+        "input": "~request_member",
+        "why": "@unbound_why"
+      }
+    },
+    "many": {
+      "keys": {
+        "element": "text",
+        "fill": "@fill",
+        "max_items?": "integer",
+        "max_items_basis?": "~max_items_basis",
+        "max_items_evidence?": "text",
+        "max_items_shared_with?": "[~request_member]"
+      }
+    },
+    "record_rules": {
+      "keys": {
+        "requires?": "[requirement]",
+        "excludes?": "[requirement]",
+        "basis": "~basis",
+        "reason": "text"
+      }
+    },
+    "requirement": {
+      "keys": {
+        "member": "~response_member",
+        "values": "[scalar]"
+      }
+    },
+    "accepts": {
+      "keys": {
+        "form": "text",
+        "when?": "text",
+        "from": "@accepts_from",
+        "gap?": "text"
+      }
+    },
+    "form": {
+      "keys": {
+        "named?": "@form_named",
+        "evidence": "text"
+      }
+    },
+    "list": {
+      "keys": {
+        "records": "~response_member",
+        "scope": "@scope",
+        "paging": "paging",
+        "show": "[~response_member]",
+        "conditions": "[condition]",
+        "reach?": "[reach]"
+      }
+    },
+    "condition": {
+      "select": "compare",
+      "by": {
+        "identity": "condition_identity",
+        "fixed_values": "condition_fixed_values",
+        "value": "condition_value",
+        "date": "condition_ordered",
+        "number": "condition_ordered",
+        "child_list": "condition_child_list"
+      }
+    },
+    "condition_child_list": {
+      "keys": {
+        "member": "~response_member",
+        "compare": "@compare",
+        "child": "child_source",
+        "applied": "@applied",
+        "basis": "~basis"
+      }
+    },
+    "child_source": {
+      "keys": {
+        "operation": "~operation",
+        "records": "~response_member",
+        "context": "[binding_from|binding_member]"
+      }
+    },
+    "condition_identity": {
+      "keys": {
+        "member": "~response_member",
+        "compare": "@compare",
+        "resource": "resource_source|resource_gap",
+        "filter?": "filter",
+        "applied": "@applied",
+        "basis?": "~basis",
+        "reason?": "text"
+      }
+    },
+    "condition_fixed_values": {
+      "keys": {
+        "member": "~response_member",
+        "compare": "@compare",
+        "enum_ref?": "integer",
+        "values?": "[scalar]",
+        "meanings?": "{[text]}",
+        "filter?": "filter",
+        "applied": "@applied",
+        "basis?": "~basis",
+        "reason?": "text"
+      },
+      "one_key_of": ["enum_ref", "values"]
+    },
+    "condition_value": {
+      "keys": {
+        "member": "~response_member",
+        "compare": "@compare",
+        "filter?": "filter",
+        "applied": "@applied",
+        "basis?": "~basis",
+        "reason?": "text"
+      }
+    },
+    "condition_ordered": {
+      "keys": {
+        "member": "~response_member",
+        "compare": "@compare",
+        "applied": "@applied",
+        "basis?": "~basis",
+        "reason?": "text"
+      }
+    },
+    "resource_source": {
+      "keys": {
+        "operation": "~operation",
+        "collection": "text",
+        "scope": "@scope",
+        "records": "~response_member",
+        "identity": "~response_member",
+        "name": "~response_member|null",
+        "match_on": "[~response_member]",
+        "paging": "paging",
+        "select_by?": "[select_by]",
+        "handed_over_by?": "[hand_over]",
+        "context?": "[binding_from|binding_value|binding_member|binding_unbound]",
+        "match?": "[record_match]",
+        "scope_limitation?": "text",
+        "match_filter?": "match_filter",
+        "basis": "~basis"
+      }
+    },
+    "resource_gap": {
+      "keys": {
+        "gap": "text",
+        "lookup?": "resource_lookup",
+        "basis": "~basis"
+      }
+    },
+    "filter": {
+      "keys": {
+        "input": "~request_member",
+        "with?": "[filter_setting]"
+      }
+    },
+    "filter_setting": {
+      "keys": {
+        "input": "~request_member",
+        "value": "json"
+      }
+    },
+    "reach": {
+      "keys": {
+        "input": "~request_member",
+        "default": "json",
+        "default_basis": "@default_basis",
+        "whole_list": "text",
+        "evidence": "text",
+        "basis": "~basis"
+      }
+    },
+    "choice": {
+      "keys": {
+        "at": "~choice_at",
+        "choose": "@choose",
+        "applies": "@applies",
+        "scope?": "choice_scope",
+        "selected_by": "@selected_by|discriminator",
+        "branches": "[branch]",
+        "basis": "~basis",
+        "reason?": "text"
+      }
+    },
+    "choice_scope": {
+      "keys": {
+        "member": "~request_member",
+        "values": "[scalar]"
+      }
+    },
+    "discriminator": {
+      "keys": {
+        "member": "~request_member",
+        "ownership": "@ownership"
+      }
+    },
+    "branch": {
+      "keys": {
+        "name?": "text",
+        "value?": "scalar",
+        "members": "[~request_member]",
+        "required": "[~request_member]"
+      },
+      "one_key_of": ["name", "value"]
+    },
+    "rules": {
+      "keys": {
+        "document": "@rules_document",
+        "kinds": "rules_kinds",
+        "meanings": "text",
+        "encoded": "text",
+        "choices": "[text]",
+        "reading_a_list": "[text]",
+        "context": "[text]",
+        "scope": "[text]",
+        "matching": "[text]",
+        "sets": "[text]",
+        "hand_over": "[text]",
+        "content": "[text]",
+        "same_record": "[text]",
+        "person": "[text]",
+        "basis": "text"
+      }
+    },
+    "rules_kinds": {
+      "keys": {
+        "identity": "text",
+        "fixed_values": "text",
+        "person": "text",
+        "same_record": "text",
+        "option": "text",
+        "runtime": "text",
+        "gap": "text"
+      }
+    }
+  }
+}

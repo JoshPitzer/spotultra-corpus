@@ -1,0 +1,194 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "18",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "tenant",
+      "paging": {
+        "by": "none"
+      },
+      "show": [
+        "response:value[].id",
+        "response:value[].isEnabled",
+        "response:value[].linkToContent",
+        "response:value[].previewImage",
+        "response:value[].title",
+        "response:value[].artifactDisplayName",
+        "response:value[].subArtifactDisplayName",
+        "response:value[].artifactType",
+        "response:value[].frequency",
+        "response:value[].attachmentFormat"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].title",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].artifactDisplayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].subArtifactDisplayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].artifactType",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].isEnabled",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].frequency",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].startDate",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].endDate",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].linkToContent",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].previewImage",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].attachmentFormat",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].users[].emailAddress",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].users[].displayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].users[].identifier",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].users[].graphId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-entra",
+            "basis": "ruling:N-B-ENTRA"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].users[].userType",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].users[].principalType",
+          "compare": "fixed_values",
+          "enum_ref": 166,
+          "meanings": {
+            "App": [
+              "Service principal type"
+            ],
+            "User": [
+              "person",
+              "people"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].users[].profile.id",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/49",
+            "collection": "/v1.0/myorg/admin/profiles",
+            "scope": "tenant",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName"
+            ],
+            "paging": {
+              "by": "offset",
+              "top": "query_parameters:$top",
+              "skip": "query_parameters:$skip",
+              "page_size": 5000
+            },
+            "basis": "ruling:R-PROFILE-ADMIN"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].users[].profile.displayName",
+          "compare": "value",
+          "applied": "after-reading"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:dashboardId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/17",
+        "collection": "/v1.0/myorg/admin/dashboards",
+        "scope": "tenant",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].webUrl",
+          "response:value[].embedUrl"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip"
+        }
+      },
+      "basis": "rule:path-collection-list"
+    }
+  ]
+}

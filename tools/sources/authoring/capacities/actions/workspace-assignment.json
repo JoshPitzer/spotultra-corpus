@@ -1,0 +1,141 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — capacities / workspace-assignment",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for workspace-assignment operations in the capacities API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1.0/myorg/admin/capacities/AssignWorkspaces": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Assigns the specified workspaces to the specified Premium capacity.",
+        "description": "\n## Permissions\n\nThe user must be a Fabric administrator.\n\n## Required Scope\n\nTenant.Read.All or Tenant.ReadWrite.All\n\n## Limitations\n\nMaximum 200 requests per hour.",
+        "operationId": "Capacities_AssignWorkspacesToCapacity",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "requestParameters",
+            "in": "body",
+            "description": "Admin assign workspaces capacity parameters",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AssignWorkspacesToCapacityRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "assign",
+        "x-spotultra-spotultra-id": "10",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/admin/capacities/AssignWorkspaces"
+      }
+    },
+    "/v1.0/myorg/admin/capacities/UnassignWorkspaces": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Unassigns the specified workspaces from capacity.",
+        "description": "\n## Permissions\n\nThe user must be a Fabric administrator.\n\n## Required Scope\n\nTenant.Read.All or Tenant.ReadWrite.All\n\n## Limitations\n\nMaximum 200 requests per hour.",
+        "operationId": "Capacities_UnassignWorkspacesFromCapacity",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "requestParameters",
+            "in": "body",
+            "description": "Admin assign workspaces to shared capacity parameters",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UnassignWorkspacesCapacityRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "unassign",
+        "x-spotultra-spotultra-id": "11",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/admin/capacities/UnassignWorkspaces"
+      }
+    }
+  },
+  "definitions": {
+    "AssignWorkspacesToCapacityRequest": {
+      "required": [
+        "capacityMigrationAssignments"
+      ],
+      "description": "A request to assign workspaces to a premium capacity",
+      "properties": {
+        "capacityMigrationAssignments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/CapacityMigrationAssignment"
+          }
+        }
+      }
+    },
+    "CapacityMigrationAssignment": {
+      "required": [
+        "workspacesToAssign",
+        "targetCapacityObjectId"
+      ],
+      "description": "Assignment contract for migrating workspaces to a premium capacity as tenant admin",
+      "properties": {
+        "workspacesToAssign": {
+          "type": "array",
+          "description": "The workspace IDs to migrate to a premium capacity",
+          "items": {
+            "type": "string",
+            "description": "The workspace ID"
+          }
+        },
+        "targetCapacityObjectId": {
+          "type": "string",
+          "description": "The premium capacity ID"
+        }
+      }
+    },
+    "UnassignWorkspacesCapacityRequest": {
+      "required": [
+        "workspacesToUnassign"
+      ],
+      "description": "A request for migrating workspaces to a shared capacity as tenant admin",
+      "properties": {
+        "workspacesToUnassign": {
+          "type": "array",
+          "description": "The workspaces to migrate to a shared capacity",
+          "items": {
+            "type": "string",
+            "description": "The workspace ID"
+          }
+        }
+      }
+    }
+  }
+}

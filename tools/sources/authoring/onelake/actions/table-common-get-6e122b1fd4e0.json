@@ -1,0 +1,114 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — onelake / table-common-get-6e122b1fd4e0",
+    "version": "1.0.0",
+    "description": "Self-contained OpenAPI 2.0 specification for the table-common-get-additional-metadata OneLake action. The file contains one operation and no external references."
+  },
+  "paths": {
+    "/common/v1/{workspaceId}/{itemId}/schemas/{schemaName}/tables/{tableName}/additionalMetadata": {
+      "get": {
+        "description": "Returns the additional metadata of a table: its description and tags, and the descriptions and tags of its columns. Not every field is present in every response. Works through internal OneLake table shortcuts.",
+        "operationId": "OneLakeTable_GetAdditionalMetadata",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "The workspace ID.",
+            "format": "uuid"
+          },
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "The data item ID.",
+            "format": "uuid"
+          },
+          {
+            "name": "schemaName",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "The schema name of the table, URL-encoded as one path segment."
+          },
+          {
+            "name": "tableName",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "The table name, URL-encoded as one path segment."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The table's additional metadata.",
+            "schema": {
+              "$ref": "#/definitions/AdditionalMetadata"
+            }
+          }
+        },
+        "x-spotultra-operation": "table-common-get-additional-metadata",
+        "x-spotultra-spotultra-id": "81",
+        "x-spotultra-plane": "OneLake",
+        "x-spotultra-host": "onelake.table.fabric.microsoft.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/common/v1/{workspaceId}/{itemId}/schemas/{schemaName}/tables/{tableName}/additionalMetadata"
+      }
+    }
+  },
+  "definitions": {
+    "AdditionalMetadata": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "description": "The table description. Maximum 1,024 characters.",
+          "maxLength": 1024
+        },
+        "tags": {
+          "type": "object",
+          "description": "Table tags as string key-value pairs; keys up to 128 characters, values up to 256.",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ColumnMetadata"
+          }
+        }
+      }
+    },
+    "ColumnMetadata": {
+      "type": "object",
+      "required": [
+        "columnName"
+      ],
+      "properties": {
+        "columnName": {
+          "type": "string",
+          "description": "The name of an existing column."
+        },
+        "description": {
+          "type": "string",
+          "description": "The column description. Maximum 1,024 characters.",
+          "maxLength": 1024
+        },
+        "tags": {
+          "type": "object",
+          "description": "Column tags as string key-value pairs; keys up to 128 characters, values up to 256.",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

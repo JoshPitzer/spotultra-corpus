@@ -1,0 +1,213 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "707",
+  "operation": "MaterializedLakeViews_ListMlvExecutionDefinitions",
+  "method": "GET",
+  "path": "/v1/workspaces/{workspaceId}/lakehouses/{lakehouseId}/mlvexecutiondefinitions",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "lakehouseId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "value",
+            "type": "array",
+            "always_present": true,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "id",
+                  "type": "string",
+                  "always_present": true,
+                  "format": "uuid"
+                },
+                {
+                  "name": "displayName",
+                  "type": "string",
+                  "always_present": true
+                },
+                {
+                  "name": "description",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "settings.environment.referenceType",
+                  "type": "string",
+                  "always_present": false,
+                  "enum_ref": 52
+                },
+                {
+                  "name": "settings.refreshMode",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "currentLakehouseExecutionContext.mode",
+                  "type": "string",
+                  "always_present": true
+                },
+                {
+                  "name": "extendedLineageExecutionContext.mode",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "settings.environment.itemId",
+                  "type": "string",
+                  "always_present": false,
+                  "format": "uuid"
+                },
+                {
+                  "name": "settings.environment.workspaceId",
+                  "type": "string",
+                  "always_present": false,
+                  "format": "uuid"
+                },
+                {
+                  "name": "settings.environment.variableReference",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "currentLakehouseExecutionContext.selectedMlvs",
+                  "type": "array",
+                  "always_present": false,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "name": "extendedLineageExecutionContext.selectedLakehouses",
+                  "type": "array",
+                  "always_present": false,
+                  "items": {
+                    "type": "object",
+                    "members": [
+                      {
+                        "name": "referenceType",
+                        "type": "string",
+                        "always_present": true,
+                        "enum_ref": 52
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "continuationToken",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "continuationUri",
+            "type": "string",
+            "always_present": false
+          }
+        ],
+        "discriminators": [
+          {
+            "path": "value[].settings.environment.referenceType",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "ById",
+                "members": [
+                  "value[].settings.environment.itemId",
+                  "value[].settings.environment.workspaceId"
+                ],
+                "required": [
+                  "value[].settings.environment.itemId",
+                  "value[].settings.environment.workspaceId"
+                ]
+              },
+              {
+                "value": "ByVariable",
+                "members": [
+                  "value[].settings.environment.variableReference"
+                ],
+                "required": [
+                  "value[].settings.environment.variableReference"
+                ]
+              }
+            ]
+          },
+          {
+            "path": "value[].currentLakehouseExecutionContext.mode",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "All",
+                "members": [],
+                "required": []
+              },
+              {
+                "value": "Selected",
+                "members": [
+                  "value[].currentLakehouseExecutionContext.selectedMlvs"
+                ],
+                "required": [
+                  "value[].currentLakehouseExecutionContext.selectedMlvs"
+                ]
+              }
+            ]
+          },
+          {
+            "path": "value[].extendedLineageExecutionContext.mode",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "All",
+                "members": [],
+                "required": []
+              },
+              {
+                "value": "Selected",
+                "members": [
+                  "value[].extendedLineageExecutionContext.selectedLakehouses"
+                ],
+                "required": [
+                  "value[].extendedLineageExecutionContext.selectedLakehouses"
+                ]
+              }
+            ]
+          }
+        ],
+        "pagination": {
+          "collection_path": "value",
+          "continuation_uri_path": "continuationUri",
+          "continuation_token_path": "continuationToken",
+          "token_query_parameter": "continuationToken"
+        }
+      }
+    ]
+  }
+}

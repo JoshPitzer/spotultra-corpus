@@ -1,0 +1,180 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "812",
+  "operation": "SurgeProtection_CreateActorAutoDetectionRule",
+  "method": "POST",
+  "path": "/v1/capacities/{capacityId}/surgeProtection/actorAutoDetectionRules",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "capacityId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "body": {
+    "required": true,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "actorsSubjectToRule.type",
+        "type": "string",
+        "required": true,
+        "enum_ref": 350
+      },
+      {
+        "name": "capacityUnitsConsumptionThresholdPercentage",
+        "type": "integer",
+        "required": true,
+        "format": "int32",
+        "minimum": 1,
+        "maximum": 100
+      },
+      {
+        "name": "blockDuration.type",
+        "type": "string",
+        "required": true,
+        "enum_ref": 346
+      },
+      {
+        "name": "blockDuration.hours",
+        "type": "integer",
+        "required": false,
+        "format": "int32",
+        "minimum": 1
+      }
+    ],
+    "discriminators": [
+      {
+        "path": "actorsSubjectToRule.type",
+        "ownership": "person_owned",
+        "branches": [
+          {
+            "value": "AllWorkspaces",
+            "members": [],
+            "required": []
+          }
+        ]
+      },
+      {
+        "path": "blockDuration.type",
+        "ownership": "person_owned",
+        "branches": [
+          {
+            "value": "Hours",
+            "members": [
+              "blockDuration.hours"
+            ],
+            "required": [
+              "blockDuration.hours"
+            ]
+          },
+          {
+            "value": "Indefinite",
+            "members": [],
+            "required": []
+          }
+        ]
+      }
+    ],
+    "required_wrappers": [
+      {
+        "path": "actorsSubjectToRule",
+        "when": "always"
+      },
+      {
+        "path": "blockDuration",
+        "when": "always"
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 201,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "id",
+            "type": "string",
+            "always_present": true,
+            "format": "uuid"
+          },
+          {
+            "name": "actorsSubjectToRule.type",
+            "type": "string",
+            "always_present": true,
+            "enum_ref": 334
+          },
+          {
+            "name": "capacityUnitsConsumptionThresholdPercentage",
+            "type": "integer",
+            "always_present": true,
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 100
+          },
+          {
+            "name": "blockDuration.type",
+            "type": "string",
+            "always_present": true,
+            "enum_ref": 335
+          },
+          {
+            "name": "blockDuration.hours",
+            "type": "integer",
+            "always_present": false,
+            "format": "int32",
+            "minimum": 1
+          }
+        ],
+        "discriminators": [
+          {
+            "path": "actorsSubjectToRule.type",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "AllWorkspaces",
+                "members": [],
+                "required": []
+              }
+            ]
+          },
+          {
+            "path": "blockDuration.type",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "Hours",
+                "members": [
+                  "blockDuration.hours"
+                ],
+                "required": [
+                  "blockDuration.hours"
+                ]
+              },
+              {
+                "value": "Indefinite",
+                "members": [],
+                "required": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

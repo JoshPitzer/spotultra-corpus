@@ -1,0 +1,426 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — dataflows / dataflow-parameters",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for dataflow-parameters operations in the dataflows API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/workspaces/{workspaceId}/dataflows/{dataflowId}/parameters": {
+      "get": {
+        "summary": "Retrieves all parameters defined in the specified Dataflow.",
+        "description": "## Permissions\n\nThe caller must have *read* permissions for the dataflow.\n\n## Required Delegated Scopes\n\nDataflow.Read.All or Dataflow.ReadWrite.All or Item.Read.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_DiscoverDataflowParameters",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "dataflowId",
+            "description": "The Dataflow ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/dataflow.DataflowParameters"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - The requested item was not found \n\n* DataflowNotParametricError - The requested dataflow is not parametric",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "discover",
+        "x-spotultra-spotultra-id": "225",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/dataflows/{dataflowId}/parameters"
+      }
+    }
+  },
+  "definitions": {
+    "dataflow.DataflowParameters": {
+      "description": "A list of Dataflow parameters.",
+      "type": "object",
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "description": "A list of parameters defined in the Dataflow.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/dataflow.DataflowParameter"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "dataflow.DataflowParameter": {
+      "description": "Base type for a Dataflow parameter that contains the corresponding properties for all parameters.",
+      "type": "object",
+      "discriminator": "type",
+      "required": [
+        "name",
+        "type",
+        "isRequired",
+        "description"
+      ],
+      "properties": {
+        "name": {
+          "description": "The name of the parameter.",
+          "type": "string"
+        },
+        "description": {
+          "description": "A description of the parameter.",
+          "type": "string"
+        },
+        "isRequired": {
+          "description": "Indicates whether the parameter is required.",
+          "type": "boolean"
+        },
+        "type": {
+          "description": "The type of the parameter. Additional type types may be added over time.",
+          "type": "string",
+          "enum": [
+            "String",
+            "Boolean",
+            "Integer",
+            "Number",
+            "DateTime",
+            "DateTimeZone",
+            "Date",
+            "Time",
+            "Duration"
+          ],
+          "x-ms-enum": {
+            "name": "ParameterType",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "String",
+                "description": "The parameter value is of type string."
+              },
+              {
+                "value": "Boolean",
+                "description": "The parameter value is of type boolean."
+              },
+              {
+                "value": "Integer",
+                "description": "The parameter value is of type long."
+              },
+              {
+                "value": "Number",
+                "description": "The parameter value is of type double."
+              },
+              {
+                "value": "DateTime",
+                "description": "The parameter value is of type DateTime. The time is in UTC, using the YYYY-MM-DDTHH:mm:ssZ format."
+              },
+              {
+                "value": "DateTimeZone",
+                "description": "The parameter value is of type DateTimeZone. String in the format `yyyy-MM-ddTHH:mm:sszzz`."
+              },
+              {
+                "value": "Date",
+                "description": "The parameter value is of type Date. String in the format `yyyy-MM-dd`."
+              },
+              {
+                "value": "Time",
+                "description": "The parameter value is of type Time. String in the format `HH:mm:ss`."
+              },
+              {
+                "value": "Duration",
+                "description": "The parameter value is of type Duration. String in the format `\\Pd\\DTH\\Hm\\Ms\\S`."
+              }
+            ]
+          }
+        }
+      }
+    },
+    "common.PaginatedResponse": {
+      "properties": {
+        "continuationToken": {
+          "type": "string",
+          "description": "The token for the next result set batch. If there are no more records, it's removed from the response."
+        },
+        "continuationUri": {
+          "type": "string",
+          "description": "The URI of the next result set batch. If there are no more records, it's removed from the response."
+        }
+      }
+    },
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "$ref": "#/definitions/common.ErrorRelatedResource"
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "dataflow.DataflowStringParameter": {
+      "description": "A Dataflow parameter of type String.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/dataflow.DataflowParameter"
+        }
+      ],
+      "properties": {
+        "defaultValue": {
+          "description": "The value with which the parameter will be refreshed if none is provided when executing the dataflow.",
+          "type": "string"
+        }
+      },
+      "x-ms-discriminator-value": "String"
+    },
+    "dataflow.DataflowBooleanParameter": {
+      "description": "A Dataflow parameter of type Boolean.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/dataflow.DataflowParameter"
+        }
+      ],
+      "properties": {
+        "defaultValue": {
+          "description": "The value with which the parameter will be refreshed if none is provided when executing the dataflow.",
+          "type": "boolean"
+        }
+      },
+      "x-ms-discriminator-value": "Boolean"
+    },
+    "dataflow.DataflowIntegerParameter": {
+      "description": "A Dataflow parameter of type Long.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/dataflow.DataflowParameter"
+        }
+      ],
+      "properties": {
+        "defaultValue": {
+          "description": "The value with which the parameter will be refreshed if none is provided when executing the dataflow.",
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "x-ms-discriminator-value": "Integer"
+    },
+    "dataflow.DataflowNumberParameter": {
+      "description": "A Dataflow parameter of type double.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/dataflow.DataflowParameter"
+        }
+      ],
+      "properties": {
+        "defaultValue": {
+          "description": "The value with which the parameter will be refreshed if none is provided when executing the dataflow.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "x-ms-discriminator-value": "Number"
+    },
+    "dataflow.DataflowDateTimeParameter": {
+      "description": "A Dataflow parameter of type DateTime. String in the format `yyyy-MM-ddTHH:mm:ss.xxxZ` (Example: `2025-09-15T21:45:00.000Z`).",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/dataflow.DataflowParameter"
+        }
+      ],
+      "properties": {
+        "defaultValue": {
+          "description": "The value with which the parameter will be refreshed if none is provided when executing the dataflow.",
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "x-ms-discriminator-value": "DateTime"
+    },
+    "dataflow.DataflowDateTimeZoneParameter": {
+      "description": "A Dataflow parameter of type DateTimeZone. String in the format `yyyy-MM-ddTHH:mm:sszzz` (Example: `2025-09-15T21:45:00+02:00`). Use \"Automatic\" type to override this type of parameter when executing the dataflow.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/dataflow.DataflowParameter"
+        }
+      ],
+      "properties": {
+        "defaultValue": {
+          "description": "The value with which the parameter will be refreshed if none is provided when executing the dataflow.",
+          "type": "string"
+        }
+      },
+      "x-ms-discriminator-value": "DateTimeZone"
+    },
+    "dataflow.DataflowDateParameter": {
+      "description": "A Dataflow parameter of type Date. String in the format `yyyy-MM-dd` (Example: `2025-09-15` for the date Sep 15, 2025). Use \"Automatic\" type to override this type of parameter when executing the dataflow.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/dataflow.DataflowParameter"
+        }
+      ],
+      "properties": {
+        "defaultValue": {
+          "description": "The value with which the parameter will be refreshed if none is provided when executing the dataflow.",
+          "type": "string"
+        }
+      },
+      "x-ms-discriminator-value": "Date"
+    },
+    "dataflow.DataflowTimeParameter": {
+      "description": "A Dataflow parameter of type Time. String in the format `HH:mm:ss` (Example: `21:45:00` for 9:45 PM). Use \"Automatic\" type to override this type of parameter when executing the dataflow.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/dataflow.DataflowParameter"
+        }
+      ],
+      "properties": {
+        "defaultValue": {
+          "description": "The value with which the parameter will be refreshed if none is provided when executing the dataflow.",
+          "type": "string"
+        }
+      },
+      "x-ms-discriminator-value": "Time"
+    },
+    "dataflow.DataflowDurationParameter": {
+      "description": "A Dataflow parameter of type Duration. String in the format `\\Pd\\DTH\\Hm\\Ms\\S` (Example: `P5DT14H35M30S` for 5 days, 14 hours, 35 minutes and 30 seconds). Use \"Automatic\" type to override this type of parameter when executing the dataflow.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/dataflow.DataflowParameter"
+        }
+      ],
+      "properties": {
+        "defaultValue": {
+          "description": "The value with which the parameter will be refreshed if none is provided when executing the dataflow.",
+          "type": "string"
+        }
+      },
+      "x-ms-discriminator-value": "Duration"
+    }
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "103",
+  "operation": "Workloads_CreateWorkloadAssignment",
+  "method": "POST",
+  "path": "/v1/admin/workloads/assignments",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "body": {
+    "required": true,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "type",
+        "type": "string",
+        "required": true,
+        "enum_ref": 251
+      },
+      {
+        "name": "workloadId",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "capacityId",
+        "type": "string",
+        "required": false,
+        "format": "uuid"
+      },
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": false,
+        "format": "uuid"
+      }
+    ],
+    "discriminators": [
+      {
+        "path": "type",
+        "ownership": "person_owned",
+        "branches": [
+          {
+            "value": "Capacity",
+            "members": [
+              "capacityId"
+            ],
+            "required": [
+              "capacityId"
+            ]
+          },
+          {
+            "value": "Tenant",
+            "members": [],
+            "required": []
+          },
+          {
+            "value": "Workspace",
+            "members": [
+              "workspaceId"
+            ],
+            "required": [
+              "workspaceId"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 201,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "id",
+            "type": "string",
+            "always_present": true,
+            "format": "uuid"
+          },
+          {
+            "name": "type",
+            "type": "string",
+            "always_present": true,
+            "enum_ref": 10
+          },
+          {
+            "name": "workloadId",
+            "type": "string",
+            "always_present": true
+          },
+          {
+            "name": "capacityId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "capacityName",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "workspaceId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "workspaceName",
+            "type": "string",
+            "always_present": false
+          }
+        ],
+        "discriminators": [
+          {
+            "path": "type",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "Capacity",
+                "members": [
+                  "capacityId",
+                  "capacityName"
+                ],
+                "required": []
+              },
+              {
+                "value": "Tenant",
+                "members": [],
+                "required": []
+              },
+              {
+                "value": "Workspace",
+                "members": [
+                  "workspaceId",
+                  "workspaceName"
+                ],
+                "required": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

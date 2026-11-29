@@ -1,0 +1,61 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "86",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "body:items[].id",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/85",
+        "collection": "/v1/admin/items",
+        "scope": "tenant",
+        "records": "response:itemEntities[]",
+        "identity": "response:itemEntities[].id",
+        "name": "response:itemEntities[].name",
+        "match_on": [
+          "response:itemEntities[].name"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "select_by": [
+          {
+            "member": "response:itemEntities[].type",
+            "enum_ref": 8,
+            "filter": "query_parameters:type"
+          }
+        ]
+      },
+      "basis": "ruling:R-ITEMS-ADMIN",
+      "reason": "Each element identifies a Fabric item for a tenant-wide admin operation; the admin items list matches the consumer's admin scope.",
+      "many": {
+        "element": "each items[] element's id",
+        "fill": "either",
+        "max_items": 2000,
+        "max_items_basis": "ruling:EL-REMOVE-LABELS",
+        "max_items_evidence": "Each request can update up to 2,000 Fabric items."
+      }
+    },
+    {
+      "member": "body:items[].type",
+      "required": false,
+      "kind": "same_record",
+      "source": {
+        "input": "body:items[].id",
+        "record_member": "response:itemEntities[].type",
+        "when_anchor_absent": "omit",
+        "allowed": {
+          "enum_ref": 238
+        }
+      },
+      "basis": "ruling:M-ELEMENT-TYPE-ADMIN-ITEMS",
+      "reason": "Each element names an item by id and type; the type is the type of the same item selected for that element's id."
+    }
+  ]
+}

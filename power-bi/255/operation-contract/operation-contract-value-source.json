@@ -1,0 +1,41 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "255",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:pipelineId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/252",
+        "collection": "/v1.0/myorg/pipelines",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/253",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "query_parameters:$expand",
+      "required": false,
+      "kind": "option",
+      "basis": "ruling:N-Q-OPTIONS",
+      "reason": "Expansion, filtering, selection, ordering, result limits, definition format and included extras shape what this call returns; the caller chooses them from the goal. No operation supplies them."
+    }
+  ]
+}

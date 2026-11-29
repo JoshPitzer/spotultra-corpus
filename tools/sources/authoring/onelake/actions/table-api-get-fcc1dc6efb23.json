@@ -1,0 +1,268 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — onelake / table-api-get-fcc1dc6efb23",
+    "version": "1.0.0",
+    "description": "Self-contained OpenAPI 2.0 specification for the table-api-discover-endpoints OneLake action. The file contains one operation and no external references."
+  },
+  "paths": {
+    "/api/v2/{workspaceId}/{itemId}/endpoints": {
+      "get": {
+        "description": "Returns the ways to connect to a Fabric item: the resolved workspace, and for the item its type, schema support and the engines that serve it, each with hosted MCP servers, direct endpoints, local MCP server descriptors and skills where available. Address the workspace and item either both by ID or both by name; mixed addressing returns 400.",
+        "operationId": "OneLakeTable_DiscoverEndpoints",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "The workspace, identified by its ID or by its name; use the same form for the workspace and the item."
+          },
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "The item, identified by its ID or by its name with the OneLake item-type suffix (for example Sales.Lakehouse)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The item's connection metadata.",
+            "schema": {
+              "$ref": "#/definitions/EndpointDiscoveryResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "table-api-discover-endpoints",
+        "x-spotultra-spotultra-id": "80",
+        "x-spotultra-plane": "OneLake",
+        "x-spotultra-host": "onelake.table.fabric.microsoft.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/api/v2/{workspaceId}/{itemId}/endpoints"
+      }
+    }
+  },
+  "definitions": {
+    "EndpointDiscoveryResponse": {
+      "type": "object",
+      "properties": {
+        "workspace": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "Resolved workspace GUID.",
+              "format": "uuid"
+            },
+            "name": {
+              "type": "string",
+              "description": "Workspace name."
+            }
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DiscoveredItem"
+          }
+        }
+      }
+    },
+    "DiscoveredItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Resolved item GUID.",
+          "format": "uuid"
+        },
+        "name": {
+          "type": "string",
+          "description": "Item name."
+        },
+        "type": {
+          "type": "string",
+          "description": "OneLake item-type name."
+        },
+        "platformType": {
+          "type": "string",
+          "description": "Public Fabric item-type name."
+        },
+        "isSchemaEnabled": {
+          "type": "boolean"
+        },
+        "defaultSchema": {
+          "type": "string",
+          "description": "Default schema name, when returned."
+        },
+        "isDataItem": {
+          "type": "boolean"
+        },
+        "supportsTables": {
+          "type": "boolean"
+        },
+        "engines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Engine"
+          }
+        }
+      }
+    },
+    "Engine": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Engine name."
+        },
+        "description": {
+          "type": "string",
+          "description": "What the engine is for."
+        },
+        "recommended": {
+          "type": "boolean"
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "skills": {
+          "type": "object",
+          "properties": {
+            "repository": {
+              "type": "string",
+              "description": "Repository location of the engine's skills."
+            },
+            "skill": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "mcpServers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "auth": {
+                "type": "object",
+                "properties": {
+                  "audience": {
+                    "type": "string"
+                  }
+                }
+              },
+              "description": {
+                "type": "string"
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "endpoints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "data": {
+                "type": "string"
+              },
+              "auth": {
+                "type": "object",
+                "properties": {
+                  "audience": {
+                    "type": "string"
+                  }
+                }
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "properties": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "localMcpServers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "package": {
+                "type": "string"
+              },
+              "command": {
+                "type": "string"
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "repository": {
+                "type": "string"
+              },
+              "installHint": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "preview": {
+                "type": "boolean"
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

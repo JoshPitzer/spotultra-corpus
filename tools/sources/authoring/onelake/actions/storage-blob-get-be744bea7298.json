@@ -1,0 +1,1085 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — onelake / storage-blob-get-be744bea7298",
+    "version": "1.0.0",
+    "description": "Self-contained OpenAPI 2.0 specification for the storage-blob-container-list-blob-hierarchy-segment OneLake action. The file contains one operation and no external references."
+  },
+  "paths": {
+    "/{workspaceGUID}?restype=container&comp=list": {
+      "get": {
+        "operationId": "Container_ListBlobHierarchySegment",
+        "description": "Returns a list of the blobs in the specified container. A delimiter can be used to traverse a virtual hierarchy of blobs as though it were a file system.",
+        "parameters": [
+          {
+            "name": "workspaceGUID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "The Fabric workspace identifier."
+          },
+          {
+            "name": "x-ms-version",
+            "in": "header",
+            "description": "Specifies the version of the operation to use for this request.",
+            "required": true,
+            "type": "string",
+            "x-ms-client-name": "version",
+            "x-spotultra-fixed-value": "2026-06-06"
+          },
+          {
+            "name": "x-ms-client-request-id",
+            "in": "header",
+            "description": "An opaque, globally-unique, client-generated string identifier for the request.",
+            "required": false,
+            "type": "string",
+            "format": "uuid",
+            "x-ms-client-name": "clientRequestId"
+          },
+          {
+            "name": "restype",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "x-spotultra-fixed-value": "container"
+          },
+          {
+            "name": "comp",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "x-spotultra-fixed-value": "list"
+          },
+          {
+            "name": "delimiter",
+            "in": "query",
+            "description": "If specified, the operation returns a BlobPrefix element that acts as a placeholder for all blobs whose names begin with the same substring up to the appearance of the delimiter character. The delimiter may be a single character or a string.",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "prefix",
+            "in": "query",
+            "description": "Filters the results to return only resources whose name begins with the specified prefix.",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "marker",
+            "in": "query",
+            "description": "An opaque string value that identifies the portion of the result set to return with this operation.",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "maxresults",
+            "in": "query",
+            "description": "Specifies the maximum number of resources to return. If the request does not specify maxresults, or specifies a value greater than 5000, the server will return up to 5000 items.",
+            "required": false,
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "description": "Specify to include additional, optional information.",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "copy",
+                "deleted",
+                "metadata",
+                "snapshots",
+                "uncommittedblobs",
+                "versions",
+                "tags",
+                "immutabilitypolicy",
+                "legalhold",
+                "deletedwithversions"
+              ],
+              "x-ms-enum": {
+                "name": "ListBlobsIncludeItem",
+                "modelAsString": false,
+                "values": [
+                  {
+                    "name": "Copy",
+                    "value": "copy",
+                    "description": "Include copies."
+                  },
+                  {
+                    "name": "Deleted",
+                    "value": "deleted",
+                    "description": "Include deleted blobs."
+                  },
+                  {
+                    "name": "Metadata",
+                    "value": "metadata",
+                    "description": "Include metadata."
+                  },
+                  {
+                    "name": "Snapshots",
+                    "value": "snapshots",
+                    "description": "Include snapshots."
+                  },
+                  {
+                    "name": "UncommittedBlobs",
+                    "value": "uncommittedblobs",
+                    "description": "Include uncommitted blobs."
+                  },
+                  {
+                    "name": "Versions",
+                    "value": "versions",
+                    "description": "Include versions."
+                  },
+                  {
+                    "name": "Tags",
+                    "value": "tags",
+                    "description": "Include tags."
+                  },
+                  {
+                    "name": "ImmutabilityPolicy",
+                    "value": "immutabilitypolicy",
+                    "description": "Include immutability policies."
+                  },
+                  {
+                    "name": "LegalHold",
+                    "value": "legalhold",
+                    "description": "Include legal hold."
+                  },
+                  {
+                    "name": "DeletedWithVersions",
+                    "value": "deletedwithversions",
+                    "description": "Include deleted with versions."
+                  }
+                ]
+              }
+            },
+            "collectionFormat": "csv"
+          },
+          {
+            "name": "timeout",
+            "in": "query",
+            "description": "The timeout parameter is expressed in seconds. For more information, see <a href=\\\"https://docs.microsoft.com/en-us/rest/api/storageservices/fileservices/setting-timeouts-for-blob-service-operations\\\">Setting Timeouts for Blob Service Operations.</a>",
+            "required": false,
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          {
+            "name": "startFrom",
+            "in": "query",
+            "description": "Specifies the relative path to list paths from. For non-recursive list, only one entity level is supported; for recursive list, multiple entity levels are supported. (Inclusive)",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "schema": {
+              "$ref": "#/definitions/ListBlobsHierarchicalResponse"
+            },
+            "headers": {
+              "Date": {
+                "type": "string",
+                "format": "date-time-rfc7231",
+                "description": "Date-time value generated by the service that indicates the time at which the response was initiated."
+              },
+              "x-ms-client-request-id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "An opaque, globally-unique, client-generated string identifier for the request."
+              },
+              "x-ms-request-id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "An opaque, globally-unique, server-generated string identifier for the request."
+              },
+              "x-ms-version": {
+                "type": "string",
+                "description": "Specifies the version of the operation to use for this request."
+              }
+            }
+          }
+        },
+        "produces": [
+          "application/xml"
+        ],
+        "x-spotultra-operation": "storage-blob-container-list-blob-hierarchy-segment",
+        "x-spotultra-spotultra-id": "73",
+        "x-spotultra-plane": "OneLake",
+        "x-spotultra-host": "api.onelake.fabric.microsoft.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/{workspaceGUID}?restype=container&comp=list"
+      }
+    }
+  },
+  "definitions": {
+    "ListBlobsHierarchicalResponse": {
+      "type": "object",
+      "description": "The result of the List Blobs Hierarchical API.",
+      "properties": {
+        "ServiceEndpoint": {
+          "type": "string",
+          "description": "The service endpoint.",
+          "xml": {
+            "attribute": true
+          },
+          "x-ms-client-name": "serviceEndpoint"
+        },
+        "ContainerName": {
+          "type": "string",
+          "description": "The container name.",
+          "xml": {
+            "attribute": true
+          },
+          "x-ms-client-name": "containerName"
+        },
+        "Delimiter": {
+          "type": "string",
+          "description": "The delimiter of the blobs.",
+          "x-ms-client-name": "delimiter"
+        },
+        "Prefix": {
+          "type": "string",
+          "description": "The prefix of the blobs.",
+          "x-ms-client-name": "prefix"
+        },
+        "Marker": {
+          "type": "string",
+          "description": "An opaque string value that identifies the portion of the result set returned with this operation.",
+          "x-ms-client-name": "marker"
+        },
+        "MaxResults": {
+          "type": "integer",
+          "format": "int32",
+          "description": "The maximum number of blobs to be returned with this operation.",
+          "x-ms-client-name": "maxResults"
+        },
+        "Blobs": {
+          "$ref": "#/definitions/BlobHierarchyList",
+          "description": "The list of hierarchical blobs.",
+          "x-ms-client-name": "hierarchicalList"
+        },
+        "NextMarker": {
+          "type": "string",
+          "description": "An opaque string value that identifies the portion of the result set to be returned with the next operation. Use this value in the next request to continue the listing operation.",
+          "x-ms-client-name": "nextMarker"
+        }
+      },
+      "required": [
+        "ServiceEndpoint",
+        "ContainerName",
+        "Blobs"
+      ],
+      "xml": {
+        "name": "EnumerationResults"
+      }
+    },
+    "BlobHierarchyList": {
+      "type": "object",
+      "description": "Represents an array of blobs.",
+      "properties": {
+        "Blob": {
+          "type": "array",
+          "description": "The blob items.",
+          "items": {
+            "$ref": "#/definitions/BlobItem"
+          },
+          "xml": {
+            "wrapped": false
+          },
+          "x-ms-client-name": "blobItems"
+        },
+        "BlobPrefix": {
+          "type": "array",
+          "description": "The blob prefixes.",
+          "items": {
+            "$ref": "#/definitions/BlobPrefix"
+          },
+          "xml": {
+            "wrapped": false
+          },
+          "x-ms-client-name": "blobPrefixes"
+        }
+      },
+      "required": [
+        "Blob"
+      ]
+    },
+    "BlobItem": {
+      "type": "object",
+      "description": "Represents a blob.",
+      "properties": {
+        "Name": {
+          "$ref": "#/definitions/BlobName",
+          "description": "The name of the blob.",
+          "x-ms-client-name": "name"
+        },
+        "Deleted": {
+          "type": "boolean",
+          "description": "Whether the blob is deleted.",
+          "x-ms-client-name": "deleted"
+        },
+        "Snapshot": {
+          "type": "string",
+          "description": "The snapshot of the blob.",
+          "x-ms-client-name": "snapshot"
+        },
+        "VersionId": {
+          "type": "string",
+          "description": "The version ID of the blob.",
+          "x-ms-client-name": "versionId"
+        },
+        "IsCurrentVersion": {
+          "type": "boolean",
+          "description": "Whether the blob is the current version.",
+          "x-ms-client-name": "isCurrentVersion"
+        },
+        "Properties": {
+          "$ref": "#/definitions/BlobProperties",
+          "description": "The properties of the blob.",
+          "x-ms-client-name": "properties"
+        },
+        "Metadata": {
+          "$ref": "#/definitions/BlobMetadata",
+          "description": "The metadata of the blob.",
+          "x-ms-client-name": "metadata"
+        },
+        "Tags": {
+          "$ref": "#/definitions/BlobTags",
+          "description": "The tags of the blob.",
+          "x-ms-client-name": "blobTags"
+        },
+        "OrMetadata": {
+          "$ref": "#/definitions/ObjectReplicationMetadata",
+          "description": "The object replication metadata of the blob.",
+          "x-ms-client-name": "objectReplicationMetadata"
+        },
+        "HasVersionsOnly": {
+          "type": "boolean",
+          "description": "Whether the blob has versions only.",
+          "x-ms-client-name": "hasVersionsOnly"
+        }
+      },
+      "required": [
+        "Name",
+        "Deleted",
+        "Snapshot",
+        "Properties"
+      ],
+      "xml": {
+        "name": "Blob"
+      }
+    },
+    "BlobName": {
+      "type": "object",
+      "description": "Represents a blob name.",
+      "properties": {
+        "Encoded": {
+          "type": "boolean",
+          "description": "Whether the blob name is encoded.",
+          "xml": {
+            "attribute": true
+          },
+          "x-ms-client-name": "encoded"
+        },
+        "content": {
+          "type": "string",
+          "description": "The blob name.",
+          "xml": {
+            "x-ms-text": true
+          }
+        }
+      }
+    },
+    "BlobProperties": {
+      "type": "object",
+      "description": "The properties of a blob.",
+      "properties": {
+        "Creation-Time": {
+          "type": "string",
+          "format": "date-time-rfc7231",
+          "description": "The date-time the blob was created.",
+          "x-ms-client-name": "creationTime"
+        },
+        "Last-Modified": {
+          "type": "string",
+          "format": "date-time-rfc7231",
+          "description": "The date-time the blob was last modified.",
+          "x-ms-client-name": "lastModified"
+        },
+        "Etag": {
+          "$ref": "#/definitions/Azure.Core.eTag",
+          "description": "The blob ETag.",
+          "x-ms-client-name": "eTag"
+        },
+        "Content-Length": {
+          "type": "integer",
+          "format": "int64",
+          "description": "The content length of the blob.",
+          "x-ms-client-name": "contentLength"
+        },
+        "Content-Type": {
+          "type": "string",
+          "description": "The content type of the blob.",
+          "x-ms-client-name": "contentType"
+        },
+        "Content-Encoding": {
+          "type": "string",
+          "description": "The content encoding of the blob.",
+          "x-ms-client-name": "contentEncoding"
+        },
+        "Content-Language": {
+          "type": "string",
+          "description": "The content language of the blob.",
+          "x-ms-client-name": "contentLanguage"
+        },
+        "Content-MD5": {
+          "type": "string",
+          "format": "byte",
+          "description": "The content MD5 of the blob.",
+          "x-ms-client-name": "contentMd5"
+        },
+        "Content-Disposition": {
+          "type": "string",
+          "description": "The content disposition of the blob.",
+          "x-ms-client-name": "contentDisposition"
+        },
+        "Cache-Control": {
+          "type": "string",
+          "description": "The cache control of the blob.",
+          "x-ms-client-name": "cacheControl"
+        },
+        "x-ms-blob-sequence-number": {
+          "type": "integer",
+          "format": "int64",
+          "description": "The sequence number of the blob.",
+          "x-ms-client-name": "blobSequenceNumber"
+        },
+        "BlobType": {
+          "$ref": "#/definitions/BlobType",
+          "description": "The blob type.",
+          "x-ms-client-name": "blobType"
+        },
+        "LeaseStatus": {
+          "$ref": "#/definitions/LeaseStatus",
+          "description": "The lease status of the blob.",
+          "x-ms-client-name": "leaseStatus"
+        },
+        "LeaseState": {
+          "$ref": "#/definitions/LeaseState",
+          "description": "The lease state of the blob.",
+          "x-ms-client-name": "leaseState"
+        },
+        "LeaseDuration": {
+          "$ref": "#/definitions/LeaseDuration",
+          "description": "The lease duration of the blob.",
+          "x-ms-client-name": "leaseDuration"
+        },
+        "CopyId": {
+          "type": "string",
+          "description": "The copy ID of the blob.",
+          "x-ms-client-name": "copyId"
+        },
+        "CopyStatus": {
+          "$ref": "#/definitions/CopyStatus",
+          "description": "The copy status of the blob.",
+          "x-ms-client-name": "copyStatus"
+        },
+        "CopySource": {
+          "type": "string",
+          "description": "The copy source of the blob.",
+          "x-ms-client-name": "copySource"
+        },
+        "CopyProgress": {
+          "type": "string",
+          "description": "The copy progress of the blob.",
+          "x-ms-client-name": "copyProgress"
+        },
+        "CopyCompletionTime": {
+          "type": "string",
+          "format": "date-time-rfc7231",
+          "description": "The copy completion date-time of the blob.",
+          "x-ms-client-name": "copyCompletionTime"
+        },
+        "CopyStatusDescription": {
+          "type": "string",
+          "description": "The copy status description of the blob.",
+          "x-ms-client-name": "copyStatusDescription"
+        },
+        "ServerEncrypted": {
+          "type": "boolean",
+          "description": "Whether the blob is encrypted on the server.",
+          "x-ms-client-name": "serverEncrypted"
+        },
+        "IncrementalCopy": {
+          "type": "boolean",
+          "description": "Whether the blob is an incremental copy.",
+          "x-ms-client-name": "incrementalCopy"
+        },
+        "DestinationSnapshot": {
+          "type": "string",
+          "description": "The name of the destination snapshot.",
+          "x-ms-client-name": "destinationSnapshot"
+        },
+        "DeletedTime": {
+          "type": "string",
+          "format": "date-time-rfc7231",
+          "description": "The date-time the blob was deleted.",
+          "x-ms-client-name": "deletedTime"
+        },
+        "RemainingRetentionDays": {
+          "type": "integer",
+          "format": "int32",
+          "description": "The remaining retention days of the blob.",
+          "x-ms-client-name": "remainingRetentionDays"
+        },
+        "AccessTier": {
+          "$ref": "#/definitions/AccessTier",
+          "description": "The access tier of the blob.",
+          "x-ms-client-name": "accessTier"
+        },
+        "AccessTierInferred": {
+          "type": "boolean",
+          "description": "Whether the access tier is inferred.",
+          "x-ms-client-name": "accessTierInferred"
+        },
+        "ArchiveStatus": {
+          "$ref": "#/definitions/ArchiveStatus",
+          "description": "The archive status of the blob.",
+          "x-ms-client-name": "archiveStatus"
+        },
+        "SmartAccessTier": {
+          "$ref": "#/definitions/AccessTier",
+          "description": "The smart access tier of the blob.",
+          "x-ms-client-name": "smartAccessTier"
+        },
+        "CustomerProvidedKeySha256": {
+          "type": "string",
+          "description": "The SHA-256 hash of the blob's encryption key, if provided.",
+          "x-ms-client-name": "customerProvidedKeySha256"
+        },
+        "EncryptionScope": {
+          "type": "string",
+          "description": "The encryption scope of the blob.",
+          "x-ms-client-name": "encryptionScope"
+        },
+        "AccessTierChangeTime": {
+          "type": "string",
+          "format": "date-time-rfc7231",
+          "description": "The date-time that the access tier of the blob changed.",
+          "x-ms-client-name": "accessTierChangeTime"
+        },
+        "TagCount": {
+          "type": "integer",
+          "format": "int32",
+          "description": "The number of tags for the blob.",
+          "x-ms-client-name": "tagCount"
+        },
+        "Expiry-Time": {
+          "type": "string",
+          "format": "date-time-rfc7231",
+          "description": "The expiry time of the blob.",
+          "x-ms-client-name": "expiresOn"
+        },
+        "Sealed": {
+          "type": "boolean",
+          "description": "Whether the blob is sealed.",
+          "x-ms-client-name": "isSealed"
+        },
+        "RehydratePriority": {
+          "$ref": "#/definitions/RehydratePriority",
+          "description": "The rehydrate priority of the blob.",
+          "x-ms-client-name": "rehydratePriority"
+        },
+        "LastAccessTime": {
+          "type": "string",
+          "format": "date-time-rfc7231",
+          "description": "The date-time the blob was last accessed.",
+          "x-ms-client-name": "lastAccessedOn"
+        },
+        "ImmutabilityPolicyUntilDate": {
+          "type": "string",
+          "format": "date-time-rfc7231",
+          "description": "The date-time the immutability policy of the blob expires.",
+          "x-ms-client-name": "immutabilityPolicyExpiresOn"
+        },
+        "ImmutabilityPolicyMode": {
+          "$ref": "#/definitions/ImmutabilityPolicyMode",
+          "description": "The immutability policy mode of the blob.",
+          "x-ms-client-name": "immutabilityPolicyMode"
+        },
+        "LegalHold": {
+          "type": "boolean",
+          "description": "Whether the blob is under legal hold.",
+          "x-ms-client-name": "legalHold"
+        }
+      },
+      "required": [
+        "Last-Modified",
+        "Etag"
+      ],
+      "xml": {
+        "name": "Properties"
+      }
+    },
+    "Azure.Core.eTag": {
+      "type": "string",
+      "description": "The ETag (or entity tag) HTTP response header is an identifier for a specific version of a resource.\nIt lets caches be more efficient and save bandwidth, as a web server does not need to resend a full response if the content was not changed.\n\nIt is a string of ASCII characters placed between double quotes, like \"675af34563dc-tr34\".",
+      "xml": {
+        "name": "eTag"
+      }
+    },
+    "BlobType": {
+      "type": "string",
+      "description": "The blob type.",
+      "enum": [
+        "BlockBlob",
+        "PageBlob",
+        "AppendBlob"
+      ],
+      "x-ms-enum": {
+        "name": "BlobType",
+        "modelAsString": false,
+        "values": [
+          {
+            "name": "BlockBlob",
+            "value": "BlockBlob",
+            "description": "The blob is a block blob."
+          },
+          {
+            "name": "PageBlob",
+            "value": "PageBlob",
+            "description": "The blob is a page blob."
+          },
+          {
+            "name": "AppendBlob",
+            "value": "AppendBlob",
+            "description": "The blob is an append blob."
+          }
+        ]
+      }
+    },
+    "LeaseStatus": {
+      "type": "string",
+      "description": "The lease status.",
+      "enum": [
+        "unlocked",
+        "locked"
+      ],
+      "x-ms-enum": {
+        "name": "LeaseStatus",
+        "modelAsString": false,
+        "values": [
+          {
+            "name": "Unlocked",
+            "value": "unlocked",
+            "description": "The lease is unlocked."
+          },
+          {
+            "name": "Locked",
+            "value": "locked",
+            "description": "The lease is locked."
+          }
+        ]
+      }
+    },
+    "LeaseState": {
+      "type": "string",
+      "description": "The lease state.",
+      "enum": [
+        "available",
+        "leased",
+        "expired",
+        "breaking",
+        "broken"
+      ],
+      "x-ms-enum": {
+        "name": "LeaseState",
+        "modelAsString": false,
+        "values": [
+          {
+            "name": "Available",
+            "value": "available",
+            "description": "The lease is available."
+          },
+          {
+            "name": "Leased",
+            "value": "leased",
+            "description": "The lease is currently leased."
+          },
+          {
+            "name": "Expired",
+            "value": "expired",
+            "description": "The lease is expired."
+          },
+          {
+            "name": "Breaking",
+            "value": "breaking",
+            "description": "The lease is breaking."
+          },
+          {
+            "name": "Broken",
+            "value": "broken",
+            "description": "The lease is broken."
+          }
+        ]
+      }
+    },
+    "LeaseDuration": {
+      "type": "string",
+      "description": "The lease duration.",
+      "enum": [
+        "infinite",
+        "fixed"
+      ],
+      "x-ms-enum": {
+        "name": "LeaseDuration",
+        "modelAsString": false,
+        "values": [
+          {
+            "name": "Infinite",
+            "value": "infinite",
+            "description": "The lease is of infinite duration."
+          },
+          {
+            "name": "Fixed",
+            "value": "fixed",
+            "description": "The lease is of fixed duration."
+          }
+        ]
+      }
+    },
+    "CopyStatus": {
+      "type": "string",
+      "description": "The copy status.",
+      "enum": [
+        "pending",
+        "success",
+        "failed",
+        "aborted"
+      ],
+      "x-ms-enum": {
+        "name": "CopyStatus",
+        "modelAsString": false,
+        "values": [
+          {
+            "name": "Pending",
+            "value": "pending",
+            "description": "The copy operation is pending."
+          },
+          {
+            "name": "Success",
+            "value": "success",
+            "description": "The copy operation succeeded."
+          },
+          {
+            "name": "Failed",
+            "value": "failed",
+            "description": "The copy operation failed."
+          },
+          {
+            "name": "Aborted",
+            "value": "aborted",
+            "description": "The copy operation was aborted."
+          }
+        ]
+      }
+    },
+    "AccessTier": {
+      "type": "string",
+      "description": "The access tiers.",
+      "enum": [
+        "P4",
+        "P6",
+        "P10",
+        "P15",
+        "P20",
+        "P30",
+        "P40",
+        "P50",
+        "P60",
+        "P70",
+        "P80",
+        "Hot",
+        "Cool",
+        "Archive",
+        "Premium",
+        "Cold",
+        "Smart"
+      ],
+      "x-ms-enum": {
+        "name": "AccessTier",
+        "modelAsString": true,
+        "values": [
+          {
+            "name": "P4",
+            "value": "P4",
+            "description": "The P4 access tier."
+          },
+          {
+            "name": "P6",
+            "value": "P6",
+            "description": "The P6 access tier."
+          },
+          {
+            "name": "P10",
+            "value": "P10",
+            "description": "The P10 access tier."
+          },
+          {
+            "name": "P15",
+            "value": "P15",
+            "description": "The P15 access tier."
+          },
+          {
+            "name": "P20",
+            "value": "P20",
+            "description": "The P20 access tier."
+          },
+          {
+            "name": "P30",
+            "value": "P30",
+            "description": "The P30 access tier."
+          },
+          {
+            "name": "P40",
+            "value": "P40",
+            "description": "The P40 access tier."
+          },
+          {
+            "name": "P50",
+            "value": "P50",
+            "description": "The P50 access tier."
+          },
+          {
+            "name": "P60",
+            "value": "P60",
+            "description": "The P60 access tier."
+          },
+          {
+            "name": "P70",
+            "value": "P70",
+            "description": "The P70 access tier."
+          },
+          {
+            "name": "P80",
+            "value": "P80",
+            "description": "The P80 access tier."
+          },
+          {
+            "name": "Hot",
+            "value": "Hot",
+            "description": "The Hot access tier."
+          },
+          {
+            "name": "Cool",
+            "value": "Cool",
+            "description": "The Cool access tier."
+          },
+          {
+            "name": "Archive",
+            "value": "Archive",
+            "description": "The Archive access tier."
+          },
+          {
+            "name": "Premium",
+            "value": "Premium",
+            "description": "The Premium access tier."
+          },
+          {
+            "name": "Cold",
+            "value": "Cold",
+            "description": "The Cold access tier."
+          },
+          {
+            "name": "Smart",
+            "value": "Smart",
+            "description": "The Smart access tier."
+          }
+        ]
+      }
+    },
+    "ArchiveStatus": {
+      "type": "string",
+      "description": "The archive status.",
+      "enum": [
+        "rehydrate-pending-to-hot",
+        "rehydrate-pending-to-cool",
+        "rehydrate-pending-to-cold",
+        "rehydrate-pending-to-smart"
+      ],
+      "x-ms-enum": {
+        "name": "ArchiveStatus",
+        "modelAsString": true,
+        "values": [
+          {
+            "name": "RehydratePendingToHot",
+            "value": "rehydrate-pending-to-hot",
+            "description": "The archive status is rehydrating pending to Hot."
+          },
+          {
+            "name": "RehydratePendingToCool",
+            "value": "rehydrate-pending-to-cool",
+            "description": "The archive status is rehydrating pending to Cool."
+          },
+          {
+            "name": "RehydratePendingToCold",
+            "value": "rehydrate-pending-to-cold",
+            "description": "The archive status is rehydrating pending to Cold."
+          },
+          {
+            "name": "RehydratePendingToSmart",
+            "value": "rehydrate-pending-to-smart",
+            "description": "The archive status is rehydrating pending to Smart."
+          }
+        ]
+      }
+    },
+    "RehydratePriority": {
+      "type": "string",
+      "description": "The priority of the rehydrate operation.",
+      "enum": [
+        "High",
+        "Standard"
+      ],
+      "x-ms-enum": {
+        "name": "RehydratePriority",
+        "modelAsString": true,
+        "values": [
+          {
+            "name": "High",
+            "value": "High",
+            "description": "The rehydrate priority is high."
+          },
+          {
+            "name": "Standard",
+            "value": "Standard",
+            "description": "The rehydrate priority is standard."
+          }
+        ]
+      }
+    },
+    "ImmutabilityPolicyMode": {
+      "type": "string",
+      "description": "The immutability policy mode.",
+      "enum": [
+        "mutable",
+        "locked",
+        "unlocked"
+      ],
+      "x-ms-enum": {
+        "name": "ImmutabilityPolicyMode",
+        "modelAsString": false,
+        "values": [
+          {
+            "name": "Mutable",
+            "value": "mutable",
+            "description": "Response only. The immutability policy is mutable."
+          },
+          {
+            "name": "Locked",
+            "value": "locked",
+            "description": "The immutability policy is locked."
+          },
+          {
+            "name": "Unlocked",
+            "value": "unlocked",
+            "description": "The immutability policy is unlocked."
+          }
+        ]
+      }
+    },
+    "BlobMetadata": {
+      "type": "object",
+      "description": "The blob metadata.",
+      "properties": {
+        "Encrypted": {
+          "type": "string",
+          "description": "Whether the blob metadata is encrypted.",
+          "xml": {
+            "attribute": true
+          },
+          "x-ms-client-name": "encrypted"
+        }
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "BlobTags": {
+      "type": "object",
+      "description": "A list of blob tags.",
+      "properties": {
+        "TagSet": {
+          "type": "array",
+          "description": "A list of blob tags.",
+          "items": {
+            "$ref": "#/definitions/BlobTag"
+          },
+          "xml": {
+            "wrapped": true
+          },
+          "x-ms-client-name": "blobTagSet"
+        }
+      },
+      "required": [
+        "TagSet"
+      ],
+      "xml": {
+        "name": "Tags"
+      }
+    },
+    "BlobTag": {
+      "type": "object",
+      "description": "A key-value pair associated with a blob.",
+      "properties": {
+        "Key": {
+          "type": "string",
+          "description": "The key of the tag.",
+          "x-ms-client-name": "key"
+        },
+        "Value": {
+          "type": "string",
+          "description": "The value of the tag.",
+          "x-ms-client-name": "value"
+        }
+      },
+      "required": [
+        "Key",
+        "Value"
+      ],
+      "xml": {
+        "name": "Tag"
+      }
+    },
+    "ObjectReplicationMetadata": {
+      "type": "object",
+      "description": "The object replication metadata.",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "xml": {
+        "name": "OrMetadata"
+      }
+    },
+    "BlobPrefix": {
+      "type": "object",
+      "description": "Represents a blob prefix.",
+      "properties": {
+        "Name": {
+          "$ref": "#/definitions/BlobName",
+          "description": "The blob name.",
+          "x-ms-client-name": "name"
+        }
+      },
+      "required": [
+        "Name"
+      ]
+    }
+  }
+}

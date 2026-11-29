@@ -1,0 +1,87 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "810",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/105",
+        "collection": "/v1/admin/workspaces",
+        "scope": "tenant",
+        "records": "response:workspaces[]",
+        "identity": "response:workspaces[].id",
+        "name": "response:workspaces[].name",
+        "match_on": [
+          "response:workspaces[].name"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "select_by": [
+          {
+            "member": "response:workspaces[].type",
+            "enum_ref": 15,
+            "filter": "query_parameters:type"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:policySetId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/85",
+        "collection": "/v1/admin/items",
+        "scope": "tenant",
+        "records": "response:itemEntities[]",
+        "identity": "response:itemEntities[].id",
+        "name": "response:itemEntities[].name",
+        "match_on": [
+          "response:itemEntities[].name"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "select_by": [
+          {
+            "member": "response:itemEntities[].type",
+            "enum_ref": 8,
+            "filter": "query_parameters:type"
+          }
+        ],
+        "context": [
+          {
+            "input": "query_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ]
+      },
+      "basis": "ruling:C-ADMIN-WORKSPACE-POLICY-SETS",
+      "reason": "The admin policy set collection under a workspace has no list of its own; a policy set is an item, and the tenant-wide admin items list with its documented workspaceId filter lists the workspace's items, as for C-ADMIN-WORKSPACE-ITEMS."
+    },
+    {
+      "member": "query_parameters:allowReplace",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    }
+  ]
+}

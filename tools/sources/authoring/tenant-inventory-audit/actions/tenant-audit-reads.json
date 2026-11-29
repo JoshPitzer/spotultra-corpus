@@ -1,0 +1,1804 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — tenant-inventory-audit / tenant-audit-reads",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for tenant-audit-reads operations in the tenant-inventory-audit API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/catalog/search": {
+      "post": {
+        "summary": "The Catalog Search API enables programmatic discovery of OneLake catalog entries across workspaces. It supports cross-workspace search over catalog metadata and returns results filtered to entries the calling principal is authorized to access. Search results include stable identifiers that are intended to be used with complementary Fabric APIs to retrieve additional details or perform supported actions.",
+        "description": "> [!NOTE]\n> Catalog search is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nA CatalogEntry is a discoverable metadata representation of a Microsoft Fabric entity, currently scoped to workspace items. Catalog entries are intended for metadata discovery only and do not grant access to underlying data or item content.\n\n## Permissions\n\nThe caller can only discover catalog entries for workspaces and items that the caller is authorized to access.\n\n## Required Delegated Scopes\n\nCatalog.Read.All\n\n## Limitations\n\n* `continuationToken` must not be combined with `search` or `filter`. The token already carries those values from the originating request.\n\n* `pageSize` must be between 1 and 1000.\n\n## Throttling limits\n\n| Limit Type | Value |\n|-|-|\n| [Unified Quota for Platform APIs](https://learn.microsoft.com/en-us/rest/api/fabric/articles/throttling#how-the-quota-model-works) | 500 calls/min |\n| API limit | 50 calls/min |\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Catalog"
+        ],
+        "operationId": "Catalog_Search",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "catalogQueryRequest",
+            "description": "The search query request payload.",
+            "schema": {
+              "$ref": "#/definitions/catalog.CatalogQueryRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/catalog.CatalogQueryResponse"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidRequest - The request body was not provided, or is otherwise invalid.\n\n* InvalidSearch - The `search` value could not be parsed.\n\n* InvalidFilter - The `filter` could not be parsed, or a filter value is malformed or exceeds its maximum length.\n\n* InvalidFilterProperty - The `filter` references a property that is not supported.\n\n* FilterTooManyValues - The `filter` specifies more values for a property than that property allows.\n\n* FilterNotSupported - Filtering is not supported.\n\n* ConflictingFilterParameters - `continuationToken` was combined with `search` or `filter`.\n\n* InvalidPageSize - `pageSize` is outside the range 1 to 1000.\n\n* InvalidContinuationToken - The `continuationToken` is not valid.\n\n* ContinuationTokenTooLong - The `continuationToken` exceeds the maximum length.\n\n* TypeNotFound - The `filter` references an item type that does not exist.\n\n* Unauthorized - Missing or invalid authentication\n\n* Internal Server Error - Unexpected service failure.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "catalog-search",
+        "x-spotultra-spotultra-id": "14",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/catalog/search"
+      }
+    },
+    "/v1.0/myorg/admin/activityevents": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Returns a list of audit activity events for a tenant.",
+        "description": "\nProvide either a continuation token or both a start and end date time. `StartDateTime` and `EndDateTime` must be in the same UTC day, within the last 28 days, and should be wrapped in single quotes.\n\n## Permissions\n\n- The user must be a Fabric administrator or authenticate using a service principal.\n- Delegated permissions are supported.\n\nWhen running under service prinicipal authentication, an app **must not** have any admin-consent required premissions for Power BI set on it in the Azure portal.\n\n## Required Scope\n\nTenant.Read.All or Tenant.ReadWrite.All\n\nRelevant only when authenticating via a standard delegated admin access token. Must not be present when authentication via a service principal is used.\n\n## Limitations\n\n- Maximum 200 requests per hour.\n- Activity logging isn't supported for Microsoft Cloud Deutschland.\n<br><br>",
+        "operationId": "Admin_GetActivityEvents",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "startDateTime",
+            "in": "query",
+            "description": "Start date and time of the window for audit event results. Must be in ISO 8601 compliant UTC format.",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "endDateTime",
+            "in": "query",
+            "description": "End date and time of the window for audit event results. Must be in ISO 8601 compliant UTC format.",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "continuationToken",
+            "in": "query",
+            "description": "Token required to get the next chunk of the result set",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "$filter",
+            "in": "query",
+            "description": "Filters the results based on a boolean condition, using 'Activity', 'UserId', or both properties. Supports only 'eq' and 'and' operators.",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/ActivityEventResponse"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-pagination": {
+          "collection_path": "activityEventEntities",
+          "continuation_uri_path": "continuationUri",
+          "continuation_token_path": "continuationToken",
+          "token_query_parameter": "continuationToken",
+          "continuation_mode": "token_only",
+          "token_transform": "url_decode_then_single_quote"
+        },
+        "x-spotultra-operation": "activity-events",
+        "x-spotultra-spotultra-id": "6",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/admin/activityevents"
+      }
+    },
+    "/v1.0/myorg/admin/imports": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Returns a list of imports for the organization.",
+        "description": "\n## Permissions\n\n- The user must be a Fabric administrator or authenticate using a service principal.\n- Delegated permissions are supported.\n\nWhen running under service prinicipal authentication, an app **must not** have any admin-consent required premissions for Power BI set on it in the Azure portal.\n\n## Required Scope\n\nTenant.Read.All or Tenant.ReadWrite.All\n\nRelevant only when authenticating via a standard delegated admin access token. Must not be present when authentication via a service principal is used.\n\n## Limitations\n\nMaximum 200 requests per hour.\n<br><br>",
+        "operationId": "Imports_GetImportsAsAdmin",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "$expand",
+            "in": "query",
+            "description": "Expands related entities inline",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "$filter",
+            "in": "query",
+            "description": "Returns a subset of a results based on [Odata](https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part2-url-conventions.html#sec_SystemQueryOptions) filter query parameter condition.",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "$top",
+            "in": "query",
+            "description": "Returns only the first n results",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "$skip",
+            "in": "query",
+            "description": "Skips the first n results",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Imports"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "list-imports",
+        "x-spotultra-spotultra-id": "42",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/admin/imports"
+      }
+    },
+    "/v1.0/myorg/admin/widelySharedArtifacts/linksSharedToWholeOrganization": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Returns a list of Power BI reports that are shared with the whole organization through links.",
+        "description": "\n## Permissions\n\n- The user must be a Fabric administrator or authenticate using a service principal.\n- Delegated permissions are supported.\n\n## Required Scope\n\nTenant.Read.All or Tenant.ReadWrite.All\n\n## Limitations\n\nMaximum 200 requests per hour.\n<br><br>",
+        "operationId": "WidelySharedArtifacts_LinksSharedToWholeOrganization",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "continuationToken",
+            "in": "query",
+            "description": "Token required to get the next chunk of the result set",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/ArtifactAccessResponse"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "widely-shared-links",
+        "x-spotultra-spotultra-id": "59",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/admin/widelySharedArtifacts/linksSharedToWholeOrganization"
+      }
+    },
+    "/v1.0/myorg/admin/widelySharedArtifacts/publishedToWeb": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Returns a list of Power BI items (such as reports or dashboards) that are published to the web.",
+        "description": "\n## Permissions\n\n- The user must be a Fabric administrator or authenticate using a service principal.\n- Delegated permissions are supported.\n\n## Required Scope\n\nTenant.Read.All or Tenant.ReadWrite.All\n\n## Limitations\n\nMaximum 200 requests per hour.\n<br><br>",
+        "operationId": "WidelySharedArtifacts_PublishedToWeb",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "continuationToken",
+            "in": "query",
+            "description": "Token required to get the next chunk of the result set",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/ArtifactAccessResponse"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "published-to-web",
+        "x-spotultra-spotultra-id": "60",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/admin/widelySharedArtifacts/publishedToWeb"
+      }
+    }
+  },
+  "definitions": {
+    "ActivityEventResponse": {
+      "description": "OData response wrapper for audit activity events list",
+      "properties": {
+        "activityEventEntities": {
+          "type": "array",
+          "description": "An array of activity event objects. To learn more about an activity event (which is a collection of event properties) refer to [Microsoft 365 Management Activity schema](https://learn.microsoft.com/en-us/office/office-365-management-api/office-365-management-activity-api-schema#power-bi-schema).",
+          "items": {
+            "$ref": "#/definitions/ActivityEvent"
+          }
+        },
+        "continuationUri": {
+          "type": "string",
+          "description": "The URI for the next chunk in the result set"
+        },
+        "continuationToken": {
+          "type": "string",
+          "description": "Token to get the next chunk of the result set"
+        }
+      }
+    },
+    "ActivityEvent": {
+      "description": "One audit activity event. These are exactly the members Microsoft's published Get Activity Events response examples carry, and they are a bounded common and event-example subset: an activity event is an open collection of event properties whose activity-specific and nested members the Power BI reference does not enumerate. A member absent from this definition is not described here and is not projected.",
+      "properties": {
+        "Id": {
+          "type": "string"
+        },
+        "RecordType": {
+          "type": "integer"
+        },
+        "CreationTime": {
+          "type": "string"
+        },
+        "Operation": {
+          "type": "string"
+        },
+        "OrganizationId": {
+          "type": "string"
+        },
+        "UserType": {
+          "type": "integer"
+        },
+        "UserKey": {
+          "type": "string"
+        },
+        "Workload": {
+          "type": "string"
+        },
+        "UserId": {
+          "type": "string"
+        },
+        "ClientIP": {
+          "type": "string"
+        },
+        "UserAgent": {
+          "type": "string"
+        },
+        "Activity": {
+          "type": "string"
+        },
+        "IsSuccess": {
+          "type": "boolean"
+        },
+        "RequestId": {
+          "type": "string"
+        },
+        "ActivityId": {
+          "type": "string"
+        },
+        "ItemName": {
+          "type": "string"
+        },
+        "WorkSpaceName": {
+          "type": "string"
+        },
+        "DatasetName": {
+          "type": "string"
+        },
+        "ReportName": {
+          "type": "string"
+        },
+        "CapacityId": {
+          "type": "string"
+        },
+        "CapacityName": {
+          "type": "string"
+        },
+        "WorkspaceId": {
+          "type": "string"
+        },
+        "AppName": {
+          "type": "string"
+        },
+        "ObjectId": {
+          "type": "string"
+        },
+        "DatasetId": {
+          "type": "string"
+        },
+        "ReportId": {
+          "type": "string"
+        },
+        "ArtifactId": {
+          "type": "string"
+        },
+        "ArtifactName": {
+          "type": "string"
+        },
+        "ReportType": {
+          "type": "string"
+        },
+        "AppReportId": {
+          "type": "string"
+        },
+        "DistributionMethod": {
+          "type": "string"
+        },
+        "ConsumptionMethod": {
+          "type": "string"
+        },
+        "ArtifactKind": {
+          "type": "string"
+        }
+      }
+    },
+    "Imports": {
+      "description": "The OData response wrapper for a Power BI import collection",
+      "properties": {
+        "@odata.context": {
+          "type": "string",
+          "description": "OData context",
+          "x-spotultra-name-semantics": "literal"
+        },
+        "value": {
+          "type": "array",
+          "description": "The import collection",
+          "items": {
+            "$ref": "#/definitions/Import"
+          }
+        }
+      }
+    },
+    "Import": {
+      "required": [
+        "id"
+      ],
+      "description": "The import object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The import ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "The import name"
+        },
+        "importState": {
+          "type": "string",
+          "description": "The import upload state",
+          "enum": [
+            "Publishing",
+            "Succeeded",
+            "Failed"
+          ]
+        },
+        "reports": {
+          "type": "array",
+          "description": "The reports associated with this import",
+          "items": {
+            "$ref": "#/definitions/Report"
+          }
+        },
+        "datasets": {
+          "type": "array",
+          "description": "The datasets associated with this import",
+          "items": {
+            "$ref": "#/definitions/Dataset"
+          }
+        },
+        "createdDateTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Import creation date and time"
+        },
+        "updatedDateTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Import last update date and time"
+        },
+        "error": {
+          "$ref": "#/definitions/ImportError"
+        }
+      }
+    },
+    "Report": {
+      "description": "A Power BI report. The API returns a subset of the following list of report properties. The subset depends on the API called, caller permissions, and the availability of data in the Power BI database.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/ReportBaseProperties"
+        },
+        {
+          "$ref": "#/definitions/ReportNavigationProperties"
+        },
+        {
+          "$ref": "#/definitions/ReportUserProperties"
+        },
+        {
+          "$ref": "#/definitions/SubscriptionProperties"
+        }
+      ]
+    },
+    "ReportBaseProperties": {
+      "required": [
+        "id"
+      ],
+      "description": "Power BI report common properties. The API returns a subset of the following list of report properties. The subset depends on the API called, caller permissions, and the availability of data in the Power BI database.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The report ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the report. App reports start with the prefix [App]."
+        },
+        "datasetId": {
+          "type": "string",
+          "description": "The dataset ID of the report"
+        },
+        "appId": {
+          "type": "string",
+          "description": "The app ID, returned only if the report belongs to an app"
+        },
+        "description": {
+          "type": "string",
+          "description": "The report description"
+        },
+        "reportType": {
+          "type": "string",
+          "description": "The report type",
+          "enum": [
+            "PaginatedReport",
+            "PowerBIReport"
+          ]
+        },
+        "originalReportId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The actual report ID when the workspace is published as an app."
+        },
+        "isOwnedByMe": {
+          "type": "boolean",
+          "description": "Indicates whether the current user has the ability to either modify or create a copy of the report."
+        },
+        "format": {
+          "type": "string",
+          "description": "The report definition format type.\nFor **PowerBIReport**:\n- [PBIR](https://learn.microsoft.com/power-bi/developer/projects/projects-report?tabs=v2%2Cdesktop#pbir-format)\n- [PBIRLegacy](https://learn.microsoft.com/power-bi/developer/projects/projects-report?tabs=v2%2Cdesktop#reportjson) \n\nFor **PaginatedReport**: \n- [`RDL`](https://learn.microsoft.com/power-bi/paginated-reports/report-definition-language)"
+        }
+      }
+    },
+    "ReportNavigationProperties": {
+      "description": "A list of navigation related properties of a report.",
+      "properties": {
+        "webUrl": {
+          "type": "string",
+          "description": "The web URL of the report"
+        },
+        "embedUrl": {
+          "type": "string",
+          "description": "The embed URL of the report"
+        }
+      }
+    },
+    "ReportUserProperties": {
+      "properties": {
+        "users": {
+          "type": "array",
+          "description": "(Empty value) The user access details for a Power BI report. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI report by using the [Get Report Users as Admin](/rest/api/power-bi/admin/reports-get-report-users-as-admin) API call, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter.",
+          "items": {
+            "$ref": "#/definitions/ReportUser"
+          }
+        }
+      }
+    },
+    "ReportUser": {
+      "required": [
+        "reportUserAccessRight"
+      ],
+      "description": "A Power BI user access right entry for a report",
+      "properties": {
+        "reportUserAccessRight": {
+          "type": "string",
+          "description": "The access right that the user has for the report (permission level)",
+          "enum": [
+            "None",
+            "Read",
+            "ReadWrite",
+            "ReadReshare",
+            "ReadCopy",
+            "Owner"
+          ],
+          "x-ms-enum": {
+            "name": "ReportUserAccessRight",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "None",
+                "description": "No permission to content in report"
+              },
+              {
+                "value": "Read",
+                "description": "Grants Read access to content in report"
+              },
+              {
+                "value": "ReadWrite",
+                "description": "Grants Read and Write access to content in report"
+              },
+              {
+                "value": "ReadReshare",
+                "description": "Grants Read and Reshare access to content in report"
+              },
+              {
+                "value": "ReadCopy",
+                "description": "Grants Read and Copy access to content in report"
+              },
+              {
+                "value": "Owner",
+                "description": "Grants Read, Write and Reshare access to content in report"
+              }
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/User"
+        }
+      ]
+    },
+    "User": {
+      "required": [
+        "principalType",
+        "identifier"
+      ],
+      "description": "A Power BI user",
+      "properties": {
+        "emailAddress": {
+          "type": "string",
+          "description": "Email address of the user"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name of the principal"
+        },
+        "identifier": {
+          "type": "string",
+          "description": "Identifier of the principal"
+        },
+        "graphId": {
+          "type": "string",
+          "description": "Identifier of the principal in Microsoft Graph. Only available for admin APIs."
+        },
+        "userType": {
+          "type": "string",
+          "description": "Type of the user."
+        },
+        "principalType": {
+          "$ref": "#/definitions/PrincipalType"
+        },
+        "profile": {
+          "$ref": "#/definitions/ServicePrincipalProfile"
+        }
+      }
+    },
+    "PrincipalType": {
+      "type": "string",
+      "description": "The principal type",
+      "enum": [
+        "None",
+        "User",
+        "Group",
+        "App"
+      ],
+      "x-ms-enum": {
+        "name": "PrincipalType",
+        "modelAsExtensible": true,
+        "values": [
+          {
+            "value": "None",
+            "description": "No principal type. Use for whole organization level access."
+          },
+          {
+            "value": "User",
+            "description": "User principal type"
+          },
+          {
+            "value": "Group",
+            "description": "Group principal type"
+          },
+          {
+            "value": "App",
+            "description": "Service principal type"
+          }
+        ]
+      }
+    },
+    "ServicePrincipalProfile": {
+      "required": [
+        "id"
+      ],
+      "description": "A Power BI service principal profile. Only relevant for [Power BI Embedded multi-tenancy solution](/power-bi/developer/embedded/embed-multi-tenancy).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The service principal profile ID"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The service principal profile name"
+        }
+      }
+    },
+    "SubscriptionProperties": {
+      "properties": {
+        "subscriptions": {
+          "type": "array",
+          "description": "(Empty Value) The subscription details for a Power BI item (such as a report or a dashboard). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information for a Power BI report by using the [Get Report Subscriptions as Admin](/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) API call.",
+          "items": {
+            "$ref": "#/definitions/Subscription"
+          }
+        }
+      }
+    },
+    "Subscription": {
+      "required": [
+        "id"
+      ],
+      "description": "An email subscription for a Power BI item (such as a report or a dashboard)",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The subscription ID"
+        },
+        "title": {
+          "type": "string",
+          "description": "The app name"
+        },
+        "artifactId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The ID of the subscribed Power BI item (such as a report or a dashboard)"
+        },
+        "artifactDisplayName": {
+          "type": "string",
+          "description": "The name of the subscribed Power BI item (such as a report or a dashboard)"
+        },
+        "subArtifactDisplayName": {
+          "type": "string",
+          "description": "The page name of the subscribed Power BI item, if it's a report."
+        },
+        "artifactType": {
+          "type": "string",
+          "description": "The type of Power BI item (for example a `Report`, `Dashboard`, or `Dataset`)"
+        },
+        "isEnabled": {
+          "type": "boolean",
+          "description": "Whether the email subscription is enabled"
+        },
+        "frequency": {
+          "type": "string",
+          "description": "The frequency of the email subscription"
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The start date and time of the email subscription"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The end date and time of the email subscription"
+        },
+        "linkToContent": {
+          "type": "boolean",
+          "description": "Whether a subscription link exists in the email subscription"
+        },
+        "previewImage": {
+          "type": "boolean",
+          "description": "Whether a screenshot of the report exists in the email subscription"
+        },
+        "attachmentFormat": {
+          "type": "string",
+          "description": "Format of the report attached in the email subscription"
+        },
+        "users": {
+          "type": "array",
+          "description": "The details of each email subscriber. When using the [Get User Subscriptions As Admin](/rest/api/power-bi/admin/users-get-user-subscriptions-as-admin) API call, the returned value is an empty array (null). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information on a Power BI report or dashboard by using the [Get Report Subscriptions As Admin](/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) or [Get Dashboard Subscriptions As Admin](/rest/api/power-bi/admin/dashboards-get-dashboard-subscriptions-as-admin) API calls.",
+          "items": {
+            "$ref": "#/definitions/SubscriptionUser"
+          }
+        }
+      }
+    },
+    "SubscriptionUser": {
+      "required": [
+        "emailAddress",
+        "principalType",
+        "identifier"
+      ],
+      "description": "A Power BI email subscription user",
+      "allOf": [
+        {
+          "$ref": "#/definitions/User"
+        }
+      ]
+    },
+    "Dataset": {
+      "description": "A Power BI dataset. The API returns a subset of the following list of dataset properties. The subset depends on the API called, caller permissions, and the availability of the data in the Power BI database.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/DatasetBaseProperties"
+        },
+        {
+          "$ref": "#/definitions/DatasetNavigationProperties"
+        },
+        {
+          "$ref": "#/definitions/DatasetSecurityProperties"
+        },
+        {
+          "$ref": "#/definitions/DatasetUserProperties"
+        },
+        {
+          "$ref": "#/definitions/DatasetMiscProperties"
+        },
+        {
+          "$ref": "#/definitions/DatasetStorageMode"
+        },
+        {
+          "properties": {
+            "queryScaleOutSettings": {
+              "$ref": "#/definitions/DatasetQueryScaleOutSettings"
+            }
+          }
+        }
+      ]
+    },
+    "DatasetBaseProperties": {
+      "required": [
+        "id"
+      ],
+      "description": "A Power BI dataset. The API returns a subset of the following list of dataset properties. The subset depends on the API called, caller permissions, and the availability of the data in the Power BI database.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The dataset ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "The dataset name"
+        },
+        "configuredBy": {
+          "type": "string",
+          "description": "The dataset owner"
+        },
+        "createdDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The dataset creation date and time"
+        },
+        "ContentProviderType": {
+          "type": "string",
+          "description": "The content provider type for the semantic model.\n\nThe following ContentProviderTypes are stored in the tenant home region:\n\n| ContentProviderType |\n|-|\n| Excel |\n| CSV |\n| UsageMetricsUserReport |\n| UsageMetricsUserDashboard |\n| RealTimeInPushMode |\n| RealTimeInPubNubMode |\n| RealTimeInStreamingMode |\n\nThe following ContentProviderTypes are stored in the Capacity region:\n\n| ContentProviderType |\n|-|\n| PowerBIDesktop |\n| PowerBIModelingService |\n| PbixInImportMode |\n| PbixInDirectQueryMode |\n| PbixInCompositeMode |\n| InImportMode |\n| InDirectQueryMode |\n| InCompositeMode |"
+        },
+        "description": {
+          "type": "string",
+          "description": "The dataset description"
+        },
+        "upstreamDataflows": {
+          "type": "array",
+          "description": "The list of all the dataflows this item depends on",
+          "items": {
+            "$ref": "#/definitions/DependentDataflow"
+          }
+        }
+      }
+    },
+    "DependentDataflow": {
+      "description": "A Power BI dependent dataflow",
+      "properties": {
+        "targetDataflowId": {
+          "type": "string",
+          "description": "The target dataflow ID"
+        },
+        "groupId": {
+          "type": "string",
+          "description": "The target group ID"
+        }
+      }
+    },
+    "DatasetNavigationProperties": {
+      "description": "A list of navigation related properties of a dataset.",
+      "properties": {
+        "createReportEmbedURL": {
+          "type": "string",
+          "description": "The dataset create report embed URL"
+        },
+        "qnaEmbedURL": {
+          "type": "string",
+          "description": "The dataset Q&A embed URL"
+        },
+        "webUrl": {
+          "type": "string",
+          "description": "The web URL of the dataset"
+        }
+      }
+    },
+    "DatasetSecurityProperties": {
+      "description": "A list of security related properties of a Power BI dataset.",
+      "properties": {
+        "isEffectiveIdentityRequired": {
+          "type": "boolean",
+          "description": "Whether the dataset requires an effective identity, which you must send in a [GenerateToken](/rest/api/power-bi/embed-token/generate-token) API call."
+        },
+        "isEffectiveIdentityRolesRequired": {
+          "type": "boolean",
+          "description": "Whether row-level security is defined inside the Power BI .pbix file. If so, you must specify a role."
+        },
+        "isOnPremGatewayRequired": {
+          "type": "boolean",
+          "description": "Whether the dataset requires an on-premises data gateway"
+        },
+        "Encryption": {
+          "$ref": "#/definitions/Encryption"
+        }
+      }
+    },
+    "Encryption": {
+      "description": "Encryption information for a dataset",
+      "properties": {
+        "EncryptionStatus": {
+          "type": "string",
+          "description": "Dataset encryption status",
+          "enum": [
+            "Unknown",
+            "NotSupported",
+            "InSyncWithWorkspace",
+            "NotInSyncWithWorkspace"
+          ],
+          "x-ms-enum": {
+            "name": "EncryptionStatus",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "Unknown",
+                "description": "The encryption status is unknown due to dataset corruption"
+              },
+              {
+                "value": "NotSupported",
+                "description": "Encryption isn't supported for this dataset"
+              },
+              {
+                "value": "InSyncWithWorkspace",
+                "description": "Encryption is supported and is in sync with the encryption settings"
+              },
+              {
+                "value": "NotInSyncWithWorkspace",
+                "description": "Encryption is supported but isn't in sync with the encryption settings"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "DatasetUserProperties": {
+      "properties": {
+        "users": {
+          "type": "array",
+          "description": "(Empty value) The dataset user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI item (such as a report or a dashboard) by using the [Get Dataset Users as Admin](/rest/api/power-bi/admin/datasets-get-dataset-users-as-admin) API, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API with the `getArtifactUsers` parameter.",
+          "items": {
+            "$ref": "#/definitions/DatasetUser"
+          }
+        }
+      }
+    },
+    "DatasetUser": {
+      "required": [
+        "datasetUserAccessRight"
+      ],
+      "description": "A Power BI user access right entry for a dataset",
+      "properties": {
+        "datasetUserAccessRight": {
+          "type": "string",
+          "description": "The access right that the user has for the dataset (permission level)",
+          "enum": [
+            "None",
+            "Read",
+            "ReadWrite",
+            "ReadReshare",
+            "ReadWriteReshare",
+            "ReadExplore",
+            "ReadReshareExplore",
+            "ReadWriteExplore",
+            "ReadWriteReshareExplore"
+          ],
+          "x-ms-enum": {
+            "name": "DatasetUserAccessRight",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "None",
+                "description": "Removes permission to the content in the dataset"
+              },
+              {
+                "value": "Read",
+                "description": "Grants Read access to the content in the dataset"
+              },
+              {
+                "value": "ReadWrite",
+                "description": "Grants Read and Write access to the content in the dataset"
+              },
+              {
+                "value": "ReadReshare",
+                "description": "Grants Read and Reshare access to the content in the dataset"
+              },
+              {
+                "value": "ReadWriteReshare",
+                "description": "Grants Read, Write, and Reshare access to the content in the dataset"
+              },
+              {
+                "value": "ReadExplore",
+                "description": "Grants Read and Explore access to the content in the dataset"
+              },
+              {
+                "value": "ReadReshareExplore",
+                "description": "Grants Read, Reshare, and Explore access to the content in the dataset"
+              },
+              {
+                "value": "ReadWriteExplore",
+                "description": "Grants Read, Write, and Explore access to the content in the dataset"
+              },
+              {
+                "value": "ReadWriteReshareExplore",
+                "description": "Grants Read, Write, Reshare, and Explore access to the content in the dataset"
+              }
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/User"
+        }
+      ]
+    },
+    "DatasetMiscProperties": {
+      "description": "A list of miscellaneous properties returned for a dataset. Returned by User and Admin APIs.",
+      "properties": {
+        "addRowsAPIEnabled": {
+          "type": "boolean",
+          "description": "Whether the dataset allows adding new rows"
+        },
+        "isRefreshable": {
+          "type": "boolean",
+          "description": "This field returns `true` when the dataset is either recently refreshed or is configured for automatic refresh, with the connection mode specifically set to 'Import'. The value will return `false` for other connection modes, such as 'DirectQuery' and 'LiveConnection', regardless of whether the dataset is manually refreshed or is set up for automatic refresh."
+        },
+        "isInPlaceSharingEnabled": {
+          "type": "boolean",
+          "description": "Whether the dataset can be shared with external users to be consumed in their own tenant"
+        }
+      }
+    },
+    "DatasetStorageMode": {
+      "properties": {
+        "targetStorageMode": {
+          "type": "string",
+          "description": "The dataset storage mode"
+        }
+      }
+    },
+    "DatasetQueryScaleOutSettings": {
+      "description": "Query scale-out settings of a dataset",
+      "properties": {
+        "autoSyncReadOnlyReplicas": {
+          "type": "boolean",
+          "description": "Whether the dataset automatically syncs read-only replicas"
+        },
+        "maxReadOnlyReplicas": {
+          "type": "integer",
+          "minimum": -1,
+          "maximum": 64,
+          "description": "Maximum number of read-only replicas for the dataset (0-64, -1 for automatic number of replicas)"
+        }
+      }
+    },
+    "ImportError": {
+      "description": "The error details for a failed import",
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "The error code"
+        },
+        "details": {
+          "type": "array",
+          "description": "An array of error details",
+          "items": {
+            "$ref": "#/definitions/PowerBIApiErrorResponseDetail"
+          }
+        }
+      }
+    },
+    "PowerBIApiErrorResponseDetail": {
+      "description": "Detailed information about a Power BI error response",
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "The error code"
+        },
+        "message": {
+          "type": "string",
+          "description": "The error message"
+        },
+        "target": {
+          "type": "string",
+          "description": "The error target"
+        }
+      }
+    },
+    "ArtifactAccessResponse": {
+      "description": "The OData response wrapper for a list of Power BI items (such as reports or dashboards) that a user can access",
+      "properties": {
+        "@odata.context": {
+          "type": "string",
+          "x-spotultra-name-semantics": "literal"
+        },
+        "artifactAccessEntities": {
+          "type": "array",
+          "description": "The list of Power BI items that a user can access",
+          "items": {
+            "$ref": "#/definitions/ArtifactAccessEntry"
+          }
+        },
+        "continuationUri": {
+          "type": "string",
+          "description": "The URI of the next chunk in the result set"
+        },
+        "continuationToken": {
+          "type": "string",
+          "description": "The token for the next chunk in the result set"
+        }
+      }
+    },
+    "ArtifactAccessEntry": {
+      "required": [
+        "artifactId",
+        "displayName",
+        "artifactType",
+        "accessRight"
+      ],
+      "description": "A user access entry for a Power BI item",
+      "properties": {
+        "artifactId": {
+          "type": "string",
+          "description": "The Power BI item ID"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The display name of the Power BI item"
+        },
+        "artifactType": {
+          "$ref": "#/definitions/ArtifactType"
+        },
+        "accessRight": {
+          "type": "string",
+          "description": "The access right that the user has for the Power BI item"
+        },
+        "shareType": {
+          "type": "string",
+          "description": "The type of how the access is given to the Power BI item. Only available for widely shared artifacts APIs."
+        },
+        "sharer": {
+          "$ref": "#/definitions/User"
+        }
+      }
+    },
+    "ArtifactType": {
+      "type": "string",
+      "description": "The artifact type",
+      "enum": [
+        "Report",
+        "PaginatedReport",
+        "Dashboard",
+        "Dataset",
+        "Dataflow",
+        "PersonalGroup",
+        "Group",
+        "Workspace",
+        "Capacity",
+        "App"
+      ],
+      "x-ms-enum": {
+        "name": "ArtifactType",
+        "modelAsExtensible": true,
+        "modelAsString": false,
+        "values": [
+          {
+            "value": "Report",
+            "description": "Power BI Report"
+          },
+          {
+            "value": "PaginatedReport",
+            "description": "Power BI Paginated Report"
+          },
+          {
+            "value": "Dashboard",
+            "description": "Power BI Dashboard"
+          },
+          {
+            "value": "Dataset",
+            "description": "Power BI Dataset"
+          },
+          {
+            "value": "Dataflow",
+            "description": "Power BI Dataflow "
+          },
+          {
+            "value": "PersonalGroup",
+            "description": "My workspace object"
+          },
+          {
+            "value": "Group",
+            "description": "V1 shared workspace object"
+          },
+          {
+            "value": "Workspace",
+            "description": "Shared workspace object"
+          },
+          {
+            "value": "Capacity",
+            "description": "Capacity object"
+          },
+          {
+            "value": "App",
+            "description": "Power BI Apps"
+          }
+        ]
+      }
+    },
+    "catalog.CatalogQueryRequest": {
+      "type": "object",
+      "description": "The query for the search.",
+      "properties": {
+        "search": {
+          "description": "The text query for the search. This field supports searching across the display name, workspace display name, and description of the CatalogEntry.\n\nThe search field supports the following operators:\n\n* \" \" : Double quotes; match the enclosed words as an exact phrase.\n\n* \\* : Asterisk; wildcard matching zero or more characters.\n\n* ? : Question mark; wildcard matching a single character.\n\n* && : Double ampersands; require every search term.\n\n* Underscores are treated as part of a search term; no escaping is required.\n\n* Other special characters are ignored and treated as separators.",
+          "type": "string"
+        },
+        "pageSize": {
+          "type": "integer",
+          "description": "The page size that needs to be returned. Page size must be between 1 and 1000. Defaults to 50."
+        },
+        "filter": {
+          "type": "string",
+          "description": "The filter for the search. Additional filter options may be added over time.\n\nThe filter parameter supports the following properties:\n\n* **Type**: Matches the `type` property of a catalog entry, for example `Report`, `Lakehouse`, or `Workspace`. A single filter can specify at most 500 Type values, each up to 50 characters long.\n\n* **WorkspaceId**: The ID of the workspace that contains the catalog entry. A single filter can specify at most 12 WorkspaceId values, each of which must be a valid GUID.\n\nThe filter parameter supports the following operators to refine results:\n\n* eq: Equals; matches the exact value.\n\n* ne: Not Equals; excludes the specified value.\n\n* and: Logical AND; matches only if all of the conditions are true.\n\n* or: Logical OR; matches if any of the conditions are true.\n\n* ( ): Parentheses; groups expressions to define logical hierarchy."
+        },
+        "continuationToken": {
+          "type": "string",
+          "description": "The continuation token for the next page.\n\nA continuation token carries forward the `search`, `filter`, and `pageSize` of the original request, so it may be sent on its own. It must not be combined with `search` or `filter` in the same request; doing so returns an error."
+        }
+      }
+    },
+    "catalog.CatalogQueryResponse": {
+      "type": "object",
+      "description": "The results of the search.",
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "continuationToken": {
+          "type": "string",
+          "description": "The continuationToken for the next page."
+        },
+        "value": {
+          "type": "array",
+          "description": "A list of catalog entries",
+          "items": {
+            "$ref": "#/definitions/catalog.CatalogEntry"
+          }
+        }
+      }
+    },
+    "catalog.CatalogEntry": {
+      "type": "object",
+      "description": "A catalog entry object.",
+      "required": [
+        "id",
+        "catalogEntryType",
+        "displayName"
+      ],
+      "discriminator": "catalogEntryType",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The objectId of the catalog entry.",
+          "format": "uuid"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The catalog entry display name."
+        },
+        "catalogEntryType": {
+          "$ref": "#/definitions/catalog.CatalogEntryType"
+        },
+        "description": {
+          "type": "string",
+          "description": "The description of the catalog entry."
+        }
+      }
+    },
+    "catalog.CatalogEntryType": {
+      "type": "string",
+      "description": "The catalog entry type. Additional `CatalogEntryType` types may be added over time.",
+      "enum": [
+        "FabricItem",
+        "Workspace"
+      ],
+      "x-ms-enum": {
+        "name": "CatalogEntryType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "FabricItem",
+            "description": "A Fabric item catalog entry type."
+          },
+          {
+            "value": "Workspace",
+            "description": "A workspace catalog entry type."
+          }
+        ]
+      }
+    },
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "$ref": "#/definitions/common.ErrorRelatedResource"
+        },
+        "parameters": {
+          "description": "Structured parameters providing additional machine-readable context about the error.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorParameter"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "catalog.ItemCatalogEntry": {
+      "description": "The catalog metadata representation of a Fabric item.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "description": "The Fabric item type.",
+          "type": "string",
+          "$ref": "#/definitions/common.ItemType"
+        },
+        "hierarchy": {
+          "description": "The hierarchy of the catalog entry.",
+          "type": "object",
+          "$ref": "#/definitions/catalog.ItemCatalogEntryHierarchy"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/catalog.CatalogEntry"
+        }
+      ],
+      "x-ms-discriminator-value": "FabricItem"
+    },
+    "common.ItemType": {
+      "description": "The type of the item. Additional item types may be added over time.",
+      "type": "string",
+      "enum": [
+        "Dashboard",
+        "Report",
+        "SemanticModel",
+        "PaginatedReport",
+        "Datamart",
+        "Lakehouse",
+        "Eventhouse",
+        "Environment",
+        "KQLDatabase",
+        "KQLQueryset",
+        "KQLDashboard",
+        "DataPipeline",
+        "Notebook",
+        "SparkJobDefinition",
+        "MLExperiment",
+        "MLModel",
+        "Warehouse",
+        "Eventstream",
+        "SQLEndpoint",
+        "MirroredWarehouse",
+        "MirroredDatabase",
+        "Reflex",
+        "GraphQLApi",
+        "MountedDataFactory",
+        "SQLDatabase",
+        "CopyJob",
+        "VariableLibrary",
+        "Dataflow",
+        "ApacheAirflowJob",
+        "WarehouseSnapshot",
+        "DigitalTwinBuilder",
+        "DigitalTwinBuilderFlow",
+        "MirroredAzureDatabricksCatalog",
+        "Map",
+        "AnomalyDetector",
+        "UserDataFunction",
+        "GraphModel",
+        "GraphQuerySet",
+        "SnowflakeDatabase",
+        "OperationsAgent",
+        "CosmosDBDatabase",
+        "Ontology",
+        "EventSchemaSet",
+        "DataAgent",
+        "MirroredCatalog",
+        "PolicySet",
+        "AppBackend",
+        "OrgApp",
+        "OrgAppAudience",
+        "DataBuildToolJob",
+        "AzureDatabricksStorage",
+        "Plan",
+        "Monitoring",
+        "DeploymentPlan",
+        "ShareSubscription",
+        "Share"
+      ],
+      "x-ms-enum": {
+        "name": "ItemType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Dashboard",
+            "description": "PowerBI dashboard."
+          },
+          {
+            "value": "Report",
+            "description": "PowerBI report."
+          },
+          {
+            "value": "SemanticModel",
+            "description": "PowerBI semantic model."
+          },
+          {
+            "value": "PaginatedReport",
+            "description": "PowerBI paginated report."
+          },
+          {
+            "value": "Datamart",
+            "description": "PowerBI datamart."
+          },
+          {
+            "value": "Lakehouse",
+            "description": "A lakehouse."
+          },
+          {
+            "value": "Eventhouse",
+            "description": "An eventhouse."
+          },
+          {
+            "value": "Environment",
+            "description": "An environment."
+          },
+          {
+            "value": "KQLDatabase",
+            "description": "A KQL database."
+          },
+          {
+            "value": "KQLQueryset",
+            "description": "A KQL queryset."
+          },
+          {
+            "value": "KQLDashboard",
+            "description": "A KQL dashboard."
+          },
+          {
+            "value": "DataPipeline",
+            "description": "A data pipeline."
+          },
+          {
+            "value": "Notebook",
+            "description": "A notebook."
+          },
+          {
+            "value": "SparkJobDefinition",
+            "description": "A spark job definition."
+          },
+          {
+            "value": "MLExperiment",
+            "description": "A machine learning experiment."
+          },
+          {
+            "value": "MLModel",
+            "description": "A machine learning model."
+          },
+          {
+            "value": "Warehouse",
+            "description": "A warehouse."
+          },
+          {
+            "value": "Eventstream",
+            "description": "An eventstream."
+          },
+          {
+            "value": "SQLEndpoint",
+            "description": "An SQL endpoint."
+          },
+          {
+            "value": "MirroredWarehouse",
+            "description": "A mirrored warehouse."
+          },
+          {
+            "value": "MirroredDatabase",
+            "description": "A mirrored database."
+          },
+          {
+            "value": "Reflex",
+            "description": "A Reflex."
+          },
+          {
+            "value": "GraphQLApi",
+            "description": "An API for GraphQL item."
+          },
+          {
+            "value": "MountedDataFactory",
+            "description": "A MountedDataFactory."
+          },
+          {
+            "value": "ApacheAirflowJob",
+            "description": "An ApacheAirflowJob."
+          },
+          {
+            "value": "SQLDatabase",
+            "description": "A SQLDatabase."
+          },
+          {
+            "value": "CopyJob",
+            "description": "A Copy job."
+          },
+          {
+            "value": "VariableLibrary",
+            "description": "A VariableLibrary."
+          },
+          {
+            "value": "MirroredAzureDatabricksCatalog",
+            "description": "A mirrored azure databricks catalog."
+          },
+          {
+            "value": "Dataflow",
+            "description": "A Dataflow."
+          },
+          {
+            "value": "WarehouseSnapshot",
+            "description": "A Warehouse snapshot."
+          },
+          {
+            "value": "DigitalTwinBuilder",
+            "description": "A DigitalTwinBuilder."
+          },
+          {
+            "value": "DigitalTwinBuilderFlow",
+            "description": "A Digital Twin Builder Flow."
+          },
+          {
+            "value": "AnomalyDetector",
+            "description": "An Anomaly Detector."
+          },
+          {
+            "value": "Map",
+            "description": "A Map."
+          },
+          {
+            "value": "Ontology",
+            "description": "An Ontology."
+          },
+          {
+            "value": "UserDataFunction",
+            "description": "A User Data Function."
+          },
+          {
+            "value": "GraphModel",
+            "description": "A GraphModel."
+          },
+          {
+            "value": "GraphQuerySet",
+            "description": "A Graph QuerySet."
+          },
+          {
+            "value": "SnowflakeDatabase",
+            "description": "A Snowflake Database to store Iceberg tables created from Snowflake account."
+          },
+          {
+            "value": "OperationsAgent",
+            "description": "A OperationsAgent."
+          },
+          {
+            "value": "CosmosDBDatabase",
+            "description": "A Cosmos DB Database."
+          },
+          {
+            "value": "EventSchemaSet",
+            "description": "An EventSchemaSet."
+          },
+          {
+            "value": "DataAgent",
+            "description": "A DataAgent."
+          },
+          {
+            "value": "MirroredCatalog",
+            "description": "A MirroredCatalog."
+          },
+          {
+            "value": "PolicySet",
+            "description": "A PolicySet."
+          },
+          {
+            "value": "AppBackend",
+            "description": "An AppBackend."
+          },
+          {
+            "value": "OrgApp",
+            "description": "An Org App."
+          },
+          {
+            "value": "OrgAppAudience",
+            "description": "An Org App Audience."
+          },
+          {
+            "value": "DataBuildToolJob",
+            "description": "A DataBuildToolJob."
+          },
+          {
+            "value": "AzureDatabricksStorage",
+            "description": "A OneLake-backed storage item for Azure Databricks."
+          },
+          {
+            "value": "Plan",
+            "description": "A plan."
+          },
+          {
+            "value": "Monitoring",
+            "description": "A Monitoring item."
+          },
+          {
+            "value": "DeploymentPlan",
+            "description": "A Deployment plan."
+          },
+          {
+            "value": "ShareSubscription",
+            "description": "A Share Subscription."
+          },
+          {
+            "value": "Share",
+            "description": "A share."
+          }
+        ]
+      }
+    },
+    "catalog.ItemCatalogEntryHierarchy": {
+      "description": "The immediate ancestors of the item in Fabric's data architecture. Only applicable levels are returned.",
+      "type": "object",
+      "properties": {
+        "workspace": {
+          "description": "The workspace that contains the item.",
+          "type": "object",
+          "$ref": "#/definitions/catalog.CatalogWorkspace"
+        }
+      }
+    },
+    "catalog.CatalogWorkspace": {
+      "description": "The workspace for the catalog entry.",
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "description": "The display name of the workspace.",
+          "type": "string"
+        },
+        "id": {
+          "description": "The ID of the workspace.",
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "catalog.WorkspaceCatalogEntry": {
+      "description": "The catalog metadata representation of a Fabric workspace.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "description": "The catalog entry type. Always `Workspace` for workspace catalog entries.",
+          "$ref": "#/definitions/catalog.WorkspaceCatalogEntryType"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/catalog.CatalogEntry"
+        }
+      ],
+      "x-ms-discriminator-value": "Workspace"
+    },
+    "catalog.WorkspaceCatalogEntryType": {
+      "type": "string",
+      "description": "The type reported on a workspace catalog entry. Additional `WorkspaceCatalogEntryType` types may be added over time.",
+      "enum": [
+        "Workspace"
+      ],
+      "x-ms-enum": {
+        "name": "WorkspaceCatalogEntryType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Workspace",
+            "description": "A workspace."
+          }
+        ]
+      }
+    },
+    "common.ErrorParameter": {
+      "description": "A structured parameter providing additional machine-readable context about an error.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The parameter identifier.",
+          "readOnly": true
+        },
+        "value": {
+          "type": "string",
+          "description": "The parameter value.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human-readable description of the parameter's meaning.",
+          "readOnly": true
+        }
+      }
+    }
+  }
+}

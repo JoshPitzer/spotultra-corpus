@@ -1,0 +1,866 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — tenant-settings / delegated-overrides",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for delegated-overrides operations in the tenant-settings API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/admin/capacities/delegatedTenantSettingOverrides": {
+      "get": {
+        "summary": "Returns list of tenant setting overrides that override at the capacities.",
+        "description": "This API supports [pagination](/rest/api/fabric/articles/pagination). A maximum of 10,000 records can be returned per request. With the continuation token provided in the response, you can get the next 10,000 records.\n\n## Permissions\n\nThe caller must be a Fabric Service Administrator or authenticate using a service principal.\n\n## Required Delegated Scopes\n\nTenant.Read.All or Tenant.ReadWrite.All\n\n## Limitations\n\nMaximum 25 requests per minute.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Tenants"
+        ],
+        "operationId": "Tenants_ListCapacitiesTenantSettingsOverrides",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri",
+          "itemName": "value"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The operation was successful.",
+            "schema": {
+              "$ref": "#/definitions/admin.CapacityTenantSettingOverrides"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* Forbidden - The caller doesn't have permissions to call the API.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list-capacities",
+        "x-spotultra-spotultra-id": "2",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1/admin",
+        "x-spotultra-full-path": "/v1/admin/capacities/delegatedTenantSettingOverrides"
+      }
+    },
+    "/v1/admin/capacities/{capacityId}/delegatedTenantSettingOverrides": {
+      "get": {
+        "summary": "Returns list of tenant setting overrides that override for given capacity Id.",
+        "description": "## Permissions\n\nThe caller must be a Fabric administrator or authenticate using a service principal.\n\n## Required Delegated Scopes\n\nTenant.Read.All or Tenant.ReadWrite.All\n\n## Limitations\n\nMaximum 100 requests per minute.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Tenants"
+        ],
+        "operationId": "Tenants_ListCapacityTenantSettingsOverridesByCapacityId",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri",
+          "itemName": "value"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "capacityId",
+            "description": "The capacity ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The operation was successful.",
+            "schema": {
+              "$ref": "#/definitions/admin.CapacityTenantSettingsByCapacityIdResponse"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* Forbidden - The caller doesn't have permissions to call the API.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list-capacity",
+        "x-spotultra-spotultra-id": "4",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1/admin",
+        "x-spotultra-full-path": "/v1/admin/capacities/{capacityId}/delegatedTenantSettingOverrides"
+      }
+    },
+    "/v1/admin/capacities/{capacityId}/delegatedTenantSettingOverrides/{tenantSettingName}": {
+      "delete": {
+        "summary": "Remove given tenant setting override for given capacity Id.",
+        "description": "## Permissions\n\nThe caller must be a Fabric administrator or authenticate using a service principal.\n\n## Required Delegated Scopes\n\nTenant.ReadWrite.All\n\n## Limitations\n\nMaximum 25 requests per minute.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Tenants"
+        ],
+        "operationId": "Tenants_DeleteCapacityTenantSettingOverride",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "capacityId",
+            "description": "The capacity ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "tenantSettingName",
+            "description": "The name of tenant setting.",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The operation was successful."
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* Forbidden - The caller doesn't have permissions to call the API.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "delete-capacity-override",
+        "x-spotultra-spotultra-id": "5",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1/admin",
+        "x-spotultra-full-path": "/v1/admin/capacities/{capacityId}/delegatedTenantSettingOverrides/{tenantSettingName}"
+      }
+    },
+    "/v1/admin/capacities/{capacityId}/delegatedTenantSettingOverrides/{tenantSettingName}/update": {
+      "post": {
+        "summary": "Update given tenant setting override for given capacity Id.",
+        "description": "## Permissions\n\nThe caller must be a Fabric administrator or authenticate using a service principal.\n\n## Required Delegated Scopes\n\nTenant.ReadWrite.All\n\n## Limitations\n\nMaximum 25 requests per minute.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Tenants"
+        ],
+        "operationId": "Tenants_UpdateCapacityTenantSettingOverride",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "capacityId",
+            "description": "The capacity ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "tenantSettingName",
+            "description": "The name of tenant setting.",
+            "type": "string",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "updateTenantSettingOverrideRequest",
+            "description": "The request payload for updating the tenant setting override.",
+            "schema": {
+              "$ref": "#/definitions/admin.UpdateCapacityTenantSettingOverrideRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The operation was successful.",
+            "schema": {
+              "$ref": "#/definitions/admin.UpdateCapacityTenantSettingOverrideResponse"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* Forbidden - The caller doesn't have permissions to call the API.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "update-capacity-override",
+        "x-spotultra-spotultra-id": "6",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1/admin",
+        "x-spotultra-full-path": "/v1/admin/capacities/{capacityId}/delegatedTenantSettingOverrides/{tenantSettingName}/update"
+      }
+    },
+    "/v1/admin/domains/delegatedTenantSettingOverrides": {
+      "get": {
+        "summary": "Returns list of domain delegation setting overrides.",
+        "description": "This API supports [pagination](/rest/api/fabric/articles/pagination). A maximum of 10,000 records can be returned per request. With the continuation token provided in the response, you can get the next 10,000 records.\n\n## Permissions\n\nThe caller must be a Fabric Service Administrator or authenticate using a service principal.\n\n## Required Delegated Scopes\n\nTenant.Read.All or Tenant.ReadWrite.All\n\n## Limitations\n\nMaximum 25 requests per minute.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Tenants"
+        ],
+        "operationId": "Tenants_ListDomainsTenantSettingsOverrides",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri",
+          "itemName": "value"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The operation was successful.",
+            "schema": {
+              "$ref": "#/definitions/admin.DomainTenantSettingOverrides"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* Forbidden - The caller doesn't have permissions to call the API.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list-domains",
+        "x-spotultra-spotultra-id": "45",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1/admin",
+        "x-spotultra-full-path": "/v1/admin/domains/delegatedTenantSettingOverrides"
+      }
+    },
+    "/v1/admin/workspaces/delegatedTenantSettingOverrides": {
+      "get": {
+        "summary": "Returns list of workspace delegation setting overrides.",
+        "description": "This API supports [pagination](/rest/api/fabric/articles/pagination). A maximum of 10,000 records can be returned per request. With the continuation token provided in the response, you can get the next 10,000 records.\n\n## Permissions\n\nThe caller must be a Fabric Service Administrator or authenticate using a service principal.\n\n## Required Delegated Scopes\n\nTenant.Read.All or Tenant.ReadWrite.All\n\n## Limitations\n\nMaximum 25 requests per minute.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Tenants"
+        ],
+        "operationId": "Tenants_ListWorkspacesTenantSettingsOverrides",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri",
+          "itemName": "value"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The operation was successful.",
+            "schema": {
+              "$ref": "#/definitions/admin.WorkspaceTenantSettingOverrides"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* Forbidden - The caller doesn't have permissions to call the API.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list-workspaces",
+        "x-spotultra-spotultra-id": "108",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1/admin",
+        "x-spotultra-full-path": "/v1/admin/workspaces/delegatedTenantSettingOverrides"
+      }
+    }
+  },
+  "definitions": {
+    "admin.CapacityTenantSettingOverrides": {
+      "description": "A list of tenant settings overrides.",
+      "properties": {
+        "value": {
+          "type": "array",
+          "description": "A list of tenant settings that were overridden by capacity admin.",
+          "items": {
+            "$ref": "#/definitions/admin.CapacityTenantSettingOverride"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "admin.CapacityTenantSettingOverride": {
+      "description": "A capacity admin can override the tenant setting.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The ID of a capacity."
+        },
+        "tenantSettings": {
+          "type": "array",
+          "description": "A list of capacity tenant settings.",
+          "items": {
+            "$ref": "#/definitions/admin.CapacityTenantSetting"
+          }
+        }
+      }
+    },
+    "admin.CapacityTenantSetting": {
+      "description": "Capacity tenant setting details.",
+      "properties": {
+        "delegateToWorkspace": {
+          "type": "boolean",
+          "description": "Indicates whether the tenant setting can be delegated to a workspace admin. False - Workspace admin cannot override the tenant setting. True - Workspace admin can override the tenant setting."
+        },
+        "delegatedFrom": {
+          "$ref": "#/definitions/admin.DelegatedFrom"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/admin.BaseTenantSetting"
+        }
+      ]
+    },
+    "admin.DelegatedFrom": {
+      "type": "string",
+      "description": "The Fabric component (workspace, capacity or domain) that the tenant setting was delegated from. Additional `DelegatedFrom` may be added over time.",
+      "enum": [
+        "Tenant",
+        "Capacity",
+        "Domain"
+      ],
+      "x-ms-enum": {
+        "name": "DelegatedFrom",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Tenant",
+            "description": "The setting is delegated from a tenant."
+          },
+          {
+            "value": "Capacity",
+            "description": "The setting is delegated from a capacity."
+          },
+          {
+            "value": "Domain",
+            "description": "The setting is delegated from a domain."
+          }
+        ]
+      }
+    },
+    "admin.BaseTenantSetting": {
+      "required": [
+        "settingName",
+        "title",
+        "enabled",
+        "canSpecifySecurityGroups"
+      ],
+      "description": "The base object of tenant setting details.",
+      "properties": {
+        "settingName": {
+          "type": "string",
+          "description": "The name of the tenant setting."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the tenant setting."
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "The status of the tenant setting. False - Disabled, True - Enabled."
+        },
+        "canSpecifySecurityGroups": {
+          "type": "boolean",
+          "description": "Indicates if the tenant setting is enabled for a security group. False - The tenant setting is enabled for the entire organization. True - The tenant setting is enabled for security groups."
+        },
+        "enabledSecurityGroups": {
+          "type": "array",
+          "description": "A list of enabled security groups.",
+          "items": {
+            "$ref": "#/definitions/admin.TenantSettingSecurityGroup"
+          }
+        },
+        "excludedSecurityGroups": {
+          "type": "array",
+          "description": "A list of excluded security groups.",
+          "items": {
+            "$ref": "#/definitions/admin.TenantSettingSecurityGroup"
+          }
+        },
+        "tenantSettingGroup": {
+          "type": "string",
+          "description": "Tenant setting group name."
+        },
+        "properties": {
+          "type": "array",
+          "description": "Tenant setting properties.",
+          "items": {
+            "$ref": "#/definitions/admin.TenantSettingProperty"
+          }
+        }
+      }
+    },
+    "admin.TenantSettingSecurityGroup": {
+      "required": [
+        "graphId",
+        "name"
+      ],
+      "type": "object",
+      "description": "Tenant setting security group.",
+      "properties": {
+        "graphId": {
+          "type": "string",
+          "description": "The graph ID of the security group."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the security group."
+        }
+      }
+    },
+    "admin.TenantSettingProperty": {
+      "description": "Tenant setting property.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the property."
+        },
+        "value": {
+          "type": "string",
+          "description": "The value of the property."
+        },
+        "type": {
+          "$ref": "#/definitions/admin.TenantSettingPropertyType"
+        }
+      }
+    },
+    "admin.TenantSettingPropertyType": {
+      "type": "string",
+      "description": "Tenant setting property type. Additional tenant setting property types may be added over time.",
+      "enum": [
+        "FreeText",
+        "Url",
+        "Boolean",
+        "MailEnabledSecurityGroup",
+        "Integer"
+      ],
+      "x-ms-enum": {
+        "name": "TenantSettingPropertyType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "FreeText",
+            "description": "UI accepts any string for the text box."
+          },
+          {
+            "value": "Url",
+            "description": "UI accepts only URLs for the text box."
+          },
+          {
+            "value": "Boolean",
+            "description": "A checkbox in the UI."
+          },
+          {
+            "value": "MailEnabledSecurityGroup",
+            "description": "UI accepts only email enabled security groups for the text box."
+          },
+          {
+            "value": "Integer",
+            "description": "UI accepts only integers for the text box."
+          }
+        ]
+      }
+    },
+    "common.PaginatedResponse": {
+      "properties": {
+        "continuationToken": {
+          "type": "string",
+          "description": "The token for the next result set batch. If there are no more records, it's removed from the response."
+        },
+        "continuationUri": {
+          "type": "string",
+          "description": "The URI of the next result set batch. If there are no more records, it's removed from the response."
+        }
+      }
+    },
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "$ref": "#/definitions/common.ErrorRelatedResource"
+        },
+        "parameters": {
+          "description": "Structured parameters providing additional machine-readable context about the error.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorParameter"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "admin.CapacityTenantSettingsByCapacityIdResponse": {
+      "description": "A list of tenant settings overrides for given capacityId",
+      "properties": {
+        "value": {
+          "type": "array",
+          "description": "A list of tenant settings that were overridden by capacity admin for given capacityId.",
+          "items": {
+            "$ref": "#/definitions/admin.CapacityTenantSetting"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "admin.UpdateCapacityTenantSettingOverrideRequest": {
+      "required": [
+        "enabled"
+      ],
+      "type": "object",
+      "description": "Capacity tenant setting override update request.",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "The status of the tenant setting. False - Disabled, True - Enabled."
+        },
+        "enabledSecurityGroups": {
+          "type": "array",
+          "description": "A list of enabled security groups.",
+          "items": {
+            "$ref": "#/definitions/admin.TenantSettingSecurityGroup"
+          }
+        },
+        "excludedSecurityGroups": {
+          "type": "array",
+          "description": "A list of excluded security groups.",
+          "items": {
+            "$ref": "#/definitions/admin.TenantSettingSecurityGroup"
+          }
+        },
+        "delegateToWorkspace": {
+          "type": "boolean",
+          "description": "Indicates whether the tenant setting can be delegated to a workspace admin. False - Workspace admin cannot override the tenant setting. True - Workspace admin can override the tenant setting."
+        }
+      }
+    },
+    "admin.UpdateCapacityTenantSettingOverrideResponse": {
+      "description": "Capacity tenant setting override update request.",
+      "properties": {
+        "overrides": {
+          "type": "array",
+          "description": "A list of tenant settings that were updated in given capacity.",
+          "items": {
+            "$ref": "#/definitions/admin.CapacityTenantSetting"
+          }
+        }
+      }
+    },
+    "admin.DomainTenantSettingOverrides": {
+      "description": "A list of tenant settings overrides.",
+      "properties": {
+        "value": {
+          "type": "array",
+          "description": "A list of tenant settings that were overridden by a domain admin.",
+          "items": {
+            "$ref": "#/definitions/admin.DomainTenantSettingOverride"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "admin.DomainTenantSettingOverride": {
+      "description": "A domain admin can override the tenant setting.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The ID of a domain.",
+          "format": "uuid"
+        },
+        "tenantSettings": {
+          "type": "array",
+          "description": "A list of domain tenant settings.",
+          "items": {
+            "$ref": "#/definitions/admin.DomainTenantSetting"
+          }
+        }
+      }
+    },
+    "admin.DomainTenantSetting": {
+      "description": "Domain tenant setting details.",
+      "properties": {
+        "delegateToWorkspace": {
+          "type": "boolean",
+          "description": "Indicates whether the tenant setting can be delegated to a workspace admin. False - Workspace admin cannot override the tenant setting. True - Workspace admin can override the tenant setting."
+        },
+        "delegatedFrom": {
+          "$ref": "#/definitions/admin.DelegatedFrom"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/admin.BaseTenantSetting"
+        }
+      ]
+    },
+    "admin.WorkspaceTenantSettingOverrides": {
+      "description": "A list of tenant settings overrides.",
+      "properties": {
+        "value": {
+          "type": "array",
+          "description": "A list of tenant settings that were overridden by a workspace admin.",
+          "items": {
+            "$ref": "#/definitions/admin.WorkspaceTenantSettingOverride"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "admin.WorkspaceTenantSettingOverride": {
+      "description": "A workspaceadmin can override the tenant setting.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The ID of a workspace.",
+          "format": "uuid"
+        },
+        "tenantSettings": {
+          "type": "array",
+          "description": "A list of workspace tenant settings.",
+          "items": {
+            "$ref": "#/definitions/admin.WorkspaceTenantSetting"
+          }
+        }
+      }
+    },
+    "admin.WorkspaceTenantSetting": {
+      "description": "Workspace tenant setting details.",
+      "properties": {
+        "delegatedFrom": {
+          "$ref": "#/definitions/admin.DelegatedFrom"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/admin.BaseTenantSetting"
+        }
+      ]
+    },
+    "common.ErrorParameter": {
+      "description": "A structured parameter providing additional machine-readable context about an error.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The parameter identifier.",
+          "readOnly": true
+        },
+        "value": {
+          "type": "string",
+          "description": "The parameter value.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human-readable description of the parameter's meaning.",
+          "readOnly": true
+        }
+      }
+    }
+  }
+}

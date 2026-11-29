@@ -1,0 +1,90 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "599",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:poolId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/597",
+        "collection": "/v1/workspaces/{workspaceId}/spark/pools",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/598",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list",
+      "records": {
+        "excludes": [
+          {
+            "member": "response:value[].id",
+            "values": [
+              "00000000-0000-0000-0000-000000000000"
+            ]
+          }
+        ],
+        "basis": "ruling:RR-STARTER-POOL-DELETE",
+        "reason": "The pool list (fabric/597) returns a workspace's built-in pool, named 'Starter Pool', with the id 00000000-0000-0000-0000-000000000000 beside the custom pools. The spec says of a custom pool's name: '\"Starter Pool\" is a reserved custom pool name.' A delete of the all-zeros id through this operation answers HTTP 200 with no body and the Starter Pool remains. The delete reports success for a record it does not delete, so that record is not one this operation takes. Neither the spec nor the documentation says that the Starter Pool can be deleted."
+      }
+    }
+  ]
+}

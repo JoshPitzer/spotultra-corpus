@@ -1,0 +1,105 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "158",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "caller",
+      "paging": {
+        "by": "none"
+      },
+      "show": [
+        "response:value[].targetDataflowId"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].groupId",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/132",
+            "collection": "/v1.0/myorg/groups",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].name",
+            "match_on": [
+              "response:value[].name",
+              "response:value[].logAnalyticsWorkspace.resourceGroup",
+              "response:value[].logAnalyticsWorkspace.resourceName"
+            ],
+            "paging": {
+              "by": "offset",
+              "top": "query_parameters:$top",
+              "skip": "query_parameters:$skip"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:groupId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/132",
+        "collection": "/v1.0/myorg/groups",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].logAnalyticsWorkspace.resourceGroup",
+          "response:value[].logAnalyticsWorkspace.resourceName"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/133",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:dataflowId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/149",
+        "collection": "/v1.0/myorg/groups/{groupId}/dataflows",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].objectId",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].modelUrl",
+          "response:value[].configuredBy"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "path_parameters:groupId"
+          }
+        ]
+      },
+      "basis": "ruling:C-PBI-GROUP-DATAFLOWS",
+      "reason": "Power BI dataflows carry their identity in objectId, not id."
+    }
+  ]
+}

@@ -1,0 +1,338 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "222",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "caller",
+      "paging": {
+        "by": "none"
+      },
+      "show": [
+        "response:value[].name"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].scorecardId",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/216",
+            "collection": "/v1.0/myorg/groups/{groupId}/scorecards",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].name",
+            "match_on": [
+              "response:value[].name"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:@odata.nextLink"
+            },
+            "context": [
+              {
+                "input": "path_parameters:groupId",
+                "from": "path_parameters:groupId"
+              }
+            ],
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].createdTime",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].lastModifiedTime",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].startDate",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].completionDate",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].parentId",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/222",
+            "collection": "/v1.0/myorg/groups/{groupId}/scorecards({scorecardId})/goals",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].name",
+            "match_on": [
+              "response:value[].name"
+            ],
+            "paging": {
+              "by": "none"
+            },
+            "context": [
+              {
+                "input": "path_parameters:groupId",
+                "from": "path_parameters:groupId"
+              },
+              {
+                "input": "path_parameters:scorecardId",
+                "from": "path_parameters:scorecardId"
+              }
+            ],
+            "basis": "ruling:R-PBI-GOALS"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].notesCount",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].hasStatusRules",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].statusRules.scorecardObjectId",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/216",
+            "collection": "/v1.0/myorg/groups/{groupId}/scorecards",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].name",
+            "match_on": [
+              "response:value[].name"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:@odata.nextLink"
+            },
+            "context": [
+              {
+                "input": "path_parameters:groupId",
+                "from": "path_parameters:groupId"
+              }
+            ],
+            "basis": "ruling:R-PBI-SCORECARD"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].statusRules.goalObjectId",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/222",
+            "collection": "/v1.0/myorg/groups/{groupId}/scorecards({scorecardId})/goals",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].name",
+            "match_on": [
+              "response:value[].name"
+            ],
+            "paging": {
+              "by": "none"
+            },
+            "context": [
+              {
+                "input": "path_parameters:groupId",
+                "from": "path_parameters:groupId"
+              },
+              {
+                "input": "path_parameters:scorecardId",
+                "from": "path_parameters:scorecardId"
+              }
+            ],
+            "basis": "ruling:R-PBI-GOALS"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].statusRules.lastModifiedTime",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].permissions",
+          "compare": "fixed_values",
+          "enum_ref": 198,
+          "meanings": {
+            "None": [
+              "No access"
+            ],
+            "UpdateNotes": [
+              "Notes can be updated"
+            ],
+            "UpdateStatus": [
+              "Status can be updated"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].level",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].rank",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].id",
+          "compare": "child_list",
+          "child": {
+            "operation": "power-bi/229",
+            "records": "response:value[]",
+            "context": [
+              {
+                "input": "path_parameters:groupId",
+                "from": "path_parameters:groupId"
+              },
+              {
+                "input": "path_parameters:scorecardId",
+                "from": "path_parameters:scorecardId"
+              },
+              {
+                "input": "path_parameters:goalId",
+                "from_member": "response:value[].id"
+              }
+            ]
+          },
+          "applied": "after-reading",
+          "basis": "rule:child-list"
+        },
+        {
+          "member": "response:value[].id",
+          "compare": "child_list",
+          "child": {
+            "operation": "power-bi/232",
+            "records": "response:value[]",
+            "context": [
+              {
+                "input": "path_parameters:groupId",
+                "from": "path_parameters:groupId"
+              },
+              {
+                "input": "path_parameters:scorecardId",
+                "from": "path_parameters:scorecardId"
+              },
+              {
+                "input": "path_parameters:goalId",
+                "from_member": "response:value[].id"
+              }
+            ]
+          },
+          "applied": "after-reading",
+          "basis": "rule:child-list"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:groupId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/132",
+        "collection": "/v1.0/myorg/groups",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].logAnalyticsWorkspace.resourceGroup",
+          "response:value[].logAnalyticsWorkspace.resourceName"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/133",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:scorecardId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/216",
+        "collection": "/v1.0/myorg/groups/{groupId}/scorecards",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:@odata.nextLink"
+        },
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "path_parameters:groupId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "power-bi/217",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:groupId",
+                "from_producer": "path_parameters:groupId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "query_parameters:$expand",
+      "required": false,
+      "kind": "option",
+      "basis": "ruling:N-Q-OPTIONS",
+      "reason": "Expansion, filtering, selection, ordering, result limits, definition format and included extras shape what this call returns; the caller chooses them from the goal. No operation supplies them."
+    },
+    {
+      "member": "query_parameters:$select",
+      "required": false,
+      "kind": "option",
+      "basis": "ruling:N-Q-OPTIONS",
+      "reason": "Expansion, filtering, selection, ordering, result limits, definition format and included extras shape what this call returns; the caller chooses them from the goal. No operation supplies them."
+    }
+  ]
+}

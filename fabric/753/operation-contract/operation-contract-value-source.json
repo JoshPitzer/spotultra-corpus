@@ -1,0 +1,74 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "753",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "caller",
+      "paging": {
+        "by": "continuation",
+        "uri": "response:continuationUri",
+        "token": "response:continuationToken",
+        "token_query_parameter": "continuationToken"
+      },
+      "show": [
+        "response:value[].id",
+        "response:value[].actorsSubjectToRule.type",
+        "response:value[].blockDuration.type"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].actorsSubjectToRule.type",
+          "compare": "fixed_values",
+          "enum_ref": 334,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].capacityUnitsConsumptionThresholdPercentage",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].blockDuration.type",
+          "compare": "fixed_values",
+          "enum_ref": 335,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].blockDuration.hours",
+          "compare": "number",
+          "applied": "after-reading"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:capacityId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/1",
+        "collection": "/v1/capacities",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].sku",
+          "response:value[].region"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        }
+      },
+      "basis": "rule:path-collection-list"
+    }
+  ]
+}

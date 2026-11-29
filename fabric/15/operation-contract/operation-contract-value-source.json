@@ -1,0 +1,157 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "15",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "caller",
+      "paging": {
+        "by": "continuation",
+        "uri": "response:continuationUri",
+        "token": "response:continuationToken",
+        "token_query_parameter": "continuationToken"
+      },
+      "show": [
+        "response:value[].displayName"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].displayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].connectivityType",
+          "compare": "fixed_values",
+          "enum_ref": 32,
+          "meanings": {
+            "None": [
+              "connection is not bound"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].connectionDetails.path",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].connectionDetails.type",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].privacyLevel",
+          "compare": "fixed_values",
+          "enum_ref": 36,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].credentialDetails.credentialType",
+          "compare": "fixed_values",
+          "enum_ref": 34,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].credentialDetails.singleSignOnType",
+          "compare": "fixed_values",
+          "enum_ref": 35,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].credentialDetails.connectionEncryption",
+          "compare": "fixed_values",
+          "enum_ref": 33,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].credentialDetails.skipTestConnection",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].connectionRecency.createdDateTime",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].connectionRecency.lastBoundDateTime",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].connectionRecency.lastCredentialUsedDateTime",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].connectionRecency.myLastBoundDateTime",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].connectionRecency.myLastCredentialUsedDateTime",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].myRole",
+          "compare": "fixed_values",
+          "enum_ref": 47,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].gatewayId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/68",
+            "collection": "/v1/gateways",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName",
+              "response:value[].version",
+              "response:value[].virtualNetworkAzureResource.resourceGroupName",
+              "response:value[].virtualNetworkAzureResource.virtualNetworkName",
+              "response:value[].virtualNetworkAzureResource.subnetName"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].id",
+          "compare": "child_list",
+          "child": {
+            "operation": "fabric/21",
+            "records": "response:value[]",
+            "context": [
+              {
+                "input": "path_parameters:connectionId",
+                "from_member": "response:value[].id"
+              }
+            ]
+          },
+          "applied": "after-reading",
+          "basis": "rule:child-list"
+        }
+      ]
+    }
+  ],
+  "members": []
+}

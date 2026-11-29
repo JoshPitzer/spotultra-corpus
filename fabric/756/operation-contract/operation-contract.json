@@ -1,0 +1,107 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "756",
+  "operation": "SurgeProtection_GetBlockedActor",
+  "method": "GET",
+  "path": "/v1/capacities/{capacityId}/surgeProtection/blockedActors/{blockedActorId}",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "capacityId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "blockedActorId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "id",
+            "type": "string",
+            "always_present": true,
+            "format": "uuid"
+          },
+          {
+            "name": "actorDetails.actorType",
+            "type": "string",
+            "always_present": true,
+            "enum_ref": 336
+          },
+          {
+            "name": "expirationPolicy.policyType",
+            "type": "string",
+            "always_present": true,
+            "enum_ref": 337
+          },
+          {
+            "name": "actorDetails.workspaceId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "expirationPolicy.expireAfterDateTime",
+            "type": "string",
+            "always_present": false
+          }
+        ],
+        "discriminators": [
+          {
+            "path": "actorDetails.actorType",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "Workspace",
+                "members": [
+                  "actorDetails.workspaceId"
+                ],
+                "required": [
+                  "actorDetails.workspaceId"
+                ]
+              }
+            ]
+          },
+          {
+            "path": "expirationPolicy.policyType",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "ExpireAfterDate",
+                "members": [
+                  "expirationPolicy.expireAfterDateTime"
+                ],
+                "required": [
+                  "expirationPolicy.expireAfterDateTime"
+                ]
+              },
+              {
+                "value": "NeverExpire",
+                "members": [],
+                "required": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

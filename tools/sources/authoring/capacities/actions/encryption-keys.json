@@ -1,0 +1,214 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — capacities / encryption-keys",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for encryption-keys operations in the capacities API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1.0/myorg/admin/tenantKeys": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Returns the encryption keys for the tenant.",
+        "description": "\n## Permissions\n\n- The user must be a Fabric administrator or authenticate using a service principal.\n- Delegated permissions are supported.\n\nWhen running under service prinicipal authentication, an app **must not** have any admin-consent required premissions for Power BI set on it in the Azure portal.\n\n## Required Scope\n\nTenant.Read.All or Tenant.ReadWrite.All\n\nRelevant only when authenticating via a standard delegated admin access token. Must not be present when authentication via a service principal is used.\n\n## Limitations\n\nMaximum 200 requests per hour.",
+        "operationId": "Admin_GetPowerBIEncryptionKeys",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/TenantKeys"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "54",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/admin/tenantKeys"
+      },
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Adds an encryption key for Power BI workspaces assigned to a capacity.",
+        "description": "\n## Permissions\n\nThe user must be a Fabric administrator.\n\n## Required Scope\n\nTenant.Read.All or Tenant.ReadWrite.All\n\n## Limitations\n\nMaximum 600 requests per hour.",
+        "operationId": "Admin_AddPowerBIEncryptionKey",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "tenantKeyCreationRequest",
+            "in": "body",
+            "description": "Tenant key information",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/TenantKeyCreationRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/TenantKey"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "add",
+        "x-spotultra-spotultra-id": "55",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/admin/tenantKeys"
+      }
+    },
+    "/v1.0/myorg/admin/tenantKeys/{tenantKeyId}/Default.Rotate": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Rotate the encryption key for Power BI workspaces assigned to a capacity.",
+        "description": "\n## Permissions\n\nThe user must be a Fabric administrator.\n\n## Required Scope\n\nTenant.Read.All or Tenant.ReadWrite.All\n\n## Limitations\n\nMaximum 600 requests per hour.\n<br><br>",
+        "operationId": "Admin_RotatePowerBIEncryptionKey",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "tenantKeyId",
+            "description": "The tenant key ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "tenantKeyRotationRequest",
+            "in": "body",
+            "description": "Tenant key information",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/TenantKeyRotationRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/TenantKey"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "rotate",
+        "x-spotultra-spotultra-id": "56",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/admin/tenantKeys/{tenantKeyId}/Default.Rotate"
+      }
+    }
+  },
+  "definitions": {
+    "TenantKeys": {
+      "description": "Encryption keys information",
+      "properties": {
+        "@odata.context": {
+          "type": "string",
+          "x-spotultra-name-semantics": "literal"
+        },
+        "value": {
+          "type": "array",
+          "description": "Encryption keys",
+          "items": {
+            "$ref": "#/definitions/TenantKey"
+          }
+        }
+      }
+    },
+    "TenantKey": {
+      "description": "Encryption key information",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The ID of the encryption key"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the encryption key"
+        },
+        "keyVaultKeyIdentifier": {
+          "type": "string",
+          "description": "The URI that uniquely specifies the encryption key in Azure Key Vault"
+        },
+        "isDefault": {
+          "type": "boolean",
+          "description": "Whether the encryption key is the default key for the entire tenant. Any newly created capacity inherits the default key."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The creation date and time of the encryption key"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The last update date and time of the encryption key"
+        }
+      }
+    },
+    "TenantKeyCreationRequest": {
+      "required": [
+        "name",
+        "keyVaultKeyIdentifier"
+      ],
+      "description": "Add encryption key request",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the encryption key"
+        },
+        "keyVaultKeyIdentifier": {
+          "type": "string",
+          "description": "The URI that uniquely specifies an encryption key in Azure Key Vault"
+        },
+        "isDefault": {
+          "type": "boolean",
+          "description": "Whether an encryption key is the default key for the entire tenant. Any newly created capacity inherits the default key."
+        },
+        "activate": {
+          "type": "boolean",
+          "description": "Whether to activate any inactivated capacities and to use this key for its encryption"
+        }
+      }
+    },
+    "TenantKeyRotationRequest": {
+      "description": "A request to rotate an encryption key",
+      "properties": {
+        "keyVaultKeyIdentifier": {
+          "type": "string",
+          "description": "The URI that uniquely specifies the encryption key in Azure Key Vault"
+        }
+      }
+    }
+  }
+}

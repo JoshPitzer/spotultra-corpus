@@ -1,0 +1,752 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — fabric-jobs / item-jobs",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for item-jobs operations in the fabric-jobs API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/workspaces/{workspaceId}/items/{itemId}/jobs/instances": {
+      "get": {
+        "summary": "Returns a list of job instances for the specified item.",
+        "description": "## Required Delegated Scopes\n\n For item APIs use these scope types: \n- Generic scope: Item.ReadWrite.All or Item.Read.All \n- Specific scope: *itemType*.ReadWrite.All or *itemType*.Read.All (for example: Notebook.ReadWrite.All) \n\n for more information about scopes, see [scopes article](/rest/api/fabric/articles/scopes).\n\n## Limitations\n\n-  Most items have a limit of 100 recently completed entities, and there is not limit for active entities.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "JobScheduler"
+        ],
+        "operationId": "JobScheduler_ListItemJobInstances",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "itemId",
+            "description": "The item ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "jobType",
+            "description": "Filters the returned job instances to one job type. Microsoft's published `JobScheduler_RunOnDemandItemJob` examples return `Location: .../items/{itemId}/jobs/instances?jobType={jobType}` against this route, which establishes that the route accepts this member; Microsoft's published parameter table for this operation omits it. Recorded at that strength.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/platform.ItemJobInstances"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InsufficientPrivileges - The caller does not have sufficient permissions to access the item.\n\n* ItemNotFound - Requested item id not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list-instances",
+        "x-spotultra-spotultra-id": "367",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/items/{itemId}/jobs/instances"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/items/{itemId}/jobs/instances/{jobInstanceId}": {
+      "get": {
+        "summary": "Get one item's job instance.",
+        "description": "## Required Delegated Scopes\n\n For item APIs use these scope types: \n- Generic scope: Item.ReadWrite.All or Item.Read.All \n- Specific scope: *itemType*.ReadWrite.All or *itemType*.Read.All (for example: Notebook.ReadWrite.All) \n\n for more information about scopes, see [scopes article](/rest/api/fabric/articles/scopes).\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "JobScheduler"
+        ],
+        "operationId": "JobScheduler_GetItemJobInstance",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "itemId",
+            "description": "The item ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "jobInstanceId",
+            "description": "The job instance ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.\n\n---\n**Headers:**\n\n**Retry-After** `integer` - The number of seconds to wait before checking the status of the job instance.",
+            "schema": {
+              "$ref": "#/definitions/platform.ItemJobInstance"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InsufficientPrivileges - The caller does not have sufficient permissions to access the item.\n\n* ItemNotFound - Requested item id not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get-instance",
+        "x-spotultra-spotultra-id": "368",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/items/{itemId}/jobs/instances/{jobInstanceId}"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/items/{itemId}/jobs/instances/{jobInstanceId}/cancel": {
+      "post": {
+        "summary": "Cancel an item's job instance.",
+        "description": "## Required Delegated Scopes\n\n For item APIs use these scope types: \n- Generic scope: Item.Execute.All \n- Specific scope: *itemType*.Execute.All (for example: Notebook.Execute.All) \n\n for more information about scopes, see [scopes article](/rest/api/fabric/articles/scopes).\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "JobScheduler"
+        ],
+        "operationId": "JobScheduler_CancelItemJobInstance",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "itemId",
+            "description": "The item ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "jobInstanceId",
+            "description": "The job instance ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Request accepted, canceling a job is in progress.",
+            "headers": {
+              "Location": {
+                "type": "string",
+                "description": "The URL to the job instance resource."
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "x-spotultra-reconciliation-reads": [
+              {
+                "location_host": "api.fabric.microsoft.com",
+                "location_template": "/v1/workspaces/{workspaceId}/items/{itemId}/jobs/instances/{jobInstanceId}",
+                "location_query": [],
+                "target_plane": "Fabric",
+                "target_method": "GET",
+                "target_path": "/v1/workspaces/{workspaceId}/items/{itemId}/jobs/instances/{jobInstanceId}",
+                "bindings": [
+                  {
+                    "from": "path:workspaceId",
+                    "to": "path:workspaceId"
+                  },
+                  {
+                    "from": "path:itemId",
+                    "to": "path:itemId"
+                  },
+                  {
+                    "from": "path:jobInstanceId",
+                    "to": "path:jobInstanceId"
+                  }
+                ],
+                "disposition": "poll",
+                "completion": {
+                  "path": "response:status",
+                  "pending_values": [
+                    "NotStarted",
+                    "InProgress"
+                  ],
+                  "succeeded_values": [
+                    "Completed",
+                    "Deduped"
+                  ],
+                  "failed_values": [
+                    "Failed",
+                    "Cancelled"
+                  ]
+                }
+              }
+            ]
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InsufficientPrivileges - The caller does not have sufficient permissions to cancel job instance.\n\n* ItemNotFound - Requested item id not found.\n\n* JobAlreadyCompleted - Requested cancellation can not take be processed as job instance run has completed.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "cancel-instance",
+        "x-spotultra-spotultra-id": "369",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/items/{itemId}/jobs/instances/{jobInstanceId}/cancel"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/instances": {
+      "post": {
+        "summary": "Run on-demand item job instance.",
+        "description": "> [!NOTE]\n> The URL for this API has been updated to include the job type as part of the path, replacing the previous use of a query parameter. For backward compatibility, invocations using the query parameter are still supported.\n\n ## Required Delegated Scopes\n\n For item APIs use these scope types: \n- Generic scope: Item.Execute.All \n- Specific scope: *itemType*.Execute.All (for example: Notebook.Execute.All) \n\n for more information about scopes, see: [scopes article](/rest/api/fabric/articles/scopes).\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "JobScheduler"
+        ],
+        "operationId": "JobScheduler_RunOnDemandItemJob",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "itemId",
+            "description": "The item ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "jobType",
+            "description": "Job type",
+            "type": "string",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "runOnDemandItemJobRequest",
+            "description": "Run on-demand item job request payload.",
+            "schema": {
+              "$ref": "#/definitions/platform.RunOnDemandItemJobRequest"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Request accepted, job execution is in progress.\n\n---\n**Headers:**\n\n**Location** `string` - The URL to the job instance resource.\n\n**Retry-After** `integer` - The number of seconds the client should wait before polling the job status for the first time. Clients must use this value to determine when to check the job status and should wait at least this many seconds before the first status poll.",
+            "x-spotultra-reconciliation-reads": [
+              {
+                "location_host": "api.fabric.microsoft.com",
+                "location_template": "/v1/workspaces/{workspaceId}/items/{itemId}/jobs/instances",
+                "location_query": [
+                  "jobType"
+                ],
+                "target_plane": "Fabric",
+                "target_method": "GET",
+                "target_path": "/v1/workspaces/{workspaceId}/items/{itemId}/jobs/instances",
+                "bindings": [
+                  {
+                    "from": "path:workspaceId",
+                    "to": "path:workspaceId"
+                  },
+                  {
+                    "from": "path:itemId",
+                    "to": "path:itemId"
+                  },
+                  {
+                    "from": "location:query:jobType",
+                    "to": "query:jobType"
+                  }
+                ],
+                "disposition": "accepted_untrackable"
+              },
+              {
+                "location_host": "api.fabric.microsoft.com",
+                "location_template": "/v1/workspaces/{workspaceId}/items/{itemId}/jobs/instances/{jobInstanceId}",
+                "location_query": [],
+                "target_plane": "Fabric",
+                "target_method": "GET",
+                "target_path": "/v1/workspaces/{workspaceId}/items/{itemId}/jobs/instances/{jobInstanceId}",
+                "bindings": [
+                  {
+                    "from": "path:workspaceId",
+                    "to": "path:workspaceId"
+                  },
+                  {
+                    "from": "path:itemId",
+                    "to": "path:itemId"
+                  }
+                ],
+                "disposition": "poll",
+                "completion": {
+                  "path": "response:status",
+                  "pending_values": [
+                    "NotStarted",
+                    "InProgress"
+                  ],
+                  "succeeded_values": [
+                    "Completed",
+                    "Deduped"
+                  ],
+                  "failed_values": [
+                    "Failed",
+                    "Cancelled"
+                  ]
+                }
+              }
+            ]
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InsufficientPrivileges - The caller does not have sufficient permissions to run job instance.\n\n* InvalidJobType - The requested job type is invalid.\n\n* TooManyRequestsForJobs - The caller requests too many on-demand job requests.\n\n* ItemNotFound - Requested item ID not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "run",
+        "x-spotultra-spotultra-id": "370",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/instances"
+      }
+    }
+  },
+  "definitions": {
+    "platform.ItemJobInstances": {
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "A list of item job instances.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/platform.ItemJobInstance"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "platform.ItemJobInstance": {
+      "description": "An object representing item job instance",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Job instance Id",
+          "type": "string",
+          "format": "uuid"
+        },
+        "itemId": {
+          "description": "Item Id",
+          "type": "string",
+          "format": "uuid"
+        },
+        "jobType": {
+          "description": "Job type",
+          "type": "string"
+        },
+        "invokeType": {
+          "description": "The item job invoke type. Additional invokeTypes may be added over time.",
+          "type": "string",
+          "enum": [
+            "Scheduled",
+            "Manual"
+          ],
+          "x-ms-enum": {
+            "name": "InvokeType",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "Scheduled",
+                "description": "Job is scheduled"
+              },
+              {
+                "value": "Manual",
+                "description": "Job is invoked manually"
+              }
+            ]
+          }
+        },
+        "status": {
+          "description": "The item job status. Additional statuses may be added over time.",
+          "type": "string",
+          "enum": [
+            "NotStarted",
+            "InProgress",
+            "Completed",
+            "Failed",
+            "Cancelled",
+            "Deduped"
+          ],
+          "x-ms-enum": {
+            "name": "ItemJobStatus",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "NotStarted",
+                "description": "Job not started"
+              },
+              {
+                "value": "InProgress",
+                "description": "Job in progress"
+              },
+              {
+                "value": "Completed",
+                "description": "Job completed"
+              },
+              {
+                "value": "Failed",
+                "description": "Job failed"
+              },
+              {
+                "value": "Cancelled",
+                "description": "Job cancelled"
+              },
+              {
+                "value": "Deduped",
+                "description": "A job instance of the same job type is already running and this job instance is skipped"
+              }
+            ]
+          }
+        },
+        "rootActivityId": {
+          "description": "Root activity id to trace requests across services",
+          "type": "string",
+          "format": "uuid"
+        },
+        "startTimeUtc": {
+          "description": "Job start time in UTC",
+          "type": "string"
+        },
+        "endTimeUtc": {
+          "description": "Job end time in UTC",
+          "type": "string"
+        },
+        "failureReason": {
+          "$ref": "#/definitions/common.ErrorResponse",
+          "nullable": true
+        }
+      }
+    },
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "$ref": "#/definitions/common.ErrorRelatedResource"
+        },
+        "parameters": {
+          "description": "Structured parameters providing additional machine-readable context about the error.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorParameter"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "common.PaginatedResponse": {
+      "properties": {
+        "continuationToken": {
+          "type": "string",
+          "description": "The token for the next result set batch. If there are no more records, it's removed from the response."
+        },
+        "continuationUri": {
+          "type": "string",
+          "description": "The URI of the next result set batch. If there are no more records, it's removed from the response."
+        }
+      }
+    },
+    "platform.RunOnDemandItemJobRequest": {
+      "description": "Run on demand item job instance payload",
+      "properties": {
+        "executionData": {
+          "description": "The execution data for an on-demand job. This is fixed static data, defined by the specific item job type.",
+          "type": "object"
+        },
+        "parameters": {
+          "description": "The parameter list for an on-demand job. These are per-run, user-defined inputs that tailor this invocation. Note: This property is not broadly supported. If the API returns an error with errorCode `FeatureNotAvailable` and errorMessage `Parameter is not allowed for this item type or this item job type`, the `parameters` property is not supported for the specified item type or item job type.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/job_scheduling.Parameter"
+          }
+        }
+      }
+    },
+    "job_scheduling.Parameter": {
+      "description": "An item job parameter.",
+      "type": "object",
+      "required": [
+        "name",
+        "type",
+        "value"
+      ],
+      "properties": {
+        "name": {
+          "description": "The parameter name, specified by the caller, must be unique (case-insensitive check) and no longer than 256 characters.",
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/definitions/job_scheduling.ItemJobParameterType"
+        },
+        "value": {
+          "description": "The parameter value based on the parameter type.",
+          "type": "object"
+        }
+      }
+    },
+    "job_scheduling.ItemJobParameterType": {
+      "description": "A string that represents the parameter's type. Additional types may be added over time.",
+      "type": "string",
+      "enum": [
+        "VariableReference",
+        "Integer",
+        "Number",
+        "Text",
+        "Boolean",
+        "DateTime",
+        "Guid",
+        "Automatic"
+      ],
+      "x-ms-enum": {
+        "name": "ItemJobParameterType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "VariableReference",
+            "description": "The type of parameter is a variable reference."
+          },
+          {
+            "value": "Integer",
+            "description": "The type of parameter is an integer."
+          },
+          {
+            "value": "Number",
+            "description": "The type of parameter is a number, it accepts both integer and float values."
+          },
+          {
+            "value": "Text",
+            "description": "The type of parameter is a text."
+          },
+          {
+            "value": "Boolean",
+            "description": "The type of parameter is a boolean."
+          },
+          {
+            "value": "DateTime",
+            "description": "The type of parameter is a datetime in UTC, using the YYYY-MM-DDTHH:mm:ssZ format."
+          },
+          {
+            "value": "Guid",
+            "description": "The parameter type is a string representation of a GUID, using 00000000-0000-0000-0000-000000000000 format. See https://learn.microsoft.com/dotnet/api/system.guid.tostring for formatting details, and please use the default format: \"D\"."
+          },
+          {
+            "value": "Automatic",
+            "description": "The parameter type is automatically determined. Note: this type may not be supported for all item job types."
+          }
+        ]
+      }
+    },
+    "common.ErrorParameter": {
+      "description": "A structured parameter providing additional machine-readable context about an error.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The parameter identifier.",
+          "readOnly": true
+        },
+        "value": {
+          "type": "string",
+          "description": "The parameter value.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human-readable description of the parameter's meaning.",
+          "readOnly": true
+        }
+      }
+    }
+  }
+}

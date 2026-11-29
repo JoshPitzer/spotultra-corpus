@@ -1,0 +1,136 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "14",
+  "operation": "Catalog_Search",
+  "method": "POST",
+  "path": "/v1/catalog/search",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "effect": "read",
+  "body": {
+    "required": true,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "search",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "pageSize",
+        "type": "integer",
+        "required": false
+      },
+      {
+        "name": "filter",
+        "type": "string",
+        "required": false
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "continuationToken",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "value",
+            "type": "array",
+            "always_present": true,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "id",
+                  "type": "string",
+                  "always_present": true,
+                  "format": "uuid"
+                },
+                {
+                  "name": "displayName",
+                  "type": "string",
+                  "always_present": true
+                },
+                {
+                  "name": "catalogEntryType",
+                  "type": "string",
+                  "always_present": true,
+                  "enum_ref": 30
+                },
+                {
+                  "name": "description",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "type",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "hierarchy.workspace.displayName",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "hierarchy.workspace.id",
+                  "type": "string",
+                  "always_present": false,
+                  "format": "uuid"
+                }
+              ]
+            }
+          }
+        ],
+        "discriminators": [
+          {
+            "path": "value[].catalogEntryType",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "FabricItem",
+                "members": [
+                  "value[].type",
+                  "value[].hierarchy.workspace.displayName",
+                  "value[].hierarchy.workspace.id"
+                ],
+                "required": [
+                  "value[].type"
+                ]
+              },
+              {
+                "value": "Workspace",
+                "members": [
+                  "value[].type"
+                ],
+                "required": [
+                  "value[].type"
+                ]
+              }
+            ]
+          }
+        ],
+        "pagination": {
+          "collection_path": "value",
+          "continuation_token_path": "continuationToken",
+          "token_body_member": "continuationToken"
+        }
+      }
+    ]
+  }
+}

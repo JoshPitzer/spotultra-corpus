@@ -1,0 +1,916 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — deployment-lifecycle / git-connection",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for git-connection operations in the deployment-lifecycle API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/workspaces/{workspaceId}/git/connect": {
+      "post": {
+        "summary": "Connect a specific workspace to a git repository and branch.",
+        "description": "This operation does not sync between the workspace and the connected branch. To complete the sync, use the [Initialize Connection](/rest/api/fabric/core/git/initialize-connection) operation and follow with either the [Commit To Git](/rest/api/fabric/core/git/commit-to-git) or the [Update From Git](/rest/api/fabric/core/git/update-from-git) operation.\n\nTo get started with GitHub, see: [Get started with Git integration](/fabric/cicd/git-integration/git-get-started?tabs=github).\n\nTo get the connection ID, see [Automate Git integration](/fabric/cicd/git-integration/git-automation#get-or-create-git-provider-credentials-connection).\n\n## Permissions\n\nThe caller must have an *admin* role for the workspace.\n\nFor configured connection Git credentials, the caller must have permission for the connection.\n\n## Required Delegated Scopes\n\nWorkspace.ReadWrite.All\n\n## Limitations\nWhen using Automatic credentials source, this API is blocked for GitHub provider and for Service Principal.\n\n## Throttling limits\n\n| Limit Type | Value |\n|-|-|\n| [Unified Quota for Platform APIs](https://learn.microsoft.com/en-us/rest/api/fabric/articles/throttling#how-the-quota-model-works) | 500 calls/min |\n| API limit | 50 calls/min |\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Supported only when myGitCredentials.source is ConfiguredConnection |\n\n## Interface",
+        "tags": [
+          "Git"
+        ],
+        "operationId": "Git_Connect",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "gitConnectRequest",
+            "description": "Connect to the Git request payload.",
+            "schema": {
+              "$ref": "#/definitions/gitIntegration.GitConnectRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* UnknownError - An error occurred.\n\n* WorkspaceAlreadyConnectedToGit - Workspace is already connected to git.\n\n* WorkspaceHasNoCapacityAssigned - No capacity assigned to workspace.\n\n* InsufficientPrivileges - Caller has insufficient workspace permissions.\n\n* PrincipalTypeNotSupported - Caller identity type is not supported.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "connect",
+        "x-spotultra-spotultra-id": "310",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/git/connect"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/git/disconnect": {
+      "post": {
+        "summary": "Disconnect a specific workspace from the Git repository and branch it is connected to.",
+        "description": "## Permissions\n\nThe caller must have an *admin* workspace role.\n\n## Required Delegated Scopes\n\nWorkspace.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Git"
+        ],
+        "operationId": "Git_Disconnect",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* UnknownError - An error occurred.\n\n* WorkspaceNotConnectedToGit - Workspace is not connected to git.\n\n* InsufficientPrivileges - Caller has insufficient workspace permissions.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "disconnect",
+        "x-spotultra-spotultra-id": "312",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/git/disconnect"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/git/connection": {
+      "get": {
+        "summary": "Returns git connection details for the specified workspace.",
+        "description": "## Permissions\n\nThe caller must have a *contributor* or higher workspace role.\n\n## Required Delegated Scopes\n\nWorkspace.Read.All or Workspace.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Git"
+        ],
+        "operationId": "Git_GetConnection",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/gitIntegration.GitConnection"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* UnknownError - An error occurred.\n\n* InsufficientPrivileges - The caller does not have sufficient workspace permissions.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get-connection",
+        "x-spotultra-spotultra-id": "311",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/git/connection"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/git/initializeConnection": {
+      "post": {
+        "summary": "Initialize a connection for a workspace that's connected to Git.",
+        "description": "This API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\nTo use this API, the caller's Git credentials must be configured using [Update My Git Credentials](/rest/api/fabric/core/git/update-my-git-credentials) API. You can use the [Get My Git Credentials](/rest/api/fabric/core/git/get-my-git-credentials) API to check the Git credentials configuration.\n\nThis API should be called after a successful call to the [Connect](/rest/api/fabric/core/git/connect) API. To complete a full sync of the workspace, use the [Required Action](initialize-connection#requiredaction) operation to call the relevant sync operation, either [Commit To Git](/rest/api/fabric/core/git/commit-to-git) or [Update From Git](/rest/api/fabric/core/git/update-from-git).\n\n## Permissions\n\nThe caller must have an *admin* workspace role.\n\n## Required Delegated Scopes\n\nWorkspace.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Git"
+        ],
+        "operationId": "Git_InitializeConnection",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "gitInitializeConnectionRequest",
+            "description": "Initialize the connection request payload.",
+            "schema": {
+              "$ref": "#/definitions/gitIntegration.InitializeGitConnectionRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/gitIntegration.InitializeGitConnectionResponse"
+            }
+          },
+          "202": {
+            "description": "Request accepted, initialize connection in progress.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* WorkspaceNotConnectedToGit - Workspace is not connected to git.\n\n* WorkspaceHasNoCapacityAssigned - No capacity assigned to Workspace.\n\n* MissingInitializationPolicy - Initialization policy is missing.\n\n* InsufficientPrivileges - The caller does not have sufficient permissions on the workspace.\n\n* PrincipalTypeNotSupported - Caller identity type is not supported.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "initialize-connection",
+        "x-spotultra-spotultra-id": "313",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/git/initializeConnection"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/git/connectionSettings": {
+      "get": {
+        "summary": "Gets the connection settings for a Git-connected workspace.",
+        "description": "> [!NOTE]\n> This API is part of a Preview release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use. [Learn more](/fabric/fundamentals/preview).\n\nReturns the connection settings for a Git-connected workspace.\n\n## Permissions\n\nThe caller must have a *contributor* or higher workspace role.\n\n## Required Delegated Scopes\n\nWorkspace.Read.All or Workspace.ReadWrite.All\n\n## Throttling limits\n\n| Limit Type | Value |\n|-|-|\n| [Unified Quota for Platform APIs](https://learn.microsoft.com/en-us/rest/api/fabric/articles/throttling#how-the-quota-model-works) | 500 calls/min |\n| API limit | 50 calls/min |\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Git"
+        ],
+        "operationId": "Git_GetConnectionSettings",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/gitIntegration.GitConnectionSettings"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* UnknownError - An error occurred.\n\n* InsufficientPrivileges - The caller does not have sufficient workspace permissions.\n\n* WorkspaceNotConnectedToGit - Workspace is not connected to git.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get-connection-settings",
+        "x-spotultra-spotultra-id": "779",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/git/connectionSettings"
+      },
+      "patch": {
+        "summary": "Updates the connection settings for a Git-connected workspace.",
+        "description": "> [!NOTE]\n> This API is part of a Preview release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use. [Learn more](/fabric/fundamentals/preview).\n\nUpdates the connection settings for a Git-connected workspace. Only properties included in the request body are updated; omitted properties remain unchanged.\n\n## Permissions\n\nThe caller must have an *admin* role for the workspace.\n\n## Required Delegated Scopes\n\nWorkspace.ReadWrite.All\n\n## Throttling limits\n\n| Limit Type | Value |\n|-|-|\n| [Unified Quota for Platform APIs](https://learn.microsoft.com/en-us/rest/api/fabric/articles/throttling#how-the-quota-model-works) | 500 calls/min |\n| API limit | 50 calls/min |\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Git"
+        ],
+        "operationId": "Git_UpdateConnectionSettings",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "updateGitConnectionSettingsRequest",
+            "description": "The update connection settings request payload.",
+            "schema": {
+              "$ref": "#/definitions/gitIntegration.UpdateGitConnectionSettingsRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/gitIntegration.GitConnectionSettings"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* UnknownError - An error occurred.\n\n* InsufficientPrivileges - The caller does not have an admin role for the workspace.\n\n* WorkspaceNotConnectedToGit - Workspace is not connected to git.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "update-connection-settings",
+        "x-spotultra-spotultra-id": "801",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/git/connectionSettings"
+      }
+    }
+  },
+  "definitions": {
+    "gitIntegration.GitConnectRequest": {
+      "description": "Contains the Git connect request data.",
+      "type": "object",
+      "required": [
+        "gitProviderDetails"
+      ],
+      "properties": {
+        "gitProviderDetails": {
+          "$ref": "#/definitions/common.GitProviderDetails"
+        },
+        "myGitCredentials": {
+          "$ref": "#/definitions/gitIntegration.GitCredentials"
+        },
+        "connectionSettings": {
+          "description": "Optional connection settings to apply at connection time. If omitted, defaults apply.",
+          "$ref": "#/definitions/gitIntegration.GitConnectionSettings"
+        }
+      }
+    },
+    "common.GitProviderDetails": {
+      "type": "object",
+      "description": "The Git provider details.",
+      "discriminator": "gitProviderType",
+      "required": [
+        "gitProviderType",
+        "repositoryName",
+        "branchName",
+        "directoryName"
+      ],
+      "properties": {
+        "gitProviderType": {
+          "$ref": "#/definitions/common.GitProviderType"
+        },
+        "repositoryName": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "The repository name. Maximum length is 128 characters."
+        },
+        "branchName": {
+          "type": "string",
+          "maxLength": 250,
+          "description": "The branch name. Maximum length is 250 characters."
+        },
+        "directoryName": {
+          "type": "string",
+          "maxLength": 256,
+          "description": "The relative path to the directory. Maximum length is 256 characters."
+        }
+      }
+    },
+    "common.GitProviderType": {
+      "type": "string",
+      "description": "A Git provider type. Additional provider types may be added over time.",
+      "enum": [
+        "AzureDevOps",
+        "GitHub"
+      ],
+      "x-ms-enum": {
+        "name": "GitProviderType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "AzureDevOps",
+            "description": "Azure DevOps provider"
+          },
+          {
+            "value": "GitHub",
+            "description": "GitHub provider"
+          }
+        ]
+      }
+    },
+    "gitIntegration.GitCredentials": {
+      "type": "object",
+      "description": "The Git credentials.",
+      "required": [
+        "source"
+      ],
+      "discriminator": "source",
+      "properties": {
+        "source": {
+          "$ref": "#/definitions/gitIntegration.GitCredentialsSource"
+        }
+      }
+    },
+    "gitIntegration.GitCredentialsSource": {
+      "type": "string",
+      "description": "The Git credentials source. Additional Git credentials sources may be added over time.",
+      "enum": [
+        "ConfiguredConnection",
+        "Automatic",
+        "None"
+      ],
+      "x-ms-enum": {
+        "name": "GitCredentialsSource",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "ConfiguredConnection",
+            "description": "The Git credentials are obtained through a configured connection."
+          },
+          {
+            "value": "Automatic",
+            "description": "The Git credentials are automatically obtained by the system, using default credentials if available."
+          },
+          {
+            "value": "None",
+            "description": "The Git credentials are not configured."
+          }
+        ]
+      }
+    },
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "description": "The error related resource details.",
+          "$ref": "#/definitions/common.ErrorRelatedResource",
+          "readOnly": true
+        },
+        "parameters": {
+          "description": "Structured parameters providing additional machine-readable context about the error.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorParameter"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      }
+    },
+    "gitIntegration.GitConnection": {
+      "description": "Contains the Git connection details.",
+      "type": "object",
+      "properties": {
+        "gitProviderDetails": {
+          "$ref": "#/definitions/common.GitProviderDetails",
+          "nullable": true
+        },
+        "gitSyncDetails": {
+          "$ref": "#/definitions/gitIntegration.GitSyncDetails",
+          "nullable": true
+        },
+        "gitConnectionState": {
+          "$ref": "#/definitions/gitIntegration.GitConnectionState"
+        },
+        "gitConnectionType": {
+          "$ref": "#/definitions/gitIntegration.GitConnectionType"
+        }
+      }
+    },
+    "gitIntegration.GitConnectionType": {
+      "type": "string",
+      "description": "Git connection type. Additional connection types may be added over time.",
+      "enum": [
+        "Full",
+        "Selective"
+      ],
+      "x-ms-enum": {
+        "name": "GitConnectionType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Full",
+            "description": "All items in the branch sync to the workspace."
+          },
+          {
+            "value": "Selective",
+            "description": "Only user-selected items sync."
+          }
+        ]
+      }
+    },
+    "gitIntegration.GitSyncDetails": {
+      "description": "Contains the sync details.",
+      "type": "object",
+      "required": [
+        "head",
+        "lastSyncTime"
+      ],
+      "properties": {
+        "head": {
+          "description": "The full Secure Hash Algorithm 1 (SHA-1) of the synced commit ID.",
+          "type": "string",
+          "readOnly": true
+        },
+        "lastSyncTime": {
+          "description": "The date and time of last sync state.",
+          "type": "string",
+          "format": "date-time",
+          "readOnly": true
+        }
+      }
+    },
+    "gitIntegration.GitConnectionState": {
+      "type": "string",
+      "description": "Git connection state. Additional connection state types may be added over time.",
+      "enum": [
+        "NotConnected",
+        "Connected",
+        "ConnectedAndInitialized"
+      ],
+      "x-ms-enum": {
+        "name": "GitConnectionState",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "NotConnected",
+            "description": "Not connected state."
+          },
+          {
+            "value": "Connected",
+            "description": "Connected state."
+          },
+          {
+            "value": "ConnectedAndInitialized",
+            "description": "Connected and initialized state."
+          }
+        ]
+      }
+    },
+    "gitIntegration.InitializeGitConnectionRequest": {
+      "description": "Contains the initialize Git connection request data.",
+      "type": "object",
+      "properties": {
+        "initializationStrategy": {
+          "$ref": "#/definitions/gitIntegration.InitializationStrategy"
+        }
+      }
+    },
+    "gitIntegration.InitializationStrategy": {
+      "type": "string",
+      "description": "The strategy required for an initialization process when content exists on both the remote side and the workspace side. Additional strategies may be added over time.",
+      "enum": [
+        "None",
+        "PreferRemote",
+        "PreferWorkspace"
+      ],
+      "x-ms-enum": {
+        "name": "InitializationStrategy",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "None",
+            "description": "No strategy defined."
+          },
+          {
+            "value": "PreferRemote",
+            "description": "Prefer remote Git side content."
+          },
+          {
+            "value": "PreferWorkspace",
+            "description": "Prefer workspace side content."
+          }
+        ]
+      }
+    },
+    "gitIntegration.InitializeGitConnectionResponse": {
+      "description": "Contains the initialize Git connection response data.",
+      "type": "object",
+      "properties": {
+        "requiredAction": {
+          "$ref": "#/definitions/gitIntegration.RequiredAction"
+        },
+        "workspaceHead": {
+          "type": "string",
+          "description": "Full SHA hash that the workspace is synced to.",
+          "readOnly": true
+        },
+        "remoteCommitHash": {
+          "type": "string",
+          "description": "Remote full SHA commit hash.",
+          "readOnly": true
+        }
+      }
+    },
+    "common.AzureDevOpsDetails": {
+      "description": "Azure DevOps provider details.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.GitProviderDetails"
+        }
+      ],
+      "required": [
+        "organizationName",
+        "projectName"
+      ],
+      "properties": {
+        "organizationName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "The organization name. Maximum length is 100 characters."
+        },
+        "projectName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "The project name. Maximum length is 100 characters."
+        }
+      },
+      "x-ms-discriminator-value": "AzureDevOps"
+    },
+    "common.GitHubDetails": {
+      "description": "GitHub provider details.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.GitProviderDetails"
+        }
+      ],
+      "required": [
+        "ownerName"
+      ],
+      "properties": {
+        "ownerName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "The owner name. Maximum length is 100 characters."
+        },
+        "customDomainName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "The name of the enterprise GitHub domain if it is not github.com. Only GitHub Enterprise with data residency domains (ghe.com) are supported. Maximum length is 100 characters."
+        }
+      },
+      "x-ms-discriminator-value": "GitHub"
+    },
+    "gitIntegration.AutomaticGitCredentials": {
+      "description": "Automatic Git credentials.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/gitIntegration.GitCredentials"
+        }
+      ],
+      "x-ms-discriminator-value": "Automatic"
+    },
+    "gitIntegration.ConfiguredConnectionGitCredentials": {
+      "description": "Configured connection Git credentials.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/gitIntegration.GitCredentials"
+        }
+      ],
+      "required": [
+        "connectionId"
+      ],
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The object ID of the connection."
+        }
+      },
+      "x-ms-discriminator-value": "ConfiguredConnection"
+    },
+    "gitIntegration.RequiredAction": {
+      "type": "string",
+      "description": "Required action after the initialization process has finished. Additional actions may be added over time.",
+      "enum": [
+        "None",
+        "UpdateFromGit",
+        "CommitToGit"
+      ],
+      "x-ms-enum": {
+        "name": "RequiredAction",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "None",
+            "description": "No action is required."
+          },
+          {
+            "value": "UpdateFromGit",
+            "description": "Update from Git is required."
+          },
+          {
+            "value": "CommitToGit",
+            "description": "Commit to Git is required."
+          }
+        ]
+      }
+    },
+    "gitIntegration.ConnectionId": {
+      "description": "The object ID of the connection.",
+      "type": "string",
+      "format": "uuid"
+    },
+    "gitIntegration.GitConnectionSettings": {
+      "description": "Contains the Git connection settings.",
+      "type": "object",
+      "properties": {
+        "additionalRolesAuthorizedToChangeBranch": {
+          "description": "The additional workspace roles beyond admin that are allowed to change the connected Git branch.",
+          "$ref": "#/definitions/gitIntegration.GitAdditionalBranchChangingRoles"
+        }
+      }
+    },
+    "gitIntegration.GitAdditionalBranchChangingRoles": {
+      "type": "string",
+      "description": "The additional workspace roles beyond admin that are allowed to change the connected Git branch. Additional values may be added over time.",
+      "enum": [
+        "None",
+        "MemberAndContributor"
+      ],
+      "x-ms-enum": {
+        "name": "GitAdditionalBranchChangingRoles",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "None",
+            "description": "No additional roles beyond admin can change branches. This is the default."
+          },
+          {
+            "value": "MemberAndContributor",
+            "description": "Members and contributors can also change branches in addition to admins."
+          }
+        ]
+      }
+    },
+    "common.ErrorParameter": {
+      "description": "A structured parameter providing additional machine-readable context about an error.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The parameter identifier.",
+          "readOnly": true
+        },
+        "value": {
+          "type": "string",
+          "description": "The parameter value.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human-readable description of the parameter's meaning.",
+          "readOnly": true
+        }
+      }
+    },
+    "gitIntegration.UpdateGitConnectionSettingsRequest": {
+      "description": "Contains the request data to update the Git connection settings.",
+      "type": "object",
+      "properties": {
+        "additionalRolesAuthorizedToChangeBranch": {
+          "description": "The additional workspace roles beyond admin that are allowed to change the connected Git branch.",
+          "$ref": "#/definitions/gitIntegration.GitAdditionalBranchChangingRoles"
+        }
+      }
+    }
+  }
+}

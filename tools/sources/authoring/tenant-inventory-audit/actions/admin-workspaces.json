@@ -1,0 +1,1390 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — tenant-inventory-audit / admin-workspaces",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for admin-workspaces operations in the tenant-inventory-audit API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/admin/workspaces": {
+      "get": {
+        "summary": "Returns a list of workspaces.",
+        "description": "> [!NOTE]\n> This API is part of a Preview release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use.\n\n\nThis API supports [pagination](/rest/api/fabric/articles/pagination). A maximum of 10,000 records can be returned per request. With the continuation token provided in the response, you can get the next 10,000 records.\n\n## Permissions\n\nThe caller must be a Fabric administrator or authenticate using a service principal.\n\n## Required Delegated Scopes\n\nTenant.Read.All or Tenant.ReadWrite.All\n\n## Limitations\n\nMaximum 200 requests per hour.\n\nThe `encryptionStatus` filter is applied only when the `include` parameter contains `encryption`.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Workspaces"
+        ],
+        "operationId": "Workspaces_ListWorkspaces",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "type",
+            "description": "The workspace type. Supported types are personal, workspace, adminworkspace.",
+            "type": "string",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "capacityId",
+            "description": "The capacity ID of the workspace.",
+            "type": "string",
+            "format": "uuid",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "name",
+            "description": "The workspace name.",
+            "type": "string",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "description": "The workspace state. Supported states are active and deleted.",
+            "type": "string",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "Continuation token. Used to get the next items in the list.",
+            "type": "string",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "encryptionStatus",
+            "description": "Indicates the CMK encryption status of the workspace and is used to filter workspaces that match the specified status.",
+            "type": "string",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "include",
+            "description": "Specifies additional data to include for each workspace in the response. Supported values: `encryption`.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/admin.Workspaces"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* BadRequest - Query parameters such as workspaceType or workspaceState aren't valid.\n\n* InsufficientPrivileges - The caller doesn't have permissions to call the API.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "105",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/admin/workspaces"
+      }
+    },
+    "/v1/admin/workspaces/{workspaceId}": {
+      "get": {
+        "summary": "Returns the specified workspace.",
+        "description": "> [!NOTE]\n> This API is part of a Preview release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use.\n\n## Permissions\n\nThe caller must be a Fabric administrator or authenticate using a service principal.\n\n## Required Delegated Scopes\n\nTenant.Read.All or Tenant.ReadWrite.All\n\n## Limitations\n\nMaximum 200 requests per hour.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Workspaces"
+        ],
+        "operationId": "Workspaces_GetWorkspace",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/admin.Workspace"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* UnknownError - An error occurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get",
+        "x-spotultra-spotultra-id": "112",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/admin/workspaces/{workspaceId}"
+      }
+    },
+    "/v1/admin/workspaces/discoverGitConnections": {
+      "get": {
+        "summary": "Returns a list of Git connections.",
+        "description": "> [!NOTE]\n> This API is part of a Preview release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use.\n\n\nThis API supports [pagination](/rest/api/fabric/articles/pagination). A maximum of 1,000 records can be returned per request. With the continuous token provided in the response, you can get the next 1,000 records.\n\n## Permissions\n\nThe caller must be a Fabric administrator or authenticate using a service principal.\n\n## Required Delegated Scopes\n\nTenant.Read.All or Tenant.ReadWrite.All\n\n## Limitations\n\nMaximum 25 requests per minute.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes | |\n\n## Interface",
+        "tags": [
+          "Workspaces"
+        ],
+        "operationId": "Workspaces_ListGitConnections",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The operation was successful.",
+            "schema": {
+              "$ref": "#/definitions/admin.GitConnections"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InsufficientPrivileges - The caller doesn't have permissions to call the API.\n\n",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "discover-git-connections",
+        "x-spotultra-spotultra-id": "109",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1/admin",
+        "x-spotultra-full-path": "/v1/admin/workspaces/discoverGitConnections"
+      }
+    },
+    "/v1/admin/workspaces/{workspaceId}/restore": {
+      "post": {
+        "summary": "Restores a deleted workspace.",
+        "description": "> [!NOTE]\n> This API is part of a Preview release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use.\n\n## Permissions\n\nThe caller must have Fabric administrator rights.\n\n## Required Delegated Scopes\n\nTenant.ReadWrite.All.\n\n## Limitations\n\nMaximum ten requests per minute.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Workspaces"
+        ],
+        "operationId": "Workspaces_RestoreWorkspace",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "restoreWorkspaceRequest",
+            "description": "The request payload for restoring the deleted workspace.",
+            "schema": {
+              "$ref": "#/definitions/admin.RestoreWorkspaceRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Restore workspace successfully."
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* UnknownError - An error occurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "restore",
+        "x-spotultra-spotultra-id": "574",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1/admin",
+        "x-spotultra-full-path": "/v1/admin/workspaces/{workspaceId}/restore"
+      }
+    }
+  },
+  "definitions": {
+    "platform.Workspaces": {
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "A list of workspaces.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/platform.Workspace"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "platform.Workspace": {
+      "description": "A workspace object.",
+      "type": "object",
+      "required": [
+        "id",
+        "displayName",
+        "description"
+      ],
+      "properties": {
+        "id": {
+          "description": "The workspace ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "displayName": {
+          "description": "The workspace display name.",
+          "type": "string",
+          "readOnly": false
+        },
+        "description": {
+          "description": "The workspace description.",
+          "type": "string",
+          "readOnly": true
+        },
+        "type": {
+          "$ref": "#/definitions/common.WorkspaceType"
+        },
+        "capacityId": {
+          "description": "The ID of the capacity the workspace is assigned to.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "apiEndpoint": {
+          "description": "HTTP URL that represents the API endpoint specific to the workspace. This endpoint value is returned when the user enables preferWorkspaceSpecificEndpoints. It allows for API access over private links.",
+          "type": "string",
+          "format": "uri",
+          "readOnly": true
+        },
+        "domainId": {
+          "description": "The ID of the domain the workspace is assigned to.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "tags": {
+          "description": "List of applied tags.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.WorkspaceAppliedTag"
+          },
+          "readOnly": true
+        },
+        "capacityRegion": {
+          "$ref": "#/definitions/platform.CapacityRegion"
+        }
+      },
+      "readOnly": true
+    },
+    "common.WorkspaceType": {
+      "type": "string",
+      "description": "A workspace type. Additional workspace types may be added over time.",
+      "enum": [
+        "Personal",
+        "Workspace",
+        "AdminWorkspace"
+      ],
+      "x-ms-enum": {
+        "name": "WorkspaceType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Personal",
+            "description": "My folder or My workspace used to manage user items."
+          },
+          {
+            "value": "Workspace",
+            "description": "Workspace used to manage the Fabric items."
+          },
+          {
+            "value": "AdminWorkspace",
+            "description": "Admin monitoring workspace. Contains admin reports such as the audit report and the usage and adoption report."
+          }
+        ]
+      },
+      "readOnly": true
+    },
+    "common.WorkspaceAppliedTag": {
+      "type": "object",
+      "description": "Represents an applied tag.",
+      "required": [
+        "id",
+        "displayName"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.AppliedTag"
+        }
+      ]
+    },
+    "common.AppliedTag": {
+      "type": "object",
+      "description": "Represents an applied tag.",
+      "required": [
+        "id",
+        "displayName"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The tag ID.",
+          "format": "uuid"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The name of the tag."
+        }
+      }
+    },
+    "platform.CapacityRegion": {
+      "type": "string",
+      "description": "The region of the capacity associated with this workspace. Additional capacity region values may be added over time.",
+      "enum": [
+        "Australia East",
+        "Australia Southeast",
+        "Brazil South",
+        "Brazil Southeast",
+        "Canada Central",
+        "Canada East",
+        "Central India",
+        "Central US",
+        "Central US EUAP",
+        "East Asia",
+        "East US",
+        "East US 2",
+        "France Central",
+        "France South",
+        "Germany Central",
+        "Germany Northeast",
+        "Israel Central",
+        "Italy North",
+        "Japan East",
+        "Japan West",
+        "Korea Central",
+        "Korea South",
+        "Mexico Central",
+        "North Central US",
+        "North Europe",
+        "Norway East",
+        "Norway West",
+        "Poland Central",
+        "South Africa North",
+        "South Africa West",
+        "South Central US",
+        "South India",
+        "Southeast Asia",
+        "Spain Central",
+        "Sweden Central",
+        "Switzerland North",
+        "Switzerland West",
+        "West Europe",
+        "West India",
+        "West US",
+        "West US 2",
+        "West US 3",
+        "West Central US",
+        "UAE Central",
+        "UAE North",
+        "Qatar Central",
+        "Germany West Central",
+        "Germany North",
+        "UK South",
+        "UK West",
+        "China North",
+        "China East",
+        "China East 2",
+        "China East 3",
+        "China North 2",
+        "China North 3"
+      ],
+      "x-ms-enum": {
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Australia East",
+            "description": "Australia East region"
+          },
+          {
+            "value": "Australia Southeast",
+            "description": "Australia Southeast region"
+          },
+          {
+            "value": "Brazil South",
+            "description": "Brazil South region"
+          },
+          {
+            "value": "Brazil Southeast",
+            "description": "Brazil Southeast region"
+          },
+          {
+            "value": "Canada Central",
+            "description": "Canada Central region"
+          },
+          {
+            "value": "Canada East",
+            "description": "Canada East region"
+          },
+          {
+            "value": "Central India",
+            "description": "Central India region"
+          },
+          {
+            "value": "Central US",
+            "description": "Central US region"
+          },
+          {
+            "value": "Central US EUAP",
+            "description": "Central US EUAP region"
+          },
+          {
+            "value": "East Asia",
+            "description": "East Asia region"
+          },
+          {
+            "value": "East US",
+            "description": "East US region"
+          },
+          {
+            "value": "East US 2",
+            "description": "East US 2 region"
+          },
+          {
+            "value": "France Central",
+            "description": "France Central region"
+          },
+          {
+            "value": "France South",
+            "description": "France South region"
+          },
+          {
+            "value": "Germany Central",
+            "description": "Germany Central region"
+          },
+          {
+            "value": "Germany Northeast",
+            "description": "Germany Northeast region"
+          },
+          {
+            "value": "Israel Central",
+            "description": "Israel Central region"
+          },
+          {
+            "value": "Italy North",
+            "description": "Italy North region"
+          },
+          {
+            "value": "Japan East",
+            "description": "Japan East region"
+          },
+          {
+            "value": "Japan West",
+            "description": "Japan West region"
+          },
+          {
+            "value": "Korea Central",
+            "description": "Korea Central region"
+          },
+          {
+            "value": "Korea South",
+            "description": "Korea South region"
+          },
+          {
+            "value": "Mexico Central",
+            "description": "Mexico Central region"
+          },
+          {
+            "value": "North Central US",
+            "description": "North Central US region"
+          },
+          {
+            "value": "North Europe",
+            "description": "North Europe region"
+          },
+          {
+            "value": "Norway East",
+            "description": "Norway East region"
+          },
+          {
+            "value": "Norway West",
+            "description": "Norway West region"
+          },
+          {
+            "value": "Poland Central",
+            "description": "Poland Central region"
+          },
+          {
+            "value": "South Africa North",
+            "description": "South Africa North region"
+          },
+          {
+            "value": "South Africa West",
+            "description": "South Africa West region"
+          },
+          {
+            "value": "South Central US",
+            "description": "South Central US region"
+          },
+          {
+            "value": "South India",
+            "description": "South India region"
+          },
+          {
+            "value": "Southeast Asia",
+            "description": "Southeast Asia region"
+          },
+          {
+            "value": "Spain Central",
+            "description": "Spain Central region"
+          },
+          {
+            "value": "Sweden Central",
+            "description": "Sweden Central region"
+          },
+          {
+            "value": "Switzerland North",
+            "description": "Switzerland North region"
+          },
+          {
+            "value": "Switzerland West",
+            "description": "Switzerland West region"
+          },
+          {
+            "value": "West Europe",
+            "description": "West Europe region"
+          },
+          {
+            "value": "West India",
+            "description": "West India region"
+          },
+          {
+            "value": "West US",
+            "description": "West US region"
+          },
+          {
+            "value": "West US 2",
+            "description": "West US 2 region"
+          },
+          {
+            "value": "West US 3",
+            "description": "West US 3 region"
+          },
+          {
+            "value": "West Central US",
+            "description": "West Central US region"
+          },
+          {
+            "value": "UAE Central",
+            "description": "UAE Central region"
+          },
+          {
+            "value": "UAE North",
+            "description": "UAE North region"
+          },
+          {
+            "value": "Qatar Central",
+            "description": "Qatar Central region"
+          },
+          {
+            "value": "Germany West Central",
+            "description": "Germany West Central region"
+          },
+          {
+            "value": "Germany North",
+            "description": "Germany North region"
+          },
+          {
+            "value": "UK South",
+            "description": "UK South region"
+          },
+          {
+            "value": "UK West",
+            "description": "UK West region"
+          },
+          {
+            "value": "China North",
+            "description": "China North region"
+          },
+          {
+            "value": "China East",
+            "description": "China East region"
+          },
+          {
+            "value": "China East 2",
+            "description": "China East 2 region"
+          },
+          {
+            "value": "China East 3",
+            "description": "China East 3 region"
+          },
+          {
+            "value": "China North 2",
+            "description": "China North 2 region"
+          },
+          {
+            "value": "China North 3",
+            "description": "China North 3 region"
+          }
+        ]
+      }
+    },
+    "common.PaginatedResponse": {
+      "properties": {
+        "continuationToken": {
+          "type": "string",
+          "description": "The token for the next result set batch. If there are no more records, it's removed from the response."
+        },
+        "continuationUri": {
+          "type": "string",
+          "description": "The URI of the next result set batch. If there are no more records, it's removed from the response."
+        }
+      }
+    },
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "$ref": "#/definitions/common.ErrorRelatedResource"
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "platform.WorkspaceInfo": {
+      "description": "A workspace object.",
+      "type": "object",
+      "required": [
+        "id",
+        "displayName",
+        "description"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/platform.Workspace"
+        }
+      ],
+      "properties": {
+        "capacityAssignmentProgress": {
+          "$ref": "#/definitions/platform.CapacityAssignmentProgress"
+        },
+        "workspaceIdentity": {
+          "$ref": "#/definitions/platform.WorkspaceIdentity"
+        },
+        "oneLakeEndpoints": {
+          "$ref": "#/definitions/platform.OneLakeEndpoints"
+        }
+      },
+      "readOnly": true
+    },
+    "platform.CapacityAssignmentProgress": {
+      "type": "string",
+      "description": "A Workspace assignment to capacity progress status. Additional capacity assignment progress values may be added over time.",
+      "enum": [
+        "Completed",
+        "Failed",
+        "InProgress"
+      ],
+      "x-ms-enum": {
+        "name": "CapacityAssignmentProgress",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Completed",
+            "description": "Last capacity assignment operation was completed successfully."
+          },
+          {
+            "value": "Failed",
+            "description": "Capacity assignment operation has encountered an error or failure and was unable to complete."
+          },
+          {
+            "value": "InProgress",
+            "description": "Capacity assignment operation is currently running and has not yet completed."
+          }
+        ]
+      },
+      "readOnly": true
+    },
+    "platform.WorkspaceIdentity": {
+      "type": "object",
+      "description": "A workspace identity object.",
+      "required": [
+        "applicationId",
+        "servicePrincipalId"
+      ],
+      "properties": {
+        "applicationId": {
+          "description": "The application ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "servicePrincipalId": {
+          "description": "The service principal ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "platform.OneLakeEndpoints": {
+      "description": "The OneLake API endpoints associated with this workspace.",
+      "type": "object",
+      "properties": {
+        "blobEndpoint": {
+          "description": "The OneLake API endpoint available for Blob API operations. By default, this is a region specific endpoint. If the user enables preferWorkspaceSpecificEndpoints or the workspace has public access disabled, the workspace-specific endpoint is provided to allow for access over private links.",
+          "type": "string",
+          "readOnly": true
+        },
+        "dfsEndpoint": {
+          "description": "The OneLake API endpoint available for Distributed File System (DFS) or ADLSgen2 filesystem API operations. By default, this is a region specific endpoint. If the user enables preferWorkspaceSpecificEndpoints or the workspace has public access disabled, the workspace-specific endpoint is provided to allow for access over private links.",
+          "type": "string",
+          "readOnly": true
+        }
+      }
+    },
+    "admin.GitConnections": {
+      "description": "A response wrapper for a list of all the Git connections for a given tenant with a continuous token.",
+      "properties": {
+        "value": {
+          "type": "array",
+          "description": "The list of Git connections for a given tenant.",
+          "items": {
+            "$ref": "#/definitions/admin.GitConnectionDetails"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "admin.GitConnectionDetails": {
+      "type": "object",
+      "description": "Represents the details of a Git connection for a workspace.",
+      "required": [
+        "workspaceId",
+        "gitProviderDetails"
+      ],
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "description": "The workspace ID.",
+          "format": "uuid"
+        },
+        "gitProviderDetails": {
+          "$ref": "#/definitions/common.GitProviderDetails"
+        }
+      }
+    },
+    "common.GitProviderDetails": {
+      "type": "object",
+      "description": "The Git provider details.",
+      "discriminator": "gitProviderType",
+      "required": [
+        "gitProviderType",
+        "repositoryName",
+        "branchName",
+        "directoryName"
+      ],
+      "properties": {
+        "gitProviderType": {
+          "$ref": "#/definitions/common.GitProviderType"
+        },
+        "repositoryName": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "The repository name. Maximum length is 128 characters."
+        },
+        "branchName": {
+          "type": "string",
+          "maxLength": 250,
+          "description": "The branch name. Maximum length is 250 characters."
+        },
+        "directoryName": {
+          "type": "string",
+          "maxLength": 256,
+          "description": "The relative path to the directory. Maximum length is 256 characters."
+        }
+      }
+    },
+    "common.GitProviderType": {
+      "type": "string",
+      "description": "A Git provider type. Additional provider types may be added over time.",
+      "enum": [
+        "AzureDevOps",
+        "GitHub"
+      ],
+      "x-ms-enum": {
+        "name": "GitProviderType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "AzureDevOps",
+            "description": "Azure DevOps provider"
+          },
+          {
+            "value": "GitHub",
+            "description": "GitHub provider"
+          }
+        ]
+      }
+    },
+    "admin.RestoreWorkspaceRequest": {
+      "description": "The request to restore a deleted workspace.",
+      "properties": {
+        "newWorkspaceName": {
+          "type": "string",
+          "description": "The name of the workspace. Mandatory if the restore request is for *My workspace*."
+        },
+        "newWorkspaceAdminPrincipal": {
+          "$ref": "#/definitions/common.Principal"
+        }
+      }
+    },
+    "common.Principal": {
+      "description": "Represents an identity or a Microsoft Entra group.",
+      "type": "object",
+      "required": [
+        "id",
+        "type"
+      ],
+      "discriminator": "type",
+      "properties": {
+        "id": {
+          "description": "The principal's ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": false
+        },
+        "displayName": {
+          "description": "The principal's display name.",
+          "type": "string",
+          "readOnly": true
+        },
+        "type": {
+          "$ref": "#/definitions/common.PrincipalType"
+        }
+      }
+    },
+    "common.PrincipalType": {
+      "description": "The type of the principal. Additional principal types may be added over time.",
+      "type": "string",
+      "enum": [
+        "User",
+        "ServicePrincipal",
+        "Group",
+        "ServicePrincipalProfile",
+        "EntireTenant"
+      ],
+      "x-ms-enum": {
+        "name": "PrincipalType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "User",
+            "description": "Principal is a Microsoft Entra user principal."
+          },
+          {
+            "value": "ServicePrincipal",
+            "description": "Principal is a Microsoft Entra service principal."
+          },
+          {
+            "value": "Group",
+            "description": "Principal is a security group."
+          },
+          {
+            "value": "ServicePrincipalProfile",
+            "description": "Principal is a service principal profile."
+          },
+          {
+            "value": "EntireTenant",
+            "description": "Principal represents all tenant users."
+          }
+        ]
+      },
+      "readOnly": false
+    },
+    "common.AzureDevOpsDetails": {
+      "description": "Azure DevOps provider details.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.GitProviderDetails"
+        }
+      ],
+      "required": [
+        "organizationName",
+        "projectName"
+      ],
+      "properties": {
+        "organizationName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "The organization name. Maximum length is 100 characters."
+        },
+        "projectName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "The project name. Maximum length is 100 characters."
+        }
+      },
+      "x-ms-discriminator-value": "AzureDevOps"
+    },
+    "common.GitHubDetails": {
+      "description": "GitHub provider details.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.GitProviderDetails"
+        }
+      ],
+      "required": [
+        "ownerName"
+      ],
+      "properties": {
+        "ownerName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "The owner name. Maximum length is 100 characters."
+        },
+        "customDomainName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "The name of the enterprise GitHub domain if it is not github.com. Only GitHub Enterprise with data residency domains (ghe.com) are supported. Maximum length is 100 characters."
+        }
+      },
+      "x-ms-discriminator-value": "GitHub"
+    },
+    "admin.WorkspaceState": {
+      "type": "string",
+      "description": "The workspace state. Additional workspace states may be added over time.",
+      "enum": [
+        "Active",
+        "Deleted"
+      ],
+      "x-ms-enum": {
+        "name": "WorkspaceState",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Active",
+            "description": "The workspace is active. Orphaned workspaces are displayed as active."
+          },
+          {
+            "value": "Deleted",
+            "description": "The workspace is deleted."
+          }
+        ]
+      }
+    },
+    "admin.WorkspaceEncryptionStatus": {
+      "type": "string",
+      "description": "The CMK encryption status of the workspace.",
+      "enum": [
+        "Disabled",
+        "Active",
+        "EnableInProgress",
+        "DisableInProgress",
+        "Failed"
+      ],
+      "x-ms-enum": {
+        "name": "WorkspaceEncryptionStatus",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Disabled",
+            "description": "Workspace encryption is not active."
+          },
+          {
+            "value": "Active",
+            "description": "Workspace encryption is active and the workspace is encrypted."
+          },
+          {
+            "value": "EnableInProgress",
+            "description": "Workspace encryption is enabling."
+          },
+          {
+            "value": "DisableInProgress",
+            "description": "Workspace encryption is disabling."
+          },
+          {
+            "value": "Failed",
+            "description": "Workspace encryption application failed."
+          }
+        ]
+      }
+    },
+    "admin.Encryption": {
+      "description": "Workspace encryption details using a customer-managed key (CMK).",
+      "type": "object",
+      "properties": {
+        "keyIdentifier": {
+          "type": "string",
+          "description": "The encryption key identifier."
+        },
+        "previousKeyIdentifier": {
+          "type": "string",
+          "description": "The previous encryption key identifier."
+        },
+        "previousStatus": {
+          "$ref": "#/definitions/admin.WorkspaceEncryptionStatus"
+        },
+        "status": {
+          "$ref": "#/definitions/admin.WorkspaceEncryptionStatus"
+        }
+      }
+    },
+    "admin.Workspace": {
+      "description": "Workspace.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The workspace ID."
+        },
+        "name": {
+          "type": "string",
+          "description": "The workspace name."
+        },
+        "type": {
+          "$ref": "#/definitions/common.WorkspaceType"
+        },
+        "state": {
+          "$ref": "#/definitions/admin.WorkspaceState"
+        },
+        "capacityId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The capacity ID of the workspace."
+        },
+        "domainId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The domain ID of the workspace."
+        },
+        "tags": {
+          "type": "array",
+          "description": "List of applied tags.",
+          "items": {
+            "$ref": "#/definitions/common.WorkspaceAppliedTag"
+          }
+        },
+        "encryption": {
+          "$ref": "#/definitions/admin.Encryption"
+        }
+      }
+    },
+    "admin.Workspaces": {
+      "description": "A list of workspaces.",
+      "properties": {
+        "workspaces": {
+          "type": "array",
+          "description": "The list of fabric workspaces.",
+          "items": {
+            "$ref": "#/definitions/admin.Workspace"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "common.UserDetails": {
+      "description": "User principal specific details. Applicable when the principal type is `User`.",
+      "type": "object",
+      "properties": {
+        "userPrincipalName": {
+          "type": "string",
+          "description": "The user principal name."
+        }
+      }
+    },
+    "common.UserPrincipal": {
+      "description": "Represents a Microsoft Entra user principal.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "userDetails": {
+          "$ref": "#/definitions/common.UserDetails"
+        }
+      },
+      "x-ms-discriminator-value": "User"
+    },
+    "common.ServicePrincipalDetails": {
+      "description": "Service principal specific details. Applicable when the principal type is `ServicePrincipal`.",
+      "type": "object",
+      "properties": {
+        "aadAppId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The service principal's Microsoft Entra AppId."
+        }
+      }
+    },
+    "common.ServicePrincipalPrincipal": {
+      "description": "Represents a Microsoft Entra service principal.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "servicePrincipalDetails": {
+          "$ref": "#/definitions/common.ServicePrincipalDetails"
+        }
+      },
+      "x-ms-discriminator-value": "ServicePrincipal"
+    },
+    "common.GroupType": {
+      "description": "The type of the group. Additional group types may be added over time.",
+      "type": "string",
+      "enum": [
+        "Unknown",
+        "SecurityGroup",
+        "DistributionList"
+      ],
+      "x-ms-enum": {
+        "name": "GroupType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Unknown",
+            "description": "Principal group type is unknown."
+          },
+          {
+            "value": "SecurityGroup",
+            "description": "Principal is a security group."
+          },
+          {
+            "value": "DistributionList",
+            "description": "Principal is a distribution list."
+          }
+        ]
+      }
+    },
+    "common.GroupDetails": {
+      "description": "Group specific details. Applicable when the principal type is `Group`.",
+      "type": "object",
+      "properties": {
+        "groupType": {
+          "$ref": "#/definitions/common.GroupType"
+        }
+      }
+    },
+    "common.GroupPrincipal": {
+      "description": "Represents a security group.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "groupDetails": {
+          "$ref": "#/definitions/common.GroupDetails"
+        }
+      },
+      "x-ms-discriminator-value": "Group"
+    },
+    "common.ServicePrincipalProfileDetails": {
+      "description": "Service principal profile details. Applicable when the principal type is `ServicePrincipalProfile`.",
+      "type": "object",
+      "properties": {
+        "parentPrincipal": {
+          "$ref": "#/definitions/common.Principal"
+        }
+      }
+    },
+    "common.ServicePrincipalProfilePrincipal": {
+      "description": "Represents a service principal profile.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "servicePrincipalProfileDetails": {
+          "$ref": "#/definitions/common.ServicePrincipalProfileDetails"
+        }
+      },
+      "x-ms-discriminator-value": "ServicePrincipalProfile"
+    },
+    "common.EntireTenantPrincipal": {
+      "description": "Represents a tenant principal.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "x-ms-discriminator-value": "EntireTenant"
+    }
+  }
+}

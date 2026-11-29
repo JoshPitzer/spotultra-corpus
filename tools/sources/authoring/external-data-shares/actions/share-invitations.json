@@ -1,0 +1,474 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — external-data-shares / share-invitations",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for share-invitations operations in the external-data-shares API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/externalDataShares/invitations/{invitationId}": {
+      "get": {
+        "summary": "Returns information about an external data share invitation.",
+        "description": "## Required Delegated Scopes\n\nExternalDataShare.Accept.All\n\n## Required Tenant Settings\n\nTo use this API, enable the *Users can accept external data shares* admin switch for the calling principal.\n\n## Limitations\n\nMaximum 10 requests per minute.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "ExternalDataSharesRecipient"
+        ],
+        "operationId": "ExternalDataSharesRecipient_GetExternalDataShareInvitationDetails",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invitationId",
+            "description": "The external data share invitation ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "providerTenantId",
+            "description": "The external data share provider tenant ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/externaldatasharing.ExternalDataShareInvitationDetails"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ExternalDataShareCannotBeAcceptedInTheSameTenant - An External Data Share cannot be accepted in the same tenant",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get",
+        "x-spotultra-spotultra-id": "66",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/externalDataShares/invitations/{invitationId}"
+      }
+    },
+    "/v1/externalDataShares/invitations/{invitationId}/accept": {
+      "post": {
+        "summary": "Accepts an external data share invitation into a specified data item.",
+        "description": "## Permissions\n\nThe caller must have *write* permissions on the item.\n\n## Required Delegated Scopes\n\nExternalDataShare.Accept.All and for the specified item, one of the 2 types of scopes:\n- Generic scope: Item.ReadWrite.All\n- Specific scope: *itemType*.ReadWrite.All (for example: Lakehouse.ReadWrite.All)\n\n For more information about scopes, see [scopes article](/rest/api/fabric/articles/scopes).\n\n## Required Tenant Settings\n\nTo use this API, enable the *Users can accept external data shares* admin switch for the calling principal.\n\n## Limitations\n\nMaximum 10 requests per minute.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "ExternalDataSharesRecipient"
+        ],
+        "operationId": "ExternalDataSharesRecipient_AcceptExternalDataShareInvitation",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invitationId",
+            "description": "The external data share invitation ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "acceptExternalDataShareRequest",
+            "description": "The request payload for accepting an external data share invitation.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/externaldatasharing.AcceptExternalDataShareInvitationRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/externaldatasharing.AcceptExternalDataShareInvitationResponse"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ExternalDataShareCannotBeAcceptedInTheSameTenant - An External Data Share cannot be accepted in the same tenant\n\n* ExternalDataShareOperationNotSupportedForItemType - Item type is not supported for this operation",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "accept",
+        "x-spotultra-spotultra-id": "67",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/externalDataShares/invitations/{invitationId}/accept"
+      }
+    }
+  },
+  "definitions": {
+    "externaldatasharing.ExternalDataShareInvitationDetails": {
+      "type": "object",
+      "description": "External data share invitation details.",
+      "required": [
+        "providerTenantDetails",
+        "pathsDetails"
+      ],
+      "properties": {
+        "providerTenantDetails": {
+          "$ref": "#/definitions/externaldatasharing.ExternalDataShareProviderTenantDetails"
+        },
+        "pathsDetails": {
+          "type": "array",
+          "description": "Information about the paths included in the external data share.",
+          "items": {
+            "$ref": "#/definitions/externaldatasharing.ExternalDataSharePathDetails"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "externaldatasharing.ExternalDataShareProviderTenantDetails": {
+      "type": "object",
+      "description": "External data share's provider tenant details.",
+      "required": [
+        "tenantId",
+        "displayName",
+        "verifiedDomainName"
+      ],
+      "properties": {
+        "tenantId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The provider tenant ID.",
+          "readOnly": true
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The provider tenant display name.",
+          "readOnly": true
+        },
+        "verifiedDomainName": {
+          "type": "string",
+          "description": "The provider tenant verified domain name (in Entra ID).",
+          "readOnly": true
+        }
+      }
+    },
+    "externaldatasharing.ExternalDataSharePathDetails": {
+      "type": "object",
+      "description": "Details of a path that was shared as part of external data sharing.",
+      "required": [
+        "pathId",
+        "type",
+        "name"
+      ],
+      "properties": {
+        "pathId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Unique identifier of the path.",
+          "readOnly": true
+        },
+        "type": {
+          "$ref": "#/definitions/externaldatasharing.ExternalDataSharePathType"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the content that was shared.",
+          "readOnly": true
+        }
+      }
+    },
+    "externaldatasharing.ExternalDataSharePathType": {
+      "type": "string",
+      "description": "The type of a path in an external data share. Additional `ExternalDataSharePathType` types may be added over time.",
+      "enum": [
+        "Folder",
+        "Table"
+      ],
+      "x-ms-enum": {
+        "name": "ExternalDataSharePathType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Folder",
+            "description": "The external data share path is of type: Folder"
+          },
+          {
+            "value": "Table",
+            "description": "The external data share path is of type: Table"
+          }
+        ]
+      }
+    },
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "$ref": "#/definitions/common.ErrorRelatedResource"
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "externaldatasharing.AcceptExternalDataShareInvitationRequest": {
+      "type": "object",
+      "description": "The request payload for accepting an external data share invitation.",
+      "required": [
+        "providerTenantId",
+        "workspaceId",
+        "itemId",
+        "payload"
+      ],
+      "properties": {
+        "providerTenantId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The provider tenant ID.",
+          "readOnly": false
+        },
+        "workspaceId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The workspace ID.",
+          "readOnly": false
+        },
+        "itemId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The item ID.",
+          "readOnly": false
+        },
+        "payload": {
+          "$ref": "#/definitions/externaldatasharing.ExternalDataShareAcceptRequestPayload"
+        }
+      }
+    },
+    "externaldatasharing.ExternalDataShareAcceptRequestPayload": {
+      "description": "Payload for the Accept External Data Share invitation request",
+      "type": "object",
+      "required": [
+        "payloadType"
+      ],
+      "discriminator": "payloadType",
+      "properties": {
+        "payloadType": {
+          "description": "The external data share acceptance type. Additional types may be added over time.",
+          "type": "string",
+          "enum": [
+            "ShortcutCreation"
+          ],
+          "x-ms-enum": {
+            "name": "ExternalDataShareAcceptRequestPayloadType",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "ShortcutCreation",
+                "description": "A OneLake shortcut."
+              }
+            ]
+          }
+        }
+      }
+    },
+    "externaldatasharing.ShortcutCreationPayload": {
+      "description": "Request payload for shortcut creation.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "A full path in a data item, in which to create the shortcut pointing to the external data. A valid path to accept an external data share in must start with \"Files/\" or \"Tables/\".\n\nFor example, these paths are valid:\n\n* \"Files/\"\n\n* \"Files/MyFolder1\"\n\n* \"Tables/\"",
+          "readOnly": false
+        },
+        "createShortcutRequests": {
+          "type": "array",
+          "description": "A list of definitions for creating the external data share shortcuts.",
+          "items": {
+            "$ref": "#/definitions/externaldatasharing.CreateExternalDataShareShortcutRequest"
+          },
+          "readOnly": false
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/externaldatasharing.ExternalDataShareAcceptRequestPayload"
+        }
+      ],
+      "x-ms-discriminator-value": "ShortcutCreation"
+    },
+    "externaldatasharing.CreateExternalDataShareShortcutRequest": {
+      "description": "Definitions for creating an external data share shortcut.",
+      "type": "object",
+      "required": [
+        "pathId",
+        "shortcutName"
+      ],
+      "properties": {
+        "pathId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Unique identifier of the target path, as returned by 'GetExternalDataShareInvitationDetails' operation.",
+          "readOnly": false
+        },
+        "shortcutName": {
+          "type": "string",
+          "description": "Name of the shortcut.",
+          "readOnly": false
+        }
+      }
+    },
+    "externaldatasharing.AcceptExternalDataShareInvitationResponse": {
+      "type": "object",
+      "description": "The response for accepting an external data share invitation.",
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "type": "array",
+          "description": "A list of shortcuts that were created by accepting an external data share invitation.",
+          "items": {
+            "$ref": "#/definitions/externaldatasharing.ExternalDataShareShortcutInfo"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "externaldatasharing.ExternalDataShareShortcutInfo": {
+      "type": "object",
+      "description": "Information about a shortcut that was created by accepting an external data share invitation.",
+      "required": [
+        "workspaceId",
+        "itemId",
+        "path",
+        "name"
+      ],
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The workspace ID.",
+          "readOnly": true
+        },
+        "itemId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The item ID.",
+          "readOnly": true
+        },
+        "path": {
+          "type": "string",
+          "description": "The path in which the shortcut was created.",
+          "readOnly": true
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the shortcut.",
+          "readOnly": true
+        }
+      }
+    }
+  }
+}

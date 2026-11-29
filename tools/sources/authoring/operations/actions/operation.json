@@ -1,0 +1,318 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — operations / operation",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for operation operations in the operations API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/operations/{operationId}": {
+      "get": {
+        "tags": [
+          "LongRunningOperations"
+        ],
+        "summary": "Returns the current state of the long running operation.",
+        "description": "You get the operationId from x-ms-operation-id header return by the API that initiated the operation. \n Once the operation status is 'Succeeded' use the [Get Operation Result API](/rest/api/fabric/core/long-running-operations/get-operation-result) to retrieve the result.\n\n## Permissions \n\nSame as the permissions required for the API that initiated the operation. \n\n## Required Delegated Scope \n\nSame as the scopes required for the API that initiated the operation.\n\n## Throttling limits\n\n| Limit Type | Value |\n|-|-|\n| [Unified quota for Long-Running operations APIs](https://learn.microsoft.com/en-us/rest/api/fabric/articles/throttling#how-the-quota-model-works) | 500 calls/min |\n| API limit | 500 calls/min |\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "operationId": "LongRunningOperations_GetOperationState",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "operationId",
+            "in": "path",
+            "required": true,
+            "description": "The operation ID",
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "headers": {
+              "Location": {
+                "description": "The URL for polling the operation status or retrieving the result in case the operation status is Succeeded.",
+                "type": "string"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              },
+              "x-ms-operation-id": {
+                "description": "The Operation ID.",
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/platform.OperationState"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* UnknownError - An error occurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get-state",
+        "x-spotultra-spotultra-id": "91",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/operations/{operationId}"
+      }
+    },
+    "/v1/operations/{operationId}/result": {
+      "get": {
+        "tags": [
+          "LongRunningOperations"
+        ],
+        "summary": "Returns the result of the long running operation.",
+        "description": "You get the operationId from x-ms-operation-id header return by the API that initiated the operation.\n\n## Permissions \n\nSame as the permissions required for the API that initiated the operation. \n\n## Required Delegated Scope \n\nSame as the scopes required for the API that initiated the operation.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "operationId": "LongRunningOperations_GetOperationResult",
+        "consumes": [],
+        "produces": [
+          "application/json",
+          "application/octet-stream"
+        ],
+        "parameters": [
+          {
+            "name": "operationId",
+            "in": "path",
+            "required": true,
+            "description": "The operation ID",
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "type": "file"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* UnknownError - An error occurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get-result",
+        "x-spotultra-spotultra-id": "92",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/operations/{operationId}/result"
+      }
+    }
+  },
+  "definitions": {
+    "platform.OperationState": {
+      "description": "An object describing the details and current state of a long running operation",
+      "type": "object",
+      "required": [
+        "status",
+        "createdTimeUtc",
+        "lastUpdatedTimeUtc"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "description": "The current status of the operation. Additional operation statuses may be added over time.",
+          "enum": [
+            "Undefined",
+            "NotStarted",
+            "Running",
+            "Succeeded",
+            "Failed"
+          ],
+          "x-ms-enum": {
+            "name": "LongRunningOperationStatus",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "Undefined",
+                "description": "The status of the operation is undefined"
+              },
+              {
+                "value": "NotStarted",
+                "description": "The operation didn't start"
+              },
+              {
+                "value": "Running",
+                "description": "The operation is running"
+              },
+              {
+                "value": "Succeeded",
+                "description": "The operation has finished successfully"
+              },
+              {
+                "value": "Failed",
+                "description": "The operation has failed"
+              }
+            ]
+          }
+        },
+        "createdTimeUtc": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The start date and time of the operation"
+        },
+        "lastUpdatedTimeUtc": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The date and time of the last change to the operation"
+        },
+        "percentComplete": {
+          "type": "integer",
+          "description": "Operation progress as a percentage",
+          "format": "int32",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "error": {
+          "$ref": "#/definitions/common.ErrorResponse",
+          "nullable": true
+        }
+      }
+    },
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "$ref": "#/definitions/common.ErrorRelatedResource"
+        },
+        "parameters": {
+          "description": "Structured parameters providing additional machine-readable context about the error.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorParameter"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "common.ErrorParameter": {
+      "description": "A structured parameter providing additional machine-readable context about an error.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The parameter identifier.",
+          "readOnly": true
+        },
+        "value": {
+          "type": "string",
+          "description": "The parameter value.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human-readable description of the parameter's meaning.",
+          "readOnly": true
+        }
+      }
+    }
+  }
+}

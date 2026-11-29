@@ -1,0 +1,133 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "674",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:dataBuildToolJobId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/190",
+        "collection": "/v1/workspaces/{workspaceId}/dataBuildToolJobs",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].properties.oneLakeRootPath"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/191",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:jobInstanceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/367",
+        "collection": "/v1/workspaces/{workspaceId}/items/{itemId}/jobs/instances",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": null,
+        "match_on": [
+          "response:value[].jobType",
+          "response:value[].failureReason.errorCode",
+          "response:value[].failureReason.relatedResource.resourceType"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          },
+          {
+            "input": "path_parameters:itemId",
+            "from": "path_parameters:dataBuildToolJobId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/370",
+            "returns": "header:Location",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ],
+            "unbound": [
+              {
+                "input": "path_parameters:dataBuildToolJobId",
+                "why": "producer-path-differs"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "ruling:C-JOB-INSTANCE-DBT",
+      "reason": "The type-specific job instance collection has no list; a dbt job is an item, and the generic item job instances list returns every job instance of that item."
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "348",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:itemId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/343",
+        "collection": "/v1/workspaces/{workspaceId}/items",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "select_by": [
+          {
+            "member": "response:value[].type",
+            "enum_ref": 8,
+            "filter": "query_parameters:type"
+          }
+        ],
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/344",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list",
+      "records": {
+        "excludes": [
+          {
+            "member": "response:value[].type",
+            "values": [
+              "SQLEndpoint"
+            ]
+          }
+        ],
+        "basis": "ruling:RR-SQL-ENDPOINT-DELETE",
+        "reason": "The item list (fabric/343) returns the SQL analytics endpoint of a lakehouse as an item of its own, with the type SQLEndpoint, beside the lakehouse. The service does not delete such an item through this operation: it answers HTTP 400 with the error code OperationNotSupportedForItem and the message 'Operation not supported for requested item', while it deletes the other items of the same set. The endpoint is removed with its lakehouse and not on its own, so it is not a record this operation takes."
+      }
+    },
+    {
+      "member": "query_parameters:hardDelete",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    }
+  ]
+}

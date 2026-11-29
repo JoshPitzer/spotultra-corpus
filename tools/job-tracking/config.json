@@ -1,0 +1,183 @@
+{
+  "rulings": "tools/rulings/job-tracking-rulings.json",
+  "reconciliationAnnotation": "x-spotultra-reconciliation-reads",
+  "successStatus": "^2[0-9][0-9]$",
+  "lifecycle": {
+    "kind": "accepted_with_reconciliation_read"
+  },
+  "target": {
+    "kind": "response_location",
+    "header": "Location",
+    "origin": "contracted"
+  },
+  "addresses": {
+    "body": "response:",
+    "header": "response_header:",
+    "separator": ":",
+    "scope": "path",
+    "location": "location:"
+  },
+  "reconciliation": {
+    "forms": {
+      "single": "read",
+      "candidates": "reads"
+    },
+    "compared": {
+      "read": ["bindings", "completion"],
+      "reads": ["bindings", "completion", "disposition"]
+    },
+    "route": ["target_plane", "target_method", "target_path"],
+    "paths": {
+      "location": "location_template",
+      "read": "target_path"
+    },
+    "placeholder": "^\\{([^}]+)\\}$",
+    "pathSeparator": "/"
+  },
+  "dispositions": [
+    "resource",
+    "history",
+    "complete",
+    "other_action",
+    "review"
+  ],
+  "signals": {
+    "bodyMember": "id",
+    "operationLink": "#/operationId/",
+    "locationHeader": "location",
+    "headers": [
+      "x-ms-copy-status",
+      "x-ms-continuation",
+      "x-ms-lease-time",
+      "retry-after",
+      "x-ms-operation-id"
+    ],
+    "pendingValues": [
+      "NotStarted",
+      "Running",
+      "InProgress",
+      "Pending",
+      "Provisioning",
+      "Publishing",
+      "Executing",
+      "Updating",
+      "Waiting",
+      "Initialized",
+      "Migrating",
+      "Recovering",
+      "Activating",
+      "Deactivating",
+      "Cancelling",
+      "Deprovisioning",
+      "Deleting"
+    ]
+  },
+  "ruleKeys": [
+    "id",
+    "producer",
+    "statuses",
+    "read",
+    "handle",
+    "location",
+    "completion",
+    "undecided",
+    "initial",
+    "match",
+    "result",
+    "continuation",
+    "evidence",
+    "reason"
+  ],
+  "exceptionKeys": [
+    "id",
+    "answers",
+    "disposition",
+    "reason"
+  ],
+  "answerKeys": [
+    "operation",
+    "status",
+    "signals"
+  ],
+  "states": {
+    "failureValues": [
+      "Failed",
+      "Cancelled",
+      "Canceled",
+      "Aborted",
+      "failed",
+      "aborted"
+    ]
+  },
+  "dispositionKinds": {
+    "complete": [
+      "terminal"
+    ]
+  },
+  "unresolvedDispositions": [
+    "review"
+  ],
+  "minimumReason": 20,
+  "statedValue": "(?<![\\p{L}\\p{N}_]){value}(?![\\p{L}\\p{N}_])",
+  "escaped": "[.*+?^${}()|[\\]\\\\]",
+  "words": {
+    "or": " or ",
+    "list": ", ",
+    "signals": "; ",
+    "nothing": "nothing"
+  },
+  "cli": {
+    "modes": {
+      "build": "build",
+      "check": "check"
+    },
+    "corpusOption": "--corpus",
+    "usage": "usage: node tools/job-tracking/cli.mjs build|check [--corpus <dir>]"
+  },
+  "messages": {
+    "notLive": "{rule}: {key} is not a live operation",
+    "notRead": "{rule}: {key} is not a {methods}",
+    "unbound": "{rule}: {key} requires {inputs}, which no binding gives",
+    "absent": "{rule}: {key} {status} has no {address}",
+    "absentHeader": "{rule}: {key} {status} has no header {header}",
+    "absentStatus": "{rule}: {key} has no {status}",
+    "takesNone": "{rule}: {key} takes no {input}",
+    "bindingSource": "{key}: its {status} gives no {address} for its read's binding",
+    "bindingMisplaced": "{key}: its {status} read binds {to} from {from}, where the Location places {expected}",
+    "noValue": "{rule}: {key} {address} has no value {value}",
+    "stateTwice": "{rule}: {key} {address} value {value} is in more than one of pending, succeeded, failed and undecided",
+    "noSuccess": "{rule}: {key} {address} has no succeeded value",
+    "noPending": "{rule}: {key} {address} has no pending value, and the read has no pending answer of its own",
+    "pendingDecides": "{rule}: {key} {address} value {value} says work remains, but is counted as settled",
+    "failureNotFailed": "{rule}: {key} {address} value {value} says the work failed, but is not counted as failed",
+    "unclassified": "{rule}: {key} {address} value {value} is neither pending, succeeded, failed nor named undecided",
+    "unstated": "{rule}: {key} {address} has no enum, and the evidence does not state the value {value}",
+    "twoWays": "{rule}: {key} {status} is followed in two different ways ({other})",
+    "unknownKeys": "{id}: unknown keys {keys}",
+    "ruleReason": "{id}: a rule needs its reason and evidence",
+    "ruleShape": "{id}: a rule names its statuses and either a read or a continuation",
+    "longRunning": "{rule}: {key} is marked long-running upstream",
+    "annotationDiffers": "{rule}: {key} spec copy {annotation} differs from its rule; run build",
+    "contractDiffers": "{rule}: {key} contract {status} lifecycle differs from {annotation}; run update-operations regenerate",
+    "annotationWithoutRule": "{key}: {annotation} has no rule",
+    "specAnswerMissing": "{key}: the spec copy answers {status}, which the contract lacks; run update-operations regenerate",
+    "handWritten": "{key}: the contract's {status} lifecycle is {kind} with neither a rule nor the spec copy's {source}",
+    "sourceDiffers": "{key}: the contract's {status} lifecycle differs from the spec copy's {source} at read {index}",
+    "notFlagged": "{key}: the contract's {status} lifecycle is {kind}, but the spec copy is not marked long-running",
+    "unsettled": "{key}: a {status} answered {kind} can say that work remains ({signals}) and has neither a rule nor a reviewed exception{handles}",
+    "handles": " (possible job handle: {handles})",
+    "reviewedOtherwise": "{id}: {key} {status} now carries {now}, but its exception reviewed {reviewed}; review it again",
+    "unknownDisposition": "{id}: unknown disposition {disposition}",
+    "exceptionReason": "{id}: an exception needs its reason",
+    "unusedException": "{id}: unused exception",
+    "nothingToSettle": "{id}: {key} {status} has no answer left for an exception to settle",
+    "unresolved": "{id}: {key} {status} is not settled ({disposition})",
+    "dispositionKind": "{id}: {key} {status} is answered {kind}, which a {disposition} exception does not settle",
+    "signalStatus": "status {status}",
+    "signalHeader": "header {name}",
+    "signalMember": "member {name} ({values})",
+    "handleBody": "a body {name}",
+    "handleHeader": "header {name}",
+    "handleLink": "header {name} naming an operation"
+  }
+}

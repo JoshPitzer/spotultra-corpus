@@ -1,0 +1,62 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "499",
+  "rules": "value-source-rules.json",
+  "content": [
+    {
+      "input": "body:rules",
+      "handed_over_by": [
+        {
+          "operation": "fabric/498",
+          "returns": "response:rules"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:rules[].displayName",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:rules[].resourceId",
+      "required": false,
+      "kind": "gap",
+      "gap": "external:azure-resource-manager",
+      "basis": "ruling:N-B-AZURE",
+      "reason": "The value identifies an Azure resource (subscription, private-link resource, Key Vault key or resource id). Azure Resource Manager and Key Vault are not part of this corpus."
+    }
+  ]
+}

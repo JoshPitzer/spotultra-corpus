@@ -1,0 +1,1172 @@
+{
+  "document": "operation-contract",
+  "plane": "PowerBI",
+  "spotultra_id": "195",
+  "operation": "Imports_PostImportInGroup",
+  "method": "POST",
+  "path": "/v1.0/myorg/groups/{groupId}/imports",
+  "host": "api.powerbi.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "groupId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "query_parameters": {
+    "members": [
+      {
+        "name": "datasetDisplayName",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "nameConflict",
+        "type": "string",
+        "required": false,
+        "enum_ref": 192
+      },
+      {
+        "name": "skipReport",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "overrideReportLabel",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "overrideModelLabel",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "subfolderObjectId",
+        "type": "string",
+        "required": false,
+        "format": "uuid"
+      }
+    ]
+  },
+  "body": {
+    "required": true,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "filePath",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "connectionType",
+        "type": "string",
+        "required": false,
+        "enum_ref": 191
+      },
+      {
+        "name": "fileUrl",
+        "type": "string",
+        "required": false,
+        "format": "uri",
+        "sensitivity": {
+          "kind": "credential",
+          "when": "uri_has_userinfo_or_query"
+        }
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "accepted_with_reconciliation_read",
+          "read": {
+            "plane": "PowerBI",
+            "spotultra_id": "197",
+            "bindings": [
+              {
+                "from": "path:groupId",
+                "to": "path:groupId"
+              },
+              {
+                "from": "response:id",
+                "to": "path:importId"
+              }
+            ],
+            "completion": {
+              "path": "response:importState",
+              "pending_values": [
+                "Publishing"
+              ],
+              "succeeded_values": [
+                "Succeeded"
+              ],
+              "failed_values": [
+                "Failed"
+              ]
+            },
+            "initial": "response:importState"
+          }
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "id",
+            "type": "string",
+            "always_present": true,
+            "format": "uuid"
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "importState",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 189
+          },
+          {
+            "name": "reports",
+            "type": "array",
+            "always_present": false,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "id",
+                  "type": "string",
+                  "always_present": true,
+                  "format": "uuid"
+                },
+                {
+                  "name": "name",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "datasetId",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "appId",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "description",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "reportType",
+                  "type": "string",
+                  "always_present": false,
+                  "enum_ref": 190
+                },
+                {
+                  "name": "originalReportId",
+                  "type": "string",
+                  "always_present": false,
+                  "format": "uuid"
+                },
+                {
+                  "name": "isOwnedByMe",
+                  "type": "boolean",
+                  "always_present": false
+                },
+                {
+                  "name": "format",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "webUrl",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "embedUrl",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "users",
+                  "type": "array",
+                  "always_present": false,
+                  "items": {
+                    "type": "object",
+                    "members": [
+                      {
+                        "name": "reportUserAccessRight",
+                        "type": "string",
+                        "always_present": true,
+                        "enum_ref": 176
+                      },
+                      {
+                        "name": "emailAddress",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "displayName",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "identifier",
+                        "type": "string",
+                        "always_present": true
+                      },
+                      {
+                        "name": "graphId",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "userType",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "principalType",
+                        "type": "string",
+                        "always_present": true,
+                        "enum_ref": 166
+                      },
+                      {
+                        "name": "profile.id",
+                        "type": "string",
+                        "always_present": false,
+                        "format": "uuid"
+                      },
+                      {
+                        "name": "profile.displayName",
+                        "type": "string",
+                        "always_present": false
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "subscriptions",
+                  "type": "array",
+                  "always_present": false,
+                  "items": {
+                    "type": "object",
+                    "members": [
+                      {
+                        "name": "id",
+                        "type": "string",
+                        "always_present": true,
+                        "format": "uuid"
+                      },
+                      {
+                        "name": "title",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "artifactId",
+                        "type": "string",
+                        "always_present": false,
+                        "format": "uuid"
+                      },
+                      {
+                        "name": "artifactDisplayName",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "subArtifactDisplayName",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "artifactType",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "isEnabled",
+                        "type": "boolean",
+                        "always_present": false
+                      },
+                      {
+                        "name": "frequency",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "startDate",
+                        "type": "string",
+                        "always_present": false,
+                        "format": "date-time"
+                      },
+                      {
+                        "name": "endDate",
+                        "type": "string",
+                        "always_present": false,
+                        "format": "date-time"
+                      },
+                      {
+                        "name": "linkToContent",
+                        "type": "boolean",
+                        "always_present": false
+                      },
+                      {
+                        "name": "previewImage",
+                        "type": "boolean",
+                        "always_present": false
+                      },
+                      {
+                        "name": "attachmentFormat",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "users",
+                        "type": "array",
+                        "always_present": false,
+                        "items": {
+                          "type": "object",
+                          "members": [
+                            {
+                              "name": "emailAddress",
+                              "type": "string",
+                              "always_present": true
+                            },
+                            {
+                              "name": "displayName",
+                              "type": "string",
+                              "always_present": false
+                            },
+                            {
+                              "name": "identifier",
+                              "type": "string",
+                              "always_present": true
+                            },
+                            {
+                              "name": "graphId",
+                              "type": "string",
+                              "always_present": false
+                            },
+                            {
+                              "name": "userType",
+                              "type": "string",
+                              "always_present": false
+                            },
+                            {
+                              "name": "principalType",
+                              "type": "string",
+                              "always_present": true,
+                              "enum_ref": 166
+                            },
+                            {
+                              "name": "profile.id",
+                              "type": "string",
+                              "always_present": false,
+                              "format": "uuid"
+                            },
+                            {
+                              "name": "profile.displayName",
+                              "type": "string",
+                              "always_present": false
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "datasets",
+            "type": "array",
+            "always_present": false,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "id",
+                  "type": "string",
+                  "always_present": true
+                },
+                {
+                  "name": "name",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "configuredBy",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "createdDate",
+                  "type": "string",
+                  "always_present": false,
+                  "format": "date-time"
+                },
+                {
+                  "name": "ContentProviderType",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "description",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "upstreamDataflows",
+                  "type": "array",
+                  "always_present": false,
+                  "items": {
+                    "type": "object",
+                    "members": [
+                      {
+                        "name": "targetDataflowId",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "groupId",
+                        "type": "string",
+                        "always_present": false
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "createReportEmbedURL",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "qnaEmbedURL",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "webUrl",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "isEffectiveIdentityRequired",
+                  "type": "boolean",
+                  "always_present": false
+                },
+                {
+                  "name": "isEffectiveIdentityRolesRequired",
+                  "type": "boolean",
+                  "always_present": false
+                },
+                {
+                  "name": "isOnPremGatewayRequired",
+                  "type": "boolean",
+                  "always_present": false
+                },
+                {
+                  "name": "Encryption.EncryptionStatus",
+                  "type": "string",
+                  "always_present": false,
+                  "enum_ref": 185
+                },
+                {
+                  "name": "users",
+                  "type": "array",
+                  "always_present": false,
+                  "items": {
+                    "type": "object",
+                    "members": [
+                      {
+                        "name": "datasetUserAccessRight",
+                        "type": "string",
+                        "always_present": true,
+                        "enum_ref": 165
+                      },
+                      {
+                        "name": "emailAddress",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "displayName",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "identifier",
+                        "type": "string",
+                        "always_present": true
+                      },
+                      {
+                        "name": "graphId",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "userType",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "principalType",
+                        "type": "string",
+                        "always_present": true,
+                        "enum_ref": 166
+                      },
+                      {
+                        "name": "profile.id",
+                        "type": "string",
+                        "always_present": false,
+                        "format": "uuid"
+                      },
+                      {
+                        "name": "profile.displayName",
+                        "type": "string",
+                        "always_present": false
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "addRowsAPIEnabled",
+                  "type": "boolean",
+                  "always_present": false
+                },
+                {
+                  "name": "isRefreshable",
+                  "type": "boolean",
+                  "always_present": false
+                },
+                {
+                  "name": "isInPlaceSharingEnabled",
+                  "type": "boolean",
+                  "always_present": false
+                },
+                {
+                  "name": "targetStorageMode",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "queryScaleOutSettings.autoSyncReadOnlyReplicas",
+                  "type": "boolean",
+                  "always_present": false
+                },
+                {
+                  "name": "queryScaleOutSettings.maxReadOnlyReplicas",
+                  "type": "integer",
+                  "always_present": false,
+                  "minimum": -1,
+                  "maximum": 64
+                }
+              ]
+            }
+          },
+          {
+            "name": "createdDateTime",
+            "type": "string",
+            "always_present": false,
+            "format": "date-time"
+          },
+          {
+            "name": "updatedDateTime",
+            "type": "string",
+            "always_present": false,
+            "format": "date-time"
+          },
+          {
+            "name": "error.code",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "error.details",
+            "type": "array",
+            "always_present": false,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "code",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "message",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "target",
+                  "type": "string",
+                  "always_present": false
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "status": 202,
+        "lifecycle": {
+          "kind": "accepted_with_reconciliation_read",
+          "read": {
+            "plane": "PowerBI",
+            "spotultra_id": "197",
+            "bindings": [
+              {
+                "from": "path:groupId",
+                "to": "path:groupId"
+              },
+              {
+                "from": "response:id",
+                "to": "path:importId"
+              }
+            ],
+            "completion": {
+              "path": "response:importState",
+              "pending_values": [
+                "Publishing"
+              ],
+              "succeeded_values": [
+                "Succeeded"
+              ],
+              "failed_values": [
+                "Failed"
+              ]
+            },
+            "initial": "response:importState"
+          }
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "id",
+            "type": "string",
+            "always_present": true,
+            "format": "uuid"
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "importState",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 189
+          },
+          {
+            "name": "reports",
+            "type": "array",
+            "always_present": false,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "id",
+                  "type": "string",
+                  "always_present": true,
+                  "format": "uuid"
+                },
+                {
+                  "name": "name",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "datasetId",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "appId",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "description",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "reportType",
+                  "type": "string",
+                  "always_present": false,
+                  "enum_ref": 190
+                },
+                {
+                  "name": "originalReportId",
+                  "type": "string",
+                  "always_present": false,
+                  "format": "uuid"
+                },
+                {
+                  "name": "isOwnedByMe",
+                  "type": "boolean",
+                  "always_present": false
+                },
+                {
+                  "name": "format",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "webUrl",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "embedUrl",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "users",
+                  "type": "array",
+                  "always_present": false,
+                  "items": {
+                    "type": "object",
+                    "members": [
+                      {
+                        "name": "reportUserAccessRight",
+                        "type": "string",
+                        "always_present": true,
+                        "enum_ref": 176
+                      },
+                      {
+                        "name": "emailAddress",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "displayName",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "identifier",
+                        "type": "string",
+                        "always_present": true
+                      },
+                      {
+                        "name": "graphId",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "userType",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "principalType",
+                        "type": "string",
+                        "always_present": true,
+                        "enum_ref": 166
+                      },
+                      {
+                        "name": "profile.id",
+                        "type": "string",
+                        "always_present": false,
+                        "format": "uuid"
+                      },
+                      {
+                        "name": "profile.displayName",
+                        "type": "string",
+                        "always_present": false
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "subscriptions",
+                  "type": "array",
+                  "always_present": false,
+                  "items": {
+                    "type": "object",
+                    "members": [
+                      {
+                        "name": "id",
+                        "type": "string",
+                        "always_present": true,
+                        "format": "uuid"
+                      },
+                      {
+                        "name": "title",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "artifactId",
+                        "type": "string",
+                        "always_present": false,
+                        "format": "uuid"
+                      },
+                      {
+                        "name": "artifactDisplayName",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "subArtifactDisplayName",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "artifactType",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "isEnabled",
+                        "type": "boolean",
+                        "always_present": false
+                      },
+                      {
+                        "name": "frequency",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "startDate",
+                        "type": "string",
+                        "always_present": false,
+                        "format": "date-time"
+                      },
+                      {
+                        "name": "endDate",
+                        "type": "string",
+                        "always_present": false,
+                        "format": "date-time"
+                      },
+                      {
+                        "name": "linkToContent",
+                        "type": "boolean",
+                        "always_present": false
+                      },
+                      {
+                        "name": "previewImage",
+                        "type": "boolean",
+                        "always_present": false
+                      },
+                      {
+                        "name": "attachmentFormat",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "users",
+                        "type": "array",
+                        "always_present": false,
+                        "items": {
+                          "type": "object",
+                          "members": [
+                            {
+                              "name": "emailAddress",
+                              "type": "string",
+                              "always_present": true
+                            },
+                            {
+                              "name": "displayName",
+                              "type": "string",
+                              "always_present": false
+                            },
+                            {
+                              "name": "identifier",
+                              "type": "string",
+                              "always_present": true
+                            },
+                            {
+                              "name": "graphId",
+                              "type": "string",
+                              "always_present": false
+                            },
+                            {
+                              "name": "userType",
+                              "type": "string",
+                              "always_present": false
+                            },
+                            {
+                              "name": "principalType",
+                              "type": "string",
+                              "always_present": true,
+                              "enum_ref": 166
+                            },
+                            {
+                              "name": "profile.id",
+                              "type": "string",
+                              "always_present": false,
+                              "format": "uuid"
+                            },
+                            {
+                              "name": "profile.displayName",
+                              "type": "string",
+                              "always_present": false
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "datasets",
+            "type": "array",
+            "always_present": false,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "id",
+                  "type": "string",
+                  "always_present": true
+                },
+                {
+                  "name": "name",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "configuredBy",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "createdDate",
+                  "type": "string",
+                  "always_present": false,
+                  "format": "date-time"
+                },
+                {
+                  "name": "ContentProviderType",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "description",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "upstreamDataflows",
+                  "type": "array",
+                  "always_present": false,
+                  "items": {
+                    "type": "object",
+                    "members": [
+                      {
+                        "name": "targetDataflowId",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "groupId",
+                        "type": "string",
+                        "always_present": false
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "createReportEmbedURL",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "qnaEmbedURL",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "webUrl",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "isEffectiveIdentityRequired",
+                  "type": "boolean",
+                  "always_present": false
+                },
+                {
+                  "name": "isEffectiveIdentityRolesRequired",
+                  "type": "boolean",
+                  "always_present": false
+                },
+                {
+                  "name": "isOnPremGatewayRequired",
+                  "type": "boolean",
+                  "always_present": false
+                },
+                {
+                  "name": "Encryption.EncryptionStatus",
+                  "type": "string",
+                  "always_present": false,
+                  "enum_ref": 185
+                },
+                {
+                  "name": "users",
+                  "type": "array",
+                  "always_present": false,
+                  "items": {
+                    "type": "object",
+                    "members": [
+                      {
+                        "name": "datasetUserAccessRight",
+                        "type": "string",
+                        "always_present": true,
+                        "enum_ref": 165
+                      },
+                      {
+                        "name": "emailAddress",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "displayName",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "identifier",
+                        "type": "string",
+                        "always_present": true
+                      },
+                      {
+                        "name": "graphId",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "userType",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "principalType",
+                        "type": "string",
+                        "always_present": true,
+                        "enum_ref": 166
+                      },
+                      {
+                        "name": "profile.id",
+                        "type": "string",
+                        "always_present": false,
+                        "format": "uuid"
+                      },
+                      {
+                        "name": "profile.displayName",
+                        "type": "string",
+                        "always_present": false
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "addRowsAPIEnabled",
+                  "type": "boolean",
+                  "always_present": false
+                },
+                {
+                  "name": "isRefreshable",
+                  "type": "boolean",
+                  "always_present": false
+                },
+                {
+                  "name": "isInPlaceSharingEnabled",
+                  "type": "boolean",
+                  "always_present": false
+                },
+                {
+                  "name": "targetStorageMode",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "queryScaleOutSettings.autoSyncReadOnlyReplicas",
+                  "type": "boolean",
+                  "always_present": false
+                },
+                {
+                  "name": "queryScaleOutSettings.maxReadOnlyReplicas",
+                  "type": "integer",
+                  "always_present": false,
+                  "minimum": -1,
+                  "maximum": 64
+                }
+              ]
+            }
+          },
+          {
+            "name": "createdDateTime",
+            "type": "string",
+            "always_present": false,
+            "format": "date-time"
+          },
+          {
+            "name": "updatedDateTime",
+            "type": "string",
+            "always_present": false,
+            "format": "date-time"
+          },
+          {
+            "name": "error.code",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "error.details",
+            "type": "array",
+            "always_present": false,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "code",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "message",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "target",
+                  "type": "string",
+                  "always_present": false
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — onelake / table-iceberg-get-86accc414016",
+    "version": "1.0.0",
+    "description": "Self-contained OpenAPI 2.0 specification for the table-iceberg-get-table OneLake action. The file contains one operation and no external references."
+  },
+  "paths": {
+    "/iceberg/v1/{prefix}/namespaces/{namespace}/tables/{table}": {
+      "get": {
+        "description": "Returns metadata details for an Iceberg table within a namespace, if the table is found.",
+        "operationId": "OneLakeIceberg_GetTable",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "prefix",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "The Iceberg catalog prefix returned by the Get configuration call; ordinarily the same value as <workspace>/<item>."
+          },
+          {
+            "name": "namespace",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "The Iceberg namespace (the Delta/Lakehouse schema) identifier."
+          },
+          {
+            "name": "table",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "The table name within its schema or namespace."
+          },
+          {
+            "name": "X-Iceberg-Access-Delegation",
+            "in": "header",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "vended-credentials"
+            ],
+            "x-ms-enum": {
+              "name": "AccessDelegation",
+              "modelAsString": true
+            },
+            "description": "Send vended-credentials to receive temporary storage credentials for the table with its metadata."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "metadata-location",
+                  "type": "string",
+                  "always_present": true,
+                  "nullable": true
+                },
+                {
+                  "name": "metadata",
+                  "type": "object",
+                  "always_present": true
+                }
+              ],
+              "properties": {
+                "storage-credentials": {
+                  "type": "array",
+                  "description": "Temporary storage credentials, returned when vended credentials were requested.",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "prefix": {
+                        "type": "string",
+                        "description": "The storage location the credential applies to."
+                      },
+                      "config": {
+                        "type": "object",
+                        "description": "The credential configuration, including its expiration time and a shared access signature.",
+                        "additionalProperties": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-spotultra-operation": "table-iceberg-get-table",
+        "x-spotultra-spotultra-id": "67",
+        "x-spotultra-plane": "OneLake",
+        "x-spotultra-host": "onelake.table.fabric.microsoft.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/iceberg/v1/{prefix}/namespaces/{namespace}/tables/{table}"
+      }
+    }
+  }
+}

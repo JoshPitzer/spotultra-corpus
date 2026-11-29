@@ -1,0 +1,230 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "362",
+  "operation": "ExternalDataSharesProvider_GetExternalDataShare",
+  "method": "GET",
+  "path": "/v1/workspaces/{workspaceId}/items/{itemId}/externalDataShares/{externalDataShareId}",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "itemId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "externalDataShareId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "id",
+            "type": "string",
+            "always_present": true,
+            "format": "uuid"
+          },
+          {
+            "name": "paths",
+            "type": "array",
+            "always_present": true,
+            "max_items": 100,
+            "items": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "creatorPrincipal.id",
+            "type": "string",
+            "always_present": true,
+            "format": "uuid"
+          },
+          {
+            "name": "creatorPrincipal.displayName",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "creatorPrincipal.type",
+            "type": "string",
+            "always_present": true,
+            "enum_ref": 21
+          },
+          {
+            "name": "recipient.type",
+            "type": "string",
+            "always_present": true,
+            "enum_ref": 89
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "always_present": true,
+            "enum_ref": 90
+          },
+          {
+            "name": "expirationTimeUtc",
+            "type": "string",
+            "always_present": false,
+            "format": "date-time"
+          },
+          {
+            "name": "workspaceId",
+            "type": "string",
+            "always_present": true,
+            "format": "uuid"
+          },
+          {
+            "name": "itemId",
+            "type": "string",
+            "always_present": true,
+            "format": "uuid"
+          },
+          {
+            "name": "invitationUrl",
+            "type": "string",
+            "always_present": false,
+            "format": "uri"
+          },
+          {
+            "name": "acceptedByTenantId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "creatorPrincipal.groupDetails.groupType",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 379
+          },
+          {
+            "name": "creatorPrincipal.servicePrincipalDetails.aadAppId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "creatorPrincipal.servicePrincipalProfileDetails.parentPrincipal",
+            "type": "object",
+            "always_present": false,
+            "recursive": true
+          },
+          {
+            "name": "creatorPrincipal.userDetails.userPrincipalName",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "recipient.principalId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "recipient.tenantId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "recipient.userPrincipalName",
+            "type": "string",
+            "always_present": false,
+            "max_length": 256
+          }
+        ],
+        "discriminators": [
+          {
+            "path": "creatorPrincipal.type",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "EntireTenant",
+                "members": [],
+                "required": []
+              },
+              {
+                "value": "Group",
+                "members": [
+                  "creatorPrincipal.groupDetails.groupType"
+                ],
+                "required": []
+              },
+              {
+                "value": "ServicePrincipal",
+                "members": [
+                  "creatorPrincipal.servicePrincipalDetails.aadAppId"
+                ],
+                "required": []
+              },
+              {
+                "value": "ServicePrincipalProfile",
+                "members": [
+                  "creatorPrincipal.servicePrincipalProfileDetails.parentPrincipal"
+                ],
+                "required": []
+              },
+              {
+                "value": "User",
+                "members": [
+                  "creatorPrincipal.userDetails.userPrincipalName"
+                ],
+                "required": []
+              }
+            ]
+          },
+          {
+            "path": "recipient.type",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "ServicePrincipal",
+                "members": [
+                  "recipient.principalId",
+                  "recipient.tenantId"
+                ],
+                "required": [
+                  "recipient.principalId",
+                  "recipient.tenantId"
+                ]
+              },
+              {
+                "value": "User",
+                "members": [
+                  "recipient.userPrincipalName",
+                  "recipient.tenantId"
+                ],
+                "required": [
+                  "recipient.userPrincipalName"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

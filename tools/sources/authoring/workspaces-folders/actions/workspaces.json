@@ -1,0 +1,1472 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — workspaces-folders / workspaces",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for workspaces operations in the workspaces-folders API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/workspaces": {
+      "get": {
+        "summary": "Returns a list of workspaces the principal can access. Use the roles query parameter to filter results by the principal workspace role.",
+        "description": "This API supports [pagination](/rest/api/fabric/articles/pagination).\n\n## Required Delegated Scopes\n\nWorkspace.Read.All or Workspace.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Workspaces"
+        ],
+        "operationId": "Workspaces_ListWorkspaces",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "roles",
+            "description": "A list of [roles](/power-bi/collaborate-share/service-roles-new-workspaces#workspace-roles). Separate values using a comma. If not provided, all workspaces are returned.",
+            "type": "string",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "preferWorkspaceSpecificEndpoints",
+            "description": "A setting that controls whether to include the workspace-specific API endpoint per workspace. True - Include the workspace-specific API endpoint, False - Do not include the workspace-specific API endpoint.",
+            "type": "boolean",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/platform.Workspaces"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidParameter - Invalid workspace role.\n\n* UnknownError - An error occurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "106",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces"
+      },
+      "post": {
+        "summary": "Creates a new workspace.",
+        "description": "## Permissions\n\n- The caller must have permission to create workspaces granted by Fabric administrator. For more information see: [create workspaces](/fabric/admin/portal-workspace#create-workspaces-new-workspace-experience).\n- The caller must have *contributor* permissions or be an Admin on the capacity. For more information, see: [capacity user permissions](/power-bi/enterprise/service-admin-premium-manage#manage-user-permissions).\n- Service Principals must have permission granted by Fabric administrator. For more information see: [Service principals can create workspaces, connections, and deployment pipelines](/fabric/admin/service-admin-portal-developer#service-principals-can-create-workspaces-connections-and-deployment-pipelines). \n\n## Required Delegated Scopes\n\nWorkspace.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Workspaces"
+        ],
+        "operationId": "Workspaces_CreateWorkspace",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "createWorkspaceRequest",
+            "description": "Create workspace request payload.",
+            "schema": {
+              "$ref": "#/definitions/platform.CreateWorkspaceRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successfully created.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the newly created workspace.",
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/platform.Workspace"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* DomainNotFound - The provided domain was not found\n\n* InsufficientPermissionsToDomain - User permission to the domain is not sufficient to perform the operation\n\n* UnknownError - An error occurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "create",
+        "x-spotultra-spotultra-id": "107",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces"
+      }
+    },
+    "/v1/workspaces/{workspaceId}": {
+      "get": {
+        "summary": "Returns specified workspace information.",
+        "description": "## Permissions\n\n The caller must have *viewer* or higher workspace role.\n\n## Required Delegated Scopes\n\nWorkspace.Read.All or Workspace.ReadWrite.All\n\n## Throttling limits\n\n| Limit Type | Value |\n|-|-|\n| [Unified Quota for Platform APIs](https://learn.microsoft.com/en-us/rest/api/fabric/articles/throttling#how-the-quota-model-works) | 500 calls/min |\n| API limit | 500 calls/min |\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Workspaces"
+        ],
+        "operationId": "Workspaces_GetWorkspace",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "preferWorkspaceSpecificEndpoints",
+            "description": "A setting that controls whether to include workspace-specific or general public endpoints for API and OneLake access. True - Include workspace-specific endpoints for API and OneLake access, False - Include general public endpoints for OneLake access.",
+            "type": "boolean",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/platform.WorkspaceInfo"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* UnknownError - An error occurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get",
+        "x-spotultra-spotultra-id": "113",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}"
+      },
+      "patch": {
+        "summary": "Updates the specified workspace properties.",
+        "description": "## Permissions\n\nThe caller must have *admin* workspace role.\n\n## Required Delegated Scopes\n\nWorkspace.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Workspaces"
+        ],
+        "operationId": "Workspaces_UpdateWorkspace",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "updateWorkspaceRequest",
+            "description": "Update workspace request payload.",
+            "schema": {
+              "$ref": "#/definitions/platform.UpdateWorkspaceRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/platform.Workspace"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* UnknownError - An error occurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "update",
+        "x-spotultra-spotultra-id": "114",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}"
+      },
+      "delete": {
+        "summary": "Deletes the specified workspace and the items under it.",
+        "description": "## Permissions\n\nThe caller must have *admin* workspace role.\n\n## Required Delegated Scopes\n\nWorkspace.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Workspaces"
+        ],
+        "operationId": "Workspaces_DeleteWorkspace",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* UnknownError - An error occurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "delete",
+        "x-spotultra-spotultra-id": "111",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}"
+      }
+    },
+    "/v1.0/myorg/groups": {
+      "get": {
+        "tags": [
+          "Groups"
+        ],
+        "summary": "Returns a list of workspaces the user has access to.",
+        "description": "\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nWorkspace.Read.All or Workspace.ReadWrite.All\n\n## Limitations\n\n- User permissions for workspaces take time to get updated and may not be immediately available when using API calls. To refresh user permissions, use the [Refresh User Permissions](/rest/api/power-bi/users/refresh-user-permissions) API call.\n<br><br>",
+        "operationId": "Groups_GetGroups",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "$filter",
+            "in": "query",
+            "description": "Returns a subset of a results based on [Odata](https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part2-url-conventions.html#sec_SystemQueryOptions) filter query parameter condition.",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "$top",
+            "in": "query",
+            "description": "Returns only the first n results",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "$skip",
+            "in": "query",
+            "description": "Skips the first n results",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Groups"
+            },
+            "x-spotultra-result-collection": {
+              "collection_path": "value"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "132",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups"
+      },
+      "post": {
+        "tags": [
+          "Groups"
+        ],
+        "summary": "Creates a new workspace.",
+        "description": "\n## Permissions\n\n- This API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n- Service Principals must have permission granted by Fabric administrator. For more information see: [Service principals can create workspaces, connections, and deployment pipelines](/fabric/admin/service-admin-portal-developer#service-principals-can-create-workspaces-connections-and-deployment-pipelines).\n\n## Required Scope\n\nWorkspace.ReadWrite.All\n<br><br>",
+        "operationId": "Groups_CreateGroup",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "requestParameters",
+            "description": "Create group request parameters",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/GroupCreationRequest"
+            }
+          },
+          {
+            "name": "workspaceV2",
+            "in": "query",
+            "required": false,
+            "description": "(Preview feature) Whether to create a workspace. The only supported value is `true`.",
+            "type": "boolean"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Group"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "create",
+        "x-spotultra-spotultra-id": "133",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups"
+      }
+    },
+    "/v1.0/myorg/groups/{groupId}": {
+      "get": {
+        "tags": [
+          "Groups"
+        ],
+        "summary": "Returns a specified workspace.",
+        "description": "\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nWorkspace.Read.All or Workspace.ReadWrite.All\n\n## Limitations\n\n- User permissions for workspaces take time to get updated and may not be immediately available when using API calls. To refresh user permissions, use the [Refresh User Permissions](/rest/api/power-bi/users/refresh-user-permissions) API call.\n<br><br>",
+        "operationId": "Groups_GetGroup",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Group"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "get",
+        "x-spotultra-spotultra-id": "135",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}"
+      },
+      "patch": {
+        "tags": [
+          "Groups"
+        ],
+        "summary": "Updates a specified workspace.",
+        "description": "\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nWorkspace.ReadWrite.All\n\n## Limitations\n\n- For Shared capacities, only the name can be updated.\n- For Premium capacities, only the name and defaultDatasetStorageFormat can be updated.\n- The name must be unique inside an organization.\n<br><br>",
+        "operationId": "Groups_UpdateGroup",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "groupProperties",
+            "in": "body",
+            "required": true,
+            "description": "The properties to update",
+            "schema": {
+              "$ref": "#/definitions/UpdateGroupRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "update",
+        "x-spotultra-spotultra-id": "136",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}"
+      },
+      "delete": {
+        "tags": [
+          "Groups"
+        ],
+        "summary": "Deletes the specified workspace.",
+        "description": "\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nWorkspace.ReadWrite.All\n<br><br>",
+        "operationId": "Groups_DeleteGroup",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "delete",
+        "x-spotultra-spotultra-id": "134",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}"
+      }
+    }
+  },
+  "definitions": {
+    "Groups": {
+      "description": "The OData response wrapper for a list of Power BI groups",
+      "properties": {
+        "@odata.context": {
+          "type": "string",
+          "description": "OData context",
+          "x-spotultra-name-semantics": "literal"
+        },
+        "value": {
+          "type": "array",
+          "description": "The list of groups",
+          "items": {
+            "$ref": "#/definitions/Group"
+          }
+        }
+      }
+    },
+    "Group": {
+      "description": "A Power BI group",
+      "allOf": [
+        {
+          "$ref": "#/definitions/GroupBaseProperties"
+        },
+        {
+          "$ref": "#/definitions/GroupExtendedProperties"
+        }
+      ]
+    },
+    "GroupBaseProperties": {
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The workspace ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "The group name"
+        }
+      }
+    },
+    "GroupExtendedProperties": {
+      "properties": {
+        "isReadOnly": {
+          "type": "boolean",
+          "description": "Whether the group is read-only"
+        },
+        "isOnDedicatedCapacity": {
+          "type": "boolean",
+          "description": "Whether the group is assigned to a dedicated capacity"
+        },
+        "capacityId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The capacity ID"
+        },
+        "dataflowStorageId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The Power BI dataflow storage account ID"
+        },
+        "defaultDatasetStorageFormat": {
+          "$ref": "#/definitions/DefaultDatasetStorageFormat"
+        },
+        "logAnalyticsWorkspace": {
+          "$ref": "#/definitions/AzureResource"
+        }
+      }
+    },
+    "DefaultDatasetStorageFormat": {
+      "type": "string",
+      "description": "The default dataset storage format in the group",
+      "enum": [
+        "Small",
+        "Large"
+      ],
+      "x-ms-enum": {
+        "name": "DefaultDatasetStorageFormat",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Small",
+            "description": "Small dataset storage format"
+          },
+          {
+            "value": "Large",
+            "description": "Large dataset storage format"
+          }
+        ]
+      }
+    },
+    "AzureResource": {
+      "required": [
+        "subscriptionId",
+        "resourceGroup",
+        "resourceName"
+      ],
+      "description": "A response detailing a user-owned Azure resource such as a Log Analytics workspace.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "An identifier for the resource within Power BI.",
+          "readOnly": true
+        },
+        "subscriptionId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The Azure subscription where the resource resides."
+        },
+        "resourceGroup": {
+          "type": "string",
+          "description": "The resource group within the subscription where the resource resides."
+        },
+        "resourceName": {
+          "type": "string",
+          "description": "The name of the resource."
+        }
+      }
+    },
+    "GroupCreationRequest": {
+      "required": [
+        "name"
+      ],
+      "description": "A Power BI request to create a new group",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the newly created group"
+        }
+      }
+    },
+    "UpdateGroupRequest": {
+      "description": "An update request for the group",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The group name"
+        },
+        "defaultDatasetStorageFormat": {
+          "$ref": "#/definitions/DefaultDatasetStorageFormat"
+        }
+      }
+    },
+    "platform.Workspaces": {
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "A list of workspaces.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/platform.Workspace"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "platform.Workspace": {
+      "description": "A workspace object.",
+      "type": "object",
+      "required": [
+        "id",
+        "displayName",
+        "description"
+      ],
+      "properties": {
+        "id": {
+          "description": "The workspace ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "displayName": {
+          "description": "The workspace display name.",
+          "type": "string",
+          "readOnly": false
+        },
+        "description": {
+          "description": "The workspace description.",
+          "type": "string",
+          "readOnly": true
+        },
+        "type": {
+          "$ref": "#/definitions/common.WorkspaceType"
+        },
+        "capacityId": {
+          "description": "The ID of the capacity the workspace is assigned to.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "apiEndpoint": {
+          "description": "HTTP URL that represents the API endpoint specific to the workspace. This endpoint value is returned when the user enables preferWorkspaceSpecificEndpoints. It allows for API access over private links.",
+          "type": "string",
+          "format": "uri",
+          "readOnly": true
+        },
+        "domainId": {
+          "description": "The ID of the domain the workspace is assigned to.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "tags": {
+          "description": "List of applied tags.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.WorkspaceAppliedTag"
+          },
+          "readOnly": true
+        },
+        "capacityRegion": {
+          "$ref": "#/definitions/platform.CapacityRegion"
+        }
+      },
+      "readOnly": true
+    },
+    "common.WorkspaceType": {
+      "type": "string",
+      "description": "A workspace type. Additional workspace types may be added over time.",
+      "enum": [
+        "Personal",
+        "Workspace",
+        "AdminWorkspace"
+      ],
+      "x-ms-enum": {
+        "name": "WorkspaceType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Personal",
+            "description": "My folder or My workspace used to manage user items."
+          },
+          {
+            "value": "Workspace",
+            "description": "Workspace used to manage the Fabric items."
+          },
+          {
+            "value": "AdminWorkspace",
+            "description": "Admin monitoring workspace. Contains admin reports such as the audit report and the usage and adoption report."
+          }
+        ]
+      },
+      "readOnly": true
+    },
+    "common.WorkspaceAppliedTag": {
+      "type": "object",
+      "description": "Represents an applied tag.",
+      "required": [
+        "id",
+        "displayName"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.AppliedTag"
+        }
+      ]
+    },
+    "common.AppliedTag": {
+      "type": "object",
+      "description": "Represents an applied tag.",
+      "required": [
+        "id",
+        "displayName"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The tag ID.",
+          "format": "uuid"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The name of the tag."
+        }
+      }
+    },
+    "platform.CapacityRegion": {
+      "type": "string",
+      "description": "The region of the capacity associated with this workspace. Additional capacity region values may be added over time.",
+      "enum": [
+        "Australia East",
+        "Australia Southeast",
+        "Brazil South",
+        "Brazil Southeast",
+        "Canada Central",
+        "Canada East",
+        "Central India",
+        "Central US",
+        "Central US EUAP",
+        "East Asia",
+        "East US",
+        "East US 2",
+        "France Central",
+        "France South",
+        "Germany Central",
+        "Germany Northeast",
+        "Israel Central",
+        "Italy North",
+        "Japan East",
+        "Japan West",
+        "Korea Central",
+        "Korea South",
+        "Mexico Central",
+        "North Central US",
+        "North Europe",
+        "Norway East",
+        "Norway West",
+        "Poland Central",
+        "South Africa North",
+        "South Africa West",
+        "South Central US",
+        "South India",
+        "Southeast Asia",
+        "Spain Central",
+        "Sweden Central",
+        "Switzerland North",
+        "Switzerland West",
+        "West Europe",
+        "West India",
+        "West US",
+        "West US 2",
+        "West US 3",
+        "West Central US",
+        "UAE Central",
+        "UAE North",
+        "Qatar Central",
+        "Germany West Central",
+        "Germany North",
+        "UK South",
+        "UK West",
+        "China North",
+        "China East",
+        "China East 2",
+        "China East 3",
+        "China North 2",
+        "China North 3"
+      ],
+      "x-ms-enum": {
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Australia East",
+            "description": "Australia East region"
+          },
+          {
+            "value": "Australia Southeast",
+            "description": "Australia Southeast region"
+          },
+          {
+            "value": "Brazil South",
+            "description": "Brazil South region"
+          },
+          {
+            "value": "Brazil Southeast",
+            "description": "Brazil Southeast region"
+          },
+          {
+            "value": "Canada Central",
+            "description": "Canada Central region"
+          },
+          {
+            "value": "Canada East",
+            "description": "Canada East region"
+          },
+          {
+            "value": "Central India",
+            "description": "Central India region"
+          },
+          {
+            "value": "Central US",
+            "description": "Central US region"
+          },
+          {
+            "value": "Central US EUAP",
+            "description": "Central US EUAP region"
+          },
+          {
+            "value": "East Asia",
+            "description": "East Asia region"
+          },
+          {
+            "value": "East US",
+            "description": "East US region"
+          },
+          {
+            "value": "East US 2",
+            "description": "East US 2 region"
+          },
+          {
+            "value": "France Central",
+            "description": "France Central region"
+          },
+          {
+            "value": "France South",
+            "description": "France South region"
+          },
+          {
+            "value": "Germany Central",
+            "description": "Germany Central region"
+          },
+          {
+            "value": "Germany Northeast",
+            "description": "Germany Northeast region"
+          },
+          {
+            "value": "Israel Central",
+            "description": "Israel Central region"
+          },
+          {
+            "value": "Italy North",
+            "description": "Italy North region"
+          },
+          {
+            "value": "Japan East",
+            "description": "Japan East region"
+          },
+          {
+            "value": "Japan West",
+            "description": "Japan West region"
+          },
+          {
+            "value": "Korea Central",
+            "description": "Korea Central region"
+          },
+          {
+            "value": "Korea South",
+            "description": "Korea South region"
+          },
+          {
+            "value": "Mexico Central",
+            "description": "Mexico Central region"
+          },
+          {
+            "value": "North Central US",
+            "description": "North Central US region"
+          },
+          {
+            "value": "North Europe",
+            "description": "North Europe region"
+          },
+          {
+            "value": "Norway East",
+            "description": "Norway East region"
+          },
+          {
+            "value": "Norway West",
+            "description": "Norway West region"
+          },
+          {
+            "value": "Poland Central",
+            "description": "Poland Central region"
+          },
+          {
+            "value": "South Africa North",
+            "description": "South Africa North region"
+          },
+          {
+            "value": "South Africa West",
+            "description": "South Africa West region"
+          },
+          {
+            "value": "South Central US",
+            "description": "South Central US region"
+          },
+          {
+            "value": "South India",
+            "description": "South India region"
+          },
+          {
+            "value": "Southeast Asia",
+            "description": "Southeast Asia region"
+          },
+          {
+            "value": "Spain Central",
+            "description": "Spain Central region"
+          },
+          {
+            "value": "Sweden Central",
+            "description": "Sweden Central region"
+          },
+          {
+            "value": "Switzerland North",
+            "description": "Switzerland North region"
+          },
+          {
+            "value": "Switzerland West",
+            "description": "Switzerland West region"
+          },
+          {
+            "value": "West Europe",
+            "description": "West Europe region"
+          },
+          {
+            "value": "West India",
+            "description": "West India region"
+          },
+          {
+            "value": "West US",
+            "description": "West US region"
+          },
+          {
+            "value": "West US 2",
+            "description": "West US 2 region"
+          },
+          {
+            "value": "West US 3",
+            "description": "West US 3 region"
+          },
+          {
+            "value": "West Central US",
+            "description": "West Central US region"
+          },
+          {
+            "value": "UAE Central",
+            "description": "UAE Central region"
+          },
+          {
+            "value": "UAE North",
+            "description": "UAE North region"
+          },
+          {
+            "value": "Qatar Central",
+            "description": "Qatar Central region"
+          },
+          {
+            "value": "Germany West Central",
+            "description": "Germany West Central region"
+          },
+          {
+            "value": "Germany North",
+            "description": "Germany North region"
+          },
+          {
+            "value": "UK South",
+            "description": "UK South region"
+          },
+          {
+            "value": "UK West",
+            "description": "UK West region"
+          },
+          {
+            "value": "China North",
+            "description": "China North region"
+          },
+          {
+            "value": "China East",
+            "description": "China East region"
+          },
+          {
+            "value": "China East 2",
+            "description": "China East 2 region"
+          },
+          {
+            "value": "China East 3",
+            "description": "China East 3 region"
+          },
+          {
+            "value": "China North 2",
+            "description": "China North 2 region"
+          },
+          {
+            "value": "China North 3",
+            "description": "China North 3 region"
+          }
+        ]
+      }
+    },
+    "common.PaginatedResponse": {
+      "properties": {
+        "continuationToken": {
+          "type": "string",
+          "description": "The token for the next result set batch. If there are no more records, it's removed from the response."
+        },
+        "continuationUri": {
+          "type": "string",
+          "description": "The URI of the next result set batch. If there are no more records, it's removed from the response."
+        }
+      }
+    },
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "$ref": "#/definitions/common.ErrorRelatedResource"
+        },
+        "parameters": {
+          "description": "Structured parameters providing additional machine-readable context about the error.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorParameter"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "platform.WorkspaceInfo": {
+      "description": "A workspace object.",
+      "type": "object",
+      "required": [
+        "id",
+        "displayName",
+        "description"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/platform.Workspace"
+        }
+      ],
+      "properties": {
+        "capacityAssignmentProgress": {
+          "$ref": "#/definitions/platform.CapacityAssignmentProgress"
+        },
+        "workspaceIdentity": {
+          "$ref": "#/definitions/platform.WorkspaceIdentity"
+        },
+        "oneLakeEndpoints": {
+          "$ref": "#/definitions/platform.OneLakeEndpoints"
+        }
+      },
+      "readOnly": true
+    },
+    "platform.CapacityAssignmentProgress": {
+      "type": "string",
+      "description": "A Workspace assignment to capacity progress status. Additional capacity assignment progress values may be added over time.",
+      "enum": [
+        "Completed",
+        "Failed",
+        "InProgress"
+      ],
+      "x-ms-enum": {
+        "name": "CapacityAssignmentProgress",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Completed",
+            "description": "Last capacity assignment operation was completed successfully."
+          },
+          {
+            "value": "Failed",
+            "description": "Capacity assignment operation has encountered an error or failure and was unable to complete."
+          },
+          {
+            "value": "InProgress",
+            "description": "Capacity assignment operation is currently running and has not yet completed."
+          }
+        ]
+      },
+      "readOnly": true
+    },
+    "platform.WorkspaceIdentity": {
+      "type": "object",
+      "description": "A workspace identity object.",
+      "required": [
+        "applicationId",
+        "servicePrincipalId"
+      ],
+      "properties": {
+        "applicationId": {
+          "description": "The application ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "servicePrincipalId": {
+          "description": "The service principal ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "identityReference": {
+          "description": "The item reference for the workspace identity. Only ItemReferenceById is supported.",
+          "$ref": "#/definitions/common.ItemReference",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "platform.OneLakeEndpoints": {
+      "description": "The OneLake API endpoints associated with this workspace.",
+      "type": "object",
+      "properties": {
+        "blobEndpoint": {
+          "description": "The OneLake API endpoint available for Blob API operations. By default, this is a region specific endpoint. If the user enables preferWorkspaceSpecificEndpoints or the workspace has public access disabled, the workspace-specific endpoint is provided to allow for access over private links.",
+          "type": "string",
+          "readOnly": true
+        },
+        "dfsEndpoint": {
+          "description": "The OneLake API endpoint available for Distributed File System (DFS) or ADLSgen2 filesystem API operations. By default, this is a region specific endpoint. If the user enables preferWorkspaceSpecificEndpoints or the workspace has public access disabled, the workspace-specific endpoint is provided to allow for access over private links.",
+          "type": "string",
+          "readOnly": true
+        }
+      }
+    },
+    "platform.CreateWorkspaceRequest": {
+      "description": "Create workspace request payload.",
+      "required": [
+        "displayName"
+      ],
+      "properties": {
+        "displayName": {
+          "description": "The workspace display name.<br>The display name cannot contain more than 256 characters.<br>Only unused workspace names are allowed.<br>\"Admin monitoring\" is a reserved workspace name.",
+          "type": "string",
+          "readOnly": false
+        },
+        "description": {
+          "description": "The workspace description.<br>The description cannot contain more than 4000 characters.",
+          "type": "string",
+          "readOnly": false
+        },
+        "capacityId": {
+          "description": "The ID of the capacity to assign the workspace to.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": false
+        },
+        "domainId": {
+          "description": "The ID of the domain to assign the workspace to.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": false
+        }
+      }
+    },
+    "platform.UpdateWorkspaceRequest": {
+      "description": "Update workspace request payload.",
+      "properties": {
+        "displayName": {
+          "description": "The workspace display name.<br>The display name cannot contain more than 256 characters.<br>Workspace names must be unique within the tenant.<br>\"Admin monitoring\" is a reserved workspace name.",
+          "type": "string",
+          "readOnly": false
+        },
+        "description": {
+          "description": "The workspace description.<br>The description cannot contain more than 4000 characters.",
+          "type": "string",
+          "readOnly": false
+        }
+      }
+    },
+    "common.ItemReference": {
+      "description": "An item reference object.",
+      "type": "object",
+      "required": [
+        "referenceType"
+      ],
+      "discriminator": "referenceType",
+      "properties": {
+        "referenceType": {
+          "description": "The item reference type.",
+          "$ref": "#/definitions/common.ItemReferenceType"
+        }
+      }
+    },
+    "common.ItemReferenceType": {
+      "type": "string",
+      "description": "The item reference type. Additional `ItemReferenceType` types may be added over time.",
+      "enum": [
+        "ById",
+        "ByVariable"
+      ],
+      "x-ms-enum": {
+        "name": "ItemReferenceType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "ById",
+            "description": "The item is referenced by its ID."
+          },
+          {
+            "value": "ByVariable",
+            "description": "The item is referenced by a variable."
+          }
+        ]
+      }
+    },
+    "common.ItemReferenceById": {
+      "description": "An item reference by ID object.",
+      "type": "object",
+      "required": [
+        "itemId",
+        "workspaceId"
+      ],
+      "properties": {
+        "itemId": {
+          "description": "The ID of the item.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "workspaceId": {
+          "description": "The workspace ID of the item.",
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ItemReference"
+        }
+      ],
+      "x-ms-discriminator-value": "ById"
+    },
+    "common.ItemReferenceByVariable": {
+      "description": "An item reference by variable.",
+      "type": "object",
+      "required": [
+        "variableReference"
+      ],
+      "properties": {
+        "variableReference": {
+          "$ref": "#/definitions/variableLibrary.VariableReference"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ItemReference"
+        }
+      ],
+      "x-ms-discriminator-value": "ByVariable"
+    },
+    "variableLibrary.VariableReference": {
+      "description": "A variable reference string that specifies the Variable Library and the variable name inside it. Format: `$(/**/_VarLibrary_/_VarName_)` for a Variable Library named VarLibrary and a variable named VarName.",
+      "type": "string"
+    },
+    "common.ErrorParameter": {
+      "description": "A structured parameter providing additional machine-readable context about an error.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The parameter identifier.",
+          "readOnly": true
+        },
+        "value": {
+          "type": "string",
+          "description": "The parameter value.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human-readable description of the parameter's meaning.",
+          "readOnly": true
+        }
+      }
+    }
+  }
+}

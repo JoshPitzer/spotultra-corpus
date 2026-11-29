@@ -1,0 +1,539 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "32",
+  "operation": "DeploymentPipelines_DeployStageContent",
+  "method": "POST",
+  "path": "/v1/deploymentPipelines/{deploymentPipelineId}/deploy",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "delegated_only",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "deploymentPipelineId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "query_parameters": {
+    "members": [
+      {
+        "name": "beta",
+        "type": "boolean",
+        "required": false
+      }
+    ]
+  },
+  "body": {
+    "required": true,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "sourceStageId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "targetStageId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "createdWorkspaceDetails.name",
+        "type": "string",
+        "required": false,
+        "max_length": 256
+      },
+      {
+        "name": "createdWorkspaceDetails.capacityId",
+        "type": "string",
+        "required": false,
+        "format": "uuid"
+      },
+      {
+        "name": "note",
+        "type": "string",
+        "required": false,
+        "max_length": 1024
+      },
+      {
+        "name": "items",
+        "type": "array",
+        "required": false,
+        "items": {
+          "type": "object",
+          "members": [
+            {
+              "name": "sourceItemId",
+              "type": "string",
+              "required": true,
+              "format": "uuid"
+            },
+            {
+              "name": "itemType",
+              "type": "string",
+              "required": true,
+              "enum_ref": 238
+            }
+          ]
+        }
+      },
+      {
+        "name": "options.allowCrossRegionDeployment",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "options.itemOptionsBySourceItemId",
+        "type": "array",
+        "required": false,
+        "items": {
+          "type": "object",
+          "members": [
+            {
+              "name": "sourceItemId",
+              "type": "string",
+              "required": true,
+              "format": "uuid"
+            },
+            {
+              "name": "options",
+              "type": "object",
+              "required": true
+            }
+          ]
+        }
+      },
+      {
+        "name": "options.deploymentPlan.referenceType",
+        "type": "string",
+        "required": false,
+        "enum_ref": 326
+      },
+      {
+        "name": "options.deploymentPlan.itemId",
+        "type": "string",
+        "required": false,
+        "format": "uuid"
+      },
+      {
+        "name": "options.deploymentPlan.logicalId",
+        "type": "string",
+        "required": false,
+        "format": "uuid"
+      }
+    ],
+    "discriminators": [
+      {
+        "path": "options.deploymentPlan.referenceType",
+        "ownership": "person_owned",
+        "branches": [
+          {
+            "value": "ByItemId",
+            "members": [
+              "options.deploymentPlan.itemId"
+            ],
+            "required": [
+              "options.deploymentPlan.itemId"
+            ]
+          },
+          {
+            "value": "ByLogicalId",
+            "members": [
+              "options.deploymentPlan.logicalId"
+            ],
+            "required": [
+              "options.deploymentPlan.logicalId"
+            ]
+          }
+        ]
+      }
+    ],
+    "required_wrappers": [
+      {
+        "path": "createdWorkspaceDetails.name",
+        "when": "parent_present"
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "executionPlan.steps",
+            "type": "array",
+            "always_present": false,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "index",
+                  "type": "integer",
+                  "always_present": true
+                },
+                {
+                  "name": "description",
+                  "type": "string",
+                  "always_present": true
+                },
+                {
+                  "name": "status",
+                  "type": "string",
+                  "always_present": true,
+                  "enum_ref": 76
+                },
+                {
+                  "name": "preDeploymentDiffState",
+                  "type": "string",
+                  "always_present": false,
+                  "enum_ref": 75
+                },
+                {
+                  "name": "sourceAndTarget.sourceItemId",
+                  "type": "string",
+                  "always_present": true,
+                  "format": "uuid"
+                },
+                {
+                  "name": "sourceAndTarget.sourceItemDisplayName",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "sourceAndTarget.targetItemId",
+                  "type": "string",
+                  "always_present": false,
+                  "format": "uuid"
+                },
+                {
+                  "name": "sourceAndTarget.targetItemDisplayName",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "sourceAndTarget.itemType",
+                  "type": "string",
+                  "always_present": false,
+                  "enum_ref": 8
+                },
+                {
+                  "name": "error.requestId",
+                  "type": "string",
+                  "always_present": false,
+                  "format": "uuid"
+                },
+                {
+                  "name": "error.moreDetails",
+                  "type": "array",
+                  "always_present": false,
+                  "items": {
+                    "type": "object",
+                    "members": [
+                      {
+                        "name": "errorCode",
+                        "type": "string",
+                        "always_present": true
+                      },
+                      {
+                        "name": "message",
+                        "type": "string",
+                        "always_present": true
+                      },
+                      {
+                        "name": "relatedResource.resourceId",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "relatedResource.resourceType",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "parameters",
+                        "type": "array",
+                        "always_present": false,
+                        "items": {
+                          "type": "object",
+                          "members": [
+                            {
+                              "name": "name",
+                              "type": "string",
+                              "always_present": false
+                            },
+                            {
+                              "name": "value",
+                              "type": "string",
+                              "always_present": false
+                            },
+                            {
+                              "name": "message",
+                              "type": "string",
+                              "always_present": false
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "error.isRetriable",
+                  "type": "boolean",
+                  "always_present": false
+                },
+                {
+                  "name": "error.errorCode",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "error.message",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "error.relatedResource.resourceId",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "error.relatedResource.resourceType",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "error.parameters",
+                  "type": "array",
+                  "always_present": false,
+                  "items": {
+                    "type": "object",
+                    "members": [
+                      {
+                        "name": "name",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "value",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "message",
+                        "type": "string",
+                        "always_present": false
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "always_present": true,
+            "format": "uuid"
+          },
+          {
+            "name": "type",
+            "type": "string",
+            "always_present": true,
+            "enum_ref": 77
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "always_present": true,
+            "enum_ref": 76
+          },
+          {
+            "name": "lastUpdatedTime",
+            "type": "string",
+            "always_present": true,
+            "format": "date-time"
+          },
+          {
+            "name": "executionStartTime",
+            "type": "string",
+            "always_present": false,
+            "format": "date-time"
+          },
+          {
+            "name": "executionEndTime",
+            "type": "string",
+            "always_present": false,
+            "format": "date-time"
+          },
+          {
+            "name": "sourceStageId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "targetStageId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "performedBy.id",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "performedBy.displayName",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "performedBy.type",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 21
+          },
+          {
+            "name": "preDeploymentDiffInformation.newItemsCount",
+            "type": "integer",
+            "always_present": false
+          },
+          {
+            "name": "preDeploymentDiffInformation.differentItemsCount",
+            "type": "integer",
+            "always_present": false
+          },
+          {
+            "name": "preDeploymentDiffInformation.noDifferenceItemsCount",
+            "type": "integer",
+            "always_present": false
+          },
+          {
+            "name": "note.content",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "note.isTruncated",
+            "type": "boolean",
+            "always_present": false
+          },
+          {
+            "name": "performedBy.groupDetails.groupType",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 379
+          },
+          {
+            "name": "performedBy.servicePrincipalDetails.aadAppId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "performedBy.servicePrincipalProfileDetails.parentPrincipal",
+            "type": "object",
+            "always_present": false,
+            "recursive": true
+          },
+          {
+            "name": "performedBy.userDetails.userPrincipalName",
+            "type": "string",
+            "always_present": false
+          }
+        ],
+        "discriminators": [
+          {
+            "path": "performedBy.type",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "EntireTenant",
+                "members": [],
+                "required": []
+              },
+              {
+                "value": "Group",
+                "members": [
+                  "performedBy.groupDetails.groupType"
+                ],
+                "required": []
+              },
+              {
+                "value": "ServicePrincipal",
+                "members": [
+                  "performedBy.servicePrincipalDetails.aadAppId"
+                ],
+                "required": []
+              },
+              {
+                "value": "ServicePrincipalProfile",
+                "members": [
+                  "performedBy.servicePrincipalProfileDetails.parentPrincipal"
+                ],
+                "required": []
+              },
+              {
+                "value": "User",
+                "members": [
+                  "performedBy.userDetails.userPrincipalName"
+                ],
+                "required": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "status": 202,
+        "lifecycle": {
+          "kind": "fabric_core_lro",
+          "result_status": 200
+        },
+        "headers": {
+          "members": [
+            {
+              "name": "deployment-id",
+              "type": "string",
+              "format": "uuid",
+              "always_present": false
+            },
+            {
+              "name": "location",
+              "type": "string",
+              "always_present": false
+            },
+            {
+              "name": "retry-after",
+              "type": "integer",
+              "always_present": false
+            },
+            {
+              "name": "x-ms-operation-id",
+              "type": "string",
+              "format": "uuid",
+              "always_present": false
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

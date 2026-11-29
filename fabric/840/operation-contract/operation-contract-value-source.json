@@ -1,0 +1,249 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "840",
+  "rules": "value-source-rules.json",
+  "choices": [
+    {
+      "at": "body:conditions[]",
+      "choose": "exactly_one",
+      "applies": "always",
+      "selected_by": {
+        "member": "body:conditions[].type",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "Dynamic",
+          "members": [
+            "body:conditions[].targetProperty",
+            "body:conditions[].predicate.operator"
+          ],
+          "required": [
+            "body:conditions[].targetProperty",
+            "body:conditions[].predicate.operator"
+          ]
+        },
+        {
+          "value": "Static",
+          "members": [
+            "body:conditions[].value"
+          ],
+          "required": [
+            "body:conditions[].value"
+          ]
+        }
+      ],
+      "basis": "contract:discriminators"
+    },
+    {
+      "at": "body:conditions[].predicate",
+      "choose": "exactly_one",
+      "applies": "when-present",
+      "scope": {
+        "member": "body:conditions[].type",
+        "values": [
+          "Dynamic"
+        ]
+      },
+      "selected_by": {
+        "member": "body:conditions[].predicate.operator",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "AnyOf",
+          "members": [
+            "body:conditions[].predicate.values"
+          ],
+          "required": [
+            "body:conditions[].predicate.values"
+          ]
+        },
+        {
+          "value": "NoneOf",
+          "members": [
+            "body:conditions[].predicate.values"
+          ],
+          "required": [
+            "body:conditions[].predicate.values"
+          ]
+        }
+      ],
+      "basis": "contract:discriminators"
+    },
+    {
+      "at": "body:effects[]",
+      "choose": "exactly_one",
+      "applies": "always",
+      "selected_by": {
+        "member": "body:effects[].type",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "Allow",
+          "members": [],
+          "required": []
+        }
+      ],
+      "basis": "contract:discriminators"
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:policySetId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/784",
+        "collection": "/v1/workspaces/{workspaceId}/policySets",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/836",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "query_parameters:beta",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:displayName",
+      "required": true,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:description",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:policy",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 363
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:conditions[].type",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 348
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:conditions[].targetProperty",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:conditions[].predicate.operator",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 395
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:conditions[].predicate.values",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:conditions[].value",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:effects[].type",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 364
+      },
+      "basis": "rule:enum-ref"
+    }
+  ]
+}

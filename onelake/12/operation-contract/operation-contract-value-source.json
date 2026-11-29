@@ -1,0 +1,65 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "OneLake",
+  "spotultra_id": "12",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "query_parameters:timeout",
+      "required": false,
+      "kind": "runtime",
+      "source": {
+        "handled_by": "server-timeout"
+      },
+      "basis": "ruling:N-Q-TIMEOUT",
+      "reason": "The server-side timeout is a transport setting of the runtime, not a value about the resource."
+    },
+    {
+      "member": "query_parameters:restype",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "fixed_value": "service"
+      },
+      "basis": "rule:fixed-value"
+    },
+    {
+      "member": "query_parameters:comp",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "fixed_value": "userdelegationkey"
+      },
+      "basis": "rule:fixed-value"
+    },
+    {
+      "member": "header_parameters:x-ms-version",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "fixed_value": "2026-06-06"
+      },
+      "basis": "rule:fixed-value"
+    },
+    {
+      "member": "body:Start",
+      "required": true,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:Expiry",
+      "required": true,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:DelegatedUserTid",
+      "required": false,
+      "kind": "gap",
+      "gap": "external:microsoft-entra",
+      "basis": "ruling:N-B-ENTRA",
+      "reason": "The value is a Microsoft Entra object, application, tenant or principal id. Entra directory objects are not owned by any operation in this corpus, and none of these inputs accepts a sign-in name instead."
+    }
+  ]
+}

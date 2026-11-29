@@ -1,0 +1,123 @@
+{
+  "document": "operation-contract",
+  "plane": "PowerBI",
+  "spotultra_id": "127",
+  "operation": "Gateways_UpdateDatasource",
+  "method": "PATCH",
+  "path": "/v1.0/myorg/gateways/{gatewayId}/datasources/{datasourceId}",
+  "host": "api.powerbi.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "gatewayId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "datasourceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "body": {
+    "required": true,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "credentialDetails.credentials",
+        "type": "string",
+        "required": true,
+        "sensitivity": {
+          "kind": "credential",
+          "when": "always"
+        },
+        "credential_input": {
+          "mode": "opaque_binding",
+          "max_decoded_bytes": 4096,
+          "sql_token": {
+            "encoding": "json_text",
+            "template": {
+              "credentialData": [
+                {
+                  "name": "accessToken",
+                  "value": "{sql_token}"
+                }
+              ]
+            },
+            "sets": [
+              {
+                "member": "credentialDetails.credentialType",
+                "value": "OAuth2"
+              },
+              {
+                "member": "credentialDetails.useEndUserOAuth2Credentials",
+                "value": true
+              },
+              {
+                "member": "credentialDetails.useCallerAADIdentity",
+                "value": false
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "credentialDetails.credentialType",
+        "type": "string",
+        "required": true,
+        "enum_ref": 240
+      },
+      {
+        "name": "credentialDetails.encryptedConnection",
+        "type": "string",
+        "required": true,
+        "enum_ref": 172
+      },
+      {
+        "name": "credentialDetails.encryptionAlgorithm",
+        "type": "string",
+        "required": true,
+        "enum_ref": 173
+      },
+      {
+        "name": "credentialDetails.privacyLevel",
+        "type": "string",
+        "required": true,
+        "enum_ref": 279
+      },
+      {
+        "name": "credentialDetails.useCallerAADIdentity",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "credentialDetails.useEndUserOAuth2Credentials",
+        "type": "boolean",
+        "required": false
+      }
+    ],
+    "required_wrappers": [
+      {
+        "path": "credentialDetails",
+        "when": "always"
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        }
+      }
+    ]
+  }
+}

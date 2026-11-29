@@ -1,0 +1,186 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "44",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "body:artifacts.dashboards[].id",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/17",
+        "collection": "/v1.0/myorg/admin/dashboards",
+        "scope": "tenant",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].webUrl",
+          "response:value[].embedUrl"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip"
+        }
+      },
+      "basis": "ruling:M-PBI-SETLABELS-DASHBOARDS",
+      "reason": "Each element identifies a dashboard for a tenant-wide admin label operation; the admin dashboards list matches that scope.",
+      "many": {
+        "element": "each artifacts.dashboards[] element's id",
+        "fill": "either",
+        "max_items": 2000,
+        "max_items_basis": "ruling:EL-PBI-SET-LABELS",
+        "max_items_evidence": "Each request can update up to 2,000 Power BI items.",
+        "max_items_shared_with": [
+          "body:artifacts.reports[].id",
+          "body:artifacts.datasets[].id",
+          "body:artifacts.dataflows[].id"
+        ]
+      }
+    },
+    {
+      "member": "body:artifacts.reports[].id",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/51",
+        "collection": "/v1.0/myorg/admin/reports",
+        "scope": "tenant",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].format",
+          "response:value[].webUrl",
+          "response:value[].embedUrl",
+          "response:value[].createdBy",
+          "response:value[].modifiedBy"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip"
+        }
+      },
+      "basis": "ruling:M-PBI-SETLABELS-REPORTS",
+      "reason": "Each element identifies a report for a tenant-wide admin label operation; the admin reports list matches that scope.",
+      "many": {
+        "element": "each artifacts.reports[] element's id",
+        "fill": "either",
+        "max_items": 2000,
+        "max_items_basis": "ruling:EL-PBI-SET-LABELS",
+        "max_items_evidence": "Each request can update up to 2,000 Power BI items.",
+        "max_items_shared_with": [
+          "body:artifacts.dashboards[].id",
+          "body:artifacts.datasets[].id",
+          "body:artifacts.dataflows[].id"
+        ]
+      }
+    },
+    {
+      "member": "body:artifacts.datasets[].id",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/25",
+        "collection": "/v1.0/myorg/admin/datasets",
+        "scope": "tenant",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].configuredBy",
+          "response:value[].ContentProviderType",
+          "response:value[].createReportEmbedURL",
+          "response:value[].qnaEmbedURL",
+          "response:value[].webUrl",
+          "response:value[].targetStorageMode"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip"
+        }
+      },
+      "basis": "ruling:M-PBI-SETLABELS-DATASETS",
+      "reason": "Each element identifies a dataset for a tenant-wide admin label operation; the admin datasets list matches that scope.",
+      "many": {
+        "element": "each artifacts.datasets[] element's id",
+        "fill": "either",
+        "max_items": 2000,
+        "max_items_basis": "ruling:EL-PBI-SET-LABELS",
+        "max_items_evidence": "Each request can update up to 2,000 Power BI items.",
+        "max_items_shared_with": [
+          "body:artifacts.dashboards[].id",
+          "body:artifacts.reports[].id",
+          "body:artifacts.dataflows[].id"
+        ]
+      }
+    },
+    {
+      "member": "body:artifacts.dataflows[].id",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/21",
+        "collection": "/v1.0/myorg/admin/dataflows",
+        "scope": "tenant",
+        "records": "response:value[]",
+        "identity": "response:value[].objectId",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].modelUrl",
+          "response:value[].configuredBy"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip"
+        }
+      },
+      "basis": "ruling:M-PBI-SETLABELS-DATAFLOWS",
+      "reason": "Each element identifies a dataflow for a tenant-wide admin label operation; the admin dataflows list matches that scope and carries the identity in objectId.",
+      "many": {
+        "element": "each artifacts.dataflows[] element's id",
+        "fill": "either",
+        "max_items": 2000,
+        "max_items_basis": "ruling:EL-PBI-SET-LABELS",
+        "max_items_evidence": "Each request can update up to 2,000 Power BI items.",
+        "max_items_shared_with": [
+          "body:artifacts.dashboards[].id",
+          "body:artifacts.reports[].id",
+          "body:artifacts.datasets[].id"
+        ]
+      }
+    },
+    {
+      "member": "body:labelId",
+      "required": true,
+      "kind": "gap",
+      "gap": "external:microsoft-purview-labels",
+      "basis": "ruling:N-B-LABELS",
+      "reason": "Sensitivity labels are defined in Microsoft Purview Information Protection; no operation in this corpus lists them."
+    },
+    {
+      "member": "body:delegatedUser.emailAddress",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:assignmentMethod",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 149
+      },
+      "basis": "rule:enum-ref"
+    }
+  ]
+}

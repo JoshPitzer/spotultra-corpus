@@ -1,0 +1,135 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "796",
+  "rules": "value-source-rules.json",
+  "choices": [
+    {
+      "at": "body:blockDuration",
+      "choose": "exactly_one",
+      "applies": "when-present",
+      "selected_by": {
+        "member": "body:blockDuration.type",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "Hours",
+          "members": [
+            "body:blockDuration.hours"
+          ],
+          "required": [
+            "body:blockDuration.hours"
+          ]
+        },
+        {
+          "value": "Indefinite",
+          "members": [],
+          "required": []
+        }
+      ],
+      "basis": "contract:discriminators"
+    }
+  ],
+  "content": [
+    {
+      "input": "body:blockDuration",
+      "handed_over_by": [
+        {
+          "operation": "fabric/754",
+          "returns": "response:blockDuration"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:capacityId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/1",
+        "collection": "/v1/capacities",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].sku",
+          "response:value[].region"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        }
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:actorAutoDetectionRuleId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/753",
+        "collection": "/v1/capacities/{capacityId}/surgeProtection/actorAutoDetectionRules",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": null,
+        "match_on": [],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:capacityId",
+            "from": "path_parameters:capacityId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/812",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:capacityId",
+                "from_producer": "path_parameters:capacityId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:capacityUnitsConsumptionThresholdPercentage",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:blockDuration.type",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 346
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:blockDuration.hours",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "The number of hours the actor remains blocked."
+      }
+    }
+  ]
+}

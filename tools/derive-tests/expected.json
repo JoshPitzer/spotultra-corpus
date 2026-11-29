@@ -1,0 +1,275 @@
+{
+  "fabric/1": {
+    "document": "operation-contract-value-source",
+    "plane": "Fabric",
+    "spotultra_id": "1",
+    "rules": "value-source-rules.json",
+    "lists": [
+      {
+        "records": "response:value[]",
+        "scope": "caller",
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "show": [
+          "response:value[].displayName"
+        ],
+        "conditions": [
+          {
+            "member": "response:value[].displayName",
+            "compare": "value",
+            "applied": "after-reading"
+          },
+          {
+            "member": "response:value[].size",
+            "compare": "fixed_values",
+            "enum_ref": 1,
+            "applied": "after-reading"
+          },
+          {
+            "member": "response:value[].workspaceId",
+            "compare": "identity",
+            "resource": {
+              "operation": "fabric/3",
+              "collection": "/v1/workspaces",
+              "scope": "caller",
+              "records": "response:value[]",
+              "identity": "response:value[].id",
+              "name": "response:value[].displayName",
+              "match_on": [
+                "response:value[].displayName"
+              ],
+              "paging": {
+                "by": "none"
+              },
+              "basis": "rule:identity-name-owner"
+            },
+            "applied": "after-reading"
+          }
+        ]
+      }
+    ],
+    "members": [
+      {
+        "member": "path_parameters:workspaceId",
+        "required": true,
+        "kind": "identity",
+        "source": {
+          "operation": "fabric/3",
+          "collection": "/v1/workspaces",
+          "scope": "caller",
+          "records": "response:value[]",
+          "identity": "response:value[].id",
+          "name": "response:value[].displayName",
+          "match_on": [
+            "response:value[].displayName"
+          ],
+          "paging": {
+            "by": "none"
+          }
+        },
+        "basis": "rule:path-collection-list"
+      }
+    ]
+  },
+  "fabric/2": {
+    "document": "operation-contract-value-source",
+    "plane": "Fabric",
+    "spotultra_id": "2",
+    "rules": "value-source-rules.json",
+    "members": [
+      {
+        "member": "path_parameters:workspaceId",
+        "required": true,
+        "kind": "identity",
+        "source": {
+          "operation": "fabric/3",
+          "collection": "/v1/workspaces",
+          "scope": "caller",
+          "records": "response:value[]",
+          "identity": "response:value[].id",
+          "name": "response:value[].displayName",
+          "match_on": [
+            "response:value[].displayName"
+          ],
+          "paging": {
+            "by": "none"
+          }
+        },
+        "basis": "rule:path-collection-list"
+      },
+      {
+        "member": "path_parameters:widgetId",
+        "required": true,
+        "kind": "identity",
+        "source": {
+          "operation": "fabric/1",
+          "collection": "/v1/workspaces/{workspaceId}/widgets",
+          "scope": "caller",
+          "records": "response:value[]",
+          "identity": "response:value[].id",
+          "name": "response:value[].displayName",
+          "match_on": [
+            "response:value[].displayName"
+          ],
+          "paging": {
+            "by": "continuation",
+            "uri": "response:continuationUri",
+            "token": "response:continuationToken",
+            "token_query_parameter": "continuationToken"
+          },
+          "context": [
+            {
+              "input": "path_parameters:workspaceId",
+              "from": "path_parameters:workspaceId"
+            }
+          ],
+          "handed_over_by": [
+            {
+              "operation": "fabric/4",
+              "returns": "response:id",
+              "context": [
+                {
+                  "input": "path_parameters:workspaceId",
+                  "from_producer": "path_parameters:workspaceId"
+                }
+              ]
+            }
+          ]
+        },
+        "basis": "rule:path-collection-list"
+      }
+    ]
+  },
+  "fabric/3": {
+    "document": "operation-contract-value-source",
+    "plane": "Fabric",
+    "spotultra_id": "3",
+    "rules": "value-source-rules.json",
+    "lists": [
+      {
+        "records": "response:value[]",
+        "scope": "caller",
+        "paging": {
+          "by": "none"
+        },
+        "show": [
+          "response:value[].displayName"
+        ],
+        "conditions": [
+          {
+            "member": "response:value[].displayName",
+            "compare": "value",
+            "applied": "after-reading"
+          },
+          {
+            "member": "response:value[].id",
+            "compare": "child_list",
+            "child": {
+              "operation": "fabric/1",
+              "records": "response:value[]",
+              "context": [
+                {
+                  "input": "path_parameters:workspaceId",
+                  "from_member": "response:value[].id"
+                }
+              ]
+            },
+            "applied": "after-reading",
+            "basis": "rule:child-list"
+          }
+        ]
+      }
+    ],
+    "members": []
+  },
+  "fabric/4": {
+    "document": "operation-contract-value-source",
+    "plane": "Fabric",
+    "spotultra_id": "4",
+    "rules": "value-source-rules.json",
+    "choices": [
+      {
+        "at": "body:",
+        "choose": "at_most_one",
+        "applies": "always",
+        "selected_by": "presence",
+        "branches": [
+          {
+            "name": "sized",
+            "members": [
+              "body:size"
+            ],
+            "required": [
+              "body:size"
+            ]
+          },
+          {
+            "name": "switched",
+            "members": [
+              "body:enabled"
+            ],
+            "required": []
+          }
+        ],
+        "basis": "ruling:CH-WIDGET-SHAPE",
+        "reason": "The fixture states that a widget is created either with a size or with a switch, never both."
+      }
+    ],
+    "members": [
+      {
+        "member": "path_parameters:workspaceId",
+        "required": true,
+        "kind": "identity",
+        "source": {
+          "operation": "fabric/3",
+          "collection": "/v1/workspaces",
+          "scope": "caller",
+          "records": "response:value[]",
+          "identity": "response:value[].id",
+          "name": "response:value[].displayName",
+          "match_on": [
+            "response:value[].displayName"
+          ],
+          "paging": {
+            "by": "none"
+          }
+        },
+        "basis": "rule:path-collection-list"
+      },
+      {
+        "member": "body:displayName",
+        "required": true,
+        "kind": "person",
+        "basis": "rule:free-value",
+        "form": {
+          "evidence": "For example Sales Widget."
+        }
+      },
+      {
+        "member": "body:size",
+        "required": false,
+        "kind": "fixed_values",
+        "source": {
+          "enum_ref": 1
+        },
+        "basis": "rule:enum-ref"
+      },
+      {
+        "member": "body:enabled",
+        "required": false,
+        "kind": "fixed_values",
+        "source": {
+          "values": [
+            false,
+            true
+          ]
+        },
+        "basis": "rule:boolean"
+      }
+    ]
+  }
+}

@@ -1,0 +1,224 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "158",
+  "operation": "Items_ListAzureDatabricksStorages",
+  "method": "GET",
+  "path": "/v1/workspaces/{workspaceId}/azureDatabricksStorages",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "query_parameters": {
+    "members": [
+      {
+        "name": "recursive",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "rootFolderId",
+        "type": "string",
+        "required": false,
+        "format": "uuid"
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "value",
+            "type": "array",
+            "always_present": true,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "id",
+                  "type": "string",
+                  "always_present": false,
+                  "format": "uuid"
+                },
+                {
+                  "name": "displayName",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "description",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "type",
+                  "type": "string",
+                  "always_present": true,
+                  "enum_ref": 8
+                },
+                {
+                  "name": "workspaceId",
+                  "type": "string",
+                  "always_present": false,
+                  "format": "uuid"
+                },
+                {
+                  "name": "folderId",
+                  "type": "string",
+                  "always_present": false,
+                  "format": "uuid"
+                },
+                {
+                  "name": "tags",
+                  "type": "array",
+                  "always_present": false,
+                  "items": {
+                    "type": "object",
+                    "members": [
+                      {
+                        "name": "id",
+                        "type": "string",
+                        "always_present": true,
+                        "format": "uuid"
+                      },
+                      {
+                        "name": "displayName",
+                        "type": "string",
+                        "always_present": true
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "defaultIdentity.id",
+                  "type": "string",
+                  "always_present": false,
+                  "format": "uuid"
+                },
+                {
+                  "name": "defaultIdentity.displayName",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "defaultIdentity.type",
+                  "type": "string",
+                  "always_present": false,
+                  "enum_ref": 21
+                },
+                {
+                  "name": "sensitivityLabel.id",
+                  "type": "string",
+                  "always_present": false,
+                  "format": "uuid"
+                },
+                {
+                  "name": "logicalId",
+                  "type": "string",
+                  "always_present": false,
+                  "format": "uuid"
+                },
+                {
+                  "name": "defaultIdentity.groupDetails.groupType",
+                  "type": "string",
+                  "always_present": false,
+                  "enum_ref": 379
+                },
+                {
+                  "name": "defaultIdentity.servicePrincipalDetails.aadAppId",
+                  "type": "string",
+                  "always_present": false,
+                  "format": "uuid"
+                },
+                {
+                  "name": "defaultIdentity.servicePrincipalProfileDetails.parentPrincipal",
+                  "type": "object",
+                  "always_present": false,
+                  "recursive": true
+                },
+                {
+                  "name": "defaultIdentity.userDetails.userPrincipalName",
+                  "type": "string",
+                  "always_present": false
+                }
+              ]
+            }
+          },
+          {
+            "name": "continuationToken",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "continuationUri",
+            "type": "string",
+            "always_present": false
+          }
+        ],
+        "discriminators": [
+          {
+            "path": "value[].defaultIdentity.type",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "EntireTenant",
+                "members": [],
+                "required": []
+              },
+              {
+                "value": "Group",
+                "members": [
+                  "value[].defaultIdentity.groupDetails.groupType"
+                ],
+                "required": []
+              },
+              {
+                "value": "ServicePrincipal",
+                "members": [
+                  "value[].defaultIdentity.servicePrincipalDetails.aadAppId"
+                ],
+                "required": []
+              },
+              {
+                "value": "ServicePrincipalProfile",
+                "members": [
+                  "value[].defaultIdentity.servicePrincipalProfileDetails.parentPrincipal"
+                ],
+                "required": []
+              },
+              {
+                "value": "User",
+                "members": [
+                  "value[].defaultIdentity.userDetails.userPrincipalName"
+                ],
+                "required": []
+              }
+            ]
+          }
+        ],
+        "pagination": {
+          "collection_path": "value",
+          "continuation_uri_path": "continuationUri",
+          "continuation_token_path": "continuationToken",
+          "token_query_parameter": "continuationToken"
+        }
+      }
+    ]
+  }
+}

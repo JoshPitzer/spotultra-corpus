@@ -1,0 +1,314 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "171",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:groupId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/132",
+        "collection": "/v1.0/myorg/groups",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].logAnalyticsWorkspace.resourceGroup",
+          "response:value[].logAnalyticsWorkspace.resourceName"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/133",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:datasetId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/160",
+        "collection": "/v1.0/myorg/groups/{groupId}/datasets",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].configuredBy",
+          "response:value[].ContentProviderType",
+          "response:value[].createReportEmbedURL",
+          "response:value[].qnaEmbedURL",
+          "response:value[].webUrl",
+          "response:value[].targetStorageMode"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "path_parameters:groupId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "power-bi/161",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:groupId",
+                "from_producer": "path_parameters:groupId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:updateDetails[].connectionDetails.server",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:updateDetails[].connectionDetails.database",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:updateDetails[].connectionDetails.url",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "The connection URL"
+      }
+    },
+    {
+      "member": "body:updateDetails[].connectionDetails.path",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:updateDetails[].connectionDetails.kind",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:updateDetails[].connectionDetails.account",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:updateDetails[].connectionDetails.domain",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:updateDetails[].connectionDetails.emailAddress",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:updateDetails[].connectionDetails.loginServer",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:updateDetails[].connectionDetails.classInfo",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:updateDetails[].datasourceSelector.name",
+      "required": false,
+      "kind": "person",
+      "existing": "dataset-data-source",
+      "basis": "ruling:M-EXISTING-DATASET-DATASOURCE",
+      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly."
+    },
+    {
+      "member": "body:updateDetails[].datasourceSelector.connectionString",
+      "required": false,
+      "kind": "person",
+      "existing": "dataset-data-source",
+      "basis": "ruling:M-EXISTING-DATASET-DATASOURCE",
+      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly."
+    },
+    {
+      "member": "body:updateDetails[].datasourceSelector.datasourceType",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:updateDetails[].datasourceSelector.connectionDetails.server",
+      "required": false,
+      "kind": "person",
+      "existing": "dataset-data-source",
+      "basis": "ruling:M-EXISTING-DATASET-DATASOURCE",
+      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly."
+    },
+    {
+      "member": "body:updateDetails[].datasourceSelector.connectionDetails.database",
+      "required": false,
+      "kind": "person",
+      "existing": "dataset-data-source",
+      "basis": "ruling:M-EXISTING-DATASET-DATASOURCE",
+      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly."
+    },
+    {
+      "member": "body:updateDetails[].datasourceSelector.connectionDetails.url",
+      "required": false,
+      "kind": "person",
+      "existing": "dataset-data-source",
+      "basis": "ruling:M-EXISTING-DATASET-DATASOURCE",
+      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly.",
+      "form": {
+        "evidence": "The connection URL"
+      }
+    },
+    {
+      "member": "body:updateDetails[].datasourceSelector.connectionDetails.path",
+      "required": false,
+      "kind": "person",
+      "existing": "dataset-data-source",
+      "basis": "ruling:M-EXISTING-DATASET-DATASOURCE",
+      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly."
+    },
+    {
+      "member": "body:updateDetails[].datasourceSelector.connectionDetails.kind",
+      "required": false,
+      "kind": "person",
+      "existing": "dataset-data-source",
+      "basis": "ruling:M-EXISTING-DATASET-DATASOURCE",
+      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly."
+    },
+    {
+      "member": "body:updateDetails[].datasourceSelector.connectionDetails.account",
+      "required": false,
+      "kind": "person",
+      "existing": "dataset-data-source",
+      "basis": "ruling:M-EXISTING-DATASET-DATASOURCE",
+      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly."
+    },
+    {
+      "member": "body:updateDetails[].datasourceSelector.connectionDetails.domain",
+      "required": false,
+      "kind": "person",
+      "existing": "dataset-data-source",
+      "basis": "ruling:M-EXISTING-DATASET-DATASOURCE",
+      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly."
+    },
+    {
+      "member": "body:updateDetails[].datasourceSelector.connectionDetails.emailAddress",
+      "required": false,
+      "kind": "person",
+      "existing": "dataset-data-source",
+      "basis": "ruling:M-EXISTING-DATASET-DATASOURCE",
+      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly."
+    },
+    {
+      "member": "body:updateDetails[].datasourceSelector.connectionDetails.loginServer",
+      "required": false,
+      "kind": "person",
+      "existing": "dataset-data-source",
+      "basis": "ruling:M-EXISTING-DATASET-DATASOURCE",
+      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly."
+    },
+    {
+      "member": "body:updateDetails[].datasourceSelector.connectionDetails.classInfo",
+      "required": false,
+      "kind": "person",
+      "existing": "dataset-data-source",
+      "basis": "ruling:M-EXISTING-DATASET-DATASOURCE",
+      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly."
+    },
+    {
+      "member": "body:updateDetails[].datasourceSelector.gatewayId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/121",
+        "collection": "/v1.0/myorg/gateways",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].type",
+          "response:value[].gatewayStatus"
+        ],
+        "paging": {
+          "by": "none"
+        }
+      },
+      "basis": "rule:identity-name-owner",
+      "many": {
+        "element": "each updateDetails[] element's datasourceSelector.gatewayId",
+        "fill": "either"
+      }
+    },
+    {
+      "member": "body:updateDetails[].datasourceSelector.datasourceId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/123",
+        "collection": "/v1.0/myorg/gateways/{gatewayId}/datasources",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": null,
+        "match_on": [
+          "response:value[].datasourceName",
+          "response:value[].datasourceType"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:gatewayId",
+            "from": "body:updateDetails[].datasourceSelector.gatewayId",
+            "when_absent": "resolve-independently"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "power-bi/124",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner",
+      "many": {
+        "element": "each updateDetails[] element's datasourceSelector.datasourceId",
+        "fill": "either"
+      }
+    }
+  ]
+}

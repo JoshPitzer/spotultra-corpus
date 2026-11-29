@@ -1,0 +1,2168 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — reports / reports",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for reports operations in the reports API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/workspaces/{workspaceId}/reports": {
+      "get": {
+        "summary": "Returns a list of reports from the specified workspace.",
+        "description": "This API supports [pagination](/rest/api/fabric/articles/pagination).\n\n## Permissions\n\nThe caller must have a *viewer* workspace role.\n\n## Required Delegated Scopes \n\nWorkspace.Read.All or Workspace.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_ListReports",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "recursive",
+            "description": "Lists items in a folder and its nested folders, or just a folder only. True - All items in the folder and its nested folders are listed, False - Only items in the folder are listed. The default value is true.",
+            "type": "boolean",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "rootFolderId",
+            "description": "This parameter allows users to filter items based on a specific root folder. If not provided, the workspace is used as the root folder.",
+            "type": "string",
+            "format": "uuid",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/report.Reports"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidItemType - Invalid item type.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "567",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/reports"
+      },
+      "post": {
+        "summary": "Creates a report in the specified workspace.",
+        "description": "This API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\nThe API supports two creation modes: (1) provide a `definition` for full control over the report structure, or (2) provide a `creationPayload` with a `semanticModelReference` to create an empty report connected to an existing semantic model. Either `definition` or `creationPayload` is required. You can't use both at the same time.\n\n## Permissions\n\nThe caller must have a *contributor* workspace role. When creating a report with a `creationPayload` that references a semantic model via `semanticModelReference`, the caller must also have read access to the referenced semantic model, including when that semantic model resides in a different workspace (cross-workspace reference).\n\n## Required Delegated Scopes\n\nReport.ReadWrite.All or Item.ReadWrite.All\n\n## Limitations\n\n- To create a report item, the user must have the appropriate license. For more information see: [Microsoft Fabric license types](/fabric/enterprise/licenses#microsoft-fabric-license-types).\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_CreateReport",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "createReportRequest",
+            "description": "Create item request payload.",
+            "schema": {
+              "$ref": "#/definitions/report.CreateReportRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successfully created",
+            "schema": {
+              "$ref": "#/definitions/report.Report"
+            }
+          },
+          "202": {
+            "description": "Request accepted, report provisioning in progress.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemDisplayNameAlreadyInUse - Item display name is already used. \n\n* CorruptedPayload - The provided payload is corrupted. \n\n* MutuallyExclusiveProperties - The `definition` and `creationPayload` cannot both be provided. \n\n* MissingRequiredProperty - Either `definition` or `creationPayload` must be provided. \n\n* SemanticModelNotFound - The referenced semantic model does not exist or is not accessible.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "create",
+        "x-spotultra-spotultra-id": "568",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/reports",
+        "x-spotultra-member-groups": [
+          {
+            "members": [
+              "definition",
+              "creationPayload"
+            ],
+            "choose": "exactly_one"
+          }
+        ]
+      }
+    },
+    "/v1.0/myorg/groups/{groupId}/reports": {
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Returns a list of reports from the specified workspace.",
+        "description": "\nSince paginated reports (RDL) don't have a dataset, the dataset ID value in the API response for paginated reports isn't displayed.\n\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nReport.ReadWrite.All or Report.Read.All\n<br><br>",
+        "operationId": "Reports_GetReportsInGroup",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Reports"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "198",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/reports"
+      }
+    },
+    "/v1.0/myorg/reports": {
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Returns a list of reports from **My workspace**.",
+        "description": "\nThis API also returns shared reports and reports from shared apps. Reports that reside in shared workspaces can be accessed using the [Get Reports In Group API](/rest/api/power-bi/reports/get-reports-in-group).\n\nSince paginated reports (RDL) don't have a dataset, the dataset ID value in the API response for paginated reports isn't displayed.\n\n## Required Scope\n\nReport.ReadWrite.All or Report.Read.All\n<br><br>",
+        "operationId": "Reports_GetReports",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Reports"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "273",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/reports"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/reports/{reportId}": {
+      "get": {
+        "summary": "Returns properties of the specified report.",
+        "description": "## Permissions\n\nThe caller must have *read* permissions for the report.\n\n## Required Delegated Scopes \n\n Report.Read.All or Report.ReadWrite.All or Item.Read.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_GetReport",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "reportId",
+            "description": "The report ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/report.Report"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - The requested item was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get",
+        "x-spotultra-spotultra-id": "570",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/reports/{reportId}"
+      },
+      "patch": {
+        "summary": "Updates the properties of the specified report.",
+        "description": "## Permissions\n\nThe caller must have *read and write* permissions for the report.\n\n## Required Delegated Scopes \n\n Report.ReadWrite.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_UpdateReport",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "reportId",
+            "description": "The report ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "updateReportRequest",
+            "description": "Update report request payload.",
+            "schema": {
+              "$ref": "#/definitions/report.UpdateReportRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/report.Report"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - The requested item was not found. \n\n* InvalidRequest - Invalid update request",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "update",
+        "x-spotultra-spotultra-id": "571",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/reports/{reportId}"
+      },
+      "delete": {
+        "summary": "Deletes the specified report.",
+        "description": "## Permissions\n\nThe caller must have *write* permissions for the report.\n\n## Required Delegated Scopes \n\n Report.ReadWrite.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_DeleteReport",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "reportId",
+            "description": "The report ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "hardDelete",
+            "description": "Specifies whether to perform a hard delete. When set to `true`, the item is permanently deleted and cannot be recovered. When set to `false` or not specified, the item is soft-deleted if the item type supports it.",
+            "type": "boolean",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - The requested item was not found.\n\n* InsufficientWorkspaceRole - User doesn't have sufficient workspace role.\n\n* FeatureNotAvailable - This could be due to the soft deletion feature not being available.\n\n* UnsupportedItemType - This could be due to the soft deletion feature not supported by the requested item type.\n\n* TenantSwitchDisabled - This could be due to the soft deletion feature being disabled by the tenant admin.\n\n* InvalidTargetItemStateForSoftDeletion - The item is in invalid states for soft deletion.\n\n* InvalidParentItemStateForSoftDeletion - The item's parent item is not in Active state.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "delete",
+        "x-spotultra-spotultra-id": "569",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/reports/{reportId}"
+      }
+    },
+    "/v1.0/myorg/groups/{groupId}/reports/{reportId}": {
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Returns the specified report from the specified workspace.",
+        "description": "\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nReport.ReadWrite.All or Report.Read.All\n<br><br>",
+        "operationId": "Reports_GetReportInGroup",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "reportId",
+            "description": "The report ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Report"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "get",
+        "x-spotultra-spotultra-id": "201",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/reports/{reportId}"
+      },
+      "delete": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Deletes the specified report from the specified workspace.",
+        "description": "\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nReport.ReadWrite.All\n<br><br>",
+        "operationId": "Reports_DeleteReportInGroup",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "reportId",
+            "description": "The report ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "delete",
+        "x-spotultra-spotultra-id": "200",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/reports/{reportId}"
+      }
+    },
+    "/v1.0/myorg/reports/{reportId}": {
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Returns the specified report from **My workspace**.",
+        "description": "\n## Required Scope\n\nReport.ReadWrite.All or Report.Read.All\n<br><br>",
+        "operationId": "Reports_GetReport",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "reportId",
+            "description": "The report ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Report"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "get",
+        "x-spotultra-spotultra-id": "275",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/reports/{reportId}"
+      },
+      "delete": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Deletes the specified report from **My workspace**.",
+        "description": "\n## Required Scope\n\nReport.ReadWrite.All\n<br><br>",
+        "operationId": "Reports_DeleteReport",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "reportId",
+            "description": "The report ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "delete",
+        "x-spotultra-spotultra-id": "274",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/reports/{reportId}"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/reports/{reportId}/getDefinition": {
+      "post": {
+        "summary": "Returns the specified report public definition.",
+        "description": "This API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\nWhen you get a report's public definition, the sensitivity label is not a part of the definition.\n\n## Permissions\n\nThe caller must have *read and write* permissions for the report.\n\n## Required Delegated Scopes \n\n Report.ReadWrite.All or Item.ReadWrite.All \n\n## Limitations\n\n This API is blocked for a report with an encrypted sensitivity label.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_GetReportDefinition",
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "reportId",
+            "description": "The report ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "description": "The format of the report public definition.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/report.ReportDefinitionResponse"
+            }
+          },
+          "202": {
+            "description": "Request accepted. Retrieving the definition is in progress.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* OperationNotSupportedForItem - Operation not supported for requested item.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get-definition",
+        "x-spotultra-spotultra-id": "572",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/reports/{reportId}/getDefinition",
+        "x-spotultra-effect": "read"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/reports/{reportId}/updateDefinition": {
+      "post": {
+        "summary": "Overrides the definition for the specified report.",
+        "description": "This API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\n \nUpdating the report's definition, does not affect its sensitivity label. \n\n## Permissions\n\nThe caller must have *read and write* permissions for the report.\n\n## Required Delegated Scopes \n\n Report.ReadWrite.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_UpdateReportDefinition",
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "reportId",
+            "description": "The report ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "updateMetadata",
+            "description": "When set to true and the .platform file is provided as part of the definition, the item's metadata is updated using the metadata in the .platform file",
+            "type": "boolean",
+            "required": false
+          },
+          {
+            "in": "body",
+            "name": "updateReportDefinitionRequest",
+            "description": "Update report definition request payload.",
+            "schema": {
+              "$ref": "#/definitions/report.UpdateReportDefinitionRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "202": {
+            "description": "Request accepted. Update definition is in progress.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* OperationNotSupportedForItem - Operation not supported for requested. item\n\n* CorruptedPayload - The provided payload is corrupted.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "update-definition",
+        "x-spotultra-spotultra-id": "573",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/reports/{reportId}/updateDefinition"
+      }
+    }
+  },
+  "definitions": {
+    "Reports": {
+      "description": "The OData response wrapper for a Power BI report collection",
+      "properties": {
+        "@odata.context": {
+          "type": "string",
+          "description": "OData context",
+          "x-spotultra-name-semantics": "literal"
+        },
+        "value": {
+          "type": "array",
+          "description": "The report collection",
+          "items": {
+            "$ref": "#/definitions/Report"
+          }
+        }
+      }
+    },
+    "Report": {
+      "description": "A Power BI report. The API returns a subset of the following list of report properties. The subset depends on the API called, caller permissions, and the availability of data in the Power BI database.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/ReportBaseProperties"
+        },
+        {
+          "$ref": "#/definitions/ReportNavigationProperties"
+        },
+        {
+          "$ref": "#/definitions/ReportUserProperties"
+        },
+        {
+          "$ref": "#/definitions/SubscriptionProperties"
+        }
+      ]
+    },
+    "ReportBaseProperties": {
+      "required": [
+        "id"
+      ],
+      "description": "Power BI report common properties. The API returns a subset of the following list of report properties. The subset depends on the API called, caller permissions, and the availability of data in the Power BI database.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The report ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the report. App reports start with the prefix [App]."
+        },
+        "datasetId": {
+          "type": "string",
+          "description": "The dataset ID of the report"
+        },
+        "appId": {
+          "type": "string",
+          "description": "The app ID, returned only if the report belongs to an app"
+        },
+        "description": {
+          "type": "string",
+          "description": "The report description"
+        },
+        "reportType": {
+          "type": "string",
+          "description": "The report type",
+          "enum": [
+            "PaginatedReport",
+            "PowerBIReport"
+          ]
+        },
+        "originalReportId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The actual report ID when the workspace is published as an app."
+        },
+        "isOwnedByMe": {
+          "type": "boolean",
+          "description": "Indicates whether the current user has the ability to either modify or create a copy of the report."
+        },
+        "format": {
+          "type": "string",
+          "description": "The report definition format type.\nFor **PowerBIReport**:\n- [PBIR](https://learn.microsoft.com/power-bi/developer/projects/projects-report?tabs=v2%2Cdesktop#pbir-format)\n- [PBIRLegacy](https://learn.microsoft.com/power-bi/developer/projects/projects-report?tabs=v2%2Cdesktop#reportjson) \n\nFor **PaginatedReport**: \n- [`RDL`](https://learn.microsoft.com/power-bi/paginated-reports/report-definition-language)"
+        }
+      }
+    },
+    "ReportNavigationProperties": {
+      "description": "A list of navigation related properties of a report.",
+      "properties": {
+        "webUrl": {
+          "type": "string",
+          "description": "The web URL of the report"
+        },
+        "embedUrl": {
+          "type": "string",
+          "description": "The embed URL of the report"
+        }
+      }
+    },
+    "ReportUserProperties": {
+      "properties": {
+        "users": {
+          "type": "array",
+          "description": "(Empty value) The user access details for a Power BI report. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI report by using the [Get Report Users as Admin](/rest/api/power-bi/admin/reports-get-report-users-as-admin) API call, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter.",
+          "items": {
+            "$ref": "#/definitions/ReportUser"
+          }
+        }
+      }
+    },
+    "ReportUser": {
+      "required": [
+        "reportUserAccessRight"
+      ],
+      "description": "A Power BI user access right entry for a report",
+      "properties": {
+        "reportUserAccessRight": {
+          "type": "string",
+          "description": "The access right that the user has for the report (permission level)",
+          "enum": [
+            "None",
+            "Read",
+            "ReadWrite",
+            "ReadReshare",
+            "ReadCopy",
+            "Owner"
+          ],
+          "x-ms-enum": {
+            "name": "ReportUserAccessRight",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "None",
+                "description": "No permission to content in report"
+              },
+              {
+                "value": "Read",
+                "description": "Grants Read access to content in report"
+              },
+              {
+                "value": "ReadWrite",
+                "description": "Grants Read and Write access to content in report"
+              },
+              {
+                "value": "ReadReshare",
+                "description": "Grants Read and Reshare access to content in report"
+              },
+              {
+                "value": "ReadCopy",
+                "description": "Grants Read and Copy access to content in report"
+              },
+              {
+                "value": "Owner",
+                "description": "Grants Read, Write and Reshare access to content in report"
+              }
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/User"
+        }
+      ]
+    },
+    "User": {
+      "required": [
+        "principalType",
+        "identifier"
+      ],
+      "description": "A Power BI user",
+      "properties": {
+        "emailAddress": {
+          "type": "string",
+          "description": "Email address of the user"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name of the principal"
+        },
+        "identifier": {
+          "type": "string",
+          "description": "Identifier of the principal"
+        },
+        "graphId": {
+          "type": "string",
+          "description": "Identifier of the principal in Microsoft Graph. Only available for admin APIs."
+        },
+        "userType": {
+          "type": "string",
+          "description": "Type of the user."
+        },
+        "principalType": {
+          "$ref": "#/definitions/PrincipalType"
+        },
+        "profile": {
+          "$ref": "#/definitions/ServicePrincipalProfile"
+        }
+      }
+    },
+    "PrincipalType": {
+      "type": "string",
+      "description": "The principal type",
+      "enum": [
+        "None",
+        "User",
+        "Group",
+        "App"
+      ],
+      "x-ms-enum": {
+        "name": "PrincipalType",
+        "modelAsExtensible": true,
+        "values": [
+          {
+            "value": "None",
+            "description": "No principal type. Use for whole organization level access."
+          },
+          {
+            "value": "User",
+            "description": "User principal type"
+          },
+          {
+            "value": "Group",
+            "description": "Group principal type"
+          },
+          {
+            "value": "App",
+            "description": "Service principal type"
+          }
+        ]
+      }
+    },
+    "ServicePrincipalProfile": {
+      "required": [
+        "id"
+      ],
+      "description": "A Power BI service principal profile. Only relevant for [Power BI Embedded multi-tenancy solution](/power-bi/developer/embedded/embed-multi-tenancy).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The service principal profile ID"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The service principal profile name"
+        }
+      }
+    },
+    "SubscriptionProperties": {
+      "properties": {
+        "subscriptions": {
+          "type": "array",
+          "description": "(Empty Value) The subscription details for a Power BI item (such as a report or a dashboard). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information for a Power BI report by using the [Get Report Subscriptions as Admin](/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) API call.",
+          "items": {
+            "$ref": "#/definitions/Subscription"
+          }
+        }
+      }
+    },
+    "Subscription": {
+      "required": [
+        "id"
+      ],
+      "description": "An email subscription for a Power BI item (such as a report or a dashboard)",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The subscription ID"
+        },
+        "title": {
+          "type": "string",
+          "description": "The app name"
+        },
+        "artifactId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The ID of the subscribed Power BI item (such as a report or a dashboard)"
+        },
+        "artifactDisplayName": {
+          "type": "string",
+          "description": "The name of the subscribed Power BI item (such as a report or a dashboard)"
+        },
+        "subArtifactDisplayName": {
+          "type": "string",
+          "description": "The page name of the subscribed Power BI item, if it's a report."
+        },
+        "artifactType": {
+          "type": "string",
+          "description": "The type of Power BI item (for example a `Report`, `Dashboard`, or `Dataset`)"
+        },
+        "isEnabled": {
+          "type": "boolean",
+          "description": "Whether the email subscription is enabled"
+        },
+        "frequency": {
+          "type": "string",
+          "description": "The frequency of the email subscription"
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The start date and time of the email subscription"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The end date and time of the email subscription"
+        },
+        "linkToContent": {
+          "type": "boolean",
+          "description": "Whether a subscription link exists in the email subscription"
+        },
+        "previewImage": {
+          "type": "boolean",
+          "description": "Whether a screenshot of the report exists in the email subscription"
+        },
+        "attachmentFormat": {
+          "type": "string",
+          "description": "Format of the report attached in the email subscription"
+        },
+        "users": {
+          "type": "array",
+          "description": "The details of each email subscriber. When using the [Get User Subscriptions As Admin](/rest/api/power-bi/admin/users-get-user-subscriptions-as-admin) API call, the returned value is an empty array (null). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information on a Power BI report or dashboard by using the [Get Report Subscriptions As Admin](/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) or [Get Dashboard Subscriptions As Admin](/rest/api/power-bi/admin/dashboards-get-dashboard-subscriptions-as-admin) API calls.",
+          "items": {
+            "$ref": "#/definitions/SubscriptionUser"
+          }
+        }
+      }
+    },
+    "SubscriptionUser": {
+      "required": [
+        "emailAddress",
+        "principalType",
+        "identifier"
+      ],
+      "description": "A Power BI email subscription user",
+      "allOf": [
+        {
+          "$ref": "#/definitions/User"
+        }
+      ]
+    },
+    "report.Reports": {
+      "description": "A list of reports.",
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "A list of reports.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/report.Report"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "report.Report": {
+      "description": "A report object.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Item"
+        }
+      ]
+    },
+    "common.Item": {
+      "description": "An item object.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "id": {
+          "description": "The item ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "displayName": {
+          "description": "The item display name.",
+          "type": "string",
+          "readOnly": false
+        },
+        "description": {
+          "description": "The item description.",
+          "type": "string",
+          "readOnly": false
+        },
+        "type": {
+          "$ref": "#/definitions/common.ItemType"
+        },
+        "workspaceId": {
+          "description": "The workspace ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "folderId": {
+          "description": "The folder ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "tags": {
+          "description": "List of applied tags.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ItemTag"
+          },
+          "readOnly": true
+        },
+        "defaultIdentity": {
+          "$ref": "#/definitions/common.Principal"
+        },
+        "sensitivityLabel": {
+          "$ref": "#/definitions/common.SensitivityLabel"
+        },
+        "logicalId": {
+          "description": "The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        }
+      }
+    },
+    "common.ItemType": {
+      "description": "The type of the item. Additional item types may be added over time.",
+      "type": "string",
+      "enum": [
+        "Dashboard",
+        "Report",
+        "SemanticModel",
+        "PaginatedReport",
+        "Datamart",
+        "Lakehouse",
+        "Eventhouse",
+        "Environment",
+        "KQLDatabase",
+        "KQLQueryset",
+        "KQLDashboard",
+        "DataPipeline",
+        "Notebook",
+        "SparkJobDefinition",
+        "MLExperiment",
+        "MLModel",
+        "Warehouse",
+        "Eventstream",
+        "SQLEndpoint",
+        "MirroredWarehouse",
+        "MirroredDatabase",
+        "Reflex",
+        "GraphQLApi",
+        "MountedDataFactory",
+        "SQLDatabase",
+        "CopyJob",
+        "VariableLibrary",
+        "Dataflow",
+        "ApacheAirflowJob",
+        "WarehouseSnapshot",
+        "DigitalTwinBuilder",
+        "DigitalTwinBuilderFlow",
+        "MirroredAzureDatabricksCatalog",
+        "Map",
+        "AnomalyDetector",
+        "UserDataFunction",
+        "GraphModel",
+        "GraphQuerySet",
+        "SnowflakeDatabase",
+        "OperationsAgent",
+        "CosmosDBDatabase",
+        "Ontology",
+        "EventSchemaSet",
+        "DataAgent",
+        "MirroredCatalog",
+        "AppBackend",
+        "OrgApp",
+        "OrgAppAudience",
+        "DataBuildToolJob",
+        "AzureDatabricksStorage",
+        "Plan",
+        "PolicySet",
+        "Monitoring",
+        "DeploymentPlan",
+        "ShareSubscription",
+        "Share"
+      ],
+      "x-ms-enum": {
+        "name": "ItemType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Dashboard",
+            "description": "PowerBI dashboard."
+          },
+          {
+            "value": "Report",
+            "description": "PowerBI report."
+          },
+          {
+            "value": "SemanticModel",
+            "description": "PowerBI semantic model."
+          },
+          {
+            "value": "PaginatedReport",
+            "description": "PowerBI paginated report."
+          },
+          {
+            "value": "Datamart",
+            "description": "PowerBI datamart."
+          },
+          {
+            "value": "Lakehouse",
+            "description": "A lakehouse."
+          },
+          {
+            "value": "Eventhouse",
+            "description": "An eventhouse."
+          },
+          {
+            "value": "Environment",
+            "description": "An environment."
+          },
+          {
+            "value": "KQLDatabase",
+            "description": "A KQL database."
+          },
+          {
+            "value": "KQLQueryset",
+            "description": "A KQL queryset."
+          },
+          {
+            "value": "KQLDashboard",
+            "description": "A KQL dashboard."
+          },
+          {
+            "value": "DataPipeline",
+            "description": "A data pipeline."
+          },
+          {
+            "value": "Notebook",
+            "description": "A notebook."
+          },
+          {
+            "value": "SparkJobDefinition",
+            "description": "A spark job definition."
+          },
+          {
+            "value": "MLExperiment",
+            "description": "A machine learning experiment."
+          },
+          {
+            "value": "MLModel",
+            "description": "A machine learning model."
+          },
+          {
+            "value": "Warehouse",
+            "description": "A warehouse."
+          },
+          {
+            "value": "Eventstream",
+            "description": "An eventstream."
+          },
+          {
+            "value": "SQLEndpoint",
+            "description": "An SQL endpoint."
+          },
+          {
+            "value": "MirroredWarehouse",
+            "description": "A mirrored warehouse."
+          },
+          {
+            "value": "MirroredDatabase",
+            "description": "A mirrored database."
+          },
+          {
+            "value": "Reflex",
+            "description": "A Reflex."
+          },
+          {
+            "value": "GraphQLApi",
+            "description": "An API for GraphQL item."
+          },
+          {
+            "value": "MountedDataFactory",
+            "description": "A MountedDataFactory."
+          },
+          {
+            "value": "ApacheAirflowJob",
+            "description": "An ApacheAirflowJob."
+          },
+          {
+            "value": "SQLDatabase",
+            "description": "A SQLDatabase."
+          },
+          {
+            "value": "CopyJob",
+            "description": "A Copy job."
+          },
+          {
+            "value": "VariableLibrary",
+            "description": "A VariableLibrary."
+          },
+          {
+            "value": "MirroredAzureDatabricksCatalog",
+            "description": "A mirrored azure databricks catalog."
+          },
+          {
+            "value": "Dataflow",
+            "description": "A Dataflow."
+          },
+          {
+            "value": "WarehouseSnapshot",
+            "description": "A Warehouse snapshot."
+          },
+          {
+            "value": "DigitalTwinBuilder",
+            "description": "A DigitalTwinBuilder."
+          },
+          {
+            "value": "DigitalTwinBuilderFlow",
+            "description": "A Digital Twin Builder Flow."
+          },
+          {
+            "value": "AnomalyDetector",
+            "description": "An Anomaly Detector."
+          },
+          {
+            "value": "Map",
+            "description": "A Map."
+          },
+          {
+            "value": "Ontology",
+            "description": "An Ontology."
+          },
+          {
+            "value": "UserDataFunction",
+            "description": "A User Data Function."
+          },
+          {
+            "value": "GraphModel",
+            "description": "A GraphModel."
+          },
+          {
+            "value": "GraphQuerySet",
+            "description": "A Graph QuerySet."
+          },
+          {
+            "value": "SnowflakeDatabase",
+            "description": "A Snowflake Database to store Iceberg tables created from Snowflake account."
+          },
+          {
+            "value": "OperationsAgent",
+            "description": "A OperationsAgent."
+          },
+          {
+            "value": "CosmosDBDatabase",
+            "description": "A Cosmos DB Database."
+          },
+          {
+            "value": "EventSchemaSet",
+            "description": "An EventSchemaSet."
+          },
+          {
+            "value": "DataAgent",
+            "description": "A DataAgent."
+          },
+          {
+            "value": "MirroredCatalog",
+            "description": "A MirroredCatalog."
+          },
+          {
+            "value": "PolicySet",
+            "description": "A PolicySet."
+          },
+          {
+            "value": "AppBackend",
+            "description": "An AppBackend."
+          },
+          {
+            "value": "OrgApp",
+            "description": "An Org App."
+          },
+          {
+            "value": "OrgAppAudience",
+            "description": "An Org App Audience."
+          },
+          {
+            "value": "DataBuildToolJob",
+            "description": "A DataBuildToolJob."
+          },
+          {
+            "value": "AzureDatabricksStorage",
+            "description": "A OneLake-backed storage item for Azure Databricks."
+          },
+          {
+            "value": "Plan",
+            "description": "A plan."
+          },
+          {
+            "value": "Monitoring",
+            "description": "A Monitoring item."
+          },
+          {
+            "value": "DeploymentPlan",
+            "description": "A Deployment plan."
+          },
+          {
+            "value": "ShareSubscription",
+            "description": "A Share Subscription."
+          },
+          {
+            "value": "Share",
+            "description": "A share."
+          }
+        ]
+      },
+      "readOnly": false
+    },
+    "common.ItemTag": {
+      "type": "object",
+      "description": "Represents a tag applied on an item.",
+      "required": [
+        "id",
+        "displayName"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.AppliedTag"
+        }
+      ]
+    },
+    "common.AppliedTag": {
+      "type": "object",
+      "description": "Represents an applied tag.",
+      "required": [
+        "id",
+        "displayName"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The tag ID.",
+          "format": "uuid"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The name of the tag."
+        }
+      }
+    },
+    "common.Principal": {
+      "description": "Represents an identity or a Microsoft Entra group.",
+      "type": "object",
+      "required": [
+        "id",
+        "type"
+      ],
+      "discriminator": "type",
+      "properties": {
+        "id": {
+          "description": "The principal's ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": false
+        },
+        "displayName": {
+          "description": "The principal's display name.",
+          "type": "string",
+          "readOnly": true
+        },
+        "type": {
+          "$ref": "#/definitions/common.PrincipalType"
+        }
+      }
+    },
+    "common.PrincipalType": {
+      "description": "The type of the principal. Additional principal types may be added over time.",
+      "type": "string",
+      "enum": [
+        "User",
+        "ServicePrincipal",
+        "Group",
+        "ServicePrincipalProfile",
+        "EntireTenant"
+      ],
+      "x-ms-enum": {
+        "name": "PrincipalType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "User",
+            "description": "Principal is a Microsoft Entra user principal."
+          },
+          {
+            "value": "ServicePrincipal",
+            "description": "Principal is a Microsoft Entra service principal."
+          },
+          {
+            "value": "Group",
+            "description": "Principal is a security group."
+          },
+          {
+            "value": "ServicePrincipalProfile",
+            "description": "Principal is a service principal profile."
+          },
+          {
+            "value": "EntireTenant",
+            "description": "Principal represents all tenant users."
+          }
+        ]
+      },
+      "readOnly": false
+    },
+    "common.EntireTenantPrincipal": {
+      "description": "Represents a tenant principal",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "x-ms-discriminator-value": "EntireTenant"
+    },
+    "common.GroupPrincipal": {
+      "description": "Represents a security group.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "groupDetails": {
+          "$ref": "#/definitions/common.GroupDetails"
+        }
+      },
+      "x-ms-discriminator-value": "Group"
+    },
+    "common.GroupDetails": {
+      "description": "Group specific details. Applicable when the principal type is `Group`.",
+      "type": "object",
+      "properties": {
+        "groupType": {
+          "$ref": "#/definitions/common.GroupType"
+        }
+      }
+    },
+    "common.GroupType": {
+      "description": "The type of the group. Additional group types may be added over time.",
+      "type": "string",
+      "enum": [
+        "Unknown",
+        "SecurityGroup",
+        "DistributionList"
+      ],
+      "x-ms-enum": {
+        "name": "GroupType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Unknown",
+            "description": "Principal group type is unknown."
+          },
+          {
+            "value": "SecurityGroup",
+            "description": "Principal is a security group."
+          },
+          {
+            "value": "DistributionList",
+            "description": "Principal is a distribution list."
+          }
+        ]
+      }
+    },
+    "common.ServicePrincipalPrincipal": {
+      "description": "Represents a Microsoft Entra service principal.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "servicePrincipalDetails": {
+          "$ref": "#/definitions/common.ServicePrincipalDetails"
+        }
+      },
+      "x-ms-discriminator-value": "ServicePrincipal"
+    },
+    "common.ServicePrincipalDetails": {
+      "description": "Service principal specific details. Applicable when the principal type is `ServicePrincipal`.",
+      "type": "object",
+      "properties": {
+        "aadAppId": {
+          "description": "The service principal's Microsoft Entra AppId.",
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "common.ServicePrincipalProfilePrincipal": {
+      "description": "Represents a service principal profile.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "servicePrincipalProfileDetails": {
+          "$ref": "#/definitions/common.ServicePrincipalProfileDetails"
+        }
+      },
+      "x-ms-discriminator-value": "ServicePrincipalProfile"
+    },
+    "common.ServicePrincipalProfileDetails": {
+      "description": "Service principal profile details. Applicable when the principal type is `ServicePrincipalProfile`.",
+      "type": "object",
+      "properties": {
+        "parentPrincipal": {
+          "$ref": "#/definitions/common.Principal"
+        }
+      }
+    },
+    "common.UserPrincipal": {
+      "description": "Represents a Microsoft Entra user principal.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "userDetails": {
+          "$ref": "#/definitions/common.UserDetails"
+        }
+      },
+      "x-ms-discriminator-value": "User"
+    },
+    "common.UserDetails": {
+      "description": "User principal specific details. Applicable when the principal type is `User`.",
+      "type": "object",
+      "properties": {
+        "userPrincipalName": {
+          "description": "The user principal name.",
+          "type": "string"
+        }
+      }
+    },
+    "common.SensitivityLabel": {
+      "type": "object",
+      "description": "Represents a sensitivity label applied to an item.",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The sensitivity label ID.",
+          "format": "uuid"
+        }
+      }
+    },
+    "common.PaginatedResponse": {
+      "properties": {
+        "continuationToken": {
+          "type": "string",
+          "description": "The token for the next result set batch. If there are no more records, it's removed from the response."
+        },
+        "continuationUri": {
+          "type": "string",
+          "description": "The URI of the next result set batch. If there are no more records, it's removed from the response."
+        }
+      }
+    },
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "$ref": "#/definitions/common.ErrorRelatedResource"
+        },
+        "parameters": {
+          "description": "Structured parameters providing additional machine-readable context about the error.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorParameter"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "report.CreateReportRequest": {
+      "description": "Create report request payload.",
+      "required": [
+        "displayName"
+      ],
+      "properties": {
+        "displayName": {
+          "description": "The report display name. The display name must follow naming rules according to item type.",
+          "type": "string",
+          "readOnly": false
+        },
+        "description": {
+          "description": "The report description. Maximum length is 256 characters.",
+          "type": "string",
+          "readOnly": false
+        },
+        "folderId": {
+          "description": "The folder ID. If not specified or null, the report is created with the workspace as its folder.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": false
+        },
+        "definition": {
+          "$ref": "#/definitions/report.ReportDefinition",
+          "description": "The report public definition. Either `definition` or `creationPayload` is required. You can't use both at the same time."
+        },
+        "sensitivityLabelSettings": {
+          "$ref": "#/definitions/common.SensitivityLabelSettings"
+        },
+        "creationPayload": {
+          "description": "The creation payload for creating a report connected to an existing semantic model. Either `definition` or `creationPayload` is required. You can't use both at the same time.",
+          "$ref": "#/definitions/report.ReportCreationPayload",
+          "readOnly": false
+        }
+      }
+    },
+    "report.ReportDefinition": {
+      "description": "Report public definition object. Refer to this [article](/rest/api/fabric/articles/item-management/definitions/report-definition) for more details on the structure of the Report definition.",
+      "type": "object",
+      "required": [
+        "parts"
+      ],
+      "properties": {
+        "format": {
+          "description": "The format of the report definition.",
+          "type": "string",
+          "readOnly": false
+        },
+        "parts": {
+          "description": "A list of definition parts.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/report.ReportDefinitionPart"
+          },
+          "readOnly": false
+        }
+      }
+    },
+    "report.ReportDefinitionPart": {
+      "description": "Report definition part object.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "The report part path.",
+          "type": "string",
+          "readOnly": false
+        },
+        "payload": {
+          "description": "The report part payload.",
+          "type": "string",
+          "readOnly": false
+        },
+        "payloadType": {
+          "$ref": "#/definitions/common.PayloadType"
+        }
+      }
+    },
+    "common.PayloadType": {
+      "description": "The type of the definition part payload. Additional payload types may be added over time.",
+      "type": "string",
+      "enum": [
+        "InlineBase64"
+      ],
+      "x-ms-enum": {
+        "name": "PayloadType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "InlineBase64",
+            "description": "Inline Base 64."
+          }
+        ]
+      },
+      "readOnly": false
+    },
+    "common.SensitivityLabelSettings": {
+      "description": "The sensitivity label settings.",
+      "type": "object",
+      "required": [
+        "labelId"
+      ],
+      "properties": {
+        "labelId": {
+          "description": "The sensitivity label ID.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "sensitivityLabelApplyStrategy": {
+          "$ref": "#/definitions/common.SensitivityLabelApplyStrategy"
+        }
+      }
+    },
+    "common.SensitivityLabelApplyStrategy": {
+      "description": "The strategy for applying the sensitivity label. The default value is ApplyOrFail. Additional types may be added over time.",
+      "type": "string",
+      "enum": [
+        "ApplyOrFail",
+        "Ignore"
+      ],
+      "x-ms-enum": {
+        "name": "SensitivityLabelApplyStrategy",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "ApplyOrFail",
+            "description": "Apply the sensitivity label or fail the operation if it cannot be applied."
+          },
+          {
+            "value": "Ignore",
+            "description": "Ignore the sensitivity label if it cannot be applied and proceed with the operation without applying the label."
+          }
+        ]
+      }
+    },
+    "report.UpdateReportRequest": {
+      "description": "Update report request.",
+      "properties": {
+        "displayName": {
+          "description": "The report display name. The display name must follow naming rules according to item type.",
+          "type": "string",
+          "readOnly": false
+        },
+        "description": {
+          "description": "The report description. Maximum length is 256 characters.",
+          "type": "string",
+          "readOnly": false
+        }
+      }
+    },
+    "report.ReportDefinitionResponse": {
+      "description": "Report public definition response.",
+      "required": [
+        "definition"
+      ],
+      "properties": {
+        "definition": {
+          "$ref": "#/definitions/report.ReportDefinition"
+        }
+      }
+    },
+    "report.UpdateReportDefinitionRequest": {
+      "description": "Update report public definition request payload.",
+      "required": [
+        "definition"
+      ],
+      "properties": {
+        "definition": {
+          "$ref": "#/definitions/report.ReportDefinition"
+        }
+      }
+    },
+    "common.ErrorParameter": {
+      "description": "A structured parameter providing additional machine-readable context about an error.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The parameter identifier.",
+          "readOnly": true
+        },
+        "value": {
+          "type": "string",
+          "description": "The parameter value.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human-readable description of the parameter's meaning.",
+          "readOnly": true
+        }
+      }
+    },
+    "report.ReportCreationPayload": {
+      "description": "Creation payload for creating a report without a definition.",
+      "type": "object",
+      "required": [
+        "semanticModelReference"
+      ],
+      "properties": {
+        "semanticModelReference": {
+          "description": "A reference to the semantic model to connect the report to. The semantic model must be accessible to the caller.",
+          "$ref": "#/definitions/common.ItemReferenceById",
+          "readOnly": false
+        }
+      }
+    },
+    "common.ItemReferenceById": {
+      "description": "An item reference by ID object.",
+      "type": "object",
+      "required": [
+        "itemId",
+        "workspaceId"
+      ],
+      "properties": {
+        "itemId": {
+          "description": "The ID of the item.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "workspaceId": {
+          "description": "The workspace ID of the item.",
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ItemReference"
+        }
+      ],
+      "x-ms-discriminator-value": "ById"
+    },
+    "common.ItemReference": {
+      "description": "An item reference object.",
+      "type": "object",
+      "required": [
+        "referenceType"
+      ],
+      "discriminator": "referenceType",
+      "properties": {
+        "referenceType": {
+          "description": "The item reference type.",
+          "$ref": "#/definitions/common.ItemReferenceType"
+        }
+      }
+    },
+    "common.ItemReferenceType": {
+      "type": "string",
+      "description": "The item reference type. Additional `ItemReferenceType` types may be added over time.",
+      "enum": [
+        "ById",
+        "ByVariable"
+      ],
+      "x-ms-enum": {
+        "name": "ItemReferenceType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "ById",
+            "description": "The item is referenced by its ID."
+          },
+          {
+            "value": "ByVariable",
+            "description": "The item is referenced by a variable."
+          }
+        ]
+      }
+    },
+    "common.ItemReferenceByVariable": {
+      "description": "An item reference by variable.",
+      "type": "object",
+      "required": [
+        "variableReference"
+      ],
+      "properties": {
+        "variableReference": {
+          "$ref": "#/definitions/variableLibrary.VariableReference"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ItemReference"
+        }
+      ],
+      "x-ms-discriminator-value": "ByVariable"
+    },
+    "variableLibrary.VariableReference": {
+      "description": "A variable reference string that specifies the Variable Library and the variable name inside it. Format: `$(/**/_VarLibrary_/_VarName_)` for a Variable Library named VarLibrary and a variable named VarName.",
+      "type": "string"
+    }
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "424",
+  "rules": "value-source-rules.json",
+  "choices": [
+    {
+      "at": "body:formatOptions",
+      "choose": "exactly_one",
+      "applies": "when-present",
+      "selected_by": {
+        "member": "body:formatOptions.format",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "Csv",
+          "members": [
+            "body:formatOptions.header",
+            "body:formatOptions.delimiter"
+          ],
+          "required": []
+        },
+        {
+          "value": "Parquet",
+          "members": [],
+          "required": []
+        }
+      ],
+      "basis": "contract:discriminators"
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:lakehouseId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/410",
+        "collection": "/v1/workspaces/{workspaceId}/lakehouses",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].properties.oneLakeTablesPath",
+          "response:value[].properties.oneLakeFilesPath",
+          "response:value[].properties.defaultSchema"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/411",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:schemaName",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "onelake/62",
+        "collection": "/delta/{workspace}/{item}/api/2.1/unity-catalog/schemas",
+        "scope": "caller",
+        "records": "response:schemas[]",
+        "identity": "response:schemas[].name",
+        "name": "response:schemas[].name",
+        "match_on": [
+          "response:schemas[].name",
+          "response:schemas[].catalog_name",
+          "response:schemas[].full_name",
+          "response:schemas[].owner",
+          "response:schemas[].created_by",
+          "response:schemas[].updated_by"
+        ],
+        "paging": {
+          "by": "first-page-only",
+          "next": "response:next_page_token"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspace",
+            "from": "path_parameters:workspaceId"
+          },
+          {
+            "input": "path_parameters:item",
+            "from": "path_parameters:lakehouseId"
+          }
+        ]
+      },
+      "basis": "ruling:C-LAKEHOUSE-SCHEMA",
+      "reason": "Fabric has no lakehouse schema list; the OneLake table endpoint's schemas list for the same workspace and lakehouse returns each schema's name."
+    },
+    {
+      "member": "path_parameters:tableName",
+      "required": true,
+      "kind": "person",
+      "basis": "ruling:C-LAKEHOUSE-SCHEMA-TABLE",
+      "reason": "The only operation on this collection loads data into the named table, which may be created by the load; the table name is the person's choice."
+    },
+    {
+      "member": "query_parameters:beta",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:relativePath",
+      "required": true,
+      "kind": "person",
+      "existing": "onelake-path",
+      "basis": "ruling:M-EXISTING-ONELAKE-PATH",
+      "reason": "The value names an existing OneLake file, folder or table location. No corpus operation lists OneLake paths, so no list can confirm it; the person states it exactly, and it is never composed or guessed."
+    },
+    {
+      "member": "body:pathType",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 107
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:fileExtension",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:mode",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 106
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:recursive",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:formatOptions.format",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 105
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:formatOptions.header",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:formatOptions.delimiter",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    }
+  ]
+}

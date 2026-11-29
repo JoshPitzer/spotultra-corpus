@@ -1,0 +1,77 @@
+{
+  "document": "capability-gaps",
+  "gaps": [
+    {
+      "id": "item-permissions",
+      "capability": "Give a person, group or service principal access to one Fabric item: share an item, grant item permissions or direct access.",
+      "phrases": [
+        "share item user",
+        "share item group",
+        "share lakehouse",
+        "share warehouse",
+        "share notebook",
+        "share database with",
+        "share data pipeline",
+        "share report with",
+        "grant item permission",
+        "change item permissions",
+        "manage item permissions",
+        "grant item access",
+        "user access lakehouse",
+        "permission lakehouse",
+        "direct access"
+      ],
+      "statement": "Microsoft offers item sharing and direct access only in the Fabric portal. Neither the Fabric REST API nor the Power BI REST API has an operation that grants or changes a person's permissions on a single item, except on semantic models, where the Power BI dataset user operations grant and update Read, Reshare and Explore rights. An admin can list who holds which item permissions, but cannot set them.",
+      "evidence": [
+        {
+          "source": "https://learn.microsoft.com/fabric/fundamentals/share-items",
+          "says": "Sharing an item, managing its links and granting direct access are described as portal steps (Share, Manage permissions, Direct access); the page names no API for them."
+        },
+        {
+          "source": "https://learn.microsoft.com/rest/api/fabric/core/items",
+          "says": "No operation in the Items operation group grants, changes, removes or lists item permissions."
+        },
+        {
+          "source": "https://learn.microsoft.com/rest/api/fabric/admin/items/list-item-access-details",
+          "says": "An admin-only GET, in preview, that lists the principals with access to an item and their item permissions; it changes nothing."
+        },
+        {
+          "source": "https://learn.microsoft.com/rest/api/power-bi/datasets/post-dataset-user-in-group",
+          "says": "Grants a user or group an access right on one semantic model; it cannot grant Write and cannot add a service principal."
+        }
+      ],
+      "nearest": [
+        {
+          "operation": "power-bi/245",
+          "gives": "A workspace role (Viewer or higher) for a person, group or service principal, by email address or identifier. It gives access to every item in the workspace, not to one item."
+        },
+        {
+          "operation": "fabric/576",
+          "gives": "A workspace role through the Fabric API. It needs the principal's Microsoft Entra object ID, and gives access to every item in the workspace."
+        },
+        {
+          "operation": "power-bi/192",
+          "gives": "Permission on one semantic model only (Read, ReadReshare, ReadExplore or ReadReshareExplore), for a user by user principal name or a group by object ID. It cannot grant Write or add a service principal."
+        }
+      ],
+      "not": [
+        {
+          "operation": "fabric/355",
+          "is": "A OneLake data access role: which folders and tables inside the item a person may read or write. It does not give access to the item itself."
+        },
+        {
+          "operation": "fabric/356",
+          "is": "Replaces the whole set of OneLake data access roles on the item: which folders and tables inside it people may read or write. It does not give access to the item itself."
+        },
+        {
+          "operation": "fabric/360",
+          "is": "An external data share: an invitation for a recipient in another Fabric tenant to accept shared paths. It is not sharing within the tenant."
+        },
+        {
+          "operation": "fabric/384",
+          "is": "A read-only admin listing of who holds which permissions on an item. It grants nothing."
+        }
+      ]
+    }
+  ]
+}

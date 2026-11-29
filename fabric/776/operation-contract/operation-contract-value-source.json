@@ -1,0 +1,204 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "776",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "caller",
+      "paging": {
+        "by": "continuation",
+        "uri": "response:continuationUri",
+        "token": "response:continuationToken",
+        "token_query_parameter": "continuationToken"
+      },
+      "show": [
+        "response:value[].name"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].jobInstanceId",
+          "compare": "identity",
+          "resource": {
+            "gap": "per-record-context",
+            "basis": "ruling:CR-LIVY-JOB-INSTANCE"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].capacityId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/1",
+            "collection": "/v1/capacities",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName",
+              "response:value[].sku",
+              "response:value[].region"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].state",
+          "compare": "fixed_values",
+          "enum_ref": 104,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].scheduledStartDateTime",
+          "compare": "date",
+          "basis": "ruling:ST-TIME-AS-TEXT",
+          "reason": "A timestamp declared as plain text ('The last sync date time in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.', 'Job start time in UTC') never equals the date a person states, so whole-value equality gives a wrongly empty set; it is compared as a date.",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].startDateTime",
+          "compare": "date",
+          "basis": "ruling:ST-TIME-AS-TEXT",
+          "reason": "A timestamp declared as plain text ('The last sync date time in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.', 'Job start time in UTC') never equals the date a person states, so whole-value equality gives a wrongly empty set; it is compared as a date.",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].scheduledEndDateTime",
+          "compare": "date",
+          "basis": "ruling:ST-TIME-AS-TEXT",
+          "reason": "A timestamp declared as plain text ('The last sync date time in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.', 'Job start time in UTC') never equals the date a person states, so whole-value equality gives a wrongly empty set; it is compared as a date.",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].endDateTime",
+          "compare": "date",
+          "basis": "ruling:ST-TIME-AS-TEXT",
+          "reason": "A timestamp declared as plain text ('The last sync date time in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.', 'Job start time in UTC') never equals the date a person states, so whole-value equality gives a wrongly empty set; it is compared as a date.",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].isRecurring",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].jobType",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].runtimeVersion",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].maxClustersToHydrate",
+          "compare": "number",
+          "applied": "after-reading"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:environmentId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/243",
+        "collection": "/v1/workspaces/{workspaceId}/environments",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/244",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "query_parameters:pageSize",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "query_parameters:filter",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    }
+  ]
+}

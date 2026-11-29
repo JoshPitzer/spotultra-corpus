@@ -1,0 +1,327 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "700",
+  "operation": "Staging_CreateDatasource",
+  "method": "POST",
+  "path": "/v1/workspaces/{workspaceId}/dataAgents/{dataAgentId}/staging/datasources",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "dataAgentId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "body": {
+    "required": true,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "type",
+        "type": "string",
+        "required": true,
+        "enum_ref": 307
+      },
+      {
+        "name": "itemReference.itemId",
+        "type": "string",
+        "required": false,
+        "format": "uuid"
+      },
+      {
+        "name": "itemReference.workspaceId",
+        "type": "string",
+        "required": false,
+        "format": "uuid"
+      },
+      {
+        "name": "itemReference.referenceType",
+        "type": "string",
+        "required": false,
+        "enum_ref": 303
+      },
+      {
+        "name": "lakehouseReference.itemId",
+        "type": "string",
+        "required": false,
+        "format": "uuid"
+      },
+      {
+        "name": "lakehouseReference.workspaceId",
+        "type": "string",
+        "required": false,
+        "format": "uuid"
+      },
+      {
+        "name": "lakehouseReference.referenceType",
+        "type": "string",
+        "required": false,
+        "enum_ref": 303
+      }
+    ],
+    "discriminators": [
+      {
+        "path": "itemReference.referenceType",
+        "ownership": "derived",
+        "derived_value": "ById",
+        "branches": [
+          {
+            "value": "ById",
+            "members": [
+              "itemReference.itemId",
+              "itemReference.workspaceId"
+            ],
+            "required": [
+              "itemReference.itemId",
+              "itemReference.workspaceId"
+            ]
+          }
+        ]
+      },
+      {
+        "path": "lakehouseReference.referenceType",
+        "ownership": "derived",
+        "derived_value": "ById",
+        "branches": [
+          {
+            "value": "ById",
+            "members": [
+              "lakehouseReference.itemId",
+              "lakehouseReference.workspaceId"
+            ],
+            "required": [
+              "lakehouseReference.itemId",
+              "lakehouseReference.workspaceId"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 201,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "id",
+            "type": "string",
+            "always_present": true,
+            "format": "uuid"
+          },
+          {
+            "name": "instructions",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "type",
+            "type": "string",
+            "always_present": true
+          },
+          {
+            "name": "displayName",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "itemReference.referenceType",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 52
+          },
+          {
+            "name": "fabricItemType",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 393
+          },
+          {
+            "name": "itemReference.itemId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "itemReference.workspaceId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "itemReference.variableReference",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "lakehouseReference.referenceType",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 52
+          },
+          {
+            "name": "lakehouseReference.itemId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "lakehouseReference.workspaceId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "lakehouseReference.variableReference",
+            "type": "string",
+            "always_present": false
+          }
+        ],
+        "discriminators": [
+          {
+            "path": "type",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "FabricItem",
+                "members": [
+                  "itemReference.referenceType",
+                  "fabricItemType"
+                ],
+                "required": [
+                  "itemReference.referenceType",
+                  "fabricItemType"
+                ]
+              },
+              {
+                "value": "LakehouseTables",
+                "members": [
+                  "lakehouseReference.referenceType"
+                ],
+                "required": [
+                  "lakehouseReference.referenceType"
+                ]
+              }
+            ]
+          },
+          {
+            "path": "itemReference.referenceType",
+            "ownership": "derived",
+            "scope": {
+              "path": "type",
+              "values": [
+                "FabricItem"
+              ]
+            },
+            "branches": [
+              {
+                "value": "ById",
+                "members": [
+                  "itemReference.itemId",
+                  "itemReference.workspaceId"
+                ],
+                "required": [
+                  "itemReference.itemId",
+                  "itemReference.workspaceId"
+                ]
+              },
+              {
+                "value": "ByVariable",
+                "members": [
+                  "itemReference.variableReference"
+                ],
+                "required": [
+                  "itemReference.variableReference"
+                ]
+              }
+            ]
+          },
+          {
+            "path": "lakehouseReference.referenceType",
+            "ownership": "derived",
+            "scope": {
+              "path": "type",
+              "values": [
+                "LakehouseTables"
+              ]
+            },
+            "branches": [
+              {
+                "value": "ById",
+                "members": [
+                  "lakehouseReference.itemId",
+                  "lakehouseReference.workspaceId"
+                ],
+                "required": [
+                  "lakehouseReference.itemId",
+                  "lakehouseReference.workspaceId"
+                ]
+              },
+              {
+                "value": "ByVariable",
+                "members": [
+                  "lakehouseReference.variableReference"
+                ],
+                "required": [
+                  "lakehouseReference.variableReference"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "status": 202,
+        "lifecycle": {
+          "kind": "fabric_core_lro",
+          "result_status": 201
+        },
+        "headers": {
+          "members": [
+            {
+              "name": "location",
+              "type": "string",
+              "always_present": false
+            },
+            {
+              "name": "retry-after",
+              "type": "integer",
+              "always_present": false
+            },
+            {
+              "name": "x-ms-operation-id",
+              "type": "string",
+              "format": "uuid",
+              "always_present": false
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

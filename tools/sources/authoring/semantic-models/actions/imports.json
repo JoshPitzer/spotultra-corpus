@@ -1,0 +1,1351 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — semantic-models / imports",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for imports operations in the semantic-models API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1.0/myorg/groups/{groupId}/imports": {
+      "get": {
+        "tags": [
+          "Imports"
+        ],
+        "summary": "Returns a list of imports from the specified workspace.",
+        "description": "\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nDataset.ReadWrite.All or Dataset.Read.All\n\n## Limitations\n\nImporting Power BI .pbix files from OneDrive isn't supported.\n<br><br>",
+        "operationId": "Imports_GetImportsInGroup",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Imports"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "194",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/imports"
+      },
+      "post": {
+        "tags": [
+          "Imports"
+        ],
+        "summary": "Creates new content in the specified workspace.",
+        "description": "\n> [!NOTE]\n> Supported content:\n>\n> - Power BI .pbix files\n> - JSON files (.json)\n> - Excel files (.xlsx)\n> - Report Definition Language files (.rdl)\n\n- To import a file, specify the content type **multipart/form-data** in the request headers and encode the file as [form data](https://www.w3.org/TR/html401/interact/forms.html) in the request body.\n- To import a Paginated Report(.rdl) file, include the `.rdl` file extension in the name specified by `datasetDisplayName` such as `paginatedReport.rdl`, as described in [URI parameters](/rest/api/power-bi/imports/post-import-in-group#uri-parameters). File extension in the `datasetDisplayName` will help to distinguish Paginated Report(.rdl) upload from other uploads.\n  - It is also suggested to use C# SDK[(NuGet Gallery | Microsoft.PowerBI.Api)](https://www.nuget.org/packages/Microsoft.PowerBI.Api/) for Paginated Report(.rdl) uploads. \n- To import an .xlsx file from OneDrive for Business, include the content type **application/json** in the request headers. Include [ImportInfo](/rest/api/power-bi/imports/post-import-in-group#importinfo) with `filePath` set to the .xlsx file path in the request body.\n- To import large Power BI .pbix files that are between 1 GB and 10 GB in size, see [Create Temporary Upload Location In Group](/rest/api/power-bi/imports/create-temporary-upload-location-in-group) and the [Import Large Files](https://github.com/microsoft/PowerBI-Developer-Samples/blob/master/PowerShell%20Scripts/Import%20Large%20Files) PowerShell script. This is only supported for Premium capacity workspaces.\n- To create a dataflow from a model.json file, set `datasetDisplayName` to *model.json*, as described in [URI parameters](/rest/api/power-bi/imports/post-import-in-group#uri-parameters).\n\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nDataset.ReadWrite.All\n\n## Limitations\n\n- Dataflows with service principal aren't supported.\n- Importing a Power BI .pbix file from OneDrive isn't supported.\n- Importing a file that has a **protected** sensitivity label isn't supported for service principals.\n<br><br>",
+        "operationId": "Imports_PostImportInGroup",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "datasetDisplayName",
+            "in": "query",
+            "required": true,
+            "description": "The display name of the dataset should include file extension. Not supported when importing from OneDrive for Business. For importing or creating dataflows, this parameter should be hardcoded to model.json.",
+            "type": "string"
+          },
+          {
+            "name": "nameConflict",
+            "in": "query",
+            "required": false,
+            "description": "Specifies what to do if a dataset with the same name already exists. The default value is `Ignore`. For RDL files, `Abort` and `Overwrite` are the only supported options and not others.. For dataflow model.json files, `Abort` and `GenerateUniqueName` are the only supported options.",
+            "type": "string",
+            "enum": [
+              "Ignore",
+              "Abort",
+              "Overwrite",
+              "CreateOrOverwrite",
+              "GenerateUniqueName"
+            ],
+            "x-ms-enum": {
+              "name": "ImportConflictHandlerMode",
+              "modelAsExtensible": true,
+              "values": [
+                {
+                  "value": "Ignore",
+                  "description": "If a dataset with the same name already exists, the import operation will create a new dataset with the same name."
+                },
+                {
+                  "value": "Abort",
+                  "description": "If dataset or dataflow with the same name already exists, the import operation will be cancelled."
+                },
+                {
+                  "value": "Overwrite",
+                  "description": "If a dataset with the same name already exists, the import operation will replace the existing dataset with the new one. The import operation will fail if there's no conflict or if there's more than one existing dataset with the same name."
+                },
+                {
+                  "value": "CreateOrOverwrite",
+                  "description": "If a dataset with the same name already exists, the import operation will replace the existing dataset with the new one. The import operation will fail if there's more than one existing dataset with the same name."
+                },
+                {
+                  "value": "GenerateUniqueName",
+                  "description": "If a dataflow with the same name already exists, the import operation will generate a new unique name for the new dataflow."
+                }
+              ]
+            }
+          },
+          {
+            "name": "skipReport",
+            "in": "query",
+            "required": false,
+            "description": "Whether to skip report import. If specified, the value must be `true`. Only supported for Power BI .pbix files.",
+            "type": "boolean"
+          },
+          {
+            "name": "overrideReportLabel",
+            "in": "query",
+            "required": false,
+            "description": "Whether to override the existing label on a report when republishing a Power BI .pbix file. The service default value is `true`.",
+            "type": "boolean"
+          },
+          {
+            "name": "overrideModelLabel",
+            "in": "query",
+            "required": false,
+            "description": "Determines whether to override the existing label on a model when republishing a Power BI .pbix file. The service default value is `true`.",
+            "type": "boolean"
+          },
+          {
+            "name": "subfolderObjectId",
+            "in": "query",
+            "required": false,
+            "description": "The subfolder ID to import the file to subfolder.",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "importInfo",
+            "in": "body",
+            "description": "The import to post",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ImportInfo"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Import"
+            }
+          },
+          "202": {
+            "description": "Accepted",
+            "schema": {
+              "$ref": "#/definitions/Import"
+            }
+          }
+        },
+        "x-spotultra-operation": "create",
+        "x-spotultra-spotultra-id": "195",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/imports",
+        "x-spotultra-tracking": {
+          "200": {
+            "kind": "accepted_with_reconciliation_read",
+            "read": {
+              "plane": "PowerBI",
+              "spotultra_id": "197",
+              "bindings": [
+                {
+                  "from": "path:groupId",
+                  "to": "path:groupId"
+                },
+                {
+                  "from": "response:id",
+                  "to": "path:importId"
+                }
+              ],
+              "completion": {
+                "path": "response:importState",
+                "pending_values": [
+                  "Publishing"
+                ],
+                "succeeded_values": [
+                  "Succeeded"
+                ],
+                "failed_values": [
+                  "Failed"
+                ]
+              },
+              "initial": "response:importState"
+            }
+          },
+          "202": {
+            "kind": "accepted_with_reconciliation_read",
+            "read": {
+              "plane": "PowerBI",
+              "spotultra_id": "197",
+              "bindings": [
+                {
+                  "from": "path:groupId",
+                  "to": "path:groupId"
+                },
+                {
+                  "from": "response:id",
+                  "to": "path:importId"
+                }
+              ],
+              "completion": {
+                "path": "response:importState",
+                "pending_values": [
+                  "Publishing"
+                ],
+                "succeeded_values": [
+                  "Succeeded"
+                ],
+                "failed_values": [
+                  "Failed"
+                ]
+              },
+              "initial": "response:importState"
+            }
+          }
+        }
+      }
+    },
+    "/v1.0/myorg/imports": {
+      "get": {
+        "tags": [
+          "Imports"
+        ],
+        "summary": "Returns a list of imports from **My workspace**.",
+        "description": "\n## Required Scope\n\nDataset.ReadWrite.All or Dataset.Read.All\n<br><br>",
+        "operationId": "Imports_GetImports",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Imports"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "248",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/imports"
+      },
+      "post": {
+        "tags": [
+          "Imports"
+        ],
+        "summary": "Creates new content in **My workspace**.",
+        "description": "\nSee the [Import Large Files](https://github.com/microsoft/PowerBI-Developer-Samples/blob/master/PowerShell%20Scripts/Import%20Large%20Files) PowerShell script for an example of using this API.\n\n> [!NOTE]\n> Supported content:\n> - Power BI .pbix files\n> - JSON files (.json)\n> - Excel files (.xlsx)\n> - Report Definition Language files (.rdl)\n\n- To import a file, specify the content type **multipart/form-data** in the request headers and encode the file as [form data](https://www.w3.org/TR/html401/interact/forms.html) in the request body.\n- To import Paginated Reports(.rdl) file, include the .rdl file extension in the name specified by `datasetDisplayName` such as `paginatedReport.rdl`, as described in [URI parameters](/rest/api/power-bi/imports/post-import-in-group#uri-parameters). File extension in the `datasetDisplayName` will help to distinguish Paginated Report(.rdl file) upload from other uploads.\n  - It is also suggested to use C# SDK[(NuGet Gallery | Microsoft.PowerBI.Api)](https://www.nuget.org/packages/Microsoft.PowerBI.Api/) for Paginated Report(.rdl) uploads. \n- To import an .xlsx file from OneDrive for Business, include the content type **application/json** in the request headers. Include [ImportInfo](/rest/api/power-bi/imports/post-import-in-group#importinfo) with `filePath` set to the .xlsx file path in the request body.\n- To import large Power BI .pbix files that are between 1 GB and 10 GB in size, see [Create Temporary Upload Location](/rest/api/power-bi/imports/create-temporary-upload-location). This is only supported for Premium capacity workspaces.\n- To create a dataflow from a model.json file, set `datasetDisplayName` to *model.json*, as described in [URI parameters](/rest/api/power-bi/imports/post-import-in-group#uri-parameters).\n\n## Required Scope\n\nDataset.ReadWrite.All\n\n## Limitations\n\n- Dataflows with service principal aren't supported.\n- Importing a Power BI .pbix file from OneDrive isn't supported.\n- Importing a file that has a **protected** sensitivity label isn't supported for service principals.\n<br><br>",
+        "operationId": "Imports_PostImport",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "datasetDisplayName",
+            "in": "query",
+            "required": true,
+            "description": "The display name of the dataset, should include file extension. Not supported when importing from OneDrive for Business.",
+            "type": "string"
+          },
+          {
+            "name": "nameConflict",
+            "in": "query",
+            "required": false,
+            "description": "Specifies what to do if a dataset with the same name already exists. The default value is `Ignore`. For RDL files, `Abort` and `Overwrite` are the only supported options and not others.",
+            "type": "string",
+            "enum": [
+              "Ignore",
+              "Abort",
+              "Overwrite",
+              "CreateOrOverwrite",
+              "GenerateUniqueName"
+            ],
+            "x-ms-enum": {
+              "name": "ImportConflictHandlerMode",
+              "modelAsExtensible": true,
+              "values": [
+                {
+                  "value": "Ignore",
+                  "description": "If a dataset with the same name already exists, the import operation will create a new dataset with the same name."
+                },
+                {
+                  "value": "Abort",
+                  "description": "If a dataset with the same name already exists, the import operation will be cancelled."
+                },
+                {
+                  "value": "Overwrite",
+                  "description": "If a dataset with the same name already exists, the import operation will replace the existing dataset with the new one. The import operation will fail if there's no conflict or if there's more than one existing dataset with the same name."
+                },
+                {
+                  "value": "CreateOrOverwrite",
+                  "description": "If a dataset with the same name already exists, the import operation will replace the existing dataset with the new one. The import operation will fail if there's more than one existing dataset with the same name."
+                },
+                {
+                  "value": "GenerateUniqueName",
+                  "description": "If a dataflow with the same name already exists, the import operation will generate a new unique name for the new dataflow."
+                }
+              ]
+            }
+          },
+          {
+            "name": "skipReport",
+            "in": "query",
+            "required": false,
+            "description": "Whether to skip report import. If specified, the value must be `true`. Only supported for Power BI .pbix files.",
+            "type": "boolean"
+          },
+          {
+            "name": "overrideReportLabel",
+            "in": "query",
+            "required": false,
+            "description": "Whether to override the existing report label when republishing a Power BI .pbix file. The service default value is `true`.",
+            "type": "boolean"
+          },
+          {
+            "name": "overrideModelLabel",
+            "in": "query",
+            "required": false,
+            "description": "Whether to override the existing label on a model when republishing a Power BI .pbix file. The service default value is `true`.",
+            "type": "boolean"
+          },
+          {
+            "name": "subfolderObjectId",
+            "in": "query",
+            "required": false,
+            "description": "The subfolder ID to import the file to subfolder.",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "importInfo",
+            "in": "body",
+            "description": "The import to post",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ImportInfo"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Import"
+            }
+          },
+          "202": {
+            "description": "Accepted",
+            "schema": {
+              "$ref": "#/definitions/Import"
+            }
+          }
+        },
+        "x-spotultra-operation": "create",
+        "x-spotultra-spotultra-id": "249",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/imports",
+        "x-spotultra-tracking": {
+          "200": {
+            "kind": "accepted_with_reconciliation_read",
+            "read": {
+              "plane": "PowerBI",
+              "spotultra_id": "251",
+              "bindings": [
+                {
+                  "from": "response:id",
+                  "to": "path:importId"
+                }
+              ],
+              "completion": {
+                "path": "response:importState",
+                "pending_values": [
+                  "Publishing"
+                ],
+                "succeeded_values": [
+                  "Succeeded"
+                ],
+                "failed_values": [
+                  "Failed"
+                ]
+              },
+              "initial": "response:importState"
+            }
+          },
+          "202": {
+            "kind": "accepted_with_reconciliation_read",
+            "read": {
+              "plane": "PowerBI",
+              "spotultra_id": "251",
+              "bindings": [
+                {
+                  "from": "response:id",
+                  "to": "path:importId"
+                }
+              ],
+              "completion": {
+                "path": "response:importState",
+                "pending_values": [
+                  "Publishing"
+                ],
+                "succeeded_values": [
+                  "Succeeded"
+                ],
+                "failed_values": [
+                  "Failed"
+                ]
+              },
+              "initial": "response:importState"
+            }
+          }
+        }
+      }
+    },
+    "/v1.0/myorg/groups/{groupId}/imports/createTemporaryUploadLocation": {
+      "post": {
+        "tags": [
+          "Imports"
+        ],
+        "summary": "Creates a temporary blob storage upload location for importing large Power BI .pbix files that are between 1 GB and 10 GB in size.",
+        "description": "\nTo import large Power BI .pbix files:\n\n1. Create a temporary upload location using this API call.\n1. Upload the Power BI .pbix files using the *shared access signature* URL from the API call response.\n1. Call [Post Import In Group](/rest/api/power-bi/imports/post-import-in-group), specifying the *shared access signature* URL in the `fileUrl` parameter of the [request body](/rest/api/power-bi/imports/post-import-in-group#request-body).\n\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nDataset.ReadWrite.All\n\n## Limitations\n\nImporting large Power BI .pbix files between 1 GB and 10 GB in size is only available for Premium capacity workspaces.\n<br><br>",
+        "operationId": "Imports_CreateTemporaryUploadLocationInGroup",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/TemporaryUploadLocation"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "create-temporary-upload-location",
+        "x-spotultra-spotultra-id": "196",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/imports/createTemporaryUploadLocation"
+      }
+    },
+    "/v1.0/myorg/imports/createTemporaryUploadLocation": {
+      "post": {
+        "tags": [
+          "Imports"
+        ],
+        "summary": "Creates a temporary blob storage upload location for importing large Power BI .pbix files that are between 1 GB and 10 GB in size.",
+        "description": "\nTo import large Power BI .pbix files:\n\n1. Create a temporary upload location using this API call.\n1. Upload the Power BI .pbix files using the *shared access signature* URL from the API call response.\n1. Call [Post Import In Group](/rest/api/power-bi/imports/post-import), specifying the *shared access signature* URL in the `fileUrl` parameter of the [request body](/rest/api/power-bi/imports/post-import#request-body).\n\nSee the [Import Large Files](https://github.com/microsoft/PowerBI-Developer-Samples/blob/master/PowerShell%20Scripts/Import%20Large%20Files) PowerShell script for an example of using this API.\n\n## Required Scope\n\nDataset.ReadWrite.All\n\n## Limitations\n\nImporting large Power BI .pbix files between 1 GB and 10 GB in size is only available for Premium capacity workspaces.\n<br><br>",
+        "operationId": "Imports_CreateTemporaryUploadLocation",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/TemporaryUploadLocation"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "create-temporary-upload-location",
+        "x-spotultra-spotultra-id": "250",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/imports/createTemporaryUploadLocation"
+      }
+    },
+    "/v1.0/myorg/groups/{groupId}/imports/{importId}": {
+      "get": {
+        "tags": [
+          "Imports"
+        ],
+        "summary": "Returns the specified import from the specified workspace.",
+        "description": "\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nDataset.ReadWrite.All or Dataset.Read.All\n<br><br>",
+        "operationId": "Imports_GetImportInGroup",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "importId",
+            "in": "path",
+            "required": true,
+            "description": "The import ID",
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Import"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "get",
+        "x-spotultra-spotultra-id": "197",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/imports/{importId}"
+      }
+    },
+    "/v1.0/myorg/imports/{importId}": {
+      "get": {
+        "tags": [
+          "Imports"
+        ],
+        "summary": "Returns the specified import from **My workspace**.",
+        "description": "\n## Required Scope\n\nDataset.ReadWrite.All or Dataset.Read.All\n<br><br>",
+        "operationId": "Imports_GetImport",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "importId",
+            "in": "path",
+            "required": true,
+            "description": "The import ID",
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Import"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "get",
+        "x-spotultra-spotultra-id": "251",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/imports/{importId}"
+      }
+    }
+  },
+  "definitions": {
+    "Imports": {
+      "description": "The OData response wrapper for a Power BI import collection",
+      "properties": {
+        "@odata.context": {
+          "type": "string",
+          "description": "OData context",
+          "x-spotultra-name-semantics": "literal"
+        },
+        "value": {
+          "type": "array",
+          "description": "The import collection",
+          "items": {
+            "$ref": "#/definitions/Import"
+          }
+        }
+      }
+    },
+    "Import": {
+      "required": [
+        "id"
+      ],
+      "description": "The import object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The import ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "The import name"
+        },
+        "importState": {
+          "type": "string",
+          "description": "The import upload state",
+          "enum": [
+            "Publishing",
+            "Succeeded",
+            "Failed"
+          ]
+        },
+        "reports": {
+          "type": "array",
+          "description": "The reports associated with this import",
+          "items": {
+            "$ref": "#/definitions/Report"
+          }
+        },
+        "datasets": {
+          "type": "array",
+          "description": "The datasets associated with this import",
+          "items": {
+            "$ref": "#/definitions/Dataset"
+          }
+        },
+        "createdDateTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Import creation date and time"
+        },
+        "updatedDateTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Import last update date and time"
+        },
+        "error": {
+          "$ref": "#/definitions/ImportError"
+        }
+      }
+    },
+    "Report": {
+      "description": "A Power BI report. The API returns a subset of the following list of report properties. The subset depends on the API called, caller permissions, and the availability of data in the Power BI database.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/ReportBaseProperties"
+        },
+        {
+          "$ref": "#/definitions/ReportNavigationProperties"
+        },
+        {
+          "$ref": "#/definitions/ReportUserProperties"
+        },
+        {
+          "$ref": "#/definitions/SubscriptionProperties"
+        }
+      ]
+    },
+    "ReportBaseProperties": {
+      "required": [
+        "id"
+      ],
+      "description": "Power BI report common properties. The API returns a subset of the following list of report properties. The subset depends on the API called, caller permissions, and the availability of data in the Power BI database.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The report ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the report. App reports start with the prefix [App]."
+        },
+        "datasetId": {
+          "type": "string",
+          "description": "The dataset ID of the report"
+        },
+        "appId": {
+          "type": "string",
+          "description": "The app ID, returned only if the report belongs to an app"
+        },
+        "description": {
+          "type": "string",
+          "description": "The report description"
+        },
+        "reportType": {
+          "type": "string",
+          "description": "The report type",
+          "enum": [
+            "PaginatedReport",
+            "PowerBIReport"
+          ]
+        },
+        "originalReportId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The actual report ID when the workspace is published as an app."
+        },
+        "isOwnedByMe": {
+          "type": "boolean",
+          "description": "Indicates whether the current user has the ability to either modify or create a copy of the report."
+        },
+        "format": {
+          "type": "string",
+          "description": "The report definition format type.\nFor **PowerBIReport**:\n- [PBIR](https://learn.microsoft.com/power-bi/developer/projects/projects-report?tabs=v2%2Cdesktop#pbir-format)\n- [PBIRLegacy](https://learn.microsoft.com/power-bi/developer/projects/projects-report?tabs=v2%2Cdesktop#reportjson) \n\nFor **PaginatedReport**: \n- [`RDL`](https://learn.microsoft.com/power-bi/paginated-reports/report-definition-language)"
+        }
+      }
+    },
+    "ReportNavigationProperties": {
+      "description": "A list of navigation related properties of a report.",
+      "properties": {
+        "webUrl": {
+          "type": "string",
+          "description": "The web URL of the report"
+        },
+        "embedUrl": {
+          "type": "string",
+          "description": "The embed URL of the report"
+        }
+      }
+    },
+    "ReportUserProperties": {
+      "properties": {
+        "users": {
+          "type": "array",
+          "description": "(Empty value) The user access details for a Power BI report. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI report by using the [Get Report Users as Admin](/rest/api/power-bi/admin/reports-get-report-users-as-admin) API call, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter.",
+          "items": {
+            "$ref": "#/definitions/ReportUser"
+          }
+        }
+      }
+    },
+    "ReportUser": {
+      "required": [
+        "reportUserAccessRight"
+      ],
+      "description": "A Power BI user access right entry for a report",
+      "properties": {
+        "reportUserAccessRight": {
+          "type": "string",
+          "description": "The access right that the user has for the report (permission level)",
+          "enum": [
+            "None",
+            "Read",
+            "ReadWrite",
+            "ReadReshare",
+            "ReadCopy",
+            "Owner"
+          ],
+          "x-ms-enum": {
+            "name": "ReportUserAccessRight",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "None",
+                "description": "No permission to content in report"
+              },
+              {
+                "value": "Read",
+                "description": "Grants Read access to content in report"
+              },
+              {
+                "value": "ReadWrite",
+                "description": "Grants Read and Write access to content in report"
+              },
+              {
+                "value": "ReadReshare",
+                "description": "Grants Read and Reshare access to content in report"
+              },
+              {
+                "value": "ReadCopy",
+                "description": "Grants Read and Copy access to content in report"
+              },
+              {
+                "value": "Owner",
+                "description": "Grants Read, Write and Reshare access to content in report"
+              }
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/User"
+        }
+      ]
+    },
+    "User": {
+      "required": [
+        "principalType",
+        "identifier"
+      ],
+      "description": "A Power BI user",
+      "properties": {
+        "emailAddress": {
+          "type": "string",
+          "description": "Email address of the user"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name of the principal"
+        },
+        "identifier": {
+          "type": "string",
+          "description": "Identifier of the principal"
+        },
+        "graphId": {
+          "type": "string",
+          "description": "Identifier of the principal in Microsoft Graph. Only available for admin APIs."
+        },
+        "userType": {
+          "type": "string",
+          "description": "Type of the user."
+        },
+        "principalType": {
+          "$ref": "#/definitions/PrincipalType"
+        },
+        "profile": {
+          "$ref": "#/definitions/ServicePrincipalProfile"
+        }
+      }
+    },
+    "PrincipalType": {
+      "type": "string",
+      "description": "The principal type",
+      "enum": [
+        "None",
+        "User",
+        "Group",
+        "App"
+      ],
+      "x-ms-enum": {
+        "name": "PrincipalType",
+        "modelAsExtensible": true,
+        "values": [
+          {
+            "value": "None",
+            "description": "No principal type. Use for whole organization level access."
+          },
+          {
+            "value": "User",
+            "description": "User principal type"
+          },
+          {
+            "value": "Group",
+            "description": "Group principal type"
+          },
+          {
+            "value": "App",
+            "description": "Service principal type"
+          }
+        ]
+      }
+    },
+    "ServicePrincipalProfile": {
+      "required": [
+        "id"
+      ],
+      "description": "A Power BI service principal profile. Only relevant for [Power BI Embedded multi-tenancy solution](/power-bi/developer/embedded/embed-multi-tenancy).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The service principal profile ID"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The service principal profile name"
+        }
+      }
+    },
+    "SubscriptionProperties": {
+      "properties": {
+        "subscriptions": {
+          "type": "array",
+          "description": "(Empty Value) The subscription details for a Power BI item (such as a report or a dashboard). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information for a Power BI report by using the [Get Report Subscriptions as Admin](/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) API call.",
+          "items": {
+            "$ref": "#/definitions/Subscription"
+          }
+        }
+      }
+    },
+    "Subscription": {
+      "required": [
+        "id"
+      ],
+      "description": "An email subscription for a Power BI item (such as a report or a dashboard)",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The subscription ID"
+        },
+        "title": {
+          "type": "string",
+          "description": "The app name"
+        },
+        "artifactId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The ID of the subscribed Power BI item (such as a report or a dashboard)"
+        },
+        "artifactDisplayName": {
+          "type": "string",
+          "description": "The name of the subscribed Power BI item (such as a report or a dashboard)"
+        },
+        "subArtifactDisplayName": {
+          "type": "string",
+          "description": "The page name of the subscribed Power BI item, if it's a report."
+        },
+        "artifactType": {
+          "type": "string",
+          "description": "The type of Power BI item (for example a `Report`, `Dashboard`, or `Dataset`)"
+        },
+        "isEnabled": {
+          "type": "boolean",
+          "description": "Whether the email subscription is enabled"
+        },
+        "frequency": {
+          "type": "string",
+          "description": "The frequency of the email subscription"
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The start date and time of the email subscription"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The end date and time of the email subscription"
+        },
+        "linkToContent": {
+          "type": "boolean",
+          "description": "Whether a subscription link exists in the email subscription"
+        },
+        "previewImage": {
+          "type": "boolean",
+          "description": "Whether a screenshot of the report exists in the email subscription"
+        },
+        "attachmentFormat": {
+          "type": "string",
+          "description": "Format of the report attached in the email subscription"
+        },
+        "users": {
+          "type": "array",
+          "description": "The details of each email subscriber. When using the [Get User Subscriptions As Admin](/rest/api/power-bi/admin/users-get-user-subscriptions-as-admin) API call, the returned value is an empty array (null). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information on a Power BI report or dashboard by using the [Get Report Subscriptions As Admin](/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) or [Get Dashboard Subscriptions As Admin](/rest/api/power-bi/admin/dashboards-get-dashboard-subscriptions-as-admin) API calls.",
+          "items": {
+            "$ref": "#/definitions/SubscriptionUser"
+          }
+        }
+      }
+    },
+    "SubscriptionUser": {
+      "required": [
+        "emailAddress",
+        "principalType",
+        "identifier"
+      ],
+      "description": "A Power BI email subscription user",
+      "allOf": [
+        {
+          "$ref": "#/definitions/User"
+        }
+      ]
+    },
+    "Dataset": {
+      "description": "A Power BI dataset. The API returns a subset of the following list of dataset properties. The subset depends on the API called, caller permissions, and the availability of the data in the Power BI database.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/DatasetBaseProperties"
+        },
+        {
+          "$ref": "#/definitions/DatasetNavigationProperties"
+        },
+        {
+          "$ref": "#/definitions/DatasetSecurityProperties"
+        },
+        {
+          "$ref": "#/definitions/DatasetUserProperties"
+        },
+        {
+          "$ref": "#/definitions/DatasetMiscProperties"
+        },
+        {
+          "$ref": "#/definitions/DatasetStorageMode"
+        },
+        {
+          "properties": {
+            "queryScaleOutSettings": {
+              "$ref": "#/definitions/DatasetQueryScaleOutSettings"
+            }
+          }
+        }
+      ]
+    },
+    "DatasetBaseProperties": {
+      "required": [
+        "id"
+      ],
+      "description": "A Power BI dataset. The API returns a subset of the following list of dataset properties. The subset depends on the API called, caller permissions, and the availability of the data in the Power BI database.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The dataset ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "The dataset name"
+        },
+        "configuredBy": {
+          "type": "string",
+          "description": "The dataset owner"
+        },
+        "createdDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The dataset creation date and time"
+        },
+        "ContentProviderType": {
+          "type": "string",
+          "description": "The content provider type for the semantic model.\n\nThe following ContentProviderTypes are stored in the tenant home region:\n\n| ContentProviderType |\n|-|\n| Excel |\n| CSV |\n| UsageMetricsUserReport |\n| UsageMetricsUserDashboard |\n| RealTimeInPushMode |\n| RealTimeInPubNubMode |\n| RealTimeInStreamingMode |\n\nThe following ContentProviderTypes are stored in the Capacity region:\n\n| ContentProviderType |\n|-|\n| PowerBIDesktop |\n| PowerBIModelingService |\n| PbixInImportMode |\n| PbixInDirectQueryMode |\n| PbixInCompositeMode |\n| InImportMode |\n| InDirectQueryMode |\n| InCompositeMode |"
+        },
+        "description": {
+          "type": "string",
+          "description": "The dataset description"
+        },
+        "upstreamDataflows": {
+          "type": "array",
+          "description": "The list of all the dataflows this item depends on",
+          "items": {
+            "$ref": "#/definitions/DependentDataflow"
+          }
+        }
+      }
+    },
+    "DependentDataflow": {
+      "description": "A Power BI dependent dataflow",
+      "properties": {
+        "targetDataflowId": {
+          "type": "string",
+          "description": "The target dataflow ID"
+        },
+        "groupId": {
+          "type": "string",
+          "description": "The target group ID"
+        }
+      }
+    },
+    "DatasetNavigationProperties": {
+      "description": "A list of navigation related properties of a dataset.",
+      "properties": {
+        "createReportEmbedURL": {
+          "type": "string",
+          "description": "The dataset create report embed URL"
+        },
+        "qnaEmbedURL": {
+          "type": "string",
+          "description": "The dataset Q&A embed URL"
+        },
+        "webUrl": {
+          "type": "string",
+          "description": "The web URL of the dataset"
+        }
+      }
+    },
+    "DatasetSecurityProperties": {
+      "description": "A list of security related properties of a Power BI dataset.",
+      "properties": {
+        "isEffectiveIdentityRequired": {
+          "type": "boolean",
+          "description": "Whether the dataset requires an effective identity, which you must send in a [GenerateToken](/rest/api/power-bi/embed-token/generate-token) API call."
+        },
+        "isEffectiveIdentityRolesRequired": {
+          "type": "boolean",
+          "description": "Whether row-level security is defined inside the Power BI .pbix file. If so, you must specify a role."
+        },
+        "isOnPremGatewayRequired": {
+          "type": "boolean",
+          "description": "Whether the dataset requires an on-premises data gateway"
+        },
+        "Encryption": {
+          "$ref": "#/definitions/Encryption"
+        }
+      }
+    },
+    "Encryption": {
+      "description": "Encryption information for a dataset",
+      "properties": {
+        "EncryptionStatus": {
+          "type": "string",
+          "description": "Dataset encryption status",
+          "enum": [
+            "Unknown",
+            "NotSupported",
+            "InSyncWithWorkspace",
+            "NotInSyncWithWorkspace"
+          ],
+          "x-ms-enum": {
+            "name": "EncryptionStatus",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "Unknown",
+                "description": "The encryption status is unknown due to dataset corruption"
+              },
+              {
+                "value": "NotSupported",
+                "description": "Encryption isn't supported for this dataset"
+              },
+              {
+                "value": "InSyncWithWorkspace",
+                "description": "Encryption is supported and is in sync with the encryption settings"
+              },
+              {
+                "value": "NotInSyncWithWorkspace",
+                "description": "Encryption is supported but isn't in sync with the encryption settings"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "DatasetUserProperties": {
+      "properties": {
+        "users": {
+          "type": "array",
+          "description": "(Empty value) The dataset user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI item (such as a report or a dashboard) by using the [Get Dataset Users as Admin](/rest/api/power-bi/admin/datasets-get-dataset-users-as-admin) API, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API with the `getArtifactUsers` parameter.",
+          "items": {
+            "$ref": "#/definitions/DatasetUser"
+          }
+        }
+      }
+    },
+    "DatasetUser": {
+      "required": [
+        "datasetUserAccessRight"
+      ],
+      "description": "A Power BI user access right entry for a dataset",
+      "properties": {
+        "datasetUserAccessRight": {
+          "type": "string",
+          "description": "The access right that the user has for the dataset (permission level)",
+          "enum": [
+            "None",
+            "Read",
+            "ReadWrite",
+            "ReadReshare",
+            "ReadWriteReshare",
+            "ReadExplore",
+            "ReadReshareExplore",
+            "ReadWriteExplore",
+            "ReadWriteReshareExplore"
+          ],
+          "x-ms-enum": {
+            "name": "DatasetUserAccessRight",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "None",
+                "description": "Removes permission to the content in the dataset"
+              },
+              {
+                "value": "Read",
+                "description": "Grants Read access to the content in the dataset"
+              },
+              {
+                "value": "ReadWrite",
+                "description": "Grants Read and Write access to the content in the dataset"
+              },
+              {
+                "value": "ReadReshare",
+                "description": "Grants Read and Reshare access to the content in the dataset"
+              },
+              {
+                "value": "ReadWriteReshare",
+                "description": "Grants Read, Write, and Reshare access to the content in the dataset"
+              },
+              {
+                "value": "ReadExplore",
+                "description": "Grants Read and Explore access to the content in the dataset"
+              },
+              {
+                "value": "ReadReshareExplore",
+                "description": "Grants Read, Reshare, and Explore access to the content in the dataset"
+              },
+              {
+                "value": "ReadWriteExplore",
+                "description": "Grants Read, Write, and Explore access to the content in the dataset"
+              },
+              {
+                "value": "ReadWriteReshareExplore",
+                "description": "Grants Read, Write, Reshare, and Explore access to the content in the dataset"
+              }
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/User"
+        }
+      ]
+    },
+    "DatasetMiscProperties": {
+      "description": "A list of miscellaneous properties returned for a dataset. Returned by User and Admin APIs.",
+      "properties": {
+        "addRowsAPIEnabled": {
+          "type": "boolean",
+          "description": "Whether the dataset allows adding new rows"
+        },
+        "isRefreshable": {
+          "type": "boolean",
+          "description": "This field returns `true` when the dataset is either recently refreshed or is configured for automatic refresh, with the connection mode specifically set to 'Import'. The value will return `false` for other connection modes, such as 'DirectQuery' and 'LiveConnection', regardless of whether the dataset is manually refreshed or is set up for automatic refresh."
+        },
+        "isInPlaceSharingEnabled": {
+          "type": "boolean",
+          "description": "Whether the dataset can be shared with external users to be consumed in their own tenant"
+        }
+      }
+    },
+    "DatasetStorageMode": {
+      "properties": {
+        "targetStorageMode": {
+          "type": "string",
+          "description": "The dataset storage mode"
+        }
+      }
+    },
+    "DatasetQueryScaleOutSettings": {
+      "description": "Query scale-out settings of a dataset",
+      "properties": {
+        "autoSyncReadOnlyReplicas": {
+          "type": "boolean",
+          "description": "Whether the dataset automatically syncs read-only replicas"
+        },
+        "maxReadOnlyReplicas": {
+          "type": "integer",
+          "minimum": -1,
+          "maximum": 64,
+          "description": "Maximum number of read-only replicas for the dataset (0-64, -1 for automatic number of replicas)"
+        }
+      }
+    },
+    "ImportError": {
+      "description": "The error details for a failed import",
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "The error code"
+        },
+        "details": {
+          "type": "array",
+          "description": "An array of error details",
+          "items": {
+            "$ref": "#/definitions/PowerBIApiErrorResponseDetail"
+          }
+        }
+      }
+    },
+    "PowerBIApiErrorResponseDetail": {
+      "description": "Detailed information about a Power BI error response",
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "The error code"
+        },
+        "message": {
+          "type": "string",
+          "description": "The error message"
+        },
+        "target": {
+          "type": "string",
+          "description": "The error target"
+        }
+      }
+    },
+    "ImportInfo": {
+      "description": "The information about the import",
+      "properties": {
+        "filePath": {
+          "type": "string",
+          "description": "The path of the OneDrive for Business Excel (.xlsx) file to import, which can be absolute or relative. Power BI .pbix files aren't supported."
+        },
+        "connectionType": {
+          "type": "string",
+          "description": "The import connection type for a OneDrive for Business file",
+          "enum": [
+            "import",
+            "connect"
+          ],
+          "x-ms-enum": {
+            "name": "connectionType",
+            "modelAsExtensible": true
+          }
+        },
+        "fileUrl": {
+          "type": "string",
+          "description": "The shared access signature URL of the temporary blob storage used to import large Power BI .pbix files between 1 GB and 10 GB in size."
+        }
+      }
+    },
+    "TemporaryUploadLocation": {
+      "required": [
+        "url",
+        "expirationTime"
+      ],
+      "description": "A Power BI update report content request",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "The shared access signature URL for the temporary blob storage"
+        },
+        "expirationTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The expiration date and time of the shared access signature URL"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "316",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:changes[]",
+      "scope": "caller",
+      "paging": {
+        "by": "none"
+      },
+      "show": [
+        "response:changes[].itemMetadata.itemType",
+        "response:changes[].remoteChange",
+        "response:changes[].workspaceChange",
+        "response:changes[].conflictType",
+        "response:changes[].itemMetadata.displayName"
+      ],
+      "conditions": [
+        {
+          "member": "response:changes[].itemMetadata.itemType",
+          "compare": "fixed_values",
+          "enum_ref": 8,
+          "meanings": {
+            "GraphQLApi": [
+              "API for GraphQL item"
+            ],
+            "MLExperiment": [
+              "machine learning experiment"
+            ],
+            "MLModel": [
+              "machine learning model"
+            ],
+            "SQLEndpoint": [
+              "SQL analytics endpoint"
+            ],
+            "SemanticModel": [
+              "dataset"
+            ],
+            "Reflex": [
+              "Activator",
+              "Data Activator"
+            ],
+            "Warehouse": [
+              "data warehouse"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:changes[].itemMetadata.displayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:changes[].remoteChange",
+          "compare": "fixed_values",
+          "enum_ref": 72,
+          "meanings": {
+            "Added": [
+              "newly created item"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:changes[].workspaceChange",
+          "compare": "fixed_values",
+          "enum_ref": 72,
+          "meanings": {
+            "Added": [
+              "newly created item"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:changes[].conflictType",
+          "compare": "fixed_values",
+          "enum_ref": 71,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:changes[].fileChanges[].path",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:changes[].fileChanges[].workspaceChange",
+          "compare": "fixed_values",
+          "enum_ref": 72,
+          "meanings": {
+            "Added": [
+              "newly created item"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:changes[].fileChanges[].remoteChange",
+          "compare": "fixed_values",
+          "enum_ref": 72,
+          "meanings": {
+            "Added": [
+              "newly created item"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:changes[].fileChanges[].conflictType",
+          "compare": "fixed_values",
+          "enum_ref": 71,
+          "applied": "after-reading"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "query_parameters:includeFilesDetails",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    }
+  ]
+}

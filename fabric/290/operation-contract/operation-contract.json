@@ -1,0 +1,251 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "290",
+  "operation": "Topology_GetEventstreamDestination",
+  "method": "GET",
+  "path": "/v1/workspaces/{workspaceId}/eventstreams/{eventstreamId}/destinations/{destinationId}",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "eventstreamId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "destinationId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "type",
+            "type": "string",
+            "always_present": true,
+            "enum_ref": 60
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "always_present": true
+          },
+          {
+            "name": "inputNodes",
+            "type": "array",
+            "always_present": true,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "name",
+                  "type": "string",
+                  "always_present": true
+                }
+              ]
+            }
+          },
+          {
+            "name": "inputSchemas",
+            "type": "array",
+            "always_present": false,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "name",
+                  "type": "string",
+                  "always_present": true
+                },
+                {
+                  "name": "schema.columns",
+                  "type": "array",
+                  "always_present": true,
+                  "items": {
+                    "type": "object",
+                    "members": [
+                      {
+                        "name": "name",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "type",
+                        "type": "string",
+                        "always_present": true,
+                        "enum_ref": 58
+                      },
+                      {
+                        "name": "fields",
+                        "type": "array",
+                        "always_present": false,
+                        "recursive": true
+                      },
+                      {
+                        "name": "items",
+                        "type": "object",
+                        "always_present": false,
+                        "recursive": true
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "always_present": true,
+            "enum_ref": 59
+          },
+          {
+            "name": "error.errorCode",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "error.errorMessage",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "error.errorDetails",
+            "type": "array",
+            "always_present": false,
+            "items": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "properties.workspaceId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "properties.itemId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "properties.businessEventTypeId",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "properties.inputSerialization.type",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 387
+          },
+          {
+            "name": "properties.inputSerialization.properties.encoding",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 388
+          },
+          {
+            "name": "properties.inputSerialization.properties.fieldDelimiter",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "properties.inputSerialization.properties.format",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 389
+          }
+        ],
+        "nullable_containers": [
+          "error"
+        ],
+        "discriminators": [
+          {
+            "path": "type",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "BusinessEvents",
+                "members": [
+                  "properties.workspaceId",
+                  "properties.itemId",
+                  "properties.businessEventTypeId",
+                  "properties.inputSerialization.type"
+                ],
+                "required": [
+                  "properties.workspaceId",
+                  "properties.itemId",
+                  "properties.businessEventTypeId"
+                ]
+              }
+            ]
+          },
+          {
+            "path": "properties.inputSerialization.type",
+            "ownership": "derived",
+            "scope": {
+              "path": "type",
+              "values": [
+                "BusinessEvents"
+              ]
+            },
+            "branches": [
+              {
+                "value": "Avro",
+                "members": [],
+                "required": []
+              },
+              {
+                "value": "Csv",
+                "members": [
+                  "properties.inputSerialization.properties.encoding",
+                  "properties.inputSerialization.properties.fieldDelimiter",
+                  "properties.inputSerialization.properties.format"
+                ],
+                "required": [
+                  "properties.inputSerialization.properties.fieldDelimiter"
+                ]
+              },
+              {
+                "value": "Json",
+                "members": [
+                  "properties.inputSerialization.properties.encoding"
+                ],
+                "required": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

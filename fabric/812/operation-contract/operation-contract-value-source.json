@@ -1,0 +1,111 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "812",
+  "rules": "value-source-rules.json",
+  "choices": [
+    {
+      "at": "body:actorsSubjectToRule",
+      "choose": "exactly_one",
+      "applies": "always",
+      "selected_by": {
+        "member": "body:actorsSubjectToRule.type",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "AllWorkspaces",
+          "members": [],
+          "required": []
+        }
+      ],
+      "basis": "contract:discriminators"
+    },
+    {
+      "at": "body:blockDuration",
+      "choose": "exactly_one",
+      "applies": "always",
+      "selected_by": {
+        "member": "body:blockDuration.type",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "Hours",
+          "members": [
+            "body:blockDuration.hours"
+          ],
+          "required": [
+            "body:blockDuration.hours"
+          ]
+        },
+        {
+          "value": "Indefinite",
+          "members": [],
+          "required": []
+        }
+      ],
+      "basis": "contract:discriminators"
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:capacityId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/1",
+        "collection": "/v1/capacities",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].sku",
+          "response:value[].region"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        }
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:actorsSubjectToRule.type",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 350
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:capacityUnitsConsumptionThresholdPercentage",
+      "required": true,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:blockDuration.type",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 346
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:blockDuration.hours",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "The number of hours the actor remains blocked."
+      }
+    }
+  ]
+}

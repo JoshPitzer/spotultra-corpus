@@ -1,0 +1,105 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "479",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:modelId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/474",
+        "collection": "/v1/workspaces/{workspaceId}/mlModels",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/475",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:formatType",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 301
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:orientation",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 302
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:inputs",
+      "required": true,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "Machine learning inputs to score in the form of Pandas dataset arrays that can include strings, numbers, integers and booleans."
+      }
+    }
+  ]
+}

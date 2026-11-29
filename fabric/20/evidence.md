@@ -1,0 +1,55 @@
+---
+plane: Fabric
+spotultra_id: "20"
+operation_id: Connections_UpdateConnection
+capability: connections/connections/update
+method: PATCH
+path: /v1/connections/{connectionId}
+host: api.fabric.microsoft.com
+is_write: true
+document: evidence
+---
+
+# Fabric 20 — Connections_UpdateConnection
+
+## Spec source
+
+`tools/sources/authoring/connections/actions/connections.json` — the operation located by `"x-spotultra-spotultra-id": "20"` on the Fabric plane.
+
+## Documentation sources
+
+### `tools/sources/authoring/connections/actions/connections.json` (spec record)
+
+Permissions: the caller must have permission for the connection or admin permission for the gateway of the connection. (`paths["/v1/connections/{connectionId}"]["patch"].description`)
+Required Delegated Scopes: Connection.ReadWrite.All. (`paths["/v1/connections/{connectionId}"]["patch"].description`)
+
+### https://learn.microsoft.com/en-us/rest/api/fabric/core/connections/update-connection
+
+Updates connection by ID. To encrypt credentials, see Configure credentials programmatically.
+Microsoft Entra supported identities: User — Yes; Service principal and Managed identities — Yes.
+Interface: `PATCH https://api.fabric.microsoft.com/v1/connections/{connectionId}`, where `connectionId` is a required path parameter (string, uuid).
+Request body is one of UpdateOnPremisesGatewayConnectionRequest, UpdateOnPremisesGatewayPersonalConnectionRequest, UpdatePersonalCloudConnectionRequest, UpdateShareableCloudConnectionRequest, UpdateStreamingVirtualNetworkGatewayConnectionRequest, or UpdateVirtualNetworkGatewayConnectionRequest — each requires `connectivityType` and optionally accepts `credentialDetails`, `displayName` (maximum length 200 characters), `privacyLevel`, and (for cloud/personal-cloud types) `allowConnectionUsageInGateway`. Only fields supplied are changed.
+Responses: 200 OK returns the updated Connection object.
+429 response returns a `Retry-After` header.
+Common errors: EntityNotFound — the requested resource could not be found; InsufficientPermissionsToManageConnection — the caller has insufficient permissions to manage this connection; DuplicateConnectionName — the connection name is already in use; IncorrectCredentials — failed to establish connection using the Credentials input; UpdateGatewayConnectionFailed — failed to update gateway connection.
+
+## Service behaviour
+
+The `OAuth2` credentials take the boolean `useCallerIdentity`, which the spec copy declares in `connections.OAuth2Credentials` because Microsoft's spec defines no credentials for that type; `fabric/16` records why. On 2026-11-26, in a development tenant, the service accepted an update of a shareable cloud `PowerBI` connection whose `credentialDetails.credentials` held `credentialType` `OAuth2` and `useCallerIdentity` `true`, and its answer does not show the member. Not tried: an update without the member, `false`, and another connection type.
+
+## Upstream change
+
+The spec copy was brought to `platform/swagger.json` paths["/connections/{connectionId}"].patch in https://github.com/microsoft/fabric-rest-api-specs.git at commit `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10 by tools/update-operations.
+
+Contract members and keys that changed (+ added, - removed):
+
+- `body.members[+displayName]`
+- `body.members[+credentialDetails.credentials.credentialType]`
+- `body.members[+credentialDetails.credentials.values]`
+- `body.members[+credentialDetails.singleSignOnType]`
+- `body.members[+credentialDetails.connectionEncryption]`
+- `body.members[+credentialDetails.skipTestConnection]`
+- `body.members[+credentialDetails.credentials.encryptedCredentials]`
+- `body.members[+allowConnectionUsageInGateway]`
+- `body.discriminators`
+- `response.variants[200].members[+myRole]`

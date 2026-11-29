@@ -1,0 +1,2766 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — data-factory / copy-job",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for copy-job operations in the data-factory API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/workspaces/{workspaceId}/copyJobs": {
+      "get": {
+        "summary": "Returns a list of CopyJobs from the specified workspace.",
+        "description": "This API supports [pagination](/rest/api/fabric/articles/pagination).\n\n## Permissions\n\n The caller must have a *viewer* workspace role. \n\n## Required Delegated Scopes\n\nWorkspace.Read.All or Workspace.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_ListCopyJobs",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "recursive",
+            "description": "Lists items in a folder and its nested folders, or just a folder only. True - All items in the folder and its nested folders are listed, False - Only items in the folder are listed. The default value is true.",
+            "type": "boolean",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "rootFolderId",
+            "description": "This parameter allows users to filter items based on a specific root folder. If not provided, the workspace is used as the root folder.",
+            "type": "string",
+            "format": "uuid",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/copyJob.CopyJobs"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidItemType - Invalid item type.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "167",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/copyJobs"
+      },
+      "post": {
+        "summary": "Creates a CopyJob in the specified workspace.",
+        "description": "This API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\n To create a CopyJob with a public definition, refer to [CopyJob](/rest/api/fabric/articles/item-management/definitions/copyjob-definition). \n\n ## Permissions \n The caller must have a *contributor* workspace role. \n\n## Required Delegated Scopes\n\n CopyJob.ReadWrite.All or Item.ReadWrite.All \n\n## Limitations \n- To create a CopyJob the workspace must be on a supported Fabric capacity. For more information see: [Microsoft Fabric license types](/fabric/enterprise/licenses#microsoft-fabric-license-types).\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_CreateCopyJob",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "createCopyJobRequest",
+            "description": "Create item request payload.",
+            "schema": {
+              "$ref": "#/definitions/copyJob.CreateCopyJobRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successfully created",
+            "schema": {
+              "$ref": "#/definitions/copyJob.CopyJob"
+            }
+          },
+          "202": {
+            "description": "Request accepted, CopyJob provisioning in progress.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidItemType - Item type is invalid\n\n* ItemDisplayNameAlreadyInUse - Item display name is already used.\n\n* CorruptedPayload - The provided payload is corrupted.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "create",
+        "x-spotultra-spotultra-id": "168",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/copyJobs"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/copyJobs/{copyJobId}": {
+      "get": {
+        "summary": "Returns properties of the specified CopyJob.",
+        "description": "## Permissions\n\n The caller must have *read* permissions for the copy job. \n\n## Required Delegated Scopes\n\n CopyJob.Read.All or CopyJob.ReadWrite.All or Item.Read.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_GetCopyJob",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "copyJobId",
+            "description": "The CopyJob ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/copyJob.CopyJob"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - The requested item was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get",
+        "x-spotultra-spotultra-id": "170",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/copyJobs/{copyJobId}"
+      },
+      "patch": {
+        "summary": "Updates the properties of the specified CopyJob.",
+        "description": "## Permissions\n\n The caller must have *read and write* permissions for the copy job.\n\n## Required Delegated Scopes\n\n CopyJob.ReadWrite.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_UpdateCopyJob",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "copyJobId",
+            "description": "The CopyJob ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "updateCopyJobRequest",
+            "description": "Update CopyJob request payload.",
+            "schema": {
+              "$ref": "#/definitions/copyJob.UpdateCopyJobRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/copyJob.CopyJob"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - The requested item was not found. \n\n* InvalidRequest - Invalid update request.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "update",
+        "x-spotultra-spotultra-id": "171",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/copyJobs/{copyJobId}"
+      },
+      "delete": {
+        "summary": "Deletes the specified CopyJob.",
+        "description": "## Permissions\n\n The caller must have *write* permissions for the copy job. \n\n## Required Delegated Scopes\n\n CopyJob.ReadWrite.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_DeleteCopyJob",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "copyJobId",
+            "description": "The CopyJob ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "hardDelete",
+            "description": "Specifies whether to perform a hard delete. When set to `true`, the item is permanently deleted and cannot be recovered. When set to `false` or not specified, the item is soft-deleted if the item type supports it.",
+            "type": "boolean",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - The requested item was not found.\n\n* InsufficientWorkspaceRole - User doesn't have sufficient workspace role.\n\n* FeatureNotAvailable - This could be due to the soft deletion feature not being available.\n\n* UnsupportedItemType - This could be due to the soft deletion feature not supported by the requested item type.\n\n* TenantSwitchDisabled - This could be due to the soft deletion feature being disabled by the tenant admin.\n\n* InvalidTargetItemStateForSoftDeletion - The item is in invalid states for soft deletion.\n\n* InvalidParentItemStateForSoftDeletion - The item's parent item is not in Active state.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "delete",
+        "x-spotultra-spotultra-id": "169",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/copyJobs/{copyJobId}"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/copyJobs/{copyJobId}/getDefinition": {
+      "post": {
+        "summary": "Returns the specified CopyJob public definition.",
+        "description": "This API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\nWhen you get a CopyJob's public definition, the sensitivity label is not a part of the definition.\n\n## Permissions\n\n The caller must have *read and write* permissions for the copy job. \n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_GetCopyJobDefinition",
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "copyJobId",
+            "description": "The CopyJob ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "description": "The format of the CopyJob public definition.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/copyJob.CopyJobDefinitionResponse"
+            }
+          },
+          "202": {
+            "description": "Request accepted. Retrieving the definition is in progress.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* OperationNotSupportedForItem - Operation not supported for requested item.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get-definition",
+        "x-spotultra-spotultra-id": "172",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/copyJobs/{copyJobId}/getDefinition",
+        "x-spotultra-effect": "read"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/copyJobs/{copyJobId}/updateDefinition": {
+      "post": {
+        "summary": "Overrides the definition for the specified CopyJob.",
+        "description": "This API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\n \nUpdating the CopyJob's definition, does not affect its sensitivity label. \n\n## Permissions\n\n The caller must have *read and write* permissions for the copy job. \n## Required Delegated Scopes\n\n CopyJob.ReadWrite.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_UpdateCopyJobDefinition",
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "copyJobId",
+            "description": "The CopyJob ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "updateMetadata",
+            "description": "When set to true and the .platform file is provided as part of the definition, the item's metadata is updated using the metadata in the .platform file",
+            "type": "boolean",
+            "required": false
+          },
+          {
+            "in": "body",
+            "name": "updateCopyJobDefinitionRequest",
+            "description": "Update CopyJob definition request payload.",
+            "schema": {
+              "$ref": "#/definitions/copyJob.UpdateCopyJobDefinitionRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "202": {
+            "description": "Request accepted. Update definition is in progress.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* OperationNotSupportedForItem - Operation not supported for requested item. \n\n* CorruptedPayload - The provided payload is corrupted.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "update-definition",
+        "x-spotultra-spotultra-id": "174",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/copyJobs/{copyJobId}/updateDefinition"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/copyJobs/{copyJobId}/resetCopyJob": {
+      "post": {
+        "summary": "Resets the specified CopyJob.",
+        "description": "Resets the specified CopyJob. If `resetAllCopyJobEntities` is true, all entities are reset. Otherwise, only the specified entities are reset.\n\n## Permissions\n\n The caller must have *contributor* workspace role. \n\n## Required Delegated Scopes\n\n CopyJob.ReadWrite.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_ResetCopyJob",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "copyJobId",
+            "description": "The CopyJob ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "resetCopyJobRequest",
+            "description": "The CopyJobReset payload.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/copyJob.CopyJobEntityResetPayload"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* OperationNotSupportedForItem - Operation not supported for requested item. \n\n* CorruptedPayload - The provided payload is corrupted.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "reset",
+        "x-spotultra-spotultra-id": "173",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/copyJobs/{copyJobId}/resetCopyJob"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/copyJobs/{copyJobId}/jobs/execute/schedules/{scheduleId}": {
+      "delete": {
+        "summary": "Deletes the specified CopyJob execute schedule.",
+        "description": "## Permissions\n\nThe caller must have *write* permission on the CopyJob item.\n\n## Required Delegated Scopes\n\nCopyJob.ReadWrite.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "BackgroundJobs"
+        ],
+        "operationId": "BackgroundJobs_DeleteExecuteSchedule",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "copyJobId",
+            "description": "The CopyJob ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "scheduleId",
+            "description": "The CopyJob schedule ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InsufficientPrivileges - The caller does not have sufficient permissions to access the item.\n\n* ItemNotFound - The requested item ID was not found.\n\n* ScheduleNotFound - The requested schedule ID was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "delete-execute-schedule",
+        "x-spotultra-spotultra-id": "736",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/copyJobs/{copyJobId}/jobs/execute/schedules/{scheduleId}"
+      },
+      "get": {
+        "summary": "Gets the specified CopyJob execute schedule.",
+        "description": "## Permissions\n\nThe caller must have *read* permission on the CopyJob item.\n\n## Required Delegated Scopes\n\nCopyJob.Read.All or CopyJob.ReadWrite.All or Item.Read.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "BackgroundJobs"
+        ],
+        "operationId": "BackgroundJobs_GetExecuteSchedule",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "copyJobId",
+            "description": "The CopyJob ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "scheduleId",
+            "description": "The CopyJob schedule ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/copyJob.CopyJobExecuteSchedule"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InsufficientPrivileges - The caller does not have sufficient permissions to access the item.\n\n* ItemNotFound - The requested item ID was not found.\n\n* ScheduleNotFound - The requested schedule ID was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get-execute-schedule",
+        "x-spotultra-spotultra-id": "764",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/copyJobs/{copyJobId}/jobs/execute/schedules/{scheduleId}"
+      },
+      "patch": {
+        "summary": "Updates the specified CopyJob execute schedule.",
+        "description": "## Permissions\n\nThe caller must have *write* and *execute* permissions on the CopyJob item.\n\n## Required Delegated Scopes\n\n(CopyJob.Execute.All or Item.Execute.All) and (CopyJob.ReadWrite.All or Item.ReadWrite.All)\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "BackgroundJobs"
+        ],
+        "operationId": "BackgroundJobs_UpdateExecuteSchedule",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "copyJobId",
+            "description": "The CopyJob ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "scheduleId",
+            "description": "The CopyJob schedule ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "updateScheduleRequest",
+            "description": "The request payload for updating a CopyJob execute schedule.",
+            "schema": {
+              "$ref": "#/definitions/copyJob.UpdateCopyJobExecuteScheduleRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/copyJob.CopyJobExecuteSchedule"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InsufficientPrivileges - The caller does not have sufficient permissions to access the item.\n\n* ItemNotFound - The requested item ID was not found.\n\n* ScheduleNotFound - The requested schedule ID was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "update-execute-schedule",
+        "x-spotultra-spotultra-id": "798",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/copyJobs/{copyJobId}/jobs/execute/schedules/{scheduleId}"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/copyJobs/{copyJobId}/jobs/execute/instances": {
+      "get": {
+        "summary": "List execute job instances for the specified CopyJob.",
+        "description": "This API supports [pagination](/rest/api/fabric/articles/pagination).\n\n## Permissions\n\nThe caller must have a *viewer* workspace role.\n\n## Required Delegated Scopes\n\nCopyJob.Read.All or CopyJob.ReadWrite.All or Item.Read.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "BackgroundJobs"
+        ],
+        "operationId": "BackgroundJobs_ListExecuteJobInstances",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "copyJobId",
+            "description": "The CopyJob ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/copyJob.CopyJobExecuteJobInstances"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InsufficientPrivileges - The caller does not have sufficient permissions to access the item.\n\n* ItemNotFound - The requested item ID was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list-execute-instances",
+        "x-spotultra-spotultra-id": "761",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/copyJobs/{copyJobId}/jobs/execute/instances"
+      },
+      "post": {
+        "summary": "Run an on-demand execute job instance.",
+        "description": "## Permissions\n\nThe caller must have a *member* or higher workspace role.\n\n## Required Delegated Scopes\n\n- Specific scope: CopyJob.Execute.All or Item.Execute.All\n\nFor more information about scopes, see: [scopes article](/rest/api/fabric/articles/scopes).\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "BackgroundJobs"
+        ],
+        "operationId": "BackgroundJobs_RunOnDemandExecute",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "copyJobId",
+            "description": "The CopyJob ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Request accepted, job execution is in progress.\n\n---\n**Headers:**\n\n**Location** `string` - The URL to the job instance resource.\n\n**Retry-After** `integer` - The number of seconds the client should wait before polling the job status for the first time. Clients must use this value to determine when to check the job status and should wait at least this many seconds before the first status poll.",
+            "x-spotultra-reconciliation-reads": [
+              {
+                "location_host": "api.fabric.microsoft.com",
+                "location_template": "/v1/workspaces/{workspaceId}/copyJobs/{copyJobId}/jobs/execute/instances/{jobInstanceId}",
+                "location_query": [],
+                "target_plane": "Fabric",
+                "target_method": "GET",
+                "target_path": "/v1/workspaces/{workspaceId}/copyJobs/{copyJobId}/jobs/execute/instances/{jobInstanceId}",
+                "bindings": [
+                  {
+                    "from": "path:workspaceId",
+                    "to": "path:workspaceId"
+                  },
+                  {
+                    "from": "path:copyJobId",
+                    "to": "path:copyJobId"
+                  }
+                ],
+                "disposition": "poll",
+                "completion": {
+                  "path": "response:status",
+                  "pending_values": [
+                    "NotStarted",
+                    "InProgress"
+                  ],
+                  "succeeded_values": [
+                    "Completed",
+                    "Deduped"
+                  ],
+                  "failed_values": [
+                    "Failed",
+                    "Cancelled"
+                  ]
+                }
+              }
+            ]
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InsufficientPrivileges - The caller does not have sufficient permissions to run a job instance.\n\n* InvalidJobType - The requested job type is invalid.\n\n* TooManyRequestsForJobs - The caller requests too many on-demand job requests.\n\n* ItemNotFound - The requested item ID was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "run-execute",
+        "x-spotultra-spotultra-id": "815",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/copyJobs/{copyJobId}/jobs/execute/instances"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/copyJobs/{copyJobId}/jobs/execute/instances/{jobInstanceId}": {
+      "get": {
+        "summary": "Gets the specified CopyJob execute job instance.",
+        "description": "## Permissions\n\nThe caller must have *read* permission on the CopyJob item.\n\n## Required Delegated Scopes\n\nCopyJob.Read.All or CopyJob.ReadWrite.All or Item.Read.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "BackgroundJobs"
+        ],
+        "operationId": "BackgroundJobs_GetExecuteJobInstance",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "copyJobId",
+            "description": "The CopyJob ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "jobInstanceId",
+            "description": "The job instance ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.\n\n---\n**Headers:**\n\n**Retry-After** `integer` - The number of seconds to wait before checking the status of the job instance.",
+            "schema": {
+              "$ref": "#/definitions/copyJob.CopyJobExecuteJobInstance"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InsufficientPrivileges - The caller does not have sufficient permissions to access the item.\n\n* ItemNotFound - The requested item ID was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get-execute-instance",
+        "x-spotultra-spotultra-id": "762",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/copyJobs/{copyJobId}/jobs/execute/instances/{jobInstanceId}"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/copyJobs/{copyJobId}/jobs/execute/schedules": {
+      "get": {
+        "summary": "Lists execute schedules for the specified CopyJob.",
+        "description": "This API supports [pagination](/rest/api/fabric/articles/pagination).\n\n## Permissions\n\nThe caller must have *read* permission on the CopyJob item.\n\n## Required Delegated Scopes\n\nCopyJob.Read.All or CopyJob.ReadWrite.All or Item.Read.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "BackgroundJobs"
+        ],
+        "operationId": "BackgroundJobs_ListExecuteSchedules",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "copyJobId",
+            "description": "The CopyJob ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/copyJob.CopyJobExecuteSchedules"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InsufficientPrivileges - The caller does not have sufficient permissions to access the item.\n\n* ItemNotFound - The requested item ID was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list-execute-schedules",
+        "x-spotultra-spotultra-id": "763",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/copyJobs/{copyJobId}/jobs/execute/schedules"
+      },
+      "post": {
+        "summary": "Creates an execute schedule for the specified CopyJob.",
+        "description": "## Permissions\n\nThe caller must have *write* and *execute* permissions on the CopyJob item.\n\n## Required Delegated Scopes\n\n(CopyJob.Execute.All or Item.Execute.All) and (CopyJob.ReadWrite.All or Item.ReadWrite.All)\n\n## Limitations\n\nA CopyJob is subject to the platform limit on schedules per item across all job types. Disabled schedules count toward the limit.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "BackgroundJobs"
+        ],
+        "operationId": "BackgroundJobs_ScheduleExecute",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "copyJobId",
+            "description": "The CopyJob ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "createScheduleRequest",
+            "description": "The request payload for creating a CopyJob execute schedule.",
+            "schema": {
+              "$ref": "#/definitions/copyJob.CreateCopyJobExecuteScheduleRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successfully created the schedule.\n\n---\n**Headers:**\n\n**Location** `string` - The URL of the newly created schedule.",
+            "schema": {
+              "$ref": "#/definitions/copyJob.CopyJobExecuteSchedule"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InsufficientPrivileges - The caller does not have sufficient permissions to access the item.\n\n* ItemNotFound - The requested item ID was not found.\n\n* ScheduleExceedsLimit - The number of schedules created for the item exceeds the limit.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "schedule-execute",
+        "x-spotultra-spotultra-id": "816",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/copyJobs/{copyJobId}/jobs/execute/schedules"
+      }
+    }
+  },
+  "definitions": {
+    "copyJob.CopyJobs": {
+      "description": "A list of CopyJobs.",
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "A list of CopyJobs.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/copyJob.CopyJob"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "copyJob.CopyJob": {
+      "description": "A CopyJob object.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Item"
+        }
+      ]
+    },
+    "common.Item": {
+      "description": "An item object.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "id": {
+          "description": "The item ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "displayName": {
+          "description": "The item display name.",
+          "type": "string",
+          "readOnly": false
+        },
+        "description": {
+          "description": "The item description.",
+          "type": "string",
+          "readOnly": false
+        },
+        "type": {
+          "$ref": "#/definitions/common.ItemType"
+        },
+        "workspaceId": {
+          "description": "The workspace ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "folderId": {
+          "description": "The folder ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "tags": {
+          "description": "List of applied tags.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ItemTag"
+          },
+          "readOnly": true
+        },
+        "defaultIdentity": {
+          "$ref": "#/definitions/common.Principal"
+        },
+        "sensitivityLabel": {
+          "$ref": "#/definitions/common.SensitivityLabel"
+        },
+        "logicalId": {
+          "description": "The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        }
+      }
+    },
+    "common.ItemType": {
+      "description": "The type of the item. Additional item types may be added over time.",
+      "type": "string",
+      "enum": [
+        "Dashboard",
+        "Report",
+        "SemanticModel",
+        "PaginatedReport",
+        "Datamart",
+        "Lakehouse",
+        "Eventhouse",
+        "Environment",
+        "KQLDatabase",
+        "KQLQueryset",
+        "KQLDashboard",
+        "DataPipeline",
+        "Notebook",
+        "SparkJobDefinition",
+        "MLExperiment",
+        "MLModel",
+        "Warehouse",
+        "Eventstream",
+        "SQLEndpoint",
+        "MirroredWarehouse",
+        "MirroredDatabase",
+        "Reflex",
+        "GraphQLApi",
+        "MountedDataFactory",
+        "SQLDatabase",
+        "CopyJob",
+        "VariableLibrary",
+        "Dataflow",
+        "ApacheAirflowJob",
+        "WarehouseSnapshot",
+        "DigitalTwinBuilder",
+        "DigitalTwinBuilderFlow",
+        "MirroredAzureDatabricksCatalog",
+        "Map",
+        "AnomalyDetector",
+        "UserDataFunction",
+        "GraphModel",
+        "GraphQuerySet",
+        "SnowflakeDatabase",
+        "OperationsAgent",
+        "CosmosDBDatabase",
+        "Ontology",
+        "EventSchemaSet",
+        "DataAgent",
+        "MirroredCatalog",
+        "AppBackend",
+        "OrgApp",
+        "OrgAppAudience",
+        "DataBuildToolJob",
+        "AzureDatabricksStorage",
+        "PolicySet",
+        "Monitoring",
+        "DeploymentPlan",
+        "ShareSubscription",
+        "Share"
+      ],
+      "x-ms-enum": {
+        "name": "ItemType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Dashboard",
+            "description": "PowerBI dashboard."
+          },
+          {
+            "value": "Report",
+            "description": "PowerBI report."
+          },
+          {
+            "value": "SemanticModel",
+            "description": "PowerBI semantic model."
+          },
+          {
+            "value": "PaginatedReport",
+            "description": "PowerBI paginated report."
+          },
+          {
+            "value": "Datamart",
+            "description": "PowerBI datamart."
+          },
+          {
+            "value": "Lakehouse",
+            "description": "A lakehouse."
+          },
+          {
+            "value": "Eventhouse",
+            "description": "An eventhouse."
+          },
+          {
+            "value": "Environment",
+            "description": "An environment."
+          },
+          {
+            "value": "KQLDatabase",
+            "description": "A KQL database."
+          },
+          {
+            "value": "KQLQueryset",
+            "description": "A KQL queryset."
+          },
+          {
+            "value": "KQLDashboard",
+            "description": "A KQL dashboard."
+          },
+          {
+            "value": "DataPipeline",
+            "description": "A data pipeline."
+          },
+          {
+            "value": "Notebook",
+            "description": "A notebook."
+          },
+          {
+            "value": "SparkJobDefinition",
+            "description": "A spark job definition."
+          },
+          {
+            "value": "MLExperiment",
+            "description": "A machine learning experiment."
+          },
+          {
+            "value": "MLModel",
+            "description": "A machine learning model."
+          },
+          {
+            "value": "Warehouse",
+            "description": "A warehouse."
+          },
+          {
+            "value": "Eventstream",
+            "description": "An eventstream."
+          },
+          {
+            "value": "SQLEndpoint",
+            "description": "An SQL endpoint."
+          },
+          {
+            "value": "MirroredWarehouse",
+            "description": "A mirrored warehouse."
+          },
+          {
+            "value": "MirroredDatabase",
+            "description": "A mirrored database."
+          },
+          {
+            "value": "Reflex",
+            "description": "A Reflex."
+          },
+          {
+            "value": "GraphQLApi",
+            "description": "An API for GraphQL item."
+          },
+          {
+            "value": "MountedDataFactory",
+            "description": "A MountedDataFactory."
+          },
+          {
+            "value": "ApacheAirflowJob",
+            "description": "An ApacheAirflowJob."
+          },
+          {
+            "value": "SQLDatabase",
+            "description": "A SQLDatabase."
+          },
+          {
+            "value": "CopyJob",
+            "description": "A Copy job."
+          },
+          {
+            "value": "VariableLibrary",
+            "description": "A VariableLibrary."
+          },
+          {
+            "value": "MirroredAzureDatabricksCatalog",
+            "description": "A mirrored azure databricks catalog."
+          },
+          {
+            "value": "Dataflow",
+            "description": "A Dataflow."
+          },
+          {
+            "value": "WarehouseSnapshot",
+            "description": "A Warehouse snapshot."
+          },
+          {
+            "value": "DigitalTwinBuilder",
+            "description": "A DigitalTwinBuilder."
+          },
+          {
+            "value": "DigitalTwinBuilderFlow",
+            "description": "A Digital Twin Builder Flow."
+          },
+          {
+            "value": "AnomalyDetector",
+            "description": "An Anomaly Detector."
+          },
+          {
+            "value": "Map",
+            "description": "A Map."
+          },
+          {
+            "value": "Ontology",
+            "description": "An Ontology."
+          },
+          {
+            "value": "UserDataFunction",
+            "description": "A User Data Function."
+          },
+          {
+            "value": "GraphModel",
+            "description": "A GraphModel."
+          },
+          {
+            "value": "GraphQuerySet",
+            "description": "A Graph QuerySet."
+          },
+          {
+            "value": "SnowflakeDatabase",
+            "description": "A Snowflake Database to store Iceberg tables created from Snowflake account."
+          },
+          {
+            "value": "OperationsAgent",
+            "description": "A OperationsAgent."
+          },
+          {
+            "value": "CosmosDBDatabase",
+            "description": "A Cosmos DB Database."
+          },
+          {
+            "value": "EventSchemaSet",
+            "description": "An EventSchemaSet."
+          },
+          {
+            "value": "DataAgent",
+            "description": "A DataAgent."
+          },
+          {
+            "value": "MirroredCatalog",
+            "description": "A MirroredCatalog."
+          },
+          {
+            "value": "PolicySet",
+            "description": "A PolicySet."
+          },
+          {
+            "value": "AppBackend",
+            "description": "An AppBackend."
+          },
+          {
+            "value": "OrgApp",
+            "description": "An Org App."
+          },
+          {
+            "value": "OrgAppAudience",
+            "description": "An Org App Audience."
+          },
+          {
+            "value": "DataBuildToolJob",
+            "description": "A DataBuildToolJob."
+          },
+          {
+            "value": "AzureDatabricksStorage",
+            "description": "A OneLake-backed storage item for Azure Databricks."
+          },
+          {
+            "value": "Monitoring",
+            "description": "A Monitoring item."
+          },
+          {
+            "value": "DeploymentPlan",
+            "description": "A Deployment plan."
+          },
+          {
+            "value": "ShareSubscription",
+            "description": "A Share Subscription."
+          },
+          {
+            "value": "Share",
+            "description": "A share."
+          }
+        ]
+      },
+      "readOnly": false
+    },
+    "common.ItemTag": {
+      "type": "object",
+      "description": "Represents a tag applied on an item.",
+      "required": [
+        "id",
+        "displayName"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.AppliedTag"
+        }
+      ]
+    },
+    "common.AppliedTag": {
+      "type": "object",
+      "description": "Represents an applied tag.",
+      "required": [
+        "id",
+        "displayName"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The tag ID.",
+          "format": "uuid"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The name of the tag."
+        }
+      }
+    },
+    "common.Principal": {
+      "description": "Represents an identity or a Microsoft Entra group.",
+      "type": "object",
+      "required": [
+        "id",
+        "type"
+      ],
+      "discriminator": "type",
+      "properties": {
+        "id": {
+          "description": "The principal's ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": false
+        },
+        "displayName": {
+          "description": "The principal's display name.",
+          "type": "string",
+          "readOnly": true
+        },
+        "type": {
+          "description": "The type of the principal. Additional principal types may be added over time.",
+          "$ref": "#/definitions/common.PrincipalType",
+          "readOnly": false
+        }
+      }
+    },
+    "common.PrincipalType": {
+      "description": "The type of the principal. Additional principal types may be added over time.",
+      "type": "string",
+      "enum": [
+        "User",
+        "ServicePrincipal",
+        "Group",
+        "ServicePrincipalProfile",
+        "EntireTenant"
+      ],
+      "x-ms-enum": {
+        "name": "PrincipalType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "User",
+            "description": "Principal is a Microsoft Entra user principal."
+          },
+          {
+            "value": "ServicePrincipal",
+            "description": "Principal is a Microsoft Entra service principal."
+          },
+          {
+            "value": "Group",
+            "description": "Principal is a security group."
+          },
+          {
+            "value": "ServicePrincipalProfile",
+            "description": "Principal is a service principal profile."
+          },
+          {
+            "value": "EntireTenant",
+            "description": "Principal represents all tenant users."
+          }
+        ]
+      }
+    },
+    "common.EntireTenantPrincipal": {
+      "description": "Represents a tenant principal",
+      "type": "object",
+      "x-ms-discriminator-value": "EntireTenant",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ]
+    },
+    "common.GroupPrincipal": {
+      "description": "Represents a security group.",
+      "type": "object",
+      "x-ms-discriminator-value": "Group",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "groupDetails": {
+          "description": "Group specific details. Applicable when the principal type is `Group`.",
+          "type": "object",
+          "properties": {
+            "groupType": {
+              "description": "The type of the group. Additional group types may be added over time.",
+              "type": "string",
+              "enum": [
+                "Unknown",
+                "SecurityGroup",
+                "DistributionList"
+              ],
+              "x-ms-enum": {
+                "name": "GroupType",
+                "modelAsString": true,
+                "values": [
+                  {
+                    "value": "Unknown",
+                    "description": "Principal group type is unknown."
+                  },
+                  {
+                    "value": "SecurityGroup",
+                    "description": "Principal is a security group."
+                  },
+                  {
+                    "value": "DistributionList",
+                    "description": "Principal is a distribution list."
+                  }
+                ]
+              },
+              "readOnly": false
+            }
+          },
+          "readOnly": false
+        }
+      }
+    },
+    "common.ServicePrincipalPrincipal": {
+      "description": "Represents a Microsoft Entra service principal.",
+      "type": "object",
+      "x-ms-discriminator-value": "ServicePrincipal",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "servicePrincipalDetails": {
+          "description": "Service principal specific details. Applicable when the principal type is `ServicePrincipal`.",
+          "type": "object",
+          "properties": {
+            "aadAppId": {
+              "description": "The service principal's Microsoft Entra AppId.",
+              "type": "string",
+              "format": "uuid",
+              "readOnly": true
+            }
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "common.ServicePrincipalProfilePrincipal": {
+      "description": "Represents a service principal profile.",
+      "type": "object",
+      "x-ms-discriminator-value": "ServicePrincipalProfile",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "servicePrincipalProfileDetails": {
+          "description": "Service principal profile details. Applicable when the principal type is `ServicePrincipalProfile`.",
+          "type": "object",
+          "properties": {
+            "parentPrincipal": {
+              "description": "The service principal profile's parent principal.",
+              "$ref": "#/definitions/common.Principal",
+              "readOnly": false,
+              "type": "object"
+            }
+          },
+          "readOnly": false
+        }
+      }
+    },
+    "common.UserPrincipal": {
+      "description": "Represents a Microsoft Entra user principal.",
+      "type": "object",
+      "x-ms-discriminator-value": "User",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "userDetails": {
+          "description": "User principal specific details. Applicable when the principal type is `User`.",
+          "type": "object",
+          "properties": {
+            "userPrincipalName": {
+              "description": "The user principal name.",
+              "type": "string",
+              "readOnly": true
+            }
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "common.SensitivityLabel": {
+      "type": "object",
+      "description": "Represents a sensitivity label applied to an item.",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The sensitivity label ID.",
+          "format": "uuid"
+        }
+      }
+    },
+    "common.PaginatedResponse": {
+      "properties": {
+        "continuationToken": {
+          "type": "string",
+          "description": "The token for the next result set batch. If there are no more records, it's removed from the response."
+        },
+        "continuationUri": {
+          "type": "string",
+          "description": "The URI of the next result set batch. If there are no more records, it's removed from the response."
+        }
+      }
+    },
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "description": "The error related resource details.",
+          "$ref": "#/definitions/common.ErrorRelatedResource",
+          "readOnly": true
+        },
+        "parameters": {
+          "description": "Structured parameters providing additional machine-readable context about the error.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorParameter"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      }
+    },
+    "copyJob.CreateCopyJobRequest": {
+      "description": "Create CopyJob request payload.",
+      "required": [
+        "displayName"
+      ],
+      "properties": {
+        "displayName": {
+          "description": "The CopyJob display name. The display name must follow naming rules according to item type.",
+          "type": "string",
+          "readOnly": false
+        },
+        "description": {
+          "description": "The CopyJob description. Maximum length is 256 characters.",
+          "type": "string",
+          "readOnly": false
+        },
+        "folderId": {
+          "description": "The folder ID. If not specified or null, the CopyJob is created with the workspace as its folder.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": false
+        },
+        "definition": {
+          "$ref": "#/definitions/copyJob.CopyJobDefinition"
+        },
+        "sensitivityLabelSettings": {
+          "$ref": "#/definitions/common.SensitivityLabelSettings"
+        }
+      }
+    },
+    "copyJob.CopyJobDefinition": {
+      "description": "CopyJob public definition object. Refer to this [article](/rest/api/fabric/articles/item-management/definitions/copyjob-definition) for more details on the structure of the CopyJob definition.",
+      "type": "object",
+      "required": [
+        "parts"
+      ],
+      "properties": {
+        "format": {
+          "description": "The format of the copy job definition.",
+          "type": "string",
+          "readOnly": false
+        },
+        "parts": {
+          "description": "A list of definition parts.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/copyJob.CopyJobDefinitionPart"
+          },
+          "readOnly": false
+        }
+      }
+    },
+    "copyJob.CopyJobDefinitionPart": {
+      "description": "CopyJob definition part object.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "The CopyJob public definition part path.",
+          "type": "string",
+          "readOnly": false
+        },
+        "payload": {
+          "description": "The CopyJob public definition part payload.",
+          "type": "string",
+          "readOnly": false
+        },
+        "payloadType": {
+          "$ref": "#/definitions/common.PayloadType"
+        }
+      }
+    },
+    "common.PayloadType": {
+      "description": "The type of the definition part payload. Additional payload types may be added over time.",
+      "type": "string",
+      "enum": [
+        "InlineBase64"
+      ],
+      "x-ms-enum": {
+        "name": "PayloadType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "InlineBase64",
+            "description": "Inline Base 64."
+          }
+        ]
+      },
+      "readOnly": false
+    },
+    "common.SensitivityLabelSettings": {
+      "description": "The sensitivity label settings.",
+      "type": "object",
+      "required": [
+        "labelId"
+      ],
+      "properties": {
+        "labelId": {
+          "description": "The sensitivity label ID.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "sensitivityLabelApplyStrategy": {
+          "$ref": "#/definitions/common.SensitivityLabelApplyStrategy"
+        }
+      }
+    },
+    "common.SensitivityLabelApplyStrategy": {
+      "description": "The strategy for applying the sensitivity label. The default value is ApplyOrFail. Additional types may be added over time.",
+      "type": "string",
+      "enum": [
+        "ApplyOrFail",
+        "Ignore"
+      ],
+      "x-ms-enum": {
+        "name": "SensitivityLabelApplyStrategy",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "ApplyOrFail",
+            "description": "Apply the sensitivity label or fail the operation if it cannot be applied."
+          },
+          {
+            "value": "Ignore",
+            "description": "Ignore the sensitivity label if it cannot be applied and proceed with the operation without applying the label."
+          }
+        ]
+      }
+    },
+    "copyJob.UpdateCopyJobRequest": {
+      "description": "Update CopyJob request.",
+      "properties": {
+        "displayName": {
+          "description": "The CopyJob display name. The display name must follow naming rules according to item type.",
+          "type": "string",
+          "readOnly": false
+        },
+        "description": {
+          "description": "The CopyJob description. Maximum length is 256 characters.",
+          "type": "string",
+          "readOnly": false
+        }
+      }
+    },
+    "copyJob.CopyJobDefinitionResponse": {
+      "description": "CopyJob public definition response.",
+      "required": [
+        "definition"
+      ],
+      "properties": {
+        "definition": {
+          "$ref": "#/definitions/copyJob.CopyJobDefinition"
+        }
+      }
+    },
+    "copyJob.UpdateCopyJobDefinitionRequest": {
+      "description": "Update CopyJob public definition request payload.",
+      "required": [
+        "definition"
+      ],
+      "properties": {
+        "definition": {
+          "$ref": "#/definitions/copyJob.CopyJobDefinition"
+        }
+      }
+    },
+    "copyJob.CopyJobEntityResetPayload": {
+      "description": "A list of CopyJobEntities to reset.",
+      "type": "object",
+      "properties": {
+        "resetAllCopyJobEntities": {
+          "description": "Whether to reset all CopyJob entities.",
+          "type": "boolean"
+        },
+        "copyJobEntitiesToReset": {
+          "description": "A list of CopyJob entities to reset.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/copyJob.CopyJobEntityReset"
+          }
+        }
+      }
+    },
+    "copyJob.CopyJobEntityReset": {
+      "description": "The Id of a CopyJobEntity to reset.",
+      "type": "object",
+      "properties": {
+        "copyJobEntityId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "common.ErrorParameter": {
+      "description": "A structured parameter providing additional machine-readable context about an error.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The parameter identifier.",
+          "readOnly": true
+        },
+        "value": {
+          "type": "string",
+          "description": "The parameter value.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human-readable description of the parameter's meaning.",
+          "readOnly": true
+        }
+      }
+    },
+    "copyJob.CopyJobExecuteJobInstances": {
+      "description": "A list of CopyJob execute job instances.",
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ],
+      "properties": {
+        "value": {
+          "description": "A list of CopyJob execute job instances.",
+          "type": "array",
+          "readOnly": true,
+          "items": {
+            "$ref": "#/definitions/copyJob.CopyJobExecuteJobInstance"
+          }
+        }
+      }
+    },
+    "copyJob.CopyJobExecuteJobInstance": {
+      "description": "A CopyJob execute job instance.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/platform.ItemJobInstance"
+        }
+      ]
+    },
+    "platform.ItemJobInstance": {
+      "description": "An object representing item job instance",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Job instance Id",
+          "type": "string",
+          "format": "uuid"
+        },
+        "itemId": {
+          "description": "Item Id",
+          "type": "string",
+          "format": "uuid"
+        },
+        "jobType": {
+          "description": "Job type",
+          "type": "string"
+        },
+        "invokeType": {
+          "description": "The item job invoke type. Additional invokeTypes may be added over time.",
+          "type": "string",
+          "enum": [
+            "Scheduled",
+            "Manual"
+          ],
+          "x-ms-enum": {
+            "name": "InvokeType",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "Scheduled",
+                "description": "Job is scheduled"
+              },
+              {
+                "value": "Manual",
+                "description": "Job is invoked manually"
+              }
+            ]
+          }
+        },
+        "status": {
+          "description": "The item job status. Additional statuses may be added over time.",
+          "type": "string",
+          "enum": [
+            "NotStarted",
+            "InProgress",
+            "Completed",
+            "Failed",
+            "Cancelled",
+            "Deduped"
+          ],
+          "x-ms-enum": {
+            "name": "ItemJobStatus",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "NotStarted",
+                "description": "Job not started"
+              },
+              {
+                "value": "InProgress",
+                "description": "Job in progress"
+              },
+              {
+                "value": "Completed",
+                "description": "Job completed"
+              },
+              {
+                "value": "Failed",
+                "description": "Job failed"
+              },
+              {
+                "value": "Cancelled",
+                "description": "Job cancelled"
+              },
+              {
+                "value": "Deduped",
+                "description": "A job instance of the same job type is already running and this job instance is skipped"
+              }
+            ]
+          }
+        },
+        "rootActivityId": {
+          "description": "Root activity id to trace requests across services",
+          "type": "string",
+          "format": "uuid"
+        },
+        "startTimeUtc": {
+          "description": "Job start time in UTC",
+          "type": "string"
+        },
+        "endTimeUtc": {
+          "description": "Job end time in UTC",
+          "type": "string"
+        },
+        "failureReason": {
+          "description": "Error response when job is failed",
+          "$ref": "#/definitions/common.ErrorResponse"
+        }
+      }
+    },
+    "copyJob.CopyJobExecuteSchedules": {
+      "description": "A list of CopyJob execute schedules.",
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ],
+      "properties": {
+        "value": {
+          "description": "A list of CopyJob execute schedules.",
+          "type": "array",
+          "readOnly": true,
+          "items": {
+            "$ref": "#/definitions/copyJob.CopyJobExecuteSchedule"
+          }
+        }
+      }
+    },
+    "copyJob.CopyJobExecuteSchedule": {
+      "description": "A CopyJob execute schedule.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/job_scheduling.BaseItemSchedule"
+        }
+      ]
+    },
+    "job_scheduling.BaseItemSchedule": {
+      "description": "Item schedule.",
+      "type": "object",
+      "required": [
+        "id",
+        "enabled"
+      ],
+      "properties": {
+        "id": {
+          "description": "The schedule ID.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "enabled": {
+          "description": "Whether this schedule is enabled. True - Enabled, False - Disabled.",
+          "type": "boolean"
+        },
+        "createdDateTime": {
+          "description": "The created time stamp of this schedule in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "configuration": {
+          "description": "The actual data contains the time/weekdays of this schedule.",
+          "$ref": "#/definitions/job_scheduling.ScheduleConfig"
+        },
+        "owner": {
+          "description": "The user identity that created this schedule or last modified it.",
+          "$ref": "#/definitions/common.Principal"
+        }
+      }
+    },
+    "job_scheduling.ScheduleConfig": {
+      "description": "Item schedule plan detail settings.",
+      "type": "object",
+      "discriminator": "type",
+      "required": [
+        "type",
+        "startDateTime",
+        "endDateTime",
+        "localTimeZoneId"
+      ],
+      "properties": {
+        "type": {
+          "description": "The type of schedule configuration. Additional types may be added over time.",
+          "type": "string",
+          "enum": [
+            "Cron",
+            "Daily",
+            "Weekly",
+            "Monthly"
+          ],
+          "x-ms-enum": {
+            "name": "ScheduleType",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "Cron",
+                "description": "Triggers a job periodically."
+              },
+              {
+                "value": "Daily",
+                "description": "Triggers a job daily."
+              },
+              {
+                "value": "Weekly",
+                "description": "Triggers a job weekly."
+              },
+              {
+                "value": "Monthly",
+                "description": "Triggers a job monthly."
+              }
+            ]
+          }
+        },
+        "startDateTime": {
+          "description": "The start time for this schedule. If the start time is in the past, it will trigger a job instantly. The time is in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "endDateTime": {
+          "description": "The end time for this schedule. The end time must be later than the start time. It has to be in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "localTimeZoneId": {
+          "description": "The time zone identifier registry on local computer for windows, see [Default Time Zones](/windows-hardware/manufacture/desktop/default-time-zones)",
+          "type": "string"
+        }
+      }
+    },
+    "job_scheduling.CronScheduleConfig": {
+      "type": "object",
+      "x-ms-discriminator-value": "Cron",
+      "allOf": [
+        {
+          "$ref": "#/definitions/job_scheduling.ScheduleConfig"
+        }
+      ],
+      "required": [
+        "interval"
+      ],
+      "properties": {
+        "interval": {
+          "description": "The time interval in minutes. A number between 1 and 5270400 (10 years).",
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 5270400
+        }
+      }
+    },
+    "job_scheduling.DailyScheduleConfig": {
+      "type": "object",
+      "x-ms-discriminator-value": "Daily",
+      "allOf": [
+        {
+          "$ref": "#/definitions/job_scheduling.ScheduleConfig"
+        }
+      ],
+      "required": [
+        "times"
+      ],
+      "properties": {
+        "times": {
+          "description": "A list of time slots in the hh:mm format. The maximum time slots you can use is 100.",
+          "type": "array",
+          "items": {
+            "description": "Time slots in the hh:mm format.",
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        }
+      }
+    },
+    "job_scheduling.WeeklyScheduleConfig": {
+      "type": "object",
+      "x-ms-discriminator-value": "Weekly",
+      "allOf": [
+        {
+          "$ref": "#/definitions/job_scheduling.ScheduleConfig"
+        }
+      ],
+      "required": [
+        "times",
+        "weekdays"
+      ],
+      "properties": {
+        "times": {
+          "description": "A list of time slots in the hh:mm format. The maximum time slots you can use is 100.",
+          "type": "array",
+          "items": {
+            "description": "Time slots in the hh:mm format.",
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "weekdays": {
+          "description": "A list of weekdays, at most seven elements are allowed.",
+          "type": "array",
+          "items": {
+            "description": "Days of the week",
+            "type": "string",
+            "$ref": "#/definitions/job_scheduling.DayOfWeek"
+          },
+          "minItems": 1,
+          "maxItems": 7
+        }
+      }
+    },
+    "job_scheduling.DayOfWeek": {
+      "description": "Days of the week",
+      "type": "string",
+      "enum": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ],
+      "x-ms-enum": {
+        "name": "DayOfWeek",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Monday",
+            "description": "Monday"
+          },
+          {
+            "value": "Tuesday",
+            "description": "Tuesday"
+          },
+          {
+            "value": "Wednesday",
+            "description": "Wednesday"
+          },
+          {
+            "value": "Thursday",
+            "description": "Thursday"
+          },
+          {
+            "value": "Friday",
+            "description": "Friday"
+          },
+          {
+            "value": "Saturday",
+            "description": "Saturday"
+          },
+          {
+            "value": "Sunday",
+            "description": "Sunday"
+          }
+        ]
+      }
+    },
+    "job_scheduling.MonthlyScheduleConfig": {
+      "type": "object",
+      "x-ms-discriminator-value": "Monthly",
+      "allOf": [
+        {
+          "$ref": "#/definitions/job_scheduling.ScheduleConfig"
+        }
+      ],
+      "required": [
+        "recurrence",
+        "occurrence",
+        "times"
+      ],
+      "properties": {
+        "recurrence": {
+          "description": "Specifies the monthly job repeat interval. For example, when set to 1 the job is triggered every month.",
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "occurrence": {
+          "description": "A date for triggering the job.",
+          "type": "object",
+          "$ref": "#/definitions/job_scheduling.MonthlyOccurrence"
+        },
+        "times": {
+          "description": "A list of time slots in the hh:mm format. The maximum time slots you can use is 100.",
+          "type": "array",
+          "items": {
+            "description": "Time slots in the hh:mm format.",
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        }
+      }
+    },
+    "job_scheduling.MonthlyOccurrence": {
+      "type": "object",
+      "description": "Specifies the day for triggering jobs",
+      "discriminator": "occurrenceType",
+      "required": [
+        "occurrenceType"
+      ],
+      "properties": {
+        "occurrenceType": {
+          "description": "An enumerator that lists the day for triggering jobs. Additional types may be added over time.",
+          "type": "string",
+          "enum": [
+            "DayOfMonth",
+            "OrdinalWeekday"
+          ],
+          "x-ms-enum": {
+            "name": "OccurrenceType",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "DayOfMonth",
+                "description": "A date."
+              },
+              {
+                "value": "OrdinalWeekday",
+                "description": "A day."
+              }
+            ]
+          }
+        }
+      }
+    },
+    "job_scheduling.DayOfMonth": {
+      "description": "Specifies a date to trigger the job. The value must be a valid date. Otherwise, it will be skipped.",
+      "type": "object",
+      "x-ms-discriminator-value": "DayOfMonth",
+      "allOf": [
+        {
+          "$ref": "#/definitions/job_scheduling.MonthlyOccurrence"
+        }
+      ],
+      "required": [
+        "dayOfMonth"
+      ],
+      "properties": {
+        "dayOfMonth": {
+          "description": "Specifies a date to trigger the job, using a value between 1 and 31. For example, 2 means the second day of the month. The date must be valid. If an invalid date is provided, such as February 31st, it will automatically skip to the month that includes the 31st day.",
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 31
+        }
+      }
+    },
+    "job_scheduling.OrdinalWeekday": {
+      "description": "Specifies the ordinal week and weekday to trigger the job. The value must be a valid date. Otherwise, it will be skipped.",
+      "type": "object",
+      "x-ms-discriminator-value": "OrdinalWeekday",
+      "allOf": [
+        {
+          "$ref": "#/definitions/job_scheduling.MonthlyOccurrence"
+        }
+      ],
+      "required": [
+        "weekIndex",
+        "weekday"
+      ],
+      "properties": {
+        "weekIndex": {
+          "description": "The week of the month.",
+          "type": "string",
+          "enum": [
+            "First",
+            "Second",
+            "Third",
+            "Fourth",
+            "Fifth"
+          ],
+          "x-ms-enum": {
+            "name": "WeekIndex",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "First",
+                "description": "First."
+              },
+              {
+                "value": "Second",
+                "description": "Second."
+              },
+              {
+                "value": "Third",
+                "description": "Third."
+              },
+              {
+                "value": "Fourth",
+                "description": "Fourth."
+              },
+              {
+                "value": "Fifth",
+                "description": "Fifth."
+              }
+            ]
+          }
+        },
+        "weekday": {
+          "description": "Week day for triggering jobs.",
+          "type": "string",
+          "$ref": "#/definitions/job_scheduling.DayOfWeek"
+        }
+      }
+    },
+    "copyJob.UpdateCopyJobExecuteScheduleRequest": {
+      "description": "The request payload for updating a CopyJob execute schedule.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/job_scheduling.BaseUpdateScheduleRequest"
+        }
+      ]
+    },
+    "job_scheduling.BaseUpdateScheduleRequest": {
+      "description": "Base update schedule request payload with common fields for all item types.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/job_scheduling.BaseScheduleRequest"
+        }
+      ]
+    },
+    "job_scheduling.BaseScheduleRequest": {
+      "description": "Base schedule request payload with common fields for all item types.",
+      "type": "object",
+      "required": [
+        "enabled",
+        "configuration"
+      ],
+      "properties": {
+        "enabled": {
+          "description": "Whether this schedule is enabled. True - Enabled, False - Disabled.",
+          "type": "boolean"
+        },
+        "configuration": {
+          "description": "The actual data contains the time/weekdays of this schedule.",
+          "$ref": "#/definitions/job_scheduling.ScheduleConfig"
+        }
+      }
+    },
+    "copyJob.CreateCopyJobExecuteScheduleRequest": {
+      "description": "The request payload for creating a CopyJob execute schedule.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/job_scheduling.BaseCreateScheduleRequest"
+        }
+      ]
+    },
+    "job_scheduling.BaseCreateScheduleRequest": {
+      "description": "Base create schedule request payload with common fields for all item types.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/job_scheduling.BaseScheduleRequest"
+        }
+      ]
+    }
+  }
+}

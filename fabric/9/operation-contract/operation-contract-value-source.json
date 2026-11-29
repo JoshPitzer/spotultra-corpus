@@ -1,0 +1,178 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "9",
+  "rules": "value-source-rules.json",
+  "content": [
+    {
+      "input": "body:autoScale",
+      "handed_over_by": [
+        {
+          "operation": "fabric/8",
+          "returns": "response:autoScale"
+        }
+      ]
+    },
+    {
+      "input": "body:dynamicExecutorAllocation",
+      "handed_over_by": [
+        {
+          "operation": "fabric/8",
+          "returns": "response:dynamicExecutorAllocation"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:capacityId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/1",
+        "collection": "/v1/capacities",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].sku",
+          "response:value[].region"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        }
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:poolId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/10",
+        "collection": "/v1/capacities/{capacityId}/spark/pools",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:capacityId",
+            "from": "path_parameters:capacityId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/11",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:capacityId",
+                "from_producer": "path_parameters:capacityId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "query_parameters:beta",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:name",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:nodeFamily",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 278
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:nodeSize",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 274
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:autoScale.enabled",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:autoScale.minNodeCount",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:autoScale.maxNodeCount",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:dynamicExecutorAllocation.enabled",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:dynamicExecutorAllocation.minExecutors",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:dynamicExecutorAllocation.maxExecutors",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    }
+  ]
+}

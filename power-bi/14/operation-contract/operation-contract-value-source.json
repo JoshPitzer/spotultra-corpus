@@ -1,0 +1,199 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "14",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "tenant",
+      "paging": {
+        "by": "offset",
+        "top": "query_parameters:$top",
+        "skip": "query_parameters:$skip"
+      },
+      "show": [
+        "response:value[].name"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].kind",
+          "compare": "fixed_values",
+          "enum_ref": 170,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].startTime",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].endTime",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].refreshCount",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].refreshFailures",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].averageDuration",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].medianDuration",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].refreshesPerDay",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].lastRefresh.refreshType",
+          "compare": "fixed_values",
+          "enum_ref": 158,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].lastRefresh.startTime",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].lastRefresh.endTime",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].lastRefresh.status",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].lastRefresh.refreshAttempts[].startTime",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].lastRefresh.refreshAttempts[].endTime",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].lastRefresh.refreshAttempts[].type",
+          "compare": "fixed_values",
+          "enum_ref": 157,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].refreshSchedule.days[]",
+          "compare": "fixed_values",
+          "enum_ref": 152,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].refreshSchedule.times[]",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].refreshSchedule.enabled",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].refreshSchedule.localTimeZoneId",
+          "compare": "value",
+          "basis": "ruling:CR-TIME-ZONE-PBI",
+          "reason": "A refresh schedule's time zone id is a Windows time zone name, compared as a value; it names no listed resource.",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].refreshSchedule.notifyOption",
+          "compare": "fixed_values",
+          "enum_ref": 156,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].configuredBy[]",
+          "compare": "value",
+          "applied": "after-reading"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:capacityId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/9",
+        "collection": "/v1.0/myorg/admin/capacities",
+        "scope": "tenant",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].sku",
+          "response:value[].region"
+        ],
+        "paging": {
+          "by": "none"
+        }
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "query_parameters:$expand",
+      "required": false,
+      "kind": "option",
+      "basis": "ruling:N-Q-OPTIONS",
+      "reason": "Expansion, filtering, selection, ordering, result limits, definition format and included extras shape what this call returns; the caller chooses them from the goal. No operation supplies them."
+    },
+    {
+      "member": "query_parameters:$filter",
+      "required": false,
+      "kind": "option",
+      "basis": "ruling:N-Q-OPTIONS",
+      "reason": "Expansion, filtering, selection, ordering, result limits, definition format and included extras shape what this call returns; the caller chooses them from the goal. No operation supplies them."
+    },
+    {
+      "member": "query_parameters:$top",
+      "required": true,
+      "kind": "runtime",
+      "source": {
+        "handled_by": "offset-paging"
+      },
+      "basis": "rule:offset-paging"
+    },
+    {
+      "member": "query_parameters:$skip",
+      "required": false,
+      "kind": "runtime",
+      "source": {
+        "handled_by": "offset-paging"
+      },
+      "basis": "rule:offset-paging"
+    }
+  ]
+}

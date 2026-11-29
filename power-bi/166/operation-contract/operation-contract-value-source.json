@@ -1,0 +1,143 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "166",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:groupId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/132",
+        "collection": "/v1.0/myorg/groups",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].logAnalyticsWorkspace.resourceGroup",
+          "response:value[].logAnalyticsWorkspace.resourceName"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/133",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:datasetId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/160",
+        "collection": "/v1.0/myorg/groups/{groupId}/datasets",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].configuredBy",
+          "response:value[].ContentProviderType",
+          "response:value[].createReportEmbedURL",
+          "response:value[].qnaEmbedURL",
+          "response:value[].webUrl",
+          "response:value[].targetStorageMode"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "path_parameters:groupId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "power-bi/161",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:groupId",
+                "from_producer": "path_parameters:groupId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:gatewayObjectId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/121",
+        "collection": "/v1.0/myorg/gateways",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].type",
+          "response:value[].gatewayStatus"
+        ],
+        "paging": {
+          "by": "none"
+        }
+      },
+      "basis": "ruling:R-PBI-GATEWAY",
+      "reason": "A gateway object id identifies a gateway; the gateways collection is its owning list."
+    },
+    {
+      "member": "body:datasourceObjectIds",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/123",
+        "collection": "/v1.0/myorg/gateways/{gatewayId}/datasources",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].datasourceName",
+        "match_on": [
+          "response:value[].datasourceName",
+          "response:value[].datasourceType"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:gatewayId",
+            "from": "body:gatewayObjectId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "power-bi/124",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "ruling:M-PBI-BIND-DATASOURCES-DATASET-GROUP",
+      "reason": "Each data source to bind is a data source of the gateway chosen in gatewayObjectId; that gateway's data sources list returns them.",
+      "many": {
+        "element": "each element",
+        "fill": "either"
+      }
+    }
+  ]
+}

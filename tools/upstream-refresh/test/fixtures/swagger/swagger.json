@@ -1,0 +1,53 @@
+{
+  "swagger": "2.0",
+  "basePath": "/v1",
+  "paths": {
+    "/workspaces/{workspaceId}/widgets": {
+      "parameters": [{ "$ref": "common.json#/parameters/WorkspaceId" }],
+      "get": {
+        "operationId": "Widgets_ListWidgets",
+        "summary": "Lists widgets.",
+        "description": "This API supports pagination.",
+        "parameters": [{ "in": "query", "name": "continuationToken", "type": "string" }],
+        "responses": {
+          "200": { "description": "OK", "schema": { "$ref": "#/definitions/Widgets" } },
+          "429": { "$ref": "common.json#/responses/TooManyRequests" },
+          "default": { "description": "Error" }
+        }
+      },
+      "post": {
+        "operationId": "Widgets_CreateWidget",
+        "x-ms-long-running-operation": true,
+        "parameters": [{ "in": "body", "name": "request", "required": true, "schema": { "$ref": "#/definitions/CreateWidgetRequest" } }],
+        "responses": { "201": { "description": "Created", "schema": { "$ref": "#/definitions/Widget" } } }
+      }
+    }
+  },
+  "x-ms-paths": {
+    "/workspaces/{workspaceId}/widgets?beta=true": {
+      "get": {
+        "operationId": "Widgets_List_Widgets_(beta)",
+        "description": "> [!NOTE]\n> This API is part of a Beta release.\n\nThis beta API will be deprecated on **March 31, 2027**, and replaced by a stable version, available [here](/rest/api/fabric/widgets/list-widgets).",
+        "parameters": [
+          { "$ref": "common.json#/parameters/WorkspaceId" },
+          { "in": "query", "name": "beta", "type": "boolean", "required": true }
+        ],
+        "responses": { "200": { "description": "OK", "schema": { "$ref": "#/definitions/Widgets" } } }
+      }
+    }
+  },
+  "definitions": {
+    "Widgets": {
+      "properties": { "value": { "type": "array", "items": { "$ref": "#/definitions/Widget" } }, "continuationToken": { "type": "string" } },
+      "required": ["value"]
+    },
+    "Widget": {
+      "allOf": [{ "$ref": "common.json#/definitions/Item" }],
+      "properties": { "colour": { "type": "string" } }
+    },
+    "CreateWidgetRequest": {
+      "properties": { "displayName": { "type": "string" }, "colour": { "type": "string" } },
+      "required": ["displayName"]
+    }
+  }
+}

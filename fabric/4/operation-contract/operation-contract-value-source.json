@@ -1,0 +1,151 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "4",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "tenant",
+      "paging": {
+        "by": "continuation",
+        "uri": "response:continuationUri",
+        "token": "response:continuationToken",
+        "token_query_parameter": "continuationToken"
+      },
+      "show": [
+        "response:value[].delegateToWorkspace",
+        "response:value[].delegatedFrom",
+        "response:value[].enabled",
+        "response:value[].canSpecifySecurityGroups",
+        "response:value[].settingName",
+        "response:value[].title",
+        "response:value[].tenantSettingGroup"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].delegateToWorkspace",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].delegatedFrom",
+          "compare": "fixed_values",
+          "enum_ref": 16,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].settingName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].title",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].enabled",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].canSpecifySecurityGroups",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].enabledSecurityGroups[].graphId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-entra",
+            "basis": "ruling:N-B-ENTRA"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].enabledSecurityGroups[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].excludedSecurityGroups[].graphId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-entra",
+            "basis": "ruling:N-B-ENTRA"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].excludedSecurityGroups[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].tenantSettingGroup",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].properties[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].properties[].value",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].properties[].type",
+          "compare": "fixed_values",
+          "enum_ref": 17,
+          "meanings": {
+            "Boolean": [
+              "checkbox in the UI"
+            ]
+          },
+          "applied": "after-reading"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:capacityId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/9",
+        "collection": "/v1.0/myorg/admin/capacities",
+        "scope": "tenant",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].sku",
+          "response:value[].region"
+        ],
+        "paging": {
+          "by": "none"
+        }
+      },
+      "basis": "ruling:C-ADMIN-CAPACITY",
+      "reason": "The Fabric plane has no admin capacity list, and fabric/1 returns only capacities the caller can access, which defeats a tenant-wide admin consumer. power-bi/9 is the tenant-wide list of the same capacities: fabric/1's own disambiguation says to choose PowerBI 9 'when you're a Fabric administrator and need the full tenant-wide capacity inventory, including capacities you don't personally administer', and contrasts it as listing 'every capacity in the tenant' of the resource fabric/1 lists for the caller."
+    }
+  ]
+}

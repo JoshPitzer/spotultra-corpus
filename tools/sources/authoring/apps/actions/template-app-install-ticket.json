@@ -1,0 +1,132 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — apps / template-app-install-ticket",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for template-app-install-ticket operations in the apps API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1.0/myorg/CreateTemplateAppInstallTicket": {
+      "post": {
+        "tags": [
+          "TemplateApps"
+        ],
+        "summary": "Generates an installation ticket for the [automated install flow](/power-bi/connect-data/template-apps-auto-install) of the specified template app.",
+        "description": "\n## Permissions\n\nThe caller must use service principal for authentication. For more information, see [Embed Power BI content with service principal](/power-bi/developer/embed-service-principal) and [Considerations and limitations](/power-bi/developer/embedded/embed-service-principal#considerations-and-limitations).\n\n## Limitations\n\n- The tenant making this API call *must* own the specified template app.\n- The template app must either be published to Microsoft AppSource, or, both the ticket creator and the end-user installing with the ticket must have explicit access to the app.\n- All query parameters in the install ticket *must* be configured.\n<br><br>",
+        "operationId": "TemplateApps_CreateInstallTicket",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "requestParameters",
+            "description": "Create Install Ticket parameters",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CreateInstallTicketRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/InstallTicket"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "create",
+        "x-spotultra-spotultra-id": "3",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/CreateTemplateAppInstallTicket"
+      }
+    }
+  },
+  "definitions": {
+    "CreateInstallTicketRequest": {
+      "description": "A request to create a Power BI install ticket",
+      "properties": {
+        "installDetails": {
+          "type": "array",
+          "description": "List of install details",
+          "items": {
+            "$ref": "#/definitions/TemplateAppInstallDetails"
+          }
+        }
+      }
+    },
+    "TemplateAppInstallDetails": {
+      "required": [
+        "appId",
+        "packageKey",
+        "ownerTenantId"
+      ],
+      "description": "The install details for a Power BI template app",
+      "properties": {
+        "appId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The unique ID of the Power BI template app"
+        },
+        "packageKey": {
+          "type": "string",
+          "description": "The secure key for the Power BI template app version"
+        },
+        "ownerTenantId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The tenant ID of the Power BI template app owner"
+        },
+        "config": {
+          "$ref": "#/definitions/TemplateAppConfigurationRequest"
+        }
+      }
+    },
+    "TemplateAppConfigurationRequest": {
+      "description": "An automated install configuration for a Power BI template app (dictionary of name-value pairs)",
+      "properties": {
+        "configuration": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "example": {
+            "param1": "value1",
+            "param2": "value2"
+          }
+        }
+      }
+    },
+    "InstallTicket": {
+      "required": [
+        "ticket",
+        "ticketId",
+        "expiration"
+      ],
+      "description": "An automated install ticket for a Power BI template app",
+      "properties": {
+        "ticket": {
+          "type": "string",
+          "description": "Install ticket"
+        },
+        "ticketId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The unique ID of an install ticket. Audit logs can be used to correlate operations that use this ticket with the generate ticket operation."
+        },
+        "expiration": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The expiration date and time (UTC) of the ticket"
+        }
+      }
+    }
+  }
+}

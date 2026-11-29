@@ -1,0 +1,82 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "82",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "caller",
+      "paging": {
+        "by": "none"
+      },
+      "show": [
+        "response:value[].displayName"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].displayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].isReadOnly",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].appId",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/65",
+            "collection": "/v1.0/myorg/apps",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].name",
+            "match_on": [
+              "response:value[].name",
+              "response:value[].publishedBy"
+            ],
+            "paging": {
+              "by": "none"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].webUrl",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].embedUrl",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].id",
+          "compare": "child_list",
+          "child": {
+            "operation": "power-bi/86",
+            "records": "response:value[]",
+            "context": [
+              {
+                "input": "path_parameters:dashboardId",
+                "from_member": "response:value[].id"
+              }
+            ]
+          },
+          "applied": "after-reading",
+          "basis": "rule:child-list"
+        }
+      ]
+    }
+  ],
+  "members": []
+}

@@ -1,0 +1,177 @@
+{
+  "corpus": {
+    "layout": "../shared/corpus-layout/config.json",
+    "retired": "retired",
+    "replacedBy": "replaced_by",
+    "replacement": "operation"
+  },
+  "planes": {
+    "fabric": {
+      "specPlane": "Fabric"
+    },
+    "power-bi": {
+      "specPlane": "PowerBI"
+    },
+    "onelake": {
+      "specPlane": "OneLake"
+    },
+    "microsoft-graph": {
+      "specPlane": "Graph"
+    }
+  },
+  "release": {
+    "switches": [
+      "beta",
+      "preview"
+    ]
+  },
+  "formats": {
+    "swagger": {},
+    "learn-markdown": {
+      "pageKinds": {
+        "operation": "operation",
+        "other": [
+          "operationgroup"
+        ]
+      },
+      "sections": {
+        "parameters": "URI Parameters",
+        "headers": "Request Header",
+        "body": "Request Body",
+        "responses": "Responses",
+        "definitions": "Definitions"
+      }
+    }
+  },
+  "fetch": {
+    "retries": 4,
+    "backoffMs": 1000,
+    "requestTimeoutMs": 60000,
+    "gitTimeoutMs": 1800000
+  },
+  "comparison": {
+    "rulesVersion": 3,
+    "errorStatus": 400,
+    "maximumDropShare": 0.1
+  },
+  "sources": [
+    {
+      "id": "fabric-rest-api-specs",
+      "plane": "fabric",
+      "kind": "git",
+      "repository": "https://github.com/microsoft/fabric-rest-api-specs.git",
+      "ref": "main",
+      "format": "swagger",
+      "files": {
+        "glob": "*/swagger.json"
+      },
+      "match": "path-with-query",
+      "location": "https://github.com/microsoft/fabric-rest-api-specs/blob/{commit}/{file}",
+      "compare": [
+        "parameters",
+        "body",
+        "responses",
+        "longRunning",
+        "preview",
+        "subtypes",
+        "notice"
+      ]
+    },
+    {
+      "id": "power-bi-learn",
+      "plane": "power-bi",
+      "kind": "learn",
+      "toc": "https://learn.microsoft.com/en-us/rest/api/power-bi/toc.json",
+      "pageBase": "https://learn.microsoft.com/en-us/rest/api/power-bi/",
+      "format": "learn-markdown",
+      "match": "path",
+      "requestIntervalMs": 150,
+      "compare": [
+        "parameters",
+        "body",
+        "responses",
+        "preview",
+        "notice"
+      ]
+    },
+    {
+      "id": "azure-storage-specs",
+      "plane": "onelake",
+      "kind": "git",
+      "repository": "https://github.com/Azure/azure-rest-api-specs.git",
+      "ref": "main",
+      "sparse": [
+        "specification/storage/data-plane/BlobStorage",
+        "specification/storage/data-plane/DataLakeStorage"
+      ],
+      "format": "swagger",
+      "files": {
+        "list": [
+          "specification/storage/data-plane/BlobStorage/stable/{version}/generated_blob.json",
+          "specification/storage/data-plane/DataLakeStorage/stable/{version}/generated_datalake.json"
+        ],
+        "version": "2026-06-06"
+      },
+      "match": "operation-id",
+      "derived": {
+        "OneLakeStorage_GetBlobMetadata": "Blob_GetProperties",
+        "OneLakeStorage_HeadBlobMetadata": "Blob_GetProperties",
+        "OneLakeStorage_HeadContainerAcl": "Container_GetAccessPolicy",
+        "OneLakeStorage_HeadContainerMetadata": "Container_GetProperties",
+        "OneLakeStorage_HeadContainerProperties": "Container_GetProperties",
+        "OneLakeStorage_HeadAccountInformation": "Service_GetAccountInfo",
+        "OneLakeStorage_CreatePageBlob": "AppendBlob_Create",
+        "OneLakeStorage_CheckAccess": "Path_GetProperties"
+      },
+      "location": "https://github.com/Azure/azure-rest-api-specs/blob/{commit}/{file}",
+      "compare": [
+        "method",
+        "parameters",
+        "body",
+        "responses",
+        "notice"
+      ]
+    },
+    {
+      "id": "fabric-docs-table-apis",
+      "plane": "onelake",
+      "kind": "git",
+      "repository": "https://github.com/MicrosoftDocs/fabric-docs.git",
+      "ref": "main",
+      "sparse": [
+        "docs/onelake"
+      ],
+      "format": "endpoint-docs",
+      "files": {
+        "glob": "docs/onelake/table-apis/*.md"
+      },
+      "match": "path",
+      "bases": {
+        "<BaseUrl>": {
+          "iceberg": "/iceberg",
+          "delta": "/delta"
+        },
+        "https://onelake.table.fabric.microsoft.com": "",
+        "<TableReadBaseUrl>": "/{tableReadBaseUrl}"
+      },
+      "location": "https://github.com/MicrosoftDocs/fabric-docs/blob/{commit}/{file}",
+      "compare": []
+    }
+  ],
+  "lifecycle": {
+    "deprecationPatterns": [
+      "this (({release}) )?api( call)? (is|will be|has been) (deprecated|retired)"
+    ],
+    "noticePatterns": [
+      "^#+ *deprecation notice"
+    ],
+    "datePattern": "(January|February|March|April|May|June|July|August|September|October|November|December) (\\d{1,2}), (\\d{4})",
+    "previewPatterns": [
+      "part of a ({release}) release",
+      "\\(({release})\\)$"
+    ],
+    "linkPattern": "\\]\\(((?:/[a-z]{2}-[a-z]{2})?/rest/api/[^)\\s]+)\\)",
+    "window": 600,
+    "statementLength": 240
+  }
+}

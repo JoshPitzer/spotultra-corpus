@@ -1,0 +1,85 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "278",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:reportId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/273",
+        "collection": "/v1.0/myorg/reports",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].format",
+          "response:value[].webUrl",
+          "response:value[].embedUrl"
+        ],
+        "paging": {
+          "by": "none"
+        }
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:updateDetails[].connectionDetails.server",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:updateDetails[].connectionDetails.database",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:updateDetails[].datasourceName",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/283",
+        "collection": "/v1.0/myorg/reports/{reportId}/datasources",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].name",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].datasourceType",
+          "response:value[].connectionDetails.server",
+          "response:value[].connectionDetails.database",
+          "response:value[].connectionDetails.url",
+          "response:value[].connectionDetails.path",
+          "response:value[].connectionDetails.kind",
+          "response:value[].connectionDetails.account",
+          "response:value[].connectionDetails.domain",
+          "response:value[].connectionDetails.emailAddress",
+          "response:value[].connectionDetails.loginServer",
+          "response:value[].connectionDetails.classInfo"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:reportId",
+            "from": "path_parameters:reportId"
+          }
+        ]
+      },
+      "basis": "ruling:M-REPORT-DATASOURCE",
+      "reason": "The data source to update is an existing data source of the report, addressed by name; the report's data sources list returns each name.",
+      "many": {
+        "element": "each updateDetails[] element's datasourceName",
+        "fill": "either"
+      }
+    }
+  ]
+}

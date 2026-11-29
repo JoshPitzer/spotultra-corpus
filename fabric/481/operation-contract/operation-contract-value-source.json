@@ -1,0 +1,123 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "481",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:modelId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/474",
+        "collection": "/v1/workspaces/{workspaceId}/mlModels",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/475",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:defaultVersionName",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/482",
+        "collection": "/v1/workspaces/{workspaceId}/mlmodels/{modelId}/endpoint/versions",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].versionName",
+        "name": "response:value[].versionName",
+        "match_on": [
+          "response:value[].versionName",
+          "response:value[].failureDetails.errorCode",
+          "response:value[].failureDetails.relatedResource.resourceType"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          },
+          {
+            "input": "path_parameters:modelId",
+            "from": "path_parameters:modelId"
+          }
+        ]
+      },
+      "basis": "ruling:M-MLMODEL-DEFAULT-VERSION",
+      "reason": "The default version must be an existing endpoint version of the model; the endpoint versions list returns each version name."
+    },
+    {
+      "member": "body:defaultVersionAssignmentBehavior",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 285
+      },
+      "basis": "rule:enum-ref"
+    }
+  ]
+}

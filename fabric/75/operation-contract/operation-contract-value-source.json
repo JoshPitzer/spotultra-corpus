@@ -1,0 +1,70 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "75",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:gatewayId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/68",
+        "collection": "/v1/gateways",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].version",
+          "response:value[].virtualNetworkAzureResource.resourceGroupName",
+          "response:value[].virtualNetworkAzureResource.virtualNetworkName",
+          "response:value[].virtualNetworkAzureResource.subnetName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/69",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:gatewayMemberId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/74",
+        "collection": "/v1/gateways/{gatewayId}/members",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].version"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:gatewayId",
+            "from": "path_parameters:gatewayId"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "10",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "caller",
+      "paging": {
+        "by": "continuation",
+        "uri": "response:continuationUri",
+        "token": "response:continuationToken",
+        "token_query_parameter": "continuationToken"
+      },
+      "show": [
+        "response:value[].name"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].type",
+          "compare": "fixed_values",
+          "enum_ref": 5,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].nodeFamily",
+          "compare": "fixed_values",
+          "enum_ref": 3,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].nodeSize",
+          "compare": "fixed_values",
+          "enum_ref": 4,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].autoScale.enabled",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].autoScale.minNodeCount",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].autoScale.maxNodeCount",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].dynamicExecutorAllocation.enabled",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].dynamicExecutorAllocation.minExecutors",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].dynamicExecutorAllocation.maxExecutors",
+          "compare": "number",
+          "applied": "after-reading"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:capacityId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/1",
+        "collection": "/v1/capacities",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].sku",
+          "response:value[].region"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        }
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "query_parameters:beta",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    }
+  ]
+}

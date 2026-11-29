@@ -1,0 +1,160 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "310",
+  "operation": "Git_Connect",
+  "method": "POST",
+  "path": "/v1/workspaces/{workspaceId}/git/connect",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "delegated_only",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "body": {
+    "required": true,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "gitProviderDetails.gitProviderType",
+        "type": "string",
+        "required": true,
+        "enum_ref": 247
+      },
+      {
+        "name": "gitProviderDetails.repositoryName",
+        "type": "string",
+        "required": true,
+        "max_length": 128
+      },
+      {
+        "name": "gitProviderDetails.branchName",
+        "type": "string",
+        "required": true,
+        "max_length": 250
+      },
+      {
+        "name": "gitProviderDetails.directoryName",
+        "type": "string",
+        "required": true,
+        "max_length": 256
+      },
+      {
+        "name": "myGitCredentials.source",
+        "type": "string",
+        "required": false,
+        "enum_ref": 244
+      },
+      {
+        "name": "connectionSettings.additionalRolesAuthorizedToChangeBranch",
+        "type": "string",
+        "required": false,
+        "enum_ref": 330
+      },
+      {
+        "name": "gitProviderDetails.organizationName",
+        "type": "string",
+        "required": false,
+        "max_length": 100
+      },
+      {
+        "name": "gitProviderDetails.projectName",
+        "type": "string",
+        "required": false,
+        "max_length": 100
+      },
+      {
+        "name": "gitProviderDetails.ownerName",
+        "type": "string",
+        "required": false,
+        "max_length": 100
+      },
+      {
+        "name": "gitProviderDetails.customDomainName",
+        "type": "string",
+        "required": false,
+        "max_length": 100
+      },
+      {
+        "name": "myGitCredentials.connectionId",
+        "type": "string",
+        "required": false,
+        "format": "uuid"
+      }
+    ],
+    "discriminators": [
+      {
+        "path": "gitProviderDetails.gitProviderType",
+        "ownership": "person_owned",
+        "branches": [
+          {
+            "value": "AzureDevOps",
+            "members": [
+              "gitProviderDetails.organizationName",
+              "gitProviderDetails.projectName"
+            ],
+            "required": [
+              "gitProviderDetails.organizationName",
+              "gitProviderDetails.projectName"
+            ]
+          },
+          {
+            "value": "GitHub",
+            "members": [
+              "gitProviderDetails.ownerName",
+              "gitProviderDetails.customDomainName"
+            ],
+            "required": [
+              "gitProviderDetails.ownerName"
+            ]
+          }
+        ]
+      },
+      {
+        "path": "myGitCredentials.source",
+        "ownership": "person_owned",
+        "branches": [
+          {
+            "value": "Automatic",
+            "members": [],
+            "required": []
+          },
+          {
+            "value": "ConfiguredConnection",
+            "members": [
+              "myGitCredentials.connectionId"
+            ],
+            "required": [
+              "myGitCredentials.connectionId"
+            ]
+          }
+        ]
+      }
+    ],
+    "required_wrappers": [
+      {
+        "path": "gitProviderDetails",
+        "when": "always"
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        }
+      }
+    ]
+  }
+}

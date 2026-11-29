@@ -1,0 +1,153 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "195",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:groupId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/132",
+        "collection": "/v1.0/myorg/groups",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].logAnalyticsWorkspace.resourceGroup",
+          "response:value[].logAnalyticsWorkspace.resourceName"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/133",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "query_parameters:datasetDisplayName",
+      "required": true,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "query_parameters:nameConflict",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 192
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "query_parameters:skipReport",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "query_parameters:overrideReportLabel",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "query_parameters:overrideModelLabel",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "query_parameters:subfolderObjectId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/303",
+        "collection": "/v1/workspaces/{workspaceId}/folders",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:groupId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/304",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "ruling:M-PBI-IMPORT-SUBFOLDER-GROUP",
+      "reason": "Power BI workspace subfolders are the workspace's Fabric folders; the Fabric folders list of the same workspace returns them."
+    },
+    {
+      "member": "body:filePath",
+      "required": false,
+      "kind": "person",
+      "existing": "onedrive-file",
+      "basis": "ruling:M-EXISTING-ONEDRIVE-FILE",
+      "reason": "The value names an existing file in OneDrive for Business or SharePoint. No corpus operation lists those files; the person states the path or URL exactly."
+    },
+    {
+      "member": "body:connectionType",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 191
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:fileUrl",
+      "required": false,
+      "kind": "person",
+      "existing": "onedrive-file",
+      "basis": "ruling:M-EXISTING-ONEDRIVE-FILE",
+      "reason": "The value names an existing file in OneDrive for Business or SharePoint. No corpus operation lists those files; the person states the path or URL exactly.",
+      "form": {
+        "evidence": "The shared access signature URL of the temporary blob storage used to import large Power BI .pbix files between 1 GB and 10 GB in size."
+      }
+    }
+  ]
+}

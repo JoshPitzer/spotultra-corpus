@@ -1,0 +1,271 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "232",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "caller",
+      "paging": {
+        "by": "none"
+      },
+      "show": [
+        "response:value[].status"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].timestamp",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].goalId",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/222",
+            "collection": "/v1.0/myorg/groups/{groupId}/scorecards({scorecardId})/goals",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].name",
+            "match_on": [
+              "response:value[].name"
+            ],
+            "paging": {
+              "by": "none"
+            },
+            "context": [
+              {
+                "input": "path_parameters:groupId",
+                "from": "path_parameters:groupId"
+              },
+              {
+                "input": "path_parameters:scorecardId",
+                "from": "path_parameters:scorecardId"
+              }
+            ],
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].scorecardId",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/216",
+            "collection": "/v1.0/myorg/groups/{groupId}/scorecards",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].name",
+            "match_on": [
+              "response:value[].name"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:@odata.nextLink"
+            },
+            "context": [
+              {
+                "input": "path_parameters:groupId",
+                "from": "path_parameters:groupId"
+              }
+            ],
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].createdTime",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].lastModifiedTime",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].value",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].target",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].trend",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].forecast",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].status",
+          "compare": "fixed_values",
+          "values": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "meanings": {
+            "0": [
+              "Not started"
+            ],
+            "1": [
+              "On track"
+            ],
+            "2": [
+              "At risk"
+            ],
+            "3": [
+              "Behind"
+            ],
+            "4": [
+              "Overdue"
+            ],
+            "5": [
+              "Completed"
+            ]
+          },
+          "basis": "ruling:CR-NUMBER-GOAL-STATUS",
+          "reason": "A goal value's status is a code, not an amount, and its source lists the codes in a table ('The ID of the goal status', with the rows 0 Not started, 1 On track, 2 At risk, 3 Behind, 4 Overdue, 5 Completed). It is offered as those six values with the names the source gives them; below and above a code select nothing a person means.",
+          "applied": "after-reading"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:groupId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/132",
+        "collection": "/v1.0/myorg/groups",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].logAnalyticsWorkspace.resourceGroup",
+          "response:value[].logAnalyticsWorkspace.resourceName"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/133",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:scorecardId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/216",
+        "collection": "/v1.0/myorg/groups/{groupId}/scorecards",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:@odata.nextLink"
+        },
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "path_parameters:groupId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "power-bi/217",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:groupId",
+                "from_producer": "path_parameters:groupId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:goalId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/222",
+        "collection": "/v1.0/myorg/groups/{groupId}/scorecards({scorecardId})/goals",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "path_parameters:groupId"
+          },
+          {
+            "input": "path_parameters:scorecardId",
+            "from": "path_parameters:scorecardId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "power-bi/223",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:groupId",
+                "from_producer": "path_parameters:groupId"
+              },
+              {
+                "input": "path_parameters:scorecardId",
+                "from_producer": "path_parameters:scorecardId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "query_parameters:$expand",
+      "required": false,
+      "kind": "option",
+      "basis": "ruling:N-Q-OPTIONS",
+      "reason": "Expansion, filtering, selection, ordering, result limits, definition format and included extras shape what this call returns; the caller chooses them from the goal. No operation supplies them."
+    }
+  ]
+}

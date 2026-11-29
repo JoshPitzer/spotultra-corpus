@@ -1,0 +1,768 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "257",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:pipelineId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/252",
+        "collection": "/v1.0/myorg/pipelines",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/253",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:datasets[].sourceId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/262",
+        "collection": "/v1.0/myorg/pipelines/{pipelineId}/stages/{stageOrder}/artifacts",
+        "scope": "caller",
+        "records": "response:datasets[]",
+        "identity": "response:datasets[].artifactId",
+        "name": "response:datasets[].artifactDisplayName",
+        "match_on": [
+          "response:datasets[].artifactDisplayName"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:pipelineId",
+            "from": "path_parameters:pipelineId"
+          },
+          {
+            "input": "path_parameters:stageOrder",
+            "from": "body:sourceStageOrder"
+          }
+        ]
+      },
+      "basis": "ruling:M-PBI-257-DATASETS",
+      "reason": "Datasets to deploy are artifacts of the source stage; the source stage's artifacts list returns them.",
+      "many": {
+        "element": "each datasets[] element's sourceId",
+        "fill": "either",
+        "max_items": 300,
+        "max_items_basis": "ruling:EL-PBI-DEPLOY",
+        "max_items_evidence": "Limitations: Maximum 300 deployed items per request.",
+        "max_items_shared_with": [
+          "body:reports[].sourceId",
+          "body:dashboards[].sourceId",
+          "body:dataflows[].sourceId",
+          "body:datamarts[].sourceId"
+        ]
+      }
+    },
+    {
+      "member": "body:datasets[].options.allowCreateArtifact",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:datasets[].options.allowOverwriteArtifact",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:datasets[].options.allowSkipTilesWithMissingPrerequisites",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:datasets[].options.allowPurgeData",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:datasets[].options.allowTakeOver",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:datasets[].options.allowOverwriteTargetArtifactLabel",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:reports[].sourceId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/262",
+        "collection": "/v1.0/myorg/pipelines/{pipelineId}/stages/{stageOrder}/artifacts",
+        "scope": "caller",
+        "records": "response:reports[]",
+        "identity": "response:reports[].artifactId",
+        "name": "response:reports[].artifactDisplayName",
+        "match_on": [
+          "response:reports[].artifactDisplayName"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:pipelineId",
+            "from": "path_parameters:pipelineId"
+          },
+          {
+            "input": "path_parameters:stageOrder",
+            "from": "body:sourceStageOrder"
+          }
+        ]
+      },
+      "basis": "ruling:M-PBI-257-REPORTS",
+      "reason": "Reports to deploy are artifacts of the source stage; the source stage's artifacts list returns them.",
+      "many": {
+        "element": "each reports[] element's sourceId",
+        "fill": "either",
+        "max_items": 300,
+        "max_items_basis": "ruling:EL-PBI-DEPLOY",
+        "max_items_evidence": "Limitations: Maximum 300 deployed items per request.",
+        "max_items_shared_with": [
+          "body:datasets[].sourceId",
+          "body:dashboards[].sourceId",
+          "body:dataflows[].sourceId",
+          "body:datamarts[].sourceId"
+        ]
+      }
+    },
+    {
+      "member": "body:reports[].options.allowCreateArtifact",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:reports[].options.allowOverwriteArtifact",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:reports[].options.allowSkipTilesWithMissingPrerequisites",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:reports[].options.allowPurgeData",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:reports[].options.allowTakeOver",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:reports[].options.allowOverwriteTargetArtifactLabel",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:dashboards[].sourceId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/262",
+        "collection": "/v1.0/myorg/pipelines/{pipelineId}/stages/{stageOrder}/artifacts",
+        "scope": "caller",
+        "records": "response:dashboards[]",
+        "identity": "response:dashboards[].artifactId",
+        "name": "response:dashboards[].artifactDisplayName",
+        "match_on": [
+          "response:dashboards[].artifactDisplayName"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:pipelineId",
+            "from": "path_parameters:pipelineId"
+          },
+          {
+            "input": "path_parameters:stageOrder",
+            "from": "body:sourceStageOrder"
+          }
+        ]
+      },
+      "basis": "ruling:M-PBI-257-DASHBOARDS",
+      "reason": "Dashboards to deploy are artifacts of the source stage; the source stage's artifacts list returns them.",
+      "many": {
+        "element": "each dashboards[] element's sourceId",
+        "fill": "either",
+        "max_items": 300,
+        "max_items_basis": "ruling:EL-PBI-DEPLOY",
+        "max_items_evidence": "Limitations: Maximum 300 deployed items per request.",
+        "max_items_shared_with": [
+          "body:datasets[].sourceId",
+          "body:reports[].sourceId",
+          "body:dataflows[].sourceId",
+          "body:datamarts[].sourceId"
+        ]
+      }
+    },
+    {
+      "member": "body:dashboards[].options.allowCreateArtifact",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:dashboards[].options.allowOverwriteArtifact",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:dashboards[].options.allowSkipTilesWithMissingPrerequisites",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:dashboards[].options.allowPurgeData",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:dashboards[].options.allowTakeOver",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:dashboards[].options.allowOverwriteTargetArtifactLabel",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:dataflows[].sourceId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/262",
+        "collection": "/v1.0/myorg/pipelines/{pipelineId}/stages/{stageOrder}/artifacts",
+        "scope": "caller",
+        "records": "response:dataflows[]",
+        "identity": "response:dataflows[].artifactId",
+        "name": "response:dataflows[].artifactDisplayName",
+        "match_on": [
+          "response:dataflows[].artifactDisplayName"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:pipelineId",
+            "from": "path_parameters:pipelineId"
+          },
+          {
+            "input": "path_parameters:stageOrder",
+            "from": "body:sourceStageOrder"
+          }
+        ]
+      },
+      "basis": "ruling:M-PBI-257-DATAFLOWS",
+      "reason": "Dataflows to deploy are artifacts of the source stage; the source stage's artifacts list returns them.",
+      "many": {
+        "element": "each dataflows[] element's sourceId",
+        "fill": "either",
+        "max_items": 300,
+        "max_items_basis": "ruling:EL-PBI-DEPLOY",
+        "max_items_evidence": "Limitations: Maximum 300 deployed items per request.",
+        "max_items_shared_with": [
+          "body:datasets[].sourceId",
+          "body:reports[].sourceId",
+          "body:dashboards[].sourceId",
+          "body:datamarts[].sourceId"
+        ]
+      }
+    },
+    {
+      "member": "body:dataflows[].options.allowCreateArtifact",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:dataflows[].options.allowOverwriteArtifact",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:dataflows[].options.allowSkipTilesWithMissingPrerequisites",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:dataflows[].options.allowPurgeData",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:dataflows[].options.allowTakeOver",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:dataflows[].options.allowOverwriteTargetArtifactLabel",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:datamarts[].sourceId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/262",
+        "collection": "/v1.0/myorg/pipelines/{pipelineId}/stages/{stageOrder}/artifacts",
+        "scope": "caller",
+        "records": "response:datamarts[]",
+        "identity": "response:datamarts[].artifactId",
+        "name": "response:datamarts[].artifactDisplayName",
+        "match_on": [
+          "response:datamarts[].artifactDisplayName"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:pipelineId",
+            "from": "path_parameters:pipelineId"
+          },
+          {
+            "input": "path_parameters:stageOrder",
+            "from": "body:sourceStageOrder"
+          }
+        ]
+      },
+      "basis": "ruling:M-PBI-257-DATAMARTS",
+      "reason": "Datamarts to deploy are artifacts of the source stage; the source stage's artifacts list returns them.",
+      "many": {
+        "element": "each datamarts[] element's sourceId",
+        "fill": "either",
+        "max_items": 300,
+        "max_items_basis": "ruling:EL-PBI-DEPLOY",
+        "max_items_evidence": "Limitations: Maximum 300 deployed items per request.",
+        "max_items_shared_with": [
+          "body:datasets[].sourceId",
+          "body:reports[].sourceId",
+          "body:dashboards[].sourceId",
+          "body:dataflows[].sourceId"
+        ]
+      }
+    },
+    {
+      "member": "body:datamarts[].options.allowCreateArtifact",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:datamarts[].options.allowOverwriteArtifact",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:datamarts[].options.allowSkipTilesWithMissingPrerequisites",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:datamarts[].options.allowPurgeData",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:datamarts[].options.allowTakeOver",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:datamarts[].options.allowOverwriteTargetArtifactLabel",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:sourceStageOrder",
+      "required": true,
+      "kind": "fixed_values",
+      "basis": "rule:described-values",
+      "source": {
+        "values": [
+          0,
+          1,
+          2
+        ]
+      },
+      "meanings": {
+        "0": [
+          "Development"
+        ],
+        "1": [
+          "Test"
+        ],
+        "2": [
+          "Production"
+        ]
+      }
+    },
+    {
+      "member": "body:isBackwardDeployment",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:newWorkspace.name",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:newWorkspace.capacityId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/75",
+        "collection": "/v1.0/myorg/capacities",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].sku",
+          "response:value[].region"
+        ],
+        "paging": {
+          "by": "none"
+        }
+      },
+      "basis": "rule:identity-name-owner"
+    },
+    {
+      "member": "body:updateAppSettings.updateAppInTargetWorkspace",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:options.allowCreateArtifact",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:options.allowOverwriteArtifact",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:options.allowSkipTilesWithMissingPrerequisites",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:options.allowPurgeData",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:options.allowTakeOver",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:options.allowOverwriteTargetArtifactLabel",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:note",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    }
+  ]
+}

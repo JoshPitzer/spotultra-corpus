@@ -1,0 +1,34 @@
+---
+plane: PowerBI
+spotultra_id: "119"
+operation_id: Datasets_PostDatasetUser
+capability: user-access/dataset-users/post-user
+method: POST
+path: /v1.0/myorg/datasets/{datasetId}/users
+host: api.powerbi.com
+is_write: true
+document: evidence
+---
+
+# PowerBI 119 — Datasets_PostDatasetUser
+
+## Spec source
+
+`tools/sources/authoring/user-access/actions/dataset-users.json` — the operation located by `"x-spotultra-spotultra-id": "119"` on the PowerBI plane.
+
+## Documentation sources
+
+### `tools/sources/authoring/user-access/actions/dataset-users.json` (spec record)
+
+Grants the specified user's permissions to the specified dataset. (`paths["/v1.0/myorg/datasets/{datasetId}/users"]["post"].summary`)
+When user permissions to a dataset have been recently updated, the new permissions might not be immediately available through API calls. To refresh user permissions, use the Refresh User Permissions API call. (`paths["/v1.0/myorg/datasets/{datasetId}/users"]["post"].description`)
+Required Scope: Dataset.ReadWrite.All. (`paths["/v1.0/myorg/datasets/{datasetId}/users"]["post"].description`)
+Limitations: adding permissions to service principals (app principalType) isn't supported; caller must have ReadReshare permissions on the dataset; this API call can't be used to grant dataset Write permission on the dataset. (`paths["/v1.0/myorg/datasets/{datasetId}/users"]["post"].description`)
+
+### https://learn.microsoft.com/en-us/rest/api/power-bi/datasets/post-dataset-user
+
+Interface: `POST https://api.powerbi.com/v1.0/myorg/datasets/{datasetId}/users`.
+URI parameter: `datasetId` (path, required, string) — the dataset ID.
+Request body (`PostDatasetUserAccess`): `identifier` (required, UPN for User, otherwise object ID), `principalType` (required: None, User, Group, App), `datasetUserAccessRight` (required, one of Read, ReadReshare, ReadExplore, ReadReshareExplore).
+Sample requests are `POST /v1.0/myorg/datasets/{datasetId}/users` with a JSON body holding the three required string members `identifier`, `principalType` and `datasetUserAccessRight`, the same shape whatever kind of principal is granted access.
+200 OK response with no body.

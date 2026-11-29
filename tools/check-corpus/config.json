@@ -1,0 +1,227 @@
+{
+  "planes": [
+    { "directory": "fabric", "name": "Fabric" },
+    { "directory": "power-bi", "name": "PowerBI" },
+    { "directory": "onelake", "name": "OneLake" },
+    { "directory": "microsoft-graph", "name": "Graph" }
+  ],
+  "numeric_name": "^[1-9][0-9]*$",
+  "local_only": {
+    "names": "^(?:\\.DS_Store|Thumbs\\.db|desktop\\.ini|\\.idea|\\.vscode|.*~|.*\\.swp|.*\\.swo|.*\\.dump\\.json)$",
+    "folders": ["tools/sources/live-tests/", "docs/reports/"]
+  },
+  "operation_reference": { "before": "(?<![A-Za-z0-9/-])", "after": "(?![0-9])" },
+  "shape_types": { "separator": ":", "text": "text", "operation": "operation", "integer": "integer", "scalar": "scalar", "pattern": "pattern", "list": "list", "distinct": "distinct" },
+  "root": {
+    "index_keys": { "ids": "ids", "count": "count", "source": "path" },
+    "routing_header": { "document": "routing-index" },
+    "optional_files": ["capability-gaps.json"],
+    "gaps_header": { "document": "capability-gaps" },
+    "routing_keys": {
+      "entries": "entries",
+      "plane": "plane",
+      "method": "method",
+      "path": "path",
+      "id": "id",
+      "option_lists": ["options", "selector_options"],
+      "flag": "flag",
+      "flag_options": "options",
+      "flag_value": "value"
+    }
+  },
+  "capability_gaps": {
+    "file": "capability-gaps.json",
+    "shapes": {
+      "root": { "required": { "document": "text", "gaps": "list:gap" } },
+      "gap": {
+        "required": { "id": "text", "capability": "text", "phrases": "list:text", "statement": "text", "evidence": "list:evidence", "nearest": "list:nearest" },
+        "optional": { "not": "list:not" }
+      },
+      "evidence": { "required": { "source": "text", "says": "text" } },
+      "nearest": { "required": { "operation": "operation", "gives": "text" } },
+      "not": { "required": { "operation": "operation", "is": "text" } }
+    },
+    "non_empty_lists": ["gaps", "phrases", "evidence", "nearest"],
+    "operation_keys": ["nearest", "not"],
+    "word_separator": "[^\\p{L}\\p{N}]+",
+    "normalization": "NFKC",
+    "stemming": { "suffixes": ["ing", "ed", "es", "s"], "minimum_stem": 3, "kept_after": { "s": "s" }, "final_letter": "e" },
+    "source_pattern": "^https://\\S+$"
+  },
+  "generated_contract_format": {
+    "body": "body",
+    "root": "root",
+    "root_marker": "$root",
+    "members": "members",
+    "name": "name",
+    "type": "type",
+    "items": "items",
+    "array": "array",
+    "required": "required",
+    "required_wrappers": "required_wrappers",
+    "when": "when",
+    "path": "path",
+    "discriminators": "discriminators",
+    "branches": "branches",
+    "value": "value",
+    "ownership": "ownership",
+    "derived_value": "derived_value",
+    "enum_ref": "enum_ref",
+    "enum_placeholder": "enum",
+    "enum_values": "values",
+    "member_groups": "member_groups",
+    "choose": "choose",
+    "section_separator": ":",
+    "element": "[]",
+    "separator": "."
+  },
+  "operation": {
+    "file_roles": ["contract", "valueDirectory", "valueSource", "identity"],
+    "value_record": { "members": "members", "address": "member" },
+    "header_roles": {
+      "contract": { "document": "operation-contract" },
+      "valueDirectory": { "document": "operation-contract-value-directory" },
+      "identity": { "document": "operation-execution-identity" }
+    },
+    "identity_keys": { "plane": "plane", "id": "spotultra_id" },
+    "contract_keys": {
+      "response": "response",
+      "variants": "variants",
+      "always": "always",
+      "operation": "operation",
+      "method": "method",
+      "host": "host",
+      "effect": "effect",
+      "path_parameters": "path_parameters",
+      "query_parameters": "query_parameters"
+    },
+    "execution_identity_keys": ["operation", "execution_identity"],
+    "path_placeholder": "\\{([^{}]*)\\}",
+    "release_flag": { "type": "boolean", "values": ["true", "false"] },
+    "enum_ref_roles": ["contract", "valueDirectory"],
+    "card_extension": ".md",
+    "front_matter": {
+      "keys": ["plane", "spotultra_id", "operation_id", "capability", "method", "path", "host", "is_write", "document"],
+      "quoted": ["spotultra_id"],
+      "document": "document",
+      "path": "path",
+      "capability": "capability",
+      "capability_pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*/[a-z0-9]+(?:-[a-z0-9]+)*/[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "from_contract": { "operation_id": "operation", "method": "method", "host": "host" }
+    },
+    "write_flag": { "key": "is_write", "read_effect": "read", "read_methods": ["GET", "HEAD"] }
+  },
+  "enum": {
+    "identity_key": "id",
+    "mapping_keys": { "usage": "usage", "operation": "plane_id", "member": "member" },
+    "definition_keys": { "name": "name", "type": "type", "closed": "closed", "values": "values" },
+    "ref_key": "enum_ref",
+    "header_roles": {
+      "definition": { "document": "enum" },
+      "mapping": { "document": "enum-mapping" }
+    },
+    "register_table": {
+      "key": "id",
+      "columns": [
+        { "heading": "id" },
+        { "heading": "Name", "derived": "text", "source": "definition", "field": "name" },
+        { "heading": "Type", "derived": "text", "source": "definition", "field": "type" },
+        { "heading": "Closed", "derived": "boolean", "source": "definition", "field": "closed" },
+        { "heading": "Values", "derived": "count", "source": "definition", "field": "values" },
+        { "heading": "plane/ids", "derived": "operation_count", "source": "mapping", "field": "usage" },
+        { "heading": "Members", "derived": "count", "source": "mapping", "field": "usage" },
+        { "heading": "Status", "derived": "status", "source": "mapping", "field": "usage" }
+      ],
+      "status": { "used": "active", "unused": "retired" }
+    }
+  },
+  "retirement_config": "../shared/retirement/config.json",
+  "service_refusals": {
+    "key": "service_refusals",
+    "member": "member",
+    "entry": "service_refusal",
+    "shapes": {
+      "service_refusal": {
+        "required": { "member": "pattern:request_address", "values": "distinct:scalar", "http_status": "integer", "error_code": "text", "correction": "text" },
+        "optional": { "evidence": "text" }
+      }
+    },
+    "patterns": { "request_address": "^(?:path_parameters|query_parameters|header_parameters|body):.+$" }
+  },
+  "principal_pointers": {
+    "recorded": { "key": "sign_in_name", "operations": "operations" },
+    "object_id": { "kind": "gap", "gap": "external:microsoft-entra", "member": "[pP]rincipal\\.id$" },
+    "sign_in_name": { "kind": "person", "accepts_form": "user-principal-name", "member": "(?:^body:|\\.)(?:delegatedUser\\.)?emailAddress$" },
+    "same_change": {
+      "path_prefix": "^/v[0-9.]+(?:/myorg)?",
+      "placeholder": "{}",
+      "segments": [
+        { "object_id": "workspaces", "sign_in_name": "groups", "reason": "power-bi/245 what-it-does.md: a Power BI workspace (\"group\") identified by its workspace id" },
+        { "object_id": "deploymentPipelines", "sign_in_name": "pipelines", "reason": "fabric/36 disambiguation.md names power-bi/266 as the grant on the same deployment pipeline through the Power BI pipeline API" },
+        { "object_id": "roleAssignments", "sign_in_name": "users", "reason": "power-bi/245 what-it-does.md: each workspace is limited to 1,000 users or groups holding workspace roles; fabric/576 states the same limit for role assignments" }
+      ]
+    },
+    "summary": { "card_index": 0, "heading": "## What it does" },
+    "choice": { "card_index": 5, "phrase": "sign-in name" }
+  },
+  "sources": {
+    "full_path_key": "x-spotultra-full-path",
+    "body_parameter_location": "body",
+    "discriminator_key": "discriminator",
+    "reference_key": "$ref",
+    "definition_reference": "^#/definitions/(.+)$",
+    "definitions_key": "definitions"
+  },
+  "source_requirements": {
+    "exceptions_file": "tools/rulings/source-requirement-exceptions.json",
+    "exceptions_key": "exceptions",
+    "execution_identity_key": "execution_identity",
+    "keys": {
+      "object": "object",
+      "derived": "derived",
+      "uncontrolled": ["credential_input"],
+      "codes": {
+        "missing": "source_requirement_missing",
+        "widened": "source_subtype_widened",
+        "exceeded": "source_requirement_exceeded",
+        "exception_unused": "source_requirement_exception_unused",
+        "unrepresentable": "source_requirement_unrepresentable",
+        "group_mismatch": "source_member_group_mismatch"
+      }
+    }
+  },
+  "contract_controls": {
+    "keys": {
+      "credential": ["credential_input"]
+    },
+    "codes": {
+      "unresolved": "contract_control_unresolved",
+      "credential": "contract_control_on_credential",
+      "group": "contract_member_group_invalid"
+    },
+    "choose": ["exactly_one"],
+    "messages": {
+      "unresolved": "{what} {path} names no body member",
+      "credential": "{what} {path} is on a credential input",
+      "choice": "{shape} has {choose} {value}",
+      "distinct": "{shape} needs at least {minimum} distinct members",
+      "siblings": "{shape} are not sibling members",
+      "required": "{shape} holds {member}, which the contract always requires"
+    },
+    "minimum_group_members": 2
+  },
+  "citation_roots": ["tools/sources/"],
+  "citation_uri_scheme": "[A-Za-z][A-Za-z0-9+.-]*",
+  "citation_delimited_suffix": "[A-Za-z0-9._/ -]*[A-Za-z0-9_/-]",
+  "citation_suffix": "[A-Za-z0-9._/-]*[A-Za-z0-9_/-]",
+  "guid": {
+    "pattern": "[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}|[0-9A-Fa-f]{32,}",
+    "hash_lengths": [40, 64],
+    "allowlist": [
+      "00000000-0000-0000-0000-000000000000",
+      "431e8d7b-4a95-4c02-8ccd-6faef5ba1bd7",
+      "4b218778-e7a5-4d73-8187-f10824047715",
+      "f2d65699-dd22-4889-980c-15226deb0e1b"
+    ]
+  }
+}

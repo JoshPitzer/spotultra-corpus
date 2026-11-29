@@ -1,0 +1,136 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "400",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:kqlDatabaseId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/392",
+        "collection": "/v1/workspaces/{workspaceId}/kqlDatabases",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].properties.queryServiceUri",
+          "response:value[].properties.ingestionServiceUri"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/393",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:shortcutName",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/398",
+        "collection": "/v1/workspaces/{workspaceId}/kqlDatabases/{kqlDatabaseId}/shortcuts",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].name",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].target.oneLake.path",
+          "response:value[].target.amazonS3.subpath",
+          "response:value[].target.adlsGen2.subpath",
+          "response:value[].target.googleCloudStorage.subpath",
+          "response:value[].target.s3Compatible.subpath",
+          "response:value[].target.s3Compatible.bucket",
+          "response:value[].target.azureBlobStorage.subpath"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          },
+          {
+            "input": "path_parameters:kqlDatabaseId",
+            "from": "path_parameters:kqlDatabaseId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/399",
+            "returns": "response:name",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              },
+              {
+                "input": "path_parameters:kqlDatabaseId",
+                "from_producer": "path_parameters:kqlDatabaseId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    }
+  ]
+}

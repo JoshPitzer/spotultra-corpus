@@ -1,0 +1,569 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — semantic-models / dataset-datasources",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for dataset-datasources operations in the semantic-models API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1.0/myorg/datasets/{datasetId}/datasources": {
+      "get": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Returns a list of data sources for the specified dataset from **My workspace**.",
+        "description": "\n## Required Scope\n\nDataset.ReadWrite.All or Dataset.Read.All\n<br><br>",
+        "operationId": "Datasets_GetDatasources",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "datasetId",
+            "description": "The dataset ID",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Datasources"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "get-datasources",
+        "x-spotultra-spotultra-id": "101",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/datasets/{datasetId}/datasources"
+      }
+    },
+    "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/datasources": {
+      "get": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Returns a list of data sources for the specified dataset from the specified workspace.",
+        "description": "\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nDataset.ReadWrite.All or Dataset.Read.All\n## Limitations\n\n Caller must have Write permissions on the dataset.\n<br><br>",
+        "operationId": "Datasets_GetDatasourcesInGroup",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "datasetId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Datasources"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "get-datasources",
+        "x-spotultra-spotultra-id": "174",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/datasources"
+      }
+    },
+    "/v1.0/myorg/datasets/{datasetId}/Default.UpdateDatasources": {
+      "post": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Updates the data sources of the specified dataset from **My workspace**.",
+        "description": "\n> [!NOTE]\n> We recommend using [enhanced dataset metadata](/power-bi/connect-data/desktop-enhanced-dataset-metadata) with this API call.\n\n> [!IMPORTANT]\n>\n> - The original data source and the new data source must have the exact same schema.\n> - If you're using **enhanced dataset metadata**, refresh the dataset to get data from the new data sources.\n> - If you're not using **enhanced dataset metadata**, wait 30 minutes for the update data sources operation to complete, and then refresh the dataset.\n\n## Permissions\n\nThe user must be the dataset owner.\n\n## Limitations\n\n- Datasets created or modified using the public [XMLA endpoint](/power-bi/admin/service-premium-connect-tools) aren't supported. To make changes to those data sources, the admin must use the Azure Analysis Services client library for Tabular Object Model.\n- Only these data sources are supported: SQL Server, Azure SQL Server, Azure Analysis Services, Azure Synapse, OData, SharePoint, Teradata, and SAP HANA. For other data sources, use the [Update Parameters](/rest/api/power-bi/datasets/update-parameters) API call.\n- Changing the data source type isn't supported.\n- Data sources that contain parameters in the connection string aren't supported.\n- Updating data sources that are part of merged or joined tables is only supported if you're using [enhanced dataset metadata](/power-bi/connect-data/desktop-enhanced-dataset-metadata).\n- For an Advanced Query that references multiple data sources, only the first data source will be updated. To overcome this limitation, define the data source as a parameter and use the [Update Parameters](/rest/api/power-bi/datasets/update-parameters) API call.\n- Datasets with incremental refresh policy are not fully supported, calling this API may not work as expected and result of partial datasources update, to overcome this you can try run a dataset refresh before calling this API.\n\n## Required Scope\n\nDataset.ReadWrite.All\n<br><br>",
+        "operationId": "Datasets_UpdateDatasources",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [],
+        "parameters": [
+          {
+            "name": "datasetId",
+            "description": "The dataset ID",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "updateDatasourcesRequest",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UpdateDatasourcesRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "update-datasources",
+        "x-spotultra-spotultra-id": "99",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/datasets/{datasetId}/Default.UpdateDatasources"
+      }
+    },
+    "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/Default.UpdateDatasources": {
+      "post": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Updates the data sources of the specified dataset from the specified workspace.",
+        "description": "\n> [!NOTE]\n> We recommend using [enhanced dataset metadata](/power-bi/connect-data/desktop-enhanced-dataset-metadata) with this API call.\n\n> [!IMPORTANT]\n>\n> - The original data source and the new data source must have the exact same schema.\n> - If you're using **enhanced dataset metadata**, refresh the dataset to get data from the new data sources.\n> - If you're not using **enhanced dataset metadata**, wait 30 minutes for the update data sources operation to complete, and then refresh the dataset.\n\n## Permissions\n\n- The user must be the dataset owner.\n- This API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nDataset.ReadWrite.All\n\n## Limitations\n\n- Datasets created or modified using the public [XMLA endpoint](/power-bi/admin/service-premium-connect-tools) aren't supported. To make changes to those data sources, the admin must use the Azure Analysis Services client library for Tabular Object Model.\n- Only these data sources are supported: SQL Server, Azure SQL Server, Azure Analysis Services, Azure Synapse, OData, SharePoint, Teradata, and SAP HANA. For other data sources, use the [Update Parameters In Group](/rest/api/power-bi/datasets/update-parameters-in-group) API call.\n- Changing the data source type isn't supported.\n- Data sources that contain parameters in the connection string aren't supported.\n- Updating data sources that are part of merged or joined tables is only supported if you're using [enhanced dataset metadata](/power-bi/connect-data/desktop-enhanced-dataset-metadata).\n- For an Advanced Query that reference multiple data sources, only the first data source will be updated. To overcome this limitation, define the data source as a parameter and use the [Update Parameters In Group](/rest/api/power-bi/datasets/update-parameters-in-group) API call.\n- Datasets with incremental refresh policy are not fully supported, calling this API may not work as expected and result of partial datasources update, to overcome this you can try run a dataset refresh before calling this API.\n<br><br>",
+        "operationId": "Datasets_UpdateDatasourcesInGroup",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "datasetId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "updateDatasourcesRequest",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UpdateDatasourcesRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "update-datasources",
+        "x-spotultra-spotultra-id": "171",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/Default.UpdateDatasources"
+      }
+    },
+    "/v1.0/myorg/datasets/{datasetId}/parameters": {
+      "get": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Returns a list of parameters for the specified dataset from **My workspace**.",
+        "description": "\n## Required Scope\n\nDataset.Read.All or Dataset.ReadWrite.All\n\n## Limitations\n\n- Datasets with SQL, Oracle, Teradata, and SAP HANA [DirectQuery](/power-bi/connect-data/desktop-directquery-about) connections aren't supported.\n- Datasets created or modified using the public [XMLA endpoint](/power-bi/admin/service-premium-connect-tools) aren't supported.\n<br><br>",
+        "operationId": "Datasets_GetParameters",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "datasetId",
+            "description": "The dataset ID",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/MashupParameters"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "get-parameters",
+        "x-spotultra-spotultra-id": "105",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/datasets/{datasetId}/parameters"
+      }
+    },
+    "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/parameters": {
+      "get": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Returns a list of parameters for the specified dataset from the specified workspace.",
+        "description": "\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nDataset.Read.All or Dataset.ReadWrite.All\n\n## Limitations\n\n- Datasets with SQL, Oracle, Teradata, and SAP HANA [DirectQuery](/power-bi/connect-data/desktop-directquery-about) connections aren't supported.\n- Datasets created or modified using the public [XMLA endpoint](/power-bi/admin/service-premium-connect-tools) aren't supported.\n<br><br>",
+        "operationId": "Datasets_GetParametersInGroup",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "datasetId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/MashupParameters"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "get-parameters",
+        "x-spotultra-spotultra-id": "178",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/parameters"
+      }
+    },
+    "/v1.0/myorg/datasets/{datasetId}/Default.UpdateParameters": {
+      "post": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Updates the parameters values for the specified dataset from **My workspace**.",
+        "description": "\n> [!NOTE]\n> We recommend using [enhanced dataset metadata](/power-bi/connect-data/desktop-enhanced-dataset-metadata) with this API call.\n\n> [!IMPORTANT]\n>\n> - If you're using **enhanced dataset metadata**, refresh the dataset to apply the new parameter values.\n> - If you're not using **enhanced dataset metadata**, wait 30 minutes for the update data sources operation to complete, and then refresh the dataset.\n\n## Permissions\n\nThe user must be the dataset owner.\n\n## Required Scope\n\nDataset.ReadWrite.All\n\n## Limitations\n\n- Datasets created or modified using the public [XMLA endpoint](/power-bi/admin/service-premium-connect-tools) aren't supported. To make changes to those datasets, the admin must use the Azure Analysis Services client library for Tabular Object Model.\n- [DirectQuery](/power-bi/connect-data/desktop-directquery-about) connections are only supported with [enhanced dataset metadata](/power-bi/connect-data/desktop-enhanced-dataset-metadata).\n- Datasets with Azure Analysis Services live connections aren't supported.\n- Maximum of 100 parameters per request.\n- All specified parameters must exist in the dataset.\n- Parameters values should be of the expected type.\n- The parameter list can't be empty or include duplicate parameters.\n- Parameters names are case-sensitive.\n- Parameter `IsRequired` must have a non-empty value.\n- The parameter types `Any` and `Binary` can't be updated.\n<br><br>",
+        "operationId": "Datasets_UpdateParameters",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [],
+        "parameters": [
+          {
+            "name": "datasetId",
+            "description": "The dataset ID",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "updateMashupParametersRequest",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UpdateMashupParametersRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "update-parameters",
+        "x-spotultra-spotultra-id": "100",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/datasets/{datasetId}/Default.UpdateParameters"
+      }
+    },
+    "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/Default.UpdateParameters": {
+      "post": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Updates the parameters values for the specified dataset from the specified workspace.",
+        "description": "\n> [!NOTE]\n> We recommend using [enhanced dataset metadata](/power-bi/connect-data/desktop-enhanced-dataset-metadata) with this API call.\n\n> [!IMPORTANT]\n>\n> - If you're using **enhanced dataset metadata**, refresh the dataset to apply the new parameter values.\n> - If you're not using **enhanced dataset metadata**, wait 30 minutes for the update data sources operation to complete, and then refresh the dataset.\n\n## Permissions\n\n- The user must be the dataset owner.\n- This API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nDataset.ReadWrite.All\n\n## Limitations\n\n- Datasets created or modified using the public [XMLA endpoint](/power-bi/admin/service-premium-connect-tools) aren't supported. To make changes to those datasets, the admin must use the Azure Analysis Services client library for Tabular Object Model.\n- [DirectQuery](/power-bi/connect-data/desktop-directquery-about) connections are only supported with [enhanced dataset metadata](/power-bi/connect-data/desktop-enhanced-dataset-metadata).\n- Datasets with Azure Analysis Services live connections aren't supported.\n- Maximum of 100 parameters per request.\n- All specified parameters must exist in the dataset.\n- Parameters values should be of the expected type.\n- The parameter list can't be empty or include duplicate parameters.\n- Parameters names are case-sensitive.\n- Parameter `IsRequired` must have a non-empty value.\n- The parameter types `Any` and `Binary` can't be updated.\n<br><br>",
+        "operationId": "Datasets_UpdateParametersInGroup",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "datasetId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "updateMashupParametersRequest",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UpdateMashupParametersRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "update-parameters",
+        "x-spotultra-spotultra-id": "172",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/Default.UpdateParameters"
+      }
+    }
+  },
+  "definitions": {
+    "Datasources": {
+      "description": "The OData response wrapper for a Power BI data source collection",
+      "properties": {
+        "@odata.context": {
+          "type": "string",
+          "description": "OData context",
+          "x-spotultra-name-semantics": "literal"
+        },
+        "value": {
+          "type": "array",
+          "description": "The data source collection",
+          "items": {
+            "$ref": "#/definitions/Datasource"
+          }
+        }
+      }
+    },
+    "Datasource": {
+      "description": "A Power BI data source",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "(Deprecated) The data source name. Available only for DirectQuery."
+        },
+        "connectionString": {
+          "type": "string",
+          "description": "(Deprecated) The data source connection string. Available only for DirectQuery."
+        },
+        "datasourceType": {
+          "type": "string",
+          "description": "The data source type"
+        },
+        "connectionDetails": {
+          "$ref": "#/definitions/DatasourceConnectionDetails"
+        },
+        "gatewayId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The bound gateway ID, which is empty when not bound to a gateway. When using a gateway cluster, the gateway ID refers to the primary (first) gateway in the cluster and is similar to the gateway cluster ID."
+        },
+        "datasourceId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The bound data source ID, which is empty when not bound to a gateway"
+        }
+      }
+    },
+    "DatasourceConnectionDetails": {
+      "description": "The Power BI data source connection details. See examples in [Get Datasources](/rest/api/power-bi/datasets/get-datasources#examples) or [Get Datasources In Group](/rest/api/power-bi/datasets/get-datasources-in-group#examples).",
+      "properties": {
+        "server": {
+          "type": "string",
+          "description": "The connection server"
+        },
+        "database": {
+          "type": "string",
+          "description": "The connection database"
+        },
+        "url": {
+          "type": "string",
+          "description": "The connection URL"
+        },
+        "path": {
+          "type": "string",
+          "description": "The connection path"
+        },
+        "kind": {
+          "type": "string",
+          "description": "The connection kind"
+        },
+        "account": {
+          "type": "string",
+          "description": "The connection account"
+        },
+        "domain": {
+          "type": "string",
+          "description": "The connection domain"
+        },
+        "emailAddress": {
+          "type": "string",
+          "description": "The connection email address"
+        },
+        "loginServer": {
+          "type": "string",
+          "description": "The connection login server"
+        },
+        "classInfo": {
+          "type": "string",
+          "description": "The connection class information"
+        }
+      }
+    },
+    "UpdateDatasourcesRequest": {
+      "required": [
+        "updateDetails"
+      ],
+      "description": "Power BI dataset data sources update request",
+      "properties": {
+        "updateDetails": {
+          "type": "array",
+          "description": "An array of data source connection update requests",
+          "items": {
+            "$ref": "#/definitions/UpdateDatasourceConnectionRequest"
+          }
+        }
+      }
+    },
+    "UpdateDatasourceConnectionRequest": {
+      "required": [
+        "connectionDetails"
+      ],
+      "description": "Power BI dataset data source connection update request",
+      "properties": {
+        "connectionDetails": {
+          "$ref": "#/definitions/DatasourceConnectionDetails"
+        },
+        "datasourceSelector": {
+          "$ref": "#/definitions/Datasource"
+        }
+      }
+    },
+    "MashupParameters": {
+      "description": "The OData response wrapper for a list of Power BI dataset parameters",
+      "properties": {
+        "@odata.context": {
+          "type": "string",
+          "x-spotultra-name-semantics": "literal"
+        },
+        "value": {
+          "type": "array",
+          "description": "A list of dataset parameters",
+          "items": {
+            "$ref": "#/definitions/MashupParameter"
+          }
+        }
+      }
+    },
+    "MashupParameter": {
+      "description": "A Power BI dataset parameter",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The parameter name"
+        },
+        "type": {
+          "type": "string",
+          "description": "The parameter type"
+        },
+        "currentValue": {
+          "type": "string",
+          "description": "The current value of the parameter"
+        },
+        "isRequired": {
+          "type": "boolean",
+          "description": "Whether the dataset parameter is required"
+        },
+        "suggestedValues": {
+          "type": "array",
+          "description": "A list of suggested parameter values",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "isRequired"
+      ]
+    },
+    "UpdateMashupParametersRequest": {
+      "description": "An update request for a Power BI dataset parameter",
+      "properties": {
+        "updateDetails": {
+          "type": "array",
+          "description": "A list of dataset parameters to update",
+          "items": {
+            "$ref": "#/definitions/UpdateMashupParameterDetails"
+          }
+        }
+      },
+      "required": [
+        "updateDetails"
+      ]
+    },
+    "UpdateMashupParameterDetails": {
+      "description": "The update details for a Power BI dataset parameter",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The parameter name"
+        },
+        "newValue": {
+          "type": "string",
+          "description": "The new value for the parameter"
+        }
+      },
+      "required": [
+        "name"
+      ]
+    }
+  }
+}

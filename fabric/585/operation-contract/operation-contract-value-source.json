@@ -1,0 +1,184 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "585",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:semanticModelId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/580",
+        "collection": "/v1/workspaces/{workspaceId}/semanticModels",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/581",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:connectionBinding.id",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/15",
+        "collection": "/v1/connections",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].connectionDetails.path",
+          "response:value[].connectionDetails.type"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "match": [
+          {
+            "record_member": "response:value[].connectionDetails.path",
+            "equals": "body:connectionBinding.connectionDetails.path"
+          },
+          {
+            "record_member": "response:value[].connectionDetails.type",
+            "equals": "body:connectionBinding.connectionDetails.type"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/16",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "ruling:M-FABRIC-585-CONNECTION",
+      "reason": "When binding, the connection is an existing Fabric connection for the same data source as the reference being bound: its connectionDetails path and type must equal the reference's. When unbinding it is left empty (connectivityType None)."
+    },
+    {
+      "member": "body:connectionBinding.connectivityType",
+      "required": false,
+      "kind": "same_record",
+      "source": {
+        "input": "body:connectionBinding.id",
+        "record_member": "response:value[].connectivityType",
+        "when_anchor_absent": {
+          "value": "None"
+        },
+        "allowed": {
+          "enum_ref": 245
+        }
+      },
+      "basis": "ruling:M-FABRIC-585-CONNECTIVITY",
+      "reason": "When binding, the connectivity type is the one recorded on the connection selected for connectionBinding.id. When unbinding no connection is selected and the value is None, as the operation states ('unbind a reference by submitting a connectivityType of None')."
+    },
+    {
+      "member": "body:connectionBinding.connectionDetails.path",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/353",
+        "collection": "/v1/workspaces/{workspaceId}/items/{itemId}/connections",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].connectionDetails.path",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].connectionDetails.path",
+          "response:value[].connectionDetails.type"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          },
+          {
+            "input": "path_parameters:itemId",
+            "from": "path_parameters:semanticModelId"
+          }
+        ]
+      },
+      "basis": "ruling:M-FABRIC-585-PATH",
+      "reason": "The call binds or unbinds one of the semantic model's own data source references ('Binds one of a semantic model's data source references', one reference per call). The model's references are listed by its item connections list (fabric/353), which returns each reference's connectionDetails; the operation's value directory points to fabric/353 for the current details. The path selects the reference."
+    },
+    {
+      "member": "body:connectionBinding.connectionDetails.type",
+      "required": true,
+      "kind": "same_record",
+      "source": {
+        "input": "body:connectionBinding.connectionDetails.path",
+        "record_member": "response:value[].connectionDetails.type"
+      },
+      "basis": "ruling:M-FABRIC-585-TYPE",
+      "reason": "The type is copied from the same data source reference selected for its path."
+    }
+  ]
+}

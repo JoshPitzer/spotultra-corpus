@@ -1,0 +1,864 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — user-access / access-details",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for access-details operations in the user-access API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/admin/workspaces/{workspaceId}/items/{itemId}/users": {
+      "get": {
+        "summary": "Returns a list of users (including groups and service principals) and lists their workspace roles.",
+        "description": "> [!NOTE]\n> This API is part of a Preview release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use.\n\n## Permissions\n\nThe caller must be a Fabric administrator or authenticate using a service principal.\n\n## Required Delegated Scopes\n\nTenant.Read.All or Tenant.ReadWrite.All\n\n## Limitations\n\nMaximum 200 requests per hour.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_ListItemAccessDetails",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "itemId",
+            "description": "The item ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "description": "The type of the item.\n When querying for the following types, this parameter is required: \n\n* Report\n\n* Dashboard\n\n* SemanticModel\n\n* App\n\n* Dataflow",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The operation was successful.",
+            "schema": {
+              "$ref": "#/definitions/admin.ItemAccessDetailsResponse"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - Item ID doesn't exist.\n\n* InvalidItemType - Item type isn't valid.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "item",
+        "x-spotultra-spotultra-id": "384",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1/admin",
+        "x-spotultra-full-path": "/v1/admin/workspaces/{workspaceId}/items/{itemId}/users"
+      }
+    },
+    "/v1/admin/workspaces/{workspaceId}/users": {
+      "get": {
+        "summary": "Returns a list of users (including groups and ServicePrincipals) that have access to the specified workspace.",
+        "description": "> [!NOTE]\n> This API is part of a Preview release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use.\n\n## Permissions\n\nThe caller must be a Fabric administrator or authenticate using a service principal.\n\n## Required Delegated Scopes\n\nTenant.Read.All or Tenant.ReadWrite.All\n\n## Limitations\n\nMaximum 200 requests per hour.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Workspaces"
+        ],
+        "operationId": "Workspaces_ListWorkspaceAccessDetails",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The operation was successful.",
+            "schema": {
+              "$ref": "#/definitions/admin.WorkspaceAccessDetailsResponse"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* EntityNotFound - Workspace ID doesn't exist.\n\n* InsufficientPrivileges - The caller doesn't have permissions to call the API.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "workspace",
+        "x-spotultra-spotultra-id": "644",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1/admin",
+        "x-spotultra-full-path": "/v1/admin/workspaces/{workspaceId}/users"
+      }
+    }
+  },
+  "definitions": {
+    "admin.ItemAccessDetailsResponse": {
+      "description": "A list of users with access to a given entity.",
+      "properties": {
+        "accessDetails": {
+          "type": "array",
+          "description": "A list of users with access to an entity.",
+          "items": {
+            "$ref": "#/definitions/admin.ItemAccessDetails"
+          }
+        }
+      }
+    },
+    "admin.ItemAccessDetails": {
+      "type": "object",
+      "description": "User access details for an item.",
+      "properties": {
+        "principal": {
+          "$ref": "#/definitions/common.Principal"
+        },
+        "itemAccessDetails": {
+          "$ref": "#/definitions/admin.ItemAccessDetail"
+        }
+      }
+    },
+    "common.Principal": {
+      "description": "Represents an identity or a Microsoft Entra group.",
+      "type": "object",
+      "required": [
+        "id",
+        "type"
+      ],
+      "discriminator": "type",
+      "properties": {
+        "id": {
+          "description": "The principal's ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": false
+        },
+        "displayName": {
+          "description": "The principal's display name.",
+          "type": "string",
+          "readOnly": true
+        },
+        "type": {
+          "$ref": "#/definitions/common.PrincipalType"
+        }
+      }
+    },
+    "common.PrincipalType": {
+      "description": "The type of the principal. Additional principal types may be added over time.",
+      "type": "string",
+      "enum": [
+        "User",
+        "ServicePrincipal",
+        "Group",
+        "ServicePrincipalProfile",
+        "EntireTenant"
+      ],
+      "x-ms-enum": {
+        "name": "PrincipalType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "User",
+            "description": "Principal is a Microsoft Entra user principal."
+          },
+          {
+            "value": "ServicePrincipal",
+            "description": "Principal is a Microsoft Entra service principal."
+          },
+          {
+            "value": "Group",
+            "description": "Principal is a security group."
+          },
+          {
+            "value": "ServicePrincipalProfile",
+            "description": "Principal is a service principal profile."
+          },
+          {
+            "value": "EntireTenant",
+            "description": "Principal represents all tenant users."
+          }
+        ]
+      },
+      "readOnly": false
+    },
+    "admin.ItemAccessDetail": {
+      "type": "object",
+      "description": "Item permission details such as *read* and *reshare*. ",
+      "properties": {
+        "type": {
+          "$ref": "#/definitions/common.ItemType"
+        },
+        "permissions": {
+          "type": "array",
+          "description": "Item permissions such as *read* and *reshare*.",
+          "items": {
+            "$ref": "#/definitions/common.ItemPermissions"
+          }
+        },
+        "additionalPermissions": {
+          "type": "array",
+          "description": "Workload permissions such as *readAll* and *viewOutput*.",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "common.ItemType": {
+      "description": "The type of the item. Additional item types may be added over time.",
+      "type": "string",
+      "enum": [
+        "Dashboard",
+        "Report",
+        "SemanticModel",
+        "PaginatedReport",
+        "Datamart",
+        "Lakehouse",
+        "Eventhouse",
+        "Environment",
+        "KQLDatabase",
+        "KQLQueryset",
+        "KQLDashboard",
+        "DataPipeline",
+        "Notebook",
+        "SparkJobDefinition",
+        "MLExperiment",
+        "MLModel",
+        "Warehouse",
+        "Eventstream",
+        "SQLEndpoint",
+        "MirroredWarehouse",
+        "MirroredDatabase",
+        "Reflex",
+        "GraphQLApi",
+        "MountedDataFactory",
+        "SQLDatabase",
+        "CopyJob",
+        "VariableLibrary",
+        "Dataflow",
+        "ApacheAirflowJob",
+        "WarehouseSnapshot",
+        "DigitalTwinBuilder",
+        "DigitalTwinBuilderFlow",
+        "MirroredAzureDatabricksCatalog",
+        "Map",
+        "AnomalyDetector",
+        "UserDataFunction",
+        "GraphModel",
+        "GraphQuerySet",
+        "SnowflakeDatabase",
+        "OperationsAgent",
+        "CosmosDBDatabase",
+        "Ontology",
+        "EventSchemaSet",
+        "DataAgent",
+        "MirroredCatalog",
+        "AppBackend",
+        "OrgApp",
+        "OrgAppAudience",
+        "DataBuildToolJob",
+        "AzureDatabricksStorage",
+        "Plan"
+      ],
+      "x-ms-enum": {
+        "name": "ItemType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Dashboard",
+            "description": "PowerBI dashboard."
+          },
+          {
+            "value": "Report",
+            "description": "PowerBI report."
+          },
+          {
+            "value": "SemanticModel",
+            "description": "PowerBI semantic model."
+          },
+          {
+            "value": "PaginatedReport",
+            "description": "PowerBI paginated report."
+          },
+          {
+            "value": "Datamart",
+            "description": "PowerBI datamart."
+          },
+          {
+            "value": "Lakehouse",
+            "description": "A lakehouse."
+          },
+          {
+            "value": "Eventhouse",
+            "description": "An eventhouse."
+          },
+          {
+            "value": "Environment",
+            "description": "An environment."
+          },
+          {
+            "value": "KQLDatabase",
+            "description": "A KQL database."
+          },
+          {
+            "value": "KQLQueryset",
+            "description": "A KQL queryset."
+          },
+          {
+            "value": "KQLDashboard",
+            "description": "A KQL dashboard."
+          },
+          {
+            "value": "DataPipeline",
+            "description": "A data pipeline."
+          },
+          {
+            "value": "Notebook",
+            "description": "A notebook."
+          },
+          {
+            "value": "SparkJobDefinition",
+            "description": "A spark job definition."
+          },
+          {
+            "value": "MLExperiment",
+            "description": "A machine learning experiment."
+          },
+          {
+            "value": "MLModel",
+            "description": "A machine learning model."
+          },
+          {
+            "value": "Warehouse",
+            "description": "A warehouse."
+          },
+          {
+            "value": "Eventstream",
+            "description": "An eventstream."
+          },
+          {
+            "value": "SQLEndpoint",
+            "description": "An SQL endpoint."
+          },
+          {
+            "value": "MirroredWarehouse",
+            "description": "A mirrored warehouse."
+          },
+          {
+            "value": "MirroredDatabase",
+            "description": "A mirrored database."
+          },
+          {
+            "value": "Reflex",
+            "description": "A Reflex."
+          },
+          {
+            "value": "GraphQLApi",
+            "description": "An API for GraphQL item."
+          },
+          {
+            "value": "MountedDataFactory",
+            "description": "A MountedDataFactory."
+          },
+          {
+            "value": "ApacheAirflowJob",
+            "description": "An ApacheAirflowJob."
+          },
+          {
+            "value": "SQLDatabase",
+            "description": "A SQLDatabase."
+          },
+          {
+            "value": "CopyJob",
+            "description": "A Copy job."
+          },
+          {
+            "value": "VariableLibrary",
+            "description": "A VariableLibrary."
+          },
+          {
+            "value": "MirroredAzureDatabricksCatalog",
+            "description": "A mirrored azure databricks catalog."
+          },
+          {
+            "value": "Dataflow",
+            "description": "A Dataflow."
+          },
+          {
+            "value": "WarehouseSnapshot",
+            "description": "A Warehouse snapshot."
+          },
+          {
+            "value": "DigitalTwinBuilder",
+            "description": "A DigitalTwinBuilder."
+          },
+          {
+            "value": "DigitalTwinBuilderFlow",
+            "description": "A Digital Twin Builder Flow."
+          },
+          {
+            "value": "AnomalyDetector",
+            "description": "An Anomaly Detector."
+          },
+          {
+            "value": "Map",
+            "description": "A Map."
+          },
+          {
+            "value": "Ontology",
+            "description": "An Ontology."
+          },
+          {
+            "value": "UserDataFunction",
+            "description": "A User Data Function."
+          },
+          {
+            "value": "GraphModel",
+            "description": "A GraphModel."
+          },
+          {
+            "value": "GraphQuerySet",
+            "description": "A Graph QuerySet."
+          },
+          {
+            "value": "SnowflakeDatabase",
+            "description": "A Snowflake Database to store Iceberg tables created from Snowflake account."
+          },
+          {
+            "value": "OperationsAgent",
+            "description": "A OperationsAgent."
+          },
+          {
+            "value": "CosmosDBDatabase",
+            "description": "A Cosmos DB Database."
+          },
+          {
+            "value": "EventSchemaSet",
+            "description": "An EventSchemaSet."
+          },
+          {
+            "value": "DataAgent",
+            "description": "A DataAgent."
+          },
+          {
+            "value": "MirroredCatalog",
+            "description": "A MirroredCatalog."
+          },
+          {
+            "value": "AppBackend",
+            "description": "An AppBackend."
+          },
+          {
+            "value": "OrgApp",
+            "description": "An Org App."
+          },
+          {
+            "value": "OrgAppAudience",
+            "description": "An Org App Audience."
+          },
+          {
+            "value": "DataBuildToolJob",
+            "description": "A DataBuildToolJob."
+          },
+          {
+            "value": "AzureDatabricksStorage",
+            "description": "A OneLake-backed storage item for Azure Databricks."
+          },
+          {
+            "value": "Plan",
+            "description": "A plan."
+          }
+        ]
+      },
+      "readOnly": false
+    },
+    "common.ItemPermissions": {
+      "type": "string",
+      "description": "Item permissions. Additional item permissions may be added over time.",
+      "enum": [
+        "Read",
+        "Write",
+        "Reshare",
+        "Explore",
+        "Execute"
+      ],
+      "x-ms-enum": {
+        "name": "ItemPermissions",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Read",
+            "description": "User can read the metadata about an item."
+          },
+          {
+            "value": "Write",
+            "description": "User can perform write operations on an item."
+          },
+          {
+            "value": "Reshare",
+            "description": "User can share an item with other users."
+          },
+          {
+            "value": "Explore",
+            "description": "User can build items on other items."
+          },
+          {
+            "value": "Execute",
+            "description": "User can execute and cancel item jobs."
+          }
+        ]
+      }
+    },
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "$ref": "#/definitions/common.ErrorRelatedResource"
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "admin.WorkspaceAccessDetailsResponse": {
+      "description": "A list of users with access to a given entity.",
+      "properties": {
+        "accessDetails": {
+          "type": "array",
+          "description": "A list of users with access to an entity.",
+          "items": {
+            "$ref": "#/definitions/admin.WorkspaceAccessDetails"
+          }
+        }
+      }
+    },
+    "admin.WorkspaceAccessDetails": {
+      "type": "object",
+      "description": "User access details for the workspace.",
+      "properties": {
+        "principal": {
+          "$ref": "#/definitions/common.Principal"
+        },
+        "workspaceAccessDetails": {
+          "$ref": "#/definitions/admin.WorkspaceAccessDetail"
+        }
+      }
+    },
+    "admin.WorkspaceAccessDetail": {
+      "type": "object",
+      "description": "Workspace permission details.",
+      "properties": {
+        "type": {
+          "$ref": "#/definitions/common.WorkspaceType"
+        },
+        "workspaceRole": {
+          "$ref": "#/definitions/common.WorkspaceRole"
+        }
+      }
+    },
+    "common.WorkspaceType": {
+      "type": "string",
+      "description": "A workspace type. Additional workspace types may be added over time.",
+      "enum": [
+        "Personal",
+        "Workspace",
+        "AdminWorkspace"
+      ],
+      "x-ms-enum": {
+        "name": "WorkspaceType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Personal",
+            "description": "My folder or My workspace used to manage user items."
+          },
+          {
+            "value": "Workspace",
+            "description": "Workspace used to manage the Fabric items."
+          },
+          {
+            "value": "AdminWorkspace",
+            "description": "Admin monitoring workspace. Contains admin reports such as the audit report and the usage and adoption report."
+          }
+        ]
+      },
+      "readOnly": true
+    },
+    "common.WorkspaceRole": {
+      "type": "string",
+      "description": "A Workspace role. Additional workspace roles may be added over time.",
+      "enum": [
+        "Admin",
+        "Member",
+        "Contributor",
+        "Viewer"
+      ],
+      "x-ms-enum": {
+        "name": "WorkspaceRole",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Admin",
+            "description": "Enables administrative access to the workspace."
+          },
+          {
+            "value": "Member",
+            "description": "Enables membership access to the workspace."
+          },
+          {
+            "value": "Contributor",
+            "description": "Enables contribution to the workspace."
+          },
+          {
+            "value": "Viewer",
+            "description": "Enables viewing of the workspace."
+          }
+        ]
+      }
+    },
+    "common.UserDetails": {
+      "description": "User principal specific details. Applicable when the principal type is `User`.",
+      "type": "object",
+      "properties": {
+        "userPrincipalName": {
+          "type": "string",
+          "description": "The user principal name."
+        }
+      }
+    },
+    "common.UserPrincipal": {
+      "description": "Represents a Microsoft Entra user principal.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "userDetails": {
+          "$ref": "#/definitions/common.UserDetails"
+        }
+      },
+      "x-ms-discriminator-value": "User"
+    },
+    "common.ServicePrincipalDetails": {
+      "description": "Service principal specific details. Applicable when the principal type is `ServicePrincipal`.",
+      "type": "object",
+      "properties": {
+        "aadAppId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The service principal's Microsoft Entra AppId."
+        }
+      }
+    },
+    "common.ServicePrincipalPrincipal": {
+      "description": "Represents a Microsoft Entra service principal.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "servicePrincipalDetails": {
+          "$ref": "#/definitions/common.ServicePrincipalDetails"
+        }
+      },
+      "x-ms-discriminator-value": "ServicePrincipal"
+    },
+    "common.GroupType": {
+      "description": "The type of the group. Additional group types may be added over time.",
+      "type": "string",
+      "enum": [
+        "Unknown",
+        "SecurityGroup",
+        "DistributionList"
+      ],
+      "x-ms-enum": {
+        "name": "GroupType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Unknown",
+            "description": "Principal group type is unknown."
+          },
+          {
+            "value": "SecurityGroup",
+            "description": "Principal is a security group."
+          },
+          {
+            "value": "DistributionList",
+            "description": "Principal is a distribution list."
+          }
+        ]
+      }
+    },
+    "common.GroupDetails": {
+      "description": "Group specific details. Applicable when the principal type is `Group`.",
+      "type": "object",
+      "properties": {
+        "groupType": {
+          "$ref": "#/definitions/common.GroupType"
+        }
+      }
+    },
+    "common.GroupPrincipal": {
+      "description": "Represents a security group.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "groupDetails": {
+          "$ref": "#/definitions/common.GroupDetails"
+        }
+      },
+      "x-ms-discriminator-value": "Group"
+    },
+    "common.ServicePrincipalProfileDetails": {
+      "description": "Service principal profile details. Applicable when the principal type is `ServicePrincipalProfile`.",
+      "type": "object",
+      "properties": {
+        "parentPrincipal": {
+          "$ref": "#/definitions/common.Principal"
+        }
+      }
+    },
+    "common.ServicePrincipalProfilePrincipal": {
+      "description": "Represents a service principal profile.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "servicePrincipalProfileDetails": {
+          "$ref": "#/definitions/common.ServicePrincipalProfileDetails"
+        }
+      },
+      "x-ms-discriminator-value": "ServicePrincipalProfile"
+    },
+    "common.EntireTenantPrincipal": {
+      "description": "Represents a tenant principal.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "x-ms-discriminator-value": "EntireTenant"
+    }
+  }
+}

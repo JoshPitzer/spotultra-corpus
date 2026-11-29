@@ -1,0 +1,246 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "358",
+  "operation": "OneLakeDataAccessSecurity_GetDataAccessRole",
+  "method": "GET",
+  "path": "/v1/workspaces/{workspaceId}/items/{itemId}/dataAccessRoles/{roleName}",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "itemId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "roleName",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  "query_parameters": {
+    "members": [
+      {
+        "name": "preview",
+        "type": "boolean",
+        "required": true
+      }
+    ]
+  },
+  "header_parameters": {
+    "members": [
+      {
+        "name": "If-Match",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "If-None-Match",
+        "type": "string",
+        "required": false
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "name",
+            "type": "string",
+            "always_present": true
+          },
+          {
+            "name": "kind",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 85
+          },
+          {
+            "name": "decisionRules",
+            "type": "array",
+            "always_present": true,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "effect",
+                  "type": "string",
+                  "always_present": false,
+                  "enum_ref": 83
+                },
+                {
+                  "name": "permission",
+                  "type": "array",
+                  "always_present": true,
+                  "min_items": 2,
+                  "max_items": 2,
+                  "items": {
+                    "type": "object",
+                    "members": [
+                      {
+                        "name": "attributeName",
+                        "type": "string",
+                        "always_present": true,
+                        "enum_ref": 84
+                      },
+                      {
+                        "name": "attributeValueIncludedIn",
+                        "type": "array",
+                        "always_present": true,
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "constraints.columns",
+                  "type": "array",
+                  "always_present": false,
+                  "items": {
+                    "type": "object",
+                    "members": [
+                      {
+                        "name": "tablePath",
+                        "type": "string",
+                        "always_present": true
+                      },
+                      {
+                        "name": "columnNames",
+                        "type": "array",
+                        "always_present": true,
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      {
+                        "name": "columnEffect",
+                        "type": "string",
+                        "always_present": true,
+                        "enum_ref": 83
+                      },
+                      {
+                        "name": "columnAction",
+                        "type": "array",
+                        "always_present": true,
+                        "items": {
+                          "type": "string",
+                          "enum_ref": 82
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "constraints.rows",
+                  "type": "array",
+                  "always_present": false,
+                  "items": {
+                    "type": "object",
+                    "members": [
+                      {
+                        "name": "tablePath",
+                        "type": "string",
+                        "always_present": true
+                      },
+                      {
+                        "name": "value",
+                        "type": "string",
+                        "always_present": true
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "members.fabricItemMembers",
+            "type": "array",
+            "always_present": false,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "itemAccess",
+                  "type": "array",
+                  "always_present": true,
+                  "items": {
+                    "type": "string",
+                    "enum_ref": 86
+                  }
+                },
+                {
+                  "name": "sourcePath",
+                  "type": "string",
+                  "always_present": true,
+                  "pattern": "^[{]?[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}[}]?/[{]?[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}[}]?$"
+                }
+              ]
+            }
+          },
+          {
+            "name": "members.microsoftEntraMembers",
+            "type": "array",
+            "always_present": false,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "tenantId",
+                  "type": "string",
+                  "always_present": true,
+                  "format": "uuid"
+                },
+                {
+                  "name": "objectId",
+                  "type": "string",
+                  "always_present": true,
+                  "format": "uuid"
+                }
+              ]
+            }
+          }
+        ],
+        "headers": {
+          "members": [
+            {
+              "name": "etag",
+              "type": "string",
+              "always_present": false
+            }
+          ]
+        }
+      },
+      {
+        "status": 404,
+        "lifecycle": {
+          "kind": "absent",
+          "error_codes": [
+            "RoleNotFound",
+            "OneSecurityRoleNotFound"
+          ]
+        }
+      }
+    ]
+  }
+}

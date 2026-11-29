@@ -1,0 +1,104 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "263",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:pipelineId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/252",
+        "collection": "/v1.0/myorg/pipelines",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/253",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:stageOrder",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/261",
+        "collection": "/v1.0/myorg/pipelines/{pipelineId}/stages",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].order",
+        "name": null,
+        "match_on": [
+          "response:value[].order",
+          "response:value[].workspaceName"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:pipelineId",
+            "from": "path_parameters:pipelineId"
+          }
+        ]
+      },
+      "basis": "ruling:C-PBI-PIPELINE-STAGES",
+      "reason": "A deployment pipeline stage is addressed by its order; the stages list returns it.",
+      "meanings": {
+        "0": [
+          "Development"
+        ],
+        "1": [
+          "Test"
+        ],
+        "2": [
+          "Production"
+        ]
+      }
+    },
+    {
+      "member": "body:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/132",
+        "collection": "/v1.0/myorg/groups",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].logAnalyticsWorkspace.resourceGroup",
+          "response:value[].logAnalyticsWorkspace.resourceName"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/133",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "ruling:R-PBI-PIPELINE-STAGE-WORKSPACE",
+      "reason": "A body workspaceId on a non-admin Power BI operation identifies a workspace the caller can access; the groups collection lists them."
+    }
+  ]
+}

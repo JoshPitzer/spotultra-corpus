@@ -1,0 +1,571 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "515",
+  "rules": "value-source-rules.json",
+  "choices": [
+    {
+      "at": "body:executionData",
+      "choose": "exactly_one",
+      "applies": "when-present",
+      "selected_by": {
+        "member": "body:executionData.compute",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "DataWarehouse",
+          "members": [],
+          "required": []
+        },
+        {
+          "value": "Jupyter",
+          "members": [
+            "body:executionData.computeConfiguration.name",
+            "body:executionData.computeConfiguration.numCores",
+            "body:executionData.computeConfiguration.mountPoints[].mountPointPath",
+            "body:executionData.computeConfiguration.mountPoints[].source",
+            "body:executionData.computeConfiguration.defaultLakehouse.itemId",
+            "body:executionData.computeConfiguration.defaultLakehouse.workspaceId",
+            "body:executionData.computeConfiguration.defaultLakehouse.referenceType",
+            "body:executionData.computeConfiguration.attachedEnvironment.itemId",
+            "body:executionData.computeConfiguration.attachedEnvironment.workspaceId",
+            "body:executionData.computeConfiguration.attachedEnvironment.referenceType"
+          ],
+          "required": []
+        },
+        {
+          "value": "Spark",
+          "members": [
+            "body:executionData.computeConfiguration.name",
+            "body:executionData.computeConfiguration.driverCores",
+            "body:executionData.computeConfiguration.driverMemory",
+            "body:executionData.computeConfiguration.executorCores",
+            "body:executionData.computeConfiguration.executorMemory",
+            "body:executionData.computeConfiguration.numExecutors",
+            "body:executionData.computeConfiguration.jars",
+            "body:executionData.computeConfiguration.pyFiles",
+            "body:executionData.computeConfiguration.files",
+            "body:executionData.computeConfiguration.archives",
+            "body:executionData.computeConfiguration.sparkProperties[].key",
+            "body:executionData.computeConfiguration.sparkProperties[].value",
+            "body:executionData.computeConfiguration.instancePool.name",
+            "body:executionData.computeConfiguration.instancePool.type",
+            "body:executionData.computeConfiguration.instancePool.id",
+            "body:executionData.computeConfiguration.instancePool.maxClustersToHydrateLimit",
+            "body:executionData.computeConfiguration.mountPoints[].mountPointPath",
+            "body:executionData.computeConfiguration.mountPoints[].source",
+            "body:executionData.computeConfiguration.defaultLakehouse.itemId",
+            "body:executionData.computeConfiguration.defaultLakehouse.workspaceId",
+            "body:executionData.computeConfiguration.defaultLakehouse.referenceType",
+            "body:executionData.computeConfiguration.attachedEnvironment.itemId",
+            "body:executionData.computeConfiguration.attachedEnvironment.workspaceId",
+            "body:executionData.computeConfiguration.attachedEnvironment.referenceType",
+            "body:executionData.computeConfiguration.highConcurrencyModeOptions.enabled",
+            "body:executionData.computeConfiguration.highConcurrencyModeOptions.sessionTag"
+          ],
+          "required": []
+        }
+      ],
+      "basis": "contract:discriminators"
+    },
+    {
+      "at": "body:executionData.computeConfiguration.defaultLakehouse",
+      "choose": "exactly_one",
+      "applies": "when-present",
+      "scope": {
+        "member": "body:executionData.compute",
+        "values": [
+          "Jupyter",
+          "Spark"
+        ]
+      },
+      "selected_by": {
+        "member": "body:executionData.computeConfiguration.defaultLakehouse.referenceType",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "ById",
+          "members": [
+            "body:executionData.computeConfiguration.defaultLakehouse.itemId",
+            "body:executionData.computeConfiguration.defaultLakehouse.workspaceId"
+          ],
+          "required": [
+            "body:executionData.computeConfiguration.defaultLakehouse.itemId",
+            "body:executionData.computeConfiguration.defaultLakehouse.workspaceId"
+          ]
+        }
+      ],
+      "basis": "contract:discriminators"
+    },
+    {
+      "at": "body:executionData.computeConfiguration.attachedEnvironment",
+      "choose": "exactly_one",
+      "applies": "when-present",
+      "scope": {
+        "member": "body:executionData.compute",
+        "values": [
+          "Jupyter",
+          "Spark"
+        ]
+      },
+      "selected_by": {
+        "member": "body:executionData.computeConfiguration.attachedEnvironment.referenceType",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "ById",
+          "members": [
+            "body:executionData.computeConfiguration.attachedEnvironment.itemId",
+            "body:executionData.computeConfiguration.attachedEnvironment.workspaceId"
+          ],
+          "required": [
+            "body:executionData.computeConfiguration.attachedEnvironment.itemId",
+            "body:executionData.computeConfiguration.attachedEnvironment.workspaceId"
+          ]
+        }
+      ],
+      "basis": "contract:discriminators"
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:notebookId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/508",
+        "collection": "/v1/workspaces/{workspaceId}/notebooks",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/509",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "query_parameters:beta",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:executionData.compute",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 258
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:parameters[].name",
+      "required": false,
+      "kind": "person",
+      "existing": "job-parameter",
+      "basis": "ruling:M-EXISTING-RUN-PARAMETER",
+      "reason": "The value names an existing parameter of the item being run (for example a notebook parameter). No corpus operation lists them; the person states it exactly."
+    },
+    {
+      "member": "body:parameters[].type",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 93
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:parameters[].value",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:executionData.computeConfiguration.name",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:executionData.computeConfiguration.numCores",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:executionData.computeConfiguration.mountPoints[].mountPointPath",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:executionData.computeConfiguration.mountPoints[].source",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:executionData.computeConfiguration.defaultLakehouse.itemId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/343",
+        "collection": "/v1/workspaces/{workspaceId}/items",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "select_by": [
+          {
+            "member": "response:value[].type",
+            "enum_ref": 8,
+            "filter": "query_parameters:type"
+          }
+        ],
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "body:executionData.computeConfiguration.defaultLakehouse.workspaceId",
+            "when_absent": "branch-required"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/344",
+            "returns": "response:id",
+            "unbound": [
+              {
+                "input": "path_parameters:workspaceId",
+                "why": "not-in-path"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "ruling:R-ITEM",
+      "reason": "A generic item id identifies a Fabric item of any type; the workspace's generic items collection lists every item. Type-specific collections (lakehouses, warehouses ...) list subsets and are not chosen for an untyped item id."
+    },
+    {
+      "member": "body:executionData.computeConfiguration.defaultLakehouse.workspaceId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner"
+    },
+    {
+      "member": "body:executionData.computeConfiguration.defaultLakehouse.referenceType",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 303
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:executionData.computeConfiguration.attachedEnvironment.itemId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/343",
+        "collection": "/v1/workspaces/{workspaceId}/items",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "select_by": [
+          {
+            "member": "response:value[].type",
+            "enum_ref": 8,
+            "filter": "query_parameters:type"
+          }
+        ],
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "body:executionData.computeConfiguration.attachedEnvironment.workspaceId",
+            "when_absent": "branch-required"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/344",
+            "returns": "response:id",
+            "unbound": [
+              {
+                "input": "path_parameters:workspaceId",
+                "why": "not-in-path"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "ruling:R-ITEM",
+      "reason": "A generic item id identifies a Fabric item of any type; the workspace's generic items collection lists every item. Type-specific collections (lakehouses, warehouses ...) list subsets and are not chosen for an untyped item id."
+    },
+    {
+      "member": "body:executionData.computeConfiguration.attachedEnvironment.workspaceId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner"
+    },
+    {
+      "member": "body:executionData.computeConfiguration.attachedEnvironment.referenceType",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 303
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:executionData.computeConfiguration.driverCores",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:executionData.computeConfiguration.driverMemory",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 224
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:executionData.computeConfiguration.executorCores",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:executionData.computeConfiguration.executorMemory",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 224
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:executionData.computeConfiguration.numExecutors",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:executionData.computeConfiguration.jars",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:executionData.computeConfiguration.pyFiles",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:executionData.computeConfiguration.files",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:executionData.computeConfiguration.archives",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "You can specify the directory name to unpack via adding # after the file name to unpack, for example, `file.zip#directory`."
+      }
+    },
+    {
+      "member": "body:executionData.computeConfiguration.sparkProperties[].key",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:executionData.computeConfiguration.sparkProperties[].value",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:executionData.computeConfiguration.instancePool.name",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:executionData.computeConfiguration.instancePool.type",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 252
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:executionData.computeConfiguration.instancePool.id",
+      "required": false,
+      "kind": "gap",
+      "gap": "collection-depends-on-type",
+      "basis": "ruling:R-SPARK-POOL",
+      "reason": "A Spark pool id belongs to the workspace pools collection when the sibling type is Workspace and to the capacity pools collection when it is Capacity; one definitive source cannot be named until the type is chosen."
+    },
+    {
+      "member": "body:executionData.computeConfiguration.instancePool.maxClustersToHydrateLimit",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:executionData.computeConfiguration.highConcurrencyModeOptions.enabled",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:executionData.computeConfiguration.highConcurrencyModeOptions.sessionTag",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    }
+  ]
+}

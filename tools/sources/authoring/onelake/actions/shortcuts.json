@@ -1,0 +1,1238 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — onelake / shortcuts",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for shortcuts operations in the onelake API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/workspaces/{workspaceId}/items/{itemId}/shortcuts": {
+      "get": {
+        "summary": "Returns a list of shortcuts for the item, including all the subfolders exhaustively.",
+        "description": "## Required Delegated Scopes\n\n OneLake.Read.All or OneLake.ReadWrite.All \n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "OneLakeShortcuts"
+        ],
+        "operationId": "OneLakeShortcuts_ListShortcuts",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "itemId",
+            "description": "The item ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "parentPath",
+            "description": "The starting path from which to retrieve the shortcuts",
+            "type": "string",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/platform.Shortcuts"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - Server cannot find the requested item.\n\n* UnknownError - An error occurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "377",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/items/{itemId}/shortcuts"
+      },
+      "post": {
+        "summary": "Creates a new shortcut or updates an existing shortcut.",
+        "description": "## Required Delegated Scopes\n\nOneLake.ReadWrite.All \n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "OneLakeShortcuts"
+        ],
+        "operationId": "OneLakeShortcuts_CreateShortcut",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The ID of the workspace.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "itemId",
+            "description": "The ID of the data item.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "shortcutConflictPolicy",
+            "description": "When provided, it defines the action to take when a shortcut with the same name and path already exists. The default action is 'Abort'. Additional ShortcutConflictPolicy types may be added over time.",
+            "type": "string",
+            "enum": [
+              "Abort",
+              "GenerateUniqueName",
+              "CreateOrOverwrite",
+              "OverwriteOnly"
+            ],
+            "x-ms-enum": {
+              "name": "ShortcutConflictPolicy",
+              "modelAsString": true,
+              "values": [
+                {
+                  "value": "Abort",
+                  "description": "When a shortcut with the same name and path already exists the shortcut creation will be cancelled."
+                },
+                {
+                  "value": "GenerateUniqueName",
+                  "description": "When a shortcut with the same name and path already exists the shortcut creation will continue with a new unique shortcut name."
+                },
+                {
+                  "value": "CreateOrOverwrite",
+                  "description": "When a shortcut with the same name and path already exists the shortcut creation will overwrite the existing shortcut. Create shortcut if it does not exist."
+                },
+                {
+                  "value": "OverwriteOnly",
+                  "description": "When a shortcut with the same name and path already exists the shortcut creation will overwrite the existing shortcut."
+                }
+              ]
+            },
+            "required": false
+          },
+          {
+            "in": "body",
+            "name": "createShortcutRequest",
+            "description": "A shortcut create request includes a shortcut object representing a reference pointing to internal or external storage locations within OneLake. The shortcut is defined by its name, the path where it's created, and the target indicating the destination storage location.",
+            "schema": {
+              "$ref": "#/definitions/platform.CreateShortcutRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully updated.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the updated shortcut.",
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/platform.Shortcut"
+            }
+          },
+          "201": {
+            "description": "Successfully created.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the newly created shortcut.",
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/platform.Shortcut"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - Server cannot find the requested item.\n\n* UnknownError - An error occurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "create",
+        "x-spotultra-spotultra-id": "378",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/items/{itemId}/shortcuts"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/items/{itemId}/shortcuts/bulkCreate": {
+      "post": {
+        "summary": "Creates bulk shortcuts.",
+        "description": "This API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\n## Permissions\n\nThe caller must have *read and write* permissions for the item.\n\n## Required Delegated Scopes\n\nOneLake.ReadWrite.All \n\n## Throttling limits\n\n| Limit Type | Value |\n|-|-|\n| [Unified Quota for Platform APIs](https://learn.microsoft.com/en-us/rest/api/fabric/articles/throttling#how-the-quota-model-works) | 500 calls/min |\n| API limit | 200 calls/min |\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "OneLakeShortcuts"
+        ],
+        "operationId": "OneLakeShortcuts_CreatesShortcutsInBulk",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The ID of the workspace.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "itemId",
+            "description": "The ID of the data item.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "shortcutConflictPolicy",
+            "description": "When provided, it defines the action to take when a shortcut with the same name and path already exists. The default action is 'Abort'. Additional ShortcutConflictPolicy types may be added over time.",
+            "type": "string",
+            "enum": [
+              "Abort",
+              "GenerateUniqueName",
+              "CreateOrOverwrite",
+              "OverwriteOnly"
+            ],
+            "x-ms-enum": {
+              "name": "ShortcutConflictPolicy",
+              "modelAsString": true,
+              "values": [
+                {
+                  "value": "Abort",
+                  "description": "When a shortcut with the same name and path already exists the shortcut creation will be cancelled."
+                },
+                {
+                  "value": "GenerateUniqueName",
+                  "description": "When a shortcut with the same name and path already exists the shortcut creation will continue with a new unique shortcut name."
+                },
+                {
+                  "value": "CreateOrOverwrite",
+                  "description": "When a shortcut with the same name and path already exists the shortcut creation will overwrite the existing shortcut. Create shortcut if it does not exist."
+                },
+                {
+                  "value": "OverwriteOnly",
+                  "description": "When a shortcut with the same name and path already exists the shortcut creation will overwrite the existing shortcut."
+                }
+              ]
+            },
+            "required": false
+          },
+          {
+            "in": "body",
+            "name": "bulkCreateShortcutsRequest",
+            "description": "A shortcut bulk create request includes an array of shortcut objects, each representing a reference pointing to internal or external storage locations within OneLake.",
+            "schema": {
+              "$ref": "#/definitions/platform.BulkCreateShortcutsRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/platform.BulkCreateShortcutResponse"
+            }
+          },
+          "202": {
+            "description": "Request accepted. Shortcut creation is in progress.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "Retry-After": {
+                "description": "The number of seconds to wait before retrying the request.",
+                "type": "integer"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - Server cannot find the requested item.\n\n* UnknownError - An error occurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "bulk-create",
+        "x-spotultra-spotultra-id": "379",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/items/{itemId}/shortcuts/bulkCreate"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/items/{itemId}/shortcuts/{shortcutPath}/{shortcutName}": {
+      "get": {
+        "summary": "Returns shortcut properties.",
+        "description": "## Required Delegated Scopes\n\n OneLake.Read.All or OneLake.ReadWrite.All \n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "OneLakeShortcuts"
+        ],
+        "operationId": "OneLakeShortcuts_GetShortcut",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The ID of the workspace.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "itemId",
+            "description": "The ID of the data item.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "shortcutPath",
+            "description": "The creation path of the shortcut. For more information see: [Directory and file names](/rest/api/storageservices/Naming-and-Referencing-Shares--Directories--Files--and-Metadata#directory-and-file-names).",
+            "type": "string",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "shortcutName",
+            "description": "The name of the shortcut. For more information see: [Directory and file names](/rest/api/storageservices/Naming-and-Referencing-Shares--Directories--Files--and-Metadata#directory-and-file-names).",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/platform.Shortcut"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - Server cannot find the requested item.\n\n* UnknownError - An error occurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get",
+        "x-spotultra-spotultra-id": "381",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/items/{itemId}/shortcuts/{shortcutPath}/{shortcutName}"
+      },
+      "delete": {
+        "summary": "Deletes the shortcut but does not delete the destination storage folder.",
+        "description": "## Required Delegated Scopes\n\n OneLake.ReadWrite.All \n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "OneLakeShortcuts"
+        ],
+        "operationId": "OneLakeShortcuts_DeleteShortcut",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The ID of the workspace.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "itemId",
+            "description": "The ID of the data item.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "shortcutPath",
+            "description": "The path of the shortcut to be deleted. For more information see: [Directory and file names](/rest/api/storageservices/Naming-and-Referencing-Shares--Directories--Files--and-Metadata#directory-and-file-names).",
+            "type": "string",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "shortcutName",
+            "description": "The name of the shortcut to delete. For more information see: [Directory and file names](/rest/api/storageservices/Naming-and-Referencing-Shares--Directories--Files--and-Metadata#directory-and-file-names).",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - Server cannot find the requested item.\n\n* UnknownError - An error occurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "delete",
+        "x-spotultra-spotultra-id": "380",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/items/{itemId}/shortcuts/{shortcutPath}/{shortcutName}"
+      }
+    }
+  },
+  "definitions": {
+    "platform.Shortcuts": {
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "A list of shortcuts.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/platform.ShortcutTransformFlagged"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "platform.ShortcutTransformFlagged": {
+      "description": "An object representing a reference that points to other storage locations which can be internal or external to OneLake. Shortcut is defined by name, path where the shortcut is created and target specifying the target storage location.",
+      "type": "object",
+      "required": [
+        "path",
+        "name",
+        "target"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/platform.Shortcut"
+        }
+      ],
+      "properties": {
+        "isShortcutTransform": {
+          "description": "Determines whether this shortcut is a transform shortcut. True - A shortcut transform, False - A regular shortcut. You can get the shortcut transform properties using [Get Shortcut](/rest/api/fabric/core/onelake-shortcuts/get-shortcut).",
+          "type": "boolean"
+        }
+      }
+    },
+    "platform.Shortcut": {
+      "description": "An object representing a reference that points to other storage locations which can be internal or external to OneLake. Shortcut is defined by name, path where the shortcut is created and target specifying the target storage location.",
+      "type": "object",
+      "required": [
+        "path",
+        "name",
+        "target"
+      ],
+      "properties": {
+        "path": {
+          "description": "A string representing the full path where the shortcut is created, including either \"Files\" or \"Tables\".",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name of the shortcut.",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/definitions/platform.Target"
+        },
+        "transform": {
+          "$ref": "#/definitions/platform.Transform"
+        }
+      }
+    },
+    "platform.Target": {
+      "description": "An object that contains the target datasource, and must specify exactly one of the supported destinations as described in the table below.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "description": "The type object contains properties like target shortcut account type. Additional types may be added over time.",
+          "type": "string",
+          "enum": [
+            "OneLake",
+            "AmazonS3",
+            "AdlsGen2",
+            "GoogleCloudStorage",
+            "S3Compatible",
+            "Dataverse",
+            "ExternalDataShare",
+            "AzureBlobStorage",
+            "OneDriveSharePoint"
+          ],
+          "x-ms-enum": {
+            "name": "Type",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "OneLake",
+                "description": "OneLake"
+              },
+              {
+                "value": "AmazonS3",
+                "description": "AmazonS3"
+              },
+              {
+                "value": "AdlsGen2",
+                "description": "AdlsGen2"
+              },
+              {
+                "value": "GoogleCloudStorage",
+                "description": "GoogleCloudStorage"
+              },
+              {
+                "value": "S3Compatible",
+                "description": "S3Compatible"
+              },
+              {
+                "value": "Dataverse",
+                "description": "Dataverse"
+              },
+              {
+                "value": "ExternalDataShare",
+                "description": "ExternalDataShare"
+              },
+              {
+                "value": "AzureBlobStorage",
+                "description": "AzureBlobStorage"
+              },
+              {
+                "value": "OneDriveSharePoint",
+                "description": "OneDriveSharePoint"
+              }
+            ]
+          }
+        },
+        "oneLake": {
+          "$ref": "#/definitions/platform.OneLake"
+        },
+        "amazonS3": {
+          "$ref": "#/definitions/platform.AmazonS3"
+        },
+        "adlsGen2": {
+          "$ref": "#/definitions/platform.AdlsGen2"
+        },
+        "googleCloudStorage": {
+          "$ref": "#/definitions/platform.GoogleCloudStorage"
+        },
+        "s3Compatible": {
+          "$ref": "#/definitions/platform.S3Compatible"
+        },
+        "dataverse": {
+          "$ref": "#/definitions/platform.Dataverse"
+        },
+        "externalDataShare": {
+          "$ref": "#/definitions/platform.ExternalDataShareTarget"
+        },
+        "azureBlobStorage": {
+          "$ref": "#/definitions/platform.AzureBlobStorage"
+        },
+        "oneDriveSharePoint": {
+          "$ref": "#/definitions/platform.OneDriveSharePoint"
+        }
+      }
+    },
+    "platform.OneLake": {
+      "description": "An object containing the properties of the target OneLake data source.",
+      "type": "object",
+      "required": [
+        "itemId",
+        "workspaceId",
+        "path"
+      ],
+      "properties": {
+        "itemId": {
+          "description": "The ID of the target in OneLake. The target can be an item of Lakehouse, KQLDatabase, or Warehouse. ",
+          "type": "string",
+          "format": "uuid"
+        },
+        "workspaceId": {
+          "description": "The ID of the target workspace.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "path": {
+          "description": "A string representing the full path to the target folder within the Item. This path should be relative to the root of the OneLake directory structure. For example: \"Tables/myTablesFolder/someTableSubFolder\".",
+          "type": "string"
+        },
+        "connectionId": {
+          "description": "A string representing the connection that is bound with the shortcut. The connectionId is a unique identifier used to establish a connection between the shortcut and the target datasource. To find this connection ID, first [create a cloud connection](/fabric/data-factory/data-source-management#add-a-data-source) to be used by the shortcut when connecting to the Amazon S3 data location. Open the cloud connection's Settings view and copy the connection ID; this is a GUID.",
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "platform.AmazonS3": {
+      "description": "An object containing the properties of the target Amazon S3 data source.",
+      "type": "object",
+      "required": [
+        "location",
+        "connectionId"
+      ],
+      "properties": {
+        "location": {
+          "description": "HTTP URL that points to the target bucket in S3. The URL should be in the format https://[bucket-name].s3.[region-code].amazonaws.com, where \"bucket-name\" is the name of the S3 bucket you want to point to, and \"region-code\" is the code for the region where the bucket is located. For example: https://my-s3-bucket.s3.us-west-2.amazonaws.com",
+          "type": "string",
+          "format": "uri"
+        },
+        "subpath": {
+          "description": "Specifies a target folder or subfolder within the S3 bucket.",
+          "type": "string"
+        },
+        "connectionId": {
+          "description": "A string representing the connection that is bound with the shortcut. The connectionId is a unique identifier used to establish a connection between the shortcut and the target datasource. To find this connection ID, first [create a cloud connection](/fabric/data-factory/data-source-management#add-a-data-source) to be used by the shortcut when connecting to the Amazon S3 data location. Open the cloud connection's Settings view and copy the connection ID; this is a GUID.",
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "platform.AdlsGen2": {
+      "description": "An object containing the properties of the target ADLS Gen2 data source.",
+      "type": "object",
+      "required": [
+        "location",
+        "subpath",
+        "connectionId"
+      ],
+      "properties": {
+        "location": {
+          "description": "Specifies the location of the target ADLS container. The URI must be in the format https://[account-name].dfs.core.windows.net where [account-name] is the name of the target ADLS account.",
+          "type": "string",
+          "format": "uri"
+        },
+        "subpath": {
+          "description": "Specifies the container and subfolder within the ADLS account where the target folder is located. Must be of the format [container]/[subfolder] where [container] is the name of the container that holds the files and folders; [subfolder] is the name of the subfolder within the container (optional). For example: /mycontainer/mysubfolder",
+          "type": "string"
+        },
+        "connectionId": {
+          "description": "A string representing the connection that is bound with the shortcut. The connectionId is a unique identifier used to establish a connection between the shortcut and the target datasource. To find this connection ID, first [create a cloud connection](/fabric/data-factory/data-source-management#add-a-data-source) to be used by the shortcut when connecting to the ADLS data location. Open the cloud connection's Settings view and copy the connection ID; this is a GUID.",
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "platform.GoogleCloudStorage": {
+      "description": "An object containing the properties of the target Google Cloud Storage data source.",
+      "type": "object",
+      "required": [
+        "location",
+        "subpath",
+        "connectionId"
+      ],
+      "properties": {
+        "location": {
+          "description": "HTTP URL that points to the target bucket in GCS. The URL should be in the format https://[bucket-name].storage.googleapis.com, where [bucket-name] is the name of the bucket you want to point to. For example: https://my-gcs-bucket.storage.googleapis.com",
+          "type": "string",
+          "format": "uri"
+        },
+        "subpath": {
+          "description": "Specifies a target folder or subfolder within the GCS bucket. For example: /folder",
+          "type": "string"
+        },
+        "connectionId": {
+          "description": "A string representing the connection that is bound with the shortcut. The connectionId is a unique identifier used to establish a connection between the shortcut and the target datasource.",
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "platform.S3Compatible": {
+      "description": "An object containing the properties of the target S3 compatible data source.",
+      "type": "object",
+      "required": [
+        "location",
+        "subpath",
+        "bucket",
+        "connectionId"
+      ],
+      "properties": {
+        "location": {
+          "description": "HTTP URL of the S3 compatible endpoint. This endpoint must be able to receive ListBuckets S3 API calls. The URL must be in the non-bucket specific format; no bucket should be specified here. For example: https://s3endpoint.contoso.com",
+          "type": "string",
+          "format": "uri"
+        },
+        "subpath": {
+          "description": "Specifies a target folder or subfolder within the S3 compatible bucket. For example: /folder",
+          "type": "string"
+        },
+        "bucket": {
+          "description": "Specifies the target bucket within the S3 compatible location.",
+          "type": "string"
+        },
+        "connectionId": {
+          "description": "A string representing the connection that is bound with the shortcut. The connectionId is a unique identifier used to establish a connection between the shortcut and the target datasource.",
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "platform.Dataverse": {
+      "description": "An object containing the properties of the target Dataverse data source.",
+      "type": "object",
+      "required": [
+        "environmentDomain",
+        "connectionId",
+        "deltaLakeFolder",
+        "tableName"
+      ],
+      "properties": {
+        "environmentDomain": {
+          "description": "URI that indicates the Dataverse target environment's domain name. The URI should be formatted as \"https://[orgname].crm[xx].dynamics.com\", where `[orgname]` represents the name of your Dataverse organization.",
+          "type": "string",
+          "format": "uri"
+        },
+        "connectionId": {
+          "description": "A string representing the connection that is bound with the shortcut. The connectionId is a unique identifier used to establish a connection between the shortcut and the target datasource. To find this connection ID, first [create a cloud connection](/fabric/data-factory/data-source-management#add-a-data-source) to be used by the shortcut when connecting to the Dataverse data location. Open the cloud connection's Settings view and copy the connection ID; this is a GUID.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "deltaLakeFolder": {
+          "description": "Specifies the DeltaLake folder path where the target data is stored.",
+          "type": "string"
+        },
+        "tableName": {
+          "description": "Specifies the name of the target table in Dataverse ",
+          "type": "string"
+        }
+      }
+    },
+    "platform.ExternalDataShareTarget": {
+      "description": "An object containing the properties of the target external data share.",
+      "type": "object",
+      "required": [
+        "connectionId"
+      ],
+      "properties": {
+        "connectionId": {
+          "description": "A string representing the connection that is bound with the shortcut. The connectionId is a unique identifier used to establish a connection between the shortcut and the target datasource.",
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "platform.AzureBlobStorage": {
+      "description": "An object containing the properties of the target Azure Blob Storage data source.",
+      "type": "object",
+      "required": [
+        "location",
+        "subpath",
+        "connectionId"
+      ],
+      "properties": {
+        "location": {
+          "description": "Specifies the location of the target Azure Blob Storage container. The URI must be in the format `https://[account-name].blob.core.windows.net` where `[account-name]` is the name of the target Azure Blob Storage account.",
+          "type": "string",
+          "format": "uri"
+        },
+        "subpath": {
+          "description": "Specifies the container and subfolder within the Azure Blob Storage account where the target folder is located. Must be of the format [container]/[subfolder]. [Container] is the name of the container that holds the files and folders. [Subfolder] is the name of the subfolder within the container and is optional. For example: /mycontainer/mysubfolder",
+          "type": "string"
+        },
+        "connectionId": {
+          "description": "A string representing the connection that is bound with the shortcut. The connectionId is a unique identifier used to establish a connection between the shortcut and the target datasource. To find this connection ID, first [create a cloud connection](/fabric/data-factory/data-source-management#add-a-data-source) to be used by the shortcut when connecting to the Azure Blob Storage data location. Open the cloud connection's settings view and copy the GUID that is the connection ID.",
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "platform.OneDriveSharePoint": {
+      "description": "An object containing the properties of the target OneDrive for Business or SharePoint Online data source.",
+      "type": "object",
+      "required": [
+        "location",
+        "subpath",
+        "connectionId"
+      ],
+      "properties": {
+        "location": {
+          "description": "Specifies the location of the target OneDrive SharePoint container. The URI must be in the format `https://microsoft.sharepoint.com` which is the path of the target OneDrive SharePoint account.",
+          "type": "string",
+          "format": "uri"
+        },
+        "subpath": {
+          "description": "Specifies the container and subfolder within the OneDrive SharePoint account where the target folder is located. Must be of the format [container]/[subfolder]. [Container] is the name of the container that holds the files and folders. [Subfolder] is the name of the subfolder within the container and is optional. For example: /mycontainer/mysubfolder",
+          "type": "string"
+        },
+        "connectionId": {
+          "description": "A string representing the connection that is bound with the shortcut. The connectionId is a unique identifier used to establish a connection between the shortcut and the target datasource. To find this connection ID, first [create a cloud connection](/fabric/data-factory/data-source-management#add-a-data-source) to be used by the shortcut when connecting to the OneDrive SharePoint data location. Open the cloud connection's settings view and copy the GUID that is the connection ID.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "updateFabricItemSensitivity": {
+          "description": "Specifies whether the user wants the fabric item sensitivity to be consistent with site level labels for Sharepoint shortcuts. If user sets it to true, and if a sharepoint site has a more restrictive label than the Fabric item, then only the label of the fabric item will be updated to match the sharepoint site.",
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "platform.Transform": {
+      "description": "An object that contains the transform name and its corresponding properties to be applied to target data.",
+      "type": "object",
+      "discriminator": "type",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "description": "The type of transform. Additional transform types may be added over time.",
+          "type": "string",
+          "enum": [
+            "csvToDelta"
+          ],
+          "x-ms-enum": {
+            "name": "TransformType",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "csvToDelta",
+                "description": "Transform CSV files to Delta format."
+              }
+            ]
+          }
+        },
+        "includeSubfolders": {
+          "type": "boolean",
+          "description": "Determines whether subfolders within the target path are included in the transform operation. True - Include subfolders, False - Do not include subfolders. Default value is False.",
+          "default": false
+        }
+      }
+    },
+    "platform.CsvToDeltaTransform": {
+      "description": "CSV to Delta transform.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/platform.Transform"
+        }
+      ],
+      "x-ms-discriminator-value": "csvToDelta",
+      "properties": {
+        "properties": {
+          "$ref": "#/definitions/platform.CsvToDeltaTransformProperties"
+        }
+      }
+    },
+    "platform.CsvToDeltaTransformProperties": {
+      "description": "Properties for the CSV to Delta transform.",
+      "type": "object",
+      "properties": {
+        "delimiter": {
+          "type": "string",
+          "description": "Specifies the character used to separate values within a row in the CSV file and it must specify exactly one of the supported values: `,`, `\\t`, `|`, `&`, `;`. Default value is `,`.",
+          "default": ","
+        },
+        "skipFilesWithErrors": {
+          "type": "boolean",
+          "description": "Whether to skip files with errors. True - Skip files with errors, False - Do not skip files with errors. Default value is True.",
+          "default": true
+        },
+        "useFirstRowAsHeader": {
+          "type": "boolean",
+          "description": "Whether first row of the CSV file should be used as the header. True - Use first row as header. False - Do not use first row as header. Default value is True.",
+          "default": true
+        }
+      }
+    },
+    "common.PaginatedResponse": {
+      "properties": {
+        "continuationToken": {
+          "type": "string",
+          "description": "The token for the next result set batch. If there are no more records, it's removed from the response."
+        },
+        "continuationUri": {
+          "type": "string",
+          "description": "The URI of the next result set batch. If there are no more records, it's removed from the response."
+        }
+      }
+    },
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "$ref": "#/definitions/common.ErrorRelatedResource"
+        },
+        "parameters": {
+          "description": "Structured parameters providing additional machine-readable context about the error.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorParameter"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "platform.CreateShortcutRequest": {
+      "description": "A shortcut creation request with an object representing a reference to another storage location.",
+      "type": "object",
+      "required": [
+        "path",
+        "name",
+        "target"
+      ],
+      "properties": {
+        "path": {
+          "description": "A string representing the full path where the shortcut is created, including either \"Files\" or \"Tables\".",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name of the shortcut.",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/definitions/platform.CreatableShortcutTarget"
+        }
+      }
+    },
+    "platform.CreatableShortcutTarget": {
+      "description": "An object that contains the target datasource, and must specify exactly one of the supported destinations as described in the table below.",
+      "type": "object",
+      "properties": {
+        "oneLake": {
+          "$ref": "#/definitions/platform.OneLake"
+        },
+        "amazonS3": {
+          "$ref": "#/definitions/platform.AmazonS3"
+        },
+        "adlsGen2": {
+          "$ref": "#/definitions/platform.AdlsGen2"
+        },
+        "googleCloudStorage": {
+          "$ref": "#/definitions/platform.GoogleCloudStorage"
+        },
+        "s3Compatible": {
+          "$ref": "#/definitions/platform.S3Compatible"
+        },
+        "dataverse": {
+          "$ref": "#/definitions/platform.Dataverse"
+        },
+        "azureBlobStorage": {
+          "$ref": "#/definitions/platform.AzureBlobStorage"
+        },
+        "oneDriveSharePoint": {
+          "$ref": "#/definitions/platform.OneDriveSharePoint"
+        }
+      }
+    },
+    "platform.BulkCreateShortcutsRequest": {
+      "description": "A list of create shortcut requests.",
+      "type": "object",
+      "required": [
+        "createShortcutRequests"
+      ],
+      "properties": {
+        "createShortcutRequests": {
+          "description": "A list of shortcut creation requests.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/platform.CreateShortcutWithTransformRequest"
+          }
+        }
+      }
+    },
+    "platform.CreateShortcutWithTransformRequest": {
+      "description": "A shortcut creation request with an object representing a reference to another storage location.",
+      "type": "object",
+      "required": [
+        "path",
+        "name",
+        "target"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/platform.CreateShortcutRequest"
+        }
+      ],
+      "properties": {
+        "transform": {
+          "$ref": "#/definitions/platform.Transform"
+        }
+      }
+    },
+    "platform.BulkCreateShortcutResponse": {
+      "description": "A collection of CreateShortcutResponse that corresponds to the requested shortcut creation requests.",
+      "type": "object",
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "description": "A list of create shortcut response.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/platform.CreateShortcutResponse"
+          }
+        }
+      }
+    },
+    "platform.CreateShortcutResponse": {
+      "description": "An object that contains the original shortcut request, actual shortcut creation metadata, status of shortcut creation and if any associated errors.",
+      "type": "object",
+      "required": [
+        "request",
+        "status"
+      ],
+      "properties": {
+        "request": {
+          "description": "An object that contains the original shortcut name and path",
+          "type": "object",
+          "required": [
+            "name",
+            "path"
+          ],
+          "properties": {
+            "name": {
+              "description": "Name of the shortcut.",
+              "type": "string"
+            },
+            "path": {
+              "description": "A string representing the full path where the shortcut is created, including either \"Files\" or \"Tables\".",
+              "type": "string"
+            }
+          }
+        },
+        "result": {
+          "$ref": "#/definitions/platform.Shortcut"
+        },
+        "error": {
+          "$ref": "#/definitions/common.ErrorResponse"
+        },
+        "status": {
+          "description": "The status of create shortcut. Additional status may be added over time.",
+          "type": "string",
+          "enum": [
+            "Succeeded",
+            "Failed"
+          ],
+          "x-ms-enum": {
+            "name": "Status",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "Succeeded",
+                "description": "The operation has completed successfully."
+              },
+              {
+                "value": "Failed",
+                "description": "The operation has failed."
+              }
+            ]
+          }
+        }
+      }
+    },
+    "common.ErrorParameter": {
+      "description": "A structured parameter providing additional machine-readable context about an error.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The parameter identifier.",
+          "readOnly": true
+        },
+        "value": {
+          "type": "string",
+          "description": "The parameter value.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human-readable description of the parameter's meaning.",
+          "readOnly": true
+        }
+      }
+    }
+  }
+}

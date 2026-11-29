@@ -1,0 +1,383 @@
+import { isRulingBasis, publishedLabel, recordKind, rulingBasis } from "./published-labels.mjs";
+import { existsSync } from "node:fs";
+import { contentProblem, getPlacesOf } from "./content.mjs";
+import { collectionKey, conditionPaths, inputsOf, isAdminPath, isParameter, recordMember, recordsFromPath, segmentsOf, successVariants } from "./contract.mjs";
+import { contractInputProblems } from "./contract-inputs.mjs";
+import { unboundReason, handoverCandidates, otherKindHandover, readsOf, sharedPath } from "./handovers.mjs";
+import { pagingOf, scopeOf, supplierPathParameters } from "./identity-sources.mjs";
+import { acceptsKeys, checkShapes, shapeKeys } from "./manifest.mjs";
+import { allRulings } from "./rulings.mjs";
+import { ARRAY, CHILD, CONFIG, DOT, HEADER, PARAMETERS, RESPONSE } from "./settings.mjs";
+
+let rulingById = () => undefined;
+let handoverRulingIds = new Set();
+
+export function check(corpus, rulings, documents, manifest) {
+  const byId = new Map(allRulings(rulings).map((row) => [rulingBasis(row.id), row]));
+  rulingById = (basis) => byId.get(basis);
+  handoverRulingIds = new Set((rulings.handover_contexts ?? []).map((row) => rulingBasis(row.id)));
+  const operationReferences = new Set(Object.values(manifest.objects).flatMap((definition) =>
+    Object.entries(definition.keys ?? {}).filter(([, type]) => type === "~operation").map(([name]) => name.replace(/\?$/, ""))
+  ));
+  const failures = [];
+  const problem = (op, member, code, detail) =>
+    failures.push({ op, member, code, ...(detail === undefined ? {} : { detail }) });
+  const explicitGaps = new Set(allRulings(rulings).filter((row) => row.kind === recordKind("record_gap")).map((row) => rulingBasis(row.id)));
+  const getPlaces = getPlacesOf(corpus);
+  for (const [key, document] of documents) {
+    const op = corpus.operations.get(key);
+    const inputs = inputsOf(op.contract);
+    for (const entry of document.content ?? []) {
+      const code = contentProblem(corpus, getPlaces, op, document.members, entry);
+      if (code !== undefined) problem(key, entry.input, code);
+    }
+    for (const { code, detail } of contractInputProblems(op.contract)) problem(key, null, code, detail);
+    if (document.members.length !== inputs.length) problem(key, null, "record_count_mismatch");
+    const memberSet = new Set(document.members.map((m) => m.member));
+    const supplierInputs = new Set(inputs.map((i) => i.member));
+    for (const entry of document.service_refusals ?? []) if (!memberSet.has(entry.member)) problem(key, entry.member, "service_refusal_member_missing");
+    for (const list of document.lists ?? []) {
+      const records = recordsFromPath(op.contract, list.records);
+      if (!records) { problem(key, list.records, "list_records_missing"); continue; }
+      const within = (member) => member?.startsWith(records.prefix) && recordMember(records, member.slice(records.prefix.length));
+      if (!list.show.length) problem(key, list.records, "list_show_empty");
+      for (const m of list.show) if (!within(m)) problem(key, list.records, "list_show_member_missing", m);
+      for (const c of list.conditions) {
+        if (!(c.member.startsWith(records.prefix) && conditionPaths(records.members).some((entry) => entry.name === c.member.slice(records.prefix.length)))) problem(key, c.member, "condition_member_missing");
+        if (c.compare === publishedLabel("compare", "identity") && !c.resource?.operation && !c.resource?.gap) problem(key, c.member, "condition_resource_missing", c.resource);
+        if (c.resource?.lookup) checkLookup(corpus, documents, key, c.member, c.resource.lookup, recordMember(records, c.resource.lookup.by.slice(records.prefix.length)), problem);
+        if (c.resource?.operation) checkMatchFilter(corpus, key, c.member, c.resource, problem);
+        if (c.resource?.operation && !corpus.operations.has(c.resource.operation)) problem(key, c.member, "condition_resource_operation_missing");
+        if (c.resource?.operation && corpus.operations.has(c.resource.operation)) {
+          const resourceInputs = new Set(inputsOf(corpus.operations.get(c.resource.operation).contract).map((i) => i.member));
+          for (const name of supplierPathParameters(corpus.operations.get(c.resource.operation))) {
+            if (!(c.resource.context ?? []).some((b) => b.input === `${PARAMETERS.path}:${name}`)) problem(key, c.member, "condition_resource_input_unbound", name);
+          }
+          for (const b of c.resource.context ?? []) {
+            if (!resourceInputs.has(b.input)) problem(key, c.member, "condition_binding_input_missing", b.input);
+            const sources = ["from", "from_member", "value"].filter((f) => b[f] !== undefined);
+            if (sources.length > 1 || (sources.length === 0 && b.when_absent === undefined)) problem(key, c.member, "condition_binding_invalid", b);
+            if (b.from !== undefined && !supplierInputs.has(b.from)) problem(key, c.member, "condition_binding_from_missing", b.from);
+            if (b.from_member !== undefined && !within(b.from_member)) problem(key, c.member, "condition_binding_member_missing", b.from_member);
+          }
+        }
+        if (c.compare === publishedLabel("compare", CHILD.compare)) {
+          const childDocument = corpus.live.has(c.child.operation) ? documents.get(c.child.operation) : undefined;
+          if (!childDocument) problem(key, c.member, "child_operation_missing", c.child.operation);
+          else {
+            if (!(childDocument.lists ?? []).some((l) => l.records === c.child.records)) problem(key, c.member, "child_list_entry_missing", c.child);
+            const childInputs = new Set(childDocument.members.map((m) => m.member));
+            const bound = new Set(c.child.context.map((b) => b.input));
+            for (const m of childDocument.members) {
+              if (m.required && !bound.has(m.member) && m.source?.fixed_value === undefined) problem(key, c.member, "child_input_unbound", m.member);
+            }
+            for (const b of c.child.context) {
+              if (!childInputs.has(b.input)) problem(key, c.member, "child_binding_input_missing", b.input);
+              if (b.from !== undefined && !supplierInputs.has(b.from)) problem(key, c.member, "child_binding_from_missing", b.from);
+              if (b.from_member !== undefined && !within(b.from_member)) problem(key, c.member, "child_binding_member_missing", b.from_member);
+            }
+            if (!c.child.context.some((b) => b.from_member !== undefined)) problem(key, c.member, "child_not_bound_to_record", c.child.operation);
+          }
+          if (list.conditions.filter((other) => other.child?.operation === c.child.operation).length > 1) problem(key, c.member, "child_duplicate", c.child.operation);
+        }
+        if (c.filter && !supplierInputs.has(c.filter.input)) problem(key, c.member, "condition_filter_missing", c.filter.input);
+        for (const w of c.filter?.with ?? []) if (!supplierInputs.has(w.input)) problem(key, c.member, "condition_filter_missing", w.input);
+        if (c.compare === publishedLabel("compare", "fixed_values") && c.enum_ref !== undefined && !corpus.enumIds.has(c.enum_ref)) problem(key, c.member, "enum_missing", c.enum_ref);
+        if (c.compare === publishedLabel("compare", "fixed_values")) for (const value of Object.keys(c.meanings ?? {})) if (!(c.enum_ref !== undefined ? corpus.enumValues.get(c.enum_ref) ?? [] : c.values ?? []).some((allowed) => String(allowed) === value)) problem(key, c.member, "meaning_value_unknown", value);
+      }
+      for (const r of list.reach ?? []) if (!supplierInputs.has(r.input)) problem(key, list.records, "reach_input_missing", r.input);
+    }
+    for (const choice of document.choices ?? []) {
+      if (!Object.values(CONFIG.choices.cardinality).includes(choice.choose)) problem(key, choice.at, "choice_kind_invalid");
+      if (choice.branches.length < 1) problem(key, choice.at, "choice_without_branches");
+      if (typeof choice.selected_by === "object" && !memberSet.has(choice.selected_by.member)) problem(key, choice.at, "choice_selector_missing");
+      for (const branch of choice.branches) {
+        for (const m of branch.members) if (!memberSet.has(m)) problem(key, choice.at, "choice_member_missing", m);
+        for (const m of branch.required) if (!branch.members.includes(m)) problem(key, choice.at, "choice_required_outside_branch", m);
+      }
+    }
+    checkChoiceScopes(op, document.choices ?? [], (member, code, detail) => problem(key, member, code, detail));
+    for (const reference of retiredReferences(document, corpus.retired, operationReferences)) problem(key, null, "retired_operation_named", reference);
+    const seen = new Set();
+    document.members.forEach((record, index) => {
+      if (inputs[index]?.member !== record.member) problem(key, record.member, "record_member_mismatch");
+      if (seen.has(record.member)) problem(key, record.member, "record_duplicate");
+      seen.add(record.member);
+      if (!manifest.vocabularies.kind.includes(record.kind)) return problem(key, record.member, "kind_invalid");
+      if (record.kind === recordKind("record_gap")) {
+        if (!explicitGaps.has(record.basis)) problem(key, record.member, "gap_not_reviewed", record.gap);
+        if (record.lookup) checkLookup(corpus, documents, key, record.member, record.lookup, inputs.find((input) => input.member === record.lookup.by)?.descriptor, problem);
+        if (record.sign_in_name !== undefined) {
+          if (!Object.hasOwn(record.lookup?.sources ?? {}, record.sign_in_name.for)) problem(key, record.member, "sign_in_name_kind_unknown", record.sign_in_name.for);
+          for (const operation of record.sign_in_name.operations) if (!corpus.live.has(operation) || operation === key) problem(key, record.member, "sign_in_name_operation_missing", operation);
+        }
+        return;
+      }
+      if (record.member.startsWith("body:") && record.required && op.contract.body?.required !== true) {
+        problem(key, record.member, "required_under_optional_body");
+      }
+      if (record.kind === recordKind("record_option") && record.required) problem(key, record.member, "required_option_without_source");
+      if ((record.existing !== undefined || record.form !== undefined) && record.kind !== recordKind("record_person")) {
+        problem(key, record.member, "person_detail_outside_person");
+      }
+      for (const m of record.qualifies ?? []) if (!memberSet.has(m)) problem(key, record.member, "qualifies_member_missing", m);
+      if (record.accepts !== undefined) {
+        const valid = Array.isArray(record.accepts) &&
+          record.accepts.every((a) => a.form && (a.from === publishedLabel("accepts_from", "person") || (a.from === publishedLabel("accepts_from", "gap") && a.gap))) &&
+          record.accepts.some((a) => a.from === publishedLabel("accepts_from", "person"));
+        if (record.kind !== recordKind("record_person") || !valid) problem(key, record.member, "accepts_invalid");
+      }
+      if (record.kind === recordKind("record_identity")) {
+        checkIdentity(corpus, key, record, document, manifest, problem);
+        const input = inputs[index];
+        if ((input?.descriptor.type === "array" || input?.array) && !(record.many?.element && record.many?.fill)) {
+          problem(key, record.member, "many_without_element_source");
+        }
+        for (const condition of [...record.records?.requires ?? [], ...record.records?.excludes ?? []]) {
+          const supplier = corpus.operations.get(record.source.operation);
+          const records = supplier && recordsFromPath(supplier.contract, record.source.records);
+          if (!records || !condition.member.startsWith(records.prefix) || !recordMember(records, condition.member.slice(records.prefix.length))) {
+            problem(key, record.member, "record_rule_member_missing", condition.member);
+          }
+        }
+        if (record.records !== undefined && !record.records.requires?.length && !record.records.excludes?.length) problem(key, record.member, "record_rule_empty");
+        const supplierDocument = documents.get(record.source.operation);
+        if (!(supplierDocument?.lists ?? []).some((l) => l.records === record.source.records)) problem(key, record.member, "list_entry_missing");
+      }
+      if (record.encoded !== undefined) {
+        const sibling = document.members.find((other) => other.member === record.encoded.when.member);
+        const allowed = sibling?.kind === recordKind("record_fixed_values") && sibling.source?.enum_ref !== undefined ? corpus.enumValues.get(sibling.source.enum_ref) ?? [] : [];
+        if (record.kind !== recordKind("record_person") || !record.encoded.when.values.length || !record.encoded.when.values.every((value) => allowed.includes(value))) problem(key, record.member, "encoded_sibling_invalid", record.encoded.when);
+      }
+      if (record.kind === recordKind("record_same_record")) checkSameRecord(corpus, key, record, document, problem);
+      if (record.kind === recordKind("record_fixed_values")) {
+        const s = record.source ?? {};
+        const forms = ["enum_ref", "values", "fixed_value"].filter((k) => s[k] !== undefined);
+        if (forms.length !== 1) problem(key, record.member, "fixed_values_source_invalid");
+        if (s.enum_ref !== undefined && !corpus.enumIds.has(s.enum_ref)) problem(key, record.member, "enum_missing", s.enum_ref);
+        if (s.enum_ref !== undefined) for (const value of Object.keys(record.meanings ?? {})) if (!(corpus.enumValues.get(s.enum_ref) ?? []).some((allowed) => String(allowed) === value)) problem(key, record.member, "meaning_value_unknown", value);
+      }
+      if (record.kind === recordKind("record_runtime") && !record.source?.handled_by) problem(key, record.member, "runtime_unexplained");
+      if (record.kind === recordKind("record_runtime") && record.source?.produced_by) {
+        const producer = corpus.operations.get(record.source.produced_by);
+        if (!producer) problem(key, record.member, "runtime_producer_missing");
+        else if (!producerReturns(producer.contract, record.source.returns)) problem(key, record.member, "runtime_returns_missing", record.source.returns);
+        if (producer) checkProducerContext(producer, op, document, key, record, manifest, problem);
+      }
+      if ([recordKind("record_person"), recordKind("record_option")].includes(record.kind) && record.source !== undefined) problem(key, record.member, "unexpected_source");
+    });
+  }
+  for (const key of corpus.retired) {
+    if (existsSync(corpus.operations.get(key).outputFile)) problem(key, null, "retired_value_source_present");
+  }
+  checkShapes(manifest, documents, problem);
+  for (const row of allRulings(rulings)) if (row.used === 0) problem(null, null, "ruling_unused", row.id);
+  return failures;
+}
+
+function checkChoiceScopes(op, choices, problem) {
+  const discriminators = op.contract.body?.discriminators ?? [];
+  choices.forEach((choice, index) => {
+    const discriminator = typeof choice.selected_by === "object" ? discriminators.find((d) => `body:${d.path}` === choice.selected_by.member) : undefined;
+    const expected = discriminator?.scope ? { member: `body:${discriminator.scope.path}`, values: discriminator.scope.values } : null;
+    if (JSON.stringify(choice.scope ?? null) !== JSON.stringify(expected)) problem(choice.at, "choice_scope_mismatch", { expected, found: choice.scope ?? null });
+    if (choice.scope === undefined) return;
+    const enclosing = choices.slice(0, index).find((other) => typeof other.selected_by === "object" && other.selected_by.member === choice.scope.member);
+    if (!enclosing) return problem(choice.at, "choice_scope_enclosing_missing", choice.scope.member);
+    for (const value of choice.scope.values) if (!enclosing.branches.some((branch) => branch.value === value)) problem(choice.at, "choice_scope_value_unknown", value);
+  });
+}
+
+function retiredReferences(value, retired, references, at = "") {
+  if (Array.isArray(value)) return value.flatMap((item, index) => retiredReferences(item, retired, references, `${at}[${index}]`));
+  if (value === null || typeof value !== "object") return [];
+  return Object.entries(value).flatMap(([key, item]) => {
+    const where = at ? `${at}.${key}` : key;
+    const named = references.has(key) && retired.has(item) ? [{ at: where, operation: item }] : [];
+    return [...named, ...retiredReferences(item, retired, references, where)];
+  });
+}
+
+function checkMatchFilter(corpus, key, member, source, problem) {
+  const filter = source.match_filter;
+  const supplier = corpus.operations.get(source.operation);
+  if (!filter || !supplier) return;
+  const input = inputsOf(supplier.contract).find((candidate) => candidate.member === filter.input);
+  if (!input || input.required || input.descriptor.type !== "string") problem(key, member, "match_filter_input_invalid", filter.input);
+  if (!rulingById(filter.basis)) problem(key, member, "match_filter_not_ruled", filter.basis);
+  for (const matched of source.match_on) {
+    const name = matched.slice(source.records.length + DOT.length);
+    if (name.includes(DOT) || name.includes(ARRAY)) problem(key, member, "match_filter_member_nested", matched);
+  }
+}
+
+function checkLookup(corpus, documents, key, member, lookup, sibling, problem) {
+  if (!sibling) return problem(key, member, "lookup_by_missing", lookup.by);
+  const allowed = sibling.enum_ref === undefined ? undefined : corpus.enumValues.get(sibling.enum_ref);
+  if (!allowed) return problem(key, member, "lookup_by_without_values", lookup.by);
+  if (!Object.keys(lookup.sources).length) problem(key, member, "lookup_without_sources");
+  for (const [value, source] of Object.entries(lookup.sources)) {
+    if (!allowed.includes(value)) problem(key, member, "lookup_value_unknown", value);
+    const supplier = corpus.live.get(source.operation);
+    const records = supplier && recordsFromPath(supplier.contract, source.records);
+    if (!supplier || supplier.contract.method !== CONFIG.operations.list_method || !records) { problem(key, member, "lookup_source_not_list", source.operation); continue; }
+    const within = (name) => name?.startsWith(records.prefix) && recordMember(records, name.slice(records.prefix.length));
+    if (supplier.contract.path !== source.collection || !within(source.identity) || (source.name !== null && !within(source.name)) || source.match_on.some((name) => !within(name))) problem(key, member, "lookup_source_member_missing", source.operation);
+    if (!source.match_on.length) problem(key, member, "lookup_source_unselectable", source.operation);
+    if (source.scope !== scopeOf(supplier.contract) || JSON.stringify(source.paging) !== JSON.stringify(pagingOf(supplier.contract, records))) problem(key, member, "lookup_source_mismatch", source.operation);
+    if (inputsOf(supplier.contract).some((input) => input.required && input.descriptor.fixed_value === undefined)) problem(key, member, "lookup_source_input_unbound", source.operation);
+    if (!(documents.get(source.operation)?.lists ?? []).some((list) => list.records === source.records)) problem(key, member, "list_entry_missing", source.operation);
+    checkMatchFilter(corpus, key, member, source, problem);
+  }
+}
+
+function checkIdentity(corpus, key, record, document, manifest, problem) {
+  const s = record.source;
+  const supplier = s && corpus.operations.get(s.operation);
+  if (!supplier) return problem(key, record.member, "identity_supplier_missing");
+  if (supplier.contract.method !== CONFIG.operations.list_method) problem(key, record.member, "identity_supplier_not_get");
+  const records = recordsFromPath(supplier.contract, s.records);
+  if (!records) return problem(key, record.member, "identity_supplier_not_list");
+  if (supplier.contract.path !== s.collection) problem(key, record.member, "identity_collection_mismatch");
+  const within = (member) => member?.startsWith(records.prefix) && recordMember(records, member.slice(records.prefix.length));
+  if (!within(s.identity)) problem(key, record.member, "identity_member_missing");
+  if (s.name !== null && !within(s.name)) problem(key, record.member, "name_member_missing");
+  for (const member of s.match_on ?? []) if (!within(member)) problem(key, record.member, "match_on_member_missing", member);
+  if (s.scope !== scopeOf(supplier.contract)) problem(key, record.member, "scope_mismatch");
+  if (JSON.stringify(s.paging) !== JSON.stringify(pagingOf(supplier.contract, records))) problem(key, record.member, "paging_mismatch");
+  if (s.paging?.by === publishedLabel("paging", "continuation") && !s.paging.uri && !(s.paging.token && (s.paging.token_query_parameter || s.paging.token_body_member))) {
+    problem(key, record.member, "paging_not_continuable");
+  }
+  for (const entry of s.handed_over_by ?? []) {
+    if (!corpus.operations.has(entry.operation)) problem(key, record.member, "handover_producer_missing", entry.operation);
+    checkHandover(corpus, key, corpus.operations.get(key), record, entry, manifest, problem);
+  }
+  for (const narrowing of s.select_by ?? []) {
+    if (!within(narrowing.member)) problem(key, record.member, "select_by_member_missing", narrowing.member);
+    if (!inputsOf(supplier.contract).some((i) => i.member === narrowing.filter)) problem(key, record.member, "select_by_filter_missing", narrowing.filter);
+  }
+  if (!(s.match_on?.length) && !(s.handed_over_by?.length)) problem(key, record.member, "identity_unselectable", s.operation);
+  checkMatchFilter(corpus, key, record.member, s, problem);
+  if (isAdminPath(corpus.operations.get(key).contract.path) && s.scope === publishedLabel("scope", "caller") && !s.scope_limitation) {
+    problem(key, record.member, "scope_narrower_than_consumer", s.operation);
+  }
+  if (record.basis === CONFIG.attribution.basis.path_collection_list) {
+    const consumer = corpus.operations.get(key).contract;
+    const segments = segmentsOf(consumer.path);
+    const at = segments.indexOf(`{${record.member.slice(PARAMETERS.path.length + 1)}}`);
+    const owning = collectionKey(consumer.host, segments.slice(0, at));
+    if (owning !== collectionKey(supplier.contract.host, segmentsOf(supplier.contract.path))) {
+      problem(key, record.member, "identity_not_owning_collection");
+    }
+  }
+  if (!isRulingBasis(record.basis) && s.operation === key) problem(key, record.member, "identity_supplier_is_self");
+  if (isParameter(segmentsOf(supplier.contract.path).at(-1)) && !rulingById(record.basis)?.enclosing_record) {
+    problem(key, record.member, "identity_supplier_is_get_by_id", s.operation);
+  }
+  const supplierInputs = new Set(inputsOf(supplier.contract).map((i) => i.member));
+  const consumerInputs = new Set(document.members.map((m) => m.member));
+  for (const constraint of s.match ?? []) {
+    if (!within(constraint.record_member)) problem(key, record.member, "match_member_missing", constraint);
+    if (!consumerInputsOf(document).has(constraint.equals)) problem(key, record.member, "match_input_missing", constraint);
+  }
+  for (const binding of s.context ?? []) {
+    if (!supplierInputs.has(binding.input)) problem(key, record.member, "context_supplier_input_missing", binding);
+    if (binding.from !== undefined && !consumerInputs.has(binding.from)) problem(key, record.member, "context_consumer_input_missing", binding);
+    if (binding.fallback !== undefined && !consumerInputs.has(binding.fallback)) problem(key, record.member, "context_fallback_missing", binding);
+    if ((binding.from === undefined) === (binding.value === undefined)) problem(key, record.member, "context_binding_invalid", binding);
+    const from = document.members.find((m) => m.member === binding.from);
+    if (from && !from.required && !manifest.vocabularies.when_absent.includes(binding.when_absent)) {
+      problem(key, record.member, "context_absence_unstated", binding);
+    }
+  }
+}
+
+function checkProducerContext(producer, op, document, key, record, manifest, problem) {
+  const producerInputs = new Set(inputsOf(producer.contract).map((i) => i.member));
+  const consumerInputs = consumerInputsOf(document);
+  const context = record.source.context ?? [];
+  for (const binding of context) {
+    if (!acceptsKeys(manifest.objects.runtime_binding, binding)) problem(key, record.member, "runtime_context_binding_invalid", binding);
+    if (!producerInputs.has(binding.input)) problem(key, record.member, "runtime_context_producer_input_missing", binding);
+    if (!consumerInputs.has(binding.from)) problem(key, record.member, "runtime_context_consumer_input_missing", binding);
+    const from = document.members.find((m) => m.member === binding.from);
+    if (from && !from.required && binding.when_absent === undefined) problem(key, record.member, "context_absence_unstated", binding);
+  }
+  for (const [made, here] of sharedPath(producer, op)) {
+    if (!context.some((b) => b.input === `${PARAMETERS.path}:${made}` && b.from === `${PARAMETERS.path}:${here}`)) {
+      problem(key, record.member, "runtime_context_shared_input_unbound", `${producer.key} ${PARAMETERS.path}:${made}`);
+    }
+  }
+}
+
+function checkHandover(corpus, key, op, record, entry, manifest, problem) {
+  const producer = corpus.operations.get(entry.operation);
+  if (!producer) return;
+  if (!producerReturns(producer.contract, entry.returns)) problem(key, record.member, "handover_returns_missing", { operation: entry.operation, returns: entry.returns });
+  const consumerInputs = new Set(inputsOf(op.contract).map((i) => i.member));
+  const producerInputs = new Set(inputsOf(producer.contract).map((i) => i.member));
+  const allowed = shapeKeys(manifest.objects.hand_over);
+  for (const k of Object.keys(entry)) if (!allowed.has(k)) problem(key, record.member, "handover_key_unknown", k);
+  const { nested, inputs: candidates } = handoverCandidates(producer, op, record.member);
+  const otherKind = otherKindHandover(corpus, producer, op, record);
+  if (otherKind) problem(key, record.member, "handover_other_item_type", { operation: entry.operation, ...otherKind });
+  const bound = new Set();
+  for (const binding of entry.context ?? []) {
+    if (!acceptsKeys(manifest.objects.producer_binding, binding)) problem(key, record.member, "handover_binding_invalid", binding);
+    if (!consumerInputs.has(binding.input) || binding.input === record.member) problem(key, record.member, "handover_binding_input_missing", { operation: entry.operation, ...binding });
+    if (!producerInputs.has(binding.from_producer)) problem(key, record.member, "handover_binding_source_missing", { operation: entry.operation, ...binding });
+    if (bound.has(binding.input)) problem(key, record.member, "handover_binding_duplicate", binding);
+    bound.add(binding.input);
+  }
+  if (entry.context?.length === 0) problem(key, record.member, "handover_context_empty", entry.operation);
+  if (entry.unbound?.length === 0) problem(key, record.member, "handover_unbound_empty", entry.operation);
+  if (!nested && (entry.context ?? []).length && !rulingById(entry.basis)) problem(key, record.member, "handover_binding_without_ruling", entry.operation);
+  if (entry.basis !== undefined && (!(handoverRulingIds.has(entry.basis)) || entry.reason !== rulingById(entry.basis)?.reason)) {
+    problem(key, record.member, "handover_basis_invalid", entry.basis);
+  }
+  const unbound = new Set();
+  for (const item of entry.unbound ?? []) {
+    if (!acceptsKeys(manifest.objects.unbound, item) || !manifest.vocabularies.unbound_why.includes(item.why)) problem(key, record.member, "handover_unbound_invalid", item);
+    if (item.why !== unboundReason(nested)) problem(key, record.member, "handover_unbound_why_mismatch", item);
+    if (!consumerInputs.has(item.input)) problem(key, record.member, "handover_unbound_input_missing", item);
+    if (bound.has(item.input)) problem(key, record.member, "handover_bound_and_unbound", item.input);
+    unbound.add(item.input);
+  }
+  for (const input of candidates) {
+    if (!bound.has(input) && !unbound.has(input)) problem(key, record.member, "handover_input_unaccounted", { operation: entry.operation, input });
+  }
+}
+
+function producerReturns(contract, returns) {
+  if (!returns) return false;
+  if (returns.startsWith(RESPONSE)) {
+    const name = returns.slice(RESPONSE.length);
+    return successVariants(contract).some((variant) => variant.members?.some((member) => member.name === name));
+  }
+  if (returns.startsWith(HEADER)) {
+    const name = returns.slice(HEADER.length).toLowerCase();
+    return successVariants(contract).some((variant) => variant.headers?.members?.some((h) => h.name.toLowerCase() === name)) ||
+      readsOf(contract).some((read) => typeof read.target?.header === "string" && read.target.header.toLowerCase() === name);
+  }
+  return false;
+}
+
+const consumerInputsOf = (document) => new Set(document.members.map((m) => m.member));
+
+function checkSameRecord(corpus, key, record, document, problem) {
+  const anchor = document.members.find((m) => m.member === record.source?.input);
+  if (!anchor || anchor.kind !== recordKind("record_identity")) return problem(key, record.member, "same_record_anchor_not_identity");
+  if (record.required && !anchor.required && typeof record.source.when_anchor_absent !== "object") {
+    problem(key, record.member, "same_record_anchor_optional", anchor.member);
+  }
+  if (!anchor.required && record.source.when_anchor_absent === undefined) problem(key, record.member, "same_record_absence_unstated");
+  if (record.source.allowed?.enum_ref !== undefined && !corpus.enumIds.has(record.source.allowed.enum_ref)) {
+    problem(key, record.member, "enum_missing", record.source.allowed.enum_ref);
+  }
+  const supplier = corpus.operations.get(anchor.source.operation);
+  const records = recordsFromPath(supplier.contract, anchor.source.records);
+  const member = record.source.record_member;
+  if (!records || !member?.startsWith(records.prefix) || !recordMember(records, member.slice(records.prefix.length))) {
+    problem(key, record.member, "same_record_member_missing");
+  }
+}

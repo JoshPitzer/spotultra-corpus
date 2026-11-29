@@ -1,0 +1,126 @@
+import { effectiveConfig } from "./effective.mjs";
+import { releaseSwitchesProblem, validReleaseSwitches } from "./release.mjs";
+import { argumentRules, aspects, formats, matching, sourceKinds } from "./policy.mjs";
+import { messages, format } from "./text.mjs";
+import { refProblem } from "../git.mjs";
+
+const KINDS = { [sourceKinds.git]: [formats.swagger, formats.endpoint], [sourceKinds.learn]: [formats.learn] };
+const MATCHES = new Set(Object.values(matching.modes));
+const ASPECTS = new Set(Object.values(aspects));
+const ID = new RegExp(argumentRules.sourceId);
+
+function isObject(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function isText(value) {
+  return typeof value === "string" && value.length > 0;
+}
+
+function isTextList(value) {
+  return Array.isArray(value) && value.length > 0 && value.every(isText);
+}
+
+function isWhole(value, minimum) {
+  return Number.isInteger(value) && value >= minimum;
+}
+
+function isUrl(value) {
+  try {
+    return ["https:", "http:"].includes(new URL(value).protocol);
+  } catch {
+    return false;
+  }
+}
+
+function requireAll(problems, checks) {
+  for (const [ok, message] of checks) if (!ok) problems.push(message);
+}
+
+function generalProblems(config) {
+  const problems = [];
+  requireAll(problems, [
+    [isText(config.corpus?.index) && isText(config.corpus?.contract), messages.validate.corpusFiles],
+    [isText(config.corpus?.retired) && isText(config.corpus?.replacedBy) && isText(config.corpus?.replacement), messages.validate.retirement],
+    [isText(config.corpus?.annotations?.id) && isText(config.corpus?.annotations?.plane), messages.validate.annotations],
+    [isObject(config.planes) && Object.keys(config.planes).length > 0 && Object.values(config.planes).every((plane) => isText(plane?.specPlane)), messages.validate.planes],
+    [validReleaseSwitches(config.release?.switches), releaseSwitchesProblem],
+    [isTextList(config.formats?.[formats.swagger]?.longRunning) && isText(config.formats?.[formats.swagger]?.discriminatorValue), messages.validate.swagger],
+    [config.formats?.[formats.swagger] === undefined || (isTextList(config.formats[formats.swagger]?.methods) && isTextList(config.formats[formats.swagger]?.pathSections)), messages.validate.swaggerOperations],
+    [isText(config.formats?.[formats.learn]?.pageKinds?.operation) && Array.isArray(config.formats?.[formats.learn]?.pageKinds?.other), messages.validate.learnKinds],
+    [["parameters", "headers", "body", "responses", "definitions"].every((name) => isText(config.formats?.[formats.learn]?.sections?.[name])), messages.validate.learnSections],
+    [isWhole(config.fetch?.retries, 1) && isWhole(config.fetch?.backoffMs, 0) && isWhole(config.fetch?.requestTimeoutMs, 1) && isWhole(config.fetch?.gitTimeoutMs, 1), messages.validate.fetchLimits],
+    [isWhole(config.comparison?.rulesVersion, 1), messages.validate.rulesVersion],
+    [isWhole(config.comparison?.errorStatus, 100) && config.comparison.errorStatus <= 599, messages.validate.errorStatus],
+    [typeof config.comparison?.maximumDropShare === "number" && config.comparison.maximumDropShare > 0 && config.comparison.maximumDropShare <= 1, messages.validate.maximumDrop],
+    [["deprecationPatterns", "noticePatterns", "previewPatterns"].every((name) => isTextList(config.lifecycle?.[name])), messages.validate.lifecyclePatterns],
+    [isText(config.lifecycle?.datePattern) && isText(config.lifecycle?.linkPattern), messages.validate.lifecycleMatchers],
+    [isWhole(config.lifecycle?.window, 1) && isWhole(config.lifecycle?.statementLength, 1), messages.validate.lifecycleLimits],
+    [Array.isArray(config.sources), messages.validate.sourceList],
+  ]);
+  return problems;
+}
+
+function fileProblems(source) {
+  const files = source.files;
+  if (!isObject(files)) return [messages.validate.missingFiles];
+  if (isText(files.glob)) return files.list === undefined ? [] : [messages.validate.globAndList];
+  if (!isTextList(files.list) || !files.list.every((file) => file.includes("/{version}/"))) return [messages.validate.invalidFiles];
+  return isText(files.version) ? [] : [messages.validate.missingVersion];
+}
+
+function gitProblems(source) {
+  const problems = [];
+  const ref = refProblem(source.ref);
+  requireAll(problems, [
+    [isText(source.repository) && !source.repository.startsWith("-"), messages.validate.repository],
+    [!ref, format(messages.validate.ref, ref)],
+    [isText(source.location) && source.location.includes("{commit}") && source.location.includes("{file}"), messages.validate.location],
+    [source.sparse === undefined || (isTextList(source.sparse) && source.sparse.every((entry) => !entry.startsWith("-") && !entry.split("/").includes(".."))), messages.validate.sparse],
+  ]);
+  return [...problems, ...fileProblems(source)];
+}
+
+function learnProblems(source) {
+  const problems = [];
+  requireAll(problems, [
+    [isUrl(source.toc), messages.validate.toc],
+    [isUrl(source.pageBase) && source.pageBase.endsWith("/"), messages.validate.pageBase],
+    [isWhole(source.requestIntervalMs, 0), messages.validate.interval],
+  ]);
+  return problems;
+}
+
+function sourceProblems(source, config, seen) {
+  const problems = [];
+  requireAll(problems, [
+    [ID.test(source.id ?? "") && !seen.has(source.id), messages.validate.sourceId],
+    [isObject(config.planes) && Boolean(config.planes[source.plane]), format(messages.validate.plane, source.plane)],
+    [Boolean(KINDS[source.kind]), format(messages.validate.kind, source.kind)],
+    [(KINDS[source.kind] ?? []).includes(source.format), format(messages.validate.format, source.format, source.kind)],
+    [MATCHES.has(source.match), format(messages.validate.match, source.match)],
+    [Array.isArray(source.compare) && source.compare.every((aspect) => ASPECTS.has(aspect)), format(messages.validate.aspects, source.compare)],
+    [source.derived === undefined || (source.match === matching.modes.operation && isObject(source.derived)), messages.validate.derived],
+    [source.format !== formats.endpoint || isObject(source.bases), messages.validate.bases],
+  ]);
+  if (source.kind === sourceKinds.git) problems.push(...gitProblems(source));
+  if (source.kind === sourceKinds.learn) problems.push(...learnProblems(source));
+  return problems;
+}
+
+export function configurationProblems(config) {
+  return effectiveConfigurationProblems(effectiveConfig(config));
+}
+
+export function effectiveConfigurationProblems(config) {
+  if (!isObject(config)) return [messages.validate.configObject];
+  const problems = generalProblems(config);
+  const seen = new Set();
+  (Array.isArray(config.sources) ? config.sources : []).forEach((source, index) => {
+    const label = `sources[${index}] (${source?.id ?? messages.display.missingId})`;
+    if (!isObject(source)) problems.push(format(messages.validate.sourceObject, label));
+    else problems.push(...sourceProblems(source, config, seen).map((problem) => `${label}: ${problem}`));
+    seen.add(source?.id);
+  });
+  return problems;
+}

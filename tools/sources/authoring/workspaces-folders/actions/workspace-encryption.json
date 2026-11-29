@@ -1,0 +1,376 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — workspaces-folders / workspace-encryption",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for workspace-encryption operations in the workspaces-folders API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/workspaces/{workspaceId}/encryption": {
+      "get": {
+        "summary": "Gets the workspace Customer-Managed Key (CMK) encryption settings.",
+        "description": "Returns the CMK encryption settings and status for the specified workspace. \n\n## Permissions\n\n The caller must have *viewer* or higher workspace role. \n\n## Required Delegated Scopes\n\nWorkspace.Read.All or Workspace.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Workspaces"
+        ],
+        "operationId": "Workspaces_GetWorkspaceEncryption",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully. If encryption is in progress, the response includes a `Retry-After` header.\n\n---\n**Headers:**\n\n**Retry-After** `integer` - Indicates the number of seconds after which the client can retry to get the encryption status.",
+            "schema": {
+              "$ref": "#/definitions/workspaceCmk.WorkspaceEncryptionDetail"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse.populate28"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* UnknownError - An error occurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse.populate28"
+            }
+          }
+        },
+        "x-spotultra-spotultra-id": "720",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/encryption",
+        "x-spotultra-operation": "get-workspace-encryption"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/encryption/assign": {
+      "post": {
+        "summary": "Assigns a Customer-Managed Key (CMK) to a workspace.",
+        "description": "Enables CMK encryption for the workspace or rotates the encryption key for the workspace. \n\n## Permissions\n\nThe caller must have an *admin* workspace role.\n\n## Required Delegated Scopes \n\nWorkspace.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Workspaces"
+        ],
+        "operationId": "Workspaces_AssignWorkspaceEncryption",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "assignWorkspaceEncryptionRequest",
+            "description": "Assign workspace encryption request payload.",
+            "schema": {
+              "$ref": "#/definitions/workspaceCmk.AssignWorkspaceEncryptionRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse.populate28"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* UnknownError - An error occurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse.populate28"
+            }
+          }
+        },
+        "x-spotultra-spotultra-id": "726",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/encryption/assign",
+        "x-spotultra-operation": "assign-workspace-encryption"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/encryption/reset": {
+      "post": {
+        "summary": "Resets the workspace encryption by removing the Customer-Managed Key (CMK) encryption configuration.",
+        "description": "After reset, the workspace data remains encrypted using Fabric's default Microsoft-managed keys. \n\n## Permissions\n\nThe caller must have an *admin* workspace role.\n\n## Required Delegated Scopes \n\nWorkspace.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Workspaces"
+        ],
+        "operationId": "Workspaces_ResetWorkspaceEncryption",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse.populate28"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* UnknownError - An error occurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse.populate28"
+            }
+          }
+        },
+        "x-spotultra-spotultra-id": "727",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/encryption/reset",
+        "x-spotultra-operation": "reset-workspace-encryption"
+      }
+    }
+  },
+  "definitions": {
+    "common.ErrorRelatedResource.populate28": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorResponse.populate28": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails.populate28"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails.populate28"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorResponseDetails.populate28": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "$ref": "#/definitions/common.ErrorRelatedResource.populate28"
+        }
+      }
+    },
+    "workspaceCmk.AssignWorkspaceEncryptionRequest": {
+      "description": "The Assign Workspace CMK Encryption request payload.",
+      "required": [
+        "keyIdentifier"
+      ],
+      "properties": {
+        "keyIdentifier": {
+          "description": "The Azure Key Vault key identifier. This must be a versionless key URI.",
+          "type": "string",
+          "readOnly": false
+        }
+      }
+    },
+    "workspaceCmk.EncryptionDetail": {
+      "description": "Workspace encryption details.",
+      "type": "object",
+      "properties": {
+        "keyIdentifier": {
+          "description": "The key identifier.",
+          "type": "string"
+        },
+        "encryptionStatus": {
+          "$ref": "#/definitions/workspaceCmk.EncryptionStatus"
+        }
+      }
+    },
+    "workspaceCmk.EncryptionStatus": {
+      "type": "string",
+      "description": "Workspace encryption status. Additional encryption status may be added over time.",
+      "enum": [
+        "Disabled",
+        "Active",
+        "EnableInProgress",
+        "DisableInProgress",
+        "Failed"
+      ],
+      "x-ms-enum": {
+        "name": "WorkspaceEncryptionStatus",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Disabled",
+            "description": "Workspace encryption is not active."
+          },
+          {
+            "value": "Active",
+            "description": "Workspace encryption is active and the workspace is encrypted."
+          },
+          {
+            "value": "EnableInProgress",
+            "description": "Workspace encryption is enabling."
+          },
+          {
+            "value": "DisableInProgress",
+            "description": "Workspace encryption is disabling."
+          },
+          {
+            "value": "Failed",
+            "description": "Workspace encryption application failed."
+          }
+        ]
+      }
+    },
+    "workspaceCmk.WorkspaceEncryptionDetail": {
+      "description": "Workspace encryption settings and status details.",
+      "type": "object",
+      "properties": {
+        "encryptionDetail": {
+          "$ref": "#/definitions/workspaceCmk.EncryptionDetail"
+        },
+        "previousEncryptionDetail": {
+          "$ref": "#/definitions/workspaceCmk.EncryptionDetail"
+        },
+        "workspaceEncryptionItemsDetails": {
+          "description": "The encryption status of items in the workspace.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/workspaceCmk.WorkspaceEncryptionItemsDetail"
+          }
+        }
+      }
+    },
+    "workspaceCmk.WorkspaceEncryptionItem": {
+      "description": "Workspace item details.",
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "description": "The item display name.",
+          "type": "string"
+        },
+        "id": {
+          "format": "uuid",
+          "description": "The item Id.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The item type.",
+          "type": "string"
+        }
+      }
+    },
+    "workspaceCmk.WorkspaceEncryptionItemsDetail": {
+      "description": "Encryption status details for items in the workspace.",
+      "type": "object",
+      "properties": {
+        "items": {
+          "description": "The array of workspace item details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/workspaceCmk.WorkspaceEncryptionItem"
+          }
+        },
+        "encryptionStatus": {
+          "$ref": "#/definitions/workspaceCmk.EncryptionStatus"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "381",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:itemId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/343",
+        "collection": "/v1/workspaces/{workspaceId}/items",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "select_by": [
+          {
+            "member": "response:value[].type",
+            "enum_ref": 8,
+            "filter": "query_parameters:type"
+          }
+        ],
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/344",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:shortcutPath",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/377",
+        "collection": "/v1/workspaces/{workspaceId}/items/{itemId}/shortcuts",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].path",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].path",
+          "response:value[].target.oneLake.path",
+          "response:value[].target.amazonS3.subpath",
+          "response:value[].target.adlsGen2.subpath",
+          "response:value[].target.googleCloudStorage.subpath",
+          "response:value[].target.s3Compatible.subpath",
+          "response:value[].target.s3Compatible.bucket",
+          "response:value[].target.dataverse.deltaLakeFolder",
+          "response:value[].target.dataverse.tableName",
+          "response:value[].target.azureBlobStorage.subpath",
+          "response:value[].target.oneDriveSharePoint.subpath"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          },
+          {
+            "input": "path_parameters:itemId",
+            "from": "path_parameters:itemId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/378",
+            "returns": "response:path",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              },
+              {
+                "input": "path_parameters:itemId",
+                "from_producer": "path_parameters:itemId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "ruling:C-SHORTCUT-PATH",
+      "reason": "A shortcut is addressed by its path and name; the item's shortcuts list returns both. The path is the identity input and the name is copied from the same selected shortcut."
+    },
+    {
+      "member": "path_parameters:shortcutName",
+      "required": true,
+      "kind": "same_record",
+      "source": {
+        "input": "path_parameters:shortcutPath",
+        "record_member": "response:value[].name"
+      },
+      "basis": "ruling:C-SHORTCUT-NAME",
+      "reason": "The shortcut name must be the name of the same shortcut selected for its path."
+    }
+  ]
+}

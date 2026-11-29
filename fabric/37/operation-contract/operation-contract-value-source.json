@@ -1,0 +1,79 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "37",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:deploymentPipelineId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/27",
+        "collection": "/v1/deploymentPipelines",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/28",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:principalId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/35",
+        "collection": "/v1/deploymentPipelines/{deploymentPipelineId}/roleAssignments",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": null,
+        "match_on": [
+          "response:value[].principal.displayName",
+          "response:value[].principal.userDetails.userPrincipalName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:deploymentPipelineId",
+            "from": "path_parameters:deploymentPipelineId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/36",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:deploymentPipelineId",
+                "from_producer": "path_parameters:deploymentPipelineId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    }
+  ]
+}

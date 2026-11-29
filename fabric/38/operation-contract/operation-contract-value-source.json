@@ -1,0 +1,123 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "38",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "caller",
+      "paging": {
+        "by": "continuation",
+        "uri": "response:continuationUri",
+        "token": "response:continuationToken",
+        "token_query_parameter": "continuationToken"
+      },
+      "show": [
+        "response:value[].displayName"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].order",
+          "compare": "value",
+          "basis": "ruling:CR-NUMBER-STAGE-ORDER",
+          "reason": "A deployment stage's order is a code that identifies the stage ('The stage order, starting from zero.'), not an amount: below and above it select nothing a person means, and a pipeline may have more stages than three, so the codes are not a closed list. It is compared for equality with the number the person states.",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].displayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].workspaceId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/106",
+            "collection": "/v1/workspaces",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].workspaceName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].isPublic",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].id",
+          "compare": "child_list",
+          "child": {
+            "operation": "fabric/42",
+            "records": "response:value[]",
+            "context": [
+              {
+                "input": "path_parameters:deploymentPipelineId",
+                "from": "path_parameters:deploymentPipelineId"
+              },
+              {
+                "input": "path_parameters:stageId",
+                "from_member": "response:value[].id"
+              }
+            ]
+          },
+          "applied": "after-reading",
+          "basis": "rule:child-list"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:deploymentPipelineId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/27",
+        "collection": "/v1/deploymentPipelines",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/28",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    }
+  ]
+}

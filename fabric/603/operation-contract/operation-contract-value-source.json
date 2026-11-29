@@ -1,0 +1,226 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "603",
+  "rules": "value-source-rules.json",
+  "content": [
+    {
+      "input": "body:pool",
+      "handed_over_by": [
+        {
+          "operation": "fabric/602",
+          "returns": "response:pool"
+        }
+      ]
+    },
+    {
+      "input": "body:environment",
+      "handed_over_by": [
+        {
+          "operation": "fabric/602",
+          "returns": "response:environment"
+        }
+      ]
+    },
+    {
+      "input": "body:job",
+      "handed_over_by": [
+        {
+          "operation": "fabric/602",
+          "returns": "response:job"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:automaticLog.enabled",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:highConcurrency.notebookInteractiveRunEnabled",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:highConcurrency.notebookPipelineRunEnabled",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:pool.customizeComputeEnabled",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:pool.defaultPool.name",
+      "required": false,
+      "kind": "person",
+      "existing": "spark-pool",
+      "basis": "ruling:M-EXISTING-POOL-NAME",
+      "reason": "The value names an existing Spark pool, which lives in the workspace or the capacity pools collection depending on the sibling type; the person states it exactly."
+    },
+    {
+      "member": "body:pool.defaultPool.type",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 252
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:pool.defaultPool.id",
+      "required": false,
+      "kind": "gap",
+      "gap": "collection-depends-on-type",
+      "basis": "ruling:R-SPARK-POOL",
+      "reason": "A Spark pool id belongs to the workspace pools collection when the sibling type is Workspace and to the capacity pools collection when it is Capacity; one definitive source cannot be named until the type is chosen."
+    },
+    {
+      "member": "body:pool.defaultPool.maxClustersToHydrateLimit",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:pool.starterPool.maxNodeCount",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:pool.starterPool.maxExecutors",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:environment.name",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/243",
+        "collection": "/v1/workspaces/{workspaceId}/environments",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].displayName",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/244",
+            "returns": "response:displayName",
+            "unbound": [
+              {
+                "input": "path_parameters:workspaceId",
+                "why": "not-in-path"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "ruling:M-SPARK-DEFAULT-ENVIRONMENT",
+      "reason": "The default environment is an existing environment of the workspace, addressed by name; the workspace's environments list returns each display name."
+    },
+    {
+      "member": "body:environment.runtimeVersion",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "For example: 1.3"
+      }
+    },
+    {
+      "member": "body:job.conservativeJobAdmissionEnabled",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:job.sessionTimeoutInMinutes",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    }
+  ]
+}

@@ -1,0 +1,211 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "525",
+  "rules": "value-source-rules.json",
+  "choices": [
+    {
+      "at": "body:destination",
+      "choose": "exactly_one",
+      "applies": "when-present",
+      "selected_by": {
+        "member": "body:destination.type",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "Lakehouse",
+          "members": [
+            "body:destination.lakehouse.referenceType"
+          ],
+          "required": []
+        }
+      ],
+      "basis": "contract:discriminators"
+    },
+    {
+      "at": "body:destination.lakehouse",
+      "choose": "exactly_one",
+      "applies": "when-present",
+      "scope": {
+        "member": "body:destination.type",
+        "values": [
+          "Lakehouse"
+        ]
+      },
+      "selected_by": {
+        "member": "body:destination.lakehouse.referenceType",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "ById",
+          "members": [
+            "body:destination.lakehouse.itemId",
+            "body:destination.lakehouse.workspaceId"
+          ],
+          "required": [
+            "body:destination.lakehouse.itemId",
+            "body:destination.lakehouse.workspaceId"
+          ]
+        },
+        {
+          "value": "ByVariable",
+          "members": [
+            "body:destination.lakehouse.variableReference"
+          ],
+          "required": [
+            "body:destination.lakehouse.variableReference"
+          ]
+        }
+      ],
+      "basis": "contract:discriminators"
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:status",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 261
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:destination.type",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 273
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:destination.lakehouse.referenceType",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 250
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:destination.lakehouse.itemId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/343",
+        "collection": "/v1/workspaces/{workspaceId}/items",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "select_by": [
+          {
+            "member": "response:value[].type",
+            "enum_ref": 8,
+            "filter": "query_parameters:type"
+          }
+        ],
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "body:destination.lakehouse.workspaceId",
+            "when_absent": "branch-required"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/344",
+            "returns": "response:id",
+            "unbound": [
+              {
+                "input": "path_parameters:workspaceId",
+                "why": "not-in-path"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "ruling:R-ITEM",
+      "reason": "A generic item id identifies a Fabric item of any type; the workspace's generic items collection lists every item. Type-specific collections (lakehouses, warehouses ...) list subsets and are not chosen for an untyped item id."
+    },
+    {
+      "member": "body:destination.lakehouse.workspaceId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner"
+    },
+    {
+      "member": "body:destination.lakehouse.variableReference",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "Format: `$(/**/_VarLibrary_/_VarName_)` for a Variable Library named VarLibrary and a variable named VarName."
+      }
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "109",
+  "operation": "Workspaces_ListGitConnections",
+  "method": "GET",
+  "path": "/v1/admin/workspaces/discoverGitConnections",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "value",
+            "type": "array",
+            "always_present": false,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "workspaceId",
+                  "type": "string",
+                  "always_present": true,
+                  "format": "uuid"
+                },
+                {
+                  "name": "gitProviderDetails.gitProviderType",
+                  "type": "string",
+                  "always_present": true,
+                  "enum_ref": 18
+                },
+                {
+                  "name": "gitProviderDetails.repositoryName",
+                  "type": "string",
+                  "always_present": true,
+                  "max_length": 128
+                },
+                {
+                  "name": "gitProviderDetails.branchName",
+                  "type": "string",
+                  "always_present": true,
+                  "max_length": 250
+                },
+                {
+                  "name": "gitProviderDetails.directoryName",
+                  "type": "string",
+                  "always_present": true,
+                  "max_length": 256
+                },
+                {
+                  "name": "gitProviderDetails.organizationName",
+                  "type": "string",
+                  "always_present": false,
+                  "max_length": 100
+                },
+                {
+                  "name": "gitProviderDetails.projectName",
+                  "type": "string",
+                  "always_present": false,
+                  "max_length": 100
+                },
+                {
+                  "name": "gitProviderDetails.ownerName",
+                  "type": "string",
+                  "always_present": false,
+                  "max_length": 100
+                },
+                {
+                  "name": "gitProviderDetails.customDomainName",
+                  "type": "string",
+                  "always_present": false,
+                  "max_length": 100
+                }
+              ]
+            }
+          },
+          {
+            "name": "continuationToken",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "continuationUri",
+            "type": "string",
+            "always_present": false
+          }
+        ],
+        "discriminators": [
+          {
+            "path": "value[].gitProviderDetails.gitProviderType",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "AzureDevOps",
+                "members": [
+                  "value[].gitProviderDetails.organizationName",
+                  "value[].gitProviderDetails.projectName"
+                ],
+                "required": [
+                  "value[].gitProviderDetails.organizationName",
+                  "value[].gitProviderDetails.projectName"
+                ]
+              },
+              {
+                "value": "GitHub",
+                "members": [
+                  "value[].gitProviderDetails.ownerName",
+                  "value[].gitProviderDetails.customDomainName"
+                ],
+                "required": [
+                  "value[].gitProviderDetails.ownerName"
+                ]
+              }
+            ]
+          }
+        ],
+        "pagination": {
+          "collection_path": "value",
+          "continuation_uri_path": "continuationUri",
+          "continuation_token_path": "continuationToken",
+          "token_query_parameter": "continuationToken"
+        }
+      }
+    ]
+  }
+}

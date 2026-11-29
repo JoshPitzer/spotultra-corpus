@@ -1,0 +1,224 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "259",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "caller",
+      "paging": {
+        "by": "none"
+      },
+      "show": [
+        "response:value[].id",
+        "response:value[].type",
+        "response:value[].status",
+        "response:value[].sourceStageOrder",
+        "response:value[].targetStageOrder",
+        "response:value[].performedBy.principalType",
+        "response:value[].note.isTruncated",
+        "response:value[].performedBy.userPrincipalName"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].type",
+          "compare": "fixed_values",
+          "enum_ref": 77,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].status",
+          "compare": "fixed_values",
+          "enum_ref": 205,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].lastUpdatedTime",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].executionStartTime",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].executionEndTime",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].sourceStageOrder",
+          "compare": "fixed_values",
+          "values": [
+            0,
+            1,
+            2
+          ],
+          "meanings": {
+            "0": [
+              "Development"
+            ],
+            "1": [
+              "Test"
+            ],
+            "2": [
+              "Production"
+            ]
+          },
+          "basis": "ruling:CR-NUMBER-SOURCE-STAGE-ORDER",
+          "reason": "The source stage order is a code, not an amount, and its source lists the codes ('The numeric identifier of a source pipeline deployment stage. Development (0), Test (1), Production (2).'). It is offered as those three values with the names the source gives them.",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].targetStageOrder",
+          "compare": "fixed_values",
+          "values": [
+            0,
+            1,
+            2
+          ],
+          "meanings": {
+            "0": [
+              "Development"
+            ],
+            "1": [
+              "Test"
+            ],
+            "2": [
+              "Production"
+            ]
+          },
+          "basis": "ruling:CR-NUMBER-TARGET-STAGE-ORDER",
+          "reason": "The target stage order is a code, not an amount, and its source lists the codes ('The numeric identifier of a target pipeline deployment stage. Development (0), Test (1), Production (2).'). It is offered as those three values with the names the source gives them.",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].performedBy.userPrincipalName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].performedBy.principalObjectID",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-entra",
+            "basis": "ruling:CR-PERFORMED-BY-PBI"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].performedBy.principalType",
+          "compare": "fixed_values",
+          "enum_ref": 166,
+          "meanings": {
+            "App": [
+              "Service principal type"
+            ],
+            "User": [
+              "person",
+              "people"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].note.isTruncated",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].executionPlan.steps[].index",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].executionPlan.steps[].type",
+          "compare": "fixed_values",
+          "enum_ref": 206,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].executionPlan.steps[].status",
+          "compare": "fixed_values",
+          "enum_ref": 205,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].executionPlan.steps[].preDeploymentDiffState",
+          "compare": "fixed_values",
+          "enum_ref": 75,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].executionPlan.steps[].sourceAndTarget.sourceDisplayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].executionPlan.steps[].sourceAndTarget.targetDisplayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].executionPlan.steps[].sourceAndTarget.type",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].executionPlan.steps[].error.errorCode",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].preDeploymentDiffInformation.newArtifactsCount",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].preDeploymentDiffInformation.differentArtifactsCount",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].preDeploymentDiffInformation.noDifferenceArtifactsCount",
+          "compare": "number",
+          "applied": "after-reading"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:pipelineId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/252",
+        "collection": "/v1.0/myorg/pipelines",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/253",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    }
+  ]
+}

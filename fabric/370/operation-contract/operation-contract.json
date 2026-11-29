@@ -1,0 +1,142 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "370",
+  "operation": "JobScheduler_RunOnDemandItemJob",
+  "method": "POST",
+  "path": "/v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/instances",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "itemId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "jobType",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  "body": {
+    "required": false,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "executionData",
+        "type": "object",
+        "required": false
+      },
+      {
+        "name": "parameters",
+        "type": "array",
+        "required": false,
+        "items": {
+          "type": "object",
+          "members": [
+            {
+              "name": "name",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "type",
+              "type": "string",
+              "required": true,
+              "enum_ref": 93
+            },
+            {
+              "name": "value",
+              "type": "object",
+              "required": true
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 202,
+        "lifecycle": {
+          "kind": "accepted_with_reconciliation_read",
+          "reads": [
+            {
+              "plane": "Fabric",
+              "spotultra_id": "367",
+              "target": {
+                "kind": "response_location",
+                "header": "Location",
+                "retry_after_header": "Retry-After"
+              },
+              "bindings": [
+                {
+                  "from": "path:workspaceId",
+                  "to": "path:workspaceId"
+                },
+                {
+                  "from": "path:itemId",
+                  "to": "path:itemId"
+                },
+                {
+                  "from": "location:query:jobType",
+                  "to": "query:jobType"
+                }
+              ],
+              "disposition": "accepted_untrackable"
+            },
+            {
+              "plane": "Fabric",
+              "spotultra_id": "368",
+              "target": {
+                "kind": "response_location",
+                "header": "Location",
+                "retry_after_header": "Retry-After"
+              },
+              "bindings": [
+                {
+                  "from": "path:workspaceId",
+                  "to": "path:workspaceId"
+                },
+                {
+                  "from": "path:itemId",
+                  "to": "path:itemId"
+                }
+              ],
+              "disposition": "poll",
+              "completion": {
+                "path": "response:status",
+                "pending_values": [
+                  "NotStarted",
+                  "InProgress"
+                ],
+                "succeeded_values": [
+                  "Completed",
+                  "Deduped"
+                ],
+                "failed_values": [
+                  "Failed",
+                  "Cancelled"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — tenant-inventory-audit / admin-apps",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for admin-apps operations in the tenant-inventory-audit API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1.0/myorg/admin/apps": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Returns a list of apps in the organization.",
+        "description": "\nThe query parameter $top is required.\n\n## Permissions\n\n- The user must be a Fabric administrator or authenticate using a service principal.\n- Delegated permissions are supported.\n\nWhen running under service prinicipal authentication, an app **must not** have any admin-consent required premissions for Power BI set on it in the Azure portal.\n\n## Required Scope\n\nTenant.Read.All or Tenant.ReadWrite.All\n\nRelevant only when authenticating via a standard delegated admin access token. Must not be present when authentication via a service principal is used.\n\n## Limitations\n\nMaximum 200 requests per hour.\n<br><br>",
+        "operationId": "Apps_GetAppsAsAdmin",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "$top",
+            "description": "The requested number of apps.",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "minimum": 1
+          },
+          {
+            "name": "$skip",
+            "description": "The number entries to be skipped.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "minimum": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/AdminApps"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "7",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/admin/apps"
+      }
+    }
+  },
+  "definitions": {
+    "AdminApps": {
+      "description": "The OData response wrapper for a list of Power BI installed apps for Admin APIs",
+      "properties": {
+        "@odata.context": {
+          "type": "string",
+          "description": "OData context",
+          "x-spotultra-name-semantics": "literal"
+        },
+        "value": {
+          "type": "array",
+          "description": "The list of installed apps",
+          "items": {
+            "$ref": "#/definitions/AdminApp"
+          }
+        }
+      }
+    },
+    "AdminApp": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/App"
+        }
+      ],
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "description": "Associated workspace for the app"
+        }
+      }
+    },
+    "App": {
+      "required": [
+        "id"
+      ],
+      "description": "A Power BI installed app",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The app ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "The app name"
+        },
+        "description": {
+          "type": "string",
+          "description": "The app description"
+        },
+        "lastUpdate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The date and time the app was last updated"
+        },
+        "publishedBy": {
+          "type": "string",
+          "description": "The app publisher"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,500 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — workloads / workload-assignments",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for workload-assignments operations in the workloads API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/admin/workloads/assignments": {
+      "get": {
+        "summary": "List all workload assignments. The result contains a list of assignments which can be filtered by the workload ID and assignment type.",
+        "description": "This API supports [pagination](/rest/api/fabric/articles/pagination).\n\nNote: Only published workloads are visible.\n\n## Permissions\n\nThe caller must be a Fabric administrator or authenticate using a service principal.\n\n## Required Delegated Scopes\n\nTenant.Read.All or Tenant.ReadWrite.All\n\n## Limitations\n\nMaximum 200 requests per hour.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Workloads"
+        ],
+        "operationId": "Workloads_ListWorkloadAssignments",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri",
+          "itemName": "value"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "Continuation token. Used to get the next items in the list.",
+            "type": "string",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "Type",
+            "type": "string",
+            "description": "Assignment type. Additional assignment types may be added over time.",
+            "enum": [
+              "Capacity",
+              "Workspace",
+              "Tenant"
+            ],
+            "required": false,
+            "x-ms-enum": {
+              "name": "WorkloadAssignmentType",
+              "modelAsString": true,
+              "values": [
+                {
+                  "value": "Capacity",
+                  "description": "Capacity assignment type."
+                },
+                {
+                  "value": "Workspace",
+                  "description": "Workspace assignment type."
+                },
+                {
+                  "value": "Tenant",
+                  "description": "Tenant assignment type."
+                }
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "workloadId",
+            "description": "WorkloadID filter.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK. The operation was successful.",
+            "schema": {
+              "$ref": "#/definitions/admin.WorkloadAssignments"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* WorkloadNotFound - Provided workload ID can't be found.\n\n* PrivateLinksUnsupported - The API is not supported with Private Links enabled.\n\n* Unauthorized - The caller doesn't have permission to call the API.\n\n* TooManyRequests - The caller has exceeded the number of requests allowed in the current time frame and further requests will fail.\n\n* InternalServerError - Unexpected server error.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "102",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1/admin",
+        "x-spotultra-full-path": "/v1/admin/workloads/assignments"
+      },
+      "post": {
+        "summary": "Create workload assignment.",
+        "description": "## Permissions\n\nThe caller must be a Fabric administrator or authenticate using a service principal.\n\n## Required Delegated Scopes\n\nTenant.ReadWrite.All\n\n## Limitations\n\nMaximum 200 requests per hour.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Workloads"
+        ],
+        "operationId": "Workloads_CreateWorkloadAssignment",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "createWorkloadAssignmentRequest",
+            "description": "The request payload for creating workload assignment.",
+            "schema": {
+              "$ref": "#/definitions/admin.CreateWorkloadBaseAssignmentRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created. Workload assignment created successfully.",
+            "schema": {
+              "$ref": "#/definitions/admin.BaseWorkloadAssignment"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* WorkloadNotFound - Provided workload ID can't be found.\n\n* PrivateLinksUnsupported - The API is not supported with Private Links enabled.\n\n* Unauthorized - The caller doesn't have permission to call the API.\n\n* TooManyRequests - The caller has exceeded the number of requests allowed in the current time frame and further requests will fail.\n\n* InternalServerError - Unexpected server error.\n\n* BadRequest - Invalid request type, Missing capacity/workspace IDs in request body, Invalid capacity/workspace ID received.\n\n* CapacityNotFound - Capacity not found in the tenant.\n\n* WorkspaceNotFound - Workspace not found in the tenant.\n\n* WorkspaceHaveNoCapacity - Workspace have no capacity assigned.\n\n* WorkspaceHaveUnsupportedSKU - Workspace have unsupported capacity SKU tier.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "create",
+        "x-spotultra-spotultra-id": "103",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1/admin",
+        "x-spotultra-full-path": "/v1/admin/workloads/assignments"
+      }
+    },
+    "/v1/admin/workloads/assignments/{assignmentId}": {
+      "delete": {
+        "summary": "Delete workload assignment.",
+        "description": "## Permissions\n\nThe caller must be a Fabric administrator or authenticate using a service principal.\n\n## Required Delegated Scopes\n\nTenant.ReadWrite.All\n\n## Limitations\n\nMaximum 200 requests per hour.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Workloads"
+        ],
+        "operationId": "Workloads_DeleteWorkloadAssignment",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignmentId",
+            "description": "Assignment ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK. Assignment deleted successfully."
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* AssignmentNotFound - Provided assignment ID can't be found.\n\n* PrivateLinksUnsupported - The API is not supported with Private Links enabled.\n\n* Unauthorized - The caller doesn't have permission to call the API.\n\n* TooManyRequests - The caller has exceeded the number of requests allowed in the current time frame and further requests will fail.\n\n* InternalServerError - Unexpected server error.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "delete",
+        "x-spotultra-spotultra-id": "104",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1/admin",
+        "x-spotultra-full-path": "/v1/admin/workloads/assignments/{assignmentId}"
+      }
+    }
+  },
+  "definitions": {
+    "admin.WorkloadAssignments": {
+      "description": "A paginated list of workload assignments. Contains assignments for workloads to capacities, workspaces, or tenant.",
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "array",
+          "description": "The list of workload assignments. Each item can be a Capacity, Workspace, or Tenant assignment.",
+          "items": {
+            "$ref": "#/definitions/admin.BaseWorkloadAssignment"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "admin.BaseWorkloadAssignment": {
+      "required": [
+        "id",
+        "type",
+        "workloadId"
+      ],
+      "description": "Base workload assignment.",
+      "type": "object",
+      "discriminator": "type",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The unique identifier of the assignment.",
+          "readOnly": true
+        },
+        "type": {
+          "$ref": "#/definitions/admin.WorkloadAssignmentType"
+        },
+        "workloadId": {
+          "type": "string",
+          "description": "The unique identifier of the workload.",
+          "readOnly": true
+        }
+      }
+    },
+    "admin.WorkloadAssignmentType": {
+      "type": "string",
+      "description": "The type of workload assignment. Specifies whether a workload is assigned to a capacity, workspace, or tenant. Additional assignment types may be added over time.",
+      "enum": [
+        "Capacity",
+        "Workspace",
+        "Tenant"
+      ],
+      "x-ms-enum": {
+        "name": "WorkloadAssignmentType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Capacity",
+            "description": "Capacity assignment type. The workload is assigned to a specific capacity."
+          },
+          {
+            "value": "Workspace",
+            "description": "Workspace assignment type. The workload is assigned to a specific workspace."
+          },
+          {
+            "value": "Tenant",
+            "description": "Tenant assignment type. The workload is assigned to the entire tenant scope."
+          }
+        ]
+      }
+    },
+    "admin.WorkloadCapacityAssignment": {
+      "description": "Capacity workload assignment. Represents an assignment of a workload to a specific capacity.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/admin.BaseWorkloadAssignment"
+        }
+      ],
+      "properties": {
+        "capacityId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The unique identifier of the capacity to which the workload is assigned."
+        },
+        "capacityName": {
+          "type": "string",
+          "description": "The display name of the capacity to which the workload is assigned."
+        }
+      },
+      "x-ms-discriminator-value": "Capacity"
+    },
+    "admin.WorkloadWorkspaceAssignment": {
+      "description": "Workspace workload assignment. Represents an assignment of a workload to a specific workspace.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/admin.BaseWorkloadAssignment"
+        }
+      ],
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The unique identifier of the workspace to which the workload is assigned."
+        },
+        "workspaceName": {
+          "type": "string",
+          "description": "The display name of the workspace to which the workload is assigned."
+        }
+      },
+      "x-ms-discriminator-value": "Workspace"
+    },
+    "admin.WorkloadTenantAssignment": {
+      "description": "Tenant workload assignment. Represents an assignment of a workload to the entire tenant scope.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/admin.BaseWorkloadAssignment"
+        }
+      ],
+      "x-ms-discriminator-value": "Tenant"
+    },
+    "common.PaginatedResponse": {
+      "properties": {
+        "continuationToken": {
+          "type": "string",
+          "description": "The token for the next result set batch. If there are no more records, it's removed from the response."
+        },
+        "continuationUri": {
+          "type": "string",
+          "description": "The URI of the next result set batch. If there are no more records, it's removed from the response."
+        }
+      }
+    },
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "$ref": "#/definitions/common.ErrorRelatedResource"
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "admin.CreateWorkloadBaseAssignmentRequest": {
+      "required": [
+        "type",
+        "workloadId"
+      ],
+      "description": "Base request for creating workload assignments.",
+      "type": "object",
+      "discriminator": "type",
+      "properties": {
+        "type": {
+          "$ref": "#/definitions/admin.WorkloadAssignmentType"
+        },
+        "workloadId": {
+          "type": "string",
+          "description": "The unique identifier of the workload to assign."
+        }
+      }
+    },
+    "admin.CreateWorkloadCapacityAssignmentRequest": {
+      "description": "Request for creating a capacity workload assignment. Assigns a workload to a specific capacity.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/admin.CreateWorkloadBaseAssignmentRequest"
+        }
+      ],
+      "required": [
+        "capacityId"
+      ],
+      "properties": {
+        "capacityId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The unique identifier of the capacity to assign the workload to."
+        }
+      },
+      "x-ms-discriminator-value": "Capacity"
+    },
+    "admin.CreateWorkloadTenantAssignmentRequest": {
+      "description": "Request for creating a tenant workload assignment. Assigns a workload to the entire tenant scope.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/admin.CreateWorkloadBaseAssignmentRequest"
+        }
+      ],
+      "x-ms-discriminator-value": "Tenant"
+    },
+    "admin.CreateWorkloadWorkspaceAssignmentRequest": {
+      "description": "Request for creating a workspace workload assignment. Assigns a workload to a specific workspace.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/admin.CreateWorkloadBaseAssignmentRequest"
+        }
+      ],
+      "required": [
+        "workspaceId"
+      ],
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The unique identifier of the workspace to assign the workload to."
+        }
+      },
+      "x-ms-discriminator-value": "Workspace"
+    }
+  }
+}

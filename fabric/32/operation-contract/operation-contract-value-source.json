@@ -1,0 +1,370 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "32",
+  "rules": "value-source-rules.json",
+  "choices": [
+    {
+      "at": "body:options.deploymentPlan",
+      "choose": "exactly_one",
+      "applies": "when-present",
+      "selected_by": {
+        "member": "body:options.deploymentPlan.referenceType",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "ByItemId",
+          "members": [
+            "body:options.deploymentPlan.itemId"
+          ],
+          "required": [
+            "body:options.deploymentPlan.itemId"
+          ]
+        },
+        {
+          "value": "ByLogicalId",
+          "members": [
+            "body:options.deploymentPlan.logicalId"
+          ],
+          "required": [
+            "body:options.deploymentPlan.logicalId"
+          ]
+        }
+      ],
+      "basis": "contract:discriminators"
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:deploymentPipelineId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/27",
+        "collection": "/v1/deploymentPipelines",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/28",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "query_parameters:beta",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:sourceStageId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/38",
+        "collection": "/v1/deploymentPipelines/{deploymentPipelineId}/stages",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].order",
+          "response:value[].workspaceName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:deploymentPipelineId",
+            "from": "path_parameters:deploymentPipelineId"
+          }
+        ]
+      },
+      "basis": "ruling:M-FABRIC-32-STAGES",
+      "reason": "Source and target stage ids identify stages of the deployment pipeline; the pipeline's stages collection lists them."
+    },
+    {
+      "member": "body:targetStageId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/38",
+        "collection": "/v1/deploymentPipelines/{deploymentPipelineId}/stages",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].order",
+          "response:value[].workspaceName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:deploymentPipelineId",
+            "from": "path_parameters:deploymentPipelineId"
+          }
+        ]
+      },
+      "basis": "ruling:M-FABRIC-32-STAGES",
+      "reason": "Source and target stage ids identify stages of the deployment pipeline; the pipeline's stages collection lists them."
+    },
+    {
+      "member": "body:createdWorkspaceDetails.name",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:createdWorkspaceDetails.capacityId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/1",
+        "collection": "/v1/capacities",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].sku",
+          "response:value[].region"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        }
+      },
+      "basis": "rule:identity-name-owner"
+    },
+    {
+      "member": "body:note",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:items[].sourceItemId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/42",
+        "collection": "/v1/deploymentPipelines/{deploymentPipelineId}/stages/{stageId}/items",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].itemId",
+        "name": "response:value[].itemDisplayName",
+        "match_on": [
+          "response:value[].itemDisplayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:deploymentPipelineId",
+            "from": "path_parameters:deploymentPipelineId"
+          },
+          {
+            "input": "path_parameters:stageId",
+            "from": "body:sourceStageId"
+          }
+        ]
+      },
+      "basis": "ruling:M-FABRIC-32-SOURCE-ITEM",
+      "reason": "Items to deploy are items of the source stage; the source stage's items list returns them.",
+      "many": {
+        "element": "each items[] element's sourceItemId",
+        "fill": "either",
+        "max_items": 300,
+        "max_items_basis": "ruling:EL-FABRIC-DEPLOY",
+        "max_items_evidence": "Limitations: Maximum 300 deployed items per request."
+      }
+    },
+    {
+      "member": "body:items[].itemType",
+      "required": false,
+      "kind": "same_record",
+      "source": {
+        "input": "body:items[].sourceItemId",
+        "record_member": "response:value[].itemType",
+        "when_anchor_absent": "omit",
+        "allowed": {
+          "enum_ref": 238
+        }
+      },
+      "basis": "ruling:M-ELEMENT-TYPE-DEPLOY",
+      "reason": "Each element names a stage item by id and type; the type is the type of the same stage item selected for that element's sourceItemId."
+    },
+    {
+      "member": "body:options.allowCrossRegionDeployment",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:options.itemOptionsBySourceItemId[].sourceItemId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/42",
+        "collection": "/v1/deploymentPipelines/{deploymentPipelineId}/stages/{stageId}/items",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].itemId",
+        "name": "response:value[].itemDisplayName",
+        "match_on": [
+          "response:value[].itemDisplayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:deploymentPipelineId",
+            "from": "path_parameters:deploymentPipelineId"
+          },
+          {
+            "input": "path_parameters:stageId",
+            "from": "body:sourceStageId"
+          }
+        ]
+      },
+      "basis": "ruling:M-FABRIC-32-OPTION-SOURCE-ITEM",
+      "reason": "The source schema says 'Each entry targets its item by source item ID'; the items deployed are items of the source stage, which the source stage's items list returns, as for M-FABRIC-32-SOURCE-ITEM.",
+      "many": {
+        "element": "each options.itemOptionsBySourceItemId[] element's sourceItemId",
+        "fill": "either"
+      }
+    },
+    {
+      "member": "body:options.itemOptionsBySourceItemId[].options",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:options.deploymentPlan.referenceType",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 326
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:options.deploymentPlan.itemId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/343",
+        "collection": "/v1/workspaces/{workspaceId}/items",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "select_by": [
+          {
+            "member": "response:value[].type",
+            "enum_ref": 8,
+            "filter": "query_parameters:type"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/344",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "ruling:R-ITEM",
+      "reason": "A generic item id identifies a Fabric item of any type; the workspace's generic items collection lists every item. Type-specific collections (lakehouses, warehouses ...) list subsets and are not chosen for an untyped item id."
+    },
+    {
+      "member": "body:options.deploymentPlan.logicalId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/774",
+        "collection": "/v1/workspaces/{workspaceId}/deploymentPlans",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].logicalId",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/823",
+            "returns": "response:logicalId"
+          }
+        ]
+      },
+      "basis": "ruling:M-DEPLOYMENT-PLAN-LOGICAL-ID",
+      "reason": "The source schema platform.DeploymentPlanReferenceByLogicalId says 'The logical ID of the deployment plan item.' A workspace's deployment plans list (fabric/774) returns each deployment plan item with its logicalId."
+    }
+  ]
+}

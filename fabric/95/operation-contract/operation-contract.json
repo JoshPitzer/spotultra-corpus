@@ -1,0 +1,134 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "95",
+  "operation": "Tags_BulkCreateTags",
+  "method": "POST",
+  "path": "/v1/admin/tags/bulkCreateTags",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "body": {
+    "required": true,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "scope.type",
+        "type": "string",
+        "required": false,
+        "enum_ref": 263
+      },
+      {
+        "name": "createTagsRequest",
+        "type": "array",
+        "required": true,
+        "items": {
+          "type": "object",
+          "members": [
+            {
+              "name": "displayName",
+              "type": "string",
+              "required": true
+            }
+          ]
+        }
+      },
+      {
+        "name": "scope.domainId",
+        "type": "string",
+        "required": false,
+        "format": "uuid"
+      }
+    ],
+    "discriminators": [
+      {
+        "path": "scope.type",
+        "ownership": "person_owned",
+        "branches": [
+          {
+            "value": "Domain",
+            "members": [
+              "scope.domainId"
+            ],
+            "required": []
+          },
+          {
+            "value": "Tenant",
+            "members": [],
+            "required": []
+          }
+        ]
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 201,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "tags",
+            "type": "array",
+            "always_present": true,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "id",
+                  "type": "string",
+                  "always_present": true,
+                  "format": "uuid"
+                },
+                {
+                  "name": "displayName",
+                  "type": "string",
+                  "always_present": true
+                },
+                {
+                  "name": "scope.type",
+                  "type": "string",
+                  "always_present": true,
+                  "enum_ref": 151
+                },
+                {
+                  "name": "scope.domainId",
+                  "type": "string",
+                  "always_present": false,
+                  "format": "uuid"
+                }
+              ]
+            }
+          }
+        ],
+        "discriminators": [
+          {
+            "path": "tags[].scope.type",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "Domain",
+                "members": [
+                  "tags[].scope.domainId"
+                ],
+                "required": []
+              },
+              {
+                "value": "Tenant",
+                "members": [],
+                "required": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

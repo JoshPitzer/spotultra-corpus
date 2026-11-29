@@ -1,0 +1,135 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "127",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:gatewayId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/121",
+        "collection": "/v1.0/myorg/gateways",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].type",
+          "response:value[].gatewayStatus"
+        ],
+        "paging": {
+          "by": "none"
+        }
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:datasourceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/123",
+        "collection": "/v1.0/myorg/gateways/{gatewayId}/datasources",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": null,
+        "match_on": [
+          "response:value[].datasourceName",
+          "response:value[].datasourceType"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:gatewayId",
+            "from": "path_parameters:gatewayId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "power-bi/124",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:gatewayId",
+                "from_producer": "path_parameters:gatewayId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:credentialDetails.credentials",
+      "required": true,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:credentialDetails.credentialType",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 240
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:credentialDetails.encryptedConnection",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 172
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:credentialDetails.encryptionAlgorithm",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 173
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:credentialDetails.privacyLevel",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 279
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:credentialDetails.useCallerAADIdentity",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:credentialDetails.useEndUserOAuth2Credentials",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    }
+  ]
+}

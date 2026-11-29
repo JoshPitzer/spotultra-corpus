@@ -1,0 +1,806 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "379",
+  "rules": "value-source-rules.json",
+  "choices": [
+    {
+      "at": "body:createShortcutRequests[].target",
+      "choose": "exactly_one",
+      "applies": "always",
+      "selected_by": "presence",
+      "branches": [
+        {
+          "name": "oneLake",
+          "members": [
+            "body:createShortcutRequests[].target.oneLake.itemId",
+            "body:createShortcutRequests[].target.oneLake.workspaceId",
+            "body:createShortcutRequests[].target.oneLake.path",
+            "body:createShortcutRequests[].target.oneLake.connectionId"
+          ],
+          "required": [
+            "body:createShortcutRequests[].target.oneLake.itemId",
+            "body:createShortcutRequests[].target.oneLake.workspaceId",
+            "body:createShortcutRequests[].target.oneLake.path"
+          ]
+        },
+        {
+          "name": "amazonS3",
+          "members": [
+            "body:createShortcutRequests[].target.amazonS3.location",
+            "body:createShortcutRequests[].target.amazonS3.subpath",
+            "body:createShortcutRequests[].target.amazonS3.connectionId"
+          ],
+          "required": [
+            "body:createShortcutRequests[].target.amazonS3.location",
+            "body:createShortcutRequests[].target.amazonS3.connectionId"
+          ]
+        },
+        {
+          "name": "adlsGen2",
+          "members": [
+            "body:createShortcutRequests[].target.adlsGen2.location",
+            "body:createShortcutRequests[].target.adlsGen2.subpath",
+            "body:createShortcutRequests[].target.adlsGen2.connectionId"
+          ],
+          "required": [
+            "body:createShortcutRequests[].target.adlsGen2.location",
+            "body:createShortcutRequests[].target.adlsGen2.subpath",
+            "body:createShortcutRequests[].target.adlsGen2.connectionId"
+          ]
+        },
+        {
+          "name": "googleCloudStorage",
+          "members": [
+            "body:createShortcutRequests[].target.googleCloudStorage.location",
+            "body:createShortcutRequests[].target.googleCloudStorage.subpath",
+            "body:createShortcutRequests[].target.googleCloudStorage.connectionId"
+          ],
+          "required": [
+            "body:createShortcutRequests[].target.googleCloudStorage.location",
+            "body:createShortcutRequests[].target.googleCloudStorage.subpath",
+            "body:createShortcutRequests[].target.googleCloudStorage.connectionId"
+          ]
+        },
+        {
+          "name": "s3Compatible",
+          "members": [
+            "body:createShortcutRequests[].target.s3Compatible.location",
+            "body:createShortcutRequests[].target.s3Compatible.subpath",
+            "body:createShortcutRequests[].target.s3Compatible.bucket",
+            "body:createShortcutRequests[].target.s3Compatible.connectionId"
+          ],
+          "required": [
+            "body:createShortcutRequests[].target.s3Compatible.location",
+            "body:createShortcutRequests[].target.s3Compatible.subpath",
+            "body:createShortcutRequests[].target.s3Compatible.bucket",
+            "body:createShortcutRequests[].target.s3Compatible.connectionId"
+          ]
+        },
+        {
+          "name": "dataverse",
+          "members": [
+            "body:createShortcutRequests[].target.dataverse.environmentDomain",
+            "body:createShortcutRequests[].target.dataverse.connectionId",
+            "body:createShortcutRequests[].target.dataverse.deltaLakeFolder",
+            "body:createShortcutRequests[].target.dataverse.tableName"
+          ],
+          "required": [
+            "body:createShortcutRequests[].target.dataverse.environmentDomain",
+            "body:createShortcutRequests[].target.dataverse.connectionId",
+            "body:createShortcutRequests[].target.dataverse.deltaLakeFolder",
+            "body:createShortcutRequests[].target.dataverse.tableName"
+          ]
+        },
+        {
+          "name": "azureBlobStorage",
+          "members": [
+            "body:createShortcutRequests[].target.azureBlobStorage.location",
+            "body:createShortcutRequests[].target.azureBlobStorage.subpath",
+            "body:createShortcutRequests[].target.azureBlobStorage.connectionId"
+          ],
+          "required": [
+            "body:createShortcutRequests[].target.azureBlobStorage.location",
+            "body:createShortcutRequests[].target.azureBlobStorage.subpath",
+            "body:createShortcutRequests[].target.azureBlobStorage.connectionId"
+          ]
+        },
+        {
+          "name": "oneDriveSharePoint",
+          "members": [
+            "body:createShortcutRequests[].target.oneDriveSharePoint.location",
+            "body:createShortcutRequests[].target.oneDriveSharePoint.subpath",
+            "body:createShortcutRequests[].target.oneDriveSharePoint.connectionId",
+            "body:createShortcutRequests[].target.oneDriveSharePoint.updateFabricItemSensitivity"
+          ],
+          "required": [
+            "body:createShortcutRequests[].target.oneDriveSharePoint.location",
+            "body:createShortcutRequests[].target.oneDriveSharePoint.subpath",
+            "body:createShortcutRequests[].target.oneDriveSharePoint.connectionId"
+          ]
+        }
+      ],
+      "basis": "ruling:CH-SHORTCUT-TARGET-BULK",
+      "reason": "The source schema platform.CreatableShortcutTarget 'must specify exactly one of the supported destinations'; each destination's own schema lists the members it requires."
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:itemId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/343",
+        "collection": "/v1/workspaces/{workspaceId}/items",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "select_by": [
+          {
+            "member": "response:value[].type",
+            "enum_ref": 8,
+            "filter": "query_parameters:type"
+          }
+        ],
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/344",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "query_parameters:shortcutConflictPolicy",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 96
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:createShortcutRequests[].transform.type",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 300
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:createShortcutRequests[].transform.includeSubfolders",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:createShortcutRequests[].path",
+      "required": true,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "A string representing the full path where the shortcut is created, including either \"Files\" or \"Tables\".",
+        "named": "onelake-item-path"
+      }
+    },
+    {
+      "member": "body:createShortcutRequests[].name",
+      "required": true,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:createShortcutRequests[].target.oneLake.itemId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/343",
+        "collection": "/v1/workspaces/{workspaceId}/items",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "select_by": [
+          {
+            "member": "response:value[].type",
+            "enum_ref": 8,
+            "filter": "query_parameters:type"
+          }
+        ],
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "body:createShortcutRequests[].target.oneLake.workspaceId",
+            "when_absent": "branch-required"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/344",
+            "returns": "response:id",
+            "unbound": [
+              {
+                "input": "path_parameters:workspaceId",
+                "why": "not-in-path"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "ruling:R-ITEM",
+      "reason": "A generic item id identifies a Fabric item of any type; the workspace's generic items collection lists every item. Type-specific collections (lakehouses, warehouses ...) list subsets and are not chosen for an untyped item id.",
+      "many": {
+        "element": "each createShortcutRequests[] element's target.oneLake.itemId",
+        "fill": "either"
+      }
+    },
+    {
+      "member": "body:createShortcutRequests[].target.oneLake.workspaceId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner",
+      "many": {
+        "element": "each createShortcutRequests[] element's target.oneLake.workspaceId",
+        "fill": "either"
+      }
+    },
+    {
+      "member": "body:createShortcutRequests[].target.oneLake.path",
+      "required": false,
+      "kind": "person",
+      "existing": "onelake-path",
+      "basis": "ruling:M-EXISTING-ONELAKE-PATH",
+      "reason": "The value names an existing OneLake file, folder or table location. No corpus operation lists OneLake paths, so no list can confirm it; the person states it exactly, and it is never composed or guessed.",
+      "form": {
+        "evidence": "For example: \"Tables/myTablesFolder/someTableSubFolder\"."
+      }
+    },
+    {
+      "member": "body:createShortcutRequests[].target.oneLake.connectionId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/15",
+        "collection": "/v1/connections",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].connectionDetails.path",
+          "response:value[].connectionDetails.type"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/16",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner",
+      "many": {
+        "element": "each createShortcutRequests[] element's target.oneLake.connectionId",
+        "fill": "either"
+      }
+    },
+    {
+      "member": "body:createShortcutRequests[].target.amazonS3.location",
+      "required": false,
+      "kind": "person",
+      "existing": "external-storage-location",
+      "basis": "ruling:M-EXISTING-EXTERNAL-STORAGE",
+      "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly.",
+      "form": {
+        "evidence": "HTTP URL that points to the target bucket in S3."
+      }
+    },
+    {
+      "member": "body:createShortcutRequests[].target.amazonS3.subpath",
+      "required": false,
+      "kind": "person",
+      "existing": "external-storage-location",
+      "basis": "ruling:M-EXISTING-EXTERNAL-STORAGE",
+      "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly."
+    },
+    {
+      "member": "body:createShortcutRequests[].target.amazonS3.connectionId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/15",
+        "collection": "/v1/connections",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].connectionDetails.path",
+          "response:value[].connectionDetails.type"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/16",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner",
+      "many": {
+        "element": "each createShortcutRequests[] element's target.amazonS3.connectionId",
+        "fill": "either"
+      }
+    },
+    {
+      "member": "body:createShortcutRequests[].target.adlsGen2.location",
+      "required": false,
+      "kind": "person",
+      "existing": "external-storage-location",
+      "basis": "ruling:M-EXISTING-EXTERNAL-STORAGE",
+      "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly.",
+      "form": {
+        "evidence": "The URI must be in the format https://[account-name].dfs.core.windows.net where [account-name] is the name of the target ADLS account."
+      }
+    },
+    {
+      "member": "body:createShortcutRequests[].target.adlsGen2.subpath",
+      "required": false,
+      "kind": "person",
+      "existing": "external-storage-location",
+      "basis": "ruling:M-EXISTING-EXTERNAL-STORAGE",
+      "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly.",
+      "form": {
+        "evidence": "Must be of the format [container]/[subfolder] where [container] is the name of the container that holds the files and folders; [subfolder] is the name of the subfolder within the container (optional)."
+      }
+    },
+    {
+      "member": "body:createShortcutRequests[].target.adlsGen2.connectionId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/15",
+        "collection": "/v1/connections",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].connectionDetails.path",
+          "response:value[].connectionDetails.type"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/16",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner",
+      "many": {
+        "element": "each createShortcutRequests[] element's target.adlsGen2.connectionId",
+        "fill": "either"
+      }
+    },
+    {
+      "member": "body:createShortcutRequests[].target.googleCloudStorage.location",
+      "required": false,
+      "kind": "person",
+      "existing": "external-storage-location",
+      "basis": "ruling:M-EXISTING-EXTERNAL-STORAGE",
+      "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly.",
+      "form": {
+        "evidence": "HTTP URL that points to the target bucket in GCS."
+      }
+    },
+    {
+      "member": "body:createShortcutRequests[].target.googleCloudStorage.subpath",
+      "required": false,
+      "kind": "person",
+      "existing": "external-storage-location",
+      "basis": "ruling:M-EXISTING-EXTERNAL-STORAGE",
+      "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly.",
+      "form": {
+        "evidence": "For example: /folder"
+      }
+    },
+    {
+      "member": "body:createShortcutRequests[].target.googleCloudStorage.connectionId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/15",
+        "collection": "/v1/connections",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].connectionDetails.path",
+          "response:value[].connectionDetails.type"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/16",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner",
+      "many": {
+        "element": "each createShortcutRequests[] element's target.googleCloudStorage.connectionId",
+        "fill": "either"
+      }
+    },
+    {
+      "member": "body:createShortcutRequests[].target.s3Compatible.location",
+      "required": false,
+      "kind": "person",
+      "existing": "external-storage-location",
+      "basis": "ruling:M-EXISTING-EXTERNAL-STORAGE",
+      "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly.",
+      "form": {
+        "evidence": "HTTP URL of the S3 compatible endpoint."
+      }
+    },
+    {
+      "member": "body:createShortcutRequests[].target.s3Compatible.subpath",
+      "required": false,
+      "kind": "person",
+      "existing": "external-storage-location",
+      "basis": "ruling:M-EXISTING-EXTERNAL-STORAGE",
+      "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly.",
+      "form": {
+        "evidence": "For example: /folder"
+      }
+    },
+    {
+      "member": "body:createShortcutRequests[].target.s3Compatible.bucket",
+      "required": false,
+      "kind": "person",
+      "existing": "external-storage-location",
+      "basis": "ruling:M-EXISTING-EXTERNAL-STORAGE",
+      "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly."
+    },
+    {
+      "member": "body:createShortcutRequests[].target.s3Compatible.connectionId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/15",
+        "collection": "/v1/connections",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].connectionDetails.path",
+          "response:value[].connectionDetails.type"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/16",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner",
+      "many": {
+        "element": "each createShortcutRequests[] element's target.s3Compatible.connectionId",
+        "fill": "either"
+      }
+    },
+    {
+      "member": "body:createShortcutRequests[].target.dataverse.environmentDomain",
+      "required": false,
+      "kind": "person",
+      "existing": "external-storage-location",
+      "basis": "ruling:M-EXISTING-EXTERNAL-STORAGE",
+      "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly.",
+      "form": {
+        "evidence": "URI that indicates the Dataverse target environment's domain name."
+      }
+    },
+    {
+      "member": "body:createShortcutRequests[].target.dataverse.connectionId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/15",
+        "collection": "/v1/connections",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].connectionDetails.path",
+          "response:value[].connectionDetails.type"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/16",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner",
+      "many": {
+        "element": "each createShortcutRequests[] element's target.dataverse.connectionId",
+        "fill": "either"
+      }
+    },
+    {
+      "member": "body:createShortcutRequests[].target.dataverse.deltaLakeFolder",
+      "required": false,
+      "kind": "person",
+      "existing": "external-storage-location",
+      "basis": "ruling:M-EXISTING-EXTERNAL-STORAGE",
+      "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly."
+    },
+    {
+      "member": "body:createShortcutRequests[].target.dataverse.tableName",
+      "required": false,
+      "kind": "person",
+      "existing": "external-storage-location",
+      "basis": "ruling:M-EXISTING-EXTERNAL-STORAGE",
+      "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly."
+    },
+    {
+      "member": "body:createShortcutRequests[].target.azureBlobStorage.location",
+      "required": false,
+      "kind": "person",
+      "existing": "external-storage-location",
+      "basis": "ruling:M-EXISTING-EXTERNAL-STORAGE",
+      "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly.",
+      "form": {
+        "evidence": "The URI must be in the format `https://[account-name].blob.core.windows.net` where `[account-name]` is the name of the target Azure Blob Storage account."
+      }
+    },
+    {
+      "member": "body:createShortcutRequests[].target.azureBlobStorage.subpath",
+      "required": false,
+      "kind": "person",
+      "existing": "external-storage-location",
+      "basis": "ruling:M-EXISTING-EXTERNAL-STORAGE",
+      "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly.",
+      "form": {
+        "evidence": "Must be of the format [container]/[subfolder]. [Container] is the name of the container that holds the files and folders. [Subfolder] is the name of the subfolder within the container and is optional."
+      }
+    },
+    {
+      "member": "body:createShortcutRequests[].target.azureBlobStorage.connectionId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/15",
+        "collection": "/v1/connections",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].connectionDetails.path",
+          "response:value[].connectionDetails.type"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/16",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner",
+      "many": {
+        "element": "each createShortcutRequests[] element's target.azureBlobStorage.connectionId",
+        "fill": "either"
+      }
+    },
+    {
+      "member": "body:createShortcutRequests[].target.oneDriveSharePoint.location",
+      "required": false,
+      "kind": "person",
+      "existing": "external-storage-location",
+      "basis": "ruling:M-EXISTING-EXTERNAL-STORAGE",
+      "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly.",
+      "form": {
+        "evidence": "The URI must be in the format `https://microsoft.sharepoint.com` which is the path of the target OneDrive SharePoint account."
+      }
+    },
+    {
+      "member": "body:createShortcutRequests[].target.oneDriveSharePoint.subpath",
+      "required": false,
+      "kind": "person",
+      "existing": "external-storage-location",
+      "basis": "ruling:M-EXISTING-EXTERNAL-STORAGE",
+      "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly.",
+      "form": {
+        "evidence": "Must be of the format [container]/[subfolder]. [Container] is the name of the container that holds the files and folders. [Subfolder] is the name of the subfolder within the container and is optional."
+      }
+    },
+    {
+      "member": "body:createShortcutRequests[].target.oneDriveSharePoint.connectionId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/15",
+        "collection": "/v1/connections",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].connectionDetails.path",
+          "response:value[].connectionDetails.type"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/16",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner",
+      "many": {
+        "element": "each createShortcutRequests[] element's target.oneDriveSharePoint.connectionId",
+        "fill": "either"
+      }
+    },
+    {
+      "member": "body:createShortcutRequests[].target.oneDriveSharePoint.updateFabricItemSensitivity",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    }
+  ]
+}

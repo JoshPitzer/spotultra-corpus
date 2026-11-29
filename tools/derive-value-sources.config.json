@@ -1,0 +1,444 @@
+{
+  "planes": {
+    "Fabric": "fabric",
+    "PowerBI": "power-bi",
+    "OneLake": "onelake",
+    "Graph": "microsoft-graph"
+  },
+  "tenant_scope_hosts": [
+    "graph.microsoft.com"
+  ],
+  "addresses": {
+    "array_marker": "[]",
+    "member_separator": ".",
+    "response_prefix": "response:",
+    "root_records": [
+      "{array}",
+      "{root}{array}"
+    ],
+    "header_prefix": "header:",
+    "root_member": "$root"
+  },
+  "success_status": "^2\\d\\d$",
+  "container_types": [
+    "object",
+    "array"
+  ],
+  "ordered_conditions": {
+    "compare": [
+      "date",
+      "number"
+    ],
+    "date_formats": [
+      "date-time",
+      "date"
+    ],
+    "number_types": [
+      "integer",
+      "number"
+    ],
+    "text_compare": [
+      "date"
+    ]
+  },
+  "whole_value_compare": "value",
+  "match_on": {
+    "members": [
+      {
+        "member": "order",
+        "type": "integer"
+      }
+    ]
+  },
+  "child_lists": {
+    "compare": "child_list",
+    "applied": "after-reading",
+    "basis": "rule:child-list",
+    "records": [
+      "response:value[]"
+    ],
+    "same_kind": {
+      "member": "type",
+      "identity": "id",
+      "basis": "rule:child-list-of-kind"
+    }
+  },
+  "never_returned": [
+    {
+      "pattern": "^\\s*\\(Empty value\\)",
+      "flags": "i"
+    },
+    {
+      "pattern": "\\bonly returned when `?\\$expand\\b",
+      "flags": "i"
+    }
+  ],
+  "messages": {
+    "rules_text_changed": "the text of {rules} differs from the text whose digest the manifest records; when the rule text changes, record its new digest (now) in the manifest's rules_sha256, and update its keys and vocabularies with it",
+    "failure_detail": "{code}: {detail}"
+  },
+  "content": {
+    "carried_options": [
+      "format"
+    ]
+  },
+  "value_names": {
+    "leading_articles": [
+      "a",
+      "an",
+      "the"
+    ],
+    "closing": [
+      "."
+    ],
+    "max_words": 4,
+    "separators_pattern": "[\\s\\-_./]+"
+  },
+  "encoded": {
+    "sibling_suffix": "Type",
+    "encodings": [
+      {
+        "as": "base64",
+        "value_pattern": "base64$"
+      }
+    ]
+  },
+  "forms": {
+    "evidence": {
+      "max_length": 320,
+      "suffix": "..."
+    },
+    "signal_pattern": "(\\bformat\\b|in the form|e\\.g\\.|for example|such as|must (begin|start) with|beginning with|including either|\\bhh:mm\\b|ISO ?8601|yyyy|time ?zone|\\bURL\\b|\\bURI\\b|\\b(minutes|seconds|hours|milliseconds)\\b)",
+    "named": [
+      {
+        "name": "time-of-day-hh:mm",
+        "text_pattern": "\\bhh:mm\\b"
+      },
+      {
+        "name": "windows-time-zone-id",
+        "leaf_pattern": "TimeZoneId$",
+        "text_pattern": "time ?zone"
+      },
+      {
+        "name": "onelake-item-path",
+        "text_pattern": "(begin(ning|s)? with|start(ing|s)? with|including either|in the form of)[^.]*(Files|Tables)"
+      }
+    ],
+    "binary_root": {
+      "named": "file-bytes",
+      "evidence": "The contract declares the request body as a binary root: the body is the content of a file, sent as its raw bytes."
+    },
+    "time_zone": {
+      "member": "localTimeZoneId",
+      "qualifies": [
+        "times",
+        "days",
+        "weekdays",
+        "startDateTime",
+        "endDateTime"
+      ],
+      "excluded_evidence_pattern": "\\bUTC\\b"
+    },
+    "minimum_meanings": 2
+  },
+  "minimum_ruling_reason_length": 20,
+  "array_cardinality_evidence_limit": 300,
+  "failure_samples": {
+    "report": 40,
+    "detail": 200
+  },
+  "pagination": {
+    "next_token_members": [
+      "next_page_token",
+      "next-page-token",
+      "@odata.nextLink",
+      "NextMarker"
+    ],
+    "offset": {
+      "top": "$top",
+      "skip": "$skip"
+    }
+  },
+  "corpus_inputs": {
+    "rulings": "tools/rulings/value-source-rulings.json",
+    "numeric_name_pattern": "^[0-9]+$"
+  },
+  "handover_evidence_minimum": 20,
+  "traversal": {
+    "reference_hops": 32,
+    "item_member_depth": 1
+  },
+  "prose": {
+    "cardinality": "(?:up to|maximum of|max(?:imum)? (?:number of )?|at most|no more than|can't contain more than|cannot contain more than|between 1 and|supports 1 to|1 to|limit(?:ed)? (?:of|to))\\s*(\\d[\\d,]*)",
+    "supported_members": "\\bSupports\\b([^.]*)",
+    "sentence_boundary": "(?<=\\.)\\s+(?=[A-Z`\"])",
+    "numeric_meaning": "\\b([A-Z][A-Za-z]+(?: [A-Z][A-Za-z]+)*) \\((\\d+)\\)",
+    "quoted_member": "`([^`]+)`",
+    "cardinality_group_separator": ",",
+    "evidence_markup": [
+      {
+        "pattern": "\\[([^\\]]+)\\]\\([^)]*\\)",
+        "replacement": "$1"
+      },
+      {
+        "pattern": "<br>",
+        "replacement": " "
+      }
+    ]
+  },
+  "records_text": {
+    "required_option": "This request option is required and its contract states no default, so the person states it. {reason}",
+    "scalar_element": "each element",
+    "object_element": "each {array}{marker} element's {member}"
+  },
+  "cli": {
+    "flags": {
+      "mode": "--mode",
+      "corpus": "--corpus",
+      "sources": "--sources",
+      "rulings": "--rulings",
+      "out": "--out"
+    },
+    "modes": {
+      "report": "report",
+      "dump": "dump",
+      "build": "build",
+      "check": "check"
+    }
+  },
+  "identity": {
+    "name_pattern": "(^id$|Id$|ID$|Ids$|IDs$|Guid$|GUID$)",
+    "canonical_member": "id",
+    "named_parameter_pattern": "(^name$|Name$)",
+    "named_identity_order": [
+      "name",
+      "displayName"
+    ],
+    "display_order": [
+      "displayName",
+      "name"
+    ],
+    "narrowing_fields": [
+      "type"
+    ],
+    "plural_suffixes": [
+      {
+        "plural": "Ids",
+        "singular": "Id",
+        "ruled": true
+      },
+      {
+        "plural": "IDs",
+        "singular": "ID",
+        "ruled": false
+      }
+    ]
+  },
+  "operations": {
+    "admin_pattern": "/admin(/|$)",
+    "odata_segment_pattern": "^([^({]+)\\((.*)\\)$",
+    "odata_key_pattern": "\\{([^}]+)\\}",
+    "list_method": "GET",
+    "content_read_method": "GET",
+    "producer_method": "POST"
+  },
+  "input_format": {
+    "ruling_groups": {
+      "names": 8,
+      "resources": 12,
+      "collections": 13,
+      "members": 14,
+      "choices": 6,
+      "handovers": 7,
+      "handover_contexts": 0,
+      "list_conditions": 2,
+      "list_reach": 3,
+      "condition_resources": 4,
+      "stated_text": 5,
+      "element_limits": 1,
+      "match_filters": 15,
+      "record_rules": 9,
+      "sign_in_names": 10,
+      "value_names": 11,
+      "service_refusals": 16
+    },
+    "keys": {
+      "parameter_block": [
+        "members"
+      ],
+      "root": [
+        "type",
+        "format",
+        "items"
+      ],
+      "member": [
+        "name",
+        "type",
+        "required",
+        "members",
+        "items",
+        "enum_ref",
+        "fixed_value",
+        "format",
+        "pattern",
+        "minimum",
+        "maximum",
+        "min_length",
+        "max_length",
+        "min_items",
+        "max_items",
+        "recursive",
+        "sensitivity",
+        "credential_input"
+      ],
+      "items": [
+        "type",
+        "members",
+        "items",
+        "enum_ref",
+        "format",
+        "pattern",
+        "min_length",
+        "max_length"
+      ]
+    },
+    "manifest_keys": [
+      "rules_sha256",
+      "patterns",
+      "vocabularies",
+      "objects"
+    ],
+    "manifest_definition_keys": [
+      "keys",
+      "one_key_of"
+    ],
+    "manifest_selection_keys": [
+      "by",
+      "select"
+    ],
+    "manifest_required_objects": [
+      "document",
+      "rules"
+    ]
+  },
+  "unbound_reasons": {
+    "nested": "producer-path-differs",
+    "outside": "not-in-path"
+  },
+  "attribution": {
+    "basis": {
+      "discriminators": "contract:discriminators",
+      "enum_ref": "rule:enum-ref",
+      "unreviewed": "rule:unreviewed",
+      "boolean": "rule:boolean",
+      "variant_flag": "rule:variant-flag",
+      "path_collection_list": "rule:path-collection-list",
+      "free_value": "rule:free-value",
+      "offset_paging": "rule:offset-paging",
+      "fixed_value": "rule:fixed-value",
+      "identity_name_owner": "rule:identity-name-owner",
+      "described_values": "rule:described-values"
+    },
+    "gap": {
+      "identity_name": "unreviewed-identity-name",
+      "path_collection": "unreviewed-path-collection",
+      "identity_scope": "unreviewed-identity-scope",
+      "identity_member": "unreviewed-identity-member",
+      "header": "unreviewed-header"
+    },
+    "templates": {
+      "list_filter_enum": "rule:list-filter-enum({value})",
+      "contract_values": "rule:contract-values({value})",
+      "required_option": "rule:required-option({value})"
+    },
+    "offset_handler": "offset-paging",
+    "ruling_prefix": "ruling:"
+  },
+  "choices": {
+    "required": "always",
+    "optional": "when-present",
+    "ruled_selector": "presence",
+    "cardinality": {
+      "one": "exactly_one",
+      "one_or_more": "at_least_one",
+      "zero_or_one": "at_most_one"
+    }
+  },
+  "explicit_gap_examples": 3,
+  "published_roles": {
+    "scope": {
+      "roles": {
+        "tenant": "tenant",
+        "caller": "caller"
+      }
+    },
+    "applied": {
+      "roles": {
+        "filter": "filter",
+        "after-reading": "after-reading"
+      }
+    },
+    "when_absent": {
+      "roles": {
+        "fallback": "fallback",
+        "branch-required": "branch-required",
+        "my-workspace": "my-workspace",
+        "resolve-independently": "resolve-independently"
+      }
+    },
+    "accepts_from": {
+      "roles": {
+        "person": "person",
+        "gap": "gap"
+      }
+    },
+    "fill": {
+      "roles": {
+        "either": "either",
+        "named": "named"
+      }
+    },
+    "paging": {
+      "selector": "paging",
+      "roles": {
+        "continuation": {
+          "shape": "paging_continuation"
+        },
+        "offset": {
+          "shape": "paging_offset"
+        },
+        "none": {
+          "shape": "paging_none"
+        },
+        "first-page-only": {
+          "shape": "paging_first_page_only"
+        }
+      }
+    },
+    "compare": {
+      "selector": "condition",
+      "roles": {
+        "identity": {
+          "shape": "condition_identity"
+        },
+        "fixed_values": {
+          "shape": "condition_fixed_values"
+        },
+        "value": {
+          "shape": "condition_value"
+        },
+        "date": {
+          "shape": "condition_ordered",
+          "label": "date"
+        },
+        "number": {
+          "shape": "condition_ordered",
+          "label": "number"
+        },
+        "child_list": {
+          "shape": "condition_child_list"
+        }
+      }
+    }
+  }
+}

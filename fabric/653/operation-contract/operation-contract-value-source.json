@@ -1,0 +1,160 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "653",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:displayName",
+      "required": true,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:description",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:folderId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/303",
+        "collection": "/v1/workspaces/{workspaceId}/folders",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/304",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ],
+            "basis": "ruling:HC-FOLDER-WORKSPACE",
+            "reason": "A folder lives in one workspace: each of these members falls back to the workspace of the call itself when left out, and its own source is that workspace's folder list. A folder created by fabric/304 is in the workspace 304 was called on, so this operation's workspaceId is that workspace."
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner"
+    },
+    {
+      "member": "body:creationPayload.parentWarehouseId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/657",
+        "collection": "/v1/workspaces/{workspaceId}/warehouses",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/658",
+            "returns": "response:id",
+            "unbound": [
+              {
+                "input": "path_parameters:workspaceId",
+                "why": "not-in-path"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "ruling:R-WAREHOUSE",
+      "reason": "The parent warehouse id identifies a warehouse of the workspace; the workspace's warehouses collection lists them."
+    },
+    {
+      "member": "body:creationPayload.snapshotDateTime",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "If given it should be in UTC, using the YYYY-MM-DDTHH:mm:ssZ format."
+      }
+    },
+    {
+      "member": "body:sensitivityLabelSettings.labelId",
+      "required": false,
+      "kind": "gap",
+      "gap": "external:microsoft-purview-labels",
+      "basis": "ruling:N-B-LABELS",
+      "reason": "Sensitivity labels are defined in Microsoft Purview Information Protection; no operation in this corpus lists them."
+    },
+    {
+      "member": "body:sensitivityLabelSettings.sensitivityLabelApplyStrategy",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 24
+      },
+      "basis": "rule:enum-ref"
+    }
+  ]
+}

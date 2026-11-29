@@ -1,0 +1,72 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "758",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:capacityId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/1",
+        "collection": "/v1/capacities",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].sku",
+          "response:value[].region"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        }
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:missionCriticalActorId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/757",
+        "collection": "/v1/capacities/{capacityId}/surgeProtection/missionCriticalActors",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": null,
+        "match_on": [],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:capacityId",
+            "from": "path_parameters:capacityId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/814",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:capacityId",
+                "from_producer": "path_parameters:capacityId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    }
+  ]
+}

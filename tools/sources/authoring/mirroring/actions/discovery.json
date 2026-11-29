@@ -1,0 +1,1335 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — mirroring / discovery",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for discovery operations in the mirroring API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/workspaces/{workspaceId}/azureDatabricks/catalogs": {
+      "get": {
+        "summary": "Returns a list of catalogs from Unity Catalog.",
+        "description": "> [!NOTE]\n> Mirrored Azure Databricks Catalog item is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nThis API supports [pagination](/rest/api/fabric/articles/pagination).\n\n## Permissions\n\n The caller must have *viewer* or higher workspace role. \n\n## Required Delegated Scopes \n\nWorkspace.Read.All or Workspace.ReadWrite.All or DatabricksCatalog.Read.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Discovery"
+        ],
+        "operationId": "Discovery_DiscoverCatalogs",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "databricksWorkspaceConnectionId",
+            "description": "The Databricks workspace connection ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "maxResults",
+            "description": "The maximum number of results to return.",
+            "type": "integer",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/mirroredAzureDatabricksCatalog.DatabricksCatalogs"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* OperationNotSupportedForItem - Operation not supported for requested item. \n\n* CorruptedPayload - The provided payload is corrupted.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "discover-catalogs",
+        "x-spotultra-spotultra-id": "155",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/azureDatabricks/catalogs"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/azureDatabricks/catalogs/{catalogName}/schemas": {
+      "get": {
+        "summary": "Returns a list of schemas in the given catalog from Unity Catalog.",
+        "description": "> [!NOTE]\n> Mirrored Azure Databricks Catalog item is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nThis API supports [pagination](/rest/api/fabric/articles/pagination).\n\n## Permissions\n\n The caller must have *viewer* or higher workspace role. \n\n## Required Delegated Scopes \n\nWorkspace.Read.All or Workspace.ReadWrite.All or DatabricksCatalog.Read.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Discovery"
+        ],
+        "operationId": "Discovery_DiscoverSchemas",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "catalogName",
+            "description": "The catalog name.",
+            "type": "string",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "databricksWorkspaceConnectionId",
+            "description": "The Databricks workspace connection ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "maxResults",
+            "description": "The maximum number of results to return.",
+            "type": "integer",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/mirroredAzureDatabricksCatalog.DatabricksSchemas"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* OperationNotSupportedForItem - Operation not supported for requested item. \n\n* CorruptedPayload - The provided payload is corrupted.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "discover-schemas",
+        "x-spotultra-spotultra-id": "156",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/azureDatabricks/catalogs/{catalogName}/schemas"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/azureDatabricks/catalogs/{catalogName}/schemas/{schemaName}/tables": {
+      "get": {
+        "summary": "Returns a list of tables in the given schema from Unity Catalog.",
+        "description": "> [!NOTE]\n> Mirrored Azure Databricks Catalog item is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nThis API supports [pagination](/rest/api/fabric/articles/pagination).\n\n## Permissions\n\n The caller must have *viewer* or higher workspace role. \n\n## Required Delegated Scopes \n\nWorkspace.Read.All or Workspace.ReadWrite.All or DatabricksCatalog.Read.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Discovery"
+        ],
+        "operationId": "Discovery_DiscoverTables",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "catalogName",
+            "description": "The catalog name.",
+            "type": "string",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "schemaName",
+            "description": "The schema name.",
+            "type": "string",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "databricksWorkspaceConnectionId",
+            "description": "The Databricks workspace connection ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "maxResults",
+            "description": "The maximum number of results to return.",
+            "type": "integer",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/mirroredAzureDatabricksCatalog.DatabricksTables"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* OperationNotSupportedForItem - Operation not supported for requested item. \n\n* CorruptedPayload - The provided payload is corrupted.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "discover-tables",
+        "x-spotultra-spotultra-id": "157",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/azureDatabricks/catalogs/{catalogName}/schemas/{schemaName}/tables"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/catalogmirroring/scopes?beta=true": {
+      "get": {
+        "summary": "Returns a hierarchical list of namespaces from the source catalog.",
+        "description": "> [!NOTE]\n> This API is part of a Beta release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use.\n\n**When calling this API, callers must specify `true` as the value for the query parameter `beta`.**\n\nThis API supports [pagination](/rest/api/fabric/articles/pagination).\n\nReturns a hierarchical list of namespaces from the source catalog. This API is used to browse and select the `scope` when creating or updating a MirroredCatalog.\n\n## Permissions\n\n The caller must have a *viewer* workspace role. \n\n## Required Delegated Scopes \n\n Workspace.Read.All or Workspace.ReadWrite.All or CatalogMirroring.Read.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Discovery"
+        ],
+        "operationId": "Discovery_List_Scopes_(beta)",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "beta",
+            "description": "This required parameter must be set to `true` to access this API, which is currently in beta.",
+            "type": "boolean",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "connectionId",
+            "description": "The connection ID to the catalog.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "parent",
+            "description": "Parent namespace segments. Pass each segment as a separate repeated query parameter (e.g., `parent=Accounting&parent=US`). The segments form the fully qualified parent namespace hierarchy and **must be provided in hierarchical order** (root-level segment first, leaf segment last). Omit for root namespaces.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "recursive",
+            "description": "If true, returns nested children. Default: false.",
+            "type": "boolean",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/mirroredCatalog.ScopesResponse.pinned"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse.pinned"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - The specified connection was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse.pinned"
+            }
+          }
+        },
+        "x-spotultra-operation": "list-scopes",
+        "x-spotultra-spotultra-id": "165",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/catalogmirroring/scopes?beta=true"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/catalogmirroring/tables?beta=true": {
+      "get": {
+        "summary": "Returns a list of tables within a specified namespace scope from the source catalog.",
+        "description": "> [!NOTE]\n> This API is part of a Beta release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use.\n\n**When calling this API, callers must specify `true` as the value for the query parameter `beta`.**\n\nThis API supports [pagination](/rest/api/fabric/articles/pagination).\n\nReturns a list of tables within a specified namespace scope from the source catalog. This API is used to browse tables when configuring partial mirroring with table-level selection.\n\n## Permissions\n\n The caller must have a *viewer* workspace role. \n\n## Required Delegated Scopes \n\n Workspace.Read.All or Workspace.ReadWrite.All or CatalogMirroring.Read.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Discovery"
+        ],
+        "operationId": "Discovery_List_Tables_(beta)",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "beta",
+            "description": "This required parameter must be set to `true` to access this API, which is currently in beta.",
+            "type": "boolean",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "scope",
+            "description": "Required. Selectable namespace scope segments as repeated query parameters (e.g., `scope=Accounting&scope=US`) in root-first order. The service requires a nonempty scope: an omitted or empty `scope` is refused with `InvalidInput` — \"Table listing failed. The scope parameter is required and must not be empty or whitespace. Provide a valid scope value.\"",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "collectionFormat": "multi",
+            "required": true,
+            "minItems": 1
+          },
+          {
+            "in": "query",
+            "name": "connectionId",
+            "description": "The connection ID to the catalog.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/mirroredCatalog.TablesResponse.pinned"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse.pinned"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - The specified connection or namespace scope was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse.pinned"
+            }
+          }
+        },
+        "x-spotultra-operation": "list-tables",
+        "x-spotultra-spotultra-id": "166",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/catalogmirroring/tables?beta=true"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/catalogmirroring/scopes": {
+      "get": {
+        "summary": "Returns a hierarchical list of namespaces from the source catalog.",
+        "description": "This API supports [pagination](/rest/api/fabric/articles/pagination).\n\nReturns a hierarchical list of namespaces from the source catalog. This API is used to browse and select the `scope` when creating or updating a MirroredCatalog.\n\n## Permissions\n\nThe caller must have a *viewer* workspace role.\n\n## Required Delegated Scopes\n\nWorkspace.Read.All or Workspace.ReadWrite.All or CatalogMirroring.Read.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Discovery"
+        ],
+        "operationId": "Discovery_ListScopes",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "connectionId",
+            "description": "The connection ID to the catalog.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "parent",
+            "description": "Parent namespace segments. Pass each segment as a separate repeated query parameter (e.g., `parent=Accounting&parent=US`). The segments form the fully qualified parent namespace hierarchy and **must be provided in hierarchical order** (root-level segment first, leaf segment last). Omit for root namespaces.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "recursive",
+            "description": "If true, returns nested children. Default: false.",
+            "type": "boolean",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/mirroredCatalog.ScopesResponse"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - The specified connection was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list-scopes",
+        "x-spotultra-spotultra-id": "759",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/catalogmirroring/scopes"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/catalogmirroring/tables": {
+      "get": {
+        "summary": "Returns a list of tables within a specified namespace scope from the source catalog.",
+        "description": "This API supports [pagination](/rest/api/fabric/articles/pagination).\n\nReturns a list of tables within a specified namespace scope from the source catalog. This API is used to browse tables when configuring partial mirroring with table-level selection.\n\n## Permissions\n\nThe caller must have a *viewer* workspace role.\n\n## Required Delegated Scopes\n\nWorkspace.Read.All or Workspace.ReadWrite.All or CatalogMirroring.Read.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Discovery"
+        ],
+        "operationId": "Discovery_ListTables",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "scope",
+            "description": "Required. Selectable namespace scope segments as repeated query parameters (e.g., `scope=Accounting&scope=US`) in root-first order. Pass empty (`scope=`) for root namespace.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "connectionId",
+            "description": "The connection ID to the catalog.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/mirroredCatalog.TablesResponse"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - The specified connection or namespace scope was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list-tables",
+        "x-spotultra-spotultra-id": "760",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/catalogmirroring/tables"
+      }
+    }
+  },
+  "definitions": {
+    "mirroredAzureDatabricksCatalog.DatabricksCatalogs": {
+      "description": "A list of catalogs from Unity Catalog.",
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "A list of Catalogs.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/mirroredAzureDatabricksCatalog.DatabricksCatalog"
+          }
+        },
+        "Error": {
+          "$ref": "#/definitions/common.ErrorResponse"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "mirroredAzureDatabricksCatalog.DatabricksCatalog": {
+      "description": "A catalog from Unity Catalog",
+      "required": [
+        "name",
+        "catalogType",
+        "storageLocation",
+        "fullName"
+      ],
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The name of the catalog.",
+          "type": "string"
+        },
+        "catalogType": {
+          "$ref": "#/definitions/mirroredAzureDatabricksCatalog.CatalogType"
+        },
+        "storageLocation": {
+          "description": "The storage location of the catalog.",
+          "type": "string"
+        },
+        "fullName": {
+          "description": "The full name of the catalog. This variable depends on name.",
+          "type": "string"
+        }
+      }
+    },
+    "mirroredAzureDatabricksCatalog.CatalogType": {
+      "description": "The type of the catalog. Additional CatalogType types may be added over time.",
+      "type": "string",
+      "enum": [
+        "MANAGED_CATALOG"
+      ],
+      "x-ms-enum": {
+        "name": "CatalogType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "MANAGED_CATALOG",
+            "description": "Managed Catalog"
+          }
+        ]
+      }
+    },
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "description": "The error related resource details.",
+          "$ref": "#/definitions/common.ErrorRelatedResource",
+          "readOnly": true
+        },
+        "parameters": {
+          "description": "Structured parameters providing additional machine-readable context about the error.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorParameter"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      }
+    },
+    "common.PaginatedResponse": {
+      "properties": {
+        "continuationToken": {
+          "type": "string",
+          "description": "The token for the next result set batch. If there are no more records, it's removed from the response."
+        },
+        "continuationUri": {
+          "type": "string",
+          "description": "The URI of the next result set batch. If there are no more records, it's removed from the response."
+        }
+      }
+    },
+    "mirroredAzureDatabricksCatalog.DatabricksSchemas": {
+      "description": "A list of schemas from Unity Catalog.",
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "A list of Databricks schemas.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/mirroredAzureDatabricksCatalog.DatabricksSchema"
+          }
+        },
+        "Error": {
+          "$ref": "#/definitions/common.ErrorResponse"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "mirroredAzureDatabricksCatalog.DatabricksSchema": {
+      "description": "A schema from Unity Catalog",
+      "required": [
+        "name",
+        "fullName"
+      ],
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The name of the schema, relative to the parent catalog.",
+          "type": "string"
+        },
+        "storageLocation": {
+          "description": "The storage location of the schema.",
+          "type": "string"
+        },
+        "fullName": {
+          "description": "The full name of the schema, in the form of catalog_name.schema_name.",
+          "type": "string"
+        }
+      }
+    },
+    "mirroredAzureDatabricksCatalog.DatabricksTables": {
+      "description": "A list of tables from Unity Catalog.",
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "A list of Databricks tables.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/mirroredAzureDatabricksCatalog.DatabricksTable"
+          }
+        },
+        "Error": {
+          "$ref": "#/definitions/common.ErrorResponse"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "mirroredAzureDatabricksCatalog.DatabricksTable": {
+      "description": "A table from Unity Catalog",
+      "required": [
+        "name",
+        "storageLocation",
+        "fullName",
+        "tableType",
+        "dataSourceFormat"
+      ],
+      "properties": {
+        "name": {
+          "description": "The name of the table, relative to the parent schema.",
+          "type": "string"
+        },
+        "storageLocation": {
+          "description": "The storage location of the table.",
+          "type": "string"
+        },
+        "fullName": {
+          "description": "The full name of the table, in the form of catalog_name.schema_name.table_name.",
+          "type": "string"
+        },
+        "tableType": {
+          "$ref": "#/definitions/mirroredAzureDatabricksCatalog.TableType"
+        },
+        "dataSourceFormat": {
+          "$ref": "#/definitions/mirroredAzureDatabricksCatalog.DataSourceFormat"
+        }
+      }
+    },
+    "mirroredAzureDatabricksCatalog.TableType": {
+      "description": "The type of the table. Additional TableType types may be added over time.",
+      "type": "string",
+      "enum": [
+        "MANAGED",
+        "EXTERNAL"
+      ],
+      "x-ms-enum": {
+        "name": "TableType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "MANAGED",
+            "description": "Managed Table"
+          },
+          {
+            "value": "EXTERNAL",
+            "description": "External Table"
+          }
+        ]
+      }
+    },
+    "mirroredAzureDatabricksCatalog.DataSourceFormat": {
+      "description": "The data source format of the table. Additional DataSourceFormat types may be added over time.",
+      "type": "string",
+      "enum": [
+        "DELTA"
+      ],
+      "x-ms-enum": {
+        "name": "DataSourceFormat",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "DELTA",
+            "description": "Delta format"
+          }
+        ]
+      }
+    },
+    "mirroredCatalog.ScopesResponse": {
+      "description": "A list of scopes from the source catalog. When listing from the root level (no `parent` specified), the response contains a single virtual `(root)` entry with `fullyQualifiedScope: []` as the top-level item in `value`, with all actual namespaces nested under its `children` array. When `parent` is specified, the child namespaces are returned directly in `value` without the `(root)` wrapper.",
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "A list of namespace scopes.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/mirroredCatalog.Scope"
+          },
+          "readOnly": true
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "mirroredCatalog.Scope": {
+      "description": "A namespace scope from the source catalog.",
+      "type": "object",
+      "required": [
+        "name",
+        "fullyQualifiedScope",
+        "isSelectable"
+      ],
+      "properties": {
+        "name": {
+          "description": "The namespace name (leaf segment of the hierarchy). When listing from the root level, the top-level entry is a virtual `(root)` node.",
+          "type": "string",
+          "readOnly": true
+        },
+        "fullyQualifiedScope": {
+          "description": "Full namespace hierarchy as an array. For `Selectable` namespaces, this array can be passed as the `scope` when creating a MirroredCatalog.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "readOnly": true
+        },
+        "isSelectable": {
+          "description": "Indicates whether this namespace can be selected as a `scope`.",
+          "$ref": "#/definitions/mirroredCatalog.IsSelectable",
+          "readOnly": true
+        },
+        "children": {
+          "description": "Nested child namespaces. Only populated when `recursive=true`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/mirroredCatalog.Scope"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "mirroredCatalog.IsSelectable": {
+      "type": "string",
+      "description": "Indicates whether a namespace can be used as a mirroring scope. Only `Selectable` namespaces can be used when creating or updating a MirroredCatalog. Additional values may be added over time.",
+      "enum": [
+        "Selectable",
+        "NotSelectable"
+      ],
+      "x-ms-enum": {
+        "name": "IsSelectable",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Selectable",
+            "description": "This namespace can be used as a mirroring scope. It is a parent of one or more leaf namespaces that contain tables. Leaf namespaces under it become schemas in the mirrored catalog."
+          },
+          {
+            "value": "NotSelectable",
+            "description": "This namespace cannot be used as a mirroring scope. It is either a leaf namespace that contains tables directly, or it has no leaf namespace children."
+          }
+        ]
+      }
+    },
+    "mirroredCatalog.TablesResponse": {
+      "description": "A list of tables from the source catalog.",
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "A list of tables within the namespace scope.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/mirroredCatalog.TableInfo"
+          },
+          "readOnly": true
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "mirroredCatalog.TableInfo": {
+      "description": "Information about a table in the source catalog.",
+      "type": "object",
+      "required": [
+        "fullyQualifiedScope",
+        "name"
+      ],
+      "properties": {
+        "fullyQualifiedScope": {
+          "description": "The complete namespace hierarchy from scope to the leaf schema containing the table. Use this value in `mountedTables[].source.typeProperties.fullyQualifiedScope`.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "readOnly": true
+        },
+        "name": {
+          "description": "The table name. Use this value in `mountedTables[].source.typeProperties.tableName`.",
+          "type": "string",
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorParameter": {
+      "description": "A structured parameter providing additional machine-readable context about an error.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The parameter identifier.",
+          "readOnly": true
+        },
+        "value": {
+          "type": "string",
+          "description": "The parameter value.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human-readable description of the parameter's meaning.",
+          "readOnly": true
+        }
+      }
+    },
+    "mirroredCatalog.ScopesResponse.pinned": {
+      "description": "A list of scopes from the source catalog. When listing from the root level (no `parent` specified), the response contains a single virtual `(root)` entry with `fullyQualifiedScope: []` as the top-level item in `value`, with all actual namespaces nested under its `children` array. When `parent` is specified, the child namespaces are returned directly in `value` without the `(root)` wrapper.",
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "A list of namespace scopes.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/mirroredCatalog.Scope.pinned"
+          },
+          "readOnly": true
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "common.ErrorResponse.pinned": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails.pinned"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails.pinned"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "mirroredCatalog.Scope.pinned": {
+      "description": "A namespace scope from the source catalog.",
+      "type": "object",
+      "required": [
+        "name",
+        "fullyQualifiedScope",
+        "isSelectable"
+      ],
+      "properties": {
+        "name": {
+          "description": "The namespace name (leaf segment of the hierarchy). When listing from the root level, the top-level entry is a virtual `(root)` node.",
+          "type": "string",
+          "readOnly": true
+        },
+        "fullyQualifiedScope": {
+          "description": "Full namespace hierarchy as an array. For `Selectable` namespaces, this array can be passed as the `scope` when creating a MirroredCatalog.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "readOnly": true
+        },
+        "isSelectable": {
+          "$ref": "#/definitions/mirroredCatalog.IsSelectable"
+        },
+        "children": {
+          "description": "Nested child namespaces. Only populated when `recursive=true`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/mirroredCatalog.Scope.pinned"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorResponseDetails.pinned": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "$ref": "#/definitions/common.ErrorRelatedResource.pinned"
+        },
+        "parameters": {
+          "description": "Structured parameters providing additional machine-readable context about the error.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorParameter"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "mirroredAzureDatabricksCatalog.DatabricksCatalogs.pinned": {
+      "description": "A list of catalogs from Unity Catalog.",
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "A list of Catalogs.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/mirroredAzureDatabricksCatalog.DatabricksCatalog"
+          }
+        },
+        "Error": {
+          "$ref": "#/definitions/common.ErrorResponse.pinned"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "mirroredAzureDatabricksCatalog.DatabricksSchemas.pinned": {
+      "description": "A list of schemas from Unity Catalog.",
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "A list of Databricks schemas.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/mirroredAzureDatabricksCatalog.DatabricksSchema"
+          }
+        },
+        "Error": {
+          "$ref": "#/definitions/common.ErrorResponse.pinned"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "mirroredAzureDatabricksCatalog.DatabricksTables.pinned": {
+      "description": "A list of tables from Unity Catalog.",
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "A list of Databricks tables.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/mirroredAzureDatabricksCatalog.DatabricksTable"
+          }
+        },
+        "Error": {
+          "$ref": "#/definitions/common.ErrorResponse.pinned"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "mirroredCatalog.TablesResponse.pinned": {
+      "description": "A list of tables from the source catalog.",
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "A list of tables within the namespace scope.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/mirroredCatalog.TableInfo"
+          },
+          "readOnly": true
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "common.ErrorRelatedResource.pinned": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    }
+  }
+}

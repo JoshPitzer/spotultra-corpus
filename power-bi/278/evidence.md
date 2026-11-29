@@ -1,0 +1,33 @@
+---
+plane: PowerBI
+spotultra_id: "278"
+operation_id: Reports_UpdateDatasources
+capability: reports/report-lineage/update-datasources
+method: POST
+path: /v1.0/myorg/reports/{reportId}/Default.UpdateDatasources
+host: api.powerbi.com
+is_write: true
+document: evidence
+---
+
+# PowerBI 278 — Reports_UpdateDatasources
+
+## Spec source
+
+`tools/sources/authoring/reports/actions/report-lineage.json` — the operation located by `"x-spotultra-spotultra-id": "278"` on the PowerBI plane.
+
+## Documentation sources
+
+### `tools/sources/authoring/reports/actions/report-lineage.json` (spec record)
+
+Updates the data sources of the specified paginated report (RDL) from My workspace. (`paths["/v1.0/myorg/reports/{reportId}/Default.UpdateDatasources"]["post"].summary`)
+Important: both the original data source and the new data source must have the exact same schema. (`paths["/v1.0/myorg/reports/{reportId}/Default.UpdateDatasources"]["post"].description`)
+Required Scope: Reports.ReadWrite.All. (`paths["/v1.0/myorg/reports/{reportId}/Default.UpdateDatasources"]["post"].description`)
+
+### https://learn.microsoft.com/en-us/rest/api/power-bi/reports/update-datasources
+
+Permissions: the user must be the data source owner. No service principal profile support is mentioned for this My-workspace variant.
+Limitations: only supports paginated reports; changing the data source type isn't supported; Open Database Connectivity (ODBC) isn't supported.
+Interface: `POST https://api.powerbi.com/v1.0/myorg/reports/{reportId}/Default.UpdateDatasources`.
+Request body (`UpdateRdlDatasourcesRequest`): `updateDetails` (required, an array of `UpdateRdlDatasourceDetails`, each with `datasourceName` and `connectionDetails` — a `RdlDatasourceConnectionDetails` object with `server` and `database`).
+Response: `200 OK` with no body.

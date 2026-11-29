@@ -1,0 +1,64 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "49",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "tenant",
+      "paging": {
+        "by": "offset",
+        "top": "query_parameters:$top",
+        "skip": "query_parameters:$skip",
+        "page_size": 5000
+      },
+      "show": [
+        "response:value[].displayName"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].servicePrincipalId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-entra",
+            "basis": "ruling:CR-PROFILE-PRINCIPAL"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].displayName",
+          "compare": "value",
+          "applied": "after-reading"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "query_parameters:$filter",
+      "required": false,
+      "kind": "option",
+      "basis": "ruling:N-Q-OPTIONS",
+      "reason": "Expansion, filtering, selection, ordering, result limits, definition format and included extras shape what this call returns; the caller chooses them from the goal. No operation supplies them."
+    },
+    {
+      "member": "query_parameters:$top",
+      "required": false,
+      "kind": "runtime",
+      "source": {
+        "handled_by": "offset-paging"
+      },
+      "basis": "rule:offset-paging"
+    },
+    {
+      "member": "query_parameters:$skip",
+      "required": false,
+      "kind": "runtime",
+      "source": {
+        "handled_by": "offset-paging"
+      },
+      "basis": "rule:offset-paging"
+    }
+  ]
+}

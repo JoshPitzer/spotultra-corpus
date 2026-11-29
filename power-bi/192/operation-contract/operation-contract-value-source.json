@@ -1,0 +1,129 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "192",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:groupId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/132",
+        "collection": "/v1.0/myorg/groups",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].logAnalyticsWorkspace.resourceGroup",
+          "response:value[].logAnalyticsWorkspace.resourceName"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/133",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:datasetId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/160",
+        "collection": "/v1.0/myorg/groups/{groupId}/datasets",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].configuredBy",
+          "response:value[].ContentProviderType",
+          "response:value[].createReportEmbedURL",
+          "response:value[].qnaEmbedURL",
+          "response:value[].webUrl",
+          "response:value[].targetStorageMode"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "path_parameters:groupId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "power-bi/161",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:groupId",
+                "from_producer": "path_parameters:groupId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:datasetUserAccessRight",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 167
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:identifier",
+      "required": true,
+      "kind": "person",
+      "accepts": [
+        {
+          "form": "user-principal-name",
+          "when": "the principal is a user",
+          "from": "person"
+        },
+        {
+          "form": "microsoft-entra-object-id",
+          "when": "the principal is a group, service principal or app",
+          "from": "gap",
+          "gap": "external:microsoft-entra"
+        }
+      ],
+      "basis": "ruling:N-B-PBI-IDENTIFIER",
+      "reason": "A Power BI principal identifier takes a user's principal name or a non-user principal's object id: the Principal schema says 'For principal type User, provide the UPN. Otherwise provide the object ID', and the group-user operations' evidence adds users by email address. A person can give a user's sign-in name; a group's or app's object id is an Entra id no corpus operation lists."
+    },
+    {
+      "member": "body:principalType",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 241
+      },
+      "basis": "rule:enum-ref",
+      "meanings": {
+        "App": [
+          "Service principal type"
+        ],
+        "User": [
+          "person",
+          "people"
+        ]
+      }
+    }
+  ]
+}

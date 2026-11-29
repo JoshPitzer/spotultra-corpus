@@ -1,0 +1,1205 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — dataflows / dataflow-jobs",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for dataflow-jobs operations in the dataflows API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/workspaces/{workspaceId}/dataflows/{dataflowId}/jobs/applyChanges/instances": {
+      "post": {
+        "summary": "Run on-demand apply changes job instance.",
+        "description": "> [!NOTE]\n> This API is part of a Preview release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use.\n\n> [!NOTE]\n> The URL for this API has been updated to include the job type as part of the path, replacing the previous use of a query parameter. For backward compatibility, invocations using the query parameter are still supported.\n\n## Required Delegated Scopes\n\n For dataflows APIs use these scope types: \n- Specific scope: Dataflow.Execute.All \n\n for more information about scopes, see: [scopes article](/rest/api/fabric/articles/scopes).\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | No |\n\n## Interface",
+        "tags": [
+          "BackgroundJobs"
+        ],
+        "operationId": "BackgroundJobs_RunOnDemandApplyChanges",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "dataflowId",
+            "description": "The dataflow ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Request accepted, job execution is in progress.\n\n---\n**Headers:**\n\n**Location** `string` - The URL to the job instance resource.\n\n**Retry-After** `integer` - The number of seconds the client should wait before polling the job status for the first time. Clients must use this value to determine when to check the job status and should wait at least this many seconds before the first status poll.",
+            "x-spotultra-reconciliation-reads": [
+              {
+                "location_host": "api.fabric.microsoft.com",
+                "location_template": "/v1/workspaces/{workspaceId}/items/{dataflowId}/jobs/instances/{jobInstanceId}",
+                "location_query": [],
+                "target_plane": "Fabric",
+                "target_method": "GET",
+                "target_path": "/v1/workspaces/{workspaceId}/items/{itemId}/jobs/instances/{jobInstanceId}",
+                "bindings": [
+                  {
+                    "from": "path:workspaceId",
+                    "to": "path:workspaceId"
+                  },
+                  {
+                    "from": "path:dataflowId",
+                    "to": "path:itemId"
+                  }
+                ],
+                "disposition": "poll",
+                "completion": {
+                  "path": "response:status",
+                  "pending_values": [
+                    "NotStarted",
+                    "InProgress"
+                  ],
+                  "succeeded_values": [
+                    "Completed",
+                    "Deduped"
+                  ],
+                  "failed_values": [
+                    "Failed",
+                    "Cancelled"
+                  ]
+                }
+              }
+            ]
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InsufficientPrivileges - The caller does not have sufficient permissions to run job instance.\n\n* InvalidJobType - The requested job type is invalid.\n\n* TooManyRequestsForJobs - The caller requests too many on-demand job requests.\n\n* ItemNotFound - Requested item ID not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "run-apply-changes",
+        "x-spotultra-spotultra-id": "221",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/dataflows/{dataflowId}/jobs/applyChanges/instances"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/dataflows/{dataflowId}/jobs/applyChanges/schedules": {
+      "post": {
+        "summary": "Create a new apply changes schedule for a dataflow. A dataflow can create maximum 20 schedulers.",
+        "description": "> [!NOTE]\n> This API is part of a Preview release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use.\n\n## Required Delegated Scopes: \n\nDataflow.Execute.All and Dataflow.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | No |\n\n## Interface",
+        "tags": [
+          "BackgroundJobs"
+        ],
+        "operationId": "BackgroundJobs_ScheduleApplyChanges",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "dataflowId",
+            "description": "The item ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "createScheduleRequest",
+            "description": "A apply changes dataflow schedule create request.",
+            "schema": {
+              "$ref": "#/definitions/dataflow.CreateDataflowApplyChangesScheduleRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successfully create the schedule.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the newly created schedule.",
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/dataflow.DataflowSchedule"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InsufficientPrivileges - The caller does not have sufficient permissions to access the item\n\n* ItemNotFound - Requested item id not found\n\n* ScheduleExceedsLimit - The number of created schedules for the item exceeds the limit",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "schedule-apply-changes",
+        "x-spotultra-spotultra-id": "222",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/dataflows/{dataflowId}/jobs/applyChanges/schedules"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/dataflows/{dataflowId}/jobs/execute/instances": {
+      "post": {
+        "summary": "Run on-demand execute job instance.",
+        "description": "> [!NOTE]\n> This API is part of a Preview release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use.\n> The URL for this API has been updated to include the job type as part of the path, replacing the previous use of a query parameter. For backward compatibility, invocations using the query parameter are still supported.\n\n## Permissions\n\n- The caller must have a *member* or higher workspace role.\n- Access to all connections used by the dataflow\n\n## Required Delegated Scopes\n\n For dataflows APIs use these scope types: \n- Specific scope: Dataflow.Execute.All \n\n for more information about scopes, see: [scopes article](/rest/api/fabric/articles/scopes).\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | No |\n\n## Interface",
+        "tags": [
+          "BackgroundJobs"
+        ],
+        "operationId": "BackgroundJobs_RunOnDemandExecute",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "dataflowId",
+            "description": "The dataflow ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "runOnDemandItemJobRequest",
+            "description": "Run on-demand item job request payload.",
+            "schema": {
+              "$ref": "#/definitions/dataflow.RunOnDemandDataflowExecuteJobRequest"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Request accepted, job execution is in progress.\n\n---\n**Headers:**\n\n**Location** `string` - The URL to the job instance resource.\n\n**Retry-After** `integer` - The number of seconds the client should wait before polling the job status for the first time. Clients must use this value to determine when to check the job status and should wait at least this many seconds before the first status poll.",
+            "x-spotultra-reconciliation-reads": [
+              {
+                "location_host": "api.fabric.microsoft.com",
+                "location_template": "/v1/workspaces/{workspaceId}/items/{dataflowId}/jobs/instances/{jobInstanceId}",
+                "location_query": [],
+                "target_plane": "Fabric",
+                "target_method": "GET",
+                "target_path": "/v1/workspaces/{workspaceId}/items/{itemId}/jobs/instances/{jobInstanceId}",
+                "bindings": [
+                  {
+                    "from": "path:workspaceId",
+                    "to": "path:workspaceId"
+                  },
+                  {
+                    "from": "path:dataflowId",
+                    "to": "path:itemId"
+                  }
+                ],
+                "disposition": "poll",
+                "completion": {
+                  "path": "response:status",
+                  "pending_values": [
+                    "NotStarted",
+                    "InProgress"
+                  ],
+                  "succeeded_values": [
+                    "Completed",
+                    "Deduped"
+                  ],
+                  "failed_values": [
+                    "Failed",
+                    "Cancelled"
+                  ]
+                }
+              }
+            ]
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InsufficientPrivileges - The caller does not have sufficient permissions to run job instance.\n\n* InvalidJobType - The requested job type is invalid.\n\n* TooManyRequestsForJobs - The caller requests too many on-demand job requests.\n\n* ItemNotFound - Requested item ID not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "run-execute",
+        "x-spotultra-spotultra-id": "223",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/dataflows/{dataflowId}/jobs/execute/instances"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/dataflows/{dataflowId}/jobs/execute/schedules": {
+      "post": {
+        "summary": "Create a new execute schedule for a dataflow. A dataflow can create maximum 20 schedulers.",
+        "description": "> [!NOTE]\n> This API is part of a Preview release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use.\n\n## Permissions\n\n- The caller must have a *member* or higher workspace role.\n- Access to all connections used by the dataflow\n\n## Required Delegated Scopes: \n\nDataflow.Execute.All and Dataflow.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | No |\n\n## Interface",
+        "tags": [
+          "BackgroundJobs"
+        ],
+        "operationId": "BackgroundJobs_ScheduleExecute",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "dataflowId",
+            "description": "The item ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "createScheduleRequest",
+            "description": "A dataflow execute schedule create request.",
+            "schema": {
+              "$ref": "#/definitions/dataflow.CreateDataflowExecuteScheduleRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successfully create the schedule.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the newly created schedule.",
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/dataflow.DataflowSchedule"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InsufficientPrivileges - The caller does not have sufficient permissions to access the item\n\n* ItemNotFound - Requested item id not found\n\n* ScheduleExceedsLimit - The number of created schedules for the item exceeds the limit",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "schedule-execute",
+        "x-spotultra-spotultra-id": "224",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/dataflows/{dataflowId}/jobs/execute/schedules"
+      }
+    }
+  },
+  "definitions": {
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "$ref": "#/definitions/common.ErrorRelatedResource"
+        },
+        "parameters": {
+          "description": "Structured parameters providing additional machine-readable context about the error.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorParameter"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "dataflow.CreateDataflowApplyChangesScheduleRequest": {
+      "description": "Create dataflow apply changes schedule plan request payload.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/platform.CreateScheduleRequest"
+        }
+      ]
+    },
+    "platform.CreateScheduleRequest": {
+      "description": "Create item schedule plan request payload.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/job_scheduling.BaseCreateScheduleRequest"
+        }
+      ],
+      "properties": {
+        "executionData": {
+          "description": "The execution data for a scheduled job. This is fixed static data, defined by the specific item job type.",
+          "type": "object"
+        }
+      }
+    },
+    "job_scheduling.BaseCreateScheduleRequest": {
+      "description": "Base create schedule request payload with common fields for all item types.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/job_scheduling.BaseScheduleRequest"
+        }
+      ]
+    },
+    "job_scheduling.BaseScheduleRequest": {
+      "description": "Base schedule request payload with common fields for all item types.",
+      "type": "object",
+      "required": [
+        "enabled",
+        "configuration"
+      ],
+      "properties": {
+        "enabled": {
+          "description": "Whether this schedule is enabled. True - Enabled, False - Disabled.",
+          "type": "boolean"
+        },
+        "configuration": {
+          "$ref": "#/definitions/job_scheduling.ScheduleConfig"
+        }
+      }
+    },
+    "job_scheduling.ScheduleConfig": {
+      "description": "Item schedule plan detail settings.",
+      "type": "object",
+      "discriminator": "type",
+      "required": [
+        "type",
+        "startDateTime",
+        "endDateTime",
+        "localTimeZoneId"
+      ],
+      "properties": {
+        "type": {
+          "description": "The type of schedule configuration. Additional types may be added over time.",
+          "type": "string",
+          "enum": [
+            "Cron",
+            "Daily",
+            "Weekly",
+            "Monthly"
+          ],
+          "x-ms-enum": {
+            "name": "ScheduleType",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "Cron",
+                "description": "Triggers a job periodically."
+              },
+              {
+                "value": "Daily",
+                "description": "Triggers a job daily."
+              },
+              {
+                "value": "Weekly",
+                "description": "Triggers a job weekly."
+              },
+              {
+                "value": "Monthly",
+                "description": "Triggers a job monthly."
+              }
+            ]
+          }
+        },
+        "startDateTime": {
+          "description": "The start time for this schedule. If the start time is in the past, it will trigger a job instantly. The time is in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "endDateTime": {
+          "description": "The end time for this schedule. The end time must be later than the start time. It has to be in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "localTimeZoneId": {
+          "description": "The time zone identifier registry on local computer for windows, see [Default Time Zones](/windows-hardware/manufacture/desktop/default-time-zones)",
+          "type": "string"
+        }
+      }
+    },
+    "dataflow.DataflowSchedule": {
+      "description": "Dataflow schedule.",
+      "type": "object",
+      "required": [
+        "id",
+        "enabled"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/platform.ItemSchedule"
+        }
+      ]
+    },
+    "platform.ItemSchedule": {
+      "description": "Item schedule.",
+      "type": "object",
+      "required": [
+        "id",
+        "enabled"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/job_scheduling.BaseItemSchedule"
+        }
+      ],
+      "properties": {
+        "executionData": {
+          "description": "The execution data for a scheduled job. This is fixed static data, defined by the specific item job type.",
+          "type": "object"
+        }
+      }
+    },
+    "job_scheduling.BaseItemSchedule": {
+      "description": "Item schedule.",
+      "type": "object",
+      "required": [
+        "id",
+        "enabled"
+      ],
+      "properties": {
+        "id": {
+          "description": "The schedule ID.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "enabled": {
+          "description": "Whether this schedule is enabled. True - Enabled, False - Disabled.",
+          "type": "boolean"
+        },
+        "createdDateTime": {
+          "description": "The created time stamp of this schedule in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "configuration": {
+          "$ref": "#/definitions/job_scheduling.ScheduleConfig"
+        },
+        "owner": {
+          "$ref": "#/definitions/common.Principal"
+        }
+      }
+    },
+    "common.Principal": {
+      "description": "Represents an identity or a Microsoft Entra group.",
+      "type": "object",
+      "required": [
+        "id",
+        "type"
+      ],
+      "discriminator": "type",
+      "properties": {
+        "id": {
+          "description": "The principal's ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": false
+        },
+        "displayName": {
+          "description": "The principal's display name.",
+          "type": "string",
+          "readOnly": true
+        },
+        "type": {
+          "$ref": "#/definitions/common.PrincipalType"
+        }
+      }
+    },
+    "common.PrincipalType": {
+      "description": "The type of the principal. Additional principal types may be added over time.",
+      "type": "string",
+      "enum": [
+        "User",
+        "ServicePrincipal",
+        "Group",
+        "ServicePrincipalProfile",
+        "EntireTenant"
+      ],
+      "x-ms-enum": {
+        "name": "PrincipalType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "User",
+            "description": "Principal is a Microsoft Entra user principal."
+          },
+          {
+            "value": "ServicePrincipal",
+            "description": "Principal is a Microsoft Entra service principal."
+          },
+          {
+            "value": "Group",
+            "description": "Principal is a security group."
+          },
+          {
+            "value": "ServicePrincipalProfile",
+            "description": "Principal is a service principal profile."
+          },
+          {
+            "value": "EntireTenant",
+            "description": "Principal represents all tenant users."
+          }
+        ]
+      },
+      "readOnly": false
+    },
+    "dataflow.RunOnDemandDataflowExecuteJobRequest": {
+      "description": "Run on demand execute dataflow job instance payload",
+      "type": "object",
+      "properties": {
+        "executionData": {
+          "$ref": "#/definitions/dataflow.DataflowExecutionPayload"
+        }
+      }
+    },
+    "dataflow.DataflowExecutionPayload": {
+      "description": "The execution data payload for Dataflow",
+      "type": "object",
+      "properties": {
+        "executeOption": {
+          "description": "Options to run the execute operation. Additional executeOptions may be added over time.",
+          "type": "string",
+          "enum": [
+            "SkipApplyChanges",
+            "ApplyChangesIfNeeded"
+          ],
+          "x-ms-enum": {
+            "name": "ExecuteOption",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "SkipApplyChanges",
+                "description": "Default Value. Apply Changes operation is skipped."
+              },
+              {
+                "value": "ApplyChangesIfNeeded",
+                "description": "Appply Changes operation is done if needed. Can be used when the latest changes are required for Execute."
+              }
+            ]
+          }
+        },
+        "parameters": {
+          "description": "A list of parameters to override during execution.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/dataflow.ItemJobParameter"
+          }
+        }
+      }
+    },
+    "dataflow.ItemJobParameter": {
+      "description": "Parameter details.",
+      "type": "object",
+      "required": [
+        "parameterName",
+        "type",
+        "value"
+      ],
+      "properties": {
+        "parameterName": {
+          "description": "Name of the parameter.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The parameter type. Additional parameter types may be added over time.",
+          "type": "string",
+          "enum": [
+            "Automatic"
+          ],
+          "x-ms-enum": {
+            "name": "Type",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "Automatic",
+                "description": "Value must be Automatic"
+              }
+            ]
+          }
+        },
+        "value": {
+          "description": "The value of the parameter to override during execution.",
+          "type": "object"
+        }
+      }
+    },
+    "dataflow.CreateDataflowExecuteScheduleRequest": {
+      "description": "Create dataflow execute schedule plan request payload.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/platform.CreateScheduleRequest"
+        }
+      ]
+    },
+    "job_scheduling.CronScheduleConfig": {
+      "description": "Schedule configuration for a cron-based (interval) recurring schedule.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/job_scheduling.ScheduleConfig"
+        }
+      ],
+      "required": [
+        "interval"
+      ],
+      "properties": {
+        "interval": {
+          "description": "The time interval in minutes. A number between 1 and 5270400 (10 years).",
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 5270400
+        }
+      },
+      "x-ms-discriminator-value": "Cron"
+    },
+    "job_scheduling.DailyScheduleConfig": {
+      "description": "Schedule configuration for a daily recurring schedule.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/job_scheduling.ScheduleConfig"
+        }
+      ],
+      "required": [
+        "times"
+      ],
+      "properties": {
+        "times": {
+          "description": "A list of time slots in the hh:mm format. The maximum time slots you can use is 100.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 100
+        }
+      },
+      "x-ms-discriminator-value": "Daily"
+    },
+    "job_scheduling.WeeklyScheduleConfig": {
+      "description": "Schedule configuration for a weekly recurring schedule.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/job_scheduling.ScheduleConfig"
+        }
+      ],
+      "required": [
+        "times",
+        "weekdays"
+      ],
+      "properties": {
+        "times": {
+          "description": "A list of time slots in the hh:mm format. The maximum time slots you can use is 100.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 100
+        },
+        "weekdays": {
+          "description": "A list of weekdays, at most seven elements are allowed.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/job_scheduling.DayOfWeek"
+          },
+          "maxItems": 7
+        }
+      },
+      "x-ms-discriminator-value": "Weekly"
+    },
+    "job_scheduling.MonthlyScheduleConfig": {
+      "description": "Schedule configuration for a monthly recurring schedule.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/job_scheduling.ScheduleConfig"
+        }
+      ],
+      "required": [
+        "occurrence",
+        "recurrence",
+        "times"
+      ],
+      "properties": {
+        "occurrence": {
+          "$ref": "#/definitions/job_scheduling.MonthlyOccurrence"
+        },
+        "recurrence": {
+          "description": "Specifies the monthly job repeat interval. For example, when set to 1 the job is triggered every month.",
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "times": {
+          "description": "A list of time slots in the hh:mm format. The maximum time slots you can use is 100.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 100
+        }
+      },
+      "x-ms-discriminator-value": "Monthly"
+    },
+    "job_scheduling.MonthlyOccurrence": {
+      "description": "Specifies a date for triggering the job. The value must be a valid date. Otherwise, it will be skipped.",
+      "type": "object",
+      "discriminator": "occurrenceType",
+      "required": [
+        "occurrenceType"
+      ],
+      "properties": {
+        "occurrenceType": {
+          "description": "An enumerator that lists the day for triggering jobs. Additional types may be added over time.",
+          "type": "string",
+          "enum": [
+            "DayOfMonth",
+            "OrdinalWeekday"
+          ],
+          "x-ms-enum": {
+            "name": "MonthlyOccurrenceType",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "DayOfMonth",
+                "description": "Specifies a date to trigger the job, using a value between 1 and 31."
+              },
+              {
+                "value": "OrdinalWeekday",
+                "description": "Specifies the ordinal week and weekday to trigger the job."
+              }
+            ]
+          }
+        }
+      }
+    },
+    "job_scheduling.DayOfMonth": {
+      "description": "Specifies a date to trigger the job. The value must be a valid date. Otherwise, it will be skipped.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/job_scheduling.MonthlyOccurrence"
+        }
+      ],
+      "required": [
+        "dayOfMonth"
+      ],
+      "properties": {
+        "dayOfMonth": {
+          "description": "Specifies a date to trigger the job, using a value between 1 and 31. For example, 2 means the second day of the month. The date must be valid. If an invalid date is provided, such as February 31st, it will automatically skip to the month that includes the 31st day.",
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 31
+        }
+      },
+      "x-ms-discriminator-value": "DayOfMonth"
+    },
+    "job_scheduling.OrdinalWeekday": {
+      "description": "Specifies the ordinal week and weekday to trigger the job. The value must be a valid date. Otherwise, it will be skipped.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/job_scheduling.MonthlyOccurrence"
+        }
+      ],
+      "required": [
+        "weekIndex",
+        "weekday"
+      ],
+      "properties": {
+        "weekIndex": {
+          "$ref": "#/definitions/job_scheduling.WeekIndex"
+        },
+        "weekday": {
+          "$ref": "#/definitions/job_scheduling.DayOfWeek"
+        }
+      },
+      "x-ms-discriminator-value": "OrdinalWeekday"
+    },
+    "job_scheduling.WeekIndex": {
+      "description": "The week of the month.",
+      "type": "string",
+      "enum": [
+        "First",
+        "Second",
+        "Third",
+        "Fourth",
+        "Fifth"
+      ],
+      "x-ms-enum": {
+        "name": "WeekIndex",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "First",
+            "description": "First."
+          },
+          {
+            "value": "Second",
+            "description": "Second."
+          },
+          {
+            "value": "Third",
+            "description": "Third."
+          },
+          {
+            "value": "Fourth",
+            "description": "Fourth."
+          },
+          {
+            "value": "Fifth",
+            "description": "Fifth."
+          }
+        ]
+      }
+    },
+    "job_scheduling.DayOfWeek": {
+      "description": "Days of the week",
+      "type": "string",
+      "enum": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ],
+      "x-ms-enum": {
+        "name": "DayOfWeek",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Monday",
+            "description": "Monday"
+          },
+          {
+            "value": "Tuesday",
+            "description": "Tuesday"
+          },
+          {
+            "value": "Wednesday",
+            "description": "Wednesday"
+          },
+          {
+            "value": "Thursday",
+            "description": "Thursday"
+          },
+          {
+            "value": "Friday",
+            "description": "Friday"
+          },
+          {
+            "value": "Saturday",
+            "description": "Saturday"
+          },
+          {
+            "value": "Sunday",
+            "description": "Sunday"
+          }
+        ]
+      }
+    },
+    "common.UserPrincipal": {
+      "description": "Represents a Microsoft Entra user principal.",
+      "type": "object",
+      "x-ms-discriminator-value": "User",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "userDetails": {
+          "description": "User principal specific details. Applicable when the principal type is `User`.",
+          "type": "object",
+          "properties": {
+            "userPrincipalName": {
+              "description": "The user principal name.",
+              "type": "string",
+              "readOnly": true
+            }
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "common.ServicePrincipalPrincipal": {
+      "description": "Represents a Microsoft Entra service principal.",
+      "type": "object",
+      "x-ms-discriminator-value": "ServicePrincipal",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "servicePrincipalDetails": {
+          "description": "Service principal specific details. Applicable when the principal type is `ServicePrincipal`.",
+          "type": "object",
+          "properties": {
+            "aadAppId": {
+              "description": "The service principal's Microsoft Entra AppId.",
+              "type": "string",
+              "format": "uuid",
+              "readOnly": true
+            }
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "common.GroupPrincipal": {
+      "description": "Represents a security group.",
+      "type": "object",
+      "x-ms-discriminator-value": "Group",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "groupDetails": {
+          "description": "Group specific details. Applicable when the principal type is `Group`.",
+          "type": "object",
+          "properties": {
+            "groupType": {
+              "description": "The type of the group. Additional group types may be added over time.",
+              "type": "string",
+              "enum": [
+                "Unknown",
+                "SecurityGroup",
+                "DistributionList"
+              ],
+              "x-ms-enum": {
+                "name": "GroupType",
+                "modelAsString": true,
+                "values": [
+                  {
+                    "value": "Unknown",
+                    "description": "Principal group type is unknown."
+                  },
+                  {
+                    "value": "SecurityGroup",
+                    "description": "Principal is a security group."
+                  },
+                  {
+                    "value": "DistributionList",
+                    "description": "Principal is a distribution list."
+                  }
+                ]
+              },
+              "readOnly": false
+            }
+          },
+          "readOnly": false
+        }
+      }
+    },
+    "common.ServicePrincipalProfilePrincipal": {
+      "description": "Represents a service principal profile.",
+      "type": "object",
+      "x-ms-discriminator-value": "ServicePrincipalProfile",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "servicePrincipalProfileDetails": {
+          "description": "Service principal profile details. Applicable when the principal type is `ServicePrincipalProfile`.",
+          "type": "object",
+          "properties": {
+            "parentPrincipal": {
+              "description": "The service principal profile's parent principal.",
+              "$ref": "#/definitions/common.Principal",
+              "readOnly": false,
+              "type": "object"
+            }
+          },
+          "readOnly": false
+        }
+      }
+    },
+    "common.EntireTenantPrincipal": {
+      "description": "Represents a tenant principal",
+      "type": "object",
+      "x-ms-discriminator-value": "EntireTenant",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ]
+    },
+    "common.ErrorParameter": {
+      "description": "A structured parameter providing additional machine-readable context about an error.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The parameter identifier.",
+          "readOnly": true
+        },
+        "value": {
+          "type": "string",
+          "description": "The parameter value.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human-readable description of the parameter's meaning.",
+          "readOnly": true
+        }
+      }
+    }
+  }
+}

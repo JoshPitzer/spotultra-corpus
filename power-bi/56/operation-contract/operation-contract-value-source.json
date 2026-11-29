@@ -1,0 +1,42 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "56",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:tenantKeyId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/54",
+        "collection": "/v1.0/myorg/admin/tenantKeys",
+        "scope": "tenant",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/55",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:keyVaultKeyIdentifier",
+      "required": false,
+      "kind": "gap",
+      "gap": "external:azure-resource-manager",
+      "basis": "ruling:N-B-AZURE",
+      "reason": "The value identifies an Azure resource (subscription, private-link resource, Key Vault key or resource id). Azure Resource Manager and Key Vault are not part of this corpus."
+    }
+  ]
+}

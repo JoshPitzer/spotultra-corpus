@@ -1,0 +1,84 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "793",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:connectionId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/745",
+        "collection": "/v1/admin/connections",
+        "scope": "tenant",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].connectionDetails.path",
+          "response:value[].connectionDetails.type"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        }
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:connectionRoleAssignmentId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/747",
+        "collection": "/v1/admin/connections/{connectionId}/roleAssignments",
+        "scope": "tenant",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": null,
+        "match_on": [
+          "response:value[].principal.displayName",
+          "response:value[].principal.userDetails.userPrincipalName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:connectionId",
+            "from": "path_parameters:connectionId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/809",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:connectionId",
+                "from_producer": "path_parameters:connectionId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:role",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 345
+      },
+      "basis": "rule:enum-ref"
+    }
+  ]
+}

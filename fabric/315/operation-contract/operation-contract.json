@@ -1,0 +1,122 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "315",
+  "operation": "Git_UpdateMyGitCredentials",
+  "method": "PATCH",
+  "path": "/v1/workspaces/{workspaceId}/git/myGitCredentials",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "delegated_only",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "body": {
+    "required": true,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "source",
+        "type": "string",
+        "required": true,
+        "enum_ref": 244
+      },
+      {
+        "name": "connectionId",
+        "type": "string",
+        "required": false,
+        "format": "uuid"
+      }
+    ],
+    "discriminators": [
+      {
+        "path": "source",
+        "ownership": "person_owned",
+        "branches": [
+          {
+            "value": "Automatic",
+            "members": [],
+            "required": []
+          },
+          {
+            "value": "ConfiguredConnection",
+            "members": [
+              "connectionId"
+            ],
+            "required": [
+              "connectionId"
+            ]
+          },
+          {
+            "value": "None",
+            "members": [],
+            "required": []
+          }
+        ]
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "source",
+            "type": "string",
+            "always_present": true,
+            "enum_ref": 67
+          },
+          {
+            "name": "connectionId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          }
+        ],
+        "discriminators": [
+          {
+            "path": "source",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "Automatic",
+                "members": [],
+                "required": []
+              },
+              {
+                "value": "ConfiguredConnection",
+                "members": [
+                  "connectionId"
+                ],
+                "required": [
+                  "connectionId"
+                ]
+              },
+              {
+                "value": "None",
+                "members": [],
+                "required": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

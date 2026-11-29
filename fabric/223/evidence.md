@@ -1,0 +1,38 @@
+---
+plane: Fabric
+spotultra_id: "223"
+operation_id: BackgroundJobs_RunOnDemandExecute
+capability: dataflows/dataflow-jobs/run-execute
+method: POST
+path: /v1/workspaces/{workspaceId}/dataflows/{dataflowId}/jobs/execute/instances
+host: api.fabric.microsoft.com
+is_write: true
+document: evidence
+---
+
+# Fabric 223 — BackgroundJobs_RunOnDemandExecute
+
+## Spec source
+
+`tools/sources/authoring/dataflows/actions/dataflow-jobs.json` — the operation located by `"x-spotultra-spotultra-id": "223"` on the Fabric plane.
+
+## Documentation sources
+
+### `tools/sources/authoring/dataflows/actions/dataflow-jobs.json` (spec record)
+
+Run on-demand execute job instance. (`paths["/v1/workspaces/{workspaceId}/dataflows/{dataflowId}/jobs/execute/instances"]["post"].summary`)
+This API is part of a Preview release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use. (`paths["/v1/workspaces/{workspaceId}/dataflows/{dataflowId}/jobs/execute/instances"]["post"].description`)
+The URL for this API has been updated to include the job type as part of the path, replacing the previous use of a query parameter. For backward compatibility, invocations using the query parameter are still supported. (`paths["/v1/workspaces/{workspaceId}/dataflows/{dataflowId}/jobs/execute/instances"]["post"].description`)
+Required Delegated Scopes: Dataflow.Execute.All. (`paths["/v1/workspaces/{workspaceId}/dataflows/{dataflowId}/jobs/applyChanges/schedules"]["post"].description`)
+
+### https://learn.microsoft.com/en-us/rest/api/fabric/dataflow/background-jobs/run-on-demand-execute
+
+Permissions: the caller must have a member or higher workspace role, and access to all connections used by the dataflow.
+Microsoft Entra supported identities: User — Yes. Service principal and Managed identities — No.
+Interface: POST https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/dataflows/{dataflowId}/jobs/execute/instances
+Request body: `executionData` (`DataflowExecutionPayload`), which a dataflow with parameterization enabled requires and any other dataflow can leave out.
+DataflowExecutionPayload fields: executeOption (ExecuteOption) — options to run the execute operation; parameters (ItemJobParameter[]) — a list of parameters to override during execution.
+ExecuteOption values: SkipApplyChanges (default value, apply changes operation is skipped) and ApplyChangesIfNeeded (apply changes operation is done if needed; used when the latest changes are required for execute).
+202 Accepted response: request accepted, job execution is in progress; returns a Location header with the URL to the job instance resource, and a Retry-After header with the number of seconds the client should wait before the first status poll.
+429 Too Many Requests: the service rate limit was exceeded, with a Retry-After header indicating how long to wait.
+Other status codes / common error codes: InsufficientPrivileges — the caller does not have sufficient permissions to run job instance; InvalidJobType — the requested job type is invalid; TooManyRequestsForJobs — the caller requests too many on-demand job requests; ItemNotFound — requested item ID not found.

@@ -1,0 +1,1128 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — deployment-lifecycle / git-sync",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for git-sync operations in the deployment-lifecycle API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/workspaces/{workspaceId}/git/commitToGit": {
+      "post": {
+        "summary": "Commits the changes made in the workspace to the connected remote branch.",
+        "description": "This API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\nTo use this API, the caller's Git credentials must be configured using [Update My Git Credentials](/rest/api/fabric/core/git/update-my-git-credentials) API. You can use the [Get My Git Credentials](/rest/api/fabric/core/git/get-my-git-credentials) API to check the Git credentials configuration.\n\nYou can choose to commit all changes, specific items, or specific files within items using the FileLevelSelective mode. To sync the workspace for the first time, use this API after the [Connect](/rest/api/fabric/core/git/connect) and [Initialize Connection](/rest/api/fabric/core/git/initialize-connection) APIs.\n\n## Permissions\n\nThe caller must have a *contributor* or higher workspace role.\n\n## Required Delegated Scopes\n\nWorkspace.GitCommit.All.\n\n## Throttling limits\n\n| Limit Type | Value |\n|-|-|\n| [Unified Quota for Platform APIs](https://learn.microsoft.com/en-us/rest/api/fabric/articles/throttling#how-the-quota-model-works) | 500 calls/min |\n| API limit | 50 calls/min |\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Only supported when all the [items](/rest/api/fabric/articles/item-management/item-management-overview) involved in the operation support service principals |\n\n## Interface",
+        "tags": [
+          "Git"
+        ],
+        "operationId": "Git_CommitToGit",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "commitToGitRequest",
+            "description": "Commit to the Git request payload.",
+            "schema": {
+              "$ref": "#/definitions/gitIntegration.CommitToGitRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "202": {
+            "description": "Request accepted, commit to Git in progress.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* WorkspaceNotConnectedToGit - Workspace is not connected to git.\n\n* WorkspaceHasNoCapacityAssigned - No capacity assinged to workspace.\n\n* WorkspaceHeadMismatch - Head in the request doesn't match the head in the system.\n\n* WorkspacePreviousOperationInProgress - Previous operation is still in progress.\n\n* InsufficientPrivileges - The caller does not have sufficient workspace permissions.\n\n* PrincipalTypeNotSupported - Caller identity type is not supported.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "commit",
+        "x-spotultra-spotultra-id": "309",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/git/commitToGit"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/git/updateFromGit": {
+      "post": {
+        "summary": "Updates the workspace with commits pushed to the connected branch.",
+        "description": "> [!NOTE]\n> Deployment plan support in this API is part of a Beta release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use. All other functionality of this API is generally available.\n**To use deployment plan support, callers must specify `true` as the value for the query parameter `beta`.**\n\nThis API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\nTo use this API, the caller's Git credentials must be configured using [Update My Git Credentials](/rest/api/fabric/core/git/update-my-git-credentials) API. You can use the [Get My Git Credentials](/rest/api/fabric/core/git/get-my-git-credentials) API to check the Git credentials configuration.\n\nThe update only affects items in the workspace that were changed in those commits. If called after the [Connect](/rest/api/fabric/core/git/connect) and [Initialize Connection](/rest/api/fabric/core/git/initialize-connection) APIs, it will perform a full update of the entire workspace.\n\n## Permissions\n\nThe caller must have a *contributor* or higher workspace role.\n\n## Required Delegated Scopes\n\nWorkspace.GitUpdate.All\n\n## Throttling limits\n\n| Limit Type | Value |\n|-|-|\n| [Unified Quota for Platform APIs](https://learn.microsoft.com/en-us/rest/api/fabric/articles/throttling#how-the-quota-model-works) | 500 calls/min |\n| API limit | 50 calls/min |\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Only supported when all the [items](/rest/api/fabric/articles/item-management/item-management-overview) involved in the operation support service principals |\n\n## Interface",
+        "tags": [
+          "Git"
+        ],
+        "operationId": "Git_UpdateFromGit",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "name": "beta",
+            "in": "query",
+            "description": "Set to `true` to enable Beta functionality, including deployment plan support. When omitted or set to `false`, only generally available functionality is accessible and deployment plan input is not accepted.",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "in": "body",
+            "name": "updateFromGitRequest",
+            "description": "Update from a Git request payload.",
+            "schema": {
+              "$ref": "#/definitions/gitIntegration.UpdateFromGitRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "202": {
+            "description": "Request accepted, update from Git in progress.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* WorkspaceNotConnectedToGit - Workspace is not connected to git.\n\n* WorkspaceHasNoCapacityAssigned -  No capacity assigned to workspace.\n\n* WorkspaceHeadMismatch - Head in the request doesn't match the head in the system.\n\n* WorkspacePreviousOperationInProgress - Previous operation is still in progress.\n\n* MissingDependency - A dependency is missing in the update operation.\n\n* PotentialDuplicateDisplayNameAndType - Update operation will create a duplicate display name and type.\n\n* DependencyDeletionFailed - Update operation will delete hard dependency.\n\n* InsufficientPrivileges - The caller does not have sufficient workspace permissions.\n\n* PrincipalTypeNotSupported - Caller identity type is not supported.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "update-from-git",
+        "x-spotultra-spotultra-id": "317",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/git/updateFromGit"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/git/status": {
+      "get": {
+        "summary": "Returns the `Git status` of items in the workspace, that can be committed to Git.",
+        "description": "This API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\nThe status indicates changes to items since the last workspace and remote branch sync. If the remote and workspace items were both modified, the API flags a conflict. \n The API should not be called while [Update From Git](/rest/api/fabric/core/git/update-from-git) operation is executing.\n\nTo use this API, the caller's Git credentials must be configured using [Update My Git Credentials](/rest/api/fabric/core/git/update-my-git-credentials) API. You can use the [Get My Git Credentials](/rest/api/fabric/core/git/get-my-git-credentials) API to check the Git credentials configuration.\n\n## Permissions\n\nThe caller must have a *contributor* or higher workspace role.\n\n## Required Delegated Scopes\n\nWorkspace.GitUpdate.All or Workspace.GitCommit.All\n\n## Throttling limits\n\n| Limit Type | Value |\n|-|-|\n| [Unified Quota for Platform APIs](https://learn.microsoft.com/en-us/rest/api/fabric/articles/throttling#how-the-quota-model-works) | 500 calls/min |\n| API limit | 50 calls/min |\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Git"
+        ],
+        "operationId": "Git_GetStatus",
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "includeFilesDetails",
+            "description": "When true, each item change in the response includes a fileChanges array with per-file change details.",
+            "type": "boolean",
+            "default": false,
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/gitIntegration.GitStatusResponse"
+            }
+          },
+          "202": {
+            "description": "Request accepted, get status in progress.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* WorkspaceNotConnectedToGit - Workspace is not connected to git.\n\n* WorkspaceHasNoCapacityAssigned - Workspace is not on capacity.\n\n* InsufficientPrivileges - The caller does not have sufficient workspace permissions.\n\n* PrincipalTypeNotSupported - Caller identity type is not supported.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get-status",
+        "x-spotultra-spotultra-id": "316",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/git/status"
+      }
+    }
+  },
+  "definitions": {
+    "gitIntegration.CommitToGitRequest": {
+      "description": "Contains the commit request.",
+      "type": "object",
+      "required": [
+        "mode"
+      ],
+      "properties": {
+        "mode": {
+          "$ref": "#/definitions/gitIntegration.CommitMode"
+        },
+        "workspaceHead": {
+          "type": "string",
+          "description": "Full SHA hash that the workspace is synced to.\nThe hash can be retrieved from the [Git Status](/rest/api/fabric/core/git/get-status) API."
+        },
+        "comment": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Caller-free comment for this commit. Maximum length is 300 characters.\nIf no comment is provided by the caller, use the default Git provider comment."
+        },
+        "items": {
+          "type": "array",
+          "description": "Specific items to commit. This is relevant only for the Selective commit mode. Mutually exclusive with itemsWithFileSelection.\nThe items can be retrieved from the [Git Status](/rest/api/fabric/core/git/get-status) API.",
+          "items": {
+            "$ref": "#/definitions/gitIntegration.ItemIdentifier"
+          }
+        },
+        "itemsWithFileSelection": {
+          "type": "array",
+          "description": "Items with per-file selection for the FileLevelSelective commit mode. Mutually exclusive with items.\nEach entry specifies an item and optionally a list of file paths to commit. If selectedFiles is null or empty for an item, all files for that item are committed.",
+          "items": {
+            "$ref": "#/definitions/gitIntegration.ItemIdentifierWithFileSelection"
+          }
+        }
+      }
+    },
+    "gitIntegration.CommitMode": {
+      "type": "string",
+      "description": "Modes for the commit operation. Additional modes may be added over time.",
+      "enum": [
+        "All",
+        "Selective",
+        "FileLevelSelective"
+      ],
+      "x-ms-enum": {
+        "name": "CommitMode",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "All",
+            "description": "Commit all uncommitted changes. The caller is not required to provide the list of items to commit."
+          },
+          {
+            "value": "Selective",
+            "description": "Commit a specified list of items that have uncommitted changes. Use the `items` property to specify items."
+          },
+          {
+            "value": "FileLevelSelective",
+            "description": "Commit specified files within specified items. Use the `itemsWithFileSelection` property to specify items and files."
+          }
+        ]
+      }
+    },
+    "gitIntegration.ItemIdentifier": {
+      "description": "Contains the item identifier. At least one of the properties must be defined.",
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 2,
+      "properties": {
+        "objectId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The object ID of the item.\nWhen the object ID isn't available because the item was deleted from the workspace, you can use the logical ID."
+        },
+        "logicalId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The logical ID of the item.\nWhen the logical ID isn't available because the item is not yet added to the workspace, you can use the object ID."
+        }
+      }
+    },
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "$ref": "#/definitions/common.ErrorRelatedResource"
+        },
+        "parameters": {
+          "description": "Structured parameters providing additional machine-readable context about the error.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorParameter"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "gitIntegration.UpdateFromGitRequest": {
+      "description": "Contains the update from Git request data.",
+      "type": "object",
+      "required": [
+        "remoteCommitHash"
+      ],
+      "properties": {
+        "workspaceHead": {
+          "type": "string",
+          "description": "Full SHA hash that the workspace is synced to.\nThis value may be null only after Initialize Connection.\nIn other cases, the system will validate that the given value is aligned with the head known to the system."
+        },
+        "remoteCommitHash": {
+          "type": "string",
+          "description": "Remote full SHA commit hash."
+        },
+        "conflictResolution": {
+          "$ref": "#/definitions/gitIntegration.WorkspaceConflictResolution"
+        },
+        "options": {
+          "$ref": "#/definitions/gitIntegration.UpdateOptions"
+        }
+      }
+    },
+    "gitIntegration.WorkspaceConflictResolution": {
+      "type": "object",
+      "description": "The basic conflict resolution data.",
+      "required": [
+        "conflictResolutionType",
+        "conflictResolutionPolicy"
+      ],
+      "properties": {
+        "conflictResolutionType": {
+          "$ref": "#/definitions/gitIntegration.ConflictResolutionType"
+        },
+        "conflictResolutionPolicy": {
+          "$ref": "#/definitions/gitIntegration.ConflictResolutionPolicy"
+        }
+      }
+    },
+    "gitIntegration.ConflictResolutionType": {
+      "type": "string",
+      "description": "Conflict resolution type. Additional conflict resolution types may be added over time.",
+      "enum": [
+        "Workspace"
+      ],
+      "x-ms-enum": {
+        "name": "ConflictResolutionType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Workspace",
+            "description": "Conflict resolution representing the workspace level."
+          }
+        ]
+      }
+    },
+    "gitIntegration.ConflictResolutionPolicy": {
+      "type": "string",
+      "description": "Conflict resolution policy. Additional conflict resolution policies may be added over time.",
+      "enum": [
+        "PreferRemote",
+        "PreferWorkspace"
+      ],
+      "x-ms-enum": {
+        "name": "ConflictResolutionPolicy",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "PreferRemote",
+            "description": "Prefer remote Git side content."
+          },
+          {
+            "value": "PreferWorkspace",
+            "description": "Prefer workspace side content."
+          }
+        ]
+      }
+    },
+    "gitIntegration.UpdateOptions": {
+      "description": "Contains the options that are enabled for the update from Git.",
+      "type": "object",
+      "properties": {
+        "allowOverrideItems": {
+          "type": "boolean",
+          "description": "User consent to override incoming items during the update from Git process.\nWhen incoming items are present and the allow override items is not specified or is provided as false, the update operation will not start.\nDefault value is false."
+        },
+        "itemOptionsByLogicalId": {
+          "description": "Per-item update options. Each entry targets its item by logical ID and applies its options to that item.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ItemOptionsByLogicalIdEntry"
+          },
+          "readOnly": false
+        },
+        "deploymentPlan": {
+          "description": "A reference to a deployment plan item to orchestrate the deployment. When provided, the plan controls item deployment ordering and executes pre/post deployment actions. When absent or null, the operation behaves as today. Currently, only the `ByLogicalId` reference type is supported. Deployment plan support is currently in Beta. This property can be used only when the query parameter `beta` is set to `true` and may change based on feedback.",
+          "$ref": "#/definitions/platform.DeploymentPlanReference",
+          "readOnly": false
+        }
+      }
+    },
+    "gitIntegration.GitStatusResponse": {
+      "description": "Contains the status response.",
+      "type": "object",
+      "required": [
+        "workspaceHead",
+        "remoteCommitHash",
+        "changes"
+      ],
+      "properties": {
+        "workspaceHead": {
+          "type": "string",
+          "description": "Full SHA hash that the workspace is synced to.",
+          "readOnly": true
+        },
+        "remoteCommitHash": {
+          "type": "string",
+          "description": "Remote full SHA commit hash.",
+          "readOnly": true
+        },
+        "changes": {
+          "type": "array",
+          "description": "",
+          "items": {
+            "$ref": "#/definitions/gitIntegration.ItemChange"
+          }
+        }
+      }
+    },
+    "gitIntegration.ItemChange": {
+      "description": "Contains the item's change information.",
+      "type": "object",
+      "required": [
+        "itemMetadata",
+        "conflictType"
+      ],
+      "properties": {
+        "itemMetadata": {
+          "$ref": "#/definitions/gitIntegration.ItemMetadata"
+        },
+        "remoteChange": {
+          "$ref": "#/definitions/gitIntegration.ChangeType"
+        },
+        "workspaceChange": {
+          "$ref": "#/definitions/gitIntegration.ChangeType"
+        },
+        "conflictType": {
+          "$ref": "#/definitions/gitIntegration.ConflictType"
+        },
+        "fileChanges": {
+          "type": "array",
+          "description": "A list of file-level changes within the item. Only populated when the includeFilesDetails query parameter is set to true.",
+          "readOnly": true,
+          "items": {
+            "$ref": "#/definitions/gitIntegration.GitFileChange"
+          }
+        }
+      }
+    },
+    "gitIntegration.ItemMetadata": {
+      "description": "Contains the item metadata.",
+      "type": "object",
+      "required": [
+        "itemIdentifier",
+        "itemType",
+        "displayName"
+      ],
+      "properties": {
+        "itemIdentifier": {
+          "$ref": "#/definitions/gitIntegration.ItemIdentifier"
+        },
+        "itemType": {
+          "$ref": "#/definitions/common.ItemType"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The display name of the item.\nPrefers the workspace item's display name if it exists, otherwise displayName uses the remote item's display name.",
+          "readOnly": true
+        }
+      }
+    },
+    "common.ItemType": {
+      "description": "The type of the item. Additional item types may be added over time.",
+      "type": "string",
+      "enum": [
+        "Dashboard",
+        "Report",
+        "SemanticModel",
+        "PaginatedReport",
+        "Datamart",
+        "Lakehouse",
+        "Eventhouse",
+        "Environment",
+        "KQLDatabase",
+        "KQLQueryset",
+        "KQLDashboard",
+        "DataPipeline",
+        "Notebook",
+        "SparkJobDefinition",
+        "MLExperiment",
+        "MLModel",
+        "Warehouse",
+        "Eventstream",
+        "SQLEndpoint",
+        "MirroredWarehouse",
+        "MirroredDatabase",
+        "Reflex",
+        "GraphQLApi",
+        "MountedDataFactory",
+        "SQLDatabase",
+        "CopyJob",
+        "VariableLibrary",
+        "Dataflow",
+        "ApacheAirflowJob",
+        "WarehouseSnapshot",
+        "DigitalTwinBuilder",
+        "DigitalTwinBuilderFlow",
+        "MirroredAzureDatabricksCatalog",
+        "Map",
+        "AnomalyDetector",
+        "UserDataFunction",
+        "GraphModel",
+        "GraphQuerySet",
+        "SnowflakeDatabase",
+        "OperationsAgent",
+        "CosmosDBDatabase",
+        "Ontology",
+        "EventSchemaSet",
+        "DataAgent",
+        "MirroredCatalog",
+        "AppBackend",
+        "OrgApp",
+        "OrgAppAudience",
+        "DataBuildToolJob",
+        "AzureDatabricksStorage",
+        "PolicySet",
+        "Monitoring",
+        "DeploymentPlan",
+        "ShareSubscription",
+        "Share"
+      ],
+      "x-ms-enum": {
+        "name": "ItemType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Dashboard",
+            "description": "PowerBI dashboard."
+          },
+          {
+            "value": "Report",
+            "description": "PowerBI report."
+          },
+          {
+            "value": "SemanticModel",
+            "description": "PowerBI semantic model."
+          },
+          {
+            "value": "PaginatedReport",
+            "description": "PowerBI paginated report."
+          },
+          {
+            "value": "Datamart",
+            "description": "PowerBI datamart."
+          },
+          {
+            "value": "Lakehouse",
+            "description": "A lakehouse."
+          },
+          {
+            "value": "Eventhouse",
+            "description": "An eventhouse."
+          },
+          {
+            "value": "Environment",
+            "description": "An environment."
+          },
+          {
+            "value": "KQLDatabase",
+            "description": "A KQL database."
+          },
+          {
+            "value": "KQLQueryset",
+            "description": "A KQL queryset."
+          },
+          {
+            "value": "KQLDashboard",
+            "description": "A KQL dashboard."
+          },
+          {
+            "value": "DataPipeline",
+            "description": "A data pipeline."
+          },
+          {
+            "value": "Notebook",
+            "description": "A notebook."
+          },
+          {
+            "value": "SparkJobDefinition",
+            "description": "A spark job definition."
+          },
+          {
+            "value": "MLExperiment",
+            "description": "A machine learning experiment."
+          },
+          {
+            "value": "MLModel",
+            "description": "A machine learning model."
+          },
+          {
+            "value": "Warehouse",
+            "description": "A warehouse."
+          },
+          {
+            "value": "Eventstream",
+            "description": "An eventstream."
+          },
+          {
+            "value": "SQLEndpoint",
+            "description": "An SQL endpoint."
+          },
+          {
+            "value": "MirroredWarehouse",
+            "description": "A mirrored warehouse."
+          },
+          {
+            "value": "MirroredDatabase",
+            "description": "A mirrored database."
+          },
+          {
+            "value": "Reflex",
+            "description": "A Reflex."
+          },
+          {
+            "value": "GraphQLApi",
+            "description": "An API for GraphQL item."
+          },
+          {
+            "value": "MountedDataFactory",
+            "description": "A MountedDataFactory."
+          },
+          {
+            "value": "ApacheAirflowJob",
+            "description": "An ApacheAirflowJob."
+          },
+          {
+            "value": "SQLDatabase",
+            "description": "A SQLDatabase."
+          },
+          {
+            "value": "CopyJob",
+            "description": "A Copy job."
+          },
+          {
+            "value": "VariableLibrary",
+            "description": "A VariableLibrary."
+          },
+          {
+            "value": "MirroredAzureDatabricksCatalog",
+            "description": "A mirrored azure databricks catalog."
+          },
+          {
+            "value": "Dataflow",
+            "description": "A Dataflow."
+          },
+          {
+            "value": "WarehouseSnapshot",
+            "description": "A Warehouse snapshot."
+          },
+          {
+            "value": "DigitalTwinBuilder",
+            "description": "A DigitalTwinBuilder."
+          },
+          {
+            "value": "DigitalTwinBuilderFlow",
+            "description": "A Digital Twin Builder Flow."
+          },
+          {
+            "value": "AnomalyDetector",
+            "description": "An Anomaly Detector."
+          },
+          {
+            "value": "Map",
+            "description": "A Map."
+          },
+          {
+            "value": "Ontology",
+            "description": "An Ontology."
+          },
+          {
+            "value": "UserDataFunction",
+            "description": "A User Data Function."
+          },
+          {
+            "value": "GraphModel",
+            "description": "A GraphModel."
+          },
+          {
+            "value": "GraphQuerySet",
+            "description": "A Graph QuerySet."
+          },
+          {
+            "value": "SnowflakeDatabase",
+            "description": "A Snowflake Database to store Iceberg tables created from Snowflake account."
+          },
+          {
+            "value": "OperationsAgent",
+            "description": "A OperationsAgent."
+          },
+          {
+            "value": "CosmosDBDatabase",
+            "description": "A Cosmos DB Database."
+          },
+          {
+            "value": "EventSchemaSet",
+            "description": "An EventSchemaSet."
+          },
+          {
+            "value": "DataAgent",
+            "description": "A DataAgent."
+          },
+          {
+            "value": "MirroredCatalog",
+            "description": "A MirroredCatalog."
+          },
+          {
+            "value": "PolicySet",
+            "description": "A PolicySet."
+          },
+          {
+            "value": "AppBackend",
+            "description": "An AppBackend."
+          },
+          {
+            "value": "OrgApp",
+            "description": "An Org App."
+          },
+          {
+            "value": "OrgAppAudience",
+            "description": "An Org App Audience."
+          },
+          {
+            "value": "DataBuildToolJob",
+            "description": "A DataBuildToolJob."
+          },
+          {
+            "value": "AzureDatabricksStorage",
+            "description": "A OneLake-backed storage item for Azure Databricks."
+          },
+          {
+            "value": "Monitoring",
+            "description": "A Monitoring item."
+          },
+          {
+            "value": "DeploymentPlan",
+            "description": "A Deployment plan."
+          },
+          {
+            "value": "ShareSubscription",
+            "description": "A Share Subscription."
+          },
+          {
+            "value": "Share",
+            "description": "A share."
+          }
+        ]
+      },
+      "readOnly": false
+    },
+    "gitIntegration.ChangeType": {
+      "type": "string",
+      "description": "A change of an item. Additional changed types may be added over time.",
+      "enum": [
+        "Added",
+        "Deleted",
+        "Modified"
+      ],
+      "x-ms-enum": {
+        "name": "ChangeType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Added",
+            "description": "A newly created item."
+          },
+          {
+            "value": "Deleted",
+            "description": "Item has been deleted."
+          },
+          {
+            "value": "Modified",
+            "description": "Item content has been modified."
+          }
+        ]
+      }
+    },
+    "gitIntegration.ConflictType": {
+      "type": "string",
+      "description": "A change of an item in both workspace and remote. Additional changed types may be added over time.",
+      "enum": [
+        "None",
+        "Conflict",
+        "SameChanges"
+      ],
+      "x-ms-enum": {
+        "name": "ConflictType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "None",
+            "description": "There are no changes to the item."
+          },
+          {
+            "value": "Conflict",
+            "description": "There are different changes to the item in the workspace and in remote Git."
+          },
+          {
+            "value": "SameChanges",
+            "description": "There are identical changes to the item in the workspace and in remote Git."
+          }
+        ]
+      }
+    },
+    "gitIntegration.ItemIdentifierWithFileSelection": {
+      "description": "Contains the item identifier with optional file-level selection for commit operations.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/gitIntegration.ItemIdentifier"
+        }
+      ],
+      "properties": {
+        "selectedFiles": {
+          "type": "array",
+          "description": "File paths to commit, relative to the item root. Paths use forward slashes only, no leading slash, full file paths only (no directories or wildcards), no empty or whitespace-only segments, and segments cannot end with a dot or trailing whitespace. If null or empty, all files for this item are committed.",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "common.ErrorParameter": {
+      "description": "A structured parameter providing additional machine-readable context about an error.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The parameter identifier.",
+          "readOnly": true
+        },
+        "value": {
+          "type": "string",
+          "description": "The parameter value.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human-readable description of the parameter's meaning.",
+          "readOnly": true
+        }
+      }
+    },
+    "gitIntegration.GitFileChange": {
+      "description": "Contains information about a file-level change within an item.",
+      "type": "object",
+      "required": [
+        "path",
+        "conflictType"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "The file path relative to the item root. It uses forward slashes and has no leading slash.",
+          "readOnly": true
+        },
+        "workspaceChange": {
+          "$ref": "#/definitions/gitIntegration.ChangeType",
+          "description": "Change on the workspace side.",
+          "readOnly": true
+        },
+        "remoteChange": {
+          "$ref": "#/definitions/gitIntegration.ChangeType",
+          "description": "Change on the remote Git side.",
+          "readOnly": true
+        },
+        "conflictType": {
+          "$ref": "#/definitions/gitIntegration.ConflictType",
+          "description": "The conflict state for this file.",
+          "readOnly": true
+        }
+      }
+    },
+    "common.ItemOptionsByLogicalIdEntry": {
+      "description": "A per-item options entry that targets its item by logical ID. Each targeted item may appear at most once.",
+      "type": "object",
+      "required": [
+        "logicalId",
+        "options"
+      ],
+      "properties": {
+        "logicalId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The logical ID of the target item.",
+          "readOnly": false
+        },
+        "options": {
+          "description": "The options for the targeted item. Property names are option names valid for the item type; values are the option values. For the options supported by a specific item type, see that item type's `Update-Definition` API documentation.",
+          "type": "object",
+          "readOnly": false
+        }
+      }
+    },
+    "platform.DeploymentPlanReference": {
+      "description": "A reference to a deployment plan item.",
+      "type": "object",
+      "required": [
+        "referenceType"
+      ],
+      "discriminator": "referenceType",
+      "properties": {
+        "referenceType": {
+          "description": "The deployment plan reference type.",
+          "$ref": "#/definitions/platform.DeploymentPlanReferenceType",
+          "readOnly": false
+        }
+      }
+    },
+    "platform.DeploymentPlanReferenceType": {
+      "type": "string",
+      "description": "The deployment plan reference type. Additional `DeploymentPlanReferenceType` types may be added over time.",
+      "enum": [
+        "ByItemId",
+        "ByLogicalId"
+      ],
+      "x-ms-enum": {
+        "name": "DeploymentPlanReferenceType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "ByItemId",
+            "description": "The deployment plan is referenced by its item ID."
+          },
+          {
+            "value": "ByLogicalId",
+            "description": "The deployment plan is referenced by its logical ID."
+          }
+        ]
+      }
+    },
+    "platform.DeploymentPlanReferenceByItemId": {
+      "description": "A deployment plan reference by item ID.",
+      "type": "object",
+      "required": [
+        "itemId"
+      ],
+      "properties": {
+        "itemId": {
+          "description": "The item ID of the deployment plan item.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": false
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/platform.DeploymentPlanReference"
+        }
+      ],
+      "x-ms-discriminator-value": "ByItemId"
+    },
+    "platform.DeploymentPlanReferenceByLogicalId": {
+      "description": "A deployment plan reference by logical ID.",
+      "type": "object",
+      "required": [
+        "logicalId"
+      ],
+      "properties": {
+        "logicalId": {
+          "description": "The logical ID of the deployment plan item.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": false
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/platform.DeploymentPlanReference"
+        }
+      ],
+      "x-ms-discriminator-value": "ByLogicalId"
+    }
+  }
+}

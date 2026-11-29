@@ -1,0 +1,247 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "80",
+  "rules": "value-source-rules.json",
+  "choices": [
+    {
+      "at": "body:principal",
+      "choose": "exactly_one",
+      "applies": "always",
+      "selected_by": {
+        "member": "body:principal.type",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "EntireTenant",
+          "members": [],
+          "required": []
+        },
+        {
+          "value": "Group",
+          "members": [
+            "body:principal.groupDetails.groupType"
+          ],
+          "required": []
+        },
+        {
+          "value": "ServicePrincipal",
+          "members": [
+            "body:principal.servicePrincipalDetails.aadAppId"
+          ],
+          "required": []
+        },
+        {
+          "value": "ServicePrincipalProfile",
+          "members": [
+            "body:principal.servicePrincipalProfileDetails.parentPrincipal"
+          ],
+          "required": []
+        },
+        {
+          "value": "User",
+          "members": [
+            "body:principal.userDetails.userPrincipalName"
+          ],
+          "required": []
+        }
+      ],
+      "basis": "contract:discriminators"
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:gatewayId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/68",
+        "collection": "/v1/gateways",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].version",
+          "response:value[].virtualNetworkAzureResource.resourceGroupName",
+          "response:value[].virtualNetworkAzureResource.virtualNetworkName",
+          "response:value[].virtualNetworkAzureResource.subnetName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/69",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:principal.id",
+      "required": true,
+      "kind": "gap",
+      "gap": "external:microsoft-entra",
+      "lookup": {
+        "by": "body:principal.type",
+        "sources": {
+          "User": {
+            "operation": "microsoft-graph/1",
+            "collection": "/v1.0/users",
+            "scope": "tenant",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName",
+              "response:value[].userPrincipalName",
+              "response:value[].mail"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:@odata.nextLink"
+            },
+            "match_filter": {
+              "input": "query_parameters:$filter",
+              "between": " eq '",
+              "after": "'",
+              "escape": [
+                {
+                  "text": "'",
+                  "as": "''"
+                }
+              ],
+              "join": " and ",
+              "basis": "ruling:MF-GRAPH-DIRECTORY"
+            }
+          },
+          "Group": {
+            "operation": "microsoft-graph/2",
+            "collection": "/v1.0/groups",
+            "scope": "tenant",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName",
+              "response:value[].mail"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:@odata.nextLink"
+            },
+            "match_filter": {
+              "input": "query_parameters:$filter",
+              "between": " eq '",
+              "after": "'",
+              "escape": [
+                {
+                  "text": "'",
+                  "as": "''"
+                }
+              ],
+              "join": " and ",
+              "basis": "ruling:MF-GRAPH-DIRECTORY"
+            }
+          },
+          "ServicePrincipal": {
+            "operation": "microsoft-graph/3",
+            "collection": "/v1.0/servicePrincipals",
+            "scope": "tenant",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:@odata.nextLink"
+            },
+            "match_filter": {
+              "input": "query_parameters:$filter",
+              "between": " eq '",
+              "after": "'",
+              "escape": [
+                {
+                  "text": "'",
+                  "as": "''"
+                }
+              ],
+              "join": " and ",
+              "basis": "ruling:MF-GRAPH-DIRECTORY"
+            }
+          }
+        }
+      },
+      "basis": "ruling:R-PRINCIPAL",
+      "reason": "The value is the object id of a Microsoft Entra principal, and the sibling type says which kind: User, Group or ServicePrincipal. No Fabric, Power BI or OneLake operation owns directory objects, so the value stays a gap that the person may state exactly. The Microsoft Graph directory lists (microsoft-graph/1, 2 and 3) return each kind's object id as id, so where the directory lookup is enabled the value can be looked up in the list of its type. EntireTenant and ServicePrincipalProfile have no directory list: the tenant is not a directory object of these lists, and nothing in the corpus records that a profile principal's id is the id power-bi/268 returns."
+    },
+    {
+      "member": "body:principal.displayName",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:principal.type",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 264
+      },
+      "basis": "rule:enum-ref",
+      "meanings": {
+        "User": [
+          "person",
+          "people"
+        ]
+      }
+    },
+    {
+      "member": "body:role",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 230
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:principal.groupDetails.groupType",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 380
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:principal.servicePrincipalDetails.aadAppId",
+      "required": false,
+      "kind": "gap",
+      "gap": "external:microsoft-entra",
+      "basis": "ruling:N-B-ENTRA",
+      "reason": "The value is a Microsoft Entra object, application, tenant or principal id. Entra directory objects are not owned by any operation in this corpus, and none of these inputs accepts a sign-in name instead."
+    },
+    {
+      "member": "body:principal.servicePrincipalProfileDetails.parentPrincipal",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:principal.userDetails.userPrincipalName",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    }
+  ]
+}

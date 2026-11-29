@@ -1,0 +1,475 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "301",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:destinations[]",
+      "scope": "caller",
+      "paging": {
+        "by": "none"
+      },
+      "show": [
+        "response:destinations[].name"
+      ],
+      "conditions": [
+        {
+          "member": "response:destinations[].type",
+          "compare": "fixed_values",
+          "enum_ref": 60,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:destinations[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:destinations[].inputNodes[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:destinations[].inputSchemas[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:destinations[].inputSchemas[].schema.columns[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:destinations[].inputSchemas[].schema.columns[].type",
+          "compare": "fixed_values",
+          "enum_ref": 58,
+          "meanings": {
+            "Any": [
+              "Unknown data type"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:destinations[].status",
+          "compare": "fixed_values",
+          "enum_ref": 59,
+          "meanings": {
+            "Creating": [
+              "node is being created"
+            ],
+            "Deleting": [
+              "node is being deleted"
+            ],
+            "Pausing": [
+              "node is being paused"
+            ],
+            "Resuming": [
+              "node is being resumed"
+            ],
+            "Updating": [
+              "node is being updated"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:destinations[].error.errorCode",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:destinations[].properties.workspaceId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/106",
+            "collection": "/v1/workspaces",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:destinations[].properties.itemId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/343",
+            "collection": "/v1/workspaces/{workspaceId}/items",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "select_by": [
+              {
+                "member": "response:value[].type",
+                "enum_ref": 8,
+                "filter": "query_parameters:type"
+              }
+            ],
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_member": "response:destinations[].properties.workspaceId"
+              }
+            ],
+            "basis": "ruling:R-ITEM"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:destinations[].properties.businessEventTypeId",
+          "compare": "identity",
+          "resource": {
+            "gap": "no-list-in-corpus",
+            "basis": "ruling:CR-EVENTSTREAM-BUSINESS-EVENT-TYPE"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:destinations[].properties.inputSerialization.type",
+          "compare": "fixed_values",
+          "enum_ref": 387,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:destinations[].properties.inputSerialization.properties.encoding",
+          "compare": "fixed_values",
+          "enum_ref": 388,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:destinations[].properties.inputSerialization.properties.fieldDelimiter",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:destinations[].properties.inputSerialization.properties.format",
+          "compare": "fixed_values",
+          "enum_ref": 389,
+          "meanings": {
+            "WithHeaders": [
+              "format includes headers"
+            ]
+          },
+          "applied": "after-reading"
+        }
+      ]
+    },
+    {
+      "records": "response:sources[]",
+      "scope": "caller",
+      "paging": {
+        "by": "none"
+      },
+      "show": [
+        "response:sources[].name"
+      ],
+      "conditions": [
+        {
+          "member": "response:sources[].type",
+          "compare": "fixed_values",
+          "enum_ref": 62,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:sources[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:sources[].inputSchemas[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:sources[].inputSchemas[].schema.columns[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:sources[].inputSchemas[].schema.columns[].type",
+          "compare": "fixed_values",
+          "enum_ref": 58,
+          "meanings": {
+            "Any": [
+              "Unknown data type"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:sources[].status",
+          "compare": "fixed_values",
+          "enum_ref": 59,
+          "meanings": {
+            "Creating": [
+              "node is being created"
+            ],
+            "Deleting": [
+              "node is being deleted"
+            ],
+            "Pausing": [
+              "node is being paused"
+            ],
+            "Resuming": [
+              "node is being resumed"
+            ],
+            "Updating": [
+              "node is being updated"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:sources[].error.errorCode",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:sources[].properties.workspaceId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/106",
+            "collection": "/v1/workspaces",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:sources[].properties.itemId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/343",
+            "collection": "/v1/workspaces/{workspaceId}/items",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "select_by": [
+              {
+                "member": "response:value[].type",
+                "enum_ref": 8,
+                "filter": "query_parameters:type"
+              }
+            ],
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_member": "response:sources[].properties.workspaceId"
+              }
+            ],
+            "basis": "ruling:R-ITEM"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:sources[].properties.filters[].operatorType",
+          "compare": "fixed_values",
+          "enum_ref": 329,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:sources[].properties.filters[].key",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:sources[].properties.filters[].values[]",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:sources[].properties.dataConnectionId",
+          "compare": "identity",
+          "resource": {
+            "gap": "no-list-in-corpus",
+            "basis": "ruling:CR-EVENTSTREAM-DATA-CONNECTION"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:sources[].properties.configurations[].key",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:sources[].properties.configurations[].value",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:sources[].properties.eventScope",
+          "compare": "fixed_values",
+          "enum_ref": 391,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:sources[].properties.capacityId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/1",
+            "collection": "/v1/capacities",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName",
+              "response:value[].sku",
+              "response:value[].region"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:sources[].properties.includedEventTypes[]",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:sources[].properties.tableNames[]",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:sources[].properties.absoluteOneLakePath",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:sources[].properties.referencedColumns[]",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:sources[].properties.refreshRate",
+          "compare": "value",
+          "applied": "after-reading"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:eventstreamId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/285",
+        "collection": "/v1/workspaces/{workspaceId}/eventstreams",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/286",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "632",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:sqlEndpointId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/628",
+        "collection": "/v1/workspaces/{workspaceId}/sqlEndpoints",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "query_parameters:guestTenantId",
+      "required": false,
+      "kind": "gap",
+      "gap": "external:microsoft-entra",
+      "basis": "ruling:N-Q-TENANT",
+      "reason": "A tenant id identifies a Microsoft Entra tenant, which no operation in this corpus lists."
+    },
+    {
+      "member": "query_parameters:privateLinkType",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 135
+      },
+      "basis": "rule:enum-ref",
+      "meanings": {
+        "None": [
+          "No private link (default)"
+        ]
+      }
+    }
+  ]
+}

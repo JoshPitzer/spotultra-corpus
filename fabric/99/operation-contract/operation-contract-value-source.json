@@ -1,0 +1,140 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "99",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:tenantSettingName",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/98",
+        "collection": "/v1/admin/tenantsettings",
+        "scope": "tenant",
+        "records": "response:value[]",
+        "identity": "response:value[].settingName",
+        "name": "response:value[].title",
+        "match_on": [
+          "response:value[].title",
+          "response:value[].settingName",
+          "response:value[].tenantSettingGroup"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        }
+      },
+      "basis": "ruling:C-TENANT-SETTINGS",
+      "reason": "A tenant setting is addressed by its settingName; the tenant settings list returns it with its title."
+    },
+    {
+      "member": "body:enabled",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:enabledSecurityGroups[].graphId",
+      "required": false,
+      "kind": "gap",
+      "gap": "external:microsoft-entra",
+      "basis": "ruling:N-B-ENTRA",
+      "reason": "The value is a Microsoft Entra object, application, tenant or principal id. Entra directory objects are not owned by any operation in this corpus, and none of these inputs accepts a sign-in name instead."
+    },
+    {
+      "member": "body:enabledSecurityGroups[].name",
+      "required": false,
+      "kind": "person",
+      "existing": "entra-group",
+      "basis": "ruling:M-EXISTING-ENTRA-GROUP-NAME",
+      "reason": "The value is the display name of an existing Microsoft Entra security group; the person states it, and its graph id remains an Entra gap."
+    },
+    {
+      "member": "body:excludedSecurityGroups[].graphId",
+      "required": false,
+      "kind": "gap",
+      "gap": "external:microsoft-entra",
+      "basis": "ruling:N-B-ENTRA",
+      "reason": "The value is a Microsoft Entra object, application, tenant or principal id. Entra directory objects are not owned by any operation in this corpus, and none of these inputs accepts a sign-in name instead."
+    },
+    {
+      "member": "body:excludedSecurityGroups[].name",
+      "required": false,
+      "kind": "person",
+      "existing": "entra-group",
+      "basis": "ruling:M-EXISTING-ENTRA-GROUP-NAME",
+      "reason": "The value is the display name of an existing Microsoft Entra security group; the person states it, and its graph id remains an Entra gap."
+    },
+    {
+      "member": "body:properties[].name",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:properties[].value",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:properties[].type",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 249
+      },
+      "basis": "rule:enum-ref",
+      "meanings": {
+        "Boolean": [
+          "checkbox in the UI"
+        ]
+      }
+    },
+    {
+      "member": "body:delegateToCapacity",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:delegateToDomain",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:delegateToWorkspace",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    }
+  ]
+}

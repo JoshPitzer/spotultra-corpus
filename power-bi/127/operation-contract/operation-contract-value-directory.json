@@ -1,0 +1,43 @@
+{
+  "document": "operation-contract-value-directory",
+  "plane": "PowerBI",
+  "spotultra_id": "127",
+  "members": [
+    {
+      "member": "path_parameters:gatewayId",
+      "instruction": "Copy the gateway identifier from mapped earlier results after resolving the gateway named by the task record. Never guess it or ask the person for an opaque identifier."
+    },
+    {
+      "member": "path_parameters:datasourceId",
+      "instruction": "Copy the data source identifier from mapped earlier results after resolving the data source named by the task record. Never guess it or ask the person for an opaque identifier."
+    },
+    {
+      "member": "body:credentialDetails.credentials",
+      "instruction": "Never supply a password, key, access token, encrypted credential blob, Base64-encoded credential value or any other secret material. To have the data source connect with the caller's own identity, send all four together in one request: `credentialType` `OAuth2`, `useCallerAADIdentity` true, `useEndUserOAuth2Credentials` false and an empty string here; this works whether or not the data source had single sign-on on, and without `useEndUserOAuth2Credentials` false a data source that had single sign-on keeps it. An empty string is the only value that goes with `useCallerAADIdentity` true: any other value beside it, `{\"credentialData\":[]}` included, is refused. A value that carries no secret, such as `{\"credentialData\":[]}`, is supplied as it is only when `useCallerAADIdentity` is false or left out. To turn single sign-on on with the signed-in user's own Azure SQL access token as the stored OAuth2 credential, give exactly the marker value the form names (`credential_input.sql_token.marker`): Spotultra MCP fills the token in when the request is sent, sends `credentialType` `OAuth2`, `useEndUserOAuth2Credentials` true and `useCallerAADIdentity` false with it, refuses the request if you state other values for those, and never shows the token. Never type a token here. Otherwise supply the exact application-owned binding name the owner record establishes for this data source, matching `^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$`: a reference to a stored credential, never the credential itself. Never guess, derive or construct a binding name; if the owner record supplies none, report this required input unresolved and ask for the binding name in business terms."
+    },
+    {
+      "member": "body:credentialDetails.credentialType",
+      "instruction": "Supply the credential type the task record requires, matched to the value that carries it. Where the task record does not establish one, ask in business terms which to use."
+    },
+    {
+      "member": "body:credentialDetails.encryptedConnection",
+      "instruction": "Supply the connection encryption setting the task record requires, matched to the value that carries it. Where the task record does not establish one, ask in business terms which to use."
+    },
+    {
+      "member": "body:credentialDetails.encryptionAlgorithm",
+      "instruction": "Supply the encryption algorithm the task record requires, matched to the value that carries it. Where the task record does not establish one, ask in business terms which to use."
+    },
+    {
+      "member": "body:credentialDetails.privacyLevel",
+      "instruction": "Supply the privacy level the task record requires, matched to the value that carries it. Where the task record does not establish one, ask in business terms which to use."
+    },
+    {
+      "member": "body:credentialDetails.useCallerAADIdentity",
+      "instruction": "Set this to true when the data source is to connect with the caller's own identity, together with `credentialType` `OAuth2`, `useEndUserOAuth2Credentials` false and an empty `credentials` value. Otherwise supply whether the task record requires the call to use the caller's Azure AD identity, exactly as recorded; where the task record does not establish this choice, leave this unfilled."
+    },
+    {
+      "member": "body:credentialDetails.useEndUserOAuth2Credentials",
+      "instruction": "Set this to false whenever `useCallerAADIdentity` is true: a data source that had single sign-on keeps it unless this is sent as false. Otherwise supply whether the task record requires the call to use end-user OAuth2 credentials, exactly as recorded; where the task record does not establish this choice, leave this unfilled."
+    }
+  ]
+}

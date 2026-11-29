@@ -1,0 +1,61 @@
+---
+plane: Fabric
+spotultra_id: "301"
+operation_id: Topology_GetEventstreamTopology
+capability: eventstream/topology/get-topology
+method: GET
+path: /v1/workspaces/{workspaceId}/eventstreams/{eventstreamId}/topology
+host: api.fabric.microsoft.com
+is_write: false
+document: evidence
+---
+
+# Fabric 301 — Topology_GetEventstreamTopology
+
+## Spec source
+
+`tools/sources/authoring/eventstream/actions/topology.json` — the operation located by `"x-spotultra-spotultra-id": "301"` on the Fabric plane.
+
+## Documentation sources
+
+### `tools/sources/authoring/eventstream/actions/topology.json` (spec record)
+
+"Returns the topology of the specified eventstream." (`paths["/v1/workspaces/{workspaceId}/eventstreams/{eventstreamId}/topology"]["get"].summary`)
+Permissions: "The caller must have read permissions for the eventstream." (`paths["/v1/workspaces/{workspaceId}/eventstreams/{eventstreamId}/topology"]["get"].description`)
+Errors: `429 Too Many Requests` returns an `ErrorResponse` with a `Retry-After` header; other status codes return `ErrorResponse` with common error code ItemNotFound ("The requested item was not found." (`paths["/v1/workspaces/{workspaceId}/eventstreams/{eventstreamId}/topology"]["get"].responses.default.description`)).
+
+### https://learn.microsoft.com/en-us/rest/api/fabric/eventstream/topology/get-eventstream-topology
+
+Required Delegated Scopes: Eventstream.Read.All, Eventstream.ReadWrite.All, Item.Read.All, or Item.ReadWrite.All.
+Microsoft Entra supported identities: User — Yes; Service Principal — Yes; Managed Identities — Yes.
+Interface: `GET https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/eventstreams/{eventstreamId}/topology`, no request body.
+URI parameters: `workspaceId` (path, required, uuid) — the workspace ID; `eventstreamId` (path, required, uuid) — the eventstream ID.
+Response (200 OK, `EventstreamTopologyResponse`): `compatibilityLevel` (the version of the eventstream topology), `sources` (list of configured sources), `destinations` (list of configured destinations), `streams` (list of default and derived streams), `operators` (list of operators such as Filter, Join, Aggregate, GroupBy, ManageFields, Expand, Union, SQL).
+Each source and destination entry includes an id, name, type, status, and — for destinations — input nodes; supported source types include Azure Event Hub, Event Grid Namespace, Kafka variants (Apache, Amazon MSK, Confluent Cloud), CDC sources, HTTP, MQTT, and Fabric-specific sources (OneLake, Job Events, Anomaly Detection, and others); supported destination types include Lakehouse, Eventhouse, Custom Endpoint, and Activator.
+Complete topology is returned in a single response; the documentation's sample response does not show pagination fields for this operation.
+
+## Upstream change
+
+The spec copy was brought to `eventstream/swagger.json` paths["/workspaces/{workspaceId}/eventstreams/{eventstreamId}/topology"].get in https://github.com/microsoft/fabric-rest-api-specs.git at commit `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10 by tools/update-operations.
+
+Contract members and keys that changed (+ added, - removed):
+
+- `response.variants[200].members[sources].items.members[+properties.workspaceId]`
+- `response.variants[200].members[sources].items.members[+properties.itemId]`
+- `response.variants[200].members[sources].items.members[+properties.businessEventTypeIds]`
+- `response.variants[200].members[sources].items.members[+properties.filters]`
+- `response.variants[200].members[sources].items.members[+properties]`
+- `response.variants[200].members[sources].items.members[+properties.dataConnectionId]`
+- `response.variants[200].members[sources].items.members[+properties.configurations]`
+- `response.variants[200].members[sources].items.members[+properties.eventScope]`
+- `response.variants[200].members[sources].items.members[+properties.capacityId]`
+- `response.variants[200].members[sources].items.members[+properties.includedEventTypes]`
+- `response.variants[200].members[sources].items.members[+properties.tableNames]`
+- `response.variants[200].members[sources].items.members[+properties.absoluteOneLakePath]`
+- `response.variants[200].members[sources].items.members[+properties.referencedColumns]`
+- `response.variants[200].members[sources].items.members[+properties.refreshRate]`
+- `response.variants[200].members[destinations].items.members[+properties.workspaceId]`
+- `response.variants[200].members[destinations].items.members[+properties.itemId]`
+- `response.variants[200].members[destinations].items.members[+properties.businessEventTypeId]`
+- `response.variants[200].members[destinations].items.members[+properties.inputSerialization.type]`
+- `response.variants[200].discriminators`

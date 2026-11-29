@@ -1,0 +1,42 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "272",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:profileId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/268",
+        "collection": "/v1.0/myorg/profiles",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/269",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:displayName",
+      "required": true,
+      "kind": "person",
+      "basis": "rule:free-value"
+    }
+  ]
+}

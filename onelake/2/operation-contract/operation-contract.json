@@ -1,0 +1,182 @@
+{
+  "document": "operation-contract",
+  "plane": "OneLake",
+  "spotultra_id": "2",
+  "operation": "BlockBlob_GetBlockList",
+  "method": "GET",
+  "path": "/{workspaceGUID}/{itemGUID}/{itemRelativePath}",
+  "host": "api.onelake.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceGUID",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "itemGUID",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "itemRelativePath",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  "query_parameters": {
+    "members": [
+      {
+        "name": "snapshot",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "blocklisttype",
+        "type": "string",
+        "required": true,
+        "enum_ref": 317
+      },
+      {
+        "name": "timeout",
+        "type": "integer",
+        "required": false,
+        "format": "int32",
+        "minimum": 0
+      },
+      {
+        "name": "comp",
+        "type": "string",
+        "required": true,
+        "fixed_value": "blocklist"
+      }
+    ]
+  },
+  "header_parameters": {
+    "members": [
+      {
+        "name": "x-ms-version",
+        "type": "string",
+        "required": true,
+        "fixed_value": "2026-06-06"
+      },
+      {
+        "name": "x-ms-lease-id",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "x-ms-if-tags",
+        "type": "string",
+        "required": false
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "CommittedBlocks",
+            "type": "array",
+            "always_present": false,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "Name",
+                  "type": "string",
+                  "always_present": true,
+                  "format": "byte"
+                },
+                {
+                  "name": "Size",
+                  "type": "integer",
+                  "always_present": true,
+                  "format": "int64"
+                }
+              ]
+            }
+          },
+          {
+            "name": "UncommittedBlocks",
+            "type": "array",
+            "always_present": false,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "Name",
+                  "type": "string",
+                  "always_present": true,
+                  "format": "byte"
+                },
+                {
+                  "name": "Size",
+                  "type": "integer",
+                  "always_present": true,
+                  "format": "int64"
+                }
+              ]
+            }
+          }
+        ],
+        "wire_format": "xml",
+        "media_type": "application/xml",
+        "headers": {
+          "members": [
+            {
+              "name": "date",
+              "type": "string",
+              "format": "date-time-rfc7231",
+              "always_present": false
+            },
+            {
+              "name": "etag",
+              "type": "string",
+              "always_present": false
+            },
+            {
+              "name": "last-modified",
+              "type": "string",
+              "format": "date-time-rfc7231",
+              "always_present": false
+            },
+            {
+              "name": "x-ms-blob-content-length",
+              "type": "integer",
+              "format": "int64",
+              "always_present": false
+            },
+            {
+              "name": "x-ms-client-request-id",
+              "type": "string",
+              "format": "uuid",
+              "always_present": false
+            },
+            {
+              "name": "x-ms-request-id",
+              "type": "string",
+              "format": "uuid",
+              "always_present": false
+            },
+            {
+              "name": "x-ms-version",
+              "type": "string",
+              "always_present": false
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

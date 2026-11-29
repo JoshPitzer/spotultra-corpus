@@ -1,0 +1,59 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "287",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:reportId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/273",
+        "collection": "/v1.0/myorg/reports",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].format",
+          "response:value[].webUrl",
+          "response:value[].embedUrl"
+        ],
+        "paging": {
+          "by": "none"
+        }
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:pageName",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/286",
+        "collection": "/v1.0/myorg/reports/{reportId}/pages",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].name",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].displayName",
+          "response:value[].order"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:reportId",
+            "from": "path_parameters:reportId"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "507",
+  "operation": "Workspaces_SetGitOutboundPolicy",
+  "method": "PUT",
+  "path": "/v1/workspaces/{workspaceId}/networking/communicationPolicy/outbound/git",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "body": {
+    "required": true,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "defaultAction",
+        "type": "string",
+        "required": false,
+        "enum_ref": 236
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "headers": {
+          "members": [
+            {
+              "name": "etag",
+              "type": "string",
+              "always_present": false
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "concurrency": {
+    "kind": "etag",
+    "read": {
+      "plane": "Fabric",
+      "spotultra_id": "506",
+      "bindings": [
+        {
+          "from": "path:workspaceId",
+          "to": "path:workspaceId"
+        }
+      ],
+      "etag": {
+        "source": "header",
+        "name": "ETag"
+      }
+    },
+    "apply": {
+      "location": "header",
+      "name": "If-Match"
+    }
+  }
+}

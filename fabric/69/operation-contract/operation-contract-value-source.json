@@ -1,0 +1,184 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "69",
+  "rules": "value-source-rules.json",
+  "choices": [
+    {
+      "at": "body:",
+      "choose": "exactly_one",
+      "applies": "always",
+      "selected_by": {
+        "member": "body:type",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "StreamingVirtualNetwork",
+          "members": [
+            "body:displayName",
+            "body:virtualNetworkAzureResource.subscriptionId",
+            "body:virtualNetworkAzureResource.resourceGroupName",
+            "body:virtualNetworkAzureResource.virtualNetworkName",
+            "body:virtualNetworkAzureResource.subnetName"
+          ],
+          "required": [
+            "body:displayName"
+          ]
+        },
+        {
+          "value": "VirtualNetwork",
+          "members": [
+            "body:capacityId",
+            "body:displayName",
+            "body:inactivityMinutesBeforeSleep",
+            "body:virtualNetworkAzureResource.subscriptionId",
+            "body:virtualNetworkAzureResource.resourceGroupName",
+            "body:virtualNetworkAzureResource.virtualNetworkName",
+            "body:virtualNetworkAzureResource.subnetName",
+            "body:maxMemberGatewayCount",
+            "body:minMemberGatewayCount",
+            "body:numberOfMemberGateways"
+          ],
+          "required": [
+            "body:capacityId",
+            "body:displayName",
+            "body:inactivityMinutesBeforeSleep"
+          ]
+        }
+      ],
+      "basis": "contract:discriminators"
+    },
+    {
+      "at": "body:",
+      "choose": "at_most_one",
+      "applies": "always",
+      "selected_by": "presence",
+      "branches": [
+        {
+          "name": "fixed",
+          "members": [
+            "body:numberOfMemberGateways"
+          ],
+          "required": [
+            "body:numberOfMemberGateways"
+          ]
+        },
+        {
+          "name": "range",
+          "members": [
+            "body:minMemberGatewayCount",
+            "body:maxMemberGatewayCount"
+          ],
+          "required": [
+            "body:minMemberGatewayCount",
+            "body:maxMemberGatewayCount"
+          ]
+        }
+      ],
+      "basis": "ruling:CH-VNET-GATEWAY-MEMBERS",
+      "reason": "The virtual network gateway schema says numberOfMemberGateways 'Cannot be used together with maxMemberGatewayCount and minMemberGatewayCount', and that each of min and max requires the other ('must also be specified'). Neither branch is required by the type's own required list."
+    }
+  ],
+  "members": [
+    {
+      "member": "body:type",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 304
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:displayName",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:virtualNetworkAzureResource.subscriptionId",
+      "required": false,
+      "kind": "gap",
+      "gap": "external:azure-resource-manager",
+      "basis": "ruling:N-B-AZURE",
+      "reason": "The value identifies an Azure resource (subscription, private-link resource, Key Vault key or resource id). Azure Resource Manager and Key Vault are not part of this corpus."
+    },
+    {
+      "member": "body:virtualNetworkAzureResource.resourceGroupName",
+      "required": false,
+      "kind": "person",
+      "existing": "azure-virtual-network",
+      "basis": "ruling:M-EXISTING-AZURE-VNET",
+      "reason": "The value names an existing Azure resource group, virtual network or subnet. Azure Resource Manager is not part of this corpus; the person states it exactly."
+    },
+    {
+      "member": "body:virtualNetworkAzureResource.virtualNetworkName",
+      "required": false,
+      "kind": "person",
+      "existing": "azure-virtual-network",
+      "basis": "ruling:M-EXISTING-AZURE-VNET",
+      "reason": "The value names an existing Azure resource group, virtual network or subnet. Azure Resource Manager is not part of this corpus; the person states it exactly."
+    },
+    {
+      "member": "body:virtualNetworkAzureResource.subnetName",
+      "required": false,
+      "kind": "person",
+      "existing": "azure-virtual-network",
+      "basis": "ruling:M-EXISTING-AZURE-VNET",
+      "reason": "The value names an existing Azure resource group, virtual network or subnet. Azure Resource Manager is not part of this corpus; the person states it exactly."
+    },
+    {
+      "member": "body:capacityId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/1",
+        "collection": "/v1/capacities",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].sku",
+          "response:value[].region"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        }
+      },
+      "basis": "rule:identity-name-owner"
+    },
+    {
+      "member": "body:inactivityMinutesBeforeSleep",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "The minutes of inactivity before the virtual network gateway goes into auto-sleep."
+      }
+    },
+    {
+      "member": "body:maxMemberGatewayCount",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:minMemberGatewayCount",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:numberOfMemberGateways",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    }
+  ]
+}

@@ -1,0 +1,252 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { generateContract } from "../lib/contract/generate.mjs";
+import { config } from "./support/fixture.mjs";
+
+const definitions = {
+  "x.Request": { type: "object", required: ["displayName", "definition"], properties: { displayName: { type: "string" }, definition: { $ref: "#/definitions/x.Definition" } } },
+  "x.Definition": { type: "object", required: ["parts"], properties: { format: { type: "string" }, parts: { type: "array", maxItems: 5, items: { type: "object", properties: { path: { type: "string" } } } } } },
+  "x.Item": { type: "object", required: ["id"], properties: { id: { type: "string", format: "uuid" }, kind: { $ref: "#/definitions/x.Kind" } } },
+  "x.Kind": { type: "string", enum: ["A", "B"], "x-ms-enum": { name: "Kind", modelAsString: true } },
+  "x.Items": { type: "object", properties: { value: { type: "array", items: { $ref: "#/definitions/x.Item" } }, continuationToken: { type: "string" }, continuationUri: { type: "string" } } },
+};
+
+function operation(extra) {
+  return { operationId: "X_Op", "x-spotultra-full-path": "/v1/x?beta=true", "x-spotultra-host": "api.fabric.microsoft.com", ...extra };
+}
+
+test("flattens a request body, marks wrappers and closes request enums", () => {
+  const contract = generateContract({
+    definitions,
+    operation: operation({ "x-ms-fabric-sdk-long-running-operation": true, parameters: [{ in: "body", name: "body", required: true, schema: { $ref: "#/definitions/x.Request" } }], responses: { 201: { schema: { $ref: "#/definitions/x.Item" } }, 202: {} } }),
+    method: "post",
+    plane: "Fabric",
+    id: "9",
+    executionIdentity: "either",
+    rules: config.contract,
+  });
+  assert.equal(contract.path, "/v1/x");
+  assert.deepEqual(contract.body.members.map((member) => member.name), ["displayName", "definition.format", "definition.parts"]);
+  assert.equal(contract.body.members[2].max_items, 5);
+  assert.deepEqual(contract.body.required_wrappers, [{ path: "definition", when: "always" }]);
+  assert.deepEqual(contract.response.variants[1].lifecycle, { kind: "fabric_core_lro", result_status: 201 });
+  assert.deepEqual(contract.response.variants[0].members[1].enum, { values: ["A", "B"], closed: false, type: "string", definition: "x.Kind" });
+});
+
+test("drops the continuation token input of a paged list and adds no pagination without x-ms-pageable", () => {
+  const parameters = [{ in: "query", name: "continuationToken", type: "string" }];
+  const paged = generateContract({ definitions, operation: operation({ "x-ms-pageable": { nextLinkName: "continuationUri" }, parameters, responses: { 200: { schema: { $ref: "#/definitions/x.Items" } } } }), method: "get", plane: "Fabric", id: "1", executionIdentity: "either", rules: config.contract });
+  assert.equal(paged.query_parameters, undefined);
+  assert.deepEqual(Object.keys(paged.response.variants[0].pagination), ["collection_path", "continuation_uri_path", "continuation_token_path", "token_query_parameter"]);
+  const plain = generateContract({ definitions, operation: operation({ parameters, responses: { 200: { schema: { $ref: "#/definitions/x.Items" } } } }), method: "get", plane: "Fabric", id: "1", executionIdentity: "either", rules: config.contract });
+  assert.equal(plain.response.variants[0].pagination, undefined);
+  assert.equal(plain.query_parameters.members[0].name, "continuationToken");
+});
+
+test("gives a OneLake and a Fabric response their headers, the XML format, and a Power BI answer that is not accepted no headers", () => {
+  const storage = operation({
+    produces: ["application/xml"],
+    parameters: [{ in: "header", name: "x-ms-client-request-id", type: "string" }, { in: "header", name: "x-ms-version", type: "string", required: true, "x-spotultra-fixed-value": "2026-06-06" }],
+    responses: { 200: { headers: { "x-ms-request-id": { type: "string" }, Date: { type: "string", format: "date-time-rfc7231" } }, schema: { $ref: "#/definitions/x.Item" } } },
+  });
+  const onelake = generateContract({ definitions, operation: storage, method: "get", plane: "OneLake", id: "1", executionIdentity: "either", rules: config.contract });
+  assert.deepEqual(onelake.header_parameters.members.map((member) => member.name), ["x-ms-version"]);
+  assert.deepEqual(onelake.response.variants[0].headers.members, [{ name: "date", type: "string", format: "date-time-rfc7231", always_present: false }, { name: "x-ms-request-id", type: "string", always_present: false }]);
+  assert.equal(onelake.response.variants[0].wire_format, "xml");
+  const fabric = generateContract({ definitions, operation: storage, method: "get", plane: "Fabric", id: "1", executionIdentity: "either", rules: config.contract });
+  assert.deepEqual(fabric.response.variants[0].headers, onelake.response.variants[0].headers);
+  const powerBi = generateContract({ definitions, operation: storage, method: "get", plane: "PowerBI", id: "1", executionIdentity: "either", rules: config.contract });
+  assert.equal(powerBi.response.variants[0].headers, undefined);
+});
+
+test("keeps the headers of an answer that is accepted with nothing to follow, in every plane", () => {
+  const refresh = operation({ responses: { 202: { headers: { "x-ms-request-id": { type: "string", format: "uuid" }, Location: { type: "string", format: "url" } } } } });
+  const contract = generateContract({ definitions, operation: refresh, method: "post", plane: "PowerBI", id: "1", executionIdentity: "either", rules: config.contract });
+  assert.deepEqual(contract.response.variants[0].lifecycle, { kind: "accepted_untrackable" });
+  assert.deepEqual(contract.response.variants[0].headers.members, [{ name: "location", type: "string", always_present: false }, { name: "x-ms-request-id", type: "string", format: "uuid", always_present: false }]);
+  const bare = generateContract({ definitions, operation: operation({ responses: { 202: {} } }), method: "post", plane: "PowerBI", id: "1", executionIdentity: "either", rules: config.contract });
+  assert.equal(bare.response.variants[0].headers, undefined);
+});
+
+test("takes an answer's lifecycle from the tracking annotation for its status and keeps its members and headers", () => {
+  const tracking = { kind: "accepted_with_reconciliation_read", read: { plane: "PowerBI", spotultra_id: "2", bindings: [{ from: "response:id", to: "path:itemId" }], completion: { path: "response:kind", pending_values: ["A"], succeeded_values: ["B"], failed_values: [] } } };
+  const accepted = operation({ "x-spotultra-tracking": { 202: tracking }, responses: { 202: { headers: { "x-ms-request-id": { type: "string", format: "uuid" } }, schema: { $ref: "#/definitions/x.Item" } } } });
+  const contract = generateContract({ definitions, operation: accepted, method: "post", plane: "PowerBI", id: "1", executionIdentity: "either", rules: config.contract });
+  const [variant] = contract.response.variants;
+  assert.deepEqual(variant.lifecycle, tracking);
+  assert.notEqual(variant.lifecycle, tracking);
+  assert.deepEqual(variant.members.map((member) => member.name), ["id", "kind"]);
+  assert.deepEqual(variant.headers.members.map((member) => member.name), ["x-ms-request-id"]);
+  const continued = { kind: "terminal", continuation: { header: "x-ms-continuation", to: "query:continuation" } };
+  const stepped = generateContract({ definitions, operation: operation({ "x-spotultra-tracking": { 200: continued }, responses: { 200: { schema: { $ref: "#/definitions/x.Item" } }, 201: { schema: { $ref: "#/definitions/x.Item" } } } }), method: "post", plane: "PowerBI", id: "1", executionIdentity: "either", rules: config.contract });
+  assert.deepEqual(stepped.response.variants.map((entry) => entry.lifecycle), [continued, { kind: "terminal" }]);
+  const untracked = generateContract({ definitions, operation: operation({ responses: { 202: { schema: { $ref: "#/definitions/x.Item" } } } }), method: "post", plane: "PowerBI", id: "1", executionIdentity: "either", rules: config.contract });
+  assert.deepEqual(untracked.response.variants[0].lifecycle, { kind: "accepted_untrackable" });
+  assert.deepEqual(untracked.response.variants[0].members.map((member) => member.name), ["id", "kind"]);
+  const lro = generateContract({ definitions, operation: operation({ "x-ms-fabric-sdk-long-running-operation": true, responses: { 202: { schema: { $ref: "#/definitions/x.Item" } } } }), method: "post", plane: "Fabric", id: "1", executionIdentity: "either", rules: config.contract });
+  assert.equal(lro.response.variants[0].members, undefined);
+});
+
+test("orders discriminator branches by code unit, whatever the locale", () => {
+  const switched = {
+    "x.Shape": { type: "object", discriminator: "kind", required: ["kind"], properties: { kind: { type: "string" } } },
+    "x.Lower": { allOf: [{ $ref: "#/definitions/x.Shape" }], "x-ms-discriminator-value": "b", properties: { lower: { type: "string" } } },
+    "x.Upper": { allOf: [{ $ref: "#/definitions/x.Shape" }], "x-ms-discriminator-value": "B", properties: { upper: { type: "string" } } },
+    "x.First": { allOf: [{ $ref: "#/definitions/x.Shape" }], "x-ms-discriminator-value": "a", properties: { first: { type: "string" } } },
+  };
+  const contract = generateContract({ definitions: switched, operation: operation({ responses: { 200: { schema: { $ref: "#/definitions/x.Shape" } } } }), method: "get", plane: "Fabric", id: "1", executionIdentity: "either", rules: config.contract });
+  assert.deepEqual(contract.response.variants[0].discriminators[0].branches.map((branch) => branch.value), ["B", "a", "b"]);
+});
+
+test("carries the operation and parameter annotations the config names into the contract", () => {
+  const annotated = operation({ "x-spotultra-effect": "read", parameters: [{ in: "query", name: "resource", type: "string", required: true, "x-spotultra-fixed-value": "file" }], responses: { 200: {} } });
+  const contract = generateContract({ definitions, operation: annotated, method: "post", plane: "Fabric", id: "1", executionIdentity: "either", rules: config.contract });
+  assert.equal(contract.effect, "read");
+  assert.equal(contract.query_parameters.members[0].fixed_value, "file");
+});
+
+const switchedParameters = {
+  "x.Connection": { type: "object", discriminator: "kind", required: ["kind"], properties: { kind: { type: "string" }, parameters: { type: "array", items: { $ref: "#/definitions/x.Parameter" } } } },
+  "x.Cloud": { allOf: [{ $ref: "#/definitions/x.Connection" }], "x-ms-discriminator-value": "Cloud", properties: { region: { type: "string" } } },
+  "x.Gateway": { allOf: [{ $ref: "#/definitions/x.Connection" }], "x-ms-discriminator-value": "Gateway", properties: { gatewayId: { type: "string", format: "uuid" } } },
+  "x.Parameter": { type: "object", discriminator: "dataType", required: ["dataType"], properties: { dataType: { type: "string" }, name: { type: "string" } } },
+  "x.TextParameter": { allOf: [{ $ref: "#/definitions/x.Parameter" }], "x-ms-discriminator-value": "Text", properties: { value: { type: "string" } } },
+  "x.FlagParameter": { allOf: [{ $ref: "#/definitions/x.Parameter" }], "x-ms-discriminator-value": "Flag", properties: { value: { type: "boolean" } } },
+};
+
+function switchedContract(where) {
+  const schema = { $ref: "#/definitions/x.Connection" };
+  const extra = where === "request"
+    ? { parameters: [{ in: "body", name: "body", required: true, schema }], responses: { 201: {} } }
+    : { responses: { 200: { schema } } };
+  return generateContract({ definitions: switchedParameters, operation: operation(extra), method: where === "request" ? "post" : "get", plane: "Fabric", id: "1", executionIdentity: "either", rules: config.contract });
+}
+
+test("lists a discriminator of array items once when the array sits under a switched parent", () => {
+  for (const block of [switchedContract("request").body, switchedContract("response").response.variants[0]]) {
+    assert.deepEqual(block.discriminators.map((entry) => entry.path), ["kind", "parameters[].dataType"]);
+  }
+});
+
+test("types a response branch member by branch when its scalar type differs between branches", () => {
+  const variant = switchedContract("response").response.variants[0];
+  const items = variant.members.find((member) => member.name === "parameters").items.members;
+  assert.deepEqual(items.find((member) => member.name === "value"), { name: "value", type: "discriminated_scalar", always_present: false });
+  const switched = variant.discriminators.find((entry) => entry.path === "parameters[].dataType");
+  assert.deepEqual(switched.branches.map((branch) => branch.member_types), [[{ path: "parameters[].value", type: "boolean" }], [{ path: "parameters[].value", type: "string" }]]);
+});
+
+test("drops a free-form object a branch declares when other branches flatten the same name into members", () => {
+  const shapes = {
+    "x.Source": { type: "object", discriminator: "kind", required: ["kind"], properties: { kind: { type: "string" } } },
+    "x.Typed": { allOf: [{ $ref: "#/definitions/x.Source" }], "x-ms-discriminator-value": "Typed", properties: { properties: { $ref: "#/definitions/x.TypedProperties" } } },
+    "x.Open": { allOf: [{ $ref: "#/definitions/x.Source" }], "x-ms-discriminator-value": "Open", properties: { properties: { $ref: "#/definitions/x.OpenProperties" } } },
+    "x.TypedProperties": { type: "object", properties: { itemId: { type: "string" } } },
+    "x.OpenProperties": { type: "object", properties: {} },
+  };
+  const contract = generateContract({ definitions: shapes, operation: operation({ responses: { 200: { schema: { $ref: "#/definitions/x.Source" } } } }), method: "get", plane: "Fabric", id: "1", executionIdentity: "either", rules: config.contract });
+  const variant = contract.response.variants[0];
+  assert.deepEqual(variant.members.map((member) => member.name), ["kind", "properties.itemId"]);
+  assert.deepEqual(variant.discriminators[0].branches.map((branch) => [branch.value, branch.members]), [["Open", []], ["Typed", ["properties.itemId"]]]);
+});
+
+test("types a request branch member by branch, carries a branch's format, and leaves a member with allowed values alone", () => {
+  const body = switchedContract("request").body;
+  const items = body.members.find((member) => member.name === "parameters").items.members;
+  assert.deepEqual(items.find((member) => member.name === "value"), { name: "value", type: "discriminated_scalar", required: false });
+  const switched = body.discriminators.find((entry) => entry.path === "parameters[].dataType");
+  assert.deepEqual(switched.branches.map((branch) => branch.member_types), [[{ path: "parameters[].value", type: "boolean" }], [{ path: "parameters[].value", type: "string" }]]);
+  const schema = { $ref: "#/definitions/x.Connection" };
+  const request = (definitions) => generateContract({ definitions, operation: operation({ parameters: [{ in: "body", name: "body", required: true, schema }], responses: { 201: {} } }), method: "post", plane: "Fabric", id: "1", executionIdentity: "either", rules: config.contract }).body;
+  const dated = structuredClone(switchedParameters);
+  dated["x.TextParameter"].properties.value.format = "date";
+  const datedSwitch = request(dated).discriminators.find((entry) => entry.path === "parameters[].dataType");
+  assert.deepEqual(datedSwitch.branches.map((branch) => branch.member_types), [[{ path: "parameters[].value", type: "boolean" }], [{ path: "parameters[].value", type: "string", format: "date" }]]);
+  const listed = structuredClone(switchedParameters);
+  listed["x.TextParameter"].properties.value.enum = ["A", "B"];
+  const plain = request(listed);
+  const value = plain.members.find((member) => member.name === "parameters").items.members.find((member) => member.name === "value");
+  assert.notEqual(value.type, "discriminated_scalar");
+  assert.ok(plain.discriminators.every((entry) => entry.branches.every((branch) => branch.member_types === undefined)));
+});
+
+test("refuses a reference that names no definition, wherever a shape is read from it", () => {
+  const generate = (extra, extraDefinitions = {}) => generateContract({ definitions: { ...definitions, ...extraDefinitions }, operation: operation(extra), method: "get", plane: "Fabric", id: "1", executionIdentity: "either", rules: config.contract });
+  assert.throws(() => generate({ responses: { 200: { schema: { $ref: "#/definitions/y.Items" } } } }), /#\/definitions\/y\.Items names no definition of the spec/u);
+  assert.throws(() => generate({ responses: { 200: { schema: { $ref: "#/definitions/x.List" } } } }, { "x.List": { type: "object", properties: { value: { type: "array", items: { $ref: "#/definitions/upstream.x.Item" } } } } }), /#\/definitions\/upstream\.x\.Item names no definition of the spec/u);
+  assert.throws(() => generate({ parameters: [{ in: "body", name: "body", schema: { $ref: "#/definitions/x.Missing" } }], responses: { 200: {} } }), /#\/definitions\/x\.Missing names no definition of the spec/u);
+  assert.throws(() => generate({ responses: { 200: { schema: { $ref: "#/definitions/x.Holder" } } } }, { "x.Holder": { type: "object", properties: { kind: { $ref: "#/definitions/x.NoKind" } } } }), /#\/definitions\/x\.NoKind names no definition of the spec/u);
+});
+
+const scopedShapes = {
+  "x.Connection": { type: "object", discriminator: "mode", required: ["mode"], properties: { mode: { type: "string" } } },
+  "x.Cloud": { allOf: [{ $ref: "#/definitions/x.Connection" }], "x-ms-discriminator-value": "Cloud", required: ["auth"], properties: { auth: { $ref: "#/definitions/x.Auth" } } },
+  "x.Edge": { allOf: [{ $ref: "#/definitions/x.Connection" }], "x-ms-discriminator-value": "Edge", properties: { auth: { $ref: "#/definitions/x.Auth" } } },
+  "x.Local": { allOf: [{ $ref: "#/definitions/x.Connection" }], "x-ms-discriminator-value": "Local", properties: { folder: { type: "string" } } },
+  "x.Auth": { type: "object", discriminator: "kind", required: ["kind"], properties: { kind: { type: "string" } } },
+  "x.Basic": { allOf: [{ $ref: "#/definitions/x.Auth" }], "x-ms-discriminator-value": "Basic", required: ["password"], properties: { username: { type: "string" }, password: { type: "string", "x-spotultra-sensitivity": { kind: "credential", when: "always" } } } },
+  "x.Token": { allOf: [{ $ref: "#/definitions/x.Auth" }], "x-ms-discriminator-value": "Token", properties: { token: { type: "string" } } },
+};
+
+function requestBody(shapes, schema) {
+  return generateContract({ definitions: shapes, operation: operation({ parameters: [{ in: "body", name: "body", required: true, schema: { $ref: schema } }], responses: { 201: {} } }), method: "post", plane: "Fabric", id: "1", executionIdentity: "either", rules: config.contract }).body;
+}
+
+test("keeps a discriminator nested in subtypes once, scoped to every enclosing value whose branch holds it, right after the enclosing one", () => {
+  const body = requestBody(scopedShapes, "#/definitions/x.Connection");
+  assert.deepEqual(body.discriminators.map((entry) => Object.keys(entry)), [["path", "ownership", "branches"], ["path", "ownership", "scope", "branches"]]);
+  assert.deepEqual(body.discriminators[1].scope, { path: "mode", values: ["Cloud", "Edge"] });
+  assert.deepEqual(body.discriminators[1].branches, [
+    { value: "Basic", members: ["auth.username", "auth.password"], required: ["auth.password"] },
+    { value: "Token", members: ["auth.token"], required: [] },
+  ]);
+  assert.deepEqual(body.members.map((member) => member.name), ["mode", "auth.kind", "auth.username", "auth.password", "auth.token", "folder"]);
+  assert.equal(body.required_wrappers, undefined);
+  const response = generateContract({ definitions: scopedShapes, operation: operation({ responses: { 200: { schema: { $ref: "#/definitions/x.Connection" } } } }), method: "get", plane: "Fabric", id: "1", executionIdentity: "either", rules: config.contract }).response.variants[0];
+  assert.deepEqual(response.discriminators[1], { path: "auth.kind", ownership: "derived", scope: { path: "mode", values: ["Cloud", "Edge"] }, branches: body.discriminators[1].branches });
+});
+
+test("carries the member annotations the config names onto a nested branch member", () => {
+  const password = requestBody(scopedShapes, "#/definitions/x.Connection").members.find((member) => member.name === "auth.password");
+  assert.deepEqual(password, { name: "auth.password", type: "string", required: false, sensitivity: { kind: "credential", when: "always" } });
+});
+
+test("keeps a branch member's enum, lifts it onto a member another branch adds plain, and drops it where branches disagree", () => {
+  const shapes = {
+    "x.Shape": { type: "object", discriminator: "kind", required: ["kind"], properties: { kind: { type: "string" } } },
+    "x.A": { allOf: [{ $ref: "#/definitions/x.Shape" }], "x-ms-discriminator-value": "A", properties: { level: { type: "string" }, mode: { type: "string", enum: ["X", "Y"] } } },
+    "x.B": { allOf: [{ $ref: "#/definitions/x.Shape" }], "x-ms-discriminator-value": "B", properties: { level: { $ref: "#/definitions/x.Level" }, mode: { type: "string", enum: ["Z"] } } },
+    "x.C": { allOf: [{ $ref: "#/definitions/x.Shape" }], "x-ms-discriminator-value": "C", properties: { size: { $ref: "#/definitions/x.Level" } } },
+    "x.Level": { type: "string", enum: ["Low", "High"], "x-ms-enum": { name: "Level", modelAsString: true } },
+  };
+  const members = requestBody(shapes, "#/definitions/x.Shape").members;
+  const named = (name) => members.find((member) => member.name === name);
+  assert.deepEqual(named("level").enum, { values: ["Low", "High"], closed: true, type: "string", definition: "x.Level" });
+  assert.deepEqual(named("size").enum, { values: ["Low", "High"], closed: true, type: "string", definition: "x.Level" });
+  assert.equal(named("mode").enum, undefined);
+});
+
+test("uses configured enum, nullable and paging keys and defaults for missing types", () => {
+  const rules = structuredClone(config.contract);
+  Object.assign(rules.swagger, { enumExtension: "fixture-enum", modelAsString: "open", nullableKeys: ["nullableOne", "nullableTwo"], pageable: "pages", itemName: "itemsField", nextLinkName: "nextField" });
+  rules.defaultTypes = { root: "integer", member: "boolean", item: "number", header: "integer" };
+  const fields = { type: "object", properties: {
+    kind: { enum: ["A", "B"], "fixture-enum": { open: true }, nullableOne: true },
+    items: { type: "array", items: {}, nullableTwo: true }, next: { type: "string" },
+  } };
+  const doc = generateContract({ definitions: {}, method: "get", plane: "Fabric", id: "1", executionIdentity: "either", rules,
+    operation: operation({ pages: { itemsField: "items", nextField: "next" }, responses: {
+      200: { schema: fields, headers: { Version: {} } }, 201: { schema: {} }, 203: { schema: { type: "array" } },
+    } }),
+  });
+  const [record, unknown, array] = doc.response.variants;
+  assert.equal(record.headers.members[0].type, "integer");
+  assert.equal(record.members[0].type, "boolean");
+  assert.equal(record.members[0].enum.closed, false);
+  assert.equal(record.members[0].nullable, true);
+  assert.equal(record.members[1].nullable, true);
+  assert.equal(record.members[1].items.type, "number");
+  assert.equal(unknown.root.type, "integer");
+  assert.deepEqual(array.root, { type: "array", items: { type: "number" } });
+  assert.deepEqual(record.pagination, { collection_path: "items", continuation_uri_path: "next" });
+});

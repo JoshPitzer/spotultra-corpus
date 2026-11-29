@@ -1,0 +1,111 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "223",
+  "operation": "BackgroundJobs_RunOnDemandExecute",
+  "method": "POST",
+  "path": "/v1/workspaces/{workspaceId}/dataflows/{dataflowId}/jobs/execute/instances",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "delegated_only",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "dataflowId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "body": {
+    "required": false,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "executionData.executeOption",
+        "type": "string",
+        "required": false,
+        "enum_ref": 49
+      },
+      {
+        "name": "executionData.parameters",
+        "type": "array",
+        "required": false,
+        "items": {
+          "type": "object",
+          "members": [
+            {
+              "name": "parameterName",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "type",
+              "type": "string",
+              "required": true,
+              "enum_ref": 50
+            },
+            {
+              "name": "value",
+              "type": "object",
+              "required": true
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 202,
+        "lifecycle": {
+          "kind": "accepted_with_reconciliation_read",
+          "read": {
+            "plane": "Fabric",
+            "spotultra_id": "368",
+            "target": {
+              "kind": "response_location",
+              "header": "Location",
+              "retry_after_header": "Retry-After"
+            },
+            "bindings": [
+              {
+                "from": "path:workspaceId",
+                "to": "path:workspaceId"
+              },
+              {
+                "from": "path:dataflowId",
+                "to": "path:itemId"
+              }
+            ],
+            "completion": {
+              "path": "response:status",
+              "pending_values": [
+                "NotStarted",
+                "InProgress"
+              ],
+              "succeeded_values": [
+                "Completed",
+                "Deduped"
+              ],
+              "failed_values": [
+                "Failed",
+                "Cancelled"
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

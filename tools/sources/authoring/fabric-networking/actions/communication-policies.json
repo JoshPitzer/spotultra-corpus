@@ -1,0 +1,412 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — fabric-networking / communication-policies",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for communication-policies operations in the fabric-networking API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/admin/workspaces/networking/communicationpolicies": {
+      "get": {
+        "summary": "Returns network communication policy settings for list of workspaces enabled with either Inbound or Outbound Access Protection.",
+        "description": "This API supports [pagination](/rest/api/fabric/articles/pagination) With the continuation token provided in the response, you can get the next set of records.\n\n## Permissions\n\nThe caller must be a Fabric administrator or authenticate using a service principal.\n\n## Required Delegated Scopes\n\nTenant.Read.All or Tenant.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes | |\n\n## Interface",
+        "tags": [
+          "Workspaces"
+        ],
+        "operationId": "Workspaces_ListNetworkingCommunicationPolicies",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The operation was successful.",
+            "schema": {
+              "$ref": "#/definitions/admin.NetworkCommunicationPolicies"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InsufficientPrivileges - The caller doesn't have permissions to call the API.\n\n",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "110",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1/admin",
+        "x-spotultra-full-path": "/v1/admin/workspaces/networking/communicationpolicies"
+      }
+    }
+  },
+  "definitions": {
+    "admin.NetworkCommunicationPolicies": {
+      "description": "Network communication policy settings for list of workspaces enabled with either Inbound or Outbound Access Protection.",
+      "properties": {
+        "value": {
+          "type": "array",
+          "description": "Network communication policy settings for list of workspaces enabled with either Inbound or Outbound Access Protection.",
+          "items": {
+            "$ref": "#/definitions/admin.NetworkCommunicationPolicyDetails"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "admin.NetworkCommunicationPolicyDetails": {
+      "type": "object",
+      "description": "Represents the details of Network communication policy settings for each workspace.",
+      "required": [
+        "workspaceId",
+        "inbound",
+        "outbound"
+      ],
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "description": "The workspace ID.",
+          "format": "uuid"
+        },
+        "inbound": {
+          "$ref": "#/definitions/admin.NetworkCommunicationPolicyInboundDetails"
+        },
+        "outbound": {
+          "$ref": "#/definitions/admin.NetworkCommunicationPolicyOutboundDetails"
+        }
+      }
+    },
+    "admin.NetworkCommunicationPolicyInboundDetails": {
+      "type": "object",
+      "description": "Represents the details of Network communication policy settings for each workspace.",
+      "required": [
+        "publicAccessRules"
+      ],
+      "properties": {
+        "publicAccessRules": {
+          "$ref": "#/definitions/workspaceNetworkingPolicy.NetworkRules"
+        }
+      }
+    },
+    "workspaceNetworkingPolicy.NetworkRules": {
+      "description": "The policy defining access to/from a workspace to/from public networks.",
+      "type": "object",
+      "properties": {
+        "defaultAction": {
+          "$ref": "#/definitions/workspaceNetworkingPolicy.DefaultAction"
+        }
+      }
+    },
+    "workspaceNetworkingPolicy.DefaultAction": {
+      "description": "The default option for a network communications policy. Additional network connection defaults may be added over time.",
+      "type": "string",
+      "enum": [
+        "Allow",
+        "Deny"
+      ],
+      "x-ms-enum": {
+        "name": "NetworkAccessRule",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Allow",
+            "description": "Allow all connections."
+          },
+          {
+            "value": "Deny",
+            "description": "Deny all connections."
+          }
+        ]
+      }
+    },
+    "admin.NetworkCommunicationPolicyOutboundDetails": {
+      "type": "object",
+      "description": "Represents the details of Network communication policy settings for each workspace.",
+      "required": [
+        "publicAccessRules",
+        "connections",
+        "gateways"
+      ],
+      "properties": {
+        "publicAccessRules": {
+          "$ref": "#/definitions/workspaceNetworkingPolicy.NetworkRules"
+        },
+        "connections": {
+          "$ref": "#/definitions/workspaceNetworkingPolicy.WorkspaceOutboundConnections"
+        },
+        "gateways": {
+          "$ref": "#/definitions/workspaceNetworkingPolicy.WorkspaceOutboundGateways"
+        },
+        "git": {
+          "$ref": "#/definitions/workspaceNetworkingPolicy.NetworkRules"
+        }
+      }
+    },
+    "workspaceNetworkingPolicy.WorkspaceOutboundConnections": {
+      "type": "object",
+      "description": "Represents the complete set of outbound access protection cloud connection rules configured for a workspace as part of its networking communication policy. \nThis object defines the connection rules that govern which external endpoints and workspaces are permitted or denied for outbound communication",
+      "properties": {
+        "defaultAction": {
+          "$ref": "#/definitions/workspaceNetworkingPolicy.ConnectionAccessActionType"
+        },
+        "rules": {
+          "type": "array",
+          "description": "A list of rules that define outbound access behavior for specific cloud connection types. Each rule may include endpoint-based or workspace-based restrictions depending on supported connection types.",
+          "items": {
+            "$ref": "#/definitions/workspaceNetworkingPolicy.OutboundConnectionRule"
+          }
+        }
+      }
+    },
+    "workspaceNetworkingPolicy.ConnectionAccessActionType": {
+      "type": "string",
+      "description": "Defines the access control behavior for outbound connections. This enum is used for the field defaultAction to specify whether outbound communication should be allowed or denied by default. \nThis type enables both global and connection-specific control over outbound access, helping enforce secure and predictable network communication policies. Additional connection access action types may be added over time.",
+      "enum": [
+        "Allow",
+        "Deny"
+      ],
+      "x-ms-enum": {
+        "name": "ConnectionAccessActionType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Allow",
+            "description": "Permits outbound connections. When used as a default action, all cloud connections are allowed."
+          },
+          {
+            "value": "Deny",
+            "description": "Blocks outbound connections. When used as a default action, all cloud connections are denied unless explicitly allowed."
+          }
+        ]
+      }
+    },
+    "workspaceNetworkingPolicy.OutboundConnectionRule": {
+      "type": "object",
+      "description": "Defines an outbound access rule for a specific cloud connection.",
+      "required": [
+        "connectionType"
+      ],
+      "properties": {
+        "connectionType": {
+          "type": "string",
+          "description": "Specifies the cloud connection type to which the rule applies. The behavior and applicability of other rule properties (such as allowedEndpoints or allowedWorkspaces) may vary depending on the capabilities of connection type."
+        },
+        "defaultAction": {
+          "$ref": "#/definitions/workspaceNetworkingPolicy.ConnectionAccessActionType"
+        },
+        "allowedEndpoints": {
+          "type": "array",
+          "description": "Defines a list of explicitly permitted external endpoints for the connectionType. Each entry in the array represents a hostname pattern that is allowed for outbound communication from the workspace. This field is applicable only to connection types that support endpoint-based filtering (e.g., SQL, MySQL, Web, etc.). If defaultAction is set to \"Deny\" for the connection type, only the endpoints listed here will be allowed; all others will be blocked.",
+          "items": {
+            "$ref": "#/definitions/workspaceNetworkingPolicy.ConnectionRuleEndpointMetadata"
+          }
+        },
+        "allowedWorkspaces": {
+          "type": "array",
+          "description": "Specifies a list of workspace IDs that are explicitly permitted for outbound communication for the given fabric connectionType. This field is applicable only to fabric connection types that support workspace-based filtering, limited to Lakehouse, Warehouse, FabricSql, and PowerPlatformDataflows. When defaultAction is set to \"Deny\" for a connection type, only the workspaces listed in allowedWorkspaces will be allowed for outbound access; all others will be blocked.",
+          "items": {
+            "$ref": "#/definitions/workspaceNetworkingPolicy.ConnectionRuleWorkspaceMetadata"
+          }
+        }
+      }
+    },
+    "workspaceNetworkingPolicy.ConnectionRuleEndpointMetadata": {
+      "type": "object",
+      "description": "Represents a single endpoint-level exception rule that allows outbound communication to a specific external domain or host. This object is used within the allowedEndpoints array of a connection rule to explicitly authorize outbound access to trusted endpoints for a given connectionType. This is applicable only to connection types that support endpoint-based filtering (e.g., SQL, MySQL, Web, etc.).",
+      "properties": {
+        "hostnamePattern": {
+          "type": "string",
+          "description": "A wildcard-supported pattern that defines the allowed external endpoint. Examples include *.microsoft.com, api.contoso.com, or data.partner.org."
+        }
+      },
+      "required": [
+        "hostnamePattern"
+      ]
+    },
+    "workspaceNetworkingPolicy.ConnectionRuleWorkspaceMetadata": {
+      "type": "object",
+      "description": "Represents a workspace-level exception rule that allows outbound communication to a specific workspace for a given connectionType. This object is used within the allowedWorkspaces array of a connection rule to explicitly authorize cross-workspace access. This is applicable only to connection types that support workspace-based filtering, such as Lakehouse, Warehouse, FabricSql, and PowerPlatformDataflows.",
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The unique identifier (GUID) of the target workspace that is allowed to be connected from current workspace."
+        }
+      },
+      "required": [
+        "workspaceId"
+      ]
+    },
+    "workspaceNetworkingPolicy.WorkspaceOutboundGateways": {
+      "type": "object",
+      "description": "Represents the complete set of gateway outbound access protection rules configured for a workspace as part of its networking communication policy. \nThis object defines the gateway rules that govern outbound communication",
+      "properties": {
+        "defaultAction": {
+          "$ref": "#/definitions/workspaceNetworkingPolicy.GatewayAccessActionType"
+        },
+        "allowedGateways": {
+          "type": "array",
+          "description": "A list of rules that define outbound access behavior for gateways.",
+          "items": {
+            "$ref": "#/definitions/workspaceNetworkingPolicy.GatewayAccessRuleMetadata"
+          }
+        }
+      }
+    },
+    "workspaceNetworkingPolicy.GatewayAccessActionType": {
+      "type": "string",
+      "description": "Defines the access control behavior for outbound gateways. This enum is used for the field defaultAction to specify whether outbound communication should be allowed or denied by default. \nThis type enables both global and gateway-specific control over outbound access, helping enforce secure and predictable network communication policies. Additional gateway access action types may be added over time.",
+      "enum": [
+        "Allow",
+        "Deny"
+      ],
+      "x-ms-enum": {
+        "name": "GatewayAccessActionType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Allow",
+            "description": "Permits outbound gateways. When used as a default action, all gateways are allowed."
+          },
+          {
+            "value": "Deny",
+            "description": "Blocks outbound gateways. When used as a default action, all gateways are denied unless explicitly allowed."
+          }
+        ]
+      }
+    },
+    "workspaceNetworkingPolicy.GatewayAccessRuleMetadata": {
+      "type": "object",
+      "description": "Represents a gateway that is allowed for outbound communication. This object is used within the allowedGateways to explicitly authorize outbound access.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Gateway Id to be allowed."
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "common.PaginatedResponse": {
+      "properties": {
+        "continuationToken": {
+          "type": "string",
+          "description": "The token for the next result set batch. If there are no more records, it's removed from the response."
+        },
+        "continuationUri": {
+          "type": "string",
+          "description": "The URI of the next result set batch. If there are no more records, it's removed from the response."
+        }
+      }
+    },
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "$ref": "#/definitions/common.ErrorRelatedResource"
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    }
+  }
+}

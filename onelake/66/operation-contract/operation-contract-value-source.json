@@ -1,0 +1,97 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "OneLake",
+  "spotultra_id": "66",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:workspace",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "ruling:C-DELTA-WORKSPACE",
+      "reason": "The OneLake table endpoint's workspace segment is a workspace id; fabric/106 is the designated OneLake workspace discovery source."
+    },
+    {
+      "member": "path_parameters:item",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/343",
+        "collection": "/v1/workspaces/{workspaceId}/items",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "select_by": [
+          {
+            "member": "response:value[].type",
+            "enum_ref": 8,
+            "filter": "query_parameters:type"
+          }
+        ],
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspace"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/344",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspace",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ],
+            "basis": "ruling:HC-ONELAKE-ITEM-NAME",
+            "reason": "The OneLake table API names the Fabric item within its workspace; the workspace may be given by GUID. An item created by fabric/344 is in the workspace 344 was called on, so the path's workspace is that workspace's id."
+          }
+        ]
+      },
+      "basis": "ruling:C-DELTA-ITEM",
+      "reason": "The OneLake table endpoint's item segment is the id of an item in that workspace; the workspace's generic items collection lists them."
+    },
+    {
+      "member": "path_parameters:table",
+      "required": true,
+      "kind": "gap",
+      "gap": "composed-identity",
+      "basis": "ruling:C-DELTA-TABLE",
+      "reason": "A Unity Catalog table is addressed by its full name (catalog.schema.table). The tables list returns the three parts separately and no single member holds the full name, so the value is composed rather than copied."
+    }
+  ]
+}

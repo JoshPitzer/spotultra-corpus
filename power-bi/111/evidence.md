@@ -1,0 +1,32 @@
+---
+plane: PowerBI
+spotultra_id: "111"
+operation_id: Datasets_RefreshDataset
+capability: semantic-models/dataset-refresh/refresh
+method: POST
+path: /v1.0/myorg/datasets/{datasetId}/refreshes
+host: api.powerbi.com
+is_write: true
+document: evidence
+---
+
+# PowerBI 111 — Datasets_RefreshDataset
+
+## Spec source
+
+`tools/sources/authoring/semantic-models/actions/dataset-refresh.json` — the operation located by `"x-spotultra-spotultra-id": "111"` on the PowerBI plane.
+
+## Documentation sources
+
+### `tools/sources/authoring/semantic-models/actions/dataset-refresh.json` (spec record)
+
+Required Scope: Dataset.ReadWrite.All. (`paths["/v1.0/myorg/datasets/{datasetId}/refreshes"]["post"].description`)
+
+### https://learn.microsoft.com/en-us/rest/api/power-bi/datasets/refresh-dataset
+
+Triggers a refresh for the specified dataset from My workspace. An enhanced refresh is triggered only if a request payload other than `notifyOption` is set.
+Limitations: for Shared capacities, a maximum of eight requests per day, including refreshes executed by using scheduled refresh, can be initiated. For Shared capacities, only `notifyOption` can be specified in the request body. Enhanced refresh is not supported for shared capacities. For enhanced refresh, `notifyOption` is not required and must be excluded from the request body; however, one or more parameters other than `notifyOption` are required. For Premium capacities, the maximum requests per day is only limited by the available resources in the capacity; if overloaded, refreshes are throttled until load reduces, and the refresh fails if throttling exceeds 1 hour.
+Interface: `POST https://api.powerbi.com/v1.0/myorg/datasets/{datasetId}/refreshes`.
+URI parameter: `datasetId` (path, required, string) — the dataset ID.
+Request body (`DatasetRefreshRequest`, optional): `notifyOption` (NoNotification, MailOnFailure, MailOnCompletion — not applicable to enhanced refreshes or service-principal calls), `type` (Full, ClearValues, Calculate, DataOnly, Automatic, Defragment), `commitMode` (Transactional, PartialBatch), `maxParallelism`, `retryCount`, `objects` (array of table/partition targets), `applyRefreshPolicy`, `effectiveDate`, `timeout` (pattern `hh:mm:ss`; total duration including retries cannot exceed 24 hours).
+Response: 202 Accepted, with headers `x-ms-request-id` (the `refreshId`, returned only if a payload other than `notifyOption` is set) and `Location` (the full URI for getting refresh execution details or cancelling refresh, same condition).

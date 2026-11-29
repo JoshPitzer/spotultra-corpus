@@ -1,0 +1,122 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "370",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:itemId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/343",
+        "collection": "/v1/workspaces/{workspaceId}/items",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "select_by": [
+          {
+            "member": "response:value[].type",
+            "enum_ref": 8,
+            "filter": "query_parameters:type"
+          }
+        ],
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/344",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:jobType",
+      "required": true,
+      "kind": "gap",
+      "gap": "allowed-values-not-in-contract",
+      "basis": "ruling:C-JOB-TYPE",
+      "reason": "The corpus states no list of job types. Its only example values are DefaultJob and Execute, and the job segments of the type-specific URLs (execute, sparkjob, tableMaintenance, refreshMaterializedLakeViews, applyChanges, refreshGraph) are URL aliases, not documented values of this input. A person cannot state the service's value. The only observed values are on an item's own past job instances (fabric/367 jobType); using them would be a coverage decision, not evidence."
+    },
+    {
+      "member": "body:executionData",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:parameters[].name",
+      "required": false,
+      "kind": "person",
+      "existing": "job-parameter",
+      "basis": "ruling:M-EXISTING-RUN-PARAMETER",
+      "reason": "The value names an existing parameter of the item being run (for example a notebook parameter). No corpus operation lists them; the person states it exactly."
+    },
+    {
+      "member": "body:parameters[].type",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 93
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:parameters[].value",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    }
+  ]
+}

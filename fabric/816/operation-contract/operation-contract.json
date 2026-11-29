@@ -1,0 +1,493 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "816",
+  "operation": "BackgroundJobs_ScheduleExecute",
+  "method": "POST",
+  "path": "/v1/workspaces/{workspaceId}/copyJobs/{copyJobId}/jobs/execute/schedules",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "copyJobId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "body": {
+    "required": true,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "enabled",
+        "type": "boolean",
+        "required": true
+      },
+      {
+        "name": "configuration.type",
+        "type": "string",
+        "required": true,
+        "enum_ref": 256
+      },
+      {
+        "name": "configuration.startDateTime",
+        "type": "string",
+        "required": true,
+        "format": "date-time"
+      },
+      {
+        "name": "configuration.endDateTime",
+        "type": "string",
+        "required": true,
+        "format": "date-time"
+      },
+      {
+        "name": "configuration.localTimeZoneId",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "configuration.interval",
+        "type": "integer",
+        "required": false,
+        "format": "int32",
+        "minimum": 1,
+        "maximum": 5270400
+      },
+      {
+        "name": "configuration.times",
+        "type": "array",
+        "required": false,
+        "min_items": 1,
+        "max_items": 100,
+        "items": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "configuration.recurrence",
+        "type": "integer",
+        "required": false,
+        "format": "int32",
+        "minimum": 1,
+        "maximum": 12
+      },
+      {
+        "name": "configuration.occurrence.occurrenceType",
+        "type": "string",
+        "required": false,
+        "enum_ref": 383
+      },
+      {
+        "name": "configuration.occurrence.dayOfMonth",
+        "type": "integer",
+        "required": false,
+        "format": "int32",
+        "minimum": 1,
+        "maximum": 31
+      },
+      {
+        "name": "configuration.occurrence.weekIndex",
+        "type": "string",
+        "required": false,
+        "enum_ref": 384
+      },
+      {
+        "name": "configuration.occurrence.weekday",
+        "type": "string",
+        "required": false,
+        "enum_ref": 267
+      },
+      {
+        "name": "configuration.weekdays",
+        "type": "array",
+        "required": false,
+        "min_items": 1,
+        "max_items": 7,
+        "items": {
+          "type": "string",
+          "enum_ref": 267
+        }
+      }
+    ],
+    "discriminators": [
+      {
+        "path": "configuration.type",
+        "ownership": "person_owned",
+        "branches": [
+          {
+            "value": "Cron",
+            "members": [
+              "configuration.interval"
+            ],
+            "required": [
+              "configuration.interval"
+            ]
+          },
+          {
+            "value": "Daily",
+            "members": [
+              "configuration.times"
+            ],
+            "required": [
+              "configuration.times"
+            ]
+          },
+          {
+            "value": "Monthly",
+            "members": [
+              "configuration.recurrence",
+              "configuration.occurrence.occurrenceType",
+              "configuration.times"
+            ],
+            "required": [
+              "configuration.recurrence",
+              "configuration.occurrence.occurrenceType",
+              "configuration.times"
+            ]
+          },
+          {
+            "value": "Weekly",
+            "members": [
+              "configuration.times",
+              "configuration.weekdays"
+            ],
+            "required": [
+              "configuration.times",
+              "configuration.weekdays"
+            ]
+          }
+        ]
+      },
+      {
+        "path": "configuration.occurrence.occurrenceType",
+        "ownership": "person_owned",
+        "scope": {
+          "path": "configuration.type",
+          "values": [
+            "Monthly"
+          ]
+        },
+        "branches": [
+          {
+            "value": "DayOfMonth",
+            "members": [
+              "configuration.occurrence.dayOfMonth"
+            ],
+            "required": [
+              "configuration.occurrence.dayOfMonth"
+            ]
+          },
+          {
+            "value": "OrdinalWeekday",
+            "members": [
+              "configuration.occurrence.weekIndex",
+              "configuration.occurrence.weekday"
+            ],
+            "required": [
+              "configuration.occurrence.weekIndex",
+              "configuration.occurrence.weekday"
+            ]
+          }
+        ]
+      }
+    ],
+    "required_wrappers": [
+      {
+        "path": "configuration",
+        "when": "always"
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 201,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "id",
+            "type": "string",
+            "always_present": true,
+            "format": "uuid"
+          },
+          {
+            "name": "enabled",
+            "type": "boolean",
+            "always_present": true
+          },
+          {
+            "name": "createdDateTime",
+            "type": "string",
+            "always_present": false,
+            "format": "date-time"
+          },
+          {
+            "name": "configuration.type",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 44
+          },
+          {
+            "name": "configuration.startDateTime",
+            "type": "string",
+            "always_present": false,
+            "format": "date-time"
+          },
+          {
+            "name": "configuration.endDateTime",
+            "type": "string",
+            "always_present": false,
+            "format": "date-time"
+          },
+          {
+            "name": "configuration.localTimeZoneId",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "owner.id",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "owner.displayName",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "owner.type",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 21
+          },
+          {
+            "name": "configuration.interval",
+            "type": "integer",
+            "always_present": false,
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 5270400
+          },
+          {
+            "name": "configuration.times",
+            "type": "array",
+            "always_present": false,
+            "min_items": 1,
+            "max_items": 100,
+            "items": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "configuration.recurrence",
+            "type": "integer",
+            "always_present": false,
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 12
+          },
+          {
+            "name": "configuration.occurrence.occurrenceType",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 385
+          },
+          {
+            "name": "configuration.occurrence.dayOfMonth",
+            "type": "integer",
+            "always_present": false,
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 31
+          },
+          {
+            "name": "configuration.occurrence.weekIndex",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 386
+          },
+          {
+            "name": "configuration.occurrence.weekday",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 152
+          },
+          {
+            "name": "configuration.weekdays",
+            "type": "array",
+            "always_present": false,
+            "min_items": 1,
+            "max_items": 7,
+            "items": {
+              "type": "string",
+              "enum_ref": 152
+            }
+          },
+          {
+            "name": "owner.groupDetails.groupType",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 379
+          },
+          {
+            "name": "owner.servicePrincipalDetails.aadAppId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "owner.servicePrincipalProfileDetails.parentPrincipal",
+            "type": "object",
+            "always_present": false,
+            "recursive": true
+          },
+          {
+            "name": "owner.userDetails.userPrincipalName",
+            "type": "string",
+            "always_present": false
+          }
+        ],
+        "discriminators": [
+          {
+            "path": "configuration.type",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "Cron",
+                "members": [
+                  "configuration.interval"
+                ],
+                "required": [
+                  "configuration.interval"
+                ]
+              },
+              {
+                "value": "Daily",
+                "members": [
+                  "configuration.times"
+                ],
+                "required": [
+                  "configuration.times"
+                ]
+              },
+              {
+                "value": "Monthly",
+                "members": [
+                  "configuration.recurrence",
+                  "configuration.occurrence.occurrenceType",
+                  "configuration.times"
+                ],
+                "required": [
+                  "configuration.recurrence",
+                  "configuration.occurrence.occurrenceType",
+                  "configuration.times"
+                ]
+              },
+              {
+                "value": "Weekly",
+                "members": [
+                  "configuration.times",
+                  "configuration.weekdays"
+                ],
+                "required": [
+                  "configuration.times",
+                  "configuration.weekdays"
+                ]
+              }
+            ]
+          },
+          {
+            "path": "configuration.occurrence.occurrenceType",
+            "ownership": "derived",
+            "scope": {
+              "path": "configuration.type",
+              "values": [
+                "Monthly"
+              ]
+            },
+            "branches": [
+              {
+                "value": "DayOfMonth",
+                "members": [
+                  "configuration.occurrence.dayOfMonth"
+                ],
+                "required": [
+                  "configuration.occurrence.dayOfMonth"
+                ]
+              },
+              {
+                "value": "OrdinalWeekday",
+                "members": [
+                  "configuration.occurrence.weekIndex",
+                  "configuration.occurrence.weekday"
+                ],
+                "required": [
+                  "configuration.occurrence.weekIndex",
+                  "configuration.occurrence.weekday"
+                ]
+              }
+            ]
+          },
+          {
+            "path": "owner.type",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "EntireTenant",
+                "members": [],
+                "required": []
+              },
+              {
+                "value": "Group",
+                "members": [
+                  "owner.groupDetails.groupType"
+                ],
+                "required": []
+              },
+              {
+                "value": "ServicePrincipal",
+                "members": [
+                  "owner.servicePrincipalDetails.aadAppId"
+                ],
+                "required": []
+              },
+              {
+                "value": "ServicePrincipalProfile",
+                "members": [
+                  "owner.servicePrincipalProfileDetails.parentPrincipal"
+                ],
+                "required": []
+              },
+              {
+                "value": "User",
+                "members": [
+                  "owner.userDetails.userPrincipalName"
+                ],
+                "required": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

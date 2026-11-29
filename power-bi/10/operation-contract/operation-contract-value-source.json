@@ -1,0 +1,66 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "10",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "body:capacityMigrationAssignments[].workspacesToAssign",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/28",
+        "collection": "/v1.0/myorg/admin/groups",
+        "scope": "tenant",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].logAnalyticsWorkspace.resourceGroup",
+          "response:value[].logAnalyticsWorkspace.resourceName",
+          "response:value[].state"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip",
+          "page_size": 5000
+        }
+      },
+      "basis": "ruling:R-PBI-WORKSPACES-ADMIN",
+      "reason": "Each element identifies a Power BI workspace for an admin operation; the admin groups list matches the consumer's admin scope.",
+      "many": {
+        "element": "each element",
+        "fill": "either"
+      }
+    },
+    {
+      "member": "body:capacityMigrationAssignments[].targetCapacityObjectId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/9",
+        "collection": "/v1.0/myorg/admin/capacities",
+        "scope": "tenant",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].sku",
+          "response:value[].region"
+        ],
+        "paging": {
+          "by": "none"
+        }
+      },
+      "basis": "ruling:R-PBI-CAPACITY-ADMIN",
+      "reason": "The target capacity id identifies a capacity for an admin migration; the admin capacities list matches the consumer's admin scope.",
+      "many": {
+        "element": "each capacityMigrationAssignments[] element's targetCapacityObjectId",
+        "fill": "either"
+      }
+    }
+  ]
+}

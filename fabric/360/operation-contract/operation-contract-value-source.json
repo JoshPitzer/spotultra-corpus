@@ -1,0 +1,169 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "360",
+  "rules": "value-source-rules.json",
+  "choices": [
+    {
+      "at": "body:recipient",
+      "choose": "exactly_one",
+      "applies": "always",
+      "selected_by": {
+        "member": "body:recipient.type",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "ServicePrincipal",
+          "members": [
+            "body:recipient.principalId",
+            "body:recipient.tenantId"
+          ],
+          "required": [
+            "body:recipient.principalId",
+            "body:recipient.tenantId"
+          ]
+        },
+        {
+          "value": "User",
+          "members": [
+            "body:recipient.userPrincipalName",
+            "body:recipient.tenantId"
+          ],
+          "required": [
+            "body:recipient.userPrincipalName"
+          ]
+        }
+      ],
+      "basis": "contract:discriminators"
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:itemId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/343",
+        "collection": "/v1/workspaces/{workspaceId}/items",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "select_by": [
+          {
+            "member": "response:value[].type",
+            "enum_ref": 8,
+            "filter": "query_parameters:type"
+          }
+        ],
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/344",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:paths",
+      "required": true,
+      "kind": "person",
+      "existing": "onelake-path",
+      "basis": "ruling:M-EXISTING-ONELAKE-PATH",
+      "reason": "The value names an existing OneLake file, folder or table location. No corpus operation lists OneLake paths, so no list can confirm it; the person states it exactly, and it is never composed or guessed.",
+      "form": {
+        "evidence": "A valid path to an external data share must start with \"Files/\" or \"Tables/\".",
+        "named": "onelake-item-path"
+      }
+    },
+    {
+      "member": "body:recipient.type",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 298
+      },
+      "basis": "rule:enum-ref",
+      "meanings": {
+        "User": [
+          "person",
+          "people"
+        ]
+      }
+    },
+    {
+      "member": "body:recipient.principalId",
+      "required": false,
+      "kind": "gap",
+      "gap": "external:microsoft-entra",
+      "basis": "ruling:N-B-ENTRA",
+      "reason": "The value is a Microsoft Entra object, application, tenant or principal id. Entra directory objects are not owned by any operation in this corpus, and none of these inputs accepts a sign-in name instead."
+    },
+    {
+      "member": "body:recipient.tenantId",
+      "required": false,
+      "kind": "gap",
+      "gap": "external:microsoft-entra",
+      "basis": "ruling:N-B-ENTRA",
+      "reason": "The value is a Microsoft Entra object, application, tenant or principal id. Entra directory objects are not owned by any operation in this corpus, and none of these inputs accepts a sign-in name instead."
+    },
+    {
+      "member": "body:recipient.userPrincipalName",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "679",
+  "rules": "value-source-rules.json",
+  "content": [
+    {
+      "input": "body:definition",
+      "handed_over_by": [
+        {
+          "operation": "fabric/678",
+          "returns": "response:definition",
+          "carries": [
+            {
+              "input": "body:definition.format",
+              "from_producer": "query_parameters:format"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "service_refusals": [
+    {
+      "member": "body:definition.format",
+      "values": [
+        "PaginatedReportDefinition"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Send definition.parts and leave definition.format out.",
+      "evidence": "fabric/679 evidence.md, Service behaviour: on 2026-11-27 (UTC) this operation was sent with definition.format PaginatedReportDefinition and one InlineBase64 RDL part, on two paginated reports. Both answered 400 with errorCode InvalidDefinitionFormat and the message \"Requested item definition format is invalid\". The same requests with only definition.format left out were refused for their RDL instead."
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:paginatedReportId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/555",
+        "collection": "/v1/workspaces/{workspaceId}/paginatedReports",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/677",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "query_parameters:updateMetadata",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:definition.format",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 309
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:definition.parts[].path",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "The paginated report part path (e.g., `ContosoReport.rdl`, `.platform`)."
+      }
+    },
+    {
+      "member": "body:definition.parts[].payload",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "encoded": {
+        "as": "base64",
+        "when": {
+          "member": "body:definition.parts[].payloadType",
+          "values": [
+            "InlineBase64"
+          ]
+        }
+      }
+    },
+    {
+      "member": "body:definition.parts[].payloadType",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 272
+      },
+      "basis": "rule:enum-ref"
+    }
+  ]
+}

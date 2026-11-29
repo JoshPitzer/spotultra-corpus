@@ -1,0 +1,1326 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — gateways / gateways",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for gateways operations in the gateways API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/gateways": {
+      "get": {
+        "summary": "Returns a list of all gateways the user has permission for, including on-premises, on-premises (personal mode), and virtual network gateways.",
+        "description": "## Permissions\n\nThe caller must have permissions for the gateway.\n\n## Required Delegated Scopes\n\nGateway.Read.All or Gateway.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Gateways"
+        ],
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "operationId": "Gateways_ListGateways",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK. The operation was successful.",
+            "schema": {
+              "$ref": "#/definitions/gateways.ListGatewaysResponse"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* UnknownError - An error occurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "68",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/gateways"
+      },
+      "post": {
+        "summary": "Creates a gateway.",
+        "description": "## Required Delegated Scopes\n\nGateway.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Gateways"
+        ],
+        "operationId": "Gateways_CreateGateway",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "createGatewayRequest",
+            "description": "The request payload for creating the gateway",
+            "schema": {
+              "$ref": "#/definitions/gateways.CreateGatewayRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created. The operation was successful.",
+            "schema": {
+              "$ref": "#/definitions/gateways.Gateway"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* DuplicateGatewayName - The gateway name is already in use.\n\n* InvalidCapacityState - The Capacity's state is invalid.\n\n* InvalidCapacitySKU - The Capacity's SKU is invalid.\n\n* PowerPlatformVirtualNetworkSubnetNotConfiguredForDelegation - The Power Platform virtual network is not configured for delegation.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "create",
+        "x-spotultra-spotultra-id": "69",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/gateways",
+        "x-spotultra-required-wrappers": [
+          "virtualNetworkAzureResource"
+        ]
+      }
+    },
+    "/v1.0/myorg/gateways": {
+      "get": {
+        "tags": [
+          "Gateways"
+        ],
+        "summary": "Returns a list of gateways for which the user is an admin.",
+        "description": "\n## Permissions\n\nThe user must have gateway admin permissions.\n\n## Required Scope\n\nDataset.ReadWrite.All or Dataset.Read.All\n\n## Limitations\n\nVirtual network (VNet) gateways aren't supported.\n<br><br>",
+        "operationId": "Gateways_GetGateways",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Gateways"
+            },
+            "x-spotultra-result-collection": {
+              "collection_path": "value"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "121",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/gateways"
+      }
+    },
+    "/v1/gateways/{gatewayId}": {
+      "get": {
+        "summary": "Get gateway by ID.",
+        "description": "## Permissions\n\nThe caller must have permissions for the gateway.\n\n## Required Delegated Scopes\n\nGateway.Read.All or Gateway.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Gateways"
+        ],
+        "operationId": "Gateways_GetGateway",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "gatewayId",
+            "description": "The ID of the gateway.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK. The operation was successful.",
+            "schema": {
+              "$ref": "#/definitions/gateways.Gateway"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* EntityNotFound - The requested resource could not be found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get",
+        "x-spotultra-spotultra-id": "71",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/gateways/{gatewayId}"
+      },
+      "patch": {
+        "summary": "Updates gateway by ID.",
+        "description": "## Permissions\n\nThe caller must have admin permission for the gateway.\n\n## Required Delegated Scopes\n\nGateway.ReadWrite.All\n\n## Throttling limits\n\n| Limit Type | Value |\n|-|-|\n| [Unified Quota for Platform APIs](https://learn.microsoft.com/en-us/rest/api/fabric/articles/throttling#how-the-quota-model-works) | 500 calls/min |\n| API limit | 50 calls/min |\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Gateways"
+        ],
+        "operationId": "Gateways_UpdateGateway",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "gatewayId",
+            "description": "The ID of the gateway.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "updateGatewayRequest",
+            "description": "The request payload for updating the gateway",
+            "schema": {
+              "$ref": "#/definitions/gateways.UpdateGatewayRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK. The operation was successful.",
+            "schema": {
+              "$ref": "#/definitions/gateways.Gateway"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* UnknownError - An error occurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "update",
+        "x-spotultra-spotultra-id": "72",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/gateways/{gatewayId}"
+      },
+      "delete": {
+        "summary": "Delete gateway by ID.",
+        "description": "## Permissions\n\nThe caller must have admin permission for the gateway.\n\n## Required Delegated Scopes\n\nGateway.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Gateways"
+        ],
+        "operationId": "Gateways_DeleteGateway",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "gatewayId",
+            "description": "The ID of the gateway.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* EntityNotFound - The requested resource could not be found.\n\n* InsufficientPermissionsToManageGateway - The caller has insufficient permissions to manage this gateway.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "delete",
+        "x-spotultra-spotultra-id": "70",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/gateways/{gatewayId}"
+      }
+    },
+    "/v1.0/myorg/gateways/{gatewayId}": {
+      "get": {
+        "tags": [
+          "Gateways"
+        ],
+        "summary": "Returns the specified gateway.",
+        "description": "\n## Permissions\n\nThe user must have gateway admin permissions.\n\n## Required Scope\n\nDataset.ReadWrite.All or Dataset.Read.All\n\n## Limitations\n\nVirtual network (VNet) gateways aren't supported.\n<br><br>",
+        "operationId": "Gateways_GetGateway",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "gatewayId",
+            "in": "path",
+            "description": "The gateway ID. When using a gateway cluster, the gateway ID refers to the primary (first) gateway in the cluster. In such cases, gateway ID is similar to gateway cluster ID.",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Gateway"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "get",
+        "x-spotultra-spotultra-id": "122",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/gateways/{gatewayId}"
+      }
+    },
+    "/v1/gateways/{gatewayId}/checkStatus": {
+      "post": {
+        "summary": "Checks the status of the specified gateway.",
+        "description": "This API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\n## Permissions\n\nThe caller must have permission for the gateway.\n\n## Required Delegated Scopes\n\nGateway.Read.All or Gateway.ReadWrite.All\n\n## Throttling limits\n\n| Limit Type | Value |\n|-|-|\n| [Unified Quota for Platform APIs](https://learn.microsoft.com/en-us/rest/api/fabric/articles/throttling#how-the-quota-model-works) | 500 calls/min |\n| API limit | 10 calls/min |\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Gateways"
+        ],
+        "operationId": "Gateways_CheckGatewayStatus",
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "gatewayId",
+            "description": "The ID of the gateway.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/gateways.GatewayStatusResponse"
+            }
+          },
+          "202": {
+            "description": "Request accepted, status check is in progress.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status. Can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID. Can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* EntityNotFound - The requested resource could not be found.\n\n* InsufficientPermissionsToManageGateway - The caller has insufficient permissions to manage this gateway.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "check-status",
+        "x-spotultra-spotultra-id": "73",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/gateways/{gatewayId}/checkStatus",
+        "x-spotultra-effect": "read"
+      }
+    },
+    "/v1/gateways/{gatewayId}/restart": {
+      "post": {
+        "summary": "Restarts the specified gateway.",
+        "description": "This API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\n## Permissions\n\nThe caller must have admin permission for the gateway.\n\n## Required Delegated Scopes\n\nGateway.ReadWrite.All\n\n## Limitations\n\nThis operation is only supported for vnet data gateway.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Gateways"
+        ],
+        "operationId": "Gateways_RestartGateway",
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "gatewayId",
+            "description": "The ID of the gateway.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully restarted."
+          },
+          "202": {
+            "description": "Accepted. Gateway restart operation has been initiated.",
+            "headers": {
+              "Location": {
+                "description": "The URI to call to fetch status on the execution job.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID. Can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "Number of seconds to wait before next call to fetch the status."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* EntityNotFound - The requested resource could not be found.\n\n* InsufficientPermissionsToManageGateway - The caller has insufficient permissions to manage this gateway.\n\n* UnsupportedGatewayType - This operation is not supported for on-premise data gateways.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "restart",
+        "x-spotultra-spotultra-id": "78",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/gateways/{gatewayId}/restart"
+      }
+    },
+    "/v1/gateways/{gatewayId}/shutdown": {
+      "post": {
+        "summary": "Shuts down the specified gateway.",
+        "description": "This API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\n## Permissions\n\nThe caller must have admin permission for the gateway.\n\n## Required Delegated Scopes\n\nGateway.ReadWrite.All\n\n## Limitations\n\nThis operation is only supported for vnet data gateway.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Gateways"
+        ],
+        "operationId": "Gateways_ShutdownGateway",
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "gatewayId",
+            "description": "The ID of the gateway.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully shutdown."
+          },
+          "202": {
+            "description": "Accepted. Gateway shutdown operation has been initiated.",
+            "headers": {
+              "Location": {
+                "description": "The URI to call to fetch status on the execution job.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID. Can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "Number of seconds to wait before next call to fetch the status."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* EntityNotFound - The requested resource could not be found.\n\n* InsufficientPermissionsToManageGateway - The caller has insufficient permissions to manage this gateway.\n\n* UnsupportedGatewayType - This operation is not supported for on-premise data gateways.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "shutdown",
+        "x-spotultra-spotultra-id": "84",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/gateways/{gatewayId}/shutdown"
+      }
+    }
+  },
+  "definitions": {
+    "Gateways": {
+      "description": "The OData response wrapper for a list of Power BI gateways",
+      "properties": {
+        "@odata.context": {
+          "type": "string",
+          "x-spotultra-name-semantics": "literal"
+        },
+        "value": {
+          "type": "array",
+          "description": "The list of gateways",
+          "items": {
+            "$ref": "#/definitions/Gateway"
+          }
+        }
+      }
+    },
+    "Gateway": {
+      "required": [
+        "id"
+      ],
+      "description": "A Power BI gateway",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The gateway ID. When using a gateway cluster, the gateway ID refers to the primary (first) gateway in the cluster and is similar to the gateway cluster ID."
+        },
+        "name": {
+          "type": "string",
+          "description": "The gateway name"
+        },
+        "type": {
+          "type": "string",
+          "description": "The gateway type"
+        },
+        "gatewayAnnotation": {
+          "type": "string",
+          "description": "Gateway metadata in JSON format"
+        },
+        "publicKey": {
+          "$ref": "#/definitions/GatewayPublicKey"
+        },
+        "gatewayStatus": {
+          "type": "string",
+          "description": "The gateway connectivity status"
+        }
+      }
+    },
+    "GatewayPublicKey": {
+      "description": "A Power BI gateway public key",
+      "properties": {
+        "exponent": {
+          "type": "string",
+          "description": "The public key exponent"
+        },
+        "modulus": {
+          "type": "string",
+          "description": "The public key modulus"
+        }
+      }
+    },
+    "gateways.ListGatewaysResponse": {
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "A list of gateways returned.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/gateways.Gateway"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "gateways.Gateway": {
+      "required": [
+        "id",
+        "type"
+      ],
+      "type": "object",
+      "description": "The base object of gateway.",
+      "discriminator": "type",
+      "properties": {
+        "id": {
+          "description": "The object ID of the gateway.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "type": {
+          "$ref": "#/definitions/gateways.GatewayType"
+        }
+      }
+    },
+    "gateways.OnPremisesGateway": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/gateways.Gateway"
+        }
+      ],
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "description": "The display name of the on-premises gateway."
+        },
+        "loadBalancingSetting": {
+          "$ref": "#/definitions/gateways.LoadBalancingSetting"
+        },
+        "numberOfMemberGateways": {
+          "type": "integer",
+          "description": "The number of gateway members in the on-premises gateway."
+        },
+        "publicKey": {
+          "$ref": "#/definitions/gateways.PublicKey"
+        },
+        "version": {
+          "type": "string",
+          "description": "The version of the installed primary gateway member."
+        },
+        "allowCloudConnectionRefresh": {
+          "type": "boolean",
+          "description": "Whether to allow cloud connections to refresh through this on-premises gateway. True - Allow, False - Do not allow."
+        },
+        "allowCustomConnectors": {
+          "type": "boolean",
+          "description": "Whether to allow custom connectors to be used with this on-premises gateway. True - Allow, False - Do not allow."
+        }
+      },
+      "x-ms-discriminator-value": "OnPremises"
+    },
+    "gateways.OnPremisesGatewayPersonal": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/gateways.Gateway"
+        }
+      ],
+      "properties": {
+        "publicKey": {
+          "$ref": "#/definitions/gateways.PublicKey"
+        },
+        "version": {
+          "type": "string",
+          "description": "The version of the gateway."
+        }
+      },
+      "x-ms-discriminator-value": "OnPremisesPersonal"
+    },
+    "gateways.VirtualNetworkGateway": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/gateways.Gateway"
+        }
+      ],
+      "properties": {
+        "capacityId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The object ID of the Fabric license capacity."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The display name of the virtual network gateway."
+        },
+        "inactivityMinutesBeforeSleep": {
+          "type": "integer",
+          "description": "The minutes of inactivity before the virtual network gateway goes into auto-sleep."
+        },
+        "maxMemberGatewayCount": {
+          "type": "integer",
+          "description": "The maximum number of member gateways. A number between 1 and 11."
+        },
+        "minMemberGatewayCount": {
+          "type": "integer",
+          "description": "The minimum number of member gateways. A number between 1 and 11."
+        },
+        "numberOfMemberGateways": {
+          "type": "integer",
+          "description": "The number of member gateways. A number between 1 and 11."
+        },
+        "virtualNetworkAzureResource": {
+          "$ref": "#/definitions/gateways.VirtualNetworkAzureResource"
+        }
+      },
+      "x-ms-discriminator-value": "VirtualNetwork"
+    },
+    "gateways.StreamingVirtualNetworkGateway": {
+      "description": "A streaming virtual network gateway.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/gateways.Gateway"
+        }
+      ],
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "description": "The display name of the streaming virtual network gateway."
+        },
+        "virtualNetworkAzureResource": {
+          "$ref": "#/definitions/gateways.VirtualNetworkAzureResource"
+        }
+      },
+      "x-ms-discriminator-value": "StreamingVirtualNetwork"
+    },
+    "gateways.PublicKey": {
+      "description": "The public key of the on-premises gateway.",
+      "type": "object",
+      "properties": {
+        "exponent": {
+          "type": "string",
+          "description": "The exponent of the public key."
+        },
+        "modulus": {
+          "type": "string",
+          "description": "The modulus of the public key."
+        }
+      }
+    },
+    "gateways.VirtualNetworkAzureResource": {
+      "description": "The properties of a Virtual Network Azure resource",
+      "type": "object",
+      "properties": {
+        "subscriptionId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The subscription ID"
+        },
+        "resourceGroupName": {
+          "type": "string",
+          "description": "The name of the resource group"
+        },
+        "virtualNetworkName": {
+          "type": "string",
+          "description": "The name of the virtual network"
+        },
+        "subnetName": {
+          "type": "string",
+          "description": "The name of the subnet"
+        }
+      }
+    },
+    "gateways.LoadBalancingSetting": {
+      "description": "The load balancing setting of the gateway cluster. Additional load balancing settings may be added over time.",
+      "type": "string",
+      "enum": [
+        "Failover",
+        "DistributeEvenly"
+      ],
+      "x-ms-enum": {
+        "name": "LoadBalancingSetting",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Failover",
+            "description": "Requests will be sent to the first available gateway cluster member."
+          },
+          {
+            "value": "DistributeEvenly",
+            "description": "Requests will be distributed evenly among all enabled gateway cluster members."
+          }
+        ]
+      }
+    },
+    "gateways.GatewayType": {
+      "type": "string",
+      "description": "The type of the gateway. Additional gateway types may be added over time.",
+      "enum": [
+        "OnPremises",
+        "OnPremisesPersonal",
+        "VirtualNetwork",
+        "StreamingVirtualNetwork"
+      ],
+      "x-ms-enum": {
+        "name": "GatewayType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "OnPremises",
+            "description": "The on-premises gateway."
+          },
+          {
+            "value": "OnPremisesPersonal",
+            "description": "The on-premises gateway (personal mode)."
+          },
+          {
+            "value": "VirtualNetwork",
+            "description": "The virtual network gateway."
+          },
+          {
+            "value": "StreamingVirtualNetwork",
+            "description": "The streaming virtual network gateway."
+          }
+        ]
+      }
+    },
+    "common.PaginatedResponse": {
+      "properties": {
+        "continuationToken": {
+          "type": "string",
+          "description": "The token for the next result set batch. If there are no more records, it's removed from the response."
+        },
+        "continuationUri": {
+          "type": "string",
+          "description": "The URI of the next result set batch. If there are no more records, it's removed from the response."
+        }
+      }
+    },
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "$ref": "#/definitions/common.ErrorRelatedResource"
+        },
+        "parameters": {
+          "description": "Structured parameters providing additional machine-readable context about the error.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorParameter"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "gateways.CreateGatewayRequest": {
+      "required": [
+        "type"
+      ],
+      "type": "object",
+      "description": "The base object of create gateway request.",
+      "discriminator": "type",
+      "properties": {
+        "type": {
+          "description": "The type of the gateway to create. This operation creates only virtual network gateway types.",
+          "type": "string",
+          "enum": [
+            "StreamingVirtualNetwork",
+            "VirtualNetwork"
+          ],
+          "x-ms-enum": {
+            "name": "CreateGatewayType",
+            "modelAsString": false,
+            "values": [
+              {
+                "value": "StreamingVirtualNetwork",
+                "description": "The streaming virtual network gateway."
+              },
+              {
+                "value": "VirtualNetwork",
+                "description": "The virtual network gateway."
+              }
+            ]
+          }
+        }
+      }
+    },
+    "gateways.CreateStreamingVirtualNetworkGatewayRequest": {
+      "description": "Creates a streaming virtual network gateway.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/gateways.CreateGatewayRequest"
+        }
+      ],
+      "required": [
+        "displayName",
+        "virtualNetworkAzureResource"
+      ],
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "description": "The display name of the streaming virtual network gateway. Maximum length is 200 characters."
+        },
+        "virtualNetworkAzureResource": {
+          "$ref": "#/definitions/gateways.VirtualNetworkAzureResource"
+        }
+      },
+      "x-ms-discriminator-value": "StreamingVirtualNetwork"
+    },
+    "gateways.CreateVirtualNetworkGatewayRequest": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/gateways.CreateGatewayRequest"
+        }
+      ],
+      "required": [
+        "capacityId",
+        "displayName",
+        "inactivityMinutesBeforeSleep",
+        "virtualNetworkAzureResource"
+      ],
+      "properties": {
+        "capacityId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The object ID of the Fabric license capacity."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The display name of the virtual network gateway. Maximum length is 200 characters."
+        },
+        "inactivityMinutesBeforeSleep": {
+          "type": "integer",
+          "description": "The minutes of inactivity before the virtual network gateway goes into auto-sleep. Must be one of the following values: 30, 60, 90, 120, 150, 240, 360, 480, 720, 1440."
+        },
+        "virtualNetworkAzureResource": {
+          "$ref": "#/definitions/gateways.VirtualNetworkAzureResource"
+        },
+        "maxMemberGatewayCount": {
+          "type": "integer",
+          "description": "The maximum number of member gateways. A number between 1 and 9. Cannot be used together with numberOfMemberGateways. minMemberGatewayCount must also be specified. maxMemberGatewayCount value must be greater than or equal to minMemberGatewayCount value."
+        },
+        "minMemberGatewayCount": {
+          "type": "integer",
+          "description": "The minimum number of member gateways. A number between 1 and 9. Cannot be used together with numberOfMemberGateways. maxMemberGatewayCount must also be specified. minMemberGatewayCount value must be less than or equal to maxMemberGatewayCount value."
+        },
+        "numberOfMemberGateways": {
+          "type": "integer",
+          "description": "The number of member gateways. A number between 1 and 9. Cannot be used together with maxMemberGatewayCount and minMemberGatewayCount."
+        }
+      },
+      "x-ms-discriminator-value": "VirtualNetwork"
+    },
+    "gateways.UpdateGatewayRequest": {
+      "required": [
+        "type"
+      ],
+      "type": "object",
+      "description": "The base object of update gateway request.",
+      "discriminator": "type",
+      "properties": {
+        "type": {
+          "$ref": "#/definitions/gateways.GatewayType"
+        },
+        "displayName": {
+          "description": "The name of the gateway. Maximum length is 200 characters.",
+          "type": "string"
+        }
+      }
+    },
+    "gateways.GatewayStatusResponse": {
+      "required": [
+        "status"
+      ],
+      "type": "object",
+      "description": "The gateway status response.",
+      "properties": {
+        "status": {
+          "$ref": "#/definitions/gateways.GatewayStatus"
+        },
+        "gatewayVersion": {
+          "type": "string",
+          "description": "The version of the gateway."
+        },
+        "gatewayUpgradeState": {
+          "$ref": "#/definitions/gateways.GatewayUpgradeState"
+        },
+        "errorDetails": {
+          "description": "The error details when the gateway is offline or when one or many members of gateway clusters encounters an error.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          }
+        }
+      }
+    },
+    "gateways.GatewayStatus": {
+      "type": "string",
+      "description": "The status of the gateway. Additional statuses may be added over time.",
+      "enum": [
+        "Online",
+        "Offline"
+      ],
+      "x-ms-enum": {
+        "name": "GatewayStatus",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Online",
+            "description": "The gateway is online and available for use."
+          },
+          {
+            "value": "Offline",
+            "description": "The gateway is offline. Please check errorDetails property for more information."
+          }
+        ]
+      }
+    },
+    "gateways.GatewayUpgradeState": {
+      "type": "string",
+      "description": "The gateway version upgrade state. Additional upgrade states may be added over time.",
+      "enum": [
+        "UpToDate",
+        "NewVersionAvailable",
+        "UpgradeRequired",
+        "Unknown"
+      ],
+      "x-ms-enum": {
+        "name": "GatewayUpgradeState",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "UpToDate",
+            "description": "The gateway is up to date."
+          },
+          {
+            "value": "NewVersionAvailable",
+            "description": "A new gateway version is available."
+          },
+          {
+            "value": "UpgradeRequired",
+            "description": "The gateway requires an upgrade."
+          },
+          {
+            "value": "Unknown",
+            "description": "The gateway upgrade state is unknown."
+          }
+        ]
+      }
+    },
+    "gateways.UpdateOnPremisesGatewayRequest": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/gateways.UpdateGatewayRequest"
+        }
+      ],
+      "x-ms-discriminator-value": "OnPremises",
+      "properties": {
+        "loadBalancingSetting": {
+          "description": "The load balancing setting of the on-premises gateway.",
+          "$ref": "#/definitions/gateways.LoadBalancingSetting"
+        },
+        "allowCloudConnectionRefresh": {
+          "type": "boolean",
+          "description": "Whether to allow cloud connections to refresh through this on-premises gateway. True - Allow, False - Do not allow."
+        },
+        "allowCustomConnectors": {
+          "type": "boolean",
+          "description": "Whether to allow custom connectors to be used with this on-premises gateway. True - Allow, False - Do not allow."
+        }
+      }
+    },
+    "gateways.UpdateVirtualNetworkGatewayRequest": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/gateways.UpdateGatewayRequest"
+        }
+      ],
+      "x-ms-discriminator-value": "VirtualNetwork",
+      "properties": {
+        "capacityId": {
+          "description": "The object ID of the Fabric license capacity.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "inactivityMinutesBeforeSleep": {
+          "description": "The minutes of inactivity before the virtual network gateway goes into auto-sleep. Must be one of the following values: 30, 60, 90, 120, 150, 240, 360, 480, 720, 1440.",
+          "type": "integer"
+        },
+        "numberOfMemberGateways": {
+          "description": "The number of member gateways. A number between 1 and 11. Cannot be used together with maxMemberGatewayCount and minMemberGatewayCount.",
+          "type": "integer",
+          "readOnly": false
+        },
+        "maxMemberGatewayCount": {
+          "description": "The maximum number of member gateways. A number between 1 and 11. Cannot be used together with numberOfMemberGateways. minMemberGatewayCount must also be specified. maxMemberGatewayCount value must be greater than or equal to minMemberGatewayCount value.",
+          "type": "integer",
+          "readOnly": false
+        },
+        "minMemberGatewayCount": {
+          "description": "The minimum number of member gateways. A number between 1 and 11. Cannot be used together with numberOfMemberGateways. maxMemberGatewayCount must also be specified. minMemberGatewayCount value must be less than or equal to maxMemberGatewayCount value.",
+          "type": "integer",
+          "readOnly": false
+        }
+      }
+    },
+    "gateways.UpdateStreamingVirtualNetworkGatewayRequest": {
+      "description": "Updates a streaming virtual network gateway.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/gateways.UpdateGatewayRequest"
+        }
+      ],
+      "x-ms-discriminator-value": "StreamingVirtualNetwork"
+    },
+    "common.VirtualNetworkAzureResource": {
+      "description": "The properties of a Virtual Network Azure resource",
+      "type": "object",
+      "required": [
+        "virtualNetworkName",
+        "subnetName"
+      ],
+      "properties": {
+        "virtualNetworkName": {
+          "description": "The name of the virtual network",
+          "type": "string"
+        },
+        "subnetName": {
+          "description": "The name of the subnet",
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.AzureResource"
+        }
+      ]
+    },
+    "common.AzureResource": {
+      "description": "The properties of an Azure resource",
+      "type": "object",
+      "required": [
+        "subscriptionId",
+        "resourceGroupName"
+      ],
+      "properties": {
+        "subscriptionId": {
+          "description": "The subscription ID",
+          "type": "string",
+          "format": "uuid"
+        },
+        "resourceGroupName": {
+          "description": "The name of the resource group",
+          "type": "string"
+        }
+      }
+    },
+    "common.ErrorParameter": {
+      "description": "A structured parameter providing additional machine-readable context about an error.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The parameter identifier.",
+          "readOnly": true
+        },
+        "value": {
+          "type": "string",
+          "description": "The parameter value.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human-readable description of the parameter's meaning.",
+          "readOnly": true
+        }
+      }
+    }
+  }
+}

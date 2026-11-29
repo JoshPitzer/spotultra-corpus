@@ -1,0 +1,462 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — onelake / storage-dfs-patch-2babfa10cdd0",
+    "version": "1.0.0",
+    "description": "Self-contained OpenAPI 2.0 specification for the storage-dfs-path-update-set-properties-action-setproperties OneLake action. The file contains one operation and no external references."
+  },
+  "paths": {
+    "/{workspaceGUID}/{itemGUID}/{itemRelativePath}?action=setProperties": {
+      "patch": {
+        "description": "Uploads data to be appended to a file, flushes (writes) previously uploaded data to a file, sets properties for a file or directory, or sets access control for a file or directory. Data can only be appended to a file. Concurrent writes to the same file using multiple clients are not supported. This operation supports conditional HTTP requests. For more information, see [Specifying Conditional Headers for Blob Service Operations](https://learn.microsoft.com/rest/api/storageservices/specifying-conditional-headers-for-blob-service-operations).",
+        "operationId": "Path_Update",
+        "consumes": [
+          "application/octet-stream"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "workspaceGUID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "The Fabric workspace identifier."
+          },
+          {
+            "name": "itemGUID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "The Fabric item identifier."
+          },
+          {
+            "name": "itemRelativePath",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "The remaining relative path within that item."
+          },
+          {
+            "name": "x-ms-version",
+            "in": "header",
+            "description": "Specifies the version of the operation to use for this request.",
+            "required": true,
+            "type": "string",
+            "x-ms-client-name": "version",
+            "x-spotultra-fixed-value": "2026-06-06"
+          },
+          {
+            "name": "x-ms-client-request-id",
+            "in": "header",
+            "description": "Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled.",
+            "required": false,
+            "type": "string",
+            "x-ms-client-name": "clientRequestId"
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "description": "The action must be \"append\" to upload data to be appended to a file, \"flush\" to flush previously uploaded data to a file, \"setProperties\" to set the properties of a file or directory, \"setAccessControl\" to set the owner, group, permissions, or access control list for a file or directory, or \"setAccessControlRecursive\" to set the access control list for a directory recursively. Note that Hierarchical Namespace must be enabled for the account in order to use access control. Also note that the Access Control List (ACL) includes permissions for the owner, owning group, and others, so the x-ms-permissions and x-ms-acl request headers are mutually exclusive.",
+            "required": true,
+            "type": "string",
+            "x-spotultra-fixed-value": "setProperties"
+          },
+          {
+            "name": "maxRecords",
+            "in": "query",
+            "description": "Optional. Valid for \"SetAccessControlRecursive\" operation. It specifies the maximum number of files or directories on which the acl change will be applied. If omitted or greater than 2,000, the request will process up to 2,000 items.",
+            "required": false,
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1
+          },
+          {
+            "name": "continuation",
+            "in": "query",
+            "description": "Optional. The number of paths processed with each invocation is limited. If the number of paths to be processed exceeds this limit, a continuation token is returned in the response header x-ms-continuation. When a continuation token is returned in the response, it must be percent-encoded and specified in a subsequent invocation of setAccessControlRecursive operation.",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "description": "Mode for set access control recursive.",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "set",
+              "modify",
+              "remove"
+            ],
+            "x-ms-enum": {
+              "name": "PathSetAccessControlRecursiveMode",
+              "modelAsString": false,
+              "values": [
+                {
+                  "name": "set",
+                  "value": "set",
+                  "description": "Set POSIX access control rights."
+                },
+                {
+                  "name": "modify",
+                  "value": "modify",
+                  "description": "Modify POSIX access control rights."
+                },
+                {
+                  "name": "remove",
+                  "value": "remove",
+                  "description": "Remove POSIX access control rights."
+                }
+              ]
+            }
+          },
+          {
+            "name": "forceFlag",
+            "in": "query",
+            "description": "Optional. Valid for \"SetAccessControlRecursive\" operation. If set to false, the operation will terminate quickly on encountering user errors (4XX). If true, the operation will ignore user errors and proceed with the operation on other sub-entities of the directory. Continuation token will only be returned when forceFlag is true in case of user errors. If not set the default value is false for this.",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "position",
+            "in": "query",
+            "description": "This parameter allows the caller to upload data in parallel and control the order in which it is appended to the file. It is required when uploading data to be appended to the file and when flushing previously uploaded data to the file. The value must be the position where the data is to be appended. Uploaded data is not immediately flushed, or written, to the file. To flush, the previously uploaded data must be contiguous, the position parameter must be specified and equal to the length of the file after all data has been written, and there must not be a request entity body included with the request.",
+            "required": false,
+            "type": "integer",
+            "format": "int64"
+          },
+          {
+            "name": "retainUncommittedData",
+            "in": "query",
+            "description": "Valid only for flush operations. If \"true\", uncommitted data is retained after the flush operation completes; otherwise, the uncommitted data is deleted after the flush operation. The default is false. Data at offsets less than the specified position are written to the file when flush succeeds, but this optional parameter allows data after the flush position to be retained for a future flush operation.",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "close",
+            "in": "query",
+            "description": "Azure Storage Events allow applications to receive notifications when files change. When Azure Storage Events are enabled, a file changed event is raised. This event has a property indicating whether this is the final change to distinguish the difference between an intermediate flush to a file stream and the final close of a file stream. The close query parameter is valid only when the action is \"flush\" and change notifications are enabled. If the value of close is \"true\" and the flush operation completes successfully, the service raises a file change notification with a property indicating that this is the final update (the file stream has been closed). If \"false\" a change notification is raised indicating the file has changed. The default is false. This query parameter is set to true by the Hadoop ABFS driver to indicate that the file stream has been closed.",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "Content-Length",
+            "in": "header",
+            "description": "Required for \"Append Data\" and \"Flush Data\". Must be 0 for \"Flush Data\". Must be the length of the request content in bytes for \"Append Data\".",
+            "required": false,
+            "type": "integer",
+            "format": "int64",
+            "x-ms-client-name": "contentLength"
+          },
+          {
+            "name": "x-ms-content-md5",
+            "in": "header",
+            "description": "Specify the transactional md5 for the body, to be validated by the service.",
+            "required": false,
+            "type": "string",
+            "format": "byte",
+            "x-ms-client-name": "contentMD5"
+          },
+          {
+            "name": "x-ms-lease-id",
+            "in": "header",
+            "description": "If specified, the operation only succeeds if the resource's lease is active and matches this ID.",
+            "required": false,
+            "type": "string",
+            "x-ms-client-name": "leaseId"
+          },
+          {
+            "name": "x-ms-cache-control",
+            "in": "header",
+            "description": "Optional. Sets the blob's cache control. If specified, this property is stored with the blob and returned with a read request.",
+            "required": false,
+            "type": "string",
+            "x-ms-client-name": "cacheControl"
+          },
+          {
+            "name": "x-ms-content-disposition",
+            "in": "header",
+            "description": "Optional. Sets the blob's Content-Disposition header.",
+            "required": false,
+            "type": "string",
+            "x-ms-client-name": "contentDisposition"
+          },
+          {
+            "name": "x-ms-content-encoding",
+            "in": "header",
+            "description": "Optional. Sets the blob's content encoding. If specified, this property is stored with the blob and returned with a read request.",
+            "required": false,
+            "type": "string",
+            "x-ms-client-name": "contentEncoding"
+          },
+          {
+            "name": "x-ms-content-language",
+            "in": "header",
+            "description": "Optional. Set the blob's content language. If specified, this property is stored with the blob and returned with a read request.",
+            "required": false,
+            "type": "string",
+            "x-ms-client-name": "contentLanguage"
+          },
+          {
+            "name": "x-ms-properties",
+            "in": "header",
+            "description": "Optional. User-defined properties to be stored with the filesystem, in the format of a comma-separated list of name and value pairs \"n1=v1, n2=v2, ...\", where each value is a base64 encoded string. Note that the string may only contain ASCII characters in the ISO-8859-1 character set. If the filesystem exists, any properties not included in the list will be removed. All properties are removed if the header is omitted. To merge new and existing properties, first get all existing properties and the current E-Tag, then make a conditional request with the E-Tag and include values for all properties.",
+            "required": false,
+            "type": "string",
+            "x-ms-client-name": "properties"
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "Specify an ETag value to operate only on blobs with a matching value.",
+            "required": false,
+            "type": "string",
+            "x-ms-client-name": "ifMatch"
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "Specify an ETag value to operate only on blobs without a matching value.",
+            "required": false,
+            "type": "string",
+            "x-ms-client-name": "ifNoneMatch"
+          },
+          {
+            "name": "If-Modified-Since",
+            "in": "header",
+            "description": "Specify this header value to operate only on a blob if it has been modified since the specified date/time.",
+            "required": false,
+            "type": "string",
+            "format": "date-time-rfc7231",
+            "x-ms-client-name": "ifModifiedSince"
+          },
+          {
+            "name": "If-Unmodified-Since",
+            "in": "header",
+            "description": "Specify this header value to operate only on a blob if it has not been modified since the specified date/time.",
+            "required": false,
+            "type": "string",
+            "format": "date-time-rfc7231",
+            "x-ms-client-name": "ifUnmodifiedSince"
+          },
+          {
+            "name": "x-ms-structured-body",
+            "in": "header",
+            "description": "Required if the request body is a structured message. Specifies the message schema version and properties.",
+            "required": false,
+            "type": "string",
+            "x-ms-client-name": "structuredBodyType"
+          },
+          {
+            "name": "x-ms-structured-content-length",
+            "in": "header",
+            "description": "Required if the request body is a structured message. Specifies the length of the blob/file content inside the message body. Will always be smaller than Content-Length.",
+            "required": false,
+            "type": "integer",
+            "format": "int64",
+            "x-ms-client-name": "structuredContentLength"
+          },
+          {
+            "name": "timeout",
+            "in": "query",
+            "description": "The timeout parameter is expressed in seconds. For more information, see <a href=\"https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations\">Setting Timeouts for Blob Service Operations.</a>",
+            "required": false,
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "description": "Initial data.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "binary"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "schema": {
+              "$ref": "#/definitions/SetAccessControlRecursiveResponse"
+            },
+            "headers": {
+              "Accept-Ranges": {
+                "type": "string",
+                "description": "Indicates that the service supports requests for partial file content."
+              },
+              "Cache-Control": {
+                "type": "string",
+                "description": "If the Cache-Control request header has previously been set for the resource, that value is returned in this header."
+              },
+              "Content-Disposition": {
+                "type": "string",
+                "description": "If the Content-Disposition request header has previously been set for the resource, that value is returned in this header."
+              },
+              "Content-Encoding": {
+                "type": "string",
+                "description": "If the Content-Encoding request header has previously been set for the resource, that value is returned in this header."
+              },
+              "Content-Language": {
+                "type": "string",
+                "description": "If the Content-Language request header has previously been set for the resource, that value is returned in this header."
+              },
+              "Content-Length": {
+                "type": "integer",
+                "format": "int64",
+                "description": "The size of the resource in bytes."
+              },
+              "Content-MD5": {
+                "type": "string",
+                "format": "byte",
+                "description": "The MD5 hash of the content."
+              },
+              "Content-Range": {
+                "type": "string",
+                "description": "Indicates the range of bytes returned in the event that the client requested a subset of the file by setting the Range request header."
+              },
+              "Date": {
+                "type": "string",
+                "format": "date-time-rfc7231",
+                "description": "A UTC date/time value generated by the service that indicates the time at which the response was initiated."
+              },
+              "ETag": {
+                "type": "string",
+                "description": "An HTTP entity tag associated with the resource."
+              },
+              "Last-Modified": {
+                "type": "string",
+                "format": "date-time-rfc7231",
+                "description": "The data and time the resource was last modified."
+              },
+              "x-ms-client-request-id": {
+                "type": "string",
+                "description": "Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the analytics logs when storage analytics logging is enabled."
+              },
+              "x-ms-continuation": {
+                "type": "string",
+                "description": "If the number of paths to be listed exceeds the maxResults limit, a continuation token is returned in this response header. When a continuation token is returned in the response, it must be specified in a subsequent invocation of the list operation to continue listing the paths."
+              },
+              "x-ms-properties": {
+                "type": "string",
+                "description": "The user-defined properties associated with the file or directory, in the format of a comma-separated list of name and value pairs \"n1=v1, n2=v2, ...\", where each value is a base64 encoded string. Note that the string may only contain ASCII characters in the ISO-8859-1 character set."
+              },
+              "x-ms-request-id": {
+                "type": "string",
+                "description": "A server-generated UUID recorded in the analytics logs for troubleshooting and correlation.",
+                "pattern": "^[{(]?[0-9a-f]{8}[-]?([0-9a-f]{4}[-]?){3}[0-9a-f]{12}[)}]?$"
+              },
+              "x-ms-version": {
+                "type": "string",
+                "description": "Specifies the version of the operation to use for this request."
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/StorageError"
+            },
+            "headers": {
+              "x-ms-error-code": {
+                "type": "string",
+                "description": "The error code."
+              }
+            }
+          }
+        },
+        "x-spotultra-operation": "storage-dfs-path-update-set-properties-action-setproperties",
+        "x-spotultra-spotultra-id": "51",
+        "x-spotultra-plane": "OneLake",
+        "x-spotultra-host": "api.onelake.fabric.microsoft.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/{workspaceGUID}/{itemGUID}/{itemRelativePath}?action=setProperties"
+      }
+    }
+  },
+  "definitions": {
+    "AclFailedEntry": {
+      "type": "object",
+      "description": "An ACL failed entry.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the entry."
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of the entry."
+        },
+        "errorMessage": {
+          "type": "string",
+          "description": "The error message."
+        }
+      }
+    },
+    "SetAccessControlRecursiveResponse": {
+      "type": "object",
+      "description": "The response for set access control recursive operations.",
+      "properties": {
+        "directoriesSuccessful": {
+          "type": "integer",
+          "format": "int32",
+          "description": "The number of directories successfully processed."
+        },
+        "filesSuccessful": {
+          "type": "integer",
+          "format": "int32",
+          "description": "The number of files successfully processed."
+        },
+        "failureCount": {
+          "type": "integer",
+          "format": "int32",
+          "description": "The number of failures."
+        },
+        "failedEntries": {
+          "type": "array",
+          "description": "The list of failed entries.",
+          "items": {
+            "$ref": "#/definitions/AclFailedEntry"
+          },
+          "xml": {
+            "wrapped": true
+          }
+        }
+      }
+    },
+    "StorageError": {
+      "type": "object",
+      "description": "The storage error response.",
+      "properties": {
+        "error": {
+          "$ref": "#/definitions/StorageErrorBody",
+          "description": "The service error response object."
+        }
+      }
+    },
+    "StorageErrorBody": {
+      "type": "object",
+      "description": "The service error response body.",
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "The service error code.",
+          "xml": {
+            "name": "Code"
+          }
+        },
+        "message": {
+          "type": "string",
+          "description": "The service error message.",
+          "xml": {
+            "name": "Message"
+          }
+        }
+      }
+    }
+  }
+}

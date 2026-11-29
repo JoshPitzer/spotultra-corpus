@@ -1,0 +1,41 @@
+---
+plane: Fabric
+spotultra_id: "414"
+operation_id: Items_UpdateLakehouse
+capability: lakehouse/lakehouse/update
+method: PATCH
+path: /v1/workspaces/{workspaceId}/lakehouses/{lakehouseId}
+host: api.fabric.microsoft.com
+is_write: true
+document: evidence
+---
+
+# Fabric 414 — Items_UpdateLakehouse
+
+## Spec source
+
+`tools/sources/authoring/lakehouse/actions/lakehouse.json` — the operation located by `"x-spotultra-spotultra-id": "414"` on the fabric plane.
+
+## Documentation sources
+
+### `tools/sources/authoring/lakehouse/actions/lakehouse.json` (spec record)
+
+"Updates the properties of the specified lakehouse." (`paths["/v1/workspaces/{workspaceId}/lakehouses/{lakehouseId}"]["patch"].summary`)
+"Permissions: The caller must have read and write permissions for the lakehouse." (`paths["/v1/workspaces/{workspaceId}/lakehouses/{lakehouseId}"]["patch"].description`)
+"Required Delegated Scopes: Lakehouse.ReadWrite.All or Item.ReadWrite.All" (`paths["/v1/workspaces/{workspaceId}/lakehouses/{lakehouseId}"]["patch"].description`)
+Request body (`UpdateLakehouseRequest`): `displayName` ("The lakehouse display name. The display name must follow naming rules according to item type." (`definitions["lakehouse.CreateLakehouseRequest"].properties.displayName.description`)), `description` ("Maximum length is 256 characters." (`definitions["lakehouse.CreateLakehouseRequest"].properties.description.description`)).
+Common error codes: "ItemNotFound - The requested item was not found; InvalidRequest - Invalid update request." (`paths["/v1/workspaces/{workspaceId}/lakehouses/{lakehouseId}"]["patch"].responses.default.description`)
+
+### https://learn.microsoft.com/en-us/rest/api/fabric/lakehouse/items/update-lakehouse
+
+Supported Microsoft Entra identities: users, service principals and managed identities.
+`200 OK` signals that the request completed and returns the updated `Lakehouse` object.
+`429 Too Many Requests` signals that the rate limit was exceeded; the response includes a `Retry-After` header.
+
+## Upstream change
+
+The spec copy was brought to `lakehouse/swagger.json` paths["/workspaces/{workspaceId}/lakehouses/{lakehouseId}"].patch in https://github.com/microsoft/fabric-rest-api-specs.git at commit `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10 by tools/update-operations.
+
+Contract members and keys that changed (+ added, - removed):
+
+- `response.variants[200].members[+logicalId]`

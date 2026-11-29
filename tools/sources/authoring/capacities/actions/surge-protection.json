@@ -1,0 +1,1729 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — capacities / surge-protection",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for surge-protection operations in the capacities API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/capacities/{capacityId}/surgeProtection/actorAutoDetectionRules/{actorAutoDetectionRuleId}": {
+      "delete": {
+        "summary": "Deletes the specified actor auto-detection rule.",
+        "description": "Deletes the specified actor auto-detection rule from the capacity. If this is the only rule, auto-detection is disabled for the capacity. Deleting a rule does not clear existing blocks. Actors blocked for a specified number of hours remain blocked until the originally scheduled expiration time, and actors blocked indefinitely remain blocked until an admin manually unblocks them.\n\n## Permissions\n\nThe caller must have *administrator* permissions on the capacity.\n\n## Required Delegated Scopes\n\nCapacity.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "SurgeProtection"
+        ],
+        "operationId": "SurgeProtection_DeleteActorAutoDetectionRule",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "capacityId",
+            "description": "The capacity ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "actorAutoDetectionRuleId",
+            "description": "The actor auto-detection rule ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The actor auto-detection rule was deleted successfully."
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InsufficientPermissions - The caller is not a capacity admin.\n\n* CapacityNotFound - The specified capacity does not exist.\n\n* EntityNotFound - The specified actor auto-detection rule does not exist.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "delete-actor-auto-detection-rule",
+        "x-spotultra-spotultra-id": "733",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/capacities/{capacityId}/surgeProtection/actorAutoDetectionRules/{actorAutoDetectionRuleId}"
+      },
+      "get": {
+        "summary": "Gets the specified actor auto-detection rule.",
+        "description": "Returns the specified actor auto-detection rule on the capacity.\n\n## Permissions\n\nThe caller must have *administrator* permissions on the capacity.\n\n## Required Delegated Scopes\n\nCapacity.Read.All or Capacity.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "SurgeProtection"
+        ],
+        "operationId": "SurgeProtection_GetActorAutoDetectionRule",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "capacityId",
+            "description": "The capacity ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "actorAutoDetectionRuleId",
+            "description": "The actor auto-detection rule ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/actorAutoDetectionRules.ActorAutoDetectionRule"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InsufficientPermissions - The caller is not a capacity admin.\n\n* CapacityNotFound - The specified capacity does not exist.\n\n* EntityNotFound - The specified actor auto-detection rule does not exist.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get-actor-auto-detection-rule",
+        "x-spotultra-spotultra-id": "754",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/capacities/{capacityId}/surgeProtection/actorAutoDetectionRules/{actorAutoDetectionRuleId}"
+      },
+      "patch": {
+        "summary": "Updates the specified actor auto-detection rule.",
+        "description": "Updates the specified actor auto-detection rule. Only the capacity unit consumption threshold percentage and block duration can be updated. The actors subject to the rule cannot be changed after creation. Omitting a property leaves it unchanged. When the block duration is provided, it replaces the entire existing block-duration configuration.\n\n## Permissions\n\nThe caller must have *administrator* permissions on the capacity.\n\n## Required Delegated Scopes\n\nCapacity.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "SurgeProtection"
+        ],
+        "operationId": "SurgeProtection_UpdateActorAutoDetectionRule",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "capacityId",
+            "description": "The capacity ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "actorAutoDetectionRuleId",
+            "description": "The actor auto-detection rule ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "updateActorAutoDetectionRuleRequest",
+            "description": "The request payload for updating an actor auto-detection rule.",
+            "schema": {
+              "$ref": "#/definitions/actorAutoDetectionRules.UpdateActorAutoDetectionRuleRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The actor auto-detection rule was updated successfully.",
+            "schema": {
+              "$ref": "#/definitions/actorAutoDetectionRules.ActorAutoDetectionRule"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidParameter - The capacity unit consumption threshold is out of range or the block-duration variant is invalid.\n\n* InsufficientPermissions - The caller is not a capacity admin.\n\n* CapacityNotFound - The specified capacity does not exist.\n\n* EntityNotFound - The specified actor auto-detection rule does not exist.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "update-actor-auto-detection-rule",
+        "x-spotultra-spotultra-id": "796",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/capacities/{capacityId}/surgeProtection/actorAutoDetectionRules/{actorAutoDetectionRuleId}"
+      }
+    },
+    "/v1/capacities/{capacityId}/surgeProtection/blockedActors/{blockedActorId}": {
+      "delete": {
+        "summary": "Deletes a blocked actor from a capacity.",
+        "description": "Deletes the specified blocked actor from the capacity. The actor's background operations will no longer be blocked.\n\n## Permissions\n\nThe caller must be a capacity admin.\n\n## Required Delegated Scopes\n\nCapacity.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "SurgeProtection"
+        ],
+        "operationId": "SurgeProtection_DeleteBlockedActor",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "capacityId",
+            "description": "The capacity ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "blockedActorId",
+            "description": "The blocked actor ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully deleted the blocked actor."
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* BlockedActorNotFound - The blocked actor with the specified ID does not exist on this capacity.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "delete-blocked-actor",
+        "x-spotultra-spotultra-id": "734",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/capacities/{capacityId}/surgeProtection/blockedActors/{blockedActorId}"
+      },
+      "get": {
+        "summary": "Gets the specified blocked actor.",
+        "description": "Returns the specified blocked actor on the capacity.\n\n## Permissions\n\nThe caller must be a capacity admin.\n\n## Required Delegated Scopes\n\nCapacity.Read.All or Capacity.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "SurgeProtection"
+        ],
+        "operationId": "SurgeProtection_GetBlockedActor",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "capacityId",
+            "description": "The capacity ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "blockedActorId",
+            "description": "The blocked actor ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully returned the blocked actor.",
+            "schema": {
+              "$ref": "#/definitions/surgeProtectionActors.BlockedActor"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* BlockedActorNotFound - The blocked actor with the specified ID does not exist on this capacity.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get-blocked-actor",
+        "x-spotultra-spotultra-id": "756",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/capacities/{capacityId}/surgeProtection/blockedActors/{blockedActorId}"
+      },
+      "patch": {
+        "summary": "Updates a blocked actor on a capacity.",
+        "description": "Updates the expiration configuration of the specified blocked actor.\n\n## Permissions\n\nThe caller must be a capacity admin.\n\n## Required Delegated Scopes\n\nCapacity.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "SurgeProtection"
+        ],
+        "operationId": "SurgeProtection_UpdateBlockedActor",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "capacityId",
+            "description": "The capacity ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "blockedActorId",
+            "description": "The blocked actor ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "updateBlockedActorRequest",
+            "description": "Update blocked actor request payload.",
+            "schema": {
+              "$ref": "#/definitions/surgeProtectionActors.UpdateBlockedActorRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully updated the blocked actor.",
+            "schema": {
+              "$ref": "#/definitions/surgeProtectionActors.BlockedActor"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidRequest - The request body is malformed or contains invalid field values.\n\n* BlockedActorNotFound - The blocked actor with the specified ID does not exist on this capacity.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "update-blocked-actor",
+        "x-spotultra-spotultra-id": "797",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/capacities/{capacityId}/surgeProtection/blockedActors/{blockedActorId}"
+      }
+    },
+    "/v1/capacities/{capacityId}/surgeProtection/missionCriticalActors/{missionCriticalActorId}": {
+      "delete": {
+        "summary": "Deletes a mission critical actor from a capacity.",
+        "description": "Deletes the specified mission critical actor from the capacity. The actor will no longer be shielded from surge-protection rejection.\n\n## Permissions\n\nThe caller must be a capacity admin.\n\n## Required Delegated Scopes\n\nCapacity.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "SurgeProtection"
+        ],
+        "operationId": "SurgeProtection_DeleteMissionCriticalActor",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "capacityId",
+            "description": "The capacity ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "missionCriticalActorId",
+            "description": "The mission critical actor ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully deleted the mission critical actor."
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* MissionCriticalActorNotFound - The mission critical actor with the specified ID does not exist on this capacity.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "delete-mission-critical-actor",
+        "x-spotultra-spotultra-id": "735",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/capacities/{capacityId}/surgeProtection/missionCriticalActors/{missionCriticalActorId}"
+      },
+      "get": {
+        "summary": "Gets the specified mission critical actor.",
+        "description": "Returns the specified mission critical actor on the capacity.\n\n## Permissions\n\nThe caller must be a capacity admin.\n\n## Required Delegated Scopes\n\nCapacity.Read.All or Capacity.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "SurgeProtection"
+        ],
+        "operationId": "SurgeProtection_GetMissionCriticalActor",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "capacityId",
+            "description": "The capacity ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "missionCriticalActorId",
+            "description": "The mission critical actor ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully returned the mission critical actor.",
+            "schema": {
+              "$ref": "#/definitions/surgeProtectionActors.MissionCriticalActor"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* MissionCriticalActorNotFound - The mission critical actor with the specified ID does not exist on this capacity.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get-mission-critical-actor",
+        "x-spotultra-spotultra-id": "758",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/capacities/{capacityId}/surgeProtection/missionCriticalActors/{missionCriticalActorId}"
+      }
+    },
+    "/v1/capacities/{capacityId}/surgeProtection": {
+      "get": {
+        "summary": "Returns the surge protection configuration for the specified capacity.",
+        "description": "Surge protection lets a capacity administrator set utilization thresholds that proactively reject background operations to prevent the capacity from entering deep throttling states. A capacity with no configured surge protection returns `state` set to `Disabled` with the threshold properties omitted.\n\n## Permissions\n\nThe caller must have *administrator* permissions on the capacity.\n\n## Required Delegated Scopes\n\nCapacity.Read.All or Capacity.ReadWrite.All\n\n## Throttling limits\n\n| Limit Type | Value |\n|-|-|\n| [Unified Quota for Platform APIs](https://learn.microsoft.com/en-us/rest/api/fabric/articles/throttling#how-the-quota-model-works) | 500 calls/min |\n| API limit | 50 calls/min |\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "SurgeProtection"
+        ],
+        "operationId": "SurgeProtection_GetCapacitySurgeProtection",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "capacityId",
+            "description": "The capacity ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/surgeProtection.CapacitySurgeProtection"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* UnknownError - An error occurred.\n\n* InsufficientPrivileges - The caller does not have sufficient capacity permissions.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get",
+        "x-spotultra-spotultra-id": "752",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/capacities/{capacityId}/surgeProtection"
+      },
+      "patch": {
+        "summary": "Updates the surge protection configuration for the specified capacity.",
+        "description": "Updates the surge protection configuration for the specified capacity.\n\n## Permissions\n\nThe caller must have *administrator* permissions on the capacity.\n\n## Required Delegated Scopes\n\nCapacity.ReadWrite.All\n\n## Throttling limits\n\n| Limit Type | Value |\n|-|-|\n| [Unified Quota for Platform APIs](https://learn.microsoft.com/en-us/rest/api/fabric/articles/throttling#how-the-quota-model-works) | 500 calls/min |\n| API limit | 50 calls/min |\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "SurgeProtection"
+        ],
+        "operationId": "SurgeProtection_UpdateCapacitySurgeProtection",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "capacityId",
+            "description": "The capacity ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "updateCapacitySurgeProtectionRequest",
+            "description": "The update capacity surge protection request payload.",
+            "schema": {
+              "$ref": "#/definitions/surgeProtection.UpdateCapacitySurgeProtectionRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/surgeProtection.CapacitySurgeProtection"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* UnknownError - An error occurred.\n\n* InvalidParameter - A request parameter is invalid (for example, a threshold is outside the allowed range or thresholds are missing when enabling surge protection on an unconfigured capacity).\n\n* InsufficientPrivileges - The caller does not have sufficient capacity permissions.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "update",
+        "x-spotultra-spotultra-id": "795",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/capacities/{capacityId}/surgeProtection"
+      }
+    },
+    "/v1/capacities/{capacityId}/surgeProtection/actorAutoDetectionRules": {
+      "get": {
+        "summary": "Lists actor auto-detection rules on the specified capacity.",
+        "description": "Returns all actor auto-detection rules on the specified capacity.\n\nThis API supports [pagination](/rest/api/fabric/articles/pagination).\n\n## Permissions\n\nThe caller must have *administrator* permissions on the capacity.\n\n## Required Delegated Scopes\n\nCapacity.Read.All or Capacity.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "SurgeProtection"
+        ],
+        "operationId": "SurgeProtection_ListActorAutoDetectionRules",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "capacityId",
+            "description": "The capacity ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/actorAutoDetectionRules.ListActorAutoDetectionRulesResponse"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InsufficientPermissions - The caller is not a capacity admin.\n\n* CapacityNotFound - The specified capacity does not exist.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list-actor-auto-detection-rules",
+        "x-spotultra-spotultra-id": "753",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/capacities/{capacityId}/surgeProtection/actorAutoDetectionRules"
+      },
+      "post": {
+        "summary": "Creates an actor auto-detection rule on the specified capacity.",
+        "description": "Creates an actor auto-detection rule on the specified capacity. If a rule with the same actors subject to the rule already exists on the capacity, the request returns a conflict response.\n\n## Permissions\n\nThe caller must have *administrator* permissions on the capacity.\n\n## Required Delegated Scopes\n\nCapacity.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "SurgeProtection"
+        ],
+        "operationId": "SurgeProtection_CreateActorAutoDetectionRule",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "capacityId",
+            "description": "The capacity ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "createActorAutoDetectionRuleRequest",
+            "description": "The request payload for creating an actor auto-detection rule.",
+            "schema": {
+              "$ref": "#/definitions/actorAutoDetectionRules.CreateActorAutoDetectionRuleRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The actor auto-detection rule was created successfully.",
+            "schema": {
+              "$ref": "#/definitions/actorAutoDetectionRules.ActorAutoDetectionRule"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidParameter - The capacity unit consumption threshold is out of range or the block-duration variant is invalid.\n\n* InsufficientPermissions - The caller is not a capacity admin.\n\n* CapacityNotFound - The specified capacity does not exist.\n\n* ActorAutoDetectionRuleAlreadyExists - A rule with the same actors subject to the rule already exists on this capacity.\n\n* InvalidCapacitySKU - The capacity is not a Fabric SKU.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "create-actor-auto-detection-rule",
+        "x-spotultra-spotultra-id": "812",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/capacities/{capacityId}/surgeProtection/actorAutoDetectionRules"
+      }
+    },
+    "/v1/capacities/{capacityId}/surgeProtection/blockedActors": {
+      "get": {
+        "summary": "Lists blocked actors on a capacity.",
+        "description": "Returns a paginated list of blocked actors on the specified capacity.\n\nBlocked actors whose `expirationPolicy.expireAfterDateTime` has passed may still appear in the list until a background garbage-collection job removes them; enforcement has already stopped for those entries.\n\nThis API supports [pagination](/rest/api/fabric/articles/pagination).\n\n## Permissions\n\nThe caller must be a capacity admin.\n\n## Required Delegated Scopes\n\nCapacity.Read.All or Capacity.ReadWrite.All\n\n## Limitations\n\n- Each capacity can hold a maximum of 1,000 surge-protection items combined across blocked actors, mission critical actors, and detection rules.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "SurgeProtection"
+        ],
+        "operationId": "SurgeProtection_ListBlockedActors",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "capacityId",
+            "description": "The capacity ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully returned the list of blocked actors.",
+            "schema": {
+              "$ref": "#/definitions/surgeProtectionActors.BlockedActors"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidContinuationToken - The continuation token is invalid or expired.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list-blocked-actors",
+        "x-spotultra-spotultra-id": "755",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/capacities/{capacityId}/surgeProtection/blockedActors"
+      },
+      "post": {
+        "summary": "Creates a blocked actor on a capacity.",
+        "description": "Creates a blocked actor on the specified capacity. The actor's background operations will be rejected regardless of capacity utilization.\n\n**Upsert-by-actor semantics:** If the specified actor is already blocked on this capacity, the existing record's `expirationPolicy` is overwritten with the values from this request and the updated record is returned with `200 OK`. If the actor is new, the record is created and returned with `201 Created`.\n\nWhen `expirationPolicy.policyType` is `ExpireAfterDate`, enforcement stops immediately when `expirationPolicy.expireAfterDateTime` passes. The record may remain visible via List and Get until an asynchronous background garbage-collection job removes it.\n\n## Permissions\n\nThe caller must be a capacity admin.\n\n## Required Delegated Scopes\n\nCapacity.ReadWrite.All\n\n## Limitations\n\n- Each capacity can hold a maximum of 1,000 surge-protection items combined across blocked actors, mission critical actors, and detection rules.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "SurgeProtection"
+        ],
+        "operationId": "SurgeProtection_CreateBlockedActor",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "capacityId",
+            "description": "The capacity ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "createBlockedActorRequest",
+            "description": "Create blocked actor request payload.",
+            "schema": {
+              "$ref": "#/definitions/surgeProtectionActors.CreateBlockedActorRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The actor was already blocked on the capacity; the existing blocked actor was updated and returned.",
+            "schema": {
+              "$ref": "#/definitions/surgeProtectionActors.BlockedActor"
+            }
+          },
+          "201": {
+            "description": "Successfully created a new blocked actor.",
+            "schema": {
+              "$ref": "#/definitions/surgeProtectionActors.BlockedActor"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidRequest - The request body is malformed or contains invalid field values.\n\n* SurgeProtectionItemsLimitExceeded - The capacity has reached the 1,000 combined surge-protection items limit.\n\n* WorkspaceNotFound - The workspace specified in `actorDetails.workspaceId` does not exist or is not associated with this capacity.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "create-blocked-actor",
+        "x-spotultra-spotultra-id": "813",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/capacities/{capacityId}/surgeProtection/blockedActors"
+      }
+    },
+    "/v1/capacities/{capacityId}/surgeProtection/missionCriticalActors": {
+      "get": {
+        "summary": "Lists mission critical actors on a capacity.",
+        "description": "Returns a paginated list of mission critical actors on the specified capacity.\n\nThis API supports [pagination](/rest/api/fabric/articles/pagination).\n\n## Permissions\n\nThe caller must be a capacity admin.\n\n## Required Delegated Scopes\n\nCapacity.Read.All or Capacity.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "SurgeProtection"
+        ],
+        "operationId": "SurgeProtection_ListMissionCriticalActors",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "capacityId",
+            "description": "The capacity ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully returned the list of mission critical actors.",
+            "schema": {
+              "$ref": "#/definitions/surgeProtectionActors.MissionCriticalActors"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidContinuationToken - The continuation token is invalid or expired.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list-mission-critical-actors",
+        "x-spotultra-spotultra-id": "757",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/capacities/{capacityId}/surgeProtection/missionCriticalActors"
+      },
+      "post": {
+        "summary": "Creates a mission critical actor on a capacity.",
+        "description": "Creates a mission critical actor on the specified capacity. The actor's operations will be shielded from surge-protection rejection.\n\n**Idempotent no-op semantics:** If the specified actor is already mission critical on this capacity, the existing record is returned unchanged with `200 OK`. If the actor is new, the record is created and returned with `201 Created`.\n\n## Permissions\n\nThe caller must be a capacity admin.\n\n## Required Delegated Scopes\n\nCapacity.ReadWrite.All\n\n## Limitations\n\n- Each capacity can hold a maximum of 1,000 surge-protection items combined across blocked actors, mission critical actors, and detection rules.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "SurgeProtection"
+        ],
+        "operationId": "SurgeProtection_CreateMissionCriticalActor",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "capacityId",
+            "description": "The capacity ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "createMissionCriticalActorRequest",
+            "description": "Create mission critical actor request payload.",
+            "schema": {
+              "$ref": "#/definitions/surgeProtectionActors.CreateMissionCriticalActorRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The actor was already mission critical on the capacity; the existing mission critical actor was returned unchanged.",
+            "schema": {
+              "$ref": "#/definitions/surgeProtectionActors.MissionCriticalActor"
+            }
+          },
+          "201": {
+            "description": "Successfully created a new mission critical actor.",
+            "schema": {
+              "$ref": "#/definitions/surgeProtectionActors.MissionCriticalActor"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidRequest - The request body is malformed or contains invalid field values.\n\n* SurgeProtectionItemsLimitExceeded - The capacity has reached the 1,000 combined surge-protection items limit.\n\n* WorkspaceNotFound - The workspace specified in `actorDetails.workspaceId` does not exist or is not associated with this capacity.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "create-mission-critical-actor",
+        "x-spotultra-spotultra-id": "814",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/capacities/{capacityId}/surgeProtection/missionCriticalActors"
+      }
+    }
+  },
+  "definitions": {
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "description": "The error related resource details.",
+          "$ref": "#/definitions/common.ErrorRelatedResource",
+          "readOnly": true
+        },
+        "parameters": {
+          "description": "Structured parameters providing additional machine-readable context about the error.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorParameter"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorParameter": {
+      "description": "A structured parameter providing additional machine-readable context about an error.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The parameter identifier.",
+          "readOnly": true
+        },
+        "value": {
+          "type": "string",
+          "description": "The parameter value.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human-readable description of the parameter's meaning.",
+          "readOnly": true
+        }
+      }
+    },
+    "surgeProtection.CapacitySurgeProtection": {
+      "type": "object",
+      "description": "Represents the surge protection configuration for a capacity. A capacity with no configured surge protection is represented by `state` set to `Disabled` with the threshold properties omitted.",
+      "properties": {
+        "state": {
+          "$ref": "#/definitions/surgeProtection.SurgeProtectionState",
+          "description": "The state of surge protection for background operations on the capacity. Additional SurgeProtectionState values may be added over time.",
+          "readOnly": false
+        },
+        "rejectionThreshold": {
+          "type": "integer",
+          "format": "int32",
+          "description": "The 24-hour background utilization percentage at which background operations are rejected. Present only when `state` is `Enabled`. Valid range: 15-100.",
+          "minimum": 15,
+          "maximum": 100,
+          "readOnly": false
+        },
+        "recoveryThreshold": {
+          "type": "integer",
+          "format": "int32",
+          "description": "The 24-hour background utilization percentage at which surge protection deactivates. Present only when `state` is `Enabled`. Must be greater than 5 and strictly less than `rejectionThreshold`.",
+          "minimum": 6,
+          "maximum": 99,
+          "readOnly": false
+        }
+      }
+    },
+    "surgeProtection.SurgeProtectionState": {
+      "type": "string",
+      "description": "The state of surge protection on a capacity. Additional `SurgeProtectionState` values may be added over time.",
+      "enum": [
+        "Enabled",
+        "Disabled"
+      ],
+      "x-ms-enum": {
+        "name": "SurgeProtectionState",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Enabled",
+            "description": "Surge protection is enabled and the configured thresholds are enforced."
+          },
+          {
+            "value": "Disabled",
+            "description": "Surge protection is disabled and no thresholds are enforced."
+          }
+        ]
+      }
+    },
+    "actorAutoDetectionRules.ListActorAutoDetectionRulesResponse": {
+      "description": "A list of actor auto-detection rules.",
+      "type": "object",
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "description": "A list of actor auto-detection rules.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/actorAutoDetectionRules.ActorAutoDetectionRule"
+          },
+          "readOnly": true
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "actorAutoDetectionRules.ActorAutoDetectionRule": {
+      "description": "An actor auto-detection rule on a capacity.",
+      "type": "object",
+      "required": [
+        "id",
+        "actorsSubjectToRule",
+        "capacityUnitsConsumptionThresholdPercentage",
+        "blockDuration"
+      ],
+      "properties": {
+        "id": {
+          "description": "The actor auto-detection rule ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "actorsSubjectToRule": {
+          "description": "The actors that are subject to the rule.",
+          "$ref": "#/definitions/actorAutoDetectionRules.ActorAutoDetectionRuleActorsSubjectToRule",
+          "readOnly": false
+        },
+        "capacityUnitsConsumptionThresholdPercentage": {
+          "description": "The capacity unit consumption threshold per actor as a percentage of total capacity units over a rolling 24-hour window.",
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 100,
+          "readOnly": false
+        },
+        "blockDuration": {
+          "description": "The duration for which an automatically blocked actor remains blocked.",
+          "$ref": "#/definitions/actorAutoDetectionRules.ActorAutoDetectionRuleBlockDuration",
+          "readOnly": false
+        }
+      }
+    },
+    "actorAutoDetectionRules.ActorAutoDetectionRuleActorsSubjectToRule": {
+      "description": "The base type that identifies which actors are subject to an actor auto-detection rule.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "discriminator": "type",
+      "properties": {
+        "type": {
+          "description": "The kind of actors that are subject to the rule.",
+          "$ref": "#/definitions/actorAutoDetectionRules.ActorAutoDetectionRuleActorsSubjectToRuleKind",
+          "readOnly": false
+        }
+      }
+    },
+    "actorAutoDetectionRules.ActorAutoDetectionRuleActorsSubjectToRuleKind": {
+      "description": "The kind of actors that are subject to an actor auto-detection rule. Additional actor auto-detection rule actors subject to rule kinds may be added over time.",
+      "type": "string",
+      "enum": [
+        "AllWorkspaces"
+      ],
+      "x-ms-enum": {
+        "name": "ActorAutoDetectionRuleActorsSubjectToRuleKind",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "AllWorkspaces",
+            "description": "All workspaces on the capacity are subject to the rule."
+          }
+        ]
+      }
+    },
+    "actorAutoDetectionRules.ActorAutoDetectionRuleAllWorkspaces": {
+      "description": "An actor selection that applies an actor auto-detection rule to all workspaces on the capacity.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/actorAutoDetectionRules.ActorAutoDetectionRuleActorsSubjectToRule"
+        }
+      ],
+      "x-ms-discriminator-value": "AllWorkspaces"
+    },
+    "actorAutoDetectionRules.ActorAutoDetectionRuleBlockDuration": {
+      "description": "The base type that describes how long an automatically blocked actor remains blocked.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "discriminator": "type",
+      "properties": {
+        "type": {
+          "description": "The kind of block duration.",
+          "$ref": "#/definitions/actorAutoDetectionRules.ActorAutoDetectionRuleBlockDurationKind",
+          "readOnly": false
+        }
+      }
+    },
+    "actorAutoDetectionRules.ActorAutoDetectionRuleBlockDurationKind": {
+      "description": "The kind of block duration for an actor auto-detection rule. Additional actor auto-detection rule block duration kinds may be added over time.",
+      "type": "string",
+      "enum": [
+        "Indefinite",
+        "Hours"
+      ],
+      "x-ms-enum": {
+        "name": "ActorAutoDetectionRuleBlockDurationKind",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Indefinite",
+            "description": "The actor remains blocked until manually unblocked by an admin."
+          },
+          {
+            "value": "Hours",
+            "description": "The actor remains blocked for a specified number of hours."
+          }
+        ]
+      }
+    },
+    "actorAutoDetectionRules.ActorAutoDetectionRuleIndefiniteBlockDuration": {
+      "description": "An actor auto-detection rule block duration that remains in effect until an admin manually unblocks the actor.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/actorAutoDetectionRules.ActorAutoDetectionRuleBlockDuration"
+        }
+      ],
+      "x-ms-discriminator-value": "Indefinite"
+    },
+    "actorAutoDetectionRules.ActorAutoDetectionRuleHoursBlockDuration": {
+      "description": "An actor auto-detection rule block duration measured in hours.",
+      "type": "object",
+      "required": [
+        "hours"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/actorAutoDetectionRules.ActorAutoDetectionRuleBlockDuration"
+        }
+      ],
+      "x-ms-discriminator-value": "Hours",
+      "properties": {
+        "hours": {
+          "description": "The number of hours the actor remains blocked.",
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "readOnly": false
+        }
+      }
+    },
+    "common.PaginatedResponse": {
+      "properties": {
+        "continuationToken": {
+          "type": "string",
+          "description": "The token for the next result set batch. If there are no more records, it's removed from the response."
+        },
+        "continuationUri": {
+          "type": "string",
+          "description": "The URI of the next result set batch. If there are no more records, it's removed from the response."
+        }
+      }
+    },
+    "surgeProtectionActors.BlockedActors": {
+      "description": "A list of blocked actors.",
+      "type": "object",
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "description": "A list of blocked actors.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/surgeProtectionActors.BlockedActor"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "surgeProtectionActors.BlockedActor": {
+      "description": "A blocked actor on a capacity.",
+      "type": "object",
+      "required": [
+        "id",
+        "actorDetails",
+        "expirationPolicy"
+      ],
+      "properties": {
+        "id": {
+          "description": "The blocked actor ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "actorDetails": {
+          "description": "The actor that is blocked.",
+          "$ref": "#/definitions/surgeProtectionActors.SurgeProtectionActorDetails",
+          "readOnly": true
+        },
+        "expirationPolicy": {
+          "description": "Defines when the block expires.",
+          "$ref": "#/definitions/surgeProtectionActors.BlockedActorExpirationPolicy",
+          "readOnly": false
+        }
+      }
+    },
+    "surgeProtectionActors.SurgeProtectionActorDetails": {
+      "type": "object",
+      "description": "The details of the actor.",
+      "required": [
+        "actorType"
+      ],
+      "discriminator": "actorType",
+      "properties": {
+        "actorType": {
+          "description": "The type of the actor.",
+          "$ref": "#/definitions/surgeProtectionActors.SurgeProtectionActorType",
+          "readOnly": false
+        }
+      }
+    },
+    "surgeProtectionActors.SurgeProtectionActorType": {
+      "type": "string",
+      "description": "The type of the actor. Additional SurgeProtectionActorType values may be added over time.",
+      "enum": [
+        "Workspace"
+      ],
+      "x-ms-enum": {
+        "name": "SurgeProtectionActorType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Workspace",
+            "description": "The actor is a workspace."
+          }
+        ]
+      }
+    },
+    "surgeProtectionActors.WorkspaceActorDetails": {
+      "description": "The details of a workspace actor.",
+      "type": "object",
+      "x-ms-discriminator-value": "Workspace",
+      "required": [
+        "workspaceId"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/surgeProtectionActors.SurgeProtectionActorDetails"
+        }
+      ],
+      "properties": {
+        "workspaceId": {
+          "description": "The workspace ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": false
+        }
+      }
+    },
+    "surgeProtectionActors.BlockedActorExpirationPolicy": {
+      "type": "object",
+      "description": "Defines when a blocked actor expires.",
+      "required": [
+        "policyType"
+      ],
+      "discriminator": "policyType",
+      "properties": {
+        "policyType": {
+          "description": "The type of expiration policy.",
+          "$ref": "#/definitions/surgeProtectionActors.BlockedActorExpirationPolicyType",
+          "readOnly": false
+        }
+      }
+    },
+    "surgeProtectionActors.BlockedActorExpirationPolicyType": {
+      "type": "string",
+      "description": "The type of expiration policy. Additional BlockedActorExpirationPolicyType values may be added over time.",
+      "enum": [
+        "NeverExpire",
+        "ExpireAfterDate"
+      ],
+      "x-ms-enum": {
+        "name": "BlockedActorExpirationPolicyType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "NeverExpire",
+            "description": "The block does not expire automatically."
+          },
+          {
+            "value": "ExpireAfterDate",
+            "description": "The block expires at the date and time specified in `expireAfterDateTime`."
+          }
+        ]
+      }
+    },
+    "surgeProtectionActors.NeverExpireBlockedActorExpirationPolicy": {
+      "description": "An expiration policy where the block does not expire automatically.",
+      "type": "object",
+      "x-ms-discriminator-value": "NeverExpire",
+      "allOf": [
+        {
+          "$ref": "#/definitions/surgeProtectionActors.BlockedActorExpirationPolicy"
+        }
+      ]
+    },
+    "surgeProtectionActors.ExpireAfterDateBlockedActorExpirationPolicy": {
+      "description": "An expiration policy where the block expires at the date and time specified in `expireAfterDateTime`.",
+      "type": "object",
+      "x-ms-discriminator-value": "ExpireAfterDate",
+      "required": [
+        "expireAfterDateTime"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/surgeProtectionActors.BlockedActorExpirationPolicy"
+        }
+      ],
+      "properties": {
+        "expireAfterDateTime": {
+          "description": "The date and time at which the block expires. Expressed in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.",
+          "type": "string",
+          "readOnly": false
+        }
+      }
+    },
+    "surgeProtectionActors.MissionCriticalActors": {
+      "description": "A list of mission critical actors.",
+      "type": "object",
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "description": "A list of mission critical actors.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/surgeProtectionActors.MissionCriticalActor"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "surgeProtectionActors.MissionCriticalActor": {
+      "description": "A mission critical actor on a capacity.",
+      "type": "object",
+      "required": [
+        "id",
+        "actorDetails"
+      ],
+      "properties": {
+        "id": {
+          "description": "The mission critical actor ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "actorDetails": {
+          "description": "The actor that is shielded from surge-protection rejection.",
+          "$ref": "#/definitions/surgeProtectionActors.SurgeProtectionActorDetails",
+          "readOnly": true
+        }
+      }
+    },
+    "surgeProtection.UpdateCapacitySurgeProtectionRequest": {
+      "type": "object",
+      "description": "The request payload for updating a capacity's surge protection configuration. Omitting a property leaves it unchanged. When `state` transitions from `Disabled` to `Enabled` on an unconfigured capacity, both `rejectionThreshold` and `recoveryThreshold` must be provided in the same request. When `state` is set to `Disabled`, the persisted threshold values are cleared.",
+      "properties": {
+        "state": {
+          "$ref": "#/definitions/surgeProtection.SurgeProtectionState",
+          "description": "Set to `Enabled` to enable surge protection or `Disabled` to disable it and clear the persisted threshold values. Additional `SurgeProtectionState` values may be added over time.",
+          "readOnly": false
+        },
+        "rejectionThreshold": {
+          "type": "integer",
+          "format": "int32",
+          "description": "The 24-hour background utilization percentage at which background operations are rejected. Valid range: 15-100.",
+          "minimum": 15,
+          "maximum": 100,
+          "readOnly": false
+        },
+        "recoveryThreshold": {
+          "type": "integer",
+          "format": "int32",
+          "description": "The 24-hour background utilization percentage at which surge protection deactivates. Must be greater than 5 and strictly less than `rejectionThreshold`.",
+          "minimum": 6,
+          "maximum": 99,
+          "readOnly": false
+        }
+      }
+    },
+    "actorAutoDetectionRules.UpdateActorAutoDetectionRuleRequest": {
+      "description": "The request payload for updating an actor auto-detection rule.",
+      "type": "object",
+      "properties": {
+        "capacityUnitsConsumptionThresholdPercentage": {
+          "description": "The capacity unit consumption threshold per actor as a percentage of total capacity units over a rolling 24-hour window. Omit this property to leave the existing value unchanged.",
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 100,
+          "readOnly": false
+        },
+        "blockDuration": {
+          "description": "The duration for which an automatically blocked actor remains blocked. When provided, this property replaces the entire block-duration configuration. Omit this property to leave the existing value unchanged.",
+          "$ref": "#/definitions/actorAutoDetectionRules.ActorAutoDetectionRuleBlockDuration",
+          "readOnly": false
+        }
+      }
+    },
+    "surgeProtectionActors.UpdateBlockedActorRequest": {
+      "description": "The request payload for updating a blocked actor on a capacity.",
+      "type": "object",
+      "required": [
+        "expirationPolicy"
+      ],
+      "properties": {
+        "expirationPolicy": {
+          "description": "Defines when the block expires.",
+          "$ref": "#/definitions/surgeProtectionActors.BlockedActorExpirationPolicy",
+          "readOnly": false
+        }
+      }
+    },
+    "actorAutoDetectionRules.CreateActorAutoDetectionRuleRequest": {
+      "description": "The request payload for creating an actor auto-detection rule.",
+      "type": "object",
+      "required": [
+        "actorsSubjectToRule",
+        "capacityUnitsConsumptionThresholdPercentage",
+        "blockDuration"
+      ],
+      "properties": {
+        "actorsSubjectToRule": {
+          "description": "The actors that are subject to the rule.",
+          "$ref": "#/definitions/actorAutoDetectionRules.ActorAutoDetectionRuleActorsSubjectToRule",
+          "readOnly": false
+        },
+        "capacityUnitsConsumptionThresholdPercentage": {
+          "description": "The capacity unit consumption threshold per actor as a percentage of total capacity units over a rolling 24-hour window.",
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 100,
+          "readOnly": false
+        },
+        "blockDuration": {
+          "description": "The duration for which an automatically blocked actor remains blocked.",
+          "$ref": "#/definitions/actorAutoDetectionRules.ActorAutoDetectionRuleBlockDuration",
+          "readOnly": false
+        }
+      }
+    },
+    "surgeProtectionActors.CreateBlockedActorRequest": {
+      "description": "The request payload for creating a blocked actor on a capacity.",
+      "type": "object",
+      "required": [
+        "actorDetails",
+        "expirationPolicy"
+      ],
+      "properties": {
+        "actorDetails": {
+          "description": "The actor to block.",
+          "$ref": "#/definitions/surgeProtectionActors.SurgeProtectionActorDetails",
+          "readOnly": false
+        },
+        "expirationPolicy": {
+          "description": "Defines when the block expires.",
+          "$ref": "#/definitions/surgeProtectionActors.BlockedActorExpirationPolicy",
+          "readOnly": false
+        }
+      }
+    },
+    "surgeProtectionActors.CreateMissionCriticalActorRequest": {
+      "description": "The request payload for creating a mission critical actor on a capacity.",
+      "type": "object",
+      "required": [
+        "actorDetails"
+      ],
+      "properties": {
+        "actorDetails": {
+          "description": "The actor to shield from surge-protection rejection.",
+          "$ref": "#/definitions/surgeProtectionActors.SurgeProtectionActorDetails",
+          "readOnly": false
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — tenant-settings / available-features",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for available-features operations in the tenant-settings API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1.0/myorg/availableFeatures": {
+      "get": {
+        "tags": [
+          "AvailableFeatures"
+        ],
+        "summary": "Returns a list of available features for the user.",
+        "description": "\nThis API call doesn't require any scopes.\n\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n<br><br>",
+        "operationId": "AvailableFeatures_GetAvailableFeatures",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/AvailableFeatures"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "73",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/availableFeatures"
+      }
+    },
+    "/v1.0/myorg/availableFeatures(featureName='{featureName}')": {
+      "get": {
+        "tags": [
+          "AvailableFeatures"
+        ],
+        "summary": "Returns the specified available feature for the user by name.",
+        "description": "\nThis API call doesn't require any scopes.\n\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n<br><br>",
+        "operationId": "AvailableFeatures_GetAvailableFeatureByName",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "featureName",
+            "description": "The feature name",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/AvailableFeature"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "get",
+        "x-spotultra-spotultra-id": "74",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/availableFeatures(featureName='{featureName}')"
+      }
+    }
+  },
+  "definitions": {
+    "AvailableFeatures": {
+      "description": "OData response wrapper for a Power BI available features list",
+      "properties": {
+        "@odata.context": {
+          "type": "string",
+          "x-spotultra-name-semantics": "literal"
+        },
+        "features": {
+          "type": "array",
+          "description": "The available features list",
+          "items": {
+            "$ref": "#/definitions/AvailableFeature"
+          }
+        }
+      }
+    },
+    "AvailableFeature": {
+      "required": [
+        "name",
+        "state",
+        "extendedState"
+      ],
+      "description": "A Power BI available feature",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The feature name"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "Enabled",
+            "Disabled"
+          ],
+          "x-ms-enum": {
+            "name": "FeatureState",
+            "modelAsExtensible": true
+          },
+          "description": "The feature state"
+        },
+        "extendedState": {
+          "type": "string",
+          "enum": [
+            "Enabled",
+            "DisabledByAdmin",
+            "UserNotLicensed"
+          ],
+          "x-ms-enum": {
+            "name": "FeatureExtendedState",
+            "modelAsExtensible": true
+          },
+          "description": "The feature extended state"
+        },
+        "additionalInfo": {
+          "$ref": "#/definitions/AdditionalFeatureInfo"
+        }
+      }
+    },
+    "AdditionalFeatureInfo": {
+      "description": "Additional feature information",
+      "properties": {
+        "Usage": {
+          "type": "integer",
+          "description": "Workspaces that aren't assigned to a capacity get a limited amount of [embed tokens](/power-bi/developer/embedded/embed-tokens#embed-token), to allow experimenting with the APIs. The `Usage` value represents the percentage of embed tokens that have been consumed. The `Usage` value only applies to the **embed trial** feature. For more information, see [Development testing](/power-bi/developer/embedded/move-to-production#development-testing)."
+        }
+      }
+    }
+  }
+}

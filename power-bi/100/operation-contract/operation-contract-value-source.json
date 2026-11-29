@@ -1,0 +1,82 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "100",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:datasetId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/90",
+        "collection": "/v1.0/myorg/datasets",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].configuredBy",
+          "response:value[].ContentProviderType",
+          "response:value[].createReportEmbedURL",
+          "response:value[].qnaEmbedURL",
+          "response:value[].webUrl",
+          "response:value[].targetStorageMode"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/91",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:updateDetails[].name",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/105",
+        "collection": "/v1.0/myorg/datasets/{datasetId}/parameters",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].name",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].type",
+          "response:value[].currentValue"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:datasetId",
+            "from": "path_parameters:datasetId"
+          }
+        ]
+      },
+      "basis": "ruling:M-DATASET-PARAMETER",
+      "reason": "A parameter to update must already exist on the dataset ('All named parameters must already exist'); the dataset's parameters list returns each parameter name.",
+      "many": {
+        "element": "each updateDetails[] element's name",
+        "fill": "either",
+        "max_items": 100,
+        "max_items_basis": "ruling:EL-DATASET-PARAMETERS",
+        "max_items_evidence": "Maximum of 100 parameters per request."
+      }
+    },
+    {
+      "member": "body:updateDetails[].newValue",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    }
+  ]
+}

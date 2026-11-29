@@ -1,0 +1,85 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "261",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "caller",
+      "paging": {
+        "by": "none"
+      },
+      "show": [
+        "response:value[].order",
+        "response:value[].workspaceName"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].order",
+          "compare": "value",
+          "basis": "ruling:CR-NUMBER-STAGE-ORDER",
+          "reason": "A deployment stage's order is a code that identifies the stage ('The stage order, starting from zero.'), not an amount: below and above it select nothing a person means, and a pipeline may have more stages than three, so the codes are not a closed list. It is compared for equality with the number the person states.",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].workspaceId",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/132",
+            "collection": "/v1.0/myorg/groups",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].name",
+            "match_on": [
+              "response:value[].name",
+              "response:value[].logAnalyticsWorkspace.resourceGroup",
+              "response:value[].logAnalyticsWorkspace.resourceName"
+            ],
+            "paging": {
+              "by": "offset",
+              "top": "query_parameters:$top",
+              "skip": "query_parameters:$skip"
+            },
+            "basis": "ruling:R-PBI-PIPELINE-STAGE-WORKSPACE"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].workspaceName",
+          "compare": "value",
+          "applied": "after-reading"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:pipelineId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/252",
+        "collection": "/v1.0/myorg/pipelines",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/253",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    }
+  ]
+}

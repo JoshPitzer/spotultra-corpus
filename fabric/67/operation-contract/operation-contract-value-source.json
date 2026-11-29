@@ -1,0 +1,108 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "67",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:invitationId",
+      "required": true,
+      "kind": "person",
+      "basis": "ruling:C-INVITATION",
+      "reason": "The invitation id arrives in the invitation link the provider tenant sends to the person; no operation in the consumer tenant lists invitations."
+    },
+    {
+      "member": "body:providerTenantId",
+      "required": true,
+      "kind": "person",
+      "basis": "ruling:R-PROVIDER-TENANT",
+      "reason": "The provider tenant id arrives with the external data share invitation the provider sends to the person; no operation in the consumer tenant returns it."
+    },
+    {
+      "member": "body:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner"
+    },
+    {
+      "member": "body:itemId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/343",
+        "collection": "/v1/workspaces/{workspaceId}/items",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "select_by": [
+          {
+            "member": "response:value[].type",
+            "enum_ref": 8,
+            "filter": "query_parameters:type"
+          }
+        ],
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "body:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/344",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "ruling:R-ITEM",
+      "reason": "A generic item id identifies a Fabric item of any type; the workspace's generic items collection lists every item. Type-specific collections (lakehouses, warehouses ...) list subsets and are not chosen for an untyped item id."
+    },
+    {
+      "member": "body:payload.payloadType",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 141
+      },
+      "basis": "rule:enum-ref",
+      "meanings": {
+        "ShortcutCreation": [
+          "OneLake shortcut"
+        ]
+      }
+    }
+  ]
+}

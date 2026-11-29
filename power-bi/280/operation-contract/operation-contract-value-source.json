@@ -1,0 +1,284 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "280",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:reportId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/273",
+        "collection": "/v1.0/myorg/reports",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].format",
+          "response:value[].webUrl",
+          "response:value[].embedUrl"
+        ],
+        "paging": {
+          "by": "none"
+        }
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:format",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 194
+      },
+      "basis": "rule:enum-ref",
+      "meanings": {
+        "PPTX": [
+          "Microsoft PowerPoint"
+        ]
+      }
+    },
+    {
+      "member": "body:powerBIReportConfiguration.settings.locale",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:powerBIReportConfiguration.settings.includeHiddenPages",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:powerBIReportConfiguration.datasetToBind",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/160",
+        "collection": "/v1.0/myorg/groups/{groupId}/datasets",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].configuredBy",
+          "response:value[].ContentProviderType",
+          "response:value[].createReportEmbedURL",
+          "response:value[].qnaEmbedURL",
+          "response:value[].webUrl",
+          "response:value[].targetStorageMode"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/161",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "ruling:M-PBI-EXPORT-DATASET",
+      "reason": "The dataset to bind for the export identifies a dataset in some workspace; the workspace datasets list owns it. Its workspace is not an input here and resolves through the list's own source."
+    },
+    {
+      "member": "body:powerBIReportConfiguration.defaultBookmark.name",
+      "required": false,
+      "kind": "person",
+      "existing": "report-visual-bookmark-or-parameter",
+      "basis": "ruling:M-EXISTING-REPORT-OBJECT",
+      "reason": "The value names an existing visual, bookmark or report parameter of the report. No corpus operation lists them, so no list can confirm it; the person states it exactly."
+    },
+    {
+      "member": "body:powerBIReportConfiguration.defaultBookmark.state",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:powerBIReportConfiguration.reportLevelFilters[].filter",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:powerBIReportConfiguration.pages[].pageName",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/286",
+        "collection": "/v1.0/myorg/reports/{reportId}/pages",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].name",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].name",
+          "response:value[].order"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:reportId",
+            "from": "path_parameters:reportId"
+          }
+        ]
+      },
+      "basis": "ruling:M-EXPORT-PAGE",
+      "reason": "An exported page is an existing page of the report, addressed by its page name; the report's pages list returns each page's name and display name.",
+      "many": {
+        "element": "each powerBIReportConfiguration.pages[] element's pageName",
+        "fill": "either"
+      }
+    },
+    {
+      "member": "body:powerBIReportConfiguration.pages[].visualName",
+      "required": false,
+      "kind": "person",
+      "existing": "report-visual-bookmark-or-parameter",
+      "basis": "ruling:M-EXISTING-REPORT-OBJECT",
+      "reason": "The value names an existing visual, bookmark or report parameter of the report. No corpus operation lists them, so no list can confirm it; the person states it exactly."
+    },
+    {
+      "member": "body:powerBIReportConfiguration.pages[].bookmark.name",
+      "required": false,
+      "kind": "person",
+      "existing": "report-visual-bookmark-or-parameter",
+      "basis": "ruling:M-EXISTING-REPORT-OBJECT",
+      "reason": "The value names an existing visual, bookmark or report parameter of the report. No corpus operation lists them, so no list can confirm it; the person states it exactly."
+    },
+    {
+      "member": "body:powerBIReportConfiguration.pages[].bookmark.state",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:powerBIReportConfiguration.identities[].username",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:powerBIReportConfiguration.identities[].auditableContext",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:powerBIReportConfiguration.identities[].datasets",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:powerBIReportConfiguration.identities[].roles",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:powerBIReportConfiguration.identities[].customData",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:powerBIReportConfiguration.identities[].identityBlob.value",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:powerBIReportConfiguration.identities[].reports",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:paginatedReportConfiguration.identities[].username",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:paginatedReportConfiguration.identities[].auditableContext",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:paginatedReportConfiguration.identities[].datasets",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:paginatedReportConfiguration.identities[].roles",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:paginatedReportConfiguration.identities[].customData",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:paginatedReportConfiguration.identities[].identityBlob.value",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:paginatedReportConfiguration.identities[].reports",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:paginatedReportConfiguration.formatSettings",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "A dictionary of format settings."
+      }
+    },
+    {
+      "member": "body:paginatedReportConfiguration.parameterValues[].name",
+      "required": false,
+      "kind": "person",
+      "existing": "report-visual-bookmark-or-parameter",
+      "basis": "ruling:M-EXISTING-REPORT-OBJECT",
+      "reason": "The value names an existing visual, bookmark or report parameter of the report. No corpus operation lists them, so no list can confirm it; the person states it exactly."
+    },
+    {
+      "member": "body:paginatedReportConfiguration.parameterValues[].value",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:paginatedReportConfiguration.locale",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    }
+  ]
+}

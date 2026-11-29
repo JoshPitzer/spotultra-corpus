@@ -1,0 +1,750 @@
+# Changelog
+
+Every change to corpus content is recorded here, newest first. There are no release versions or tags: installs follow `main`, so an entry describes what reached installed copies on its date.
+
+Each entry is headed by its date (`## YYYY-MM-DD`), opens with one or two sentences on what changed and how many operations and files it touched, and then has two parts:
+
+- **Shape changes**: anything that changes a file format, a key or a behaviour-driving vocabulary, "None" when there are none.
+- **Value changes**: changes to values within the existing shapes.
+
+Changes outside the corpus content (tools, docs, repository files) are mentioned in the opening sentences only when they matter to someone reading the corpus.
+
+## 2026-11-29 (public reference specification labels)
+
+Updated 288 source specification titles, 206 descriptions and the template used for new specifications. Updated two repository documents and made two enum tests use the maintained enum configuration. 0 operations changed.
+
+- **Shape changes**: None.
+- **Value changes**: Source specification headers use public API family and operation group names.
+
+## 2026-11-27 (request contracts keep the members the source requires, where it requires them)
+
+A composed request could omit members the source schema requires, or use a subtype the property excludes, and still receive a digest. The contract generator lost requirements in three ways: a property that names one concrete subtype (for example `ItemReferenceById`) admitted every sibling subtype and required none of its members; a member required inside an optional object, or inside an object in an array element, was required nowhere; and a branch required every member under a required object, its optional members too. The generator now keeps each requirement at its object, array element and branch, `tools/update-operations regenerate` applied it with the tool's merge, and hand-made contracts the merge kept as they were were corrected by hand. This needs a Spotultra MCP build that accepts a required wrapper on a scalar member and member groups (first supported in commit `300b357`); on the MCP before it, 76 of the changed operations fail to load, so publish this only after that build is released. 103 operations changed: 103 contracts, 5 spec copies, 4 value directories, 10 derived value sources, 1 new enum (396), 6 other enum mappings and the register, 3 cards and 2 rulings. 1,224 operations, 1,211 live.
+
+- **Shape changes**:
+  - `required_wrappers` may name a member of any type, not only an object or array: the member must be sent whenever the object that holds it is present (`parent_present`), checked in each array element on its own.
+  - A request body may carry `member_groups`, `[{members, choose}]` with `choose` `exactly_one`: a request sends exactly one of those sibling members. Spotultra MCP from `300b357` refuses a request with none or with more than one before issuing a digest, naming the group's members, and lists the groups in `operation_form`.
+- **Value changes**:
+  - Concrete subtypes (`fabric/515`, `568`, `610`, `616`, `700`, `709`, `710`, `230`): a reference typed `ItemReferenceById` admits only `ById`. Its `referenceType` takes enum 303 (`ById`) instead of 250 (`ById`, `ByVariable`); its `ById` branch requires `itemId` and `workspaceId`; the `ByVariable` branch and the `variableReference` members are removed (`fabric/515`, `568`, `610`, `616`, and their value directories). `fabric/610`'s contract changes too (its unreachable `ByVariable` branches and `variableReference` members are removed and the tag takes enum 303), and it answers every request as before, its tag still derived. `fabric/32`, whose property names the polymorphic `DeploymentPlanReference`, keeps both subtypes.
+  - Required wrappers: 82 operations gain `parent_present` wrappers for members required inside an optional object or an array element (237 new), for example `fabric/9` `autoScale.minNodeCount`, `fabric/379` `createShortcutRequests[].target.oneLake.itemId`, `definition.parts` (45 operations) and `sensitivityLabelSettings.labelId` (50). Five hand-made element wrappers change from `always` to `parent_present` (`fabric/379`, `power-bi/99`, `171`, `205`, `278`): both require the member in every element present, and `always` also refused an empty array.
+  - Branches: `fabric/16` no longer requires `credentialDetails.singleSignOnType`, `connectionEncryption` and `skipTestConnection` in its four `connectivityType` branches, which the source leaves optional.
+  - Hand-made contracts corrected by hand: `fabric/230` gains its three wrappers (the contract had none, so the merge added none); `fabric/379` requires `transform.type` in each element with a `transform`; `fabric/525` gains the generated discriminators `destination.type` and `destination.lakehouse.referenceType`, which its hand-made contract had left out, so a destination needs its type and the selected reference its members. No wrapper is written on `identityBlob.value` (`power-bi/4`, `144`, `148`, `173`, `199`, `207`, `208`, `280`), a credential input on which Spotultra MCP accepts no control: the four token and export spec copies (`semantic-models/actions/dataset-tokens.json`, `dashboards/actions/dashboard-tokens.json`, `reports/actions/report-tokens.json`, `reports/actions/report-export.json`) now mark `IdentityBlob.value` with `x-spotultra-credential-input` and `x-spotultra-sensitivity`, the part every one of the 8 contracts already declared by hand, so the generator writes neither the credential nor a wrapper, and those 8 contracts are unchanged.
+  - Responses of 15 operations (`fabric/290`, `297`, `301`, `421`–`423`, `514`, `516`–`518`, `595`, `596`, `611`–`613`) follow the same rules: a concrete `ItemReferenceById` drops `variableReference`, `fabric/514` takes enum 396 (`ById`, open), and a branch no longer lists optional members of a required object as always present.
+  - `tools/rulings/value-source-rulings.json`: `CR-TEXT-ITEM-VARIABLE-REFERENCE` and `CR-TEXT-CREATOR-VARIABLE-REFERENCE` are removed: the response members they excluded are gone.
+  - Value sources (derived): the choices of `fabric/16`, `230`, `515`, `525`, `568`, `610`, `616`, `700`, `709` and `710` follow their contracts.
+  - Cards: `fabric/568` `what-it-does.md` says the semantic model is referenced by ID; `power-bi/44` `what-it-does.md` corrects its front-matter plane line (`PowerBI plane`).
+  - `fabric/568` (`Items_CreateReport`): its spec copy states, and the contract's `member_groups` now enforces, that a request sends exactly one of `definition` and `creationPayload`. The spec copy carries the rule as `x-spotultra-member-groups`, which the generator maps into the body, so a regeneration keeps it. `evidence.md` quotes the rule and the error codes `MutuallyExclusiveProperties` and `MissingRequiredProperty`; Microsoft's reference page states the same. No other operation gains a group.
+  - Not changed: `power-bi/111` and `184` keep `notifyOption` optional, a reviewed exception in `tools/rulings/source-requirement-exceptions.json`. Requirements the contract format cannot state are listed there too, each with its reason: the 10 `identityBlob.value` credential inputs, `fabric/20` `credentialDetails.credentials.values` and `encryptedCredentials` (required in one `connectivityType` branch, not in the others that share the object), and `fabric/69` `virtualNetworkAzureResource` (an object both subtypes require, stated in the contract by a hand-made `always` wrapper). An object only a branch requires is otherwise enforced through the required members that branch lists.
+  - Tools: `tools/check-corpus` has a check `source-requirements` that compares every request body's source requirements, and its member groups, with the published contract and with a fresh generation, and reports a requirement the format cannot state unless an exception gives its reason; and a check `contract-controls` that refuses a required wrapper, discriminator or member group Spotultra MCP cannot load (an unresolved path, a control on a credential input, a malformed group).
+
+## 2026-11-27 (job-tracking checks bindings and state sets, and rulings state Microsoft's pages in their own words)
+
+`job-tracking check` now refuses a Fabric job read whose binding comes from nothing the producer has or sits where the `Location` puts another input, even when the contract and its spec copy agree; a state set that repeats a value, names no success, counts a pending or failure word the other way, or leaves a value of its member's enum unclassified; and a `complete` exception on an answer that is not terminal. `Retry-After` and `x-ms-operation-id` count as signals. Three rulings cited Microsoft Learn reference pages with quotations; they now state the facts in their own words, and `card-sources check` fails a ruling that quotes such a page. 0 operations; 1 rulings file and the tools, their tests, CONTRIBUTING.md and the card-sources README changed. 1,224 operations, 1,211 live.
+
+- **Shape changes**:
+  - `tools/rulings/job-tracking-rulings.json`: a rule may carry `undecided`, the values of its state member that decide nothing; it does not reach the annotation or the contract.
+- **Value changes**:
+  - Rulings: `undecided` on `JT-EXPORT-GROUP` and `JT-EXPORT-MYORG` (`Undefined`), `JT-REFRESH-GROUP` and `JT-REFRESH` (`Disabled`, `Unknown`) and `JT-MPE-READINESS` (`Deleting`); the evidence of `JT-PATH-RENAME`, `JT-MPE-READINESS` and `JT-BLOB-COPY` reworded without quotation, and the unsourced last sentence of `JT-BLOB-COPY` removed.
+
+## 2026-11-27 (E's review: evidence, signals and a request that re-applies cleanly)
+
+`job-tracking check` now counts `Activating`, `Deactivating`, `Cancelling`, `Deprovisioning` and `Deleting` as states that can say work remains, which brings in `fabric/481` (left unresolved under `review`) and `fabric/485` (`resource`), and lists every answer under a `review` exception as `unresolved`. Three rule evidences now cite the Microsoft pages that carry what they say, and two evidence cards no longer carry a process note. The `onelake/44` request states its routing conditions and names a base commit on the branch, so applying it again writes nothing; a derive request may state an `absent` or `present` condition. 2 operations ruled, 3 cards and 1 rulings file changed. 1,224 operations, 1,211 live.
+
+- **Shape changes**:
+  - `tools/update-operations` requests: a routing condition whose `operator` is `absent` or `present` has no `value`.
+- **Value changes**:
+  - Rulings: `JX-ML-VERSION-SCALE` (`fabric/485`, `resource`) added; `fabric/481` joins `JX-STATE-UNREVIEWED`; the evidence of `JT-PATH-RENAME`, `JT-MPE-READINESS` and `JT-BLOB-COPY` corrected.
+  - Cards (3): `what-it-does.md` of `fabric/429` names `Updating` beside `Provisioning`; `evidence.md` of `onelake/18` and `44`.
+  - The changelog entry for the completion checks counts 10 spec copies and names the `initial` of the imports' `202` and the two exception groups it replaced.
+
+## 2026-11-27 (the cards of the reads that follow E's jobs say so)
+
+The cards say what the completion checks changed: the imports `power-bi/195` and `249` follow a `200` that still says `Publishing` as they follow a `202`, and a `200` that says `Succeeded` or `Failed` is the outcome; `fabric/431` is the read that follows a new managed private endpoint; `onelake/44` is the read that follows a pending copy by its copy id. The docs describe where a lifecycle comes from and which lifecycle changes the MCP must read first. 4 operations, 4 cards and 2 docs changed. 1,224 operations, 1,211 live.
+
+- **Shape changes**: None.
+- **Value changes**:
+  - Cards (4): `what-it-does.md` of `power-bi/195`, `249`, `fabric/431` and `onelake/44`.
+
+## 2026-11-27 (the value-source layer no longer describes job states)
+
+No value source has carried a `state` since every followed job moved to its contract's lifecycle, so the value-source rules, the shape and the derivation no longer describe one, and the empty `handle_states` group is gone from the rulings. No operation's value source changed. `JT-REFRESH-GROUP` now quotes its spec's link text as written. 0 operations; `value-source-rules.json`, 2 rulings files, the derivation, its manifest, its test fixture and 2 docs changed. 1,224 operations, 1,211 live.
+
+- **Shape changes**:
+  - `value-source-rules.json`: `kinds.runtime`, `context` and `hand_over` no longer describe `source.state`, `state.context` or `state.result`; a producer with no declared way to follow its call has a completion that cannot be determined.
+  - The value-source shape no longer has `state` on a runtime source or a `handed_over_by` entry, nor the `state` and `state_result` types; `value-source-rulings.json` has no `handle_states` group.
+- **Value changes**: None.
+
+## 2026-11-27 (the job-tracking check closes four gaps)
+
+`job-tracking check` now also refuses what it let through: a state value that no enum and no evidence supports, a possible job handle given only by a `Location`, a spec copy whose new success answer has not reached its contract, a hand-written tracking lifecycle with no reviewed source, and an answer under an exception that gains a handle or a signal. Two operations change because of it: the scan `power-bi/61` no longer counts `Running` as pending, since neither the corpus nor Microsoft names that state (an unnamed state ends a wait as an invalid answer with its resume token), and `fabric/815`, the one Fabric job read without one, gains its reviewed `x-spotultra-reconciliation-reads`. The tool is split into modules with its words and messages in its configuration. 2 operations, 1 contract, 1 card, 2 spec copies, 1 rulings file and the tool, its tests, CONTRIBUTING.md and README.md changed. 1,224 operations, 1,211 live.
+
+- **Shape changes**:
+  - `tools/rulings/job-tracking-rulings.json`: an exception names the answers it settles, `answers[{operation, status, signals}]`, in place of `operations`; `signals` lists what the answer carried when it was reviewed (`response:<member>`, `response_header:<name>`).
+- **Value changes**:
+  - `JT-SCAN`: `pending_values` is `["NotStarted"]`; the spec copy's `x-spotultra-tracking` and the contract's `202` lifecycle of `power-bi/61` follow, and its `what-it-does.md` says so.
+  - `fabric/815` spec copy: its `202` carries `x-spotultra-reconciliation-reads` naming `fabric/762`, as its contract already reads it. The contract is unchanged.
+  - The 11 exceptions settle the same 43 answers as before.
+
+## 2026-11-27 (a success answer that says work remains is not complete)
+
+Four operations no longer read as finished when their answer says they are not, and every success answer of a write that can say so now needs a reviewed rule or exception. `onelake/18` follows a pending copy through `onelake/44` by its copy id; `onelake/42` and `onelake/57` name the next request when a continuation token comes back; `fabric/429` follows the new endpoint through `fabric/431` until it is provisioned; `power-bi/195` and `249` follow a `200` as they do a `202`. 4 rules added and 2 extended, 8 exception groups added covering 37 operations, of which 9 are listed as unresolved (`review`). This needs a Spotultra MCP build that reads the shapes below; publish it only after that build is released. 7 operations, 7 contracts, 6 cards, 10 spec copies and the tool, rulings, docs and tests changed. 1,224 operations, 1,211 live. Request: `tools/update-operations/requests/2026-11-27-path-properties-copy-headers.json`.
+
+- **Shape changes**:
+  - `accepted_with_reconciliation_read` may stand on any success status;
+  - `completion.path` may name a response header (`response_header:<name>`);
+  - a `read` may carry `initial` and `match{from, to}`, and the read it names may be a HEAD;
+  - a `terminal` lifecycle may carry `continuation{header, to}`;
+  - a spec copy's `x-spotultra-tracking` is keyed by status.
+- **Value changes**:
+  - Contracts: `fabric/429` `201`, `onelake/18` `202` and the `200` of `power-bi/195` and `249` are `accepted_with_reconciliation_read`, and the `202` of `power-bi/195` and `249` gains `initial` (`response:importState`); `onelake/42` `200` and `202` and `onelake/57` `201` carry `continuation`; `onelake/44` declares `x-ms-copy-id` and `x-ms-copy-status` on its `200`.
+  - Cards (6): `what-it-does.md` of `onelake/18`, `42`, `57` and `fabric/429`; `evidence.md` of `onelake/18` and `44`.
+  - Rulings: the exception groups `JX-BLOB-COMPLETE` and `JX-BLOB-START-COPY` are replaced: `onelake/18` and `42` are followed by rules, `onelake/17` is under `JX-COPY-SYNCHRONOUS`, `onelake/28` under `JX-LEASE-TIME`, and `onelake/26` and `41` under `JX-STORAGE-PENDING-UNPROVEN`.
+  - Unresolved, kept terminal under a `review` exception: `fabric/32`, `254`, `264`, `265`, `power-bi/159`, `217`, `220` (a state in a `200` whose read has not been reviewed) and `onelake/26`, `41` (pending states Azure Storage documents and OneLake does not).
+
+## 2026-11-27 (accepted jobs are followed wherever a read reports the same job)
+
+Every `202` whose job a later read reports by that job's own identifier now declares how it is followed, from one reviewed source. 9 initiating operations and 4 status reads changed, and 6 operations stay `accepted_untrackable` as reviewed exceptions:
+- the initiating operations: the two report exports, the scan, the two deploys, the two enhanced refreshes and the two imports;
+- the status reads, whose own `202` is pending;
+- the exceptions: the push-dataset creates, the capacity assignments and the goal refreshes.
+`tools/job-tracking` writes each lifecycle into the spec copy as `x-spotultra-tracking`, from `tools/rulings/job-tracking-rulings.json`, and the contract generator turns it into the `202` lifecycle; `update.mjs regenerate` applied it. The four remaining `handle_states` rulings moved there, so the planner and the executor read the same definition. `job-tracking check` runs in CI. This needs a Spotultra MCP build that reads the shapes below; publish it only after that build is released. 13 operations, 12 contracts, 5 derived value sources, 5 spec copies, 2 rulings files and 6 docs and tool files changed. 1,224 operations, 1,211 live.
+
+- **Shape changes**:
+  - a reconciliation binding's `from` may be `response_header:<name>`;
+  - a `target` may carry `origin` `contracted`: the `Location` only states the read's path, its scope and identifier must agree with the bindings, and the read is sent to its contracted host;
+  - `completion` `pending_values` and `failed_values` may be empty;
+  - a status read's variant whose lifecycle reads that same operation is a pending answer.
+- **Value changes**:
+  - Contracts (regenerated): the `202` of `power-bi/61`, `111`, `184`, `195`, `249`, `257`, `258` and `280` is `accepted_with_reconciliation_read`; the `202` of `power-bi/113`, `186`, `212` and `284` follows itself.
+    - `111` and `184` take `refreshId` from `x-ms-request-id`, which must agree with the `Location`, so a refresh whose payload is only `notifyOption` stays untrackable.
+    - `61` and `280` name their result reads `63` and `285`.
+    - `power-bi/207` was already declared.
+  - Enum mappings 161, 166 and 205: usage reordered by the tool.
+  - Cards (13): `what-it-does.md` of `power-bi/61`, `111`, `113`, `184`, `186`, `195`, `212`, `249`, `257`, `258`, `280` and `284` says which read follows the job, which identifier it takes, what its states mean and where the result is read; `evidence.md` of `power-bi/212` no longer calls its `202` terminal.
+  - `tools/rulings/value-source-rulings.json`: `HS-EXPORT-MYORG`, `HS-SCAN`, `HS-PBI-DEPLOY` and `HS-PBI-DEPLOY-ALL` are removed; `tools/rulings/job-tracking-rulings.json` holds 9 rules and 5 exceptions (`resource`, `history`, `complete`, `review`; `onelake/18` is left for review).
+  - Derived value sources of `power-bi/63`, `64`, `260`, `284` and `285`: `state` removed, the only difference in a before/after dump.
+  - Tools and docs: the contract generator, `tools/job-tracking`, `.github/workflows/check.yml`, CONTRIBUTING.md, README.md, `docs/formats/operation-contract.md`, `docs/value-source-format.md`.
+
+## 2026-11-27 (listing the tables of a schema-enabled lakehouse)
+
+The cards of `fabric/425` (`Tables_ListTables`) and `fabric/426` (`Tables_LoadTable`) say they serve only a lakehouse without schemas: a schema-enabled lakehouse refuses both with HTTP 400 `UnsupportedOperationForSchemasEnabledLakehouse`, as Microsoft documents. The cards of `onelake/64` (`OneLakeDelta_ListTables`) and `onelake/62` (`OneLakeDelta_ListSchemas`) give the route for such a lakehouse: the tables of a named schema with `onelake/64`, and every table by listing the schemas with `onelake/62` and then each schema's tables with `onelake/64`. Before, `fabric/425` was recommended for any table inventory. Each of the two Fabric summaries gains one sentence stating the restriction, because without it the summary misleads; no search term or capability changed. 4 operations and 19 cards changed; no contract, value directory or value source changed. 1,224 operations, 1,211 live.
+
+- **Shape changes**: None.
+- **Value changes**:
+  - `fabric/425` (5 cards):
+    - the `## What it does` summary says it lists the tables of a lakehouse without schemas and that a lakehouse with schemas refuses it; `## Limitations` and `when-to-use.md` give the error code and the OneLake route;
+    - `disambiguation.md` gains `onelake/64` and `onelake/62`;
+    - use case 1 no longer calls it the only way to list a lakehouse's tables;
+    - `evidence.md` quotes the pinned `lakehouse-schemas.md` on the OneLake table APIs, restates the current Learn note on the restriction, and records the observed 400 under `## Service behaviour`.
+  - `fabric/426` (4 cards): the summary and `## Limitations` state the same restriction, `when-to-use.md` and `disambiguation.md` point to `fabric/424` for a schema-enabled lakehouse, and `evidence.md` restates the Learn note.
+  - `onelake/62` and `onelake/64` (5 cards each):
+    - `when-to-use.md` gains the cases for a schema-enabled lakehouse;
+    - `disambiguation.md` gains `fabric/425` and each other;
+    - a use case for the route;
+    - `evidence.md` cites the same sources, and for `onelake/64` the fixed `dbo` schema of an item without schemas;
+    - `## Limitations` says the answer's `next_page_token` cannot be passed back, since Microsoft documents no request parameter for it, and for `onelake/64` names the fixed `dbo` schema.
+
+## 2026-11-27 (the paginated report format Fabric refuses is recorded as data)
+
+The value source of `fabric/679` (`Items_UpdatePaginatedReportDefinition`) records that Fabric refuses `definition.format` `PaginatedReportDefinition` on this operation, with the HTTP status, the error code and what to send instead, so the MCP refuses that value at compose before anything is sent. It comes from a new rulings group, `service_refusals`, and `tools/check-corpus` gains the check `service-refusals`. 1 operation and 1 value-source file changed; no contract, enum, value directory or card changed, and `fabric/677` and enum 309 keep the value as published.
+
+- **Shape changes**:
+  - `operation-contract-value-source.json` may carry `service_refusals`, a list of `{member, values, http_status, error_code, correction, evidence}` ([docs/value-source-format.md](docs/value-source-format.md), "Values the service refuses"). An MCP whose `config/sources/shape.json` does not record the key reads a file that carries it as not matching the shape, so that operation cannot be planned.
+- **Value changes**:
+  - `fabric/679` (1 file): `service_refusals` holds `body:definition.format` value `PaginatedReportDefinition`, HTTP 400 `InvalidDefinitionFormat`, correction "Send definition.parts and leave definition.format out.", from ruling `SR-PAGINATED-REPORT-FORMAT`.
+
+## 2026-11-27 (a workspace report export is followed to its file)
+
+`power-bi/207` (`Reports_ExportToFileInGroup`) declares how its accepted export is followed: its `202` is read through `power-bi/212` with `exportId` taken from the answer's `id`. `NotStarted` and `Running` are pending, `Succeeded` names `power-bi/213` with the same identifiers to fetch the file, and `Failed` is a failure. Before, the export and a `Running` status answer were both `accepted_untrackable`. This needs a Spotultra MCP build that reads the two new contract shapes below; publish it only after that build is released. 3 operations, 2 contracts, 2 derived value sources, 1 ruling, 4 cards and 2 docs changed. 1,224 operations, 1,211 live.
+
+- **Shape changes**:
+  - a reconciliation `read` without `target` may bind from the accepted response body (`response:<member>` as a binding's `from`);
+  - such a `read` may carry `result` (`plane`, `spotultra_id`, `bindings`), the read that fetches the outcome after success.
+- **Value changes**:
+  - `power-bi/207` contract: the `202` lifecycle is `accepted_with_reconciliation_read`, reading `power-bi/212`, with `result` `power-bi/213`.
+  - `power-bi/212` contract: the `202` lifecycle is `terminal`, because that answer carries the job's state in `status`, as the `200` does.
+  - `tools/rulings/value-source-rulings.json`: `HS-EXPORT-GROUP` is removed, because the contract now declares how the export is followed; the derivation refuses a job-state ruling beside such a lifecycle.
+  - `power-bi/212` and `power-bi/213` value sources (derived): `path_parameters:exportId` no longer carries `state`; nothing else in the derived layer changed.
+  - Cards:
+    - `power-bi/207` `what-it-does.md` names the follow through `power-bi/212` and the file from `power-bi/213`, and `evidence.md` gains `## Service behaviour`;
+    - `power-bi/212` `what-it-does.md` and `evidence.md` say that a `202` with `Running` means the job is still running.
+  - Docs: `docs/formats/operation-contract.md` describes both shapes and the current lifecycle counts; `docs/value-source-format.md` takes its `state.result` example from `power-bi/280`.
+
+## 2026-11-27 (a paginated report's data sources are read with power-bi/211, not fabric/353)
+
+A question about the data sources or connections of a paginated report that names it as an item (item type `PaginatedReport`) now finds `power-bi/211` (`Reports_GetDatasourcesInGroup`) first in operation search, and the cards of `fabric/353` (`Items_ListItemConnections`) no longer offer it for every item type. Fabric answered `fabric/353` with HTTP 400 `OperationNotSupportedForItem` for a paginated report; neither its spec copy nor Microsoft's reference page says which item types it serves. 2 operations and 8 cards changed; no contract, enum, value directory, value source or search term changed. 1,224 operations, 1,211 live.
+
+- **Shape changes**: None.
+- **Value changes**:
+  - `power-bi/211` (4 cards):
+    - the `## What it does` summary search reads says a paginated report is also an item of type `PaginatedReport` and that this operation returns such an item's data sources and connections;
+    - `## Limitations`, `when-to-use.md` and `disambiguation.md` name `fabric/353` as refused for this item type, with the workspace ID as `groupId` and the report ID as `reportId`;
+    - `evidence.md` gains `## Service behaviour`, which says this operation itself was not called in the session that saw the refusal.
+  - `fabric/353` (4 cards):
+    - the `## What it does` summary says Fabric refuses the operation for some types of item, and `## Limitations` names the paginated report and `power-bi/211`;
+    - `when-to-use.md` and `disambiguation.md` send a paginated report's data sources to `power-bi/211` and keep the operation for other item types;
+    - `evidence.md` gains `## Service behaviour`: the one refusal observed, and that no other item type was tried.
+
+## 2026-11-26 (updating a paginated report's definition without its format)
+
+The cards of `fabric/679` (`Items_UpdatePaginatedReportDefinition`) tell a caller to send `definition.parts` and leave the optional `definition.format` out for a standard RDL update. Fabric refused the published schema's only value, `PaginatedReportDefinition`, on two reports with HTTP 400 `InvalidDefinitionFormat`. With only that member left out, the same requests were refused for their RDL instead. An update with the member omitted has not been seen to succeed: no RDL known to be valid was sent. The contract, enum 309 and the value source still carry the value as published, and `fabric/677` is unchanged. 1 operation and 3 cards changed; no contract, enum, value directory or value source changed. 1,224 operations, 1,211 live.
+
+- **Shape changes**: None.
+- **Value changes**:
+  - `fabric/679` (3 cards):
+    - the `## What it does` summary search shows and `## Limitations` say to leave `definition.format` out, and why;
+    - both use cases send the parts without a format;
+    - `evidence.md` gains `## Service behaviour`, keeping the published value apart from what Fabric answered.
+
+## 2026-11-26 (an operation state's error may be null)
+
+`fabric/91` (`LongRunningOperations_GetOperationState`) accepts `error` `null` in its 200 answer, which Fabric sends for an operation that succeeded. The contract refused that answer as `response_contract_violation`, so a caller could not read a successful operation's state. 1 operation, 1 contract, 1 card and 1 spec copy changed. 1,224 operations, 1,211 live. Request: `tools/update-operations/requests/2026-11-26-operation-state-null-error.json`.
+
+- **Shape changes**: None.
+- **Value changes**:
+  - Spec copy `tools/sources/authoring/operations/actions/operation.json`: `platform.OperationState.properties.error` is `nullable`, which Microsoft's spec does not state; the observed answer is the evidence.
+  - `fabric/91`, regenerated by `tools/update-operations` (`derive`): the 200 variant gains `nullable_containers` `["error"]`.
+  - `fabric/91` `evidence.md` gains `## Service behaviour`: the success answer with `error` `null`, and the failed answers' `error` objects.
+
+## 2026-11-26 (the caller-identity setting of an OAuth2 connection)
+
+`fabric/16` (`Connections_CreateConnection`) and `fabric/20` (`Connections_UpdateConnection`) take the boolean `credentialDetails.credentials.useCallerIdentity`, required when `credentialType` is `OAuth2`. Fabric refuses a new OAuth2 connection without it, and before this change the member could not be given at all. Microsoft's spec lists the credential type but defines no credentials for it. The location and casing were confirmed against the service in a development tenant. 2 operations, 2 contracts, 2 value directories, 2 value-source files, 2 cards and 1 spec copy changed. 1,224 operations, 1,211 live. Request: `tools/update-operations/requests/2026-11-26-connection-oauth2-caller-identity.json`.
+
+- **Shape changes**: None.
+- **Value changes**:
+  - Spec copy `tools/sources/authoring/connections/actions/connections.json`: new `connections.OAuth2Credentials` (`x-ms-discriminator-value` `OAuth2`) with the required boolean `useCallerIdentity`.
+  - `fabric/16` and `fabric/20`, regenerated by `tools/update-operations` (`derive`):
+    - contract: body member `credentialDetails.credentials.useCallerIdentity` (`boolean`), and the `credentialDetails.credentials.credentialType` discriminator's `OAuth2` branch, which had no members, now lists and requires it;
+    - value directory: a record for the member;
+    - value source: the member, `fixed_values` `false` and `true`, and the `OAuth2` branch of the credential-type choice requires it.
+  - `evidence.md` of both gains `## Service behaviour`: the service's refusal without the member, its acceptance at this place and casing on create and update, that the connection's answer does not show it, and what was not tried.
+
+## 2026-11-22 (the caller-identity setting on a file source)
+
+`power-bi/127` records one more observation of the caller-identity setting. An Import model reading a CSV file in a lakehouse's Files through `AzureStorage.DataLake` (data source type `AzureDataLakeStorage`) refreshed on demand, as the signed-in user. It also records what was not tried. 1 operation and 1 card changed. 1,224 operations, 1,211 live.
+
+- **Shape changes**: None.
+- **Value changes**:
+  - `power-bi/127` `evidence.md` `## Service behaviour`:
+    - the observation, with what was not tried: a scheduled refresh, a refresh by another user, and other file or storage sources;
+    - a read of the data source does not show `useCallerAADIdentity`, so the refresh is the proof.
+
+## 2026-11-22 (a choice says where it applies)
+
+A value-source choice made from a discriminator that is confined to a branch of an enclosing one now carries that confinement as `scope`. A client reading the form therefore no longer sees, for example, the credential-type choice of `fabric/16` as applying to an on-premises gateway connection. 19 choices on 18 operations, 18 value-source files and `value-source-rules.json` changed. 1,224 operations, 1,211 live. `docs/value-source-format.md` describes the key and gains `## Open questions`.
+
+- **Shape changes**:
+  - A choice gains an optional `scope` `{member, values}`: the choice applies only where the selector of an enclosing choice (`member`, listed earlier; inside an array, the one in the same element) has one of `values`. The rules text has a new digest. An MCP whose value-source shape does not know `scope` cannot load these 18 files, so the MCP that reads it is installed first.
+- **Value changes**:
+  - Scoped choices:
+    - `fabric/16` and `20` (`credentialDetails.credentials` by `connectivityType`).
+    - 11 schedule operations (`configuration.occurrence` by `configuration.type` Monthly).
+    - `fabric/515` and `616`.
+    - `fabric/805`, `840` and `841` (inside `policyRules[].conditions[]`).
+  - The derivation checks that a choice's `scope` matches its contract discriminator's, and that the enclosing choice and its values exist.
+  - Recorded as open questions, not changed:
+    - The secret-or-reference credential branches require neither member: the spec says "Use key or keyReference. You can't use both at the same time.", not that one is required.
+    - Enum values with no contract branch become empty branches (16 values, 12 choices, 9 operations).
+
+## 2026-11-22 (a data access role is updated with its own ETag)
+
+`fabric/355`, the create-or-update of one OneLake data access role, now takes its `If-Match` from the role itself. It reads `fabric/358`, which says when the role does not exist yet, so a create is sent without one. `fabric/354` reads the per-role concurrency member under the name the service writes. 3 operations, 3 contracts and 3 cards changed. 1,224 operations, 1,211 live. `docs/formats/operation-contract.md` says that an absent `root` means the source declares no body, not that the service sends none.
+
+- **Shape changes**:
+  - A response variant may be `{status: 404, lifecycle: {kind: "absent", error_codes: [...]}}` on a GET: the answer that means the resource does not exist, matched by its status and a listed code among those the error body carries. An MCP whose contract grammar does not know it refuses `fabric/358`. spotultra-mcp reads it from `9d3e0da` (decision 0031).
+- **Value changes**:
+  - `fabric/355` `concurrency.read`: `fabric/358`, binding `path:workspaceId`, `path:itemId` and `body:name` to `path:roleName`, with the `ETag` header. It was `fabric/354` with the list's `Etag`, which the service refuses for one role (412 `RoleEtagPreconditionFailed`).
+  - `fabric/358`: a `404` `absent` variant with `error_codes` `RoleNotFound` (documented) and `OneSecurityRoleNotFound` (observed, not documented). Never `EntityNotFound`, which the service also gives for a missing item.
+  - `fabric/354` `value[].eTag`: `aliases` `["etag"]`, the name the service writes.
+  - `evidence.md` of all three gains `## Service behaviour` with the observations.
+
+## 2026-11-22 (contracts keep what a nested branch declares, and Fabric response headers)
+
+The contract generator kept only the members of a discriminator's subtypes. It dropped a discriminator nested in another's branch, with that branch's members and the enums of every branch member, and it dropped the response headers Fabric declares. The generator now keeps them, and `tools/update-operations regenerate` applied the change to the published contracts with the tool's own merge, so hand-made details are kept (0 conflicts). 475 operations, all Fabric, changed: 316 by discriminators and enums, 230 by headers, 71 by both. Files changed: 475 contracts, 16 value directories, 182 value sources, 10 `what-it-does.md` front matter lines, 20 new enums (376–395), 9 enum mappings and the enum register. 1,224 operations, 1,211 live.
+
+- **Shape changes**:
+  - A body or response discriminator may carry `scope` `{path, values}`: it applies only where the enclosing discriminator at `path`, listed earlier, has one of `values`. An MCP whose contract grammar does not know `scope` refuses these contracts. spotultra-mcp reads it from `31ef574` (decision 0028).
+- **Value changes**:
+  - Nested discriminators (58, each scoped):
+    - `fabric/16` and `fabric/20`: `credentialDetails.credentials.credentialType` within the cloud and virtual-network `connectivityType` branches, with the members of the Basic, Key, KeyPair, ServicePrincipal, SharedAccessSignature and Windows credentials (22 members).
+    - 17 schedule operations: `configuration.occurrence.occurrenceType` within `configuration.type` Monthly (`dayOfMonth`; `weekIndex` and `weekday`).
+    - Also eventstream serialization, item references and policy-rule predicates.
+  - Secret members: `password`, `key`, `servicePrincipalSecret`, `token`, `privateKey` and `passphrase` of `fabric/16` and `fabric/20` carry `sensitivity` `{kind: credential, when: always}`, marked in the spec copy with `x-spotultra-sensitivity`. A consumer never takes them as plain values. A connection that needs a secret names it through the Key Vault `*Reference` members, which stay plain. They have no `credential_input`, because spotultra-mcp's credential binding needs a member required in every branch and a stated byte limit, and Microsoft states none.
+  - Branch members keep the enums the spec declares, for example `weekIndex` and `weekday`. A member whose enum differs between branches gets none: `fabric/14` `value[].type` (`common.ItemType` in one branch, `catalog.WorkspaceCatalogEntryType` in another).
+  - Fabric response variants declare the response headers the spec declares: `etag`/`ETag` (15 responses), `location` (19), and on long-running answers `location`, `x-ms-operation-id` and `retry-after`.
+  - Not changed: `fabric/523` and `fabric/525` keep their hand-made omissions. OAuth2 has no credentials branch, because Microsoft publishes none.
+  - Rulings `M-FABRIC-16-SP-CLIENT-ID` and `M-FABRIC-20-SP-CLIENT-ID`: `servicePrincipalClientId` is the person's choice.
+  - The 10 cards correct old front-matter drift (`Fabric plane`; `fabric/680` `?beta=true`).
+
+## 2026-11-19 (a paginated export's filled identity names the user)
+
+A paginated report export whose identity carries the signed-in user's Azure SQL token needs `username` in that identity: Microsoft refuses the identity blob without one. `power-bi/207` and `280` declare it in `sql_token.present`, and their instructions and cards say which identity needs `username` and which must leave it out. 2 operations, 2 contracts, 2 value directories and 4 cards changed. 1,224 operations, 1,211 live.
+
+- **Shape changes**:
+
+- `credential_input.sql_token` gains `present`: members of the same object or array element that must be given beside the filled token. An MCP whose contract grammar does not know it refuses the two contracts, so the MCP that reads it is installed first.
+
+- **Value changes**:
+
+- `power-bi/207` and `power-bi/280` `paginatedReportConfiguration.identities[].identityBlob.value`: `sql_token.present` `["username"]`. The value-directory instruction of `paginatedReportConfiguration.identities`, `what-it-does.md` and `evidence.md` say the identity gives the signed-in user's sign-in name as `username`, and that the Power BI report identity leaves it out.
+
+## 2026-11-19 (the fields that take an Azure SQL token declare it)
+
+The eleven request fields Microsoft documents as taking an Azure SQL access token declare it in `credential_input.sql_token`, so a consumer can fill in the signed-in user's token when the request is sent and the client never handles it. `power-bi/207` and `280` now mark `identityBlob.value` as credential material, which the spec copy does not. 9 operations, 9 contracts, 9 value directories and 18 cards changed. 1,224 operations, 1,211 live. `docs/formats/operation-contract.md` and `docs/compatibility.md` describe the new keys.
+
+- **Shape changes**:
+
+- `credential_input` gains `sql_token` (`encoding` `token` or `json_text` with a `template` holding `{sql_token}` once; `sets`; `absent`), and `mode` gains `sql_token` for a member that takes only the filled token: an optional member, possibly inside an array's elements. An MCP whose contract grammar does not know these keys refuses the nine contracts, so the MCP that reads them is installed first.
+
+- **Value changes**:
+
+- `power-bi/127` `credentialDetails.credentials` (`opaque_binding`, unchanged) adds `sql_token` with the `credentialData`/`accessToken` template and `sets` `credentialType` `OAuth2`, `useEndUserOAuth2Credentials` `true`, `useCallerAADIdentity` `false`: the fill turns single sign-on on with the user's own token as the stored credential, so a stored token never serves other viewers.
+- `power-bi/4` (`identities[].identityBlob.value`, `datasourceIdentities[].identityBlob`) and `power-bi/144`, `148`, `173`, `199`, `208` (`identities[].identityBlob.value`): `credential_input` `mode` `sql_token`, `encoding` `token`.
+- `power-bi/207` and `power-bi/280`: `identityBlob.value` in both identity lists gains `sensitivity` and `credential_input` `mode` `sql_token`; in `powerBIReportConfiguration.identities` it declares `absent: ["username"]`.
+- Each of the nine: the value-directory instruction of the input that holds the field says how to ask for the fill and that a token is never given; `evidence.md` gains `## SQL token fill` with the service's behaviour on Fabric SQL sources; `what-it-does.md` gains one sentence.
+
+## 2026-11-19 (the caller-identity setting turns single sign-on off)
+
+`power-bi/127` says that the caller-identity setting needs `useEndUserOAuth2Credentials` `false` in the same request, since a data source with single sign-on on otherwise keeps it, and that `{"credentialData":[]}` does not go with `useCallerAADIdentity` `true`. 1 operation, 1 value directory and 4 cards changed. 1,224 operations, 1,211 live.
+
+- **Shape changes**: None. The value-source layer has no way to state that one input's value requires another's, so the pairing is stated in the value directory and the cards.
+- **Value changes**:
+  - `power-bi/127` (`Gateways_UpdateDatasource`): the value-directory instructions of `credentialDetails.credentials`, `credentialDetails.useCallerAADIdentity` and `credentialDetails.useEndUserOAuth2Credentials` name the four values the caller-identity setting sends together and which `credentials` value goes with which setting; `what-it-does.md`, `when-to-use.md` and `use-cases.md` add `useEndUserOAuth2Credentials` `false`; `evidence.md` `## Service behaviour` states what the service does when the flag is left out and how it refuses `{"credentialData":[]}` beside `useCallerAADIdentity` `true`.
+
+## 2026-11-19 (a stored token's effect on a paginated report is stated as not consistent)
+
+`power-bi/127` no longer says that a token stored on the data source keeps a paginated report from rendering: on the same kinds of source it has both rendered and failed, while the caller-identity setting with an empty value rendered every time. 1 operation and 2 cards changed. 1,224 operations, 1,211 live. `docs/formats/value-directory.md` says that the MCP shows a credential input's instruction even when the value-source layer is available.
+
+- **Shape changes**: None.
+- **Value changes**:
+  - `power-bi/127` (`Gateways_UpdateDatasource`): `evidence.md` `## Service behaviour` says a stored Azure SQL access token is accepted and that what a paginated report then does is not consistent, and that a report on the caller-identity setting shows the caller's identity where it shows one; `use-cases.md` use case 2 no longer says a stored token does not make the report render.
+
+## 2026-11-19
+
+The gateway data source credential cards say what the input takes, and the export status reads declare the error of a failed export. 4 operations and 11 corpus files changed: 2 contracts, 2 value directories and 7 cards. 1,224 operations, 1,211 live.
+
+- **Shape changes**: None.
+- **Value changes**:
+  - `power-bi/127` (`Gateways_UpdateDatasource`; value directory and 5 cards): the `credentials` input takes an empty string, which with `credentialType` `OAuth2` and `useCallerAADIdentity` `true` makes a data source on a SQL source connect with the caller's own identity; a value that carries no secret, such as `{"credentialData":[]}`; or a binding name; never a password, key or access token. `evidence.md` gains `## Service behaviour` with the service's answers to that setting, to a non-empty value beside it and to a stored access token. The use case and the `when-to-use.md` bullet that described submitting a fresh OAuth token are replaced by the caller-identity setting.
+  - `power-bi/124` (`Gateways_CreateDatasource`; value directory and `evidence.md`): the same wording where it was identical, naming a secret-free value or a binding name; no empty value, since the operation does not take OAuth2.
+  - `power-bi/212` and `power-bi/284` (`Reports_GetExportToFileStatus[InGroup]`; contract and `evidence.md`): the 200 and 202 responses declare optional `error.code` and `error.message`, which a failed export job carries although the spec's `Export` definition does not declare them.
+
+## 2026-11-17
+
+Corrected definition and folder guidance for paginated reports and corrected the definition requirement in OrgAppAudience guidance. 5 operations and 16 corpus cards changed.
+
+- **Shape changes**: None.
+- **Value changes**:
+  - `fabric/677` (5 cards): describe the required RDL definition, the optional `folderId` request member and the service's observed handling of the optional format field.
+  - `fabric/679` (5 cards): describe definition replacement and direct existing-item folder moves to `fabric/376`.
+  - `fabric/542`, `fabric/546` and `fabric/547` (6 cards): align create and sibling guidance with the required OrgAppAudience definition and its parent Org App.
+
+## 2026-11-16 (the four Fabric uploads carry the size Microsoft states)
+
+The declared size of the file in the request body of the four Fabric uploads is the size Microsoft's spec states for each, where it was 16,384 bytes for all four; the one upload for which the spec states no size declares none. 4 operations, 4 contracts, 4 value directories, 4 cards and 2 spec copies changed. 1,224 operations, 1,211 live.
+
+- **Shape changes**:
+
+- `max_decoded_bytes` in `inline_binary` and `inline_multipart_file` may be absent. It is the largest size Microsoft's source states for the content; where the source states none, the contract states none and the service decides (`fabric/258`). An MCP that requires the key refuses that contract.
+
+- **Value changes**:
+
+- `fabric/143` (`Files_Create_Or_Update_Apache_Airflow_Job_File_(beta)`): `max_decoded_bytes` 2,097,152. The spec states "The maximum supported file size is 2 MB.", read as 2 × 1,024 × 1,024 bytes.
+- `fabric/256` (`Staging_Upload_Custom_Library_(beta)`) and `fabric/261` (`Staging_UploadCustomLibrary`): `max_decoded_bytes` 104,857,600. The spec states "the maximum request size allowed is 100MB", read as 100 × 1,024 × 1,024 bytes.
+- `fabric/258` (`Staging_ImportExternalLibraries`): no `max_decoded_bytes`. The spec states no size for this operation.
+- The value directory's instruction for the body and `evidence.md` of each of the four state the same sizes.
+
+## 2026-11-16 (a blob listing entry need not carry Deleted or Snapshot)
+
+`onelake/73` (`Container_ListBlobHierarchySegment`) declares `Blobs.Blob[].Deleted` and `Blobs.Blob[].Snapshot` as not always present. 1 operation, 1 contract and 1 card changed. 1,224 operations, 1,211 live.
+
+- **Shape changes**: None.
+- **Value changes**:
+
+- `onelake/73`: `Deleted` and `Snapshot` have `always_present: false`. The spec makes deleted blobs and snapshots optional information requested with `include`, so an entry of a listing that did not ask for them has neither element. `evidence.md` gains `## Response shape`, which also states the XML layout: the root `EnumerationResults` with its two attributes, `Blob` and `BlobPrefix` repeated directly under `Blobs`, and the blob name as the text of `Name`.
+
+## 2026-11-16 (the two OneLake listings describe their records)
+
+The response contracts of `onelake/72` (`FileSystem_ListPaths`) and `onelake/73` (`Container_ListBlobHierarchySegment`) describe the records Microsoft's spec defines, where they declared a list of strings and a string. 2 operations, 2 contracts, 2 cards, 9 new enums and 1 enum mapping changed. 1,224 operations, 1,211 live. A spec copy whose `$ref` names no definition of the copy now fails `check-corpus` and stops `update-operations`.
+
+- **Shape changes**:
+
+- `coercion` on a response member takes a second value, `canonical_boolean_string`, on a `boolean` member: the service may write the member as the string `true` or `false`. An MCP that does not know the value refuses the contract that uses it (`onelake/72`).
+
+- **Value changes**:
+
+- `onelake/72`: each entry of `paths` is a record with `name`, `isDirectory`, `lastModified`, `eTag`, `contentLength`, `owner`, `group`, `permissions`, `EncryptionScope`, `creationTime`, `expiryTime` and `EncryptionContext` (the spec's `PathItem`). `isDirectory` and `contentLength` are also accepted as strings (`coercion`), and `eTag` is also read as `etag` (`aliases`), the name the Path - List reference gives. `evidence.md` gains `## Response shape` and cites that reference; `what-it-does.md` names what a record holds.
+- `onelake/73`: `Blobs` is described by its members `Blobs.Blob[]` (name, properties, metadata, tags) and `Blobs.BlobPrefix[]` (the spec's `BlobHierarchyList`, `BlobItem`, `BlobProperties` and `BlobPrefix`).
+- Enums 367 to 375 are new, each used by one member of `onelake/73` under `Blobs.Blob[].Properties`: Blob Type, Lease Status, Lease State, Lease Duration, Copy Status, Access Tier, Archive Status, Smart Access Tier and Rehydrate Priority. Enum 322 (Immutability Policy Mode) gains the member `onelake/73` `response:Blobs.Blob[].Properties.ImmutabilityPolicyMode`.
+
+## 2026-11-16 (cards and rule reasons state the operation only)
+
+Cards, rule reasons and documentation no longer name how a fact was found: they state what the operation does and what the contract declares. 225 operations and 228 corpus files changed (204 `evidence.md`, 16 `disambiguation.md`, 4 `what-it-does.md`, 3 value-source files, 1 execution identity); no contract, rule, condition, value name or search term changed. 1,224 operations, 1,211 live.
+
+- **Shape changes**: None.
+- **Value changes**:
+
+- Rulings `RR-STARTER-POOL-DELETE` (`fabric/599`), `RR-SQL-ENDPOINT-DELETE` (`fabric/348`) and `M-PBI-226-ID-REFUSED` (`power-bi/226`): the `reason` states the service's behaviour in the present tense; the Starter Pool reason quotes the spec's "reserved custom pool name" line. The rules themselves are unchanged, and the 3 value-source files differ in the reason text only.
+- `fabric/344` and `fabric/509` `what-it-does.md`: the sentence on `ipynb` parts rests on the notebook spec's statements that `fabricGitSource` is used when no format is given and that a `.ipynb` part belongs to the `ipynb` format. `fabric/599` `what-it-does.md` states the Starter Pool behaviour plainly. `fabric/705` `what-it-does.md`: the first paragraph calls the list the corpus's only datamart operation.
+- 204 evidence cards (114 Fabric, 71 OneLake, 19 Power BI): sections state the service's behaviour and the contract fact that follows from it. The 71 OneLake cards keep their canonical wire key under `## Canonical wire key`; 58 cards lose a section that held only a classification; sections on request and response shapes are named after what they describe (`## Binary request body`, `## Service behaviour — …`). Notes that restated the `is_write` value or a citation check are reduced to the fact they held.
+- 16 disambiguation cards (8 Fabric, 8 Power BI) that list no sibling say that the corpus holds none.
+- `power-bi/187/execution-identity.json`: the second `authority` entry has the source `corpus` and states the fail-closed restriction; `execution_identity` stays `delegated_only`.
+- `docs/earlier-work.md` is removed, with the references to it in AGENTS.md, README.md, CONTRIBUTING.md and `docs/formats/execution-identity.md`. `docs/formats/cards.md` counts 48 section sequences in evidence cards (before: 45). Earlier entries of this changelog are reworded to describe what changed in the corpus.
+
+## 2026-11-16 (a notebook's ipynb parts need the format stated)
+
+The cards of the two operations that create a notebook from a definition say that `ipynb` parts need `definition.format`. 2 cards changed (`fabric/344`, `fabric/509`). 1,224 operations, 1,211 live.
+
+- **Shape changes**: None.
+- **Value changes**: one sentence added to `## Limitations` of `what-it-does.md` in both cards.
+
+## 2026-11-16 (a typed item list offers the per-item lists)
+
+Lists read for each record were attached by path, so a typed list such as the notebook list had none, although its records are items and the item list has five (job instances, shortcuts, schedules and others). A list whose records are of the same kind as the general list's now gains the general list's child lists, bound to its own record's ID. 58 typed lists gain the five lists of `fabric/343` (290 conditions); 58 value-source files changed. 1,224 operations, 1,211 live.
+
+- **Shape changes**: None. The new conditions are `child_list` conditions with the basis `rule:child-list-of-kind`.
+- **Value changes**: 290 `child_list` conditions added to 58 lists.
+
+## 2026-11-16 (person and people as names of a user principal)
+
+A ruling gives the principal type `User` the everyday names "person" and "people", on the words of two cards. The names serve a plan's conditions and inputs, and the MCP's search applies the same names, so a word has one owner. 8 value lists; the value-source files that take them changed. 1,224 operations, 1,211 live.
+
+- **Shape changes**: None.
+- **Value changes**: `meanings` gains `User` → person, people on every input and condition that takes one of the eight principal-type value lists (ruling `VN-PERSON`).
+
+## 2026-11-16 (the rules state how a record is named by a date, a number or an allowed value)
+
+The rules file says that one record may be named by a member its list offers as a date, number or allowed-value condition, and how that pair is compared. No operation's files changed. 1,224 operations, 1,211 live.
+
+- **Shape changes**: `value-source-rules.json`, group `matching`, gains one statement; its digest changes.
+- **Value changes**: None.
+
+## 2026-11-16 (the rules state "has no value" and "no record in the child list")
+
+The rules file says what it means for a condition to be stated as having no value, for every kind of condition and for members inside arrays, and what `none` means for a list read for each record. No operation's files changed. 1,224 operations, 1,211 live.
+
+- **Shape changes**: `value-source-rules.json`, group `sets`, gains two statements; its digest changes.
+- **Value changes**: None.
+
+## 2026-11-16 (statements the service contradicts, codes offered for equality, names that repeat their value)
+
+Corpus statements Microsoft's service does not honour are corrected, and so are rules that removed or added too much. 194 value-source files, the rules file and the rulings changed. 1,224 operations, 1,211 live.
+
+- **Shape changes**: a `condition_resources` ruling may carry `values` (with optional `names`), which makes the member a `fixed_values` condition with those values. Check `condition_values_ruling_invalid`. The rule text for `meanings` says a name that holds its value is not written, and the fixed-value mapping steps gain one: a word that ends in a value's words maps to the longest such value ("Power BI report" is `Report`), which is what those names were standing in for.
+- **Value changes**:
+  - `power-bi/226` (update a goal): `body:id` is no longer copied from the selected goal. Ruling `M-PBI-226-SELF` is removed and `M-PBI-226-ID-REFUSED` makes it a gap: the service refuses an update that sends the id with 400 `InvalidPatchRequest` and a list of configurable properties that holds no Id.
+  - `fabric/348` (delete an item) does not take an item whose `type` is `SQLEndpoint` (record rule `RR-SQL-ENDPOINT-DELETE`): the service answers such a delete with 400 `OperationNotSupportedForItem`. The rule covers the delete only, not move, update or the bulk forms.
+  - A number that is a code is no longer removed from a list's conditions. A stage's `order` (`fabric/38`, `power-bi/261`) is compared for equality; `sourceStageOrder` and `targetStageOrder` (`power-bi/259`), a goal value's `status` (`power-bi/232`, `power-bi/216`) and an ontology's `properties.generation` (`fabric/527`) are offered as the values their sources list, with the names the sources give. 7 conditions on 6 operations. The three duration rulings and the two `created_at` / `updated_at` rulings are unchanged.
+  - Value names: a description that only repeats its value with more words is no longer written as a name. 77 values in 35 value lists keep a name (was 349 in 95); the two item-type lists keep 7 named values each (`MLModel`, `MLExperiment`, `GraphQLApi`, and the four ruled names).
+  - `jobType` and the other nine inputs with the gap `allowed-values-not-in-contract` are unchanged: no source in the corpus lists their values.
+
+## 2026-11-16 (the encoding a sibling states for a text input)
+
+The value-source layer now says that a text input is base64 when its sibling says so: `payload` when `payloadType` is `InlineBase64`. Until now only the MCP's own configuration knew the field name. 99 inputs in 99 operations carry the declaration (every live operation with a `payload` body member); 99 value-source files and the rules file changed. 1,224 operations, 1,211 live.
+
+- **Shape changes**: a `person` record may carry `encoded: {as, when: {member, values}}`; the vocabulary `encoding` has the one value `base64`; the rules file gains the key `encoded`. Check `encoded_sibling_invalid`.
+- **Value changes**: `encoded` added to 99 records.
+
+## 2026-11-16 (several names for a value, filled by rule for every value list)
+
+A value of an allowed-values list may now have several names, and the names are filled for the whole corpus by rule: the short description the source specification gives a value in its own value list becomes a name. 349 values in 95 value lists have a name (before: 1 value in 2 lists, by ruling); in the two item-type lists (enums 8 and 238, 56 values each) 12 values have a name, 9 from the specifications and 3 more from rulings. Three rulings add names in common use that the specifications do not state: `dataset` for `SemanticModel`, `Activator` and `Data Activator` for `Reflex`, `data warehouse` for `Warehouse`, each with the corpus text that uses it. `fabric/347` gets back its two general search terms beside the two added on 2026-11-16. 208 value-source files and 1 card changed. 1,224 operations, 1,211 live.
+
+- **Shape changes**: `meanings` on a value-source record and on a list condition is now value → list of names (was value → one name); the integer stage orders are lists of one name. A `value_names` ruling states a list of names for each value. The rule text (`value-source-rules.json`, `keys.meanings` and the fixed-value mapping steps) says where names come from, that a name is also compared with spaces and separators removed, and that a word fitting several values is asked about with only those values offered.
+- **Value changes**: `meanings` is now on 275 records and conditions of 207 operations; 208 value-source files changed. `fabric/347/search-terms.md` has 12 terms.
+
+## 2026-11-16 (an enhanced refresh without a notification option, and a coverage test)
+
+Both refresh contracts marked `notifyOption` as required in the body, although the body is optional and an enhanced refresh must leave the option out, so an enhanced refresh could not be composed. They no longer do. 2 contracts changed; no value-source file changed. 1,224 operations, 1,211 live.
+
+### Shape changes
+
+- None. New test `tools/derive-tests/coverage.test.mjs` counts, over the published value-source files, how many places and operations each derivation rule reaches (date, number and child-list conditions, members inside one, two and three arrays, deep members, content pairs, carried formats, product names) and names the operations whose declarations rest on a ruling (`records`, `sign_in_name`). A rule that came to cover one operation would fail it.
+
+### Value changes
+
+- `power-bi/111` (`Datasets_RefreshDataset`) and `power-bi/184` (`Datasets_RefreshDatasetInGroup`): the body member `notifyOption` is no longer `required`. The spec copy's own description of the member says "This parameter is not applicable to enhanced refreshes or API operations with a service principal", and the cards already say an enhanced refresh must leave it out. With it required, a body holding only `type`, `objects` or another enhanced-refresh member was refused before it was sent. `power-bi/156` (`Dataflows_RefreshDataflow`), whose spec copy says no such thing, is unchanged.
+
+## 2026-11-16 (four declarations a consumer could only read in prose)
+
+Four things that were stated only in words, or not at all, are now data in the value-source layer, so a consumer can act on them: the records of a list an operation does not take, the read option that decides a member of copied content, the operation that takes a user's sign-in name where this one takes an object ID, and the product's own name for an allowed value. 160 value-source files, 2 cards, `value-source-rules.json`, the manifest and the rulings table changed. 1,224 operations, 1,211 live.
+
+### Shape changes
+
+- New optional key `records` on an identity input: `{requires?, excludes?, basis, reason}`, each of the two a list of `{member, values}` on the source list's records. `many.requires` is gone; its one use (`fabric/87`, reports only) is now `records.requires` on the same input. An MCP build must read `records` on the input and no longer `many.requires`.
+- New optional key `sign_in_name` on a `gap` record that carries `lookup`: `{for, operations, basis}`.
+- New optional key `meanings` on a `fixed_values` condition, as on a `fixed_values` input.
+- New optional key `carries` on a content hand-over: `[{input, from_producer}]`.
+- Three new rulings groups: `record_rules`, `sign_in_names`, `value_names`. A new generator setting, `content.carried_options`.
+- `value-source-rules.json`: `sets` gains the entry on `records` and loses the sentence on `many.requires`; `kinds.gap` describes `sign_in_name`; `meanings` covers product names and conditions; `content` gains the entry on `carries`. The manifest records the new digest and shapes.
+- New check failures in the derivation: `record_rule_member_missing`, `record_rule_empty`, `meaning_value_unknown`, `sign_in_name_kind_unknown`, `sign_in_name_operation_missing`, `content_carries_invalid` (and refusals of a malformed ruling). `many_requires_member_missing` is gone. New in `tools/check-corpus` `principal-pointers`: `principal_pointer_not_recorded`, `principal_pointer_not_a_pair`, so the pairs its rule finds and the recorded ones cannot drift apart.
+
+### Value changes
+
+- Ruling `RR-STARTER-POOL-DELETE`: `fabric/599` (`CustomPools_DeleteWorkspaceCustomPool`) does not take the record of `fabric/597` whose `id` is the all-zeros GUID, the workspace's built-in Starter Pool. A delete of that record answers 200 OK and the pool remains, unchanged. `fabric/599/what-it-does.md` and `fabric/597/what-it-does.md` say the same in words. The update of a pool, `fabric/601`, carries no such rule.
+- Rulings `SN-WORKSPACE-ROLE`, `SN-PIPELINE-ROLE`, `SN-RESTORE-WORKSPACE` and `SN-LABEL-DELEGATE` record, for a user, `power-bi/245` on `fabric/576`, `power-bi/266` and `power-bi/47` on `fabric/36`, `power-bi/37` on `fabric/574` and `power-bi/44` on `fabric/88`. These are the five pairs the cards already named; each reason quotes the card.
+- Ruling `VN-SQL-ANALYTICS-ENDPOINT`: the item type `SQLEndpoint` is named "SQL analytics endpoint" in enums 8 and 238, on 4 inputs and 62 conditions.
+- 92 content hand-overs carry `body:definition.format` from the read's `format` option. A copy that asked the read for a format therefore states that format on the create.
+
+## 2026-11-16 (what an accepted refresh returns, and records with no name)
+
+A refresh's 202 answer now declares the two headers its spec copy gives it, so a reply can show the refresh's request ID; a list whose records have no name is shown by its readable text members as well as by its ID and type; and the bulk move of items is found by plainer words. 2 contracts, 4 cards, 48 value-source files (52 lists), `value-source-rules.json` and the manifest changed. 1,224 operations, 1,211 live.
+
+### Shape changes
+
+- None. `value-source-rules.json`: the `sets` entry on `show` says what a list without a name member is shown by; the manifest records the new digest.
+- `tools/update-operations`: a response variant whose lifecycle is `accepted_untrackable` keeps the headers its spec copy declares, in every plane (`contract.responseHeaderLifecycles`). Before, only OneLake responses kept their headers. An accepted answer has no body, so its headers are all it returns.
+
+### Value changes
+
+- `power-bi/111` (`Datasets_RefreshDataset`) and `power-bi/184` (`Datasets_RefreshDatasetInGroup`): the 202 variant declares `location` and `x-ms-request-id`, neither always present, as the spec copy does. Their `what-it-does.md` says the 202 means accepted only and that the outcome is read from the refresh history (`power-bi/110`, `power-bi/183`). The lifecycle stays `accepted_untrackable`. The other 17 variants with that lifecycle were compared with their spec copies: none declares a header, so none changed.
+- 52 lists in 48 operations whose records have no `displayName` or `name` gain their text members in `show`, by rule and not by ruling. `fabric/575` (workspace role assignments) is now shown by `id`, `principal.type`, `role`, `principal.displayName`, `principal.groupDetails.groupType` and `principal.userDetails.userPrincipalName`; before, by an ID, a principal type and a role, which told a person nothing about whose assignment it was. Members inside arrays stay out of `show`.
+- `fabric/347` (`Items_BulkMoveItems`) `search-terms.md`: two of its ten terms are replaced by the words a person uses for a bulk move ("move all items of a workspace into a folder", "move every report in a workspace into a folder").
+
+## 2026-11-15 (a principal looked up by name)
+
+A principal's object ID can now be looked up by name where an installation chose the directory lookup: "kelly@example.com" for `principal.id` of `fabric/22` resolves through the Microsoft Graph user list. Three operations are added on a new plane, `microsoft-graph` (in-file `Graph`): `microsoft-graph/1` lists users, `2` groups and `3` service principals, each with its contract, value directory, execution identity, six cards and value-source file. 1,224 operations, 1,211 live. 22 existing value-source files changed (10 inputs on 10 operations and 9 conditions on 9 lists gain `lookup`), `value-source-rules.json` and the manifest changed with the new rule text, and `index.json`, `routing-index.json`, NOTICE (item 11) and the formats documents name the new plane. The lookup is optional for the consumer: every record that gains it is still the `external:microsoft-entra` gap it was, so a stated object ID works as before and nothing else changed.
+
+### Shape changes
+
+- New plane folder `microsoft-graph`, in-file plane name `Graph`, host `graph.microsoft.com`. An MCP build must have the plane in its provider table to describe or call its operations.
+- New optional key `lookup` on a `gap` record and on a condition's gap resource: `{ by, sources }`. `by` is the sibling member that says which kind of thing the value identifies (`body:principal.type`; on a condition, the record's own `response:…principal.type`); `sources` maps each of that member's values that a list can supply to an identity source in the usual shape.
+- New optional key `match_filter` on an identity source: `{ input, between, after, escape, join, basis }`. A match on such a source is sent as the list's own request filter, built from the name pairs only (`userPrincipalName eq 'kelly@example.com'`); every record returned is still compared by the matching rules.
+- `value-source-rules.json`: `kinds.gap` no longer says an external gap can never be looked up; it says the exact stated value is always accepted and that a gap with `lookup` may be looked up where the consumer has it enabled. `matching` gains two entries, for `match_filter` and for `lookup` (read `by` first; no entry, an unknown `by` or a lookup that is not enabled leaves the gap; on a condition the type condition must be stated in the same set). `reading_a_list` names `match_filter` as the second exception to leaving optional inputs unset.
+- A new rulings group, `match_filters`, and a `lookup` key on a gap ruling in `resources`.
+- New check failures: `lookup_by_missing`, `lookup_by_without_values`, `lookup_without_sources`, `lookup_value_unknown`, `lookup_source_not_list`, `lookup_source_member_missing`, `lookup_source_unselectable`, `lookup_source_mismatch`, `lookup_source_input_unbound`, `match_filter_input_invalid`, `match_filter_not_ruled`, `match_filter_member_nested`.
+- A list on a host named in the generator's `tenant_scope_hosts` setting has scope `tenant`: a directory list enumerates the whole directory without an admin path.
+
+### Value changes
+
+- Ruling `R-PRINCIPAL` is replaced. It still makes a principal's `id` an `external:microsoft-entra` gap, and now names the directory list for each of the sibling type's values `User`, `Group` and `ServicePrincipal`. Inputs: `principal.id` on `fabric/22`, `36`, `80`, `576` and `809`, `principals[].id` on `fabric/50`, `52` and `53`, `newWorkspaceAdminPrincipal.id` on `fabric/574`, `delegatedPrincipal.id` on `fabric/88`. Conditions: `principal.id` on `fabric/21`, `35`, `51`, `79`, `575` and `747`, `creatorPrincipal.id` on `fabric/85`, `89` and `359`. `EntireTenant` and `ServicePrincipalProfile` have no directory list and no entry.
+- New ruling `R-ENTRA-MEMBER` keeps `microsoftEntraMembers[].objectId` (inputs of `fabric/355` and `356`, a condition of `fabric/354`) the plain gap it was: it has no type sibling, so no one list can be named for it.
+- New ruling `MF-GRAPH-DIRECTORY` gives the three directory lists their `match_filter` (`$filter`, an equality test per name pair). New ruling `CR-GRAPH-APP-ID` makes a service principal's `appId` an `external:microsoft-entra` condition on `microsoft-graph/3`.
+- The three lists return only the members a principal is named by: `id`, `displayName`, and `userPrincipalName` and `mail` (users), `mail` (groups) or `appId` (service principals), through a fixed `$select`. `match_on` is `displayName`, `userPrincipalName`, `mail` for users, `displayName`, `mail` for groups and `displayName` for service principals.
+- Not covered, and still plain gaps: the 32 other `external:microsoft-entra` inputs and 178 other conditions (tenant IDs, application IDs, `graphId`, `submitter.Id`, `defaultIdentity.id`, `owner.id` and the rest), because each needs its own evidence of which list, if any, holds the value; and sensitivity labels.
+
+## 2026-11-15 (a user named by sign-in name)
+
+Where an operation takes a principal only as its Microsoft Entra object ID and an operation on the other plane makes the same change and takes a user's sign-in name, each card now names the other, so a request that names a user by email address reaches the operation that accepts it. Five pairs, found by a rule and not listed by hand: `fabric/576` with `power-bi/245`, `fabric/36` with `power-bi/266` and `power-bi/47`, `fabric/574` with `power-bi/37`, `fabric/88` with `power-bi/44`. 9 operations, 24 card files. No contract, value-source file or rule text changed.
+
+### Shape changes
+
+- None. The new check `principal-pointers` of `tools/check-corpus` finds the pairs and fails when a card of a pair does not name the other (`principal_pointer_missing`, `principal_pointer_unexplained`); `docs/formats/cards.md` states the rule.
+
+### Value changes
+
+- `what-it-does.md` of `fabric/576`, `fabric/36`, `fabric/574` and `fabric/88`: the first paragraph under `## What it does`, which is the summary a client sees in search and describe, says the principal is given by its object ID and names the Power BI operation that takes a sign-in name.
+- `disambiguation.md` of all 9 operations: an entry for the counterpart that says which of the two takes the sign-in name. New entries on `fabric/576`, `power-bi/245`, `fabric/574` and `power-bi/37`; a sentence added to the existing entries on `fabric/36`, `power-bi/266`, `power-bi/47`, `fabric/88` and `power-bi/44`.
+- `when-to-use.md` of all 9 operations: one bullet with the same pointer.
+- A group or a service principal still needs its object ID on both planes, and the cards say so.
+
+## 2026-11-15 (content an earlier read returns)
+
+An operation whose body takes a whole object or list that a read of the same record collection returns now names that read, so a planned chain can copy the content instead of the person pasting it: `fabric/344` (Create Item) names `fabric/365` (Get Item Definition) for `body:definition`. 138 pairings on 134 inputs in 124 of 1,208 value-source files: 99 item definitions (each of the 98 operations that take `body:definition` paired with the one definition read of its own item type, and bulk import `fabric/827` with bulk export `fabric/826`), and 39 settings and other objects on 35 inputs that a read returns in the shape its write takes (schedules, Spark pools and compute, workspace networking rules, SQL pools, surge protection, data access roles on `fabric/356`, OneLake tags and table columns, dataset scale-out settings, scorecard goals). No member record changed. `value-source-rules.json` and the manifest's digest changed with the new rule text.
+
+### Shape changes
+
+- New optional document key `content`: a list of `{ input, handed_over_by }`. `input` is a top-level body member (`body:<name>`); each `handed_over_by` entry is `{ operation, returns }`, a read and the top-level member of its success response. An entry has no `context`, `unbound`, `basis` or `state`.
+- `value-source-rules.json` gains the group `content` (three entries): when the same chain ran the read before this operation, the input is filled from its response, unchanged, and the person is not asked; a member the person states themselves stops the copy; a value that does not fit stops the chain; nothing else is bound.
+- `value-source-rules.json`, `hand_over`: the first entry now says those rules are about an identity's `source.handed_over_by`.
+- Four new check failures: `content_input_invalid`, `content_producer_invalid`, `content_not_returned`, `content_collection_differs`. A retired operation named under `content` fails `retired_operation_named` like any other.
+
+### Value changes
+
+- 124 files gain `content`. Pairings are derived with no ruling, from four conditions together: a `person` input under the member, a producer that reads, every declared member returned under the same name and type, and the same record collection. Names and types alone pair definitions across item types and principals with role assignments; the collection condition keeps those out.
+- Not paired: a typed definition read with the generic `fabric/344` or `fabric/383` (and `fabric/365` with a typed create), because nothing in the corpus ties the generic `type` input to the source item.
+
+## 2026-11-15 (part of a text in a condition)
+
+A text condition of a set may now be stated as a fragment the record's text starts with, ends with or contains ("every workspace whose name contains Test"), beside the whole value it was always compared with. Only the rule text changed: `value-source-rules.json` and the manifest's digest. No operation's value-source file changed (0 of 1,208). The rule covers 1,012 of the 1,018 `value` conditions; the other 6, made by rulings as exact values, stay whole-value. The generator also no longer attaches a list filter to a text condition, which changes no output today; 6 files touched.
+
+### Shape changes
+
+- `value-source-rules.json`, `sets`: three entries reworded. A `value` condition is compared as a whole value or, where the person states a fragment and how it is compared (starts with, ends with, contains), with that fragment after the same normalization (outer white space trimmed, Unicode NFC, case ignored). The fragment is the person's own words. There are no wildcards or patterns. A record whose member is absent, null or not text does not satisfy the condition. A fragment may be one of several included or excluded values; an excluded fragment no record carries stops the chain as an excluded value does. Text is never sent as a filter, whole or as a fragment.
+- A fragment applies only to a `value` condition without a `basis`. The 6 with one are exact values and are compared as a whole: `configuration.localTimeZoneId` on `fabric/208`, `fabric/371` and `fabric/763` (`CR-TIME-ZONE`), `refreshSchedule.localTimeZoneId` on `power-bi/14` and `power-bi/80` (`CR-TIME-ZONE-PBI`), and `properties.mlFlowExperimentId` on `fabric/469` (`CR-MLFLOW-EXPERIMENT`).
+- `matching` is unchanged: naming one record stays whole-value and takes no fragment.
+- No key and no vocabulary value changed. An MCP build that states only whole values still conforms.
+
+### Value changes
+
+- None. The generator now skips a `list_conditions` ruling for a text condition, so such a ruling is unused and fails the check; the two rulings in that group name identities, and no file changed.
+
+## 2026-11-15 (naming one record by more of its fields)
+
+One record can now be named by any text a person can state about it, not only by its name: "the MySql connection" names the connection whose `connectionDetails.type` is MySql (`fabric/15`, read by `fabric/18` and every other operation that takes a connection). `match_on` of an identity source now holds the name first, then every member of the record, at any depth inside objects, that passes the same test that makes a member a `value` condition of a list. 800 of 2,730 sources changed, in 505 value-source files of 505 operations: 696 identity inputs and 104 resources of identity conditions, over 101 supplier lists. 287 members joined (129 distinct paths); no member left any `match_on`. The rule text in `value-source-rules.json` and the manifest are unchanged.
+
+### Shape changes
+
+- None. `match_on` keeps its key and its type; the rule that compares a pair on one of its members as a whole value is unchanged.
+- `tools/derive-value-sources.config.json` gains `whole_value_compare` (the comparison that makes text a member a record can be named by) and `match_on.members` (the one number kept: a stage's integer `order`).
+
+### Value changes
+
+- 505 value-source files: `match_on` grows on 800 sources. `fabric/15` gives `displayName`, `connectionDetails.path`, `connectionDetails.type`. Sources with nothing in `match_on`, supplied only by a hand-over, fall from 55 to 17: role assignments are named by their principal (`principal.displayName`, `principal.userDetails.userPrincipalName`, `principal.groupDetails.groupType` on `fabric/21`, `fabric/35`, `fabric/79`, `fabric/575`, `fabric/747`), schedules by their owner and time zone, job instances by job type and error code. The 17 left are on `fabric/753`, `fabric/755`, `fabric/757`, `power-bi/232` and `power-bi/235`.
+- Left out by rule, the same for every list: members with allowed values and booleans, members with a declared format, identities, credentials, literal names, text that a `stated_text` ruling leaves out or compares as a date, members a `condition_resources` ruling excludes (descriptions, notes, serialized documents, key material, durations), numbers other than a stage's `order`, members inside arrays, members a list returns only on request, and, on a record that has a name of its own, the members of a nested object with its own identity and name (owner, principal, capacity, tenant key).
+- The fixed lists of name-like member names the generator held are gone; every member they admitted is still admitted.
+
+## 2026-11-15 (several values and excluded values in a condition)
+
+A set condition may now be stated with several values of which one must match ("every File or Folder connection") or with values that must not match ("every connection except the Azure Data Lake ones"). Only the rule text changed: `value-source-rules.json` and the manifest's digest. No operation's value-source file changed (0 of 1,208), and none of the conditions or their filters did.
+
+### Shape changes
+
+- `value-source-rules.json`, `sets`: one entry added and five reworded. A condition whose `compare` is `identity`, `fixed_values` or `value` may be stated with several values, as included (the member equals one of them) or as excluded (it equals none of them); each value is resolved as a single value is. A record whose member is absent or null does not satisfy an included condition and satisfies an excluded one. An excluded text value, or identity stated as its value, that no record read carries stops the chain; an included value among several that no record carries is reported with the set. A filter is sent only for a condition stated as one value. Inside an array an excluded condition means no element has the value, and is not stated beside another condition on the same array. A condition resolved once per record takes one value only, and a condition of a child list is never stated as excluded. "Or" across different members is not one set. The manifest records the new digest.
+- No key and no vocabulary value changed. An MCP build that states only single values still conforms.
+
+### Value changes
+
+- None.
+
+## 2026-11-15 (conditions at any depth)
+
+A set can now be selected by a field three or more objects deep in a record, such as "every role assignment of kelly@example.com" (`principal.userDetails.userPrincipalName` on `fabric/575`) or "every lakehouse whose SQL endpoint is still provisioning" (`properties.sqlEndpointProperties.provisioningStatus`). The generator no longer limits how deep a condition's member may lie. 317 conditions added on 84 lists of 84 operations: 190 text (80 `userPrincipalName` and 80 `groupType` on 75 operations), 111 identities, 13 members with allowed values or booleans, and 3 dates; 311 are three levels deep, 4 are four and 2 are five. 10 existing identity conditions on 6 operations are bound differently. 84 value-source files changed, with the `sets` rule text in `value-source-rules.json`. 14 new `condition_resources` rulings settle what the rules could not: 3 name an owning list or a gap, 11 exclude a member. 4 conditions published before are withdrawn.
+
+### Shape changes
+
+- A condition's `member` may hold any number of dotted segments inside the record. No key or vocabulary value changed. An MCP build reads the member path one segment at a time, so it needs no change to match these fields.
+- `value-source-rules.json`, `sets`: a condition's member is named by its path inside the record and may lie any number of objects deep; a record in which an object on that path is absent or null does not hold the member and meets no condition that states a value or a bound for it. The manifest records the new digest.
+- `tools/derive-value-sources.config.json` no longer holds `max_dots_per_level`.
+
+### Value changes
+
+- 84 value-source files gain the conditions above. Of the 111 identities, 82 are Microsoft Entra gaps (80 `aadAppId` by the existing ruling `N-B-ENTRA`, a tenant id and a restore point's initiator), 15 resolve through the connections list `fabric/15`, 5 through the SQL endpoints list `fabric/628`, 4 through the items list `fabric/343`, 4 through the workspaces list `fabric/106`, and 1 is the gap `collection-depends-on-type` (a policy set's scope).
+- A nested identity outside arrays whose enclosing object also names its resource's workspace is now resolved in that workspace, by a derived rule: the 4 new item identities (`target.oneLake.itemId` on `fabric/377` and `fabric/398`, `properties.digitalTwinBuilderItemReference.itemId` on `fabric/229`, `settings.environment.itemId` on `fabric/707`) and 10 conditions published before (`properties.itemId` on the two lists of `fabric/301`; `item.itemId` and `creatorItem.itemId` on `fabric/421`, `fabric/516`, `fabric/595` and `fabric/611`) bind `workspaceId` with `from_member` the sibling `workspaceId`, where they were bound to the list's own workspace before and could never match an item of another workspace.
+- Left out by ruling, each with its reason: a failure's `relatedResource.resourceId` on 5 operations (3 rulings), a diagnostic of a failed run that the name rule would have labelled an Azure resource id; an environment publish's `targetVersion`, the two halves of a Git change record's own identity (`itemMetadata.itemIdentifier.objectId` and `.logicalId`), two variable references, and a sync error's details.
+- Withdrawn, as the same diagnostic one array level down: the 4 conditions on `moreDetails[].relatedResource.resourceId` (`fabric/205`, `fabric/367`, `fabric/761`, `fabric/781`), which were offered as Azure resource ids (2 rulings).
+
+## 2026-11-15 (child-list conditions)
+
+A set can now be selected by what a list read under each record holds, such as "every dataset whose refresh history has a record with status Failed" (`power-bi/160` by its child list `power-bi/183`). 174 child-list conditions added on 48 parent lists of 48 operations, derived by reversing the identity edges; `fabric/106` (workspaces) carries 67 of them. 45 child lists that nothing described before now have a `lists` entry, with 378 conditions of their own. 93 value-source files changed, with the `sets` and `context` rule text in `value-source-rules.json`. 14 new `condition_resources` rulings settle the 23 identity-shaped members on the newly described lists: 12 exclusions (trace ids, a record's own identity, members that are the same on every record of the list) and 2 that name the admin list owning the resource.
+
+### Shape changes
+
+- `compare` gains `child_list`. Such a condition is `{member, compare, child: {operation, records, context}, applied, basis}`: `member` is the record's identity, `child` names the list read for each record and binds every required input of it with `{input, from}` and `{input, from_member}`, `applied` is always `after-reading`, and `basis` is `rule:child-list`. It carries no value, no `resource` and no `filter`. An MCP build that does not know the value cannot plan with the 48 operations that carry it.
+- `value-source-rules.json`, `sets`: a child-list condition is met by a record when at least one record of its child list, read once for that record to its end, meets every condition stated for the child list; an empty child list meets none; it never means the latest child record; an unfinished child read with no matching record stops the chain; the child list's reach applies. `context`: `{input, from_member}` is also allowed on a condition's child. The manifest records the new digest.
+- A `lists` entry may now describe a list that is no input's source and no condition's resource: a child list.
+
+### Value changes
+
+- 48 value-source files gain child-list conditions and 45 gain a `lists` entry. No existing condition changed.
+- Left out by rule: 4 preview operations with a released twin, 12 child lists with a required input the parent record cannot fill, and one read of a single record (`power-bi/81`).
+
+## 2026-11-15 (date and number conditions)
+
+A set can now be selected by a date or a number of the record, such as "every connection not used since January" (`connectionRecency.lastCredentialUsedDateTime`) or "every dataset with more than 3 refresh failures" (`refreshFailures`). 225 conditions added, 121 dates and 104 numbers, on 65 lists of 61 operations, in 61 value-source files, with the `sets` rule text in `value-source-rules.json`. 14 of the dates are timestamps declared as plain text, on 8 lists, marked as dates by the ruling `ST-TIME-AS-TEXT`. 11 new `condition_resources` rulings keep 20 numbers out: codes, durations whose unit is in a sibling member, and times held as integers with no stated unit.
+
+### Shape changes
+
+- `compare` gains `date` and `number`. Such a condition is `{member, compare, applied, basis?, reason?}`; it is always `applied: "after-reading"` and never carries `filter`. An MCP build that does not know the two values cannot plan with the 61 operations that carry them.
+- `value-source-rules.json`, `sets`: a date or number condition is stated with a bound (before or after a date, below or above a number, or both for a range), exclusive; a date without a time stands for its whole day in UTC; a relative phrase is converted when the plan is made and the resolved bound is shown to the person; a record whose member is absent, null or unreadable meets no bound; `absent` selects only those records and `or_absent` adds them to a bound. Text, date and number conditions are never sent as filters. The manifest records the new digest.
+- Rulings table: a `stated_text` row may carry `compare: "date"`, which makes the members it names date conditions instead of leaving them out.
+
+### Value changes
+
+- 61 value-source files gain the conditions above. No existing condition changed.
+
+## 2026-11-15 (no format versions)
+
+No file carries a format version any more. `schema_version` is removed from every JSON file that had it, 1,221 operations and 4,862 corpus files: `index.json`, `routing-index.json`, `value-source-rules.json`, `capability-gaps.json`, 1,221 contracts, 1,221 execution identities, 1,208 value directories and 1,208 value-source files. The tools no longer write or check it, and the rulings table and the shape manifest no longer carry one. An MCP build that still requires the key refuses this corpus.
+
+### Shape changes
+
+- The top-level key `schema_version` is removed from `index.json`, `routing-index.json`, `value-source-rules.json`, `capability-gaps.json`, and every `operation-contract.json`, `operation-contract-value-directory.json`, `execution-identity.json` and `operation-contract-value-source.json`. No other key or value changed ([docs/compatibility.md](docs/compatibility.md)).
+
+### Value changes
+
+None.
+
+## 2026-11-15 (conditions inside arrays)
+
+A set can now be selected by a field inside an array of the record, such as "every item tagged Finance" (`tags[].displayName`, or `tags[].id` resolved through the tags list), at any depth and on arrays of single values. 327 conditions added on 93 lists of 92 operations, in 92 value-source files, and the `sets` rule text in `value-source-rules.json`.
+
+### Shape changes
+
+- `value-source-rules.json`, `sets`: a condition inside an array is met when an element meets it; conditions on the same array must all be met by one element of it, level by level; an empty or absent array meets none; `show` never holds a member inside an array. `schema_version` stays 2.7; the manifest records the new digest. An MCP build without the array matcher reads such conditions as never met.
+
+### Value changes
+
+- Value sources: 327 conditions added (`value` 170, `identity` 93, `fixed_values` 64), all `after-reading`, none with a `filter`, none in `show`; 32 through two or more arrays and 35 on elements of arrays of single values. `tags[].displayName` and `tags[].id` on 59 Fabric lists (`tags[].id` to `fabric/94`, or `fabric/93` on 2 admin lists). No existing condition, `show`, `match_on` or member record changed.
+- Left out: arrays the source describes as "(Empty value)" or returned only through `$expand`, at any depth (the rule of 2026-11-14 for top-level members now covers arrays).
+- Rulings: 2 `resources` rows for `tags[].id`; `condition_resources` owning lists for imports' `reports[].id` and `datasets[].id`, a scorecard's `goals[].id` (read per scorecard), `upstreamDataflows[].targetDataflowId` on the admin datasets list, and an eventhouse's `properties.databasesItemIds[]`; exclusions, each with its reason, for array members that name nothing a list returns or that are free text, expressions or JSON; `ST-FORMAT-STRING` and `ST-JSON` also match a leaf starting in lower case, which changes no existing condition.
+
+## 2026-11-15
+
+The corpus now declares a capability Microsoft offers no API for: giving a person access to one Fabric item, which is shared only in the Fabric portal. A new root file, `capability-gaps.json`, says so and names the nearest supported operations, and the cards of two near-matches say what they are not. 3 operations and 7 corpus files: `capability-gaps.json` and 6 cards. `tools/check-corpus` gains the `capability-gaps` check, and [docs/formats/capability-gaps.md](docs/formats/capability-gaps.md) describes the file. The file reaches users only through an MCP build that installs it (its decision 0016); earlier builds never read it. Later the same day: the gap's "is not" statements on `fabric/355`, `356` and `360` moved into the first paragraph of "What it does", which is the part the MCP returns to a client, and `fabric/356` joined the gap's `not` list. 3 operations and 4 corpus files.
+
+### Shape changes
+
+- New optional root file `capability-gaps.json`, `schema_version` 1.0, `document` `capability-gaps` ([docs/formats/capability-gaps.md](docs/formats/capability-gaps.md), [docs/compatibility.md](docs/compatibility.md)). No other `schema_version` changed; the value-source layer stays 2.7.
+
+### Value changes
+
+- Capability gaps, 1 gap: `item-permissions`, sharing an item, granting item permissions or direct access. Its statement is that neither the Fabric nor the Power BI REST API grants or changes a person's permissions on a single item, except on semantic models through the Power BI dataset user operations, and that an admin can list item permissions but not set them; 4 evidence pages; 15 phrases; nearest operations in order `power-bi/245` (workspace role by email address), `fabric/576` (workspace role by object ID) and `power-bi/192` (one semantic model); not this: `fabric/355` (OneLake data access role), `fabric/360` (external data share) and `fabric/384` (admin listing of item access).
+- Cards, 3 operations and 6 cards: `what-it-does.md` of `fabric/355` and `fabric/356` says a data access role governs folders and tables inside the item and does not give access to the item itself; `fabric/360` says the recipient of an external data share is in another Fabric tenant and that it is not a way to share within the tenant. Their `evidence.md` cite the Fabric documentation pages these rest on (`onelake/security/data-access-control-model.md`, `governance/external-data-sharing-overview.md` and `fundamentals/share-items.md`, at the commit NOTICE pins).
+- Cards, first paragraph, 3 operations and 3 cards: the sentence saying what each is not, added earlier the same day as a second paragraph of `## What it does` in `fabric/355`, `fabric/356` and `fabric/360`, now ends the first paragraph. The MCP returns only the first paragraph to a client, so the second paragraph reached no one.
+- Capability gaps, `item-permissions`: `fabric/356` added to `not` ("Replaces the whole set of OneLake data access roles on the item…"), after `fabric/355`. No other field changed.
+
+## 2026-11-14
+
+The corpus brought in line with Microsoft's published API surface as compared on 2026-11-13 (`tools/upstream-refresh/passes/2026-11-13/`), using the new `tools/update-operations/`. Removed, divergent and unresolved operations are left as they are by that update. In all, 461 operations and 2,254 corpus files were touched: 131 operations added (Fabric 120, OneLake 11), for 1,221 in all, and 330 existing operations changed. The same day the prose cards stopped reproducing text from Microsoft Learn REST reference pages, which have no open licence: 956 operations and 985 cards (the value change on sources of quoted text below). Later the same day the 13 Fabric operations Microsoft no longer publishes became retired stubs that name the operations replacing them, made with the new `retire` action of `tools/update-operations`: 31 operations and 124 corpus files, 98 changed (18 value-source files, `value-source-rules.json`, `index.json` and 78 cards) and 26 removed (the value directory and value-source file of each retired operation); the corpus still holds 1,221 operations, 1,208 of them live. Over the whole day, 1,102 operations and 3,027 corpus files were touched. After that, set conditions were widened from name-like text to any text a person can state: 258 text conditions added on 136 lists of 135 operations, in 135 value-source files; this is not counted in the whole-day total above. Then the contract generator stopped repeating a discriminator of array items under a switched parent and gave response branch members whose scalar type differs by branch their type per branch: 3 operations and 4 files. It also stopped listing a free-form object one branch declares under a name other branches flatten into members: 2 operations and 2 files. Last, request members gained a type per branch as response members have, and every per-branch type carries the branch's format: 4 operations and 4 files. Then set conditions on members a list returns only on request were withdrawn: 21 conditions on 3 operations.
+
+### Shape changes
+
+- `index.json` entries may carry a `retired` object, and a retired operation has no value directory and no value-source file ([docs/formats/index.md](docs/formats/index.md); `value-source-rules.json` says so in `kinds.identity`). No `schema_version` changed.
+
+### Value changes
+
+- Value sources, links, 26 operations and 26 files: the `ST-LINK` ruling is removed, so a text member named as a link (`…Url`, `…Uri`) is now a `compare` `value` condition like other text a person can state. 42 conditions added, among them `webUrl` and `embedUrl` on 11 Power BI lists and `connectionDetails.url`. `docs/value-source-format.md` no longer says links are left out. `schema_version` stays 2.7.
+- Value sources, members returned only on request, 3 operations, 3 lists and 3 files: a list is read with its optional inputs unset, so a condition on a member the list returns only when an optional query input asks for it could never match. Such a member is one an optional query input names, among its allowed values or in its source description's "Supports" sentence. 21 conditions are no longer offered: `defaultIdentity.id`, `.displayName` and `.type` on `fabric/343` (`include` `DefaultIdentity`), and the 9 `capacity.*` and `group.*` conditions each on `power-bi/14` and `power-bi/80` (`$expand` "Supports `capacity` and `group`"). The 4 rulings that resolved `capacity.id` and `group.id` there (`CR-REFRESHABLE-CAPACITY-ADMIN`, `CR-REFRESHABLE-CAPACITY`, `CR-REFRESHABLE-GROUP-ADMIN`, `CR-REFRESHABLE-GROUP`) are removed. `docs/value-source-format.md` also states that a path or location is admitted as text a person states, while a member named as a link is left out.
+- Contracts, discriminators, 3 operations and 4 files. `tools/update-operations` walked the shared members of a switched record again for every branch and lifted the discriminator of an array's items each time, and it gave a branch member the type of whichever branch sorted first. `fabric/16` listed `connectionDetails.parameters[].dataType` five times in its request (so its contract was refused), now once; its value-source file loses the four repeated `choices`. `fabric/297` and `fabric/301` recorded `filters[].value` as `boolean` although four of the five branches carrying it are numbers; it is now `discriminated_scalar` with `member_types` per branch, as `fabric/225` already records `defaultValue`. The type of `fabric/16` `connectionDetails.parameters[].value` is set by branch in the entry on members typed by branch, below.
+- Contracts, members typed by branch, 4 operations and 4 files: `fabric/16` `connectionDetails.parameters[].value` is now `discriminated_scalar` in the request, with `member_types` per `dataType` branch (Text, DateTimeZone, Duration and Time `string`; Date `string` with format `date`; DateTime `string` with format `date-time`; Number `number`; Boolean `boolean`), so a text parameter such as a Web connection's `url` can be sent. A `member_types` entry now carries the branch's format where the contract keeps one, so `fabric/225` `defaultValue` gains `date-time`, `int64` and `double` on three branches and `fabric/297` and `fabric/301` `filters[].value` gain `double` on four. A request member with allowed values on a branch keeps its single type.
+- Contracts, shadowed members, 2 operations and 2 files: in the responses of `fabric/297` and `fabric/301`, the `Cribl` and `SAPDatasphere` sources declare `properties` as an object with no members, while the other source types flatten it into `properties.workspaceId`, `properties.itemId` and so on. The contract listed both a `properties` member (marked `recursive`, which it is not) and the flattened members, one name declared twice. The `properties` member is removed and those two branches list no members.
+- Value sources, text conditions, 135 operations, 136 lists and 135 files: a string member of a listed record, top-level or one dot deep, becomes a `compare` `value` condition applied after reading when it is text a person can state ([docs/value-source-format.md](docs/value-source-format.md#a-record)), not only when its name is in the name-like list. 258 conditions added (88 top-level on 49 lists, 170 one dot deep on 100 lists; Fabric 175, Power BI 73, OneLake 10), among them `connectionDetails.type` and `connectionDetails.path` on `fabric/15` and `configuredBy` on `power-bi/160`. No existing condition, `show`, `match_on` or member record changed, and `value-source-rules.json` is unchanged, so `schema_version` stays 2.7. Descriptions, members with a declared format, credentials and literal names stay out. Rulings: a new group `stated_text` with 9 rows naming kinds of text that are not conditions (`ST-DESCRIPTION`, `ST-LINK`, `ST-TIME-AS-TEXT`, `ST-JSON`, `ST-CONNECTION-STRING`, `ST-MESSAGE`, `ST-KEY-IDENTIFIER`, `ST-FORMAT-STRING`, `ST-DISPLAY-STRING`), and 22 `condition_resources` exclusions by member name (20 `CR-TEXT-…` for free text, serialized documents, key material, durations and a runtime tag; `CR-OWN-IDENTITY-DELTA-SCHEMA` and `CR-OWN-IDENTITY-DELTA-TABLE` for snake-case own identities).
+- Power BI, deprecated, 4 operations and 8 cards: `what-it-does.md` of `power-bi/97`, `98`, `168` and `169` gains a `Deprecated:` paragraph under `## Limitations` naming the operations to use instead (97 → `power-bi/101`; 98 → `power-bi/100` or `99`; 168 → `power-bi/174`; 169 → `power-bi/172` or `171`), and `evidence.md` a `## Deprecation` section citing the Microsoft page. No retirement date is stated by Microsoft. Request: `tools/update-operations/requests/2026-11-14-power-bi-deprecated.json`.
+- Fabric, refreshed, 307 operations: spec copies brought to `microsoft/fabric-rest-api-specs` `3f8600f9` (2026-11-10) by a three-way merge with the snapshot `6bc50a0b` as base, so only Microsoft's changes since the snapshot are applied and the corpus's own edits are kept. They are the 184 the pass classed changed, 8 deprecated, 7 divergent and 108 classed unchanged whose contracts still change below the top level (for example `logicalId` in list items and `parameters` in the shared error object). Contracts, value directories and execution identities follow; 39 value-source files rebuilt. Each refreshed operation whose spec copy changed has an `## Upstream change` section in `evidence.md` listing the contract paths that changed. Request: `tools/update-operations/requests/2026-11-14-fabric-refresh.json`. Notable contract changes: `fabric/58`, `59`, `62` and `63` lose the required `preview` query (front matter paths lose `?preview=false`; the routing options of their twin entries become `null`); `fabric/32` and `317` gain an optional `beta` query that enables deployment plan input; `fabric/291` and `298` return a response discriminated by `type` (`CustomEndpoint`, `KafkaEndpoint`); `definition` is optional on `fabric/568` and `581`, which accept `creationPayload`; `options` and other optional members are added on several request bodies.
+- Fabric, pinned, 5 operations: `fabric/453` and `455` (no longer published), `674` (unresolved), `623` and `624` (divergent) keep their contracts while shared definitions in their spec files change; their operation entries point at `….pinned` copies of the old definitions.
+- Fabric, deprecated, 8 operations: `fabric/251`, `253`, `255`, `256`, `263`, `265`, `268` and `269` gain the `Deprecated:` paragraph and `## Deprecation` section, with the retirement date Microsoft now states, March 31, 2027, and their released versions (250, 252, 260, 261, 262, 264, 266, 267). In the cards of `fabric/250` to `269`, 62 statements of the old date, August 31, 2026, now read March 31, 2027, as the current specification does.
+- Fabric cards, 30 operations and 34 cards corrected where the refresh made them false: the `preview` switch of 58, 59, 62 and 63; preview-release statements of 2, 4, 5, 6, 45, 99, 108, 347, 355, 356, 358, 376, 416 to 419; the response of 291 and 298; the `definition` requirement of 568 and 581; the `beta` query of 32 and 317; two search terms of 263 and 265.
+- Sensitivity, 2 operations: the Kafka connection strings and JAAS configuration in the responses of `fabric/291` and `298` are marked `credential`.
+- Enums: 5 added (`326` to `330`); 7 gain values upstream added (`8` and `238` item types, `30`, `47`, `60`, `62`, `66`).
+- Rulings, 9 added for inputs and list conditions the refresh introduced (`M-FABRIC-309-FILE-OBJECT`, `M-FABRIC-309-FILE-LOGICAL`, `CH-GIT-FILE-ITEM-IDENTIFIER`, `M-FABRIC-32-OPTION-SOURCE-ITEM`, `M-FABRIC-317-OPTION-LOGICAL`, `M-DEPLOYMENT-PLAN-LOGICAL-ID`, `CR-ITEM-LOGICAL-ID`, `CR-EVENTSTREAM-DATA-CONNECTION`, `CR-EVENTSTREAM-BUSINESS-EVENT-TYPE`).
+- Fabric, new, 120 operations (`fabric/731` to `850`), every operation the pass found new upstream, from `microsoft/fabric-rest-api-specs` `3f8600f9`: admin connections (8), policy sets with their beta policy rules and admin activation (19), Copy job background jobs (8), Custom Stream Connectors (7), data agent topics and beta feedback (10), Dataflow Gen1 upgrade (2), deployment plans (7), Environment pool activations and publish log (3), Monitoring items (9), capacity surge protection (16) and overage configuration (2), Git connection settings (2), OneLake access-time tracking and file soft delete settings (2), `Items_UpdateLogicalId`, Reflex activation query, Shares (7) and Share Subscriptions (5), Warehouse definitions (2), and the released successors of the 9 removed betas: `fabric/759` and `760` (for 165, 166), `780`, `781`, `828` (453, 455, 454), `826`, `827` (345, 346) and `792`, `808` (659, 660), each placed beside its beta in the same spec file and routing entry (twin entries with the released option `null`). Each has its contract, value directory, execution identity from the spec's identity table, six cards (the prose written from the MIT spec text, with no Microsoft Learn wording) and value source; new spec files under `tools/sources/authoring/` for connections, policy sets, custom stream connectors, deployment plans, monitoring, surge protection, overage configuration and shares. `fabric/815` (copy job run) is given a reconciliation read of `fabric/762`, as the corpus does for the dbt job run. Request: `tools/update-operations/requests/2026-11-14-fabric-add.json`. The 9 removed betas are pinned and unchanged.
+- Fabric, read effect, 9 of the new operations and 63 files: `fabric/818`, `824`, `832`, `839`, `845`, `848` (get definition), `820` (feedback search), `843` (activation query) and `826` (bulk export) are POSTs that change nothing; their spec copies gain `x-spotultra-effect` `read` and their contracts `effect` `read`, as the corpus gives existing get-definition, search and export POSTs, and all six cards of each now say `is_write: false`. Request: `tools/update-operations/requests/2026-11-14-fabric-read-effects.json`.
+- Enums: 36 added (`331` to `366`); `138` gains a value.
+- Rulings, 9 added (`C-JOB-INSTANCE-COPY-JOB`, `C-ADMIN-WORKSPACE-POLICY-SETS`, `C-ENVIRONMENT-POOL-ACTIVATIONS`, `C-DATA-AGENT-FEEDBACK`, `M-FABRIC-802-LOGICAL-ID`, `M-FABRIC-822-GEN1-DATAFLOW`, `M-FABRIC-827-OPTION-LOGICAL`, `M-FABRIC-836-SCOPE-ID`, `CR-MODIFIED-BY-USER`) and 1 changed: `M-DEPLOYMENT-PLAN-LOGICAL-ID` now takes the deployment plan's logical id from the new deployment plans list (`fabric/774`) and covers `fabric/827`.
+- Fabric, left as they are: the 13 removed operations, until they were retired (below); 12 divergent operations (`fabric/542`, whose spec copy requires `definition` although Microsoft's never did, among them) and `fabric/357`, whose spec copy and contract keep the `preview` switch Microsoft never published, as do 355 and 358; the unresolved `fabric/674`. Error-response differences are not recorded: contracts hold only success responses.
+- OneLake, new, 11 operations and 110 files: `onelake/72` `FileSystem_ListPaths` and `onelake/73` `Container_ListBlobHierarchySegment` (the two workspace listings `docs/onelake/onelake-api-parity.md` shows as examples; Azure Storage specs `df78633c`, service version `2026-06-06`), and nine table endpoints from the fabric-docs table-API pages at `3ae7afc7`: Iceberg check namespace (`74`), check table (`75`), create table (`76`), commit table updates (`77`), drop table (`78`) and load table credentials (`79`); endpoint discovery (`80`); get and set additional table metadata (`81`, `82`). Each has its contract, value directory, execution identity (`either`, from `docs/onelake/onelake-access-api.md`), six cards, derived value source, and new spec copy under `tools/sources/authoring/onelake/actions/`. The `config` of `79`'s credentials is marked `sensitivity` `credential`. Index, routing (11 new selector entries) and 2 new enums (`324`, `325`) with the register.
+- OneLake, changed, 1 operation: `onelake/67` (Iceberg get table) gains the optional `X-Iceberg-Access-Delegation` header and the `storage-credentials` response member (its `config` marked as a credential), which the table-API pages now document; contract, value directory, value source and spec copy.
+- OneLake cards, 4 operations and 8 cards: the bullet saying the Iceberg endpoint is read-only, true at the snapshot but no longer, is replaced in `what-it-does.md` and `evidence.md` of `onelake/67` to `70`.
+- Rulings, 6 added (`C-TABLE-API-WORKSPACE`, `C-TABLE-API-ITEM`, `C-TABLE-METADATA-WORKSPACE`, `C-TABLE-METADATA-ITEM`, `C-TABLE-METADATA-SCHEMA`, `C-TABLE-METADATA-TABLE`) for the path inputs of `onelake/80` to `82`.
+- OneLake, not admitted: the table read API (`/read`, `/readStream`) runs on a host learned at run time from endpoint discovery; a contract takes one fixed host, so it would need a format change. 41 Azure Storage operations: 8 repeat a call the corpus already models under its DFS name or as `onelake/73` (`Blob_Delete` = `onelake/42`, `Blob_Download` = `43`, `Blob_SetExpiry` = `58`, `Blob_Undelete` = `59`, `Path_AppendData` = `49`, `Path_FlushData` = `50`, `PageBlob_GetPageRangesDiff` = `4`, `FileSystem_ListBlobHierarchySegment` = `73`); 8 are account-level (the seven `Service_*` and `Blob_GetAccountInfo`) and 15 workspace-level writes or leases (`Container_Create`, `Delete`, `Rename`, `Restore`, `SetMetadata`, `SetAccessPolicy`, `SubmitBatch`, the five container leases, `FileSystem_Create`, `Delete`, `SetProperties`), which the parity page excludes; 2 are workspace-level reads the page does not show (`Container_ListBlobs` without a delimiter, `Container_FindBlobsByTags`); `Path_SetAccessControl` and `Path_SetAccessControlRecursive` are rejected by OneLake; 4 exist only in service version `2027-03-07`, newer than the version the corpus pins (`Blob_GetLayout`, `Container_CreateSession` and the two Apache Arrow listings); `PageBlob_Resize` and `PageBlob_SetSequenceNumber` are covered only by the page's general parity statement, with no example.
+- Cards, sources of quoted text, 956 operations and 985 files (Fabric 670, Power BI 286; 954 `evidence.md`, 20 `what-it-does.md`, 5 `search-terms.md`, 3 `disambiguation.md`, 2 `when-to-use.md`, 1 `use-cases.md`): no card reproduces Microsoft Learn REST reference text any more (NOTICE item 5). Measured by `tools/card-sources` against each operation's spec copy, the fabric-docs repository at `11756225` and the cited pages, 5,272 passages in 985 cards were quoted from, or presented as the wording of, a reference page: 4,643 are verbatim in the operation's MIT spec copy, 86 in the CC BY Fabric documentation, and 543 in neither (31 of them under 9 pages Microsoft has retired). Spec matches now stand under a `` ### `tools/sources/authoring/….json` (spec record) `` heading in 953 cards, each quotation followed by its JSON-path locator. Documentation matches stand under the file's GitHub URL at the pinned commit in 32 cards, and the 39 `learn.microsoft.com/…/fabric/` headings they emptied are removed. The rest is restated in the cards' own words with every fact kept, and two independent reviews of the 491 restated units led to 87 corrections. Sample requests and responses found only on reference pages are described by their shape from the contract, with no sample value or GUID, in 321 cards. Reference pages stay linked as headings; the 4 left with nothing beneath them say that no text from them is reproduced. `fabric/256`: the forum reply's request fragment is removed and the part name it reports is stated with its link. `power-bi/219`: `$expand` is quoted from the spec. Of the 131 operations added this day, none cites a reference page; two lines a corpus-wide comparison flagged (`fabric/801`, `832`) are reworded. `node tools/card-sources/cli.mjs check` now enforces the rule ([docs/formats/cards.md](docs/formats/cards.md#sources-and-quotation)).
+- Cards corrected after review, 111 operations and 112 files (Fabric 83, Power BI 28; 110 `evidence.md`, 2 `what-it-does.md`), all among the 985 cards above, so the day's totals are unchanged. Two further independent reviews of the restated passages, one against the replaced wording and the contracts (53 findings) and one against the live reference pages (56), led to corrections for 108 findings (some named the same passage); one finding was not acted on, since the format lets a spec quotation differ in markup and punctuation. Facts the rewrite had dropped are stated again: definition part names (`copyjob-content.json`, `queryMetadata.json`, `mashup.pq`, `lakehouse.metadata.json` and others) in 20 cards, the only `$filter` of `power-bi/45`, named error codes, enum and status values, and the item type in five list and get responses. Claims the contract or spec copy does not support are corrected (`members` required in `fabric/355`, `scope` required in `fabric/166`, no presence rule in `fabric/482`, `minNodeCount` in `fabric/125` and `127`). Wording that still followed a page sentence is restructured, and wording that is verbatim in the operation's spec copy is quoted under its spec-record heading instead (31 locators in 19 cards). `fabric/568` and `581` no longer call `definition` required, and `fabric/58`, `59`, `62` and `63` no longer tell callers to send `preview=false`, as their contracts and spec copies say. The link of `fabric/627` now names the live page.
+- Fabric, retired, 13 operations and 105 files: `fabric/60`, `61`, `64`, `65` (the admin domain previews, replaced by `fabric/58`, `59`, `62`, `63`), `165`, `166` (mirrored-catalog discovery betas, by `759`, `760`), `345`, `346` (bulk export and import betas, by `826`, `827`), `453`, `454`, `455` (mirrored-catalog monitoring and refresh betas, by `780`, `828`, `781`) and `659`, `660` (SQL pools configuration betas, by `792`, `808`), as judged in `tools/upstream-refresh/passes/2026-11-14/decisions.json`. Each index entry gains `retired` with `removed_on` `null` (no recorded evidence states the day Microsoft removed them; the March 31, 2026 switch date the preview notices announced is not one) and evidence saying they are published at `microsoft/fabric-rest-api-specs` `6bc50a0b` (2026-08-25) and absent at `3f8600f9` (2026-11-10). `operation-contract-value-directory.json` and `operation-contract-value-source.json` are removed (26 files). `what-it-does.md`, `when-to-use.md`, `use-cases.md`, `disambiguation.md` and `evidence.md` are reduced to the retirement statement, front matter unchanged; the first paragraph under `## What it does` names the replacement, and `evidence.md` keeps `## Spec source` and gains `## Retirement` with the last published location (65 cards). `search-terms.md` keeps its terms and gains the old operation name and the method and path (13 cards). Contracts, execution identities, spec copies and routing entries are unchanged. Request: `tools/update-operations/requests/2026-11-14-fabric-retire.json`.
+- Value sources, 16 operations: 15 live operations no longer list `fabric/65` (retired) as a hand-over of a domain id, leaving `fabric/63`, its replacement (`fabric/46`, `48` to `59`, `63` and `95`); `fabric/827`'s optional `beta` query is now `fixed_values` `[false, true]` (`rule:boolean`) instead of fixed to `false` (`rule:variant-flag`), since its beta twin `fabric/346` is retired and no longer forms a released/beta pair, so the caller may set it as the contract and spec allow.
+- Rulings, 1 changed: `M-EXISTING-CATALOG-SCOPE` now covers `fabric/759` (`parent`) and `fabric/760` (`scope`), the released successors of `fabric/165` and `166`, whose spec copies describe the same root-first namespace segments, instead of the betas. Their records go from `rule:free-value` to the ruling, gaining `existing` `catalog-namespace-path`; 2 value-source files.
+
+## 2026-11-13
+
+Initial publication of the corpus: 1,090 operations and 11,550 files. The same day the repository scaffolding was added (this changelog, AGENTS.md, LICENSE, NOTICE, the format and compatibility pages under `docs/`, the structural check `tools/check-corpus/` and a check workflow), touching no operation and no corpus file.
+
+### Shape changes
+
+None: this is the first publication. The formats as published:
+
+- `operation-contract-value-source.json` and `value-source-rules.json`: `schema_version` 2.7
+- `operation-contract.json`: 3.0
+- `operation-contract-value-directory.json` and `execution-identity.json`: 1.0
+- `index.json`: 1.0; `routing-index.json`: 2.0
+- `enum/{n}/enum.json` and `mapping.json` carry no `schema_version`.
+
+### Value changes
+
+- 1,090 operations: Fabric 729, Power BI 290, OneLake 71.
+- 20 evidence cards (13 Fabric, 7 Power BI): request identifiers replaced with placeholders such as `<request-id-1>`, and 7 citations reworded so they no longer name a path outside the repository.
+- 11,550 corpus files: 10 per operation (10,900); 323 enums with two files each, plus the enum register (647); `index.json`, `routing-index.json` and `value-source-rules.json`.
+- Enum mappings, 1 operation and 2 files: `enum/45/mapping.json` and `enum/46/mapping.json` now list `fabric/674` (`response:invokeType` and `response:status`), which its contract names. Every contract `enum_ref` is now listed in its enum's mapping; `usage` entries go from 1,925 to 1,927.
+- Enum register, 1 file (`enum/index-enum.md`) and 21 rows: the missing row for `enum/303` added, and 20 rows corrected to the JSON files (`plane/ids` is the number of distinct `plane_id` in `usage`, `Members` the number of `usage` entries). 18 rows disagreed with the files: `enum/52` and `enum/286` on both counts, and 16 rows on `Members` only, where the register had counted a member once per response variant instead of once per mapping entry (94, 95, 150, 157, 158, 159, 161, 162, 163, 164, 165, 166, 176, 185, 189, 190). Rows 45 and 46 follow the mapping change above. The register now has 323 rows and every row equals the files.
+- Card front matter, 22 operations and 117 cards: `is_write` set to `false` in the cards of the 22 operations whose contract has `effect: "read"` but whose cards said `true`, all six cards in 7 operations (`fabric/14`, `678`, `716`, `power-bi/104`, `177`, `289`, `290`) and every card but `evidence.md` in 15 (`fabric/73`, `77`, `195`, `204`, `248`, `276`, `294`, `325`, `365`, `390`, `397`, `408`, `494`, `642`, `650`). `is_write` is now `false` exactly when the method is `GET` or `HEAD` or the contract has `effect: "read"`, in all six cards of all 1,090 operations. Card prose is unchanged.
+- Card prose, 1 operation and 1 file: `fabric/494/what-it-does.md` no longer says the operation is marked as a write; it now agrees with its front matter and contract.
+- Routing index, 2 operations and 1 file (`routing-index.json`): the selector of `onelake/26` now requires `x-ms-copy-source` to be `present` instead of `absent`, as its contract and source spec require the header; the selector of `onelake/51` no longer requires `position` to be `absent`, since its contract accepts `position` and `action` `setProperties` alone separates it from `onelake/49` and `onelake/50`. Conditions go from 385 to 383 `absent` and from 19 to 20 `present`. No condition now says `absent` for a member the contract requires. The `absent` conditions on optional members of `onelake/44`, `57`, `60` and `61` are unchanged: each separates its option from a sibling.
+- Card front matter, 3 operations and 18 cards: `?preview=true` added to the front matter `path` of all six cards of `fabric/355`, `fabric/357` and `fabric/358`, and to the `## Operation` line of their `what-it-does.md`, as their source spec says the required `preview` parameter must be `true`. All 71 operations with a `beta` or `preview` query flag now fix its value in the front matter `path`. Their contracts, routing entries and value-source files are unchanged.
+- Card headings, 32 operations and 42 cards: the H1 of the 12 cards of `power-bi/289` and `power-bi/290` now says `PowerBI` instead of `Power BI`, and 173 disambiguation `###` headings in 32 cards now write the plane in the in-file spelling: 162 `fabric` and 6 `power-bi` headings, 2 `Power BI` headings, and the 3 `versus` headings of `fabric/41`, `42` and `43`, which now name only the Power BI operation they compare with. Every H1 and all 5,825 disambiguation headings now use `Fabric`, `PowerBI` or `OneLake`.

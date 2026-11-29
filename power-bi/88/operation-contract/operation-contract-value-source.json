@@ -1,0 +1,210 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "88",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:dashboardId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/82",
+        "collection": "/v1.0/myorg/dashboards",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].webUrl",
+          "response:value[].embedUrl"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/83",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:tileId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/86",
+        "collection": "/v1.0/myorg/dashboards/{dashboardId}/tiles",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": null,
+        "match_on": [
+          "response:value[].title",
+          "response:value[].embedUrl"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:dashboardId",
+            "from": "path_parameters:dashboardId"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:targetDashboardId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/140",
+        "collection": "/v1.0/myorg/groups/{groupId}/dashboards",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].webUrl",
+          "response:value[].embedUrl"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "body:targetWorkspaceId",
+            "when_absent": "my-workspace"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "power-bi/141",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "ruling:M-PBI-TILE-CLONE-DASHBOARD",
+      "reason": "The target dashboard lives in the target workspace named by targetWorkspaceId; that workspace's dashboards list returns it. When the workspace input is omitted the value lives in the caller's My workspace (the operation's evidence: omitted means My workspace for a My-workspace source), which no workspace list covers, so the consumer asks."
+    },
+    {
+      "member": "body:targetWorkspaceId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/132",
+        "collection": "/v1.0/myorg/groups",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].logAnalyticsWorkspace.resourceGroup",
+          "response:value[].logAnalyticsWorkspace.resourceName"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/133",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "ruling:R-PBI-WORKSPACE",
+      "reason": "Source and target workspace ids identify Power BI workspaces the caller can access; the groups collection lists them."
+    },
+    {
+      "member": "body:targetReportId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/198",
+        "collection": "/v1.0/myorg/groups/{groupId}/reports",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].format",
+          "response:value[].webUrl",
+          "response:value[].embedUrl"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "body:targetWorkspaceId",
+            "when_absent": "my-workspace"
+          }
+        ]
+      },
+      "basis": "ruling:M-PBI-TILE-CLONE-REPORT",
+      "reason": "The rebinding report lives in the target workspace named by targetWorkspaceId; that workspace's reports list returns it. When the workspace input is omitted the value lives in the caller's My workspace (the operation's evidence: omitted means My workspace for a My-workspace source), which no workspace list covers, so the consumer asks."
+    },
+    {
+      "member": "body:targetModelId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/160",
+        "collection": "/v1.0/myorg/groups/{groupId}/datasets",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].configuredBy",
+          "response:value[].ContentProviderType",
+          "response:value[].createReportEmbedURL",
+          "response:value[].qnaEmbedURL",
+          "response:value[].webUrl",
+          "response:value[].targetStorageMode"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "body:targetWorkspaceId",
+            "when_absent": "my-workspace"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "power-bi/161",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "ruling:M-PBI-TILE-CLONE-MODEL",
+      "reason": "The rebinding dataset lives in the target workspace named by targetWorkspaceId; that workspace's datasets list returns it. When the workspace input is omitted the value lives in the caller's My workspace (the operation's evidence: omitted means My workspace for a My-workspace source), which no workspace list covers, so the consumer asks."
+    },
+    {
+      "member": "body:positionConflictAction",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 178
+      },
+      "basis": "rule:enum-ref"
+    }
+  ]
+}

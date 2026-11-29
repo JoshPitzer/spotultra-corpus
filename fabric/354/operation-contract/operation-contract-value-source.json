@@ -1,0 +1,191 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "354",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "caller",
+      "paging": {
+        "by": "continuation",
+        "uri": "response:continuationUri",
+        "token": "response:continuationToken",
+        "token_query_parameter": "continuationToken"
+      },
+      "show": [
+        "response:value[].name"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].kind",
+          "compare": "fixed_values",
+          "enum_ref": 85,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].decisionRules[].effect",
+          "compare": "fixed_values",
+          "enum_ref": 83,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].decisionRules[].permission[].attributeName",
+          "compare": "fixed_values",
+          "enum_ref": 84,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].decisionRules[].permission[].attributeValueIncludedIn[]",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].decisionRules[].constraints.columns[].tablePath",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].decisionRules[].constraints.columns[].columnNames[]",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].decisionRules[].constraints.columns[].columnEffect",
+          "compare": "fixed_values",
+          "enum_ref": 83,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].decisionRules[].constraints.columns[].columnAction[]",
+          "compare": "fixed_values",
+          "enum_ref": 82,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].decisionRules[].constraints.rows[].tablePath",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].decisionRules[].constraints.rows[].value",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].members.fabricItemMembers[].itemAccess[]",
+          "compare": "fixed_values",
+          "enum_ref": 86,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].members.fabricItemMembers[].sourcePath",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].members.microsoftEntraMembers[].tenantId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-entra",
+            "basis": "ruling:N-B-ENTRA"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].members.microsoftEntraMembers[].objectId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-entra",
+            "basis": "ruling:R-ENTRA-MEMBER"
+          },
+          "applied": "after-reading"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:itemId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/343",
+        "collection": "/v1/workspaces/{workspaceId}/items",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "select_by": [
+          {
+            "member": "response:value[].type",
+            "enum_ref": 8,
+            "filter": "query_parameters:type"
+          }
+        ],
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/344",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    }
+  ]
+}

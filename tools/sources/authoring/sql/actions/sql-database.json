@@ -1,0 +1,1934 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — sql / sql-database",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for sql-database operations in the sql API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/workspaces/{workspaceId}/sqlDatabases": {
+      "get": {
+        "summary": "Returns a list of SQL databases from the specified workspace.",
+        "description": "This API supports [pagination](/rest/api/fabric/articles/pagination).\n\n## Permissions\n\nThe caller must have a *viewer* workspace role.\n\n## Required Delegated Scopes\n\nWorkspace.Read.All or Workspace.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_ListSQLDatabases",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "recursive",
+            "description": "Lists items in a folder and its nested folders, or just a folder only. True - All items in the folder and its nested folders are listed, False - Only items in the folder are listed. The default value is true.",
+            "type": "boolean",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "rootFolderId",
+            "description": "This parameter allows users to filter items based on a specific root folder. If not provided, the workspace is used as the root folder.",
+            "type": "string",
+            "format": "uuid",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/sqlDatabase.SQLDatabases"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidItemType - Invalid item type.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "615",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/sqlDatabases"
+      },
+      "post": {
+        "summary": "Creates a SQL database in the specified workspace.",
+        "description": "This API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\n To create a SQL database with a public definition, refer to [SQLDatabase definition](/rest/api/fabric/articles/item-management/definitions/sql-database-definition) article. \n\n## Permissions\n\nThe caller must have a *contributor* workspace role.\n\n## Required Delegated Scopes\n\n SQLDatabase.ReadWrite.All or Item.ReadWrite.All \n\n## Limitations \n- To create a SQL database the workspace must be on a supported Fabric capacity. For more information see: [Microsoft Fabric license types](/fabric/enterprise/licenses#microsoft-fabric-license-types).\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_CreateSQLDatabase",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "createSQLDatabaseRequest",
+            "description": "Create item request payload.",
+            "schema": {
+              "$ref": "#/definitions/sqlDatabase.CreateSQLDatabaseRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successfully created",
+            "schema": {
+              "$ref": "#/definitions/sqlDatabase.SQLDatabase"
+            }
+          },
+          "202": {
+            "description": "Request accepted, SQL database provisioning in progress.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidItemType - Item type is invalid\n\n* ItemDisplayNameAlreadyInUse - Item display name is already used.\n\n* CorruptedPayload - The provided payload is corrupted.\n\n* WorkspaceItemsLimitExceeded - Workspace item limit exceeded.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "create",
+        "x-spotultra-spotultra-id": "616",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/sqlDatabases"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/sqlDatabases/restorableDeletedDatabases": {
+      "get": {
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_ListRestorableDeletedDatabases",
+        "summary": "Gets the list of restorable deleted databases in the workspace.",
+        "description": "> [!NOTE]\n> PITR from deleted databases is currently in Preview ([learn more](/fabric/fundamentals/preview)). \n\n## Permissions\n\nThe caller must have a *viewer* workspace role.\n\nThe caller must have *read and write* permissions for the SQL database. \n\n## Required Delegated Scopes\n\n SQLDatabase.ReadWrite.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace identifier.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "recursive",
+            "description": "Lists items in a folder and its nested folders, or just a folder only. True - All items in the folder and its nested folders are listed, False - Only items in the folder are listed. The default value is true.",
+            "type": "boolean",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "rootFolderId",
+            "description": "This parameter allows users to filter items based on a specific root folder. If not provided, the workspace is used as the root folder.",
+            "type": "string",
+            "format": "uuid",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/sqlDatabase.RestorableDeletedSQLDatabases"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - The requested item was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list-restorable-deleted",
+        "x-spotultra-spotultra-id": "617",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/sqlDatabases/restorableDeletedDatabases"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/sqlDatabases/{sqlDatabaseId}": {
+      "get": {
+        "summary": "Returns properties of the specified SQL database.",
+        "description": "## Permissions\n\nThe caller must have *read* permissions for the SQL database.\n\n## Required Delegated Scopes\n\n SQLDatabase.Read.All or SQLDatabase.ReadWrite.All or Item.Read.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_GetSQLDatabase",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "sqlDatabaseId",
+            "description": "The SQL database ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/sqlDatabase.SQLDatabase"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - The requested item was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get",
+        "x-spotultra-spotultra-id": "619",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/sqlDatabases/{sqlDatabaseId}"
+      },
+      "patch": {
+        "summary": "Updates the properties of the specified SQL database.",
+        "description": "## Permissions\n\nThe caller must have *read and write* permissions for the SQL database.\n\n## Required Delegated Scopes\n\n SQLDatabase.ReadWrite.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_UpdateSQLDatabase",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "sqlDatabaseId",
+            "description": "The SQL database ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "updateSQLDatabaseRequest",
+            "description": "Update SQL database request payload.",
+            "schema": {
+              "$ref": "#/definitions/sqlDatabase.UpdateSQLDatabaseRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/sqlDatabase.SQLDatabase"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - The requested item was not found. \n\n* InvalidRequest - Invalid update request.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "update",
+        "x-spotultra-spotultra-id": "620",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/sqlDatabases/{sqlDatabaseId}"
+      },
+      "delete": {
+        "summary": "Deletes the specified SQL database.",
+        "description": "## Permissions\n\nThe caller must have *write* permissions for the SQL database.\n\n## Required Delegated Scopes\n\n SQLDatabase.ReadWrite.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_DeleteSQLDatabase",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "sqlDatabaseId",
+            "description": "The SQL database ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "hardDelete",
+            "description": "Specifies whether to perform a hard delete. When set to `true`, the item is permanently deleted and cannot be recovered. When set to `false` or not specified, the item is soft-deleted if the item type supports it.",
+            "type": "boolean",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - The requested item was not found.\n\n* InsufficientWorkspaceRole - User doesn't have sufficient workspace role.\n\n* FeatureNotAvailable - This could be due to the soft deletion feature not being available.\n\n* UnsupportedItemType - This could be due to the soft deletion feature not supported by the requested item type.\n\n* TenantSwitchDisabled - This could be due to the soft deletion feature being disabled by the tenant admin.\n\n* InvalidTargetItemStateForSoftDeletion - The item is in invalid states for soft deletion.\n\n* InvalidParentItemStateForSoftDeletion - The item's parent item is not in Active state.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "delete",
+        "x-spotultra-spotultra-id": "618",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/sqlDatabases/{sqlDatabaseId}"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/sqlDatabases/{sqlDatabaseId}/getDefinition": {
+      "post": {
+        "summary": "Returns the specified SQL database public definition.",
+        "description": "This API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\nWhen you get a SQL database's public definition, the sensitivity label is not a part of the definition.\n\n## Permissions\n\n The caller must have *read and write* permissions for the SQL database. \n\n## Required Delegated Scopes\n\n SQLDatabase.ReadWrite.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_GetSQLDatabaseDefinition",
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "sqlDatabaseId",
+            "description": "The SQL database ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "description": "The format of the SQL database public definition. Supported format: `dacpac` and `sqlproj`. If no format is provided, `dacpac` is used.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/sqlDatabase.SQLDatabaseDefinitionResponse"
+            }
+          },
+          "202": {
+            "description": "Request accepted. Retrieving the definition is in progress.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* OperationNotSupportedForItem - Operation not supported for requested item.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get-definition",
+        "x-spotultra-spotultra-id": "621",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/sqlDatabases/{sqlDatabaseId}/getDefinition",
+        "x-spotultra-effect": "read"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/sqlDatabases/{sqlDatabaseId}/updateDefinition": {
+      "post": {
+        "summary": "Overrides the definition for the specified SQL database.",
+        "description": "This API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\n Updating the SQL database's definition, does not affect its sensitivity label. \n\n## Permissions\n\n The caller must have *read and write* permissions for the SQL database. \n## Required Delegated Scopes\n\n SQLDatabase.ReadWrite.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_UpdateSQLDatabasesDefinition",
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "sqlDatabaseId",
+            "description": "The SQL database ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "updateMetadata",
+            "description": "When set to true and the SQL database.platform file is provided as part of the definition, the item's metadata is updated using the metadata in the SQL database.platform file",
+            "type": "boolean",
+            "required": false
+          },
+          {
+            "in": "body",
+            "name": "updateSQLDatabaseDefinitionRequest",
+            "description": "Update SQL database definition request payload.",
+            "schema": {
+              "$ref": "#/definitions/sqlDatabase.UpdateSQLDatabaseDefinitionRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "202": {
+            "description": "Request accepted. Update definition is in progress.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* OperationNotSupportedForItem - Operation not supported for requested item. \n\n* CorruptedPayload - The provided payload is corrupted.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "update-definition",
+        "x-spotultra-spotultra-id": "627",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/sqlDatabases/{sqlDatabaseId}/updateDefinition"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/sqlDatabases/{sqlDatabaseId}/revalidateCMK": {
+      "post": {
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_RevalidateCMK",
+        "summary": "Revalidate Customer‑Managed Key (CMK) of the specified SQL database.",
+        "description": "This API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\n Revalidating Customer‑Managed Key (CMK) of the specified SQL database, which checks that the currently configured Azure Key Vault (AKV) key is still accessible, valid, and authorized for encryption operations. \n\n## Permissions\n\n The caller must have *read and write* permissions for the SQL database. \n## Required Delegated Scopes\n\n SQLDatabase.ReadWrite.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace identifier.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "sqlDatabaseId",
+            "description": "The SQL database ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "202": {
+            "description": "Request accepted. Revalidate CMK is in progress.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - The requested item was not found.\n\nFor more error codes, refer to: https://learn.microsoft.com/en-us/rest/api/sql/encryption-protectors/revalidate?view=rest-sql-2023-08-01&tabs=HTTP",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "revalidate-cmk",
+        "x-spotultra-spotultra-id": "622",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/sqlDatabases/{sqlDatabaseId}/revalidateCMK"
+      }
+    }
+  },
+  "definitions": {
+    "sqlDatabase.SQLDatabases": {
+      "description": "A list of SQL databases.",
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "A list of SQL databases.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/sqlDatabase.SQLDatabase"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "sqlDatabase.SQLDatabase": {
+      "description": "A SQL database object.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Item"
+        }
+      ],
+      "properties": {
+        "properties": {
+          "$ref": "#/definitions/sqlDatabase.SQLDatabaseProperties"
+        }
+      }
+    },
+    "common.Item": {
+      "description": "An item object.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "id": {
+          "description": "The item ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "displayName": {
+          "description": "The item display name.",
+          "type": "string",
+          "readOnly": false
+        },
+        "description": {
+          "description": "The item description.",
+          "type": "string",
+          "readOnly": false
+        },
+        "type": {
+          "$ref": "#/definitions/common.ItemType"
+        },
+        "workspaceId": {
+          "description": "The workspace ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "folderId": {
+          "description": "The folder ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "tags": {
+          "description": "List of applied tags.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ItemTag"
+          },
+          "readOnly": true
+        },
+        "defaultIdentity": {
+          "$ref": "#/definitions/common.Principal"
+        },
+        "sensitivityLabel": {
+          "$ref": "#/definitions/common.SensitivityLabel"
+        },
+        "logicalId": {
+          "description": "The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        }
+      }
+    },
+    "common.ItemType": {
+      "description": "The type of the item. Additional item types may be added over time.",
+      "type": "string",
+      "enum": [
+        "Dashboard",
+        "Report",
+        "SemanticModel",
+        "PaginatedReport",
+        "Datamart",
+        "Lakehouse",
+        "Eventhouse",
+        "Environment",
+        "KQLDatabase",
+        "KQLQueryset",
+        "KQLDashboard",
+        "DataPipeline",
+        "Notebook",
+        "SparkJobDefinition",
+        "MLExperiment",
+        "MLModel",
+        "Warehouse",
+        "Eventstream",
+        "SQLEndpoint",
+        "MirroredWarehouse",
+        "MirroredDatabase",
+        "Reflex",
+        "GraphQLApi",
+        "MountedDataFactory",
+        "SQLDatabase",
+        "CopyJob",
+        "VariableLibrary",
+        "Dataflow",
+        "ApacheAirflowJob",
+        "WarehouseSnapshot",
+        "DigitalTwinBuilder",
+        "DigitalTwinBuilderFlow",
+        "MirroredAzureDatabricksCatalog",
+        "Map",
+        "AnomalyDetector",
+        "UserDataFunction",
+        "GraphModel",
+        "GraphQuerySet",
+        "SnowflakeDatabase",
+        "OperationsAgent",
+        "CosmosDBDatabase",
+        "Ontology",
+        "EventSchemaSet",
+        "DataAgent",
+        "MirroredCatalog",
+        "AppBackend",
+        "OrgApp",
+        "OrgAppAudience",
+        "DataBuildToolJob",
+        "AzureDatabricksStorage",
+        "Plan",
+        "PolicySet",
+        "Monitoring",
+        "DeploymentPlan",
+        "ShareSubscription",
+        "Share"
+      ],
+      "x-ms-enum": {
+        "name": "ItemType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Dashboard",
+            "description": "PowerBI dashboard."
+          },
+          {
+            "value": "Report",
+            "description": "PowerBI report."
+          },
+          {
+            "value": "SemanticModel",
+            "description": "PowerBI semantic model."
+          },
+          {
+            "value": "PaginatedReport",
+            "description": "PowerBI paginated report."
+          },
+          {
+            "value": "Datamart",
+            "description": "PowerBI datamart."
+          },
+          {
+            "value": "Lakehouse",
+            "description": "A lakehouse."
+          },
+          {
+            "value": "Eventhouse",
+            "description": "An eventhouse."
+          },
+          {
+            "value": "Environment",
+            "description": "An environment."
+          },
+          {
+            "value": "KQLDatabase",
+            "description": "A KQL database."
+          },
+          {
+            "value": "KQLQueryset",
+            "description": "A KQL queryset."
+          },
+          {
+            "value": "KQLDashboard",
+            "description": "A KQL dashboard."
+          },
+          {
+            "value": "DataPipeline",
+            "description": "A data pipeline."
+          },
+          {
+            "value": "Notebook",
+            "description": "A notebook."
+          },
+          {
+            "value": "SparkJobDefinition",
+            "description": "A spark job definition."
+          },
+          {
+            "value": "MLExperiment",
+            "description": "A machine learning experiment."
+          },
+          {
+            "value": "MLModel",
+            "description": "A machine learning model."
+          },
+          {
+            "value": "Warehouse",
+            "description": "A warehouse."
+          },
+          {
+            "value": "Eventstream",
+            "description": "An eventstream."
+          },
+          {
+            "value": "SQLEndpoint",
+            "description": "An SQL endpoint."
+          },
+          {
+            "value": "MirroredWarehouse",
+            "description": "A mirrored warehouse."
+          },
+          {
+            "value": "MirroredDatabase",
+            "description": "A mirrored database."
+          },
+          {
+            "value": "Reflex",
+            "description": "A Reflex."
+          },
+          {
+            "value": "GraphQLApi",
+            "description": "An API for GraphQL item."
+          },
+          {
+            "value": "MountedDataFactory",
+            "description": "A MountedDataFactory."
+          },
+          {
+            "value": "ApacheAirflowJob",
+            "description": "An ApacheAirflowJob."
+          },
+          {
+            "value": "SQLDatabase",
+            "description": "A SQLDatabase."
+          },
+          {
+            "value": "CopyJob",
+            "description": "A Copy job."
+          },
+          {
+            "value": "VariableLibrary",
+            "description": "A VariableLibrary."
+          },
+          {
+            "value": "MirroredAzureDatabricksCatalog",
+            "description": "A mirrored azure databricks catalog."
+          },
+          {
+            "value": "Dataflow",
+            "description": "A Dataflow."
+          },
+          {
+            "value": "WarehouseSnapshot",
+            "description": "A Warehouse snapshot."
+          },
+          {
+            "value": "DigitalTwinBuilder",
+            "description": "A DigitalTwinBuilder."
+          },
+          {
+            "value": "DigitalTwinBuilderFlow",
+            "description": "A Digital Twin Builder Flow."
+          },
+          {
+            "value": "AnomalyDetector",
+            "description": "An Anomaly Detector."
+          },
+          {
+            "value": "Map",
+            "description": "A Map."
+          },
+          {
+            "value": "Ontology",
+            "description": "An Ontology."
+          },
+          {
+            "value": "UserDataFunction",
+            "description": "A User Data Function."
+          },
+          {
+            "value": "GraphModel",
+            "description": "A GraphModel."
+          },
+          {
+            "value": "GraphQuerySet",
+            "description": "A Graph QuerySet."
+          },
+          {
+            "value": "SnowflakeDatabase",
+            "description": "A Snowflake Database to store Iceberg tables created from Snowflake account."
+          },
+          {
+            "value": "OperationsAgent",
+            "description": "A OperationsAgent."
+          },
+          {
+            "value": "CosmosDBDatabase",
+            "description": "A Cosmos DB Database."
+          },
+          {
+            "value": "EventSchemaSet",
+            "description": "An EventSchemaSet."
+          },
+          {
+            "value": "DataAgent",
+            "description": "A DataAgent."
+          },
+          {
+            "value": "MirroredCatalog",
+            "description": "A MirroredCatalog."
+          },
+          {
+            "value": "PolicySet",
+            "description": "A PolicySet."
+          },
+          {
+            "value": "AppBackend",
+            "description": "An AppBackend."
+          },
+          {
+            "value": "OrgApp",
+            "description": "An Org App."
+          },
+          {
+            "value": "OrgAppAudience",
+            "description": "An Org App Audience."
+          },
+          {
+            "value": "DataBuildToolJob",
+            "description": "A DataBuildToolJob."
+          },
+          {
+            "value": "AzureDatabricksStorage",
+            "description": "A OneLake-backed storage item for Azure Databricks."
+          },
+          {
+            "value": "Plan",
+            "description": "A plan."
+          },
+          {
+            "value": "Monitoring",
+            "description": "A Monitoring item."
+          },
+          {
+            "value": "DeploymentPlan",
+            "description": "A Deployment plan."
+          },
+          {
+            "value": "ShareSubscription",
+            "description": "A Share Subscription."
+          },
+          {
+            "value": "Share",
+            "description": "A share."
+          }
+        ]
+      },
+      "readOnly": false
+    },
+    "common.ItemTag": {
+      "type": "object",
+      "description": "Represents a tag applied on an item.",
+      "required": [
+        "id",
+        "displayName"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.AppliedTag"
+        }
+      ]
+    },
+    "common.AppliedTag": {
+      "type": "object",
+      "description": "Represents an applied tag.",
+      "required": [
+        "id",
+        "displayName"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The tag ID.",
+          "format": "uuid"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The name of the tag."
+        }
+      }
+    },
+    "common.Principal": {
+      "description": "Represents an identity or a Microsoft Entra group.",
+      "type": "object",
+      "required": [
+        "id",
+        "type"
+      ],
+      "discriminator": "type",
+      "properties": {
+        "id": {
+          "description": "The principal's ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": false
+        },
+        "displayName": {
+          "description": "The principal's display name.",
+          "type": "string",
+          "readOnly": true
+        },
+        "type": {
+          "$ref": "#/definitions/common.PrincipalType"
+        }
+      }
+    },
+    "common.PrincipalType": {
+      "description": "The type of the principal. Additional principal types may be added over time.",
+      "type": "string",
+      "enum": [
+        "User",
+        "ServicePrincipal",
+        "Group",
+        "ServicePrincipalProfile",
+        "EntireTenant"
+      ],
+      "x-ms-enum": {
+        "name": "PrincipalType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "User",
+            "description": "Principal is a Microsoft Entra user principal."
+          },
+          {
+            "value": "ServicePrincipal",
+            "description": "Principal is a Microsoft Entra service principal."
+          },
+          {
+            "value": "Group",
+            "description": "Principal is a security group."
+          },
+          {
+            "value": "ServicePrincipalProfile",
+            "description": "Principal is a service principal profile."
+          },
+          {
+            "value": "EntireTenant",
+            "description": "Principal represents all tenant users."
+          }
+        ]
+      },
+      "readOnly": false
+    },
+    "common.EntireTenantPrincipal": {
+      "description": "Represents a tenant principal",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "x-ms-discriminator-value": "EntireTenant"
+    },
+    "common.GroupPrincipal": {
+      "description": "Represents a security group.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "groupDetails": {
+          "$ref": "#/definitions/common.GroupDetails"
+        }
+      },
+      "x-ms-discriminator-value": "Group"
+    },
+    "common.GroupDetails": {
+      "description": "Group specific details. Applicable when the principal type is `Group`.",
+      "type": "object",
+      "properties": {
+        "groupType": {
+          "$ref": "#/definitions/common.GroupType"
+        }
+      }
+    },
+    "common.GroupType": {
+      "description": "The type of the group. Additional group types may be added over time.",
+      "type": "string",
+      "enum": [
+        "Unknown",
+        "SecurityGroup",
+        "DistributionList"
+      ],
+      "x-ms-enum": {
+        "name": "GroupType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Unknown",
+            "description": "Principal group type is unknown."
+          },
+          {
+            "value": "SecurityGroup",
+            "description": "Principal is a security group."
+          },
+          {
+            "value": "DistributionList",
+            "description": "Principal is a distribution list."
+          }
+        ]
+      }
+    },
+    "common.ServicePrincipalPrincipal": {
+      "description": "Represents a Microsoft Entra service principal.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "servicePrincipalDetails": {
+          "$ref": "#/definitions/common.ServicePrincipalDetails"
+        }
+      },
+      "x-ms-discriminator-value": "ServicePrincipal"
+    },
+    "common.ServicePrincipalDetails": {
+      "description": "Service principal specific details. Applicable when the principal type is `ServicePrincipal`.",
+      "type": "object",
+      "properties": {
+        "aadAppId": {
+          "description": "The service principal's Microsoft Entra AppId.",
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "common.ServicePrincipalProfilePrincipal": {
+      "description": "Represents a service principal profile.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "servicePrincipalProfileDetails": {
+          "$ref": "#/definitions/common.ServicePrincipalProfileDetails"
+        }
+      },
+      "x-ms-discriminator-value": "ServicePrincipalProfile"
+    },
+    "common.ServicePrincipalProfileDetails": {
+      "description": "Service principal profile details. Applicable when the principal type is `ServicePrincipalProfile`.",
+      "type": "object",
+      "properties": {
+        "parentPrincipal": {
+          "$ref": "#/definitions/common.Principal"
+        }
+      }
+    },
+    "common.UserPrincipal": {
+      "description": "Represents a Microsoft Entra user principal.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "userDetails": {
+          "$ref": "#/definitions/common.UserDetails"
+        }
+      },
+      "x-ms-discriminator-value": "User"
+    },
+    "common.UserDetails": {
+      "description": "User principal specific details. Applicable when the principal type is `User`.",
+      "type": "object",
+      "properties": {
+        "userPrincipalName": {
+          "description": "The user principal name.",
+          "type": "string"
+        }
+      }
+    },
+    "common.SensitivityLabel": {
+      "type": "object",
+      "description": "Represents a sensitivity label applied to an item.",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The sensitivity label ID.",
+          "format": "uuid"
+        }
+      }
+    },
+    "sqlDatabase.SQLDatabaseProperties": {
+      "required": [
+        "connectionString",
+        "databaseName",
+        "serverFqdn"
+      ],
+      "description": "The SQL database properties.",
+      "type": "object",
+      "properties": {
+        "connectionString": {
+          "description": "The connection string of the database.",
+          "type": "string"
+        },
+        "databaseName": {
+          "description": "The database name.",
+          "type": "string"
+        },
+        "serverFqdn": {
+          "description": "The server fully qualified domain name (FQDN).",
+          "type": "string"
+        },
+        "earliestRestorePoint": {
+          "description": "ISO 8601 timestamp for the earliest restore point of the database in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "latestRestorePoint": {
+          "description": "ISO 8601 timestamp for the latest restore point of the database in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "backupRetentionDays": {
+          "description": "The backup retention period in days.",
+          "type": "integer",
+          "format": "int32"
+        },
+        "collation": {
+          "description": "The collation of the SQL database.",
+          "type": "string"
+        }
+      }
+    },
+    "common.PaginatedResponse": {
+      "properties": {
+        "continuationToken": {
+          "type": "string",
+          "description": "The token for the next result set batch. If there are no more records, it's removed from the response."
+        },
+        "continuationUri": {
+          "type": "string",
+          "description": "The URI of the next result set batch. If there are no more records, it's removed from the response."
+        }
+      }
+    },
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "$ref": "#/definitions/common.ErrorRelatedResource"
+        },
+        "parameters": {
+          "description": "Structured parameters providing additional machine-readable context about the error.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorParameter"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "sqlDatabase.CreateSQLDatabaseRequest": {
+      "description": "Create SQL database request payload.",
+      "required": [
+        "displayName"
+      ],
+      "properties": {
+        "displayName": {
+          "description": "The SQL database display name. The display name must follow naming rules according to item type.",
+          "type": "string",
+          "readOnly": false
+        },
+        "description": {
+          "description": "The SQL database description. Maximum length is 256 characters.",
+          "type": "string",
+          "readOnly": false
+        },
+        "folderId": {
+          "description": "The folder ID. If not specified or null, the SQL database is created with the workspace as its folder.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": false
+        },
+        "creationPayload": {
+          "$ref": "#/definitions/sqlDatabase.SQLDatabaseCreationPayload"
+        },
+        "definition": {
+          "$ref": "#/definitions/sqlDatabase.SQLDatabaseDefinition"
+        },
+        "sensitivityLabelSettings": {
+          "$ref": "#/definitions/common.SensitivityLabelSettings"
+        }
+      }
+    },
+    "sqlDatabase.SQLDatabaseCreationPayload": {
+      "description": "SQL database item payload.",
+      "type": "object",
+      "required": [
+        "creationMode"
+      ],
+      "discriminator": "creationMode",
+      "properties": {
+        "creationMode": {
+          "$ref": "#/definitions/sqlDatabase.CreationMode"
+        }
+      }
+    },
+    "sqlDatabase.CreationMode": {
+      "description": "The creation mode of the creation payload. Additional CreationMode types may be added over time.",
+      "type": "string",
+      "enum": [
+        "New",
+        "Restore",
+        "RestoreDeletedDatabase"
+      ],
+      "x-ms-enum": {
+        "name": "CreationMode",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "New",
+            "description": "The default creation mode. The 'backupRetentionDays' and 'collation' properties are accepted in this mode."
+          },
+          {
+            "value": "Restore",
+            "description": "The creation mode for restoring from a source database. The 'sourceDatabaseReference' and 'restorePointInTime' properties are required. No other properties are accepted."
+          },
+          {
+            "value": "RestoreDeletedDatabase",
+            "description": "The creation mode for restoring from a restorable deleted database. The 'restorableDeletedDatabaseName' and 'restorePointInTime' properties are required. No other properties are accepted."
+          }
+        ]
+      }
+    },
+    "sqlDatabase.SQLDatabaseDefinition": {
+      "description": "The SQL database public definition object. Refer to this [article](/rest/api/fabric/articles/item-management/definitions/sql-database-definition) for more details on the structure of the SQL database definition.",
+      "type": "object",
+      "required": [
+        "parts"
+      ],
+      "properties": {
+        "format": {
+          "description": "The format of the SQL database definition. Supported format: `dacpac` and `sqlproj`. If no format is provided, `dacpac` is used.",
+          "type": "string",
+          "readOnly": false
+        },
+        "parts": {
+          "description": "A list of definition parts.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/sqlDatabase.SQLDatabasePublicDefinitionPart"
+          },
+          "readOnly": false
+        }
+      }
+    },
+    "sqlDatabase.SQLDatabasePublicDefinitionPart": {
+      "description": "SQL database definition part object.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "The SQL database public definition part path. Supported SQL database content extensions: `.dacpac` for `dacpac` format; `.sqlproj`, `.sql` for `sqlproj` format.",
+          "type": "string",
+          "readOnly": false
+        },
+        "payload": {
+          "description": "The SQL database public definition part payload.",
+          "type": "string",
+          "readOnly": false
+        },
+        "payloadType": {
+          "$ref": "#/definitions/common.PayloadType"
+        }
+      }
+    },
+    "common.PayloadType": {
+      "description": "The type of the definition part payload. Additional payload types may be added over time.",
+      "type": "string",
+      "enum": [
+        "InlineBase64"
+      ],
+      "x-ms-enum": {
+        "name": "PayloadType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "InlineBase64",
+            "description": "Inline Base 64."
+          }
+        ]
+      },
+      "readOnly": false
+    },
+    "common.SensitivityLabelSettings": {
+      "description": "The sensitivity label settings.",
+      "type": "object",
+      "required": [
+        "labelId"
+      ],
+      "properties": {
+        "labelId": {
+          "description": "The sensitivity label ID.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "sensitivityLabelApplyStrategy": {
+          "$ref": "#/definitions/common.SensitivityLabelApplyStrategy"
+        }
+      }
+    },
+    "common.SensitivityLabelApplyStrategy": {
+      "description": "The strategy for applying the sensitivity label. The default value is ApplyOrFail. Additional types may be added over time.",
+      "type": "string",
+      "enum": [
+        "ApplyOrFail",
+        "Ignore"
+      ],
+      "x-ms-enum": {
+        "name": "SensitivityLabelApplyStrategy",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "ApplyOrFail",
+            "description": "Apply the sensitivity label or fail the operation if it cannot be applied."
+          },
+          {
+            "value": "Ignore",
+            "description": "Ignore the sensitivity label if it cannot be applied and proceed with the operation without applying the label."
+          }
+        ]
+      }
+    },
+    "sqlDatabase.RestorableDeletedSQLDatabases": {
+      "description": "A list of restorable deleted SQL databases.",
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "description": "Properties of a restorable deleted SQL database.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/sqlDatabase.RestorableDeletedSQLDatabase"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "sqlDatabase.RestorableDeletedSQLDatabase": {
+      "description": "A restorable deleted SQL database object.",
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "description": "The Fabric display name of the restorable deleted SQL database.",
+          "type": "string"
+        },
+        "properties": {
+          "$ref": "#/definitions/sqlDatabase.RestorableDeletedSQLDatabaseProperties"
+        }
+      }
+    },
+    "sqlDatabase.RestorableDeletedSQLDatabaseProperties": {
+      "required": [
+        "restorableDeletedDatabaseName",
+        "earliestRestorePoint",
+        "latestRestorePoint",
+        "deletionTimestamp"
+      ],
+      "description": "The restorable deleted SQL database properties.",
+      "type": "object",
+      "properties": {
+        "restorableDeletedDatabaseName": {
+          "description": "The name of the restorable deleted SQL database. This is the name that will be used in the creation payload when restoring from this restorable deleted database.",
+          "type": "string"
+        },
+        "earliestRestorePoint": {
+          "description": "ISO 8601 timestamp for the earliest restore point of the database in UTC (e.g., '2024-12-01T00:00:00Z').",
+          "type": "string"
+        },
+        "latestRestorePoint": {
+          "description": "ISO 8601 timestamp for the latest restore point of the database in UTC (e.g., '2024-12-02T00:00:00Z').",
+          "type": "string"
+        },
+        "deletionTimestamp": {
+          "description": "ISO 8601 timestamp for the deletion of the database in UTC (e.g., '2024-12-01T00:00:00Z').",
+          "type": "string"
+        }
+      }
+    },
+    "sqlDatabase.UpdateSQLDatabaseRequest": {
+      "description": "Update SQL database request.",
+      "properties": {
+        "description": {
+          "description": "The SQL database description. Maximum length is 256 characters.",
+          "type": "string",
+          "readOnly": false
+        }
+      }
+    },
+    "sqlDatabase.SQLDatabaseDefinitionResponse": {
+      "description": "The SQL database public definition response.",
+      "required": [
+        "definition"
+      ],
+      "properties": {
+        "definition": {
+          "$ref": "#/definitions/sqlDatabase.SQLDatabaseDefinition"
+        }
+      }
+    },
+    "sqlDatabase.UpdateSQLDatabaseDefinitionRequest": {
+      "description": "Update SQL database public definition request payload.",
+      "required": [
+        "definition"
+      ],
+      "properties": {
+        "definition": {
+          "$ref": "#/definitions/sqlDatabase.SQLDatabaseDefinition"
+        }
+      }
+    },
+    "common.ErrorParameter": {
+      "description": "A structured parameter providing additional machine-readable context about an error.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The parameter identifier.",
+          "readOnly": true
+        },
+        "value": {
+          "type": "string",
+          "description": "The parameter value.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human-readable description of the parameter's meaning.",
+          "readOnly": true
+        }
+      }
+    },
+    "sqlDatabase.NewSQLDatabaseCreationPayload": {
+      "description": "Create a SQL database item creation payload with supported settings",
+      "type": "object",
+      "properties": {
+        "backupRetentionDays": {
+          "description": "Set the backup retention period in days. The minimum is 1 days. The maximum is 35 days.",
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 35
+        },
+        "collation": {
+          "description": "Set the collation of the SQL database.",
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/sqlDatabase.SQLDatabaseCreationPayload"
+        }
+      ],
+      "x-ms-discriminator-value": "New"
+    },
+    "sqlDatabase.RestoreSQLDatabaseCreationPayload": {
+      "description": "Create a SQL database item creation payload with restoring from a source database",
+      "type": "object",
+      "properties": {
+        "restorePointInTime": {
+          "description": "Set the time to restore the source database in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "sourceDatabaseReference": {
+          "description": "Set the reference for the source database to be restored from.",
+          "$ref": "#/definitions/common.ItemReferenceById"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/sqlDatabase.SQLDatabaseCreationPayload"
+        }
+      ],
+      "x-ms-discriminator-value": "Restore"
+    },
+    "common.ItemReferenceById": {
+      "description": "An item reference by ID object.",
+      "type": "object",
+      "required": [
+        "itemId",
+        "workspaceId"
+      ],
+      "properties": {
+        "itemId": {
+          "description": "The ID of the item.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "workspaceId": {
+          "description": "The workspace ID of the item.",
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ItemReference"
+        }
+      ],
+      "x-ms-discriminator-value": "ById"
+    },
+    "common.ItemReference": {
+      "description": "An item reference object.",
+      "type": "object",
+      "required": [
+        "referenceType"
+      ],
+      "discriminator": "referenceType",
+      "properties": {
+        "referenceType": {
+          "description": "The item reference type.",
+          "$ref": "#/definitions/common.ItemReferenceType"
+        }
+      }
+    },
+    "common.ItemReferenceType": {
+      "type": "string",
+      "description": "The item reference type. Additional `ItemReferenceType` types may be added over time.",
+      "enum": [
+        "ById",
+        "ByVariable"
+      ],
+      "x-ms-enum": {
+        "name": "ItemReferenceType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "ById",
+            "description": "The item is referenced by its ID."
+          },
+          {
+            "value": "ByVariable",
+            "description": "The item is referenced by a variable."
+          }
+        ]
+      }
+    },
+    "common.ItemReferenceByVariable": {
+      "description": "An item reference by variable.",
+      "type": "object",
+      "required": [
+        "variableReference"
+      ],
+      "properties": {
+        "variableReference": {
+          "$ref": "#/definitions/variableLibrary.VariableReference"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ItemReference"
+        }
+      ],
+      "x-ms-discriminator-value": "ByVariable"
+    },
+    "variableLibrary.VariableReference": {
+      "description": "A variable reference string that specifies the Variable Library and the variable name inside it. Format: `$(/**/_VarLibrary_/_VarName_)` for a Variable Library named VarLibrary and a variable named VarName.",
+      "type": "string"
+    },
+    "sqlDatabase.RestoreDeletedDatabaseCreationPayload": {
+      "description": "> [!NOTE]\n> PITR from deleted databases is currently in Preview ([learn more](/fabric/fundamentals/preview)). \n\nCreates a SQL database item by restoring from a restorable deleted database.",
+      "type": "object",
+      "required": [
+        "restorePointInTime",
+        "restorableDeletedDatabaseName"
+      ],
+      "properties": {
+        "restorePointInTime": {
+          "description": "Set the time to restore the source database in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "restorableDeletedDatabaseName": {
+          "description": "Set the name for the restorable deleted database to be restored.",
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/sqlDatabase.SQLDatabaseCreationPayload"
+        }
+      ],
+      "x-ms-discriminator-value": "RestoreDeletedDatabase"
+    }
+  }
+}

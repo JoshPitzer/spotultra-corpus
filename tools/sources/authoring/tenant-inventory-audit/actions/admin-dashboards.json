@@ -1,0 +1,593 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — tenant-inventory-audit / admin-dashboards",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for admin-dashboards operations in the tenant-inventory-audit API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1.0/myorg/admin/dashboards": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Returns a list of dashboards for the organization.",
+        "description": "\n## Permissions\n\n- The user must be a Fabric administrator or authenticate using a service principal.\n- Delegated permissions are supported.\n\nWhen running under service prinicipal authentication, an app **must not** have any admin-consent required premissions for Power BI set on it in the Azure portal.\n\n## Required Scope\n\nTenant.Read.All or Tenant.ReadWrite.All\n\nRelevant only when authenticating via a standard delegated admin access token. Must not be present when authentication via a service principal is used.\n\n## Limitations\n\nMaximum 50 requests per hour or 5 requests per minute, per tenant.\n<br><br>",
+        "operationId": "Dashboards_GetDashboardsAsAdmin",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "$expand",
+            "in": "query",
+            "description": "Accepts a comma-separated list of data types, which will be expanded inline in the response. Supports `tiles`.",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "$filter",
+            "in": "query",
+            "description": "Returns a subset of a results based on [Odata](https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part2-url-conventions.html#sec_SystemQueryOptions) filter query parameter condition.",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "$top",
+            "in": "query",
+            "description": "Returns only the first n results",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "$skip",
+            "in": "query",
+            "description": "Skips the first n results",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/AdminDashboards"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "17",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/admin/dashboards"
+      }
+    },
+    "/v1.0/myorg/admin/dashboards/{dashboardId}/subscriptions": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Returns a list of dashboard subscriptions along with subscriber details. This is a preview API call.",
+        "description": "\n## Permissions\n\n- The user must be a Fabric administrator or authenticate using a service principal.\n- Delegated permissions are supported.\n\n## Required Scope\n\nTenant.Read.All or Tenant.ReadWrite.All\n\n## Limitations\n\nMaximum 200 requests per hour.\n<br><br>",
+        "operationId": "Dashboards_GetDashboardSubscriptionsAsAdmin",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "dashboardId",
+            "in": "path",
+            "description": "The dashboard ID",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Subscriptions"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "subscriptions",
+        "x-spotultra-spotultra-id": "18",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/admin/dashboards/{dashboardId}/subscriptions"
+      }
+    },
+    "/v1.0/myorg/admin/dashboards/{dashboardId}/tiles": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Returns a list of tiles within the specified dashboard.",
+        "description": "\n## Permissions\n\n- The user must be a Fabric administrator or authenticate using a service principal.\n- Delegated permissions are supported.\n\nWhen running under service prinicipal authentication, an app **must not** have any admin-consent required premissions for Power BI set on it in the Azure portal.\n\n## Required Scope\n\nTenant.Read.All or Tenant.ReadWrite.All\n\nRelevant only when authenticating via a standard delegated admin access token. Must not be present when authentication via a service principal is used.\n\n## Limitations\n\nMaximum 200 requests per hour.\n<br><br>",
+        "operationId": "Dashboards_GetTilesAsAdmin",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "dashboardId",
+            "description": "The dashboard ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/AdminTiles"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "tiles",
+        "x-spotultra-spotultra-id": "19",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/admin/dashboards/{dashboardId}/tiles"
+      }
+    }
+  },
+  "definitions": {
+    "AdminDashboards": {
+      "description": "The OData response wrapper for a Power BI dashboard collection",
+      "properties": {
+        "@odata.context": {
+          "type": "string",
+          "description": "OData context",
+          "x-spotultra-name-semantics": "literal"
+        },
+        "value": {
+          "type": "array",
+          "description": "The dashboard collection",
+          "items": {
+            "$ref": "#/definitions/AdminDashboard"
+          }
+        }
+      }
+    },
+    "AdminDashboard": {
+      "required": [
+        "id"
+      ],
+      "description": "A Power BI dashboard returned by Admin APIs. The API returns a subset of the following list of dashboard properties. The subset depends on the API called, caller permissions, and the availability of data in the Power BI database.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/DashboardBaseProperties"
+        },
+        {
+          "$ref": "#/definitions/DashboardNavigationProperties"
+        },
+        {
+          "$ref": "#/definitions/DashboardWorkspaceIdProperty"
+        },
+        {
+          "$ref": "#/definitions/AdminDashboardTilesProperties"
+        },
+        {
+          "$ref": "#/definitions/DashboardUserProperties"
+        },
+        {
+          "$ref": "#/definitions/SubscriptionProperties"
+        }
+      ]
+    },
+    "DashboardBaseProperties": {
+      "required": [
+        "id"
+      ],
+      "description": "Power BI dashboard common properties. The API returns a subset of the following list of report properties. The subset depends on the API called, caller permissions, and the availability of data in the Power BI database.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The dashboard ID"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The display name of the dashboard"
+        },
+        "isReadOnly": {
+          "type": "boolean",
+          "description": "Whether the dashboard is read-only"
+        },
+        "appId": {
+          "type": "string",
+          "description": "The app ID, returned only if the dashboard belongs to an app"
+        }
+      }
+    },
+    "DashboardNavigationProperties": {
+      "description": "A list of navigation related properties of a Dashboard.",
+      "properties": {
+        "webUrl": {
+          "type": "string",
+          "description": "The web URL of the dashboard"
+        },
+        "embedUrl": {
+          "type": "string",
+          "description": "The embed URL of the dashboard"
+        }
+      }
+    },
+    "DashboardWorkspaceIdProperty": {
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The workspace ID (GUID) of the dashboard. This property will be returned only in GetDashboardsAsAdmin."
+        }
+      }
+    },
+    "AdminDashboardTilesProperties": {
+      "properties": {
+        "tiles": {
+          "type": "array",
+          "description": "The tiles that belong to the dashboard",
+          "items": {
+            "$ref": "#/definitions/AdminTile"
+          }
+        }
+      }
+    },
+    "AdminTile": {
+      "description": "A Power BI tile returned by Admin APIs.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/TileBaseProperties"
+        },
+        {
+          "$ref": "#/definitions/TileLayoutProperties"
+        },
+        {
+          "$ref": "#/definitions/TileEmbedProperties"
+        }
+      ]
+    },
+    "TileBaseProperties": {
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The tile ID"
+        },
+        "title": {
+          "type": "string",
+          "description": "The display name of the tile "
+        },
+        "reportId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The report ID. Available only for tiles created from a report."
+        },
+        "datasetId": {
+          "type": "string",
+          "description": "The dataset ID. Available only for tiles created from a report or by using a dataset, such as Q&A tiles."
+        }
+      }
+    },
+    "TileLayoutProperties": {
+      "properties": {
+        "rowSpan": {
+          "type": "integer",
+          "description": "The number of tile span rows"
+        },
+        "colSpan": {
+          "type": "integer",
+          "description": "The number of tile span columns"
+        }
+      }
+    },
+    "TileEmbedProperties": {
+      "properties": {
+        "embedUrl": {
+          "type": "string",
+          "description": "The embed URL of the tile"
+        },
+        "embedData": {
+          "type": "string",
+          "description": "The embed data for the tile"
+        }
+      }
+    },
+    "DashboardUserProperties": {
+      "properties": {
+        "users": {
+          "type": "array",
+          "description": "(Empty value) The dashboard user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI dashboard by using the [Get Dashboard Users as Admin](/rest/api/power-bi/admin/dashboards-get-dashboard-users-as-admin) API call, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter.",
+          "items": {
+            "$ref": "#/definitions/DashboardUser"
+          }
+        }
+      }
+    },
+    "DashboardUser": {
+      "required": [
+        "dashboardUserAccessRight"
+      ],
+      "description": "A Power BI user access right entry for a dashboard",
+      "properties": {
+        "dashboardUserAccessRight": {
+          "type": "string",
+          "description": "The access right that the user has for the dashboard (permission level)",
+          "enum": [
+            "None",
+            "Read",
+            "ReadWrite",
+            "ReadReshare",
+            "ReadCopy",
+            "Owner"
+          ],
+          "x-ms-enum": {
+            "name": "DashboardUserAccessRight",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "None",
+                "description": "No permission to content in dashboard"
+              },
+              {
+                "value": "Read",
+                "description": "Grants Read access to content in dashboard"
+              },
+              {
+                "value": "ReadWrite",
+                "description": "Grants Read and Write access to content in dashboard"
+              },
+              {
+                "value": "ReadReshare",
+                "description": "Grants Read and Reshare access to content in dashboard"
+              },
+              {
+                "value": "ReadCopy",
+                "description": "Grants Read and Copy access to content in dashboard"
+              },
+              {
+                "value": "Owner",
+                "description": "Grants Read, Write and Reshare access to content in report"
+              }
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/User"
+        }
+      ]
+    },
+    "User": {
+      "required": [
+        "principalType",
+        "identifier"
+      ],
+      "description": "A Power BI user",
+      "properties": {
+        "emailAddress": {
+          "type": "string",
+          "description": "Email address of the user"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name of the principal"
+        },
+        "identifier": {
+          "type": "string",
+          "description": "Identifier of the principal"
+        },
+        "graphId": {
+          "type": "string",
+          "description": "Identifier of the principal in Microsoft Graph. Only available for admin APIs."
+        },
+        "userType": {
+          "type": "string",
+          "description": "Type of the user."
+        },
+        "principalType": {
+          "$ref": "#/definitions/PrincipalType"
+        },
+        "profile": {
+          "$ref": "#/definitions/ServicePrincipalProfile"
+        }
+      }
+    },
+    "PrincipalType": {
+      "type": "string",
+      "description": "The principal type",
+      "enum": [
+        "None",
+        "User",
+        "Group",
+        "App"
+      ],
+      "x-ms-enum": {
+        "name": "PrincipalType",
+        "modelAsExtensible": true,
+        "values": [
+          {
+            "value": "None",
+            "description": "No principal type. Use for whole organization level access."
+          },
+          {
+            "value": "User",
+            "description": "User principal type"
+          },
+          {
+            "value": "Group",
+            "description": "Group principal type"
+          },
+          {
+            "value": "App",
+            "description": "Service principal type"
+          }
+        ]
+      }
+    },
+    "ServicePrincipalProfile": {
+      "required": [
+        "id"
+      ],
+      "description": "A Power BI service principal profile. Only relevant for [Power BI Embedded multi-tenancy solution](/power-bi/developer/embedded/embed-multi-tenancy).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The service principal profile ID"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The service principal profile name"
+        }
+      }
+    },
+    "SubscriptionProperties": {
+      "properties": {
+        "subscriptions": {
+          "type": "array",
+          "description": "(Empty Value) The subscription details for a Power BI item (such as a report or a dashboard). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information for a Power BI report by using the [Get Report Subscriptions as Admin](/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) API call.",
+          "items": {
+            "$ref": "#/definitions/Subscription"
+          }
+        }
+      }
+    },
+    "Subscription": {
+      "required": [
+        "id"
+      ],
+      "description": "An email subscription for a Power BI item (such as a report or a dashboard)",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The subscription ID"
+        },
+        "title": {
+          "type": "string",
+          "description": "The app name"
+        },
+        "artifactId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The ID of the subscribed Power BI item (such as a report or a dashboard)"
+        },
+        "artifactDisplayName": {
+          "type": "string",
+          "description": "The name of the subscribed Power BI item (such as a report or a dashboard)"
+        },
+        "subArtifactDisplayName": {
+          "type": "string",
+          "description": "The page name of the subscribed Power BI item, if it's a report."
+        },
+        "artifactType": {
+          "type": "string",
+          "description": "The type of Power BI item (for example a `Report`, `Dashboard`, or `Dataset`)"
+        },
+        "isEnabled": {
+          "type": "boolean",
+          "description": "Whether the email subscription is enabled"
+        },
+        "frequency": {
+          "type": "string",
+          "description": "The frequency of the email subscription"
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The start date and time of the email subscription"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The end date and time of the email subscription"
+        },
+        "linkToContent": {
+          "type": "boolean",
+          "description": "Whether a subscription link exists in the email subscription"
+        },
+        "previewImage": {
+          "type": "boolean",
+          "description": "Whether a screenshot of the report exists in the email subscription"
+        },
+        "attachmentFormat": {
+          "type": "string",
+          "description": "Format of the report attached in the email subscription"
+        },
+        "users": {
+          "type": "array",
+          "description": "The details of each email subscriber. When using the [Get User Subscriptions As Admin](/rest/api/power-bi/admin/users-get-user-subscriptions-as-admin) API call, the returned value is an empty array (null). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information on a Power BI report or dashboard by using the [Get Report Subscriptions As Admin](/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) or [Get Dashboard Subscriptions As Admin](/rest/api/power-bi/admin/dashboards-get-dashboard-subscriptions-as-admin) API calls.",
+          "items": {
+            "$ref": "#/definitions/SubscriptionUser"
+          }
+        }
+      }
+    },
+    "SubscriptionUser": {
+      "required": [
+        "emailAddress",
+        "principalType",
+        "identifier"
+      ],
+      "description": "A Power BI email subscription user",
+      "allOf": [
+        {
+          "$ref": "#/definitions/User"
+        }
+      ]
+    },
+    "Subscriptions": {
+      "description": "OData response wrapper for a Power BI subscriptions",
+      "properties": {
+        "@odata.context": {
+          "type": "string",
+          "x-spotultra-name-semantics": "literal"
+        },
+        "value": {
+          "type": "array",
+          "description": "Power BI email subscription",
+          "items": {
+            "$ref": "#/definitions/Subscription"
+          }
+        }
+      }
+    },
+    "AdminTiles": {
+      "description": "The OData response wrapper for a Power BI tile collection",
+      "properties": {
+        "@odata.context": {
+          "type": "string",
+          "description": "OData context",
+          "x-spotultra-name-semantics": "literal"
+        },
+        "value": {
+          "type": "array",
+          "description": "The tile collection",
+          "items": {
+            "$ref": "#/definitions/AdminTile"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+---
+plane: Fabric
+spotultra_id: "370"
+operation_id: JobScheduler_RunOnDemandItemJob
+capability: fabric-jobs/item-jobs/run
+method: POST
+path: /v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/instances
+host: api.fabric.microsoft.com
+is_write: true
+document: evidence
+---
+
+# Fabric 370 — JobScheduler_RunOnDemandItemJob
+
+## Spec source
+
+`tools/sources/authoring/fabric-jobs/actions/item-jobs.json` — the operation located by `"x-spotultra-spotultra-id": "370"` on the Fabric plane.
+
+## Documentation sources
+
+### `tools/sources/authoring/fabric-jobs/actions/item-jobs.json` (spec record)
+
+Run on-demand item job instance. (`paths["/v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/instances"]["post"].summary`)
+Note: the URL for this API has been updated to include the job type as part of the path, replacing the previous use of a query parameter. For backward compatibility, invocations using the query parameter are still supported. (`paths["/v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/instances"]["post"].description`)
+Required Delegated Scopes: for item APIs, use these scope types — Generic scope: Item.Execute.All; Specific scope: *itemType*.Execute.All (for example: Notebook.Execute.All). (`paths["/v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/instances"]["post"].description`)
+Request body (`RunOnDemandItemJobRequest`): `executionData` (object, "The execution data for an on-demand job. This is fixed static data, defined by the specific item job type." (`definitions["platform.RunOnDemandItemJobRequest"].properties.executionData.description`)), `parameters` (array of `Parameter`, "per-run, user-defined inputs that tailor this invocation. ... If the API returns an error with errorCode `FeatureNotAvailable` and errorMessage `Parameter is not allowed for this item type or this item job type`, the `parameters` property is not supported for the specified item type or item job type." (`definitions["platform.RunOnDemandItemJobRequest"].properties.parameters.description`)).
+Responses: 202 Accepted — "Request accepted, job execution is in progress." (`paths["/v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/instances"]["post"].responses["202"].description`), with headers `Location` (string, "The URL to the job instance resource." (`paths["/v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/instances"]["post"].responses["202"].description`)) and `Retry-After` (integer, "The number of seconds the client should wait before polling the job status for the first time. Clients must use this value to determine when to check the job status and should wait at least this many seconds before the first status poll." (`paths["/v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/instances"]["post"].responses["202"].description`)); 429 Too Many Requests returns `ErrorResponse` with a `Retry-After` header; other status codes use common error codes `InsufficientPrivileges` — the caller does not have sufficient permissions to run job instance; `InvalidJobType` — the requested job type is invalid; `TooManyRequestsForJobs` — the caller requests too many on-demand job requests; `ItemNotFound` — requested item ID not found.
+
+### https://learn.microsoft.com/en-us/rest/api/fabric/core/job-scheduler/run-on-demand-item-job
+
+Microsoft Entra supported identities: User — Yes; Service principal and Managed identities — Yes.
+Interface: `POST https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/instances`.
+URI parameters: `itemId` (path, uuid, required), `jobType` (path, string, required — "Job type"), `workspaceId` (path, uuid, required).
+`Parameter` fields: `name` (string, unique, max 256 chars), `type` (`ItemJobParameterType`: VariableReference, Integer, Number, Text, Boolean, DateTime, Guid, Automatic), `value` (object).
+Sample requests cover a call with no body (the body is optional), a call with `executionData` (an optional object), and calls with `parameters` (an optional array whose entries each carry the required members `name` (string), `type` (string, an `ItemJobParameterType` value) and `value` (object)).

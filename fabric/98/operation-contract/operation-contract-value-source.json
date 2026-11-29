@@ -1,0 +1,140 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "98",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "tenant",
+      "paging": {
+        "by": "continuation",
+        "uri": "response:continuationUri",
+        "token": "response:continuationToken",
+        "token_query_parameter": "continuationToken"
+      },
+      "show": [
+        "response:value[].delegateToWorkspace",
+        "response:value[].delegateToCapacity",
+        "response:value[].delegateToDomain",
+        "response:value[].enabled",
+        "response:value[].canSpecifySecurityGroups",
+        "response:value[].settingName",
+        "response:value[].title",
+        "response:value[].tenantSettingGroup"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].delegateToWorkspace",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].delegateToCapacity",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].delegateToDomain",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].settingName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].title",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].enabled",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].canSpecifySecurityGroups",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].enabledSecurityGroups[].graphId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-entra",
+            "basis": "ruling:N-B-ENTRA"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].enabledSecurityGroups[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].excludedSecurityGroups[].graphId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-entra",
+            "basis": "ruling:N-B-ENTRA"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].excludedSecurityGroups[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].tenantSettingGroup",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].properties[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].properties[].value",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].properties[].type",
+          "compare": "fixed_values",
+          "enum_ref": 17,
+          "meanings": {
+            "Boolean": [
+              "checkbox in the UI"
+            ]
+          },
+          "applied": "after-reading"
+        }
+      ]
+    }
+  ],
+  "members": []
+}

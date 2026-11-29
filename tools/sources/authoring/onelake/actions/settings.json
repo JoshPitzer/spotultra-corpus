@@ -1,0 +1,1009 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — onelake / settings",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for settings operations in the onelake API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/workspaces/{workspaceId}/onelake/settings": {
+      "get": {
+        "summary": "Get workspace OneLake settings.",
+        "description": "## Permissions\n\nThe caller must have an *admin* workspace role.\n\n## Required Delegated Scopes\n\n OneLake.Read.All or OneLake.ReadWrite.All \n\n## Throttling limits\n\n| Limit Type | Value |\n|-|-|\n| [Unified Quota for Platform APIs](https://learn.microsoft.com/en-us/rest/api/fabric/articles/throttling#how-the-quota-model-works) | 500 calls/min |\n| API limit | 50 calls/min |\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "OneLakeSettings"
+        ],
+        "operationId": "OneLakeSettings_GetSettings",
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": false,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/platform.GetOneLakeSettingsResponse"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InsufficientPrivileges - The caller does not have an admin workspace role. The admin permission check returns UserNotAuthorizedSourceFolder in moreDetails[].errorCode, including when a workspace is not found during that check.\n\n* BadRequest - The workspace does not support the requested settings.\n\n* InternalServerError - An error occurred while retrieving settings. A failure limited to the file soft-delete lookup instead omits fileSoftDelete from an otherwise successful response.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get",
+        "x-spotultra-spotultra-id": "523",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/onelake/settings"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/onelake/settings/modifyDefaultTier": {
+      "post": {
+        "summary": "Modifies the default OneLake storage tier for a workspace.",
+        "description": "All files without an explicitly set tier will be moved to the new default tier. You will be billed for any transactions resulting from movement between tiers.\n\n## Permissions\n\nThe caller must have an *admin* workspace role.\n\n## Required Delegated Scopes\n\nOneLake.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "OneLakeSettings"
+        ],
+        "operationId": "OneLakeSettings_ModifyDefaultTier",
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": false,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "defaultTier",
+            "description": "The new default access tier for the workspace. Additional access tier values may be added over time.",
+            "type": "string",
+            "enum": [
+              "Hot",
+              "Cool",
+              "Cold"
+            ],
+            "x-ms-enum": {
+              "name": "OneLakeAccessTier",
+              "modelAsString": true,
+              "values": [
+                {
+                  "value": "Hot",
+                  "description": "Hot access tier."
+                },
+                {
+                  "value": "Cool",
+                  "description": "Cool access tier."
+                },
+                {
+                  "value": "Cold",
+                  "description": "Cold access tier."
+                }
+              ]
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/platform.ModifyOneLakeWorkspaceDefaultTierResponse"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* UnknownError - An error occurred.\n\n* EntityNotFound - Workspace not found.\n\n* InvalidInput - Invalid request input.\n\n* UserNotAuthorizedForWorkspaceLifecycle - User is not authorized for the workspace.\n\n* LifecycleNotAllowedForMyWorkspace - Lifecycle settings are not allowed on My Workspace.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "modify-default-tier",
+        "x-spotultra-spotultra-id": "524",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/onelake/settings/modifyDefaultTier"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/onelake/settings/modifyDiagnostics": {
+      "post": {
+        "summary": "Enables or disables workspace OneLake diagnostic settings.",
+        "description": "This API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation). \n\n ## Permissions\n\n* The caller must have an *admin* workspace role on the source workspace. \n\n * The caller must have *contributor* or above workspace role on the destination workspace. \n\n ## Required Delegated Scopes\n\nOneLake.ReadWrite.All \n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "OneLakeSettings"
+        ],
+        "operationId": "OneLakeSettings_ModifyDiagnostics",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "modifyOneLakeDiagnosticSettingRequest",
+            "description": "The OneLake diagnostic setting object.",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/platform.ModifyOneLakeDiagnosticSettingRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "202": {
+            "description": "Request accepted. Modify diagnostic settings is in progress.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status. Can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID. Can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* UnknownError - An error occurred. \n\n* WorkspaceNotFound - Source Workspace not found. \n\n * UserNotAuthorizedSourceWorkspace - User is not authorized for the source workspace.\n\n * UserNotAuthorizedDestinationItem - User is not authorized for the destination workspace.\n\n * DestinationWorkspaceNotFound - Destination Workspace not found.\n\n * DestinationItemNotFound -Destination item not found.\n\n * WorkspaceNotInSameCapacity - Source and destination workspace not in same capacity.\n\n * SettingsNotAllowedOnWorkspace - Diagnostic setting not allowed on workspace.\n\n * RequiredDestination - Destination is required when enabling diagnostics for first time.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "modify-diagnostics",
+        "x-spotultra-spotultra-id": "525",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/onelake/settings/modifyDiagnostics"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/onelake/settings/modifyImmutabilityPolicy": {
+      "post": {
+        "summary": "Create or update OneLake immutability settings.",
+        "description": "Set immutability policy for data stored in OneLake. Currently, this feature supports configuring a retention period specifically for diagnostic logs within a workspace, ensuring they remain unaltered once written.\n\n## Permissions\n\nThe caller must have an *admin* workspace role.\n\n## Required Delegated Scopes\n\nOneLake.ReadWrite.All\n\n## Limitations\n\nCan be applied only if:\n- The current workspace is storing diagnostic logs from other workspaces.\n- There is already a retention period applied to the diagnostics logs in the workspace\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "OneLakeSettings"
+        ],
+        "operationId": "OneLakeSettings_ModifyImmutabilityPolicy",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": false,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "immutabilityPolicyRequest",
+            "description": "The immutability policy request object.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/platform.ImmutabilityPolicyRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* UserNotAuthorized - User must be an admin of the workspace to enable diagnostics settings.\n\n* WorkspaceNotFound - Workspace not found.\n\n* RetentionDaysReductionNotAllowed - Retention days cannot be reduced than what is already set.\n\n* WorkspaceNotSupported - Workspace is not supported for setting diagnostic immutability policy.\n\n* InternalServerError - Other Internal Errors.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "modify-immutability-policy",
+        "x-spotultra-spotultra-id": "526",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/onelake/settings/modifyImmutabilityPolicy"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/onelake/settings/modifyAccessTimeTracking": {
+      "post": {
+        "summary": "Enables or disables OneLake access time tracking for a workspace.",
+        "description": "Enables or disables Azure Storage `LastAccessTime` tracking for OneLake files in the workspace. When enabled, file reads and writes update the file's last access timestamp; metadata-only operations, such as checking properties, metadata, or tags, do not. Changes take effect immediately.\n\n## Permissions\n\nThe caller must have an *admin* workspace role.\n\n## Required Delegated Scopes\n\nOneLake.ReadWrite.All\n\n## Throttling limits\n\n| Limit Type | Value |\n|-|-|\n| [Unified Quota for Platform APIs](https://learn.microsoft.com/en-us/rest/api/fabric/articles/throttling#how-the-quota-model-works) | 500 calls/min |\n| API limit | 200 calls/min |\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "OneLakeSettings"
+        ],
+        "operationId": "OneLakeSettings_ModifyAccessTimeTracking",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": false,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "modifyAccessTimeTrackingRequest",
+            "description": "The modify access time tracking request object.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/platform.ModifyAccessTimeTrackingRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* WorkspaceNotFound - Workspace not found.\n\n* UserNotAuthorized - User is not authorized. The caller must have an *admin* workspace role.\n\n* OneLakeNotProvisioned - The workspace has no items, so OneLake storage is not provisioned.\n\n* UnknownError - An error occurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "modify-access-time-tracking",
+        "x-spotultra-spotultra-id": "834",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/onelake/settings/modifyAccessTimeTracking"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/onelake/settings/modifyFileSoftDelete": {
+      "post": {
+        "summary": "Modifies the file soft-delete settings for a workspace.",
+        "description": "Modifies the file soft-delete retention settings for OneLake files in the workspace. When enabled, deleted files are retained for the specified period before permanent deletion. When disabled, files deleted after disabling bypass retention and are permanently removed immediately. Files already in a soft-deleted state retain their existing expiry.\n\nRepeating the same complete settings requests the same target configuration, but is not a no-op. Keeping the status Enabled while changing the retention period changes the policy.\n\nThis operation completes synchronously when the requested policy has been applied to the workspace's main storage account. Audit-storage synchronization is an internal OneLake concern, outside this operation's completion contract. A failed response does not guarantee that the policy is unchanged; retrying the same complete settings requests the same target configuration.\n\n## Permissions\n\nThe caller must have an *admin* workspace role.\n\n## Required Delegated Scopes\n\nOneLake.ReadWrite.All\n\n## Limitations\n\n- This setting does not affect the retention period for mirrored items.\n- An updated retention period applies only to data deleted after the change - files already in a soft-deleted state retain their original expiry.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "OneLakeSettings"
+        ],
+        "operationId": "OneLakeSettings_ModifyFileSoftDelete",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": false,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "modifyOneLakeFileSoftDeleteRequest",
+            "description": "The file soft-delete settings to apply.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/platform.ModifyOneLakeFileSoftDeleteRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The requested file soft-delete policy was applied successfully."
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* BadRequest - Invalid input or an unsupported workspace. moreDetails[].errorCode contains InvalidRetentionPeriod when retentionPeriodInDays is missing or outside 1-365 while status is Enabled, InvalidState when the status fails explicit state validation, or LifecycleNotAllowedForMyWorkspace when the operation targets My Workspace.\n\n* InsufficientPrivileges - The caller does not have an admin workspace role; moreDetails[].errorCode contains UserNotAuthorizedForWorkspaceLifecycle for this permission check. Missing workspaces can also fail permission checks rather than returning a distinct WorkspaceNotFound error.\n\n* EntityNotFound - The workspace has no capacity; moreDetails[].errorCode contains OneLakeNotProvisioned.\n\n* InternalServerError - An internal operation failed.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "modify-file-soft-delete",
+        "x-spotultra-spotultra-id": "835",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/onelake/settings/modifyFileSoftDelete"
+      }
+    }
+  },
+  "definitions": {
+    "platform.GetOneLakeSettingsResponse": {
+      "description": "OneLake settings response.",
+      "type": "object",
+      "required": [
+        "diagnostics"
+      ],
+      "properties": {
+        "diagnostics": {
+          "$ref": "#/definitions/platform.OneLakeDiagnosticSettings"
+        },
+        "immutabilityPolicies": {
+          "description": "Immutability settings of the workspace.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/platform.ImmutabilityPolicy"
+          }
+        },
+        "lifecycle": {
+          "description": "Lifecycle management settings for the workspace. Only present when lifecycle management is enabled.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/platform.OneLakeLifecycleSettings"
+            }
+          ]
+        },
+        "fileSoftDelete": {
+          "description": "File soft-delete settings for the workspace, when available. Omitted when the public feature is disabled, capacity or backend settings are unavailable, or the soft-delete lookup fails. An omitted property does not imply that soft-delete is disabled or unconfigured.",
+          "$ref": "#/definitions/platform.OneLakeFileSoftDeleteSettings"
+        }
+      }
+    },
+    "platform.OneLakeDiagnosticSettings": {
+      "description": "OneLake diagnostic settings object.",
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "description": "The status of the diagnostics settings.",
+          "Enum": [
+            "Enabled",
+            "Disabled"
+          ],
+          "type": "string",
+          "readOnly": false
+        },
+        "destination": {
+          "$ref": "#/definitions/platform.OneLakeDiagnosticSettingsDestinationInfo"
+        }
+      }
+    },
+    "platform.OneLakeDiagnosticSettingsDestinationInfo": {
+      "description": "The destination where OneLake diagnostic logs are stored.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "discriminator": "type",
+      "properties": {
+        "type": {
+          "description": "The item type of the destination.",
+          "type": "string",
+          "Enum": [
+            "Lakehouse"
+          ],
+          "readOnly": false
+        }
+      }
+    },
+    "platform.LakehouseOneLakeDiagnosticSettingsDestination": {
+      "description": "Lakehouse destination for OneLake diagnostic logs.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/platform.OneLakeDiagnosticSettingsDestinationInfo"
+        }
+      ],
+      "x-ms-discriminator-value": "Lakehouse",
+      "properties": {
+        "lakehouse": {
+          "description": "Reference to the destination lakehouse. Currently, only ItemReferenceById is supported.",
+          "$ref": "#/definitions/common.ItemReference",
+          "readOnly": false
+        }
+      }
+    },
+    "common.ItemReference": {
+      "description": "An item reference object.",
+      "type": "object",
+      "required": [
+        "referenceType"
+      ],
+      "discriminator": "referenceType",
+      "properties": {
+        "referenceType": {
+          "description": "The item reference type.",
+          "$ref": "#/definitions/common.ItemReferenceType"
+        }
+      }
+    },
+    "common.ItemReferenceType": {
+      "type": "string",
+      "description": "The item reference type. Additional `ItemReferenceType` types may be added over time.",
+      "enum": [
+        "ById",
+        "ByVariable"
+      ],
+      "x-ms-enum": {
+        "name": "ItemReferenceType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "ById",
+            "description": "The item is referenced by its ID."
+          },
+          {
+            "value": "ByVariable",
+            "description": "The item is referenced by a variable."
+          }
+        ]
+      }
+    },
+    "common.ItemReferenceById": {
+      "description": "An item reference by ID object.",
+      "type": "object",
+      "required": [
+        "itemId",
+        "workspaceId"
+      ],
+      "properties": {
+        "itemId": {
+          "description": "The ID of the item.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "workspaceId": {
+          "description": "The workspace ID of the item.",
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ItemReference"
+        }
+      ],
+      "x-ms-discriminator-value": "ById"
+    },
+    "common.ItemReferenceByVariable": {
+      "description": "An item reference by variable.",
+      "type": "object",
+      "required": [
+        "variableReference"
+      ],
+      "properties": {
+        "variableReference": {
+          "description": "A variable reference string that specifies the Variable Library and the variable name inside it. Format: `$(/**/_VarLibrary_/_VarName_)` for a Variable Library named VarLibrary and a variable named VarName.",
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ItemReference"
+        }
+      ],
+      "x-ms-discriminator-value": "ByVariable"
+    },
+    "platform.ImmutabilityPolicy": {
+      "description": "Immutability policy object.",
+      "type": "object",
+      "required": [
+        "scope",
+        "retentionDays"
+      ],
+      "properties": {
+        "scope": {
+          "$ref": "#/definitions/platform.ImmutabilityScope"
+        },
+        "retentionDays": {
+          "description": "Value of the retention days configured.",
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "platform.ImmutabilityScope": {
+      "description": "The scope of immutability policy. Additional Immutability Scope types may be added over time. ",
+      "type": "string",
+      "enum": [
+        "DiagnosticLogs"
+      ],
+      "x-ms-enum": {
+        "name": "ImmutabilityScope",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "DiagnosticLogs",
+            "description": "Immutability policy for diagnostic logs."
+          }
+        ]
+      }
+    },
+    "platform.OneLakeLifecycleSettings": {
+      "description": "OneLake lifecycle management settings.",
+      "type": "object",
+      "required": [
+        "defaultTier",
+        "policy"
+      ],
+      "properties": {
+        "defaultTier": {
+          "$ref": "#/definitions/platform.OneLakeAccessTier"
+        },
+        "policy": {
+          "$ref": "#/definitions/platform.OneLakeLifecyclePolicyStatus"
+        },
+        "accessTimeTracking": {
+          "description": "Indicates whether Azure Storage access time tracking (LastAccessTime updates) is enabled for OneLake files in the workspace.",
+          "$ref": "#/definitions/platform.AccessTimeTrackingStatus"
+        }
+      }
+    },
+    "platform.OneLakeAccessTier": {
+      "description": "The OneLake access tier. Additional access tier values may be added over time.",
+      "type": "string",
+      "enum": [
+        "Hot",
+        "Cool",
+        "Cold"
+      ],
+      "x-ms-enum": {
+        "name": "OneLakeAccessTier",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Hot",
+            "description": "Hot access tier. Highest storage costs and lowest transaction costs."
+          },
+          {
+            "value": "Cool",
+            "description": "Cool access tier. Lower storage costs and higher transaction costs. Minimum 30 days storage."
+          },
+          {
+            "value": "Cold",
+            "description": "Cold access tier. Lowest storage costs and highest transaction costs. Minimum 60 days storage."
+          }
+        ]
+      }
+    },
+    "platform.OneLakeLifecyclePolicyStatus": {
+      "description": "The status of the OneLake lifecycle policy. Additional status values may be added over time.",
+      "type": "string",
+      "enum": [
+        "Inactive",
+        "Active"
+      ],
+      "x-ms-enum": {
+        "name": "OneLakeLifecyclePolicyStatus",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Inactive",
+            "description": "No lifecycle policy rules are configured."
+          },
+          {
+            "value": "Active",
+            "description": "Lifecycle policy rules are configured and active."
+          }
+        ]
+      }
+    },
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "description": "The error related resource details.",
+          "$ref": "#/definitions/common.ErrorRelatedResource",
+          "readOnly": true
+        },
+        "parameters": {
+          "description": "Structured parameters providing additional machine-readable context about the error.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorParameter"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      }
+    },
+    "platform.ModifyOneLakeWorkspaceDefaultTierResponse": {
+      "description": "Response for modifying the default OneLake access tier.",
+      "type": "object",
+      "required": [
+        "defaultTier"
+      ],
+      "properties": {
+        "defaultTier": {
+          "$ref": "#/definitions/platform.OneLakeAccessTier"
+        }
+      }
+    },
+    "platform.ModifyOneLakeDiagnosticSettingRequest": {
+      "$ref": "#/definitions/platform.OneLakeDiagnosticSettings"
+    },
+    "platform.ImmutabilityPolicyRequest": {
+      "description": "Immutability policy request object.",
+      "type": "object",
+      "required": [
+        "scope",
+        "retentionDays"
+      ],
+      "properties": {
+        "scope": {
+          "$ref": "#/definitions/platform.ImmutabilityScope"
+        },
+        "retentionDays": {
+          "description": "Retention Days for the action.",
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "variableLibrary.VariableReference": {
+      "description": "A variable reference string that specifies the Variable Library and the variable name inside it. Format: `$(/**/_VarLibrary_/_VarName_)` for a Variable Library named VarLibrary and a variable named VarName.",
+      "type": "string"
+    },
+    "platform.AccessTimeTrackingStatus": {
+      "description": "The status of OneLake access time tracking. When enabled, Azure Storage updates the LastAccessTime property on file reads and writes. Additional status values may be added over time.",
+      "type": "string",
+      "enum": [
+        "Enabled",
+        "Disabled"
+      ],
+      "x-ms-enum": {
+        "name": "AccessTimeTrackingStatus",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Enabled",
+            "description": "Access time tracking is enabled. Azure Storage updates LastAccessTime on file reads and writes."
+          },
+          {
+            "value": "Disabled",
+            "description": "Access time tracking is disabled. LastAccessTime is not updated on file access."
+          }
+        ]
+      }
+    },
+    "platform.OneLakeFileSoftDeleteSettings": {
+      "description": "This object contains the file soft-delete settings for a workspace.",
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "discriminator": "status",
+      "properties": {
+        "status": {
+          "description": "The file soft-delete status that identifies the settings variant. When set to `Disabled`, the retention period configuration is not retained and must be provided again when set back to `Enabled`.",
+          "$ref": "#/definitions/platform.OneLakeFileSoftDeleteStatus",
+          "readOnly": false
+        }
+      }
+    },
+    "platform.OneLakeFileSoftDeleteStatus": {
+      "description": "The status of file soft-delete for a workspace. Additional status values may be added over time.",
+      "type": "string",
+      "enum": [
+        "Enabled",
+        "Disabled"
+      ],
+      "x-ms-enum": {
+        "name": "OneLakeFileSoftDeleteStatus",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Enabled",
+            "description": "File soft-delete is enabled. Deleted files are retained for the configured retention period before permanent deletion."
+          },
+          {
+            "value": "Disabled",
+            "description": "File soft-delete is disabled. Files deleted after disabling bypass retention and are permanently removed immediately. Files already in a soft-deleted state retain their existing expiry."
+          }
+        ]
+      }
+    },
+    "platform.EnabledOneLakeFileSoftDeleteSettings": {
+      "description": "This object contains the enabled file soft-delete settings and retention period for a workspace.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/platform.OneLakeFileSoftDeleteSettings"
+        }
+      ],
+      "x-ms-discriminator-value": "Enabled",
+      "required": [
+        "retentionPeriodInDays"
+      ],
+      "properties": {
+        "retentionPeriodInDays": {
+          "description": "The number of days deleted files are retained before permanent deletion. Valid range is 1 to 365 days.",
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 365,
+          "readOnly": false
+        }
+      }
+    },
+    "platform.DisabledOneLakeFileSoftDeleteSettings": {
+      "description": "This object represents disabled file soft-delete settings for a workspace. The retention period is omitted.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/platform.OneLakeFileSoftDeleteSettings"
+        }
+      ],
+      "x-ms-discriminator-value": "Disabled"
+    },
+    "common.ErrorParameter": {
+      "description": "A structured parameter providing additional machine-readable context about an error.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The parameter identifier.",
+          "readOnly": true
+        },
+        "value": {
+          "type": "string",
+          "description": "The parameter value.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human-readable description of the parameter's meaning.",
+          "readOnly": true
+        }
+      }
+    },
+    "platform.ModifyAccessTimeTrackingRequest": {
+      "description": "Modify OneLake access time tracking request.",
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "description": "The desired access time tracking status.",
+          "$ref": "#/definitions/platform.AccessTimeTrackingStatus",
+          "readOnly": false
+        }
+      }
+    },
+    "platform.ModifyOneLakeFileSoftDeleteRequest": {
+      "description": "This request specifies the file soft-delete settings to apply.",
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "discriminator": "status",
+      "properties": {
+        "status": {
+          "description": "The file soft-delete status that identifies the request variant. When set to `Disabled`, the retention period configuration is not retained and must be provided again when set back to `Enabled`.",
+          "$ref": "#/definitions/platform.OneLakeFileSoftDeleteStatus",
+          "readOnly": false
+        }
+      }
+    },
+    "platform.EnableOneLakeFileSoftDeleteRequest": {
+      "description": "This request enables file soft-delete with the specified retention period.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/platform.ModifyOneLakeFileSoftDeleteRequest"
+        }
+      ],
+      "x-ms-discriminator-value": "Enabled",
+      "required": [
+        "retentionPeriodInDays"
+      ],
+      "properties": {
+        "retentionPeriodInDays": {
+          "description": "The number of days deleted files are retained before permanent deletion. Valid range is 1 to 365 days.",
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 365,
+          "readOnly": false
+        }
+      }
+    },
+    "platform.DisableOneLakeFileSoftDeleteRequest": {
+      "description": "This request disables file soft-delete. A supplied retentionPeriodInDays value is ignored, and the previously configured retention period is not retained.",
+      "type": "object",
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "$ref": "#/definitions/platform.ModifyOneLakeFileSoftDeleteRequest"
+        }
+      ],
+      "x-ms-discriminator-value": "Disabled"
+    }
+  }
+}

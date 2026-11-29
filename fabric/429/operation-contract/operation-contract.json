@@ -1,0 +1,152 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "429",
+  "operation": "ManagedPrivateEndpoints_CreateWorkspaceManagedPrivateEndpoint",
+  "method": "POST",
+  "path": "/v1/workspaces/{workspaceId}/managedPrivateEndpoints",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "body": {
+    "required": true,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "targetPrivateLinkResourceId",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "targetSubresourceType",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "requestMessage",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "targetFQDNs",
+        "type": "array",
+        "required": false,
+        "items": {
+          "type": "string"
+        }
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 201,
+        "lifecycle": {
+          "kind": "accepted_with_reconciliation_read",
+          "read": {
+            "plane": "Fabric",
+            "spotultra_id": "431",
+            "bindings": [
+              {
+                "from": "path:workspaceId",
+                "to": "path:workspaceId"
+              },
+              {
+                "from": "response:id",
+                "to": "path:managedPrivateEndpointId"
+              }
+            ],
+            "completion": {
+              "path": "response:provisioningState",
+              "pending_values": [
+                "Provisioning",
+                "Updating"
+              ],
+              "succeeded_values": [
+                "Succeeded"
+              ],
+              "failed_values": [
+                "Failed"
+              ]
+            },
+            "initial": "response:provisioningState"
+          }
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "id",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "targetPrivateLinkResourceId",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "targetSubresourceType",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "provisioningState",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 110
+          },
+          {
+            "name": "connectionState.status",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 109
+          },
+          {
+            "name": "connectionState.description",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "connectionState.actionsRequired",
+            "type": "string",
+            "always_present": false
+          }
+        ],
+        "headers": {
+          "members": [
+            {
+              "name": "location",
+              "type": "string",
+              "always_present": false
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

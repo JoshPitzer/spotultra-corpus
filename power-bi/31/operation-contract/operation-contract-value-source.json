@@ -1,0 +1,202 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "31",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "tenant",
+      "paging": {
+        "by": "offset",
+        "top": "query_parameters:$top",
+        "skip": "query_parameters:$skip"
+      },
+      "show": [
+        "response:value[].displayName"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].displayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].isReadOnly",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].appId",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/7",
+            "collection": "/v1.0/myorg/admin/apps",
+            "scope": "tenant",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].name",
+            "match_on": [
+              "response:value[].name",
+              "response:value[].publishedBy"
+            ],
+            "paging": {
+              "by": "offset",
+              "top": "query_parameters:$top",
+              "skip": "query_parameters:$skip"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].webUrl",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].embedUrl",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].tiles[].title",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].tiles[].reportId",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/51",
+            "collection": "/v1.0/myorg/admin/reports",
+            "scope": "tenant",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].name",
+            "match_on": [
+              "response:value[].name",
+              "response:value[].format",
+              "response:value[].webUrl",
+              "response:value[].embedUrl",
+              "response:value[].createdBy",
+              "response:value[].modifiedBy"
+            ],
+            "paging": {
+              "by": "offset",
+              "top": "query_parameters:$top",
+              "skip": "query_parameters:$skip"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].tiles[].datasetId",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/25",
+            "collection": "/v1.0/myorg/admin/datasets",
+            "scope": "tenant",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].name",
+            "match_on": [
+              "response:value[].name",
+              "response:value[].configuredBy",
+              "response:value[].ContentProviderType",
+              "response:value[].createReportEmbedURL",
+              "response:value[].qnaEmbedURL",
+              "response:value[].webUrl",
+              "response:value[].targetStorageMode"
+            ],
+            "paging": {
+              "by": "offset",
+              "top": "query_parameters:$top",
+              "skip": "query_parameters:$skip"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].tiles[].rowSpan",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].tiles[].colSpan",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].tiles[].embedUrl",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].tiles[].embedData",
+          "compare": "value",
+          "applied": "after-reading"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:groupId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/28",
+        "collection": "/v1.0/myorg/admin/groups",
+        "scope": "tenant",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].logAnalyticsWorkspace.resourceGroup",
+          "response:value[].logAnalyticsWorkspace.resourceName",
+          "response:value[].state"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip",
+          "page_size": 5000
+        }
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "query_parameters:$filter",
+      "required": false,
+      "kind": "option",
+      "basis": "ruling:N-Q-OPTIONS",
+      "reason": "Expansion, filtering, selection, ordering, result limits, definition format and included extras shape what this call returns; the caller chooses them from the goal. No operation supplies them."
+    },
+    {
+      "member": "query_parameters:$top",
+      "required": false,
+      "kind": "runtime",
+      "source": {
+        "handled_by": "offset-paging"
+      },
+      "basis": "rule:offset-paging"
+    },
+    {
+      "member": "query_parameters:$skip",
+      "required": false,
+      "kind": "runtime",
+      "source": {
+        "handled_by": "offset-paging"
+      },
+      "basis": "rule:offset-paging"
+    }
+  ]
+}

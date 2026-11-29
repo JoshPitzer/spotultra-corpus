@@ -1,0 +1,277 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "356",
+  "rules": "value-source-rules.json",
+  "content": [
+    {
+      "input": "body:value",
+      "handed_over_by": [
+        {
+          "operation": "fabric/354",
+          "returns": "response:value"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:itemId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/343",
+        "collection": "/v1/workspaces/{workspaceId}/items",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "select_by": [
+          {
+            "member": "response:value[].type",
+            "enum_ref": 8,
+            "filter": "query_parameters:type"
+          }
+        ],
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/344",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "query_parameters:dryRun",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:value[].name",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:value[].kind",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 295
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:value[].decisionRules[].effect",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 294
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:value[].decisionRules[].permission[].attributeName",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 225
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:value[].decisionRules[].permission[].attributeValueIncludedIn",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "When `attributeName` is `Path`, `attributeValueIncludedIn` must specify the location of the resource being accessed, such as \"Tables/Table1\"."
+      }
+    },
+    {
+      "member": "body:value[].decisionRules[].constraints.columns[].tablePath",
+      "required": false,
+      "kind": "person",
+      "existing": "onelake-path",
+      "basis": "ruling:M-EXISTING-ONELAKE-PATH",
+      "reason": "The value names an existing OneLake file, folder or table location. No corpus operation lists OneLake paths, so no list can confirm it; the person states it exactly, and it is never composed or guessed.",
+      "form": {
+        "evidence": "This should be in the form of `/Tables/{optionalSchema}/{tableName}`.",
+        "named": "onelake-item-path"
+      }
+    },
+    {
+      "member": "body:value[].decisionRules[].constraints.columns[].columnNames",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:value[].decisionRules[].constraints.columns[].columnEffect",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 294
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:value[].decisionRules[].constraints.columns[].columnAction",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 296,
+        "applies_to": "items"
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:value[].decisionRules[].constraints.rows[].tablePath",
+      "required": false,
+      "kind": "person",
+      "existing": "onelake-path",
+      "basis": "ruling:M-EXISTING-ONELAKE-PATH",
+      "reason": "The value names an existing OneLake file, folder or table location. No corpus operation lists OneLake paths, so no list can confirm it; the person states it exactly, and it is never composed or guessed.",
+      "form": {
+        "evidence": "This should be in the form of `/Tables/{optionalSchema}/{tableName}`.",
+        "named": "onelake-item-path"
+      }
+    },
+    {
+      "member": "body:value[].decisionRules[].constraints.rows[].value",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:value[].members.fabricItemMembers[].itemAccess",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 266,
+        "applies_to": "items"
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:value[].members.fabricItemMembers[].sourcePath",
+      "required": false,
+      "kind": "person",
+      "existing": "onelake-path",
+      "basis": "ruling:M-EXISTING-ONELAKE-PATH",
+      "reason": "The value names an existing OneLake file, folder or table location. No corpus operation lists OneLake paths, so no list can confirm it; the person states it exactly, and it is never composed or guessed."
+    },
+    {
+      "member": "body:value[].members.microsoftEntraMembers[].tenantId",
+      "required": false,
+      "kind": "gap",
+      "gap": "external:microsoft-entra",
+      "basis": "ruling:N-B-ENTRA",
+      "reason": "The value is a Microsoft Entra object, application, tenant or principal id. Entra directory objects are not owned by any operation in this corpus, and none of these inputs accepts a sign-in name instead."
+    },
+    {
+      "member": "body:value[].members.microsoftEntraMembers[].objectId",
+      "required": false,
+      "kind": "gap",
+      "gap": "external:microsoft-entra",
+      "basis": "ruling:R-ENTRA-MEMBER",
+      "reason": "The value is the object id of a Microsoft Entra user, group or service principal, and the member has no sibling that says which kind, so no one directory list can be named for it. Entra directory objects are not owned by any Fabric, Power BI or OneLake operation."
+    },
+    {
+      "member": "body:value[].id",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/354",
+        "collection": "/v1/workspaces/{workspaceId}/items/{itemId}/dataAccessRoles",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          },
+          {
+            "input": "path_parameters:itemId",
+            "from": "path_parameters:itemId"
+          }
+        ]
+      },
+      "basis": "ruling:M-DATA-ACCESS-ROLES",
+      "reason": "Replacing the item's data access roles keeps an existing role by its id; the item's data access roles list returns them.",
+      "many": {
+        "element": "each value[] element's id",
+        "fill": "either"
+      }
+    }
+  ]
+}

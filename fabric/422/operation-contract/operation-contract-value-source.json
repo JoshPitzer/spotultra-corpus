@@ -1,0 +1,122 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "422",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:lakehouseId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/410",
+        "collection": "/v1/workspaces/{workspaceId}/lakehouses",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].properties.oneLakeTablesPath",
+          "response:value[].properties.oneLakeFilesPath",
+          "response:value[].properties.defaultSchema"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/411",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:livyId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/421",
+        "collection": "/v1/workspaces/{workspaceId}/lakehouses/{lakehouseId}/livySessions",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].livyId",
+        "name": null,
+        "match_on": [
+          "response:value[].livyName",
+          "response:value[].submitter.displayName",
+          "response:value[].itemName",
+          "response:value[].operationName",
+          "response:value[].consumerId.displayName",
+          "response:value[].runtimeVersion",
+          "response:value[].livySessionItemResourceUri",
+          "response:value[].submitter.userDetails.userPrincipalName",
+          "response:value[].consumerId.userDetails.userPrincipalName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          },
+          {
+            "input": "path_parameters:lakehouseId",
+            "from": "path_parameters:lakehouseId"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    }
+  ]
+}

@@ -1,0 +1,259 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — reports / report-tokens",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for report-tokens operations in the reports API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1.0/myorg/groups/{groupId}/reports/{reportId}/GenerateToken": {
+      "post": {
+        "tags": [
+          "EmbedToken"
+        ],
+        "summary": "Generates an embed token to view or edit the specified report from the specified workspace.",
+        "description": "\n> [!TIP]\n> To create embed tokens, it's recommended to use the latest API, [Generate Token](/rest/api/power-bi/embed-token/generate-token). Generate token supports additional functions, such as creating a token for multiple items.  \n\n> [!IMPORTANT]\n> This API call is only relevant to the [embed for your customers](/power-bi/developer/embed-sample-for-customers) scenario. To learn more about using this API, see [Considerations when generating an embed token](/power-bi/developer/embedded/generate-embed-token).\n\n## Permissions\n\n- When using a service principal for authentication, refer to [Embed Power BI content with service principal](/power-bi/developer/embed-service-principal) and [Considerations and limitations](/power-bi/developer/embedded/embed-service-principal#considerations-and-limitations).\n- This API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nAll of the following, unless a requirement doesn't apply:\n\n- Report.ReadWrite.All or Report.Read.All\n- Dataset.ReadWrite.All or Dataset.Read.All\n- Content.Create, required if the `allowSaveAs` flag is specified in [GenerateTokenRequest](/rest/api/power-bi/embed-token/reports-generate-token-for-create-in-group#generatetokenrequest)\n\n## Limitations\n\nFor Azure Analysis Services or Analysis Services on-premises live connection reports, generating an embed token with row-level security may not work for several minutes after a [Rebind Report](/rest/api/power-bi/reports/rebind-report).\n<br><br>",
+        "operationId": "Reports_GenerateTokenInGroup",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "reportId",
+            "description": "The report ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "requestParameters",
+            "description": "Generate token parameters",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/GenerateTokenRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/EmbedToken"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "generate-token",
+        "x-spotultra-spotultra-id": "208",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/reports/{reportId}/GenerateToken"
+      }
+    },
+    "/v1.0/myorg/groups/{groupId}/reports/GenerateToken": {
+      "post": {
+        "tags": [
+          "EmbedToken"
+        ],
+        "summary": "Generates an embed token to allow report creation in the specified workspace based on the specified dataset.",
+        "description": "\n> [!TIP]\n> To create embed tokens, it's recommended to use the latest API, [Generate Token](/rest/api/power-bi/embed-token/generate-token). Generate token supports additional functions, such as creating a token for multiple items.  \n\n> [!IMPORTANT]\n> This API call is only relevant to the [embed for your customers](/power-bi/developer/embed-sample-for-customers) scenario. To learn more about using this API, see [Considerations when generating an embed token](/power-bi/developer/embedded/generate-embed-token).\n\n## Permissions\n\n- When using a service principal for authentication, refer to [Embed Power BI content with service principal](/power-bi/developer/embed-service-principal) and [Considerations and limitations](/power-bi/developer/embedded/embed-service-principal#considerations-and-limitations).\n- This API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nAll of the following:\n\n- Content.Create\n- Report.ReadWrite.All or Report.Read.All\n- Dataset.ReadWrite.All or Dataset.Read.All\n\n## Limitations\n\nFor Azure Analysis Services or Analysis Services on-premises live connection reports, generating an embed token with row-level security may not work for several minutes after a [Rebind Report](/rest/api/power-bi/reports/rebind-report) api call.\n<br><br>",
+        "operationId": "Reports_GenerateTokenForCreateInGroup",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "requestParameters",
+            "description": "Generate token parameters",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/GenerateTokenRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/EmbedToken"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "generate-token-for-create",
+        "x-spotultra-spotultra-id": "199",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/reports/GenerateToken"
+      }
+    }
+  },
+  "definitions": {
+    "GenerateTokenRequest": {
+      "description": "Power BI Generate Token Request",
+      "properties": {
+        "accessLevel": {
+          "type": "string",
+          "description": "The required access level for embed token generation",
+          "enum": [
+            "View",
+            "Edit",
+            "Create"
+          ],
+          "x-ms-enum": {
+            "name": "TokenAccessLevel",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "View",
+                "description": "Indicates that the generated embed token grants view-only permission"
+              },
+              {
+                "value": "Edit",
+                "description": "Indicates that the generated embed token grants view and edit permissions. Only applies when you generate an embed token for report embedding."
+              },
+              {
+                "value": "Create",
+                "description": "Indicates that the generated embed token grants create permission. Only applies when you generate an embed token for report creation."
+              }
+            ]
+          }
+        },
+        "datasetId": {
+          "type": "string",
+          "description": "The dataset ID used for report creation. Only applies when you generate an embed token for report creation."
+        },
+        "allowSaveAs": {
+          "type": "boolean",
+          "description": "Whether an embedded report can be saved as a new report. The default value is `false`. Only applies when you generate an embed token for report embedding."
+        },
+        "identities": {
+          "type": "array",
+          "description": "A list of identities to use for row-level security rules",
+          "items": {
+            "$ref": "#/definitions/EffectiveIdentity"
+          }
+        },
+        "lifetimeInMinutes": {
+          "type": "integer",
+          "description": "The maximum lifetime of the token in minutes, starting from the time it was generated. Can be used to shorten the expiration time of a token, but not to extend it. The value must be a positive integer. Zero (0) is equivalent to null and will be ignored, resulting in the default expiration time."
+        }
+      }
+    },
+    "EffectiveIdentity": {
+      "description": "Defines the user identity and roles. For more information, see [Row-level security with Power BI Embedded](/power-bi/developer/embedded/embedded-row-level-security).",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "The effective username within a token that applies row-level security rules. For an on-premises model, the username can contain alphanumeric or any of the following characters `.`, `-`, `_`, `!`, `#`, `^`, `~`, `\\\\`, `@`. For cloud models, the username can contain any ASCII character. For either model, the username length must not exceed 256 characters, and the username shouldn't contain spaces."
+        },
+        "auditableContext": {
+          "type": "string",
+          "description": "The EffectiveIdentity auditable context. If this parameter is provided and isn't empty, it will enable auditing of the EffectiveIdentity and its value will be set to the username in the audit record. Otherwise, the EffectiveIdentity context will be omitted from the GenerateToken audit record."
+        },
+        "datasets": {
+          "type": "array",
+          "description": "An array of datasets for which this identity applies",
+          "items": {
+            "type": "string"
+          }
+        },
+        "roles": {
+          "type": "array",
+          "description": "An array of row-level security (RLS) roles within a token that applies RLS rules. An identity can contain up to 50 roles. A role can contain any character except `,`, and its length must not exceed 50 characters.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "customData": {
+          "type": "string",
+          "description": "[Custom data](/power-bi/developer/embedded/embedded-row-level-security#using-the-customdata-feature) that's used to apply row-level security rules. Supported for live connection to Azure Analysis Services models and cloud models only."
+        },
+        "identityBlob": {
+          "$ref": "#/definitions/IdentityBlob"
+        },
+        "reports": {
+          "type": "array",
+          "description": "An array of reports for which this identity applies. Only supported for paginated reports.",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "IdentityBlob": {
+      "required": [
+        "value"
+      ],
+      "description": "A blob for specifying an identity. Only supported for datasets with a DirectQuery connection to Azure SQL",
+      "properties": {
+        "value": {
+          "type": "string",
+          "description": "An OAuth 2.0 access token for Azure SQL",
+          "x-spotultra-sensitivity": {
+            "kind": "credential",
+            "when": "always"
+          },
+          "x-spotultra-credential-input": {
+            "mode": "sql_token",
+            "max_decoded_bytes": 4096,
+            "sql_token": {
+              "encoding": "token"
+            }
+          }
+        }
+      }
+    },
+    "EmbedToken": {
+      "required": [
+        "token",
+        "tokenId",
+        "expiration"
+      ],
+      "description": "A Power BI embed token",
+      "properties": {
+        "token": {
+          "type": "string",
+          "description": "The embed token"
+        },
+        "tokenId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The unique token ID. Through audit logs, the token ID can be used to correlate operations that use the token with the generate operation."
+        },
+        "expiration": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The date and time (UTC) of token expiration"
+        }
+      }
+    }
+  }
+}

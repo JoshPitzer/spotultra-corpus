@@ -1,0 +1,220 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "33",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "caller",
+      "paging": {
+        "by": "continuation",
+        "uri": "response:continuationUri",
+        "token": "response:continuationToken",
+        "token_query_parameter": "continuationToken"
+      },
+      "show": [
+        "response:value[].id",
+        "response:value[].type",
+        "response:value[].status",
+        "response:value[].performedBy.type",
+        "response:value[].note.isTruncated",
+        "response:value[].performedBy.groupDetails.groupType",
+        "response:value[].performedBy.displayName",
+        "response:value[].performedBy.userDetails.userPrincipalName"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].type",
+          "compare": "fixed_values",
+          "enum_ref": 77,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].status",
+          "compare": "fixed_values",
+          "enum_ref": 76,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].lastUpdatedTime",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].executionStartTime",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].executionEndTime",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].sourceStageId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/38",
+            "collection": "/v1/deploymentPipelines/{deploymentPipelineId}/stages",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName",
+              "response:value[].order",
+              "response:value[].workspaceName"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "context": [
+              {
+                "input": "path_parameters:deploymentPipelineId",
+                "from": "path_parameters:deploymentPipelineId"
+              }
+            ],
+            "basis": "ruling:CR-DEPLOYMENT-STAGES-SOURCE"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].targetStageId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/38",
+            "collection": "/v1/deploymentPipelines/{deploymentPipelineId}/stages",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName",
+              "response:value[].order",
+              "response:value[].workspaceName"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "context": [
+              {
+                "input": "path_parameters:deploymentPipelineId",
+                "from": "path_parameters:deploymentPipelineId"
+              }
+            ],
+            "basis": "ruling:CR-DEPLOYMENT-STAGES-TARGET"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].performedBy.id",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-entra",
+            "basis": "ruling:CR-PERFORMED-BY"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].performedBy.displayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].performedBy.type",
+          "compare": "fixed_values",
+          "enum_ref": 21,
+          "meanings": {
+            "User": [
+              "person",
+              "people"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].preDeploymentDiffInformation.newItemsCount",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].preDeploymentDiffInformation.differentItemsCount",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].preDeploymentDiffInformation.noDifferenceItemsCount",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].note.isTruncated",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].performedBy.groupDetails.groupType",
+          "compare": "fixed_values",
+          "enum_ref": 379,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].performedBy.servicePrincipalDetails.aadAppId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-entra",
+            "basis": "ruling:N-B-ENTRA"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].performedBy.userDetails.userPrincipalName",
+          "compare": "value",
+          "applied": "after-reading"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:deploymentPipelineId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/27",
+        "collection": "/v1/deploymentPipelines",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/28",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "822",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:dataflows[].id",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/149",
+        "collection": "/v1.0/myorg/groups/{groupId}/dataflows",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].objectId",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].modelUrl",
+          "response:value[].configuredBy"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "path_parameters:workspaceId"
+          }
+        ]
+      },
+      "basis": "ruling:M-FABRIC-822-GEN1-DATAFLOW",
+      "reason": "The source says 'The identifier of the Gen1 dataflow to upgrade. The dataflow must belong to the specified workspace.' Gen1 dataflows are Power BI dataflows; the workspace's dataflows list carries their identity in objectId, as for C-PBI-GROUP-GEN1-DATAFLOWS.",
+      "many": {
+        "element": "each dataflows[] element's id",
+        "fill": "either",
+        "max_items": 50,
+        "max_items_basis": "contract"
+      }
+    }
+  ]
+}

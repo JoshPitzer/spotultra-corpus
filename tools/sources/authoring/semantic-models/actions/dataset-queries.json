@@ -1,0 +1,699 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — semantic-models / dataset-queries",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for dataset-queries operations in the semantic-models API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1.0/myorg/datasets/{datasetId}/executeQueries": {
+      "post": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Executes Data Analysis Expressions (DAX) queries against the provided dataset. The dataset must reside in **My workspace** or another workspace.",
+        "description": "\nDAX query errors will result in:\n\n- A response error, such as `DAX query failure`.\n- A failure HTTP status code (400).\n\nA query that requests more than one table, or more than the allowed number of table rows, will result in:\n\n- Limited data being returned.\n- A response error, such as `More than one result table in a query` or `More than {allowed number} rows in a query result`.\n- A successful HTTP status code (200).\n\nColumns that are fully qualified in the query will be returned with a fully qualified name, for example, `MyTable[MyColumn]`. Columns that are renamed or created in the query will be returned within square bracket, for example, `[MyNewColumn]`.\n\n## Permissions\n\nThe tenant setting **Dataset Execute Queries REST API**, found under **Integration settings**, must be enabled.\n\nThe user must have dataset read and build permissions. For more information, see [Manage dataset access permissions](/power-bi/connect-data/service-datasets-manage-access-permissions).\n\n## Required Scope\n\nDataset.ReadWrite.All or Dataset.Read.All\n\n## Limitations\n\n- Datasets that are hosted in Azure Analysis Services or that have a live connection to an on-premises Azure Analysis Services model aren't supported.\n- One query per API call.\n- One table request per query.\n- Maximum of 100,000 rows or 1,000,000 values per query (whichever is hit first). For example if you query for 5 columns, you can get back max 100,000 rows. If you query for 20 columns, you can get back max 50,000 rows (1 million divided by 20).\n- Maximum of 15MB of data per query. Once 15MB is exceeded, the current row will be completed but no additional rows will be written.\n- There's a limit of 120 query requests per minute per user, regardless of the dataset that's queried.\n- To use Service Principals, make sure the admin tenant setting [_Allow service principals to use Power BI APIs_](/power-bi/admin/service-admin-portal-developer#allow-service-principals-to-use-power-bi-apis) under _Developer settings_ is enabled. However, regardless of the admin tenant setting, Service Principals aren't supported for datasets with RLS per [RLS limitations](/power-bi/admin/service-admin-rls#considerations-and-limitations) or datasets with SSO enabled.\n- Only DAX queries are supported at this time. MDX, INFO functions and DMV queries are not supported. \n<br><br>",
+        "operationId": "Datasets_ExecuteQueries",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "datasetId",
+            "in": "path",
+            "description": "The dataset ID",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "requestMessage",
+            "description": "The request message",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/DatasetExecuteQueriesRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/DatasetExecuteQueriesResponse"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-effect": "read",
+        "x-spotultra-operation": "execute-queries",
+        "x-spotultra-spotultra-id": "104",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/datasets/{datasetId}/executeQueries"
+      }
+    },
+    "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/executeQueries": {
+      "post": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Executes Data Analysis Expressions (DAX) queries against the provided dataset.",
+        "description": "\nDAX query errors will result in:\n\n- A response error, such as `DAX query failure`.\n- A failure HTTP status code (400).\n\nA query that requests more than one table, or more than the allowed number of table rows, will result in:\n\n- Limited data being returned.\n- A response error, such as `More than one result table in a query` or `More than {allowed number} rows in a query result`.\n- A successful HTTP status code (200).\n\nColumns that are fully qualified in the query will be returned with a fully qualified name, for example, `MyTable[MyColumn]`. Columns that are renamed or created in the query will be returned within square bracket, for example, `[MyNewColumn]`.\n\n## Permissions\n\nThe tenant setting **Dataset Execute Queries REST API**, found under **Integration settings**, must be enabled.\n\nThe user must have access to the workspace, and dataset read and build permissions. For more information, see [Manage dataset access permissions](/power-bi/connect-data/service-datasets-manage-access-permissions).\n\n## Required Scope\n\nDataset.ReadWrite.All or Dataset.Read.All\n\n## Limitations\n\n- Datasets that are hosted in Azure Analysis Services or that have a live connection to an on-premises Azure Analysis Services model aren't supported.\n- One query per API call.\n- One table request per query.\n- Maximum of 100,000 rows or 1,000,000 values per query (whichever is hit first). For example if you query for 5 columns, you can get back max 100,000 rows. If you query for 20 columns, you can get back max 50,000 rows (1 million divided by 20).\n- Maximum of 15MB of data per query. Once 15MB is exceeded, the current row will be completed but no additional rows will be written.\n- There's a limit of 120 query requests per minute per user, regardless of the dataset that's queried.\n- To use Service Principals, make sure the admin tenant setting [_Allow service principals to use Power BI APIs_](/power-bi/admin/service-admin-portal-developer#allow-service-principals-to-use-power-bi-apis) under _Developer settings_ is enabled. However, regardless of the admin tenant setting, Service Principals aren't supported for datasets with RLS per [RLS limitations](/power-bi/admin/service-admin-rls#considerations-and-limitations) or datasets with SSO enabled.\n- Only DAX queries are supported at this time. MDX, INFO functions and DMV queries are not supported. \n<br><br>",
+        "operationId": "Datasets_ExecuteQueriesInGroup",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "datasetId",
+            "in": "path",
+            "description": "The dataset ID",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "requestMessage",
+            "description": "The request message",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/DatasetExecuteQueriesRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/DatasetExecuteQueriesResponse"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-effect": "read",
+        "x-spotultra-operation": "execute-queries",
+        "x-spotultra-spotultra-id": "177",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/executeQueries"
+      }
+    },
+    "/v1.0/myorg/datasets/{datasetId}/queryScaleOut/sync": {
+      "post": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Triggers a query scale-out sync of read-only replicas for the specified dataset from **My workspace**.",
+        "description": "\n## Required Scope\n\nDataset.ReadWrite.All\n<br><br>",
+        "operationId": "Datasets_TriggerQueryScaleOutSync",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "datasetId",
+            "in": "path",
+            "description": "The dataset ID",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/DatasetQueryScaleOutSyncStatus"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "trigger-query-scale-out-sync",
+        "x-spotultra-spotultra-id": "106",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/datasets/{datasetId}/queryScaleOut/sync"
+      }
+    },
+    "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/queryScaleOut/sync": {
+      "post": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Triggers a query scale-out sync of read-only replicas for the specified dataset from the specified workspace.",
+        "description": "\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nDataset.ReadWrite.All\n<br><br>",
+        "operationId": "Datasets_TriggerQueryScaleOutSyncInGroup",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "datasetId",
+            "in": "path",
+            "description": "The dataset ID",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/DatasetQueryScaleOutSyncStatus"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "trigger-query-scale-out-sync",
+        "x-spotultra-spotultra-id": "179",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/queryScaleOut/sync"
+      }
+    },
+    "/v1.0/myorg/datasets/{datasetId}/queryScaleOut/syncStatus": {
+      "get": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Returns the query scale-out sync status for the specified dataset from **My workspace**.",
+        "description": "\n## Required Scope\n\nDataset.ReadWrite.All or Dataset.Read.All\n<br><br>",
+        "operationId": "Datasets_GetQueryScaleOutSyncStatus",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "datasetId",
+            "in": "path",
+            "description": "The dataset ID",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/DatasetQueryScaleOutSyncStatus"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "get-query-scale-out-sync-status",
+        "x-spotultra-spotultra-id": "107",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/datasets/{datasetId}/queryScaleOut/syncStatus"
+      }
+    },
+    "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/queryScaleOut/syncStatus": {
+      "get": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Returns the query scale-out sync status for the specified dataset from the specified workspace.",
+        "description": "\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nDataset.ReadWrite.All or Dataset.Read.All\n## Limitations\n\n Caller must have Write permissions on the dataset.\n<br><br>",
+        "operationId": "Datasets_GetQueryScaleOutSyncStatusInGroup",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "datasetId",
+            "in": "path",
+            "description": "The dataset ID",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/DatasetQueryScaleOutSyncStatus"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "get-query-scale-out-sync-status",
+        "x-spotultra-spotultra-id": "180",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/queryScaleOut/syncStatus"
+      }
+    },
+    "/v1.0/myorg/datasets/{datasetId}/executeDaxQueries": {
+      "post": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Executes Data Analysis Expressions (DAX) queries against the provided dataset, returning the result as an Apache Arrow IPC stream. The dataset must reside in **My workspace** or another workspace.",
+        "description": "\nThis operation is the Arrow-streaming counterpart of executeQueries: it accepts the identical DAX query request shape but returns the query result as a binary Apache Arrow IPC stream (`application/vnd.apache.arrow.stream`) instead of a JSON result set. It is a distinct operation from executeQueries and contributes no request or response schema to it.\n\n## Required Scope\n\nDataset.ReadWrite.All or Dataset.Read.All\n\n## Limitations\n\nOne query per API call. Only DAX queries are supported; MDX, INFO functions and DMV queries are not supported.\n",
+        "operationId": "api.powerbi.com.power-bi.datasets.executedaxqueries",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/vnd.apache.arrow.stream"
+        ],
+        "parameters": [
+          {
+            "name": "datasetId",
+            "in": "path",
+            "description": "The dataset ID.",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "in": "body",
+            "name": "requestMessage",
+            "description": "The DAX query request message.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/DatasetExecuteDaxQueriesRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK. The Apache Arrow IPC stream of the DAX query result.",
+            "schema": {
+              "type": "string",
+              "format": "binary"
+            },
+            "x-spotultra-private-artifact-output": {
+              "maximum_bytes": 1073741824,
+              "allowed_media_types": [
+                "application/vnd.apache.arrow.stream"
+              ],
+              "logical_filename": "dax-query.arrow"
+            }
+          }
+        },
+        "x-spotultra-effect": "read",
+        "x-spotultra-operation": "execute-dax-queries",
+        "x-spotultra-spotultra-id": "289",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/datasets/{datasetId}/executeDaxQueries"
+      }
+    },
+    "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/executeDaxQueries": {
+      "post": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Executes Data Analysis Expressions (DAX) queries against the provided dataset in the specified workspace, returning the result as an Apache Arrow IPC stream.",
+        "description": "\nThis operation is the Arrow-streaming counterpart of executeQueries: it accepts the identical DAX query request shape but returns the query result as a binary Apache Arrow IPC stream (`application/vnd.apache.arrow.stream`) instead of a JSON result set. It is a distinct operation from executeQueries and contributes no request or response schema to it.\n\n## Required Scope\n\nDataset.ReadWrite.All or Dataset.Read.All\n\n## Limitations\n\nOne query per API call. Only DAX queries are supported; MDX, INFO functions and DMV queries are not supported.\n",
+        "operationId": "api.powerbi.com.power-bi.datasets.executedaxqueriesingroup",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/vnd.apache.arrow.stream"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "description": "The group ID.",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "datasetId",
+            "in": "path",
+            "description": "The dataset ID.",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "in": "body",
+            "name": "requestMessage",
+            "description": "The DAX query request message.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/DatasetExecuteDaxQueriesRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK. The Apache Arrow IPC stream of the DAX query result.",
+            "schema": {
+              "type": "string",
+              "format": "binary"
+            },
+            "x-spotultra-private-artifact-output": {
+              "maximum_bytes": 1073741824,
+              "allowed_media_types": [
+                "application/vnd.apache.arrow.stream"
+              ],
+              "logical_filename": "dax-query.arrow"
+            }
+          }
+        },
+        "x-spotultra-effect": "read",
+        "x-spotultra-operation": "execute-dax-queries-in-group",
+        "x-spotultra-spotultra-id": "290",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/executeDaxQueries"
+      }
+    }
+  },
+  "definitions": {
+    "DatasetExecuteQueriesRequest": {
+      "type": "object",
+      "required": [
+        "queries"
+      ],
+      "properties": {
+        "queries": {
+          "type": "array",
+          "description": "The list of dataset queries to execute",
+          "items": {
+            "$ref": "#/definitions/DatasetExecuteQueriesQuery"
+          }
+        },
+        "serializerSettings": {
+          "$ref": "#/definitions/DatasetExecuteQueriesSerializationSettings"
+        },
+        "impersonatedUserName": {
+          "type": "string",
+          "description": "The UPN of a user to be impersonated. If the model is not RLS enabled, this will be ignored."
+        }
+      },
+      "description": "A request to execute queries against a dataset"
+    },
+    "DatasetExecuteQueriesQuery": {
+      "type": "object",
+      "required": [
+        "query"
+      ],
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "The DAX query to be executed"
+        }
+      },
+      "description": "A dataset query"
+    },
+    "DatasetExecuteQueriesSerializationSettings": {
+      "type": "object",
+      "properties": {
+        "includeNulls": {
+          "type": "boolean",
+          "description": "Whether null (blank) values should be included in the result set. If unspecified, the default value is `false`."
+        }
+      },
+      "description": "The serialization settings for the results of a dataset query"
+    },
+    "DatasetExecuteQueriesResponse": {
+      "type": "object",
+      "properties": {
+        "informationProtectionLabel": {
+          "$ref": "#/definitions/DatasetExecuteQueriesInformationProtectionLabel"
+        },
+        "results": {
+          "type": "array",
+          "description": "The list of results, one per input query.",
+          "items": {
+            "$ref": "#/definitions/DatasetExecuteQueriesQueryResult"
+          }
+        },
+        "error": {
+          "$ref": "#/definitions/DatasetExecuteQueriesError"
+        }
+      },
+      "description": "The response to a dataset execute queries request"
+    },
+    "DatasetExecuteQueriesInformationProtectionLabel": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The identifier (guid) of the information protection label"
+        },
+        "name": {
+          "type": "string",
+          "description": "The display name of the information protection label"
+        }
+      },
+      "description": "The details of the information protection label, if any, associated with the dataset."
+    },
+    "DatasetExecuteQueriesQueryResult": {
+      "type": "object",
+      "properties": {
+        "tables": {
+          "type": "array",
+          "description": "A list of tables data for a query",
+          "items": {
+            "$ref": "#/definitions/DatasetExecuteQueriesTableResult"
+          }
+        },
+        "error": {
+          "$ref": "#/definitions/DatasetExecuteQueriesError"
+        }
+      },
+      "description": "The results from a single dataset query"
+    },
+    "DatasetExecuteQueriesTableResult": {
+      "type": "object",
+      "properties": {
+        "rows": {
+          "type": "array",
+          "description": "A list of rows",
+          "items": {
+            "$ref": "#/definitions/DatasetExecuteQueriesRowResult"
+          }
+        },
+        "error": {
+          "$ref": "#/definitions/DatasetExecuteQueriesError"
+        }
+      },
+      "description": "A table of data"
+    },
+    "DatasetExecuteQueriesRowResult": {
+      "type": "object",
+      "example": {
+        "Country": "United States",
+        "Sales": 100.5
+      },
+      "description": "A set of key-value pairs representing the column name and a row value. The column name is the key of the pair."
+    },
+    "DatasetExecuteQueriesError": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "The code associated with the error"
+        },
+        "message": {
+          "type": "string",
+          "description": "The message of the error. If not present here, this information my also be found in details object nested under the error object."
+        }
+      },
+      "description": "The details of an error, if present."
+    },
+    "DatasetQueryScaleOutSyncStatus": {
+      "description": "Dataset query scale-out sync status",
+      "type": "object",
+      "properties": {
+        "commitVersion": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Latest commit version"
+        },
+        "commitTimestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp indicating the latest commit version"
+        },
+        "targetSyncVersion": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Target sync version"
+        },
+        "targetSyncTimestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp indicating the target sync version"
+        },
+        "triggerReason": {
+          "type": "string",
+          "description": "Query scale-out sync trigger reason",
+          "enum": [
+            "explicit",
+            "automatic",
+            "system"
+          ],
+          "x-ms-enum": {
+            "name": "QueryScaleOutSyncTriggerReason",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "explicit",
+                "description": "Sync was explicitly triggered"
+              },
+              {
+                "value": "automatic",
+                "description": "Sync was automatically triggered"
+              },
+              {
+                "value": "system",
+                "description": "Sync was triggered following a system event"
+              }
+            ]
+          }
+        },
+        "syncStartTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp indicating when last sync started"
+        },
+        "syncEndTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp indicating when last sync ended"
+        },
+        "minActiveReadVersion": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Minimum active read version"
+        },
+        "minActiveReadTimestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp indicating the minimum active read version"
+        },
+        "scaleOutStatus": {
+          "type": "string",
+          "description": "Query scale-out status",
+          "enum": [
+            "Enabled",
+            "TenantSettingDisabled",
+            "StorageModeNotSupported",
+            "ReadOnlyReplicasDisabled"
+          ],
+          "x-ms-enum": {
+            "name": "QueryScaleOutStatus",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "Enabled",
+                "description": "Query scale-out is enabled"
+              },
+              {
+                "value": "TenantSettingDisabled",
+                "description": "Query scale-out tenant setting is disabled"
+              },
+              {
+                "value": "StorageModeNotSupported",
+                "description": "Query scale-out is not supported for dataset's storage mode"
+              },
+              {
+                "value": "ReadOnlyReplicasDisabled",
+                "description": "Query scale-out max read-only replicas is set to 0"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "DatasetExecuteDaxQueriesRequest": {
+      "description": "The DAX query request payload.",
+      "type": "object",
+      "required": [
+        "query"
+      ],
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "The DAX query."
+        },
+        "applicationContext": {
+          "type": "string",
+          "description": "The context of the query, in a Power BI embedded analytics session."
+        },
+        "culture": {
+          "type": "string",
+          "description": "The culture to use for the query, following the RFC 4646 standard."
+        },
+        "customData": {
+          "type": "string",
+          "description": "The custom data used to establish row-level security (RLS) rules for a connection with a data source using the RLS custom data option."
+        },
+        "effectiveUsername": {
+          "type": "string",
+          "description": "The effective user name used to implement row-level security (RLS) and dynamic username rules, in the format of a user principal name (UPN)."
+        },
+        "memoryLimit": {
+          "type": "integer",
+          "format": "int64",
+          "description": "The upper limit, in bytes, allocated for a query executed in this query request."
+        },
+        "queryTimeout": {
+          "type": "integer",
+          "description": "The upper limit, in seconds, an operation is allowed to run before being canceled by the server automatically."
+        },
+        "resultSetRowCountLimit": {
+          "type": "integer",
+          "description": "The upper limit for the number of rows to return in the query result."
+        },
+        "roles": {
+          "type": "array",
+          "description": "The effective roles the report should use when running the query, to test row-level security rule definitions.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "schemaOnly": {
+          "type": "boolean",
+          "description": "Whether to return the query result schema without any data."
+        }
+      }
+    }
+  }
+}

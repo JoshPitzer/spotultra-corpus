@@ -1,0 +1,82 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "260",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:pipelineId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/252",
+        "collection": "/v1.0/myorg/pipelines",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/253",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:operationId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/259",
+        "collection": "/v1.0/myorg/pipelines/{pipelineId}/operations",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": null,
+        "match_on": [
+          "response:value[].performedBy.userPrincipalName"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:pipelineId",
+            "from": "path_parameters:pipelineId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "power-bi/257",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:pipelineId",
+                "from_producer": "path_parameters:pipelineId"
+              }
+            ]
+          },
+          {
+            "operation": "power-bi/258",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:pipelineId",
+                "from_producer": "path_parameters:pipelineId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    }
+  ]
+}

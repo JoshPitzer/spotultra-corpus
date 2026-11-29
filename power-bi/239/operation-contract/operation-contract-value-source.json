@@ -1,0 +1,242 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "239",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:groupId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/132",
+        "collection": "/v1.0/myorg/groups",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].logAnalyticsWorkspace.resourceGroup",
+          "response:value[].logAnalyticsWorkspace.resourceName"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/133",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:scorecardId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/216",
+        "collection": "/v1.0/myorg/groups/{groupId}/scorecards",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:@odata.nextLink"
+        },
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "path_parameters:groupId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "power-bi/217",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:groupId",
+                "from_producer": "path_parameters:groupId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:goalId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/222",
+        "collection": "/v1.0/myorg/groups/{groupId}/scorecards({scorecardId})/goals",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "path_parameters:groupId"
+          },
+          {
+            "input": "path_parameters:scorecardId",
+            "from": "path_parameters:scorecardId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "power-bi/223",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:groupId",
+                "from_producer": "path_parameters:groupId"
+              },
+              {
+                "input": "path_parameters:scorecardId",
+                "from_producer": "path_parameters:scorecardId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:timestamp",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/232",
+        "collection": "/v1.0/myorg/groups/{groupId}/scorecards({scorecardId})/goals({goalId})/goalValues",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].timestamp",
+        "name": null,
+        "match_on": [],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "path_parameters:groupId"
+          },
+          {
+            "input": "path_parameters:scorecardId",
+            "from": "path_parameters:scorecardId"
+          },
+          {
+            "input": "path_parameters:goalId",
+            "from": "path_parameters:goalId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "power-bi/233",
+            "returns": "response:timestamp",
+            "context": [
+              {
+                "input": "path_parameters:groupId",
+                "from_producer": "path_parameters:groupId"
+              },
+              {
+                "input": "path_parameters:scorecardId",
+                "from_producer": "path_parameters:scorecardId"
+              },
+              {
+                "input": "path_parameters:goalId",
+                "from_producer": "path_parameters:goalId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:noteId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/235",
+        "collection": "/v1.0/myorg/groups/{groupId}/scorecards({scorecardId})/goals({goalId})/goalValues({timestamp})",
+        "scope": "caller",
+        "records": "response:notes[]",
+        "identity": "response:notes[].id",
+        "name": null,
+        "match_on": [],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "path_parameters:groupId"
+          },
+          {
+            "input": "path_parameters:scorecardId",
+            "from": "path_parameters:scorecardId"
+          },
+          {
+            "input": "path_parameters:goalId",
+            "from": "path_parameters:goalId"
+          },
+          {
+            "input": "path_parameters:timestamp",
+            "from": "path_parameters:timestamp"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "power-bi/237",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:groupId",
+                "from_producer": "path_parameters:groupId"
+              },
+              {
+                "input": "path_parameters:scorecardId",
+                "from_producer": "path_parameters:scorecardId"
+              },
+              {
+                "input": "path_parameters:goalId",
+                "from_producer": "path_parameters:goalId"
+              },
+              {
+                "input": "path_parameters:timestamp",
+                "from_producer": "path_parameters:timestamp"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "ruling:C-GOAL-VALUE-NOTES",
+      "reason": "Goal value notes have no list of their own; they are enumerated only inside their goal value, which the goal value read returns."
+    },
+    {
+      "member": "body:body",
+      "required": true,
+      "kind": "person",
+      "basis": "rule:free-value"
+    }
+  ]
+}

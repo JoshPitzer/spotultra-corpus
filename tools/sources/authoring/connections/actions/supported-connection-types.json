@@ -1,0 +1,432 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — connections / supported-connection-types",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for supported-connection-types operations in the connections API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/connections/supportedConnectionTypes": {
+      "get": {
+        "summary": "Lists supported connection types.",
+        "description": "## Permissions\n\nIf called with gatewayId, the caller must have permission for the gateway.\n\n## Required Delegated Scopes\n\nConnection.Read.All or Connection.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Connections"
+        ],
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "operationId": "Connections_ListSupportedConnectionTypes",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "gatewayId",
+            "description": "The gateway to list supported connection types. If omitted, the API lists supported connection types in the cloud.",
+            "type": "string",
+            "required": false,
+            "format": "uuid"
+          },
+          {
+            "in": "query",
+            "name": "showAllCreationMethods",
+            "description": "Setting that controls whether to show all creation methods. True - Show all creation methods, False - Show only recommended creation methods.",
+            "type": "boolean",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK. The operation was successful.",
+            "schema": {
+              "$ref": "#/definitions/connections.ListSupportedConnectionTypesResponse"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* UnknownError - An error occurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "17",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/connections/supportedConnectionTypes"
+      }
+    }
+  },
+  "definitions": {
+    "connections.ListSupportedConnectionTypesResponse": {
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "A list of supported connection types returned.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/connections.ConnectionCreationMetadata"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "connections.ConnectionCreationMetadata": {
+      "required": [
+        "type",
+        "creationMethods",
+        "supportedCredentialTypes",
+        "supportedConnectionEncryptionTypes",
+        "supportsSkipTestConnection"
+      ],
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type of the connection.",
+          "type": "string"
+        },
+        "creationMethods": {
+          "description": "A list of creation methods for the connection.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/connections.ConnectionCreationMethod"
+          }
+        },
+        "supportedCredentialTypes": {
+          "description": "A list of credential type values that the connection supports.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/connections.CredentialType"
+          }
+        },
+        "supportedConnectionEncryptionTypes": {
+          "description": "A list of connection encryption values that the connection supports.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/connections.ConnectionEncryption"
+          }
+        },
+        "supportsSkipTestConnection": {
+          "description": "Whether the connection type supports skip test connection. True - The connection type supports skip test connection, False - The connection type does not support skip test connection.",
+          "type": "boolean"
+        },
+        "supportedCredentialTypesForUsageInUserControlledCode": {
+          "description": "A list of credential type values that the connection supports for allowing with items that allow user-controlled code such as Notebook.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/connections.CredentialType"
+          }
+        }
+      }
+    },
+    "connections.ConnectionCreationMethod": {
+      "required": [
+        "name",
+        "parameters"
+      ],
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The name of the creation method.",
+          "type": "string"
+        },
+        "parameters": {
+          "description": "A list of creation method parameters for the connection.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/connections.ConnectionCreationParameter"
+          }
+        }
+      }
+    },
+    "connections.ConnectionCreationParameter": {
+      "required": [
+        "name",
+        "dataType",
+        "required"
+      ],
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The name of the connection creation parameter.",
+          "type": "string"
+        },
+        "dataType": {
+          "$ref": "#/definitions/connections.DataType"
+        },
+        "required": {
+          "description": "Whether the connection creation parameter is required. True - The connection creation parameter is required, False - The connection creation parameter is not required.",
+          "type": "boolean"
+        },
+        "allowedValues": {
+          "description": "A list of allowed values for the connection creation parameter.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "connections.DataType": {
+      "type": "string",
+      "description": "The data type of the connection creation parameter value. Additional data type values may be added over time.",
+      "enum": [
+        "Text",
+        "Number",
+        "Boolean",
+        "Duration",
+        "Date",
+        "DateTime",
+        "DateTimeZone",
+        "Time"
+      ],
+      "x-ms-enum": {
+        "name": "DataType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Text",
+            "description": "Use text as the parameter input value."
+          },
+          {
+            "value": "Number",
+            "description": "Use number as the parameter input value (integer or floating point)."
+          },
+          {
+            "value": "Boolean",
+            "description": "Use boolean as the parameter input value. False - the value is false, True - the value is true."
+          },
+          {
+            "value": "Duration",
+            "description": "Use duration as the parameter input value, using [-]P(n)DT(n)H(n)M(n)S format. For example: P3DT4H30M10S (for 3 days, 4 hours, 30 minutes, and 10 seconds)."
+          },
+          {
+            "value": "Date",
+            "description": "Use date as the parameter input value, using YYYY-MM-DD format."
+          },
+          {
+            "value": "DateTime",
+            "description": "Use date time as the parameter input value, using YYYY-MM-DDTHH:mm:ss.FFFZ format."
+          },
+          {
+            "value": "DateTimeZone",
+            "description": "Use date time zone as the parameter input value, using YYYY-MM-DDTHH:mm:ss.FFF±hh:mm format."
+          },
+          {
+            "value": "Time",
+            "description": "Use time as the parameter input value, using HH:mm:ss.FFFZ format."
+          }
+        ]
+      }
+    },
+    "connections.CredentialType": {
+      "type": "string",
+      "description": "The credential type of the connection. Additional credential types may be added over time.",
+      "enum": [
+        "Windows",
+        "Anonymous",
+        "Basic",
+        "Key",
+        "OAuth2",
+        "WindowsWithoutImpersonation",
+        "SharedAccessSignature",
+        "ServicePrincipal",
+        "WorkspaceIdentity",
+        "KeyPair"
+      ],
+      "x-ms-enum": {
+        "name": "CredentialType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Windows",
+            "description": "Connection uses Windows authentication to connect. Only supported for on-premises gateways."
+          },
+          {
+            "value": "Anonymous",
+            "description": "Connection uses anonymous authentication to connect."
+          },
+          {
+            "value": "Basic",
+            "description": "Connection uses basic authentication to connect."
+          },
+          {
+            "value": "Key",
+            "description": "Connection uses key authentication to connect."
+          },
+          {
+            "value": "OAuth2",
+            "description": "Connection uses OAuth 2.0 authentication to connect."
+          },
+          {
+            "value": "WindowsWithoutImpersonation",
+            "description": "Connection uses Windows (without the option for impersonation) authentication to connect. Only supported for on-premises gateways (personal mode)."
+          },
+          {
+            "value": "SharedAccessSignature",
+            "description": "Connection uses shared access signature (SAS) authentication to connect."
+          },
+          {
+            "value": "ServicePrincipal",
+            "description": "Connection uses service principal authentication to connect."
+          },
+          {
+            "value": "WorkspaceIdentity",
+            "description": "Connection uses workspace identity authentication to connect."
+          },
+          {
+            "value": "KeyPair",
+            "description": "Connection uses key pair authentication to connect."
+          }
+        ]
+      }
+    },
+    "connections.ConnectionEncryption": {
+      "type": "string",
+      "description": "The connection encryption type of the connection. Additional connection encryption values may be added over time.",
+      "enum": [
+        "Encrypted",
+        "Any",
+        "NotEncrypted"
+      ],
+      "x-ms-enum": {
+        "name": "ConnectionEncryption",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Encrypted",
+            "description": "The connection attempt is made using an encrypted connection."
+          },
+          {
+            "value": "Any",
+            "description": "The connection attempt is first made using an encrypted connection, then falls back to unencrypted connection if unsuccessful."
+          },
+          {
+            "value": "NotEncrypted",
+            "description": "The connection attempt is made using an unencrypted connection."
+          }
+        ]
+      }
+    },
+    "common.PaginatedResponse": {
+      "properties": {
+        "continuationToken": {
+          "type": "string",
+          "description": "The token for the next result set batch. If there are no more records, it's removed from the response."
+        },
+        "continuationUri": {
+          "type": "string",
+          "description": "The URI of the next result set batch. If there are no more records, it's removed from the response."
+        }
+      }
+    },
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "$ref": "#/definitions/common.ErrorRelatedResource"
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    }
+  }
+}

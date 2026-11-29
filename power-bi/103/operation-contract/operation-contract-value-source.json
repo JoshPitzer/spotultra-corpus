@@ -1,0 +1,117 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "103",
+  "rules": "value-source-rules.json",
+  "choices": [
+    {
+      "at": "body:value",
+      "choose": "exactly_one",
+      "applies": "always",
+      "selected_by": "presence",
+      "branches": [
+        {
+          "name": "frequency",
+          "members": [
+            "body:value.frequency"
+          ],
+          "required": [
+            "body:value.frequency"
+          ]
+        },
+        {
+          "name": "days-and-times",
+          "members": [
+            "body:value.days",
+            "body:value.times",
+            "body:value.localTimeZoneId"
+          ],
+          "required": [
+            "body:value.days",
+            "body:value.times"
+          ]
+        }
+      ],
+      "basis": "ruling:CH-DIRECTQUERY-SCHEDULE",
+      "reason": "The source schema DirectQueryRefreshSchedule specifies 'either the frequency or a combination of days and times'."
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:datasetId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/90",
+        "collection": "/v1.0/myorg/datasets",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].configuredBy",
+          "response:value[].ContentProviderType",
+          "response:value[].createReportEmbedURL",
+          "response:value[].qnaEmbedURL",
+          "response:value[].webUrl",
+          "response:value[].targetStorageMode"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/91",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:value.frequency",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "The interval in minutes between successive refreshes."
+      }
+    },
+    {
+      "member": "body:value.days",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 267,
+        "applies_to": "items"
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:value.times",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "The times of day to execute the refresh A time of day in the format of `hh:mm`, where `hh` is the hour (from *00* to *23*) and `mm` is the minute (can only be *00* or *30*).",
+        "named": "time-of-day-hh:mm"
+      }
+    },
+    {
+      "member": "body:value.localTimeZoneId",
+      "required": false,
+      "kind": "person",
+      "form": {
+        "named": "windows-time-zone-id",
+        "evidence": "The time zone identifier registry on local computer for windows, see Default Time Zones (Fabric job scheduler); The ID of the time zone to use, see Time zone info (Power BI refresh schedules)."
+      },
+      "basis": "ruling:N-B-TIMEZONE",
+      "reason": "A schedule's time zone is something a person can state (for example 'Pacific Standard Time' or 'UTC'). The value is a Windows time zone id; the contract carries no list of them, so the consumer asks the person and sends the id they confirm.",
+      "qualifies": [
+        "body:value.days",
+        "body:value.times"
+      ]
+    }
+  ]
+}

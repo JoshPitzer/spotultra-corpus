@@ -1,0 +1,415 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "805",
+  "operation": "PolicyRules_Update_Policy_Rule_(beta)",
+  "method": "PATCH",
+  "path": "/v1/workspaces/{workspaceId}/policySets/{policySetId}/policyRules/{policyRuleId}",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "policySetId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "policyRuleId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "query_parameters": {
+    "members": [
+      {
+        "name": "beta",
+        "type": "boolean",
+        "required": true
+      }
+    ]
+  },
+  "body": {
+    "required": true,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "displayName",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "conditions",
+        "type": "array",
+        "required": false,
+        "items": {
+          "type": "object",
+          "members": [
+            {
+              "name": "type",
+              "type": "string",
+              "required": true,
+              "enum_ref": 348
+            },
+            {
+              "name": "targetProperty",
+              "type": "string",
+              "required": false,
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$"
+            },
+            {
+              "name": "predicate.operator",
+              "type": "string",
+              "required": false,
+              "enum_ref": 395
+            },
+            {
+              "name": "predicate.values",
+              "type": "array",
+              "required": false,
+              "min_items": 1,
+              "max_items": 50,
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "value",
+              "type": "boolean",
+              "required": false
+            }
+          ]
+        }
+      }
+    ],
+    "discriminators": [
+      {
+        "path": "conditions[].type",
+        "ownership": "person_owned",
+        "branches": [
+          {
+            "value": "Dynamic",
+            "members": [
+              "conditions[].targetProperty",
+              "conditions[].predicate.operator"
+            ],
+            "required": [
+              "conditions[].targetProperty",
+              "conditions[].predicate.operator"
+            ]
+          },
+          {
+            "value": "Static",
+            "members": [
+              "conditions[].value"
+            ],
+            "required": [
+              "conditions[].value"
+            ]
+          }
+        ]
+      },
+      {
+        "path": "conditions[].predicate.operator",
+        "ownership": "person_owned",
+        "scope": {
+          "path": "conditions[].type",
+          "values": [
+            "Dynamic"
+          ]
+        },
+        "branches": [
+          {
+            "value": "AnyOf",
+            "members": [
+              "conditions[].predicate.values"
+            ],
+            "required": [
+              "conditions[].predicate.values"
+            ]
+          },
+          {
+            "value": "NoneOf",
+            "members": [
+              "conditions[].predicate.values"
+            ],
+            "required": [
+              "conditions[].predicate.values"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "id",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "displayName",
+            "type": "string",
+            "always_present": true
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "always_present": true
+          },
+          {
+            "name": "policy",
+            "type": "string",
+            "always_present": true,
+            "enum_ref": 331
+          },
+          {
+            "name": "conditions",
+            "type": "array",
+            "always_present": true,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "type",
+                  "type": "string",
+                  "always_present": true,
+                  "enum_ref": 332
+                },
+                {
+                  "name": "targetProperty",
+                  "type": "string",
+                  "always_present": false,
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$"
+                },
+                {
+                  "name": "predicate.operator",
+                  "type": "string",
+                  "always_present": false,
+                  "enum_ref": 394
+                },
+                {
+                  "name": "predicate.values",
+                  "type": "array",
+                  "always_present": false,
+                  "min_items": 1,
+                  "max_items": 50,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "name": "value",
+                  "type": "boolean",
+                  "always_present": false
+                }
+              ]
+            }
+          },
+          {
+            "name": "createdDateTime",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "lastModifiedDateTime",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "modifiedByUser.id",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "modifiedByUser.displayName",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "modifiedByUser.type",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 21
+          },
+          {
+            "name": "effects",
+            "type": "array",
+            "always_present": true,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "type",
+                  "type": "string",
+                  "always_present": true,
+                  "enum_ref": 333
+                }
+              ]
+            }
+          },
+          {
+            "name": "modifiedByUser.groupDetails.groupType",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 379
+          },
+          {
+            "name": "modifiedByUser.servicePrincipalDetails.aadAppId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "modifiedByUser.servicePrincipalProfileDetails.parentPrincipal",
+            "type": "object",
+            "always_present": false,
+            "recursive": true
+          },
+          {
+            "name": "modifiedByUser.userDetails.userPrincipalName",
+            "type": "string",
+            "always_present": false
+          }
+        ],
+        "discriminators": [
+          {
+            "path": "modifiedByUser.type",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "EntireTenant",
+                "members": [],
+                "required": []
+              },
+              {
+                "value": "Group",
+                "members": [
+                  "modifiedByUser.groupDetails.groupType"
+                ],
+                "required": []
+              },
+              {
+                "value": "ServicePrincipal",
+                "members": [
+                  "modifiedByUser.servicePrincipalDetails.aadAppId"
+                ],
+                "required": []
+              },
+              {
+                "value": "ServicePrincipalProfile",
+                "members": [
+                  "modifiedByUser.servicePrincipalProfileDetails.parentPrincipal"
+                ],
+                "required": []
+              },
+              {
+                "value": "User",
+                "members": [
+                  "modifiedByUser.userDetails.userPrincipalName"
+                ],
+                "required": []
+              }
+            ]
+          },
+          {
+            "path": "conditions[].type",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "Dynamic",
+                "members": [
+                  "conditions[].targetProperty",
+                  "conditions[].predicate.operator"
+                ],
+                "required": [
+                  "conditions[].targetProperty",
+                  "conditions[].predicate.operator"
+                ]
+              },
+              {
+                "value": "Static",
+                "members": [
+                  "conditions[].value"
+                ],
+                "required": [
+                  "conditions[].value"
+                ]
+              }
+            ]
+          },
+          {
+            "path": "conditions[].predicate.operator",
+            "ownership": "derived",
+            "scope": {
+              "path": "conditions[].type",
+              "values": [
+                "Dynamic"
+              ]
+            },
+            "branches": [
+              {
+                "value": "AnyOf",
+                "members": [
+                  "conditions[].predicate.values"
+                ],
+                "required": [
+                  "conditions[].predicate.values"
+                ]
+              },
+              {
+                "value": "NoneOf",
+                "members": [
+                  "conditions[].predicate.values"
+                ],
+                "required": [
+                  "conditions[].predicate.values"
+                ]
+              }
+            ]
+          },
+          {
+            "path": "effects[].type",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "Allow",
+                "members": [],
+                "required": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

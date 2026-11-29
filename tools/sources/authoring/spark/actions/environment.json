@@ -1,0 +1,2399 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — spark / environment",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for environment operations in the spark API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/workspaces/{workspaceId}/environments": {
+      "get": {
+        "summary": "Returns a list of environments from the specified workspace.",
+        "description": "This API supports [pagination](/rest/api/fabric/articles/pagination).\n\n## Permissions\n\n The caller must have a *viewer* workspace role. \n\n## Required Delegated Scopes\n\nWorkspace.Read.All or Workspace.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_ListEnvironments",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "recursive",
+            "description": "Lists items in a folder and its nested folders, or just a folder only. True - All items in the folder and its nested folders are listed, False - Only items in the folder are listed. The default value is true.",
+            "type": "boolean",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "rootFolderId",
+            "description": "This parameter allows users to filter items based on a specific root folder. If not provided, the workspace is used as the root folder.",
+            "type": "string",
+            "format": "uuid",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/environment.Environments"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidItemType - Invalid item type",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "243",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/environments"
+      },
+      "post": {
+        "summary": "Creates an environment in the specified workspace.",
+        "description": "This API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\n ## Permissions \n The caller must have a *contributor* workspace role. \n\n## Required Delegated Scopes\n\n Environment.ReadWrite.All or Item.ReadWrite.All \n\n## Limitations \n- To create an environment, the workspace must be on a supported Fabric capacity.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_CreateEnvironment",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "createEnvironmentRequest",
+            "description": "Create item request payload.",
+            "schema": {
+              "$ref": "#/definitions/environment.CreateEnvironmentRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successfully created",
+            "schema": {
+              "$ref": "#/definitions/environment.Environment"
+            }
+          },
+          "202": {
+            "description": "Request accepted, environment provisioning in progress",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidItemType - Item type is invalid\n\n* ItemDisplayNameAlreadyInUse - Item display name is already used\n\n* CorruptedPayload - The provided payload is corrupted.\n\n* WorkspaceItemsLimitExceeded - Workspace item limit exceeded.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "create",
+        "x-spotultra-spotultra-id": "244",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/environments"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/environments/{environmentId}": {
+      "get": {
+        "summary": "Returns properties of the specified environment.",
+        "description": "## Permissions\n\n The caller must have *read* permissions for the environment.\n\n## Required Delegated Scopes\n\nEnvironment.Read.All or Item.Read.All or Environment.ReadWrite.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_GetEnvironment",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "environmentId",
+            "description": "The environment ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully. Returns Environment object.",
+            "schema": {
+              "$ref": "#/definitions/environment.Environment"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* UnknownError - An error occurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get",
+        "x-spotultra-spotultra-id": "246",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/environments/{environmentId}"
+      },
+      "patch": {
+        "summary": "Updates the properties of the specified environment.",
+        "description": "## Permissions\n\n The caller must have *read and write* permissions for the environment. \n\n## Required Delegated Scopes\n\n Environment.ReadWrite.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_UpdateEnvironment",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "environmentId",
+            "description": "The environment ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "updateEnvironmentRequest",
+            "description": "Update environment request payload.",
+            "schema": {
+              "$ref": "#/definitions/environment.UpdateEnvironmentRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/environment.Environment"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - The requested item was not found. \n\n* InvalidRequest - Invalid update request",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "update",
+        "x-spotultra-spotultra-id": "247",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/environments/{environmentId}"
+      },
+      "delete": {
+        "summary": "Deletes the specified environment.",
+        "description": "## Permissions\n\n The caller must have *write* permissions for the environment. \n\n## Required Delegated Scopes\n\n Environment.ReadWrite.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_DeleteEnvironment",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "environmentId",
+            "description": "The environment ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "hardDelete",
+            "description": "Specifies whether to perform a hard delete. When set to `true`, the item is permanently deleted and cannot be recovered. When set to `false` or not specified, the item is soft-deleted if the item type supports it.",
+            "type": "boolean",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - The requested item was not found.\n\n* InsufficientWorkspaceRole - User doesn't have sufficient workspace role.\n\n* FeatureNotAvailable - This could be due to the soft deletion feature not being available.\n\n* UnsupportedItemType - This could be due to the soft deletion feature not supported by the requested item type.\n\n* TenantSwitchDisabled - This could be due to the soft deletion feature being disabled by the tenant admin.\n\n* InvalidTargetItemStateForSoftDeletion - The item is in invalid states for soft deletion.\n\n* InvalidParentItemStateForSoftDeletion - The item's parent item is not in Active state.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "delete",
+        "x-spotultra-spotultra-id": "245",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/environments/{environmentId}"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/environments/{environmentId}/getDefinition": {
+      "post": {
+        "summary": "Returns the specified environment public definition.",
+        "description": "This API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\nWhen you get a environment's public definition, the sensitivity label is not a part of the definition.\n\n## Permissions\n\n The caller must have *read and write* permissions for the environment. \n\n## Required Delegated Scopes \n\n Environment.ReadWrite.All or Item.ReadWrite.All \n\n## Limitations\n\n This API is blocked for a environment with an encrypted sensitivity label.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_GetEnvironmentDefinition",
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "environmentId",
+            "description": "The environment ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "description": "The format of the environment public definition.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/environment.EnvironmentDefinitionResponse"
+            }
+          },
+          "202": {
+            "description": "Request accepted. Retrieving the definition is in progress.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* OperationNotSupportedForItem - Operation not supported for requested item.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get-definition",
+        "x-spotultra-spotultra-id": "248",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/environments/{environmentId}/getDefinition",
+        "x-spotultra-effect": "read"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/environments/{environmentId}/updateDefinition": {
+      "post": {
+        "summary": "Overrides the definition for the specified environment.",
+        "description": "This API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\n \nUpdating the environment's definition, does not affect its sensitivity label. \n\n## Permissions\n\n The caller must have *read and write* permissions for the environment. \n## Required Delegated Scopes \n\n Environment.ReadWrite.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_UpdateEnvironmentDefinition",
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "environmentId",
+            "description": "The environment ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "updateMetadata",
+            "description": "When set to true and the .platform file is provided as part of the definition, the item's metadata is updated using the metadata in the .platform file",
+            "type": "boolean",
+            "required": false
+          },
+          {
+            "in": "body",
+            "name": "updateEnvironmentDefinitionRequest",
+            "description": "Update environment definition request payload.",
+            "schema": {
+              "$ref": "#/definitions/environment.UpdateEnvironmentDefinitionRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "202": {
+            "description": "Request accepted. Update definition is in progress.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* OperationNotSupportedForItem - Operation not supported for requested item. \n\n* CorruptedPayload - The provided payload is corrupted.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "update-definition",
+        "x-spotultra-spotultra-id": "270",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/environments/{environmentId}/updateDefinition"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/environments/{environmentId}/staging/publish?beta=false": {
+      "post": {
+        "summary": "Trigger an environment publish operation.",
+        "description": "> [!NOTE]\n> This API is a release version of a beta version due to be deprecated on August 31, 2026.\n**When calling this API - callers must set the query parameter `beta` to the value `false`**\n\nThis API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\n## Permissions\n\nWrite permission for the environment item. \n\n## Required Delegated Scopes\n\nItem.ReadWrite.All or Environment.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_PublishEnvironment",
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "description": "The workspace ID.",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "environmentId",
+            "in": "path",
+            "description": "The environment ID.",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "beta",
+            "in": "query",
+            "description": "This parameter specifies which version of the API to use. Set to `false` to use the release version.",
+            "required": true,
+            "type": "boolean",
+            "x-ms-deprecation": {
+              "defaultChangeDate": "2026-08-31",
+              "currentDefault": true,
+              "newDefault": false,
+              "description": "The default value will change from `true` to `false` on **August 31, 2026**."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Publish operation request has been submitted successfully.",
+            "schema": {
+              "$ref": "#/definitions/environment.EnvironmentProperties"
+            }
+          },
+          "202": {
+            "description": "Request accepted, publish operation is in progress. Returns the GA contract when `beta=false` (default after August 31, 2026).",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "description": "The number of seconds to wait before retrying the request.",
+                "type": "integer"
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidEnvironmentPublish - Environment publish operation for version <*GUID* of the failed publish operation> failed due to error: Code = EnvironmentAnotherOngoingPublishProcess.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "publish",
+        "x-spotultra-spotultra-id": "264",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/environments/{environmentId}/staging/publish?beta=false"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/environments/{environmentId}/staging/publish?beta=true": {
+      "post": {
+        "summary": "Trigger an environment publish operation.",
+        "description": "> [!NOTE]\n> This API is part of a Beta release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use. This beta API will be deprecated on **March 31, 2027**, and replaced by a stable version, available [here](/rest/api/fabric/environment/items/publish-environment). The new version introduces breaking changes and is not backward compatible.\n**When calling this API, callers must specify `true` as the value for the query parameter `beta` (`preview` query parameter has been replaced by `beta`. For backward compatibility, `preview` is still supported and behaves the same as `beta`).**\n\n## Deprecation Notice\n\nA new query parameter `beta` has been introduced to facilitate this transition:\n*   The `beta` query parameter currently defaults to `true`.\n*   Set the value of the `beta` query parameter to `false` to use the stable Release version of this API.\n*   Starting March 31, 2027, the default value for `beta` will change to `false`.\n\nIt is recommended to migrate your integration to use the Release version as soon as possible by specifying `false` for the `beta` query parameter (**the default value for the `beta` query parameter will be set to `false` on API's deprecation date**).\n\nThe following incompatible changes were introduced in the Release version:\n*   Response is following [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation) pattern and HTTP response code 202 may be returned.\n\n## Permissions\n\nWrite permission for the environment item. \n\n## Required Delegated Scopes\n\nItem.ReadWrite.All or Environment.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_Publish_Environment_(beta)",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "description": "The workspace ID.",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "environmentId",
+            "in": "path",
+            "description": "The environment ID.",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "beta",
+            "in": "query",
+            "description": "This parameter specifies which version of the API to use. Set to `true` to use the beta version described on this page, or to `false` to use the Release version detailed [here](/rest/api/fabric/environment/items/publish-environment).\nStarting March 31, 2027, the default value for `beta` will change to `false`.",
+            "required": true,
+            "type": "boolean",
+            "x-ms-deprecation": {
+              "defaultChangeDate": "2027-03-31",
+              "currentDefault": true,
+              "newDefault": false,
+              "description": "The default value will change from `true` to `false` on **March 31, 2027**."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Publish operation request has been submitted successfully.",
+            "schema": {
+              "$ref": "#/definitions/environment.EnvironmentProperties"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidEnvironmentPublish - Environment publish operation for version <*GUID* of the failed publish operation> failed due to error: Code = EnvironmentAnotherOngoingPublishProcess.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "publish",
+        "x-spotultra-spotultra-id": "265",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/environments/{environmentId}/staging/publish?beta=true"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/environments/{environmentId}/staging/cancelPublish": {
+      "post": {
+        "summary": "Trigger an environment publish cancellation.",
+        "description": "## Permissions\n\nWrite permission for the environment item. \n\n## Required Delegated Scopes\n\nItem.ReadWrite.All or Environment.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_CancelPublishEnvironment",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "description": "The workspace ID.",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "environmentId",
+            "in": "path",
+            "description": "The environment ID.",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/environment.EnvironmentProperties"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidEnvironmentCancel - Environment cancel operation for version <*GUID* of the failed publish cancellation> failed due to error: Code = EnvironmentUpsupportedStateForCancel.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "cancel-publish",
+        "x-spotultra-spotultra-id": "254",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/environments/{environmentId}/staging/cancelPublish"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/environments/{environmentId}/poolActivations": {
+      "get": {
+        "tags": [
+          "PoolActivations"
+        ],
+        "summary": "Lists pool activations for the specified environment.",
+        "description": "Returns pool activation history for a custom live pool associated with the specified environment. This API supports pagination and filtering by activation state.\n\nThis API supports [pagination](/rest/api/fabric/articles/pagination).\n\n## Permissions\n\nThe caller must have *read* permissions for the environment item.\n\n## Required Delegated Scopes\n\nEnvironment.Read.All or Environment.ReadWrite.All or Item.Read.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "operationId": "PoolActivations_ListPoolActivations",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace identifier.",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "in": "path",
+            "name": "environmentId",
+            "description": "The environment identifier.",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "description": "The requested number of items per page. The server may return fewer items. If unspecified or exceeds the server maximum, the server uses its configured default.",
+            "type": "integer",
+            "format": "int32",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "filter",
+            "description": "An expression that filters the collection. Supported filter: `state eq '<state>'`. Supported values for `<state>`: `NotStarted`, `InProgress`, `Succeeded`, `Failed`, `Cancelled`, `Unknown`.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/environment.PoolActivations"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* SparkCoreBadWebRequest - The filter expression is malformed or uses an unsupported operator/field.\n\n* SparkCoreItemNotFound - The specified environment does not exist.\n\n* SparkCoreUnexpectedException - An unhandled exception occurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list-pool-activations",
+        "x-spotultra-spotultra-id": "776",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/environments/{environmentId}/poolActivations"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/environments/{environmentId}/poolActivations/{activationId}": {
+      "get": {
+        "tags": [
+          "PoolActivations"
+        ],
+        "summary": "Gets properties of the specified pool activation.",
+        "description": "Returns detailed properties of a single pool activation, including Spark configuration and resource breakdown diagnostics.\n\n## Permissions\n\nThe caller must have *read* permissions for the environment item.\n\n## Required Delegated Scopes\n\nEnvironment.Read.All or Environment.ReadWrite.All or Item.Read.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "operationId": "PoolActivations_GetPoolActivation",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace identifier.",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "in": "path",
+            "name": "environmentId",
+            "description": "The environment identifier.",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "in": "path",
+            "name": "activationId",
+            "description": "The pool activation identifier.",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/environment.PoolActivationDetails"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* SparkCoreItemNotFound - The specified environment does not exist.\n\n* SparkCoreJobNotFound - The specified pool activation does not exist.\n\n* SparkCoreUnexpectedException - An unhandled exception occurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get-pool-activation",
+        "x-spotultra-spotultra-id": "777",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/environments/{environmentId}/poolActivations/{activationId}"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/environments/{environmentId}/staging/publish/log": {
+      "get": {
+        "summary": "Get environment publish log.",
+        "description": "Downloads the driver stdout log as UTF-8 plain text for the latest environment publish run — whether it succeeded or failed. The log is only available when the latest publish operation executed a Spark job and that job has completed.\n\n## Permissions\n\nThe caller must have *write* permissions for the environment item.\n\n## Required Delegated Scopes\n\nItem.ReadWrite.All or Environment.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Staging"
+        ],
+        "operationId": "Staging_GetPublishLog",
+        "produces": [
+          "application/octet-stream"
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "description": "The workspace ID.",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "environmentId",
+            "in": "path",
+            "description": "The environment ID.",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully. If the driver log exceeds 50 MB, the response is truncated at exactly 50 MB and the body ends with a single-line marker: `--- LOG TRUNCATED AT 50000000 BYTES ---`.\n\n---\n**Headers:**\n\n**Content-Disposition** `string` - Provides download semantics for the publish log file.\n\n**x-ms-log-truncated** `boolean` - Set to `true` when the log exceeds 50 MB and has been truncated.",
+            "schema": {
+              "type": "file"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* EnvironmentNotFound - The specified environment does not exist or the caller lacks access.\n\n* NoSparkJobExecuted - The latest publish did not execute a Spark job. No driver stdout log is available.\n\n* PublishInProgress - The Spark job for the latest publish is still running. The log will be available once the job completes.\n\n* UnknownError - An error occurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get-publish-log",
+        "x-spotultra-spotultra-id": "778",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/environments/{environmentId}/staging/publish/log"
+      }
+    }
+  },
+  "definitions": {
+    "environment.Environments": {
+      "description": "A list of environments.",
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "A list of environments.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/environment.Environment"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "environment.Environment": {
+      "description": "An Environment item.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Item"
+        }
+      ],
+      "properties": {
+        "properties": {
+          "$ref": "#/definitions/environment.EnvironmentProperties"
+        }
+      }
+    },
+    "common.Item": {
+      "description": "An item object.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "id": {
+          "description": "The item ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "displayName": {
+          "description": "The item display name.",
+          "type": "string",
+          "readOnly": false
+        },
+        "description": {
+          "description": "The item description.",
+          "type": "string",
+          "readOnly": false
+        },
+        "type": {
+          "$ref": "#/definitions/common.ItemType"
+        },
+        "workspaceId": {
+          "description": "The workspace ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "folderId": {
+          "description": "The folder ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "tags": {
+          "description": "List of applied tags.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ItemTag"
+          },
+          "readOnly": true
+        },
+        "defaultIdentity": {
+          "$ref": "#/definitions/common.Principal"
+        },
+        "sensitivityLabel": {
+          "$ref": "#/definitions/common.SensitivityLabel"
+        },
+        "logicalId": {
+          "description": "The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        }
+      }
+    },
+    "common.ItemType": {
+      "description": "The type of the item. Additional item types may be added over time.",
+      "type": "string",
+      "enum": [
+        "Dashboard",
+        "Report",
+        "SemanticModel",
+        "PaginatedReport",
+        "Datamart",
+        "Lakehouse",
+        "Eventhouse",
+        "Environment",
+        "KQLDatabase",
+        "KQLQueryset",
+        "KQLDashboard",
+        "DataPipeline",
+        "Notebook",
+        "SparkJobDefinition",
+        "MLExperiment",
+        "MLModel",
+        "Warehouse",
+        "Eventstream",
+        "SQLEndpoint",
+        "MirroredWarehouse",
+        "MirroredDatabase",
+        "Reflex",
+        "GraphQLApi",
+        "MountedDataFactory",
+        "SQLDatabase",
+        "CopyJob",
+        "VariableLibrary",
+        "Dataflow",
+        "ApacheAirflowJob",
+        "WarehouseSnapshot",
+        "DigitalTwinBuilder",
+        "DigitalTwinBuilderFlow",
+        "MirroredAzureDatabricksCatalog",
+        "Map",
+        "AnomalyDetector",
+        "UserDataFunction",
+        "GraphModel",
+        "GraphQuerySet",
+        "SnowflakeDatabase",
+        "OperationsAgent",
+        "CosmosDBDatabase",
+        "Ontology",
+        "EventSchemaSet",
+        "DataAgent",
+        "MirroredCatalog",
+        "AppBackend",
+        "OrgApp",
+        "OrgAppAudience",
+        "DataBuildToolJob",
+        "AzureDatabricksStorage",
+        "Plan",
+        "PolicySet",
+        "Monitoring",
+        "DeploymentPlan",
+        "ShareSubscription",
+        "Share"
+      ],
+      "x-ms-enum": {
+        "name": "ItemType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Dashboard",
+            "description": "PowerBI dashboard."
+          },
+          {
+            "value": "Report",
+            "description": "PowerBI report."
+          },
+          {
+            "value": "SemanticModel",
+            "description": "PowerBI semantic model."
+          },
+          {
+            "value": "PaginatedReport",
+            "description": "PowerBI paginated report."
+          },
+          {
+            "value": "Datamart",
+            "description": "PowerBI datamart."
+          },
+          {
+            "value": "Lakehouse",
+            "description": "A lakehouse."
+          },
+          {
+            "value": "Eventhouse",
+            "description": "An eventhouse."
+          },
+          {
+            "value": "Environment",
+            "description": "An environment."
+          },
+          {
+            "value": "KQLDatabase",
+            "description": "A KQL database."
+          },
+          {
+            "value": "KQLQueryset",
+            "description": "A KQL queryset."
+          },
+          {
+            "value": "KQLDashboard",
+            "description": "A KQL dashboard."
+          },
+          {
+            "value": "DataPipeline",
+            "description": "A data pipeline."
+          },
+          {
+            "value": "Notebook",
+            "description": "A notebook."
+          },
+          {
+            "value": "SparkJobDefinition",
+            "description": "A spark job definition."
+          },
+          {
+            "value": "MLExperiment",
+            "description": "A machine learning experiment."
+          },
+          {
+            "value": "MLModel",
+            "description": "A machine learning model."
+          },
+          {
+            "value": "Warehouse",
+            "description": "A warehouse."
+          },
+          {
+            "value": "Eventstream",
+            "description": "An eventstream."
+          },
+          {
+            "value": "SQLEndpoint",
+            "description": "An SQL endpoint."
+          },
+          {
+            "value": "MirroredWarehouse",
+            "description": "A mirrored warehouse."
+          },
+          {
+            "value": "MirroredDatabase",
+            "description": "A mirrored database."
+          },
+          {
+            "value": "Reflex",
+            "description": "A Reflex."
+          },
+          {
+            "value": "GraphQLApi",
+            "description": "An API for GraphQL item."
+          },
+          {
+            "value": "MountedDataFactory",
+            "description": "A MountedDataFactory."
+          },
+          {
+            "value": "ApacheAirflowJob",
+            "description": "An ApacheAirflowJob."
+          },
+          {
+            "value": "SQLDatabase",
+            "description": "A SQLDatabase."
+          },
+          {
+            "value": "CopyJob",
+            "description": "A Copy job."
+          },
+          {
+            "value": "VariableLibrary",
+            "description": "A VariableLibrary."
+          },
+          {
+            "value": "MirroredAzureDatabricksCatalog",
+            "description": "A mirrored azure databricks catalog."
+          },
+          {
+            "value": "Dataflow",
+            "description": "A Dataflow."
+          },
+          {
+            "value": "WarehouseSnapshot",
+            "description": "A Warehouse snapshot."
+          },
+          {
+            "value": "DigitalTwinBuilder",
+            "description": "A DigitalTwinBuilder."
+          },
+          {
+            "value": "DigitalTwinBuilderFlow",
+            "description": "A Digital Twin Builder Flow."
+          },
+          {
+            "value": "AnomalyDetector",
+            "description": "An Anomaly Detector."
+          },
+          {
+            "value": "Map",
+            "description": "A Map."
+          },
+          {
+            "value": "Ontology",
+            "description": "An Ontology."
+          },
+          {
+            "value": "UserDataFunction",
+            "description": "A User Data Function."
+          },
+          {
+            "value": "GraphModel",
+            "description": "A GraphModel."
+          },
+          {
+            "value": "GraphQuerySet",
+            "description": "A Graph QuerySet."
+          },
+          {
+            "value": "SnowflakeDatabase",
+            "description": "A Snowflake Database to store Iceberg tables created from Snowflake account."
+          },
+          {
+            "value": "OperationsAgent",
+            "description": "A OperationsAgent."
+          },
+          {
+            "value": "CosmosDBDatabase",
+            "description": "A Cosmos DB Database."
+          },
+          {
+            "value": "EventSchemaSet",
+            "description": "An EventSchemaSet."
+          },
+          {
+            "value": "DataAgent",
+            "description": "A DataAgent."
+          },
+          {
+            "value": "MirroredCatalog",
+            "description": "A MirroredCatalog."
+          },
+          {
+            "value": "PolicySet",
+            "description": "A PolicySet."
+          },
+          {
+            "value": "AppBackend",
+            "description": "An AppBackend."
+          },
+          {
+            "value": "OrgApp",
+            "description": "An Org App."
+          },
+          {
+            "value": "OrgAppAudience",
+            "description": "An Org App Audience."
+          },
+          {
+            "value": "DataBuildToolJob",
+            "description": "A DataBuildToolJob."
+          },
+          {
+            "value": "AzureDatabricksStorage",
+            "description": "A OneLake-backed storage item for Azure Databricks."
+          },
+          {
+            "value": "Plan",
+            "description": "A plan."
+          },
+          {
+            "value": "Monitoring",
+            "description": "A Monitoring item."
+          },
+          {
+            "value": "DeploymentPlan",
+            "description": "A Deployment plan."
+          },
+          {
+            "value": "ShareSubscription",
+            "description": "A Share Subscription."
+          },
+          {
+            "value": "Share",
+            "description": "A share."
+          }
+        ]
+      },
+      "readOnly": false
+    },
+    "common.ItemTag": {
+      "type": "object",
+      "description": "Represents a tag applied on an item.",
+      "required": [
+        "id",
+        "displayName"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.AppliedTag"
+        }
+      ]
+    },
+    "common.AppliedTag": {
+      "type": "object",
+      "description": "Represents an applied tag.",
+      "required": [
+        "id",
+        "displayName"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The tag ID.",
+          "format": "uuid"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The name of the tag."
+        }
+      }
+    },
+    "common.Principal": {
+      "description": "Represents an identity or a Microsoft Entra group.",
+      "type": "object",
+      "required": [
+        "id",
+        "type"
+      ],
+      "discriminator": "type",
+      "properties": {
+        "id": {
+          "description": "The principal's ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": false
+        },
+        "displayName": {
+          "description": "The principal's display name.",
+          "type": "string",
+          "readOnly": true
+        },
+        "type": {
+          "$ref": "#/definitions/common.PrincipalType"
+        }
+      }
+    },
+    "common.PrincipalType": {
+      "description": "The type of the principal. Additional principal types may be added over time.",
+      "type": "string",
+      "enum": [
+        "User",
+        "ServicePrincipal",
+        "Group",
+        "ServicePrincipalProfile",
+        "EntireTenant"
+      ],
+      "x-ms-enum": {
+        "name": "PrincipalType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "User",
+            "description": "Principal is a Microsoft Entra user principal."
+          },
+          {
+            "value": "ServicePrincipal",
+            "description": "Principal is a Microsoft Entra service principal."
+          },
+          {
+            "value": "Group",
+            "description": "Principal is a security group."
+          },
+          {
+            "value": "ServicePrincipalProfile",
+            "description": "Principal is a service principal profile."
+          },
+          {
+            "value": "EntireTenant",
+            "description": "Principal represents all tenant users."
+          }
+        ]
+      },
+      "readOnly": false
+    },
+    "common.EntireTenantPrincipal": {
+      "description": "Represents a tenant principal",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "x-ms-discriminator-value": "EntireTenant"
+    },
+    "common.GroupPrincipal": {
+      "description": "Represents a security group.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "groupDetails": {
+          "$ref": "#/definitions/common.GroupDetails"
+        }
+      },
+      "x-ms-discriminator-value": "Group"
+    },
+    "common.GroupDetails": {
+      "description": "Group specific details. Applicable when the principal type is `Group`.",
+      "type": "object",
+      "properties": {
+        "groupType": {
+          "$ref": "#/definitions/common.GroupType"
+        }
+      }
+    },
+    "common.GroupType": {
+      "description": "The type of the group. Additional group types may be added over time.",
+      "type": "string",
+      "enum": [
+        "Unknown",
+        "SecurityGroup",
+        "DistributionList"
+      ],
+      "x-ms-enum": {
+        "name": "GroupType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Unknown",
+            "description": "Principal group type is unknown."
+          },
+          {
+            "value": "SecurityGroup",
+            "description": "Principal is a security group."
+          },
+          {
+            "value": "DistributionList",
+            "description": "Principal is a distribution list."
+          }
+        ]
+      }
+    },
+    "common.ServicePrincipalPrincipal": {
+      "description": "Represents a Microsoft Entra service principal.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "servicePrincipalDetails": {
+          "$ref": "#/definitions/common.ServicePrincipalDetails"
+        }
+      },
+      "x-ms-discriminator-value": "ServicePrincipal"
+    },
+    "common.ServicePrincipalDetails": {
+      "description": "Service principal specific details. Applicable when the principal type is `ServicePrincipal`.",
+      "type": "object",
+      "properties": {
+        "aadAppId": {
+          "description": "The service principal's Microsoft Entra AppId.",
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "common.ServicePrincipalProfilePrincipal": {
+      "description": "Represents a service principal profile.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "servicePrincipalProfileDetails": {
+          "$ref": "#/definitions/common.ServicePrincipalProfileDetails"
+        }
+      },
+      "x-ms-discriminator-value": "ServicePrincipalProfile"
+    },
+    "common.ServicePrincipalProfileDetails": {
+      "description": "Service principal profile details. Applicable when the principal type is `ServicePrincipalProfile`.",
+      "type": "object",
+      "properties": {
+        "parentPrincipal": {
+          "$ref": "#/definitions/common.Principal"
+        }
+      }
+    },
+    "common.UserPrincipal": {
+      "description": "Represents a Microsoft Entra user principal.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "userDetails": {
+          "$ref": "#/definitions/common.UserDetails"
+        }
+      },
+      "x-ms-discriminator-value": "User"
+    },
+    "common.UserDetails": {
+      "description": "User principal specific details. Applicable when the principal type is `User`.",
+      "type": "object",
+      "properties": {
+        "userPrincipalName": {
+          "description": "The user principal name.",
+          "type": "string"
+        }
+      }
+    },
+    "common.SensitivityLabel": {
+      "type": "object",
+      "description": "Represents a sensitivity label applied to an item.",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The sensitivity label ID.",
+          "format": "uuid"
+        }
+      }
+    },
+    "environment.EnvironmentProperties": {
+      "description": "Environment properties.",
+      "type": "object",
+      "required": [
+        "publishDetails"
+      ],
+      "properties": {
+        "publishDetails": {
+          "$ref": "#/definitions/environment.PublishDetails"
+        }
+      }
+    },
+    "environment.PublishDetails": {
+      "description": "Details of publish operation.",
+      "type": "object",
+      "properties": {
+        "state": {
+          "description": "Publish state. Additional state types may be added over time.",
+          "type": "string",
+          "enum": [
+            "Success",
+            "Cancelled",
+            "Failed",
+            "Cancelling",
+            "Running",
+            "Waiting"
+          ],
+          "x-ms-enum": {
+            "name": "EnvironmentPublishState",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "Waiting",
+                "description": "Environment publish is in waiting state."
+              },
+              {
+                "value": "Running",
+                "description": "Environment publish is in running state."
+              },
+              {
+                "value": "Cancelling",
+                "description": "Environment publish is in cancelling state."
+              },
+              {
+                "value": "Cancelled",
+                "description": "Environment publish is in cancelled state."
+              },
+              {
+                "value": "Failed",
+                "description": "Environment publish is in failed state."
+              },
+              {
+                "value": "Success",
+                "description": "Environment publish is in success state."
+              }
+            ]
+          }
+        },
+        "targetVersion": {
+          "description": "Target verion to be published.",
+          "format": "uuid",
+          "type": "string"
+        },
+        "startTime": {
+          "description": "Start time of publish operation in UTC, using the YYYY-MM-DDTHH:mm:ss.sssssssZ format.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "endTime": {
+          "description": "End time of publish operation in UTC, using the YYYY-MM-DDTHH:mm:ss.sssssssZ format.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "componentPublishInfo": {
+          "$ref": "#/definitions/environment.ComponentPublishInfo"
+        }
+      }
+    },
+    "environment.ComponentPublishInfo": {
+      "description": "Publish info for each components in environment.",
+      "type": "object",
+      "properties": {
+        "sparkLibraries": {
+          "$ref": "#/definitions/environment.SparkLibraries"
+        },
+        "sparkSettings": {
+          "$ref": "#/definitions/environment.SparkSettings"
+        }
+      }
+    },
+    "environment.SparkLibraries": {
+      "description": "Spark libraries.",
+      "type": "object",
+      "properties": {
+        "state": {
+          "description": "Publish state. Additional state types may be added over time.",
+          "type": "string",
+          "enum": [
+            "Success",
+            "Cancelled",
+            "Failed",
+            "Cancelling",
+            "Running",
+            "Waiting"
+          ],
+          "x-ms-enum": {
+            "name": "EnvironmentPublishState",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "Waiting",
+                "description": "Environment publish is in waiting state."
+              },
+              {
+                "value": "Running",
+                "description": "Environment publish is in running state."
+              },
+              {
+                "value": "Cancelling",
+                "description": "Environment publish is in cancelling state."
+              },
+              {
+                "value": "Cancelled",
+                "description": "Environment publish is in cancelled state."
+              },
+              {
+                "value": "Failed",
+                "description": "Environment publish is in failed state."
+              },
+              {
+                "value": "Success",
+                "description": "Environment publish is in success state."
+              }
+            ]
+          }
+        }
+      }
+    },
+    "environment.SparkSettings": {
+      "description": "Spark settings.",
+      "type": "object",
+      "properties": {
+        "state": {
+          "description": "Publish state. Additional state types may be added over time.",
+          "type": "string",
+          "enum": [
+            "Success",
+            "Cancelled",
+            "Failed",
+            "Cancelling",
+            "Running",
+            "Waiting"
+          ],
+          "x-ms-enum": {
+            "name": "EnvironmentPublishState",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "Waiting",
+                "description": "Environment publish is in waiting state."
+              },
+              {
+                "value": "Running",
+                "description": "Environment publish is in running state."
+              },
+              {
+                "value": "Cancelling",
+                "description": "Environment publish is in cancelling state."
+              },
+              {
+                "value": "Cancelled",
+                "description": "Environment publish is in cancelled state."
+              },
+              {
+                "value": "Failed",
+                "description": "Environment publish is in failed state."
+              },
+              {
+                "value": "Success",
+                "description": "Environment publish is in success state."
+              }
+            ]
+          }
+        }
+      }
+    },
+    "common.PaginatedResponse": {
+      "properties": {
+        "continuationToken": {
+          "type": "string",
+          "description": "The token for the next result set batch. If there are no more records, it's removed from the response."
+        },
+        "continuationUri": {
+          "type": "string",
+          "description": "The URI of the next result set batch. If there are no more records, it's removed from the response."
+        }
+      }
+    },
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "description": "The error related resource details.",
+          "$ref": "#/definitions/common.ErrorRelatedResource",
+          "readOnly": true
+        },
+        "parameters": {
+          "description": "Structured parameters providing additional machine-readable context about the error.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorParameter"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      }
+    },
+    "environment.CreateEnvironmentRequest": {
+      "description": "Create environment request payload.",
+      "required": [
+        "displayName"
+      ],
+      "properties": {
+        "displayName": {
+          "description": "The environment display name.",
+          "type": "string",
+          "readOnly": false
+        },
+        "description": {
+          "description": "The environment description. Maximum length is 256 characters.",
+          "type": "string",
+          "readOnly": false
+        },
+        "folderId": {
+          "description": "The folder ID. If not specified or null, the environment is created with the workspace as its folder.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": false
+        },
+        "definition": {
+          "$ref": "#/definitions/environment.EnvironmentDefinition"
+        },
+        "sensitivityLabelSettings": {
+          "$ref": "#/definitions/common.SensitivityLabelSettings"
+        }
+      }
+    },
+    "environment.EnvironmentDefinition": {
+      "description": "Environment public definition object. Refer to this [article](/rest/api/fabric/articles/item-management/definitions/environment-definition) for more details on the structure of the Environment definition.",
+      "type": "object",
+      "required": [
+        "parts"
+      ],
+      "properties": {
+        "format": {
+          "description": "The format of the Environment definition.",
+          "type": "string",
+          "readOnly": false
+        },
+        "parts": {
+          "description": "A list of definition parts.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/environment.EnvironmentDefinitionPart"
+          },
+          "readOnly": false
+        }
+      }
+    },
+    "environment.EnvironmentDefinitionPart": {
+      "description": "Environment definition part object.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "The environment part path.",
+          "type": "string",
+          "readOnly": false
+        },
+        "payload": {
+          "description": "The environment part payload.",
+          "type": "string",
+          "readOnly": false
+        },
+        "payloadType": {
+          "$ref": "#/definitions/common.PayloadType"
+        }
+      }
+    },
+    "common.PayloadType": {
+      "description": "The type of the definition part payload. Additional payload types may be added over time.",
+      "type": "string",
+      "enum": [
+        "InlineBase64"
+      ],
+      "x-ms-enum": {
+        "name": "PayloadType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "InlineBase64",
+            "description": "Inline Base 64."
+          }
+        ]
+      },
+      "readOnly": false
+    },
+    "common.SensitivityLabelSettings": {
+      "description": "The sensitivity label settings.",
+      "type": "object",
+      "required": [
+        "labelId"
+      ],
+      "properties": {
+        "labelId": {
+          "description": "The sensitivity label ID.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "sensitivityLabelApplyStrategy": {
+          "$ref": "#/definitions/common.SensitivityLabelApplyStrategy"
+        }
+      }
+    },
+    "common.SensitivityLabelApplyStrategy": {
+      "description": "The strategy for applying the sensitivity label. The default value is ApplyOrFail. Additional types may be added over time.",
+      "type": "string",
+      "enum": [
+        "ApplyOrFail",
+        "Ignore"
+      ],
+      "x-ms-enum": {
+        "name": "SensitivityLabelApplyStrategy",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "ApplyOrFail",
+            "description": "Apply the sensitivity label or fail the operation if it cannot be applied."
+          },
+          {
+            "value": "Ignore",
+            "description": "Ignore the sensitivity label if it cannot be applied and proceed with the operation without applying the label."
+          }
+        ]
+      }
+    },
+    "environment.UpdateEnvironmentRequest": {
+      "description": "Update environment request.",
+      "properties": {
+        "displayName": {
+          "description": "The environment display name.",
+          "type": "string",
+          "readOnly": false
+        },
+        "description": {
+          "description": "The environment description. Maximum length is 256 characters.",
+          "type": "string",
+          "readOnly": false
+        }
+      }
+    },
+    "environment.EnvironmentDefinitionResponse": {
+      "description": "Environment public definition response.",
+      "required": [
+        "definition"
+      ],
+      "properties": {
+        "definition": {
+          "$ref": "#/definitions/environment.EnvironmentDefinition"
+        }
+      }
+    },
+    "environment.UpdateEnvironmentDefinitionRequest": {
+      "description": "Update environment public definition request payload.",
+      "required": [
+        "definition"
+      ],
+      "properties": {
+        "definition": {
+          "$ref": "#/definitions/environment.EnvironmentDefinition"
+        }
+      }
+    },
+    "common.ErrorParameter": {
+      "description": "A structured parameter providing additional machine-readable context about an error.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The parameter identifier.",
+          "readOnly": true
+        },
+        "value": {
+          "type": "string",
+          "description": "The parameter value.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human-readable description of the parameter's meaning.",
+          "readOnly": true
+        }
+      }
+    },
+    "environment.PoolActivations": {
+      "description": "A paginated list of pool activations.",
+      "type": "object",
+      "required": [
+        "value"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ],
+      "properties": {
+        "value": {
+          "description": "A list of pool activations.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/environment.PoolActivation"
+          }
+        }
+      }
+    },
+    "environment.PoolActivation": {
+      "description": "A pool activation object.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/environment.CustomLivePoolSettings"
+        }
+      ],
+      "properties": {
+        "jobInstanceId": {
+          "description": "The pool activation job instance identifier.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "name": {
+          "description": "The pool activation name.",
+          "type": "string"
+        },
+        "capacityId": {
+          "description": "The capacity identifier.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "state": {
+          "description": "The current lifecycle state of the activation.",
+          "$ref": "#/definitions/environment.JobHistoryStatus"
+        },
+        "scheduledStartDateTime": {
+          "description": "The scheduled start time in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.",
+          "type": "string"
+        },
+        "startDateTime": {
+          "description": "The actual start time in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.",
+          "type": "string"
+        },
+        "scheduledEndDateTime": {
+          "description": "The scheduled end time in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.",
+          "type": "string"
+        },
+        "endDateTime": {
+          "description": "The actual end time in UTC, using the YYYY-MM-DDTHH:mm:ssZ format. Omitted if the activation is ongoing.",
+          "type": "string"
+        },
+        "isRecurring": {
+          "description": "Whether the activation recurs on a schedule.",
+          "type": "boolean"
+        },
+        "cancellationReason": {
+          "description": "The reason for cancellation, if applicable.",
+          "type": "string"
+        },
+        "jobType": {
+          "description": "The monitoring job type classification.",
+          "type": "string"
+        },
+        "runtimeVersion": {
+          "description": "The Fabric runtime version used for the activation.",
+          "type": "string"
+        }
+      }
+    },
+    "environment.CustomLivePoolSettings": {
+      "description": "Live pool hydration settings on the environment's spark compute.",
+      "type": "object",
+      "properties": {
+        "maxClustersToHydrate": {
+          "description": "Maximum number of clusters to pre-hydrate during each activation cycle. Minimum: 1. The maximum allowed value is determined by the capacity size and is exposed on the instance pool settings as `InstancePool.maxClustersToHydrateLimit`.",
+          "format": "int32",
+          "type": "integer",
+          "minimum": 1
+        },
+        "clusterIdleTimeout": {
+          "description": "Idle-time threshold after which a hydrated cluster is released, using the ISO 8601 duration format. Minimum: PT20M. Maximum: PT24H.",
+          "format": "duration",
+          "type": "string"
+        },
+        "customLivePoolLifespan": {
+          "description": "Maximum lifetime of a live pool activation, using the ISO 8601 duration format. The live pool job runs for this duration and then terminates. Minimum: PT30M. Maximum: PT24H.",
+          "format": "duration",
+          "type": "string"
+        }
+      }
+    },
+    "environment.JobHistoryStatus": {
+      "description": "The lifecycle state of a pool activation. Additional JobHistoryStatus types may be added over time.",
+      "type": "string",
+      "enum": [
+        "NotStarted",
+        "InProgress",
+        "Succeeded",
+        "Failed",
+        "Cancelled",
+        "Unknown"
+      ],
+      "x-ms-enum": {
+        "name": "State",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "NotStarted",
+            "description": "The activation has not yet started."
+          },
+          {
+            "value": "InProgress",
+            "description": "The activation is currently in progress."
+          },
+          {
+            "value": "Succeeded",
+            "description": "The activation completed successfully."
+          },
+          {
+            "value": "Failed",
+            "description": "The activation failed."
+          },
+          {
+            "value": "Cancelled",
+            "description": "The activation was cancelled."
+          },
+          {
+            "value": "Unknown",
+            "description": "The activation state is unknown."
+          }
+        ]
+      }
+    },
+    "environment.PoolActivationDetails": {
+      "description": "A pool activation details object with extended diagnostic properties.",
+      "type": "object",
+      "required": [
+        "sparkConfiguration"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/environment.PoolActivation"
+        }
+      ],
+      "properties": {
+        "poolName": {
+          "description": "The pool display name.",
+          "type": "string"
+        },
+        "sparkConfiguration": {
+          "description": "The Spark configuration for the activation. Always present in the Get pool activation detail response.",
+          "$ref": "#/definitions/environment.SparkConfiguration"
+        },
+        "resourceStatusSummary": {
+          "description": "The summary of activation resources grouped by lifecycle status.",
+          "$ref": "#/definitions/environment.ResourceStatusSummary"
+        }
+      }
+    },
+    "environment.SparkConfiguration": {
+      "description": "The Spark configuration for a pool activation.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/environment.SparkComputeConfiguration"
+        }
+      ],
+      "properties": {
+        "numExecutors": {
+          "description": "The number of executors.",
+          "type": "integer",
+          "format": "int32"
+        },
+        "isDynamicAllocationEnabled": {
+          "description": "Whether dynamic allocation was enabled for the activation. When `false`, the activation used a fixed executor count from `numExecutors` and no dynamic scaling was applied.",
+          "type": "boolean"
+        }
+      }
+    },
+    "environment.SparkComputeConfiguration": {
+      "description": "Common Spark compute configuration properties.",
+      "type": "object",
+      "properties": {
+        "driverMemory": {
+          "description": "The driver memory allocation including the unit suffix, for example `7g` or `28g`.",
+          "type": "string"
+        },
+        "driverCores": {
+          "description": "The number of CPU cores allocated to the driver.",
+          "type": "integer",
+          "format": "int32"
+        },
+        "executorMemory": {
+          "description": "The executor memory allocation including the unit suffix, for example `7g` or `28g`.",
+          "type": "string"
+        },
+        "executorCores": {
+          "description": "The number of CPU cores allocated to each executor.",
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    },
+    "environment.ResourceStatusSummary": {
+      "description": "The summary of custom live pool activation resources grouped by user-facing lifecycle status.",
+      "type": "object",
+      "properties": {
+        "starting": {
+          "description": "The number of resources currently provisioning.",
+          "type": "integer",
+          "format": "int32"
+        },
+        "ready": {
+          "description": "The number of resources warmed up and available.",
+          "type": "integer",
+          "format": "int32"
+        },
+        "acquired": {
+          "description": "The number of resources acquired by (actively assigned to) a session.",
+          "type": "integer",
+          "format": "int32"
+        },
+        "stopping": {
+          "description": "The number of resources being decommissioned.",
+          "type": "integer",
+          "format": "int32"
+        },
+        "deactivated": {
+          "description": "The number of resources intentionally deactivated by policy.",
+          "type": "integer",
+          "format": "int32"
+        },
+        "expired": {
+          "description": "The number of resources that exceeded their lifetime.",
+          "type": "integer",
+          "format": "int32"
+        },
+        "cancelled": {
+          "description": "The number of resources cancelled before completion.",
+          "type": "integer",
+          "format": "int32"
+        },
+        "failed": {
+          "description": "The number of resources that failed to provision.",
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    }
+  }
+}

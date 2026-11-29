@@ -1,0 +1,2992 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — semantic-models / semantic-model",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for semantic-model operations in the semantic-models API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/workspaces/{workspaceId}/semanticModels": {
+      "get": {
+        "summary": "Returns a list of semantic models from the specified workspace.",
+        "description": "This API supports [pagination](/rest/api/fabric/articles/pagination).\n\n## Permissions\n\nThe caller must have a *viewer* workspace role.\n\n## Required Delegated Scopes \n\nWorkspace.Read.All or Workspace.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_ListSemanticModels",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "recursive",
+            "description": "Lists items in a folder and its nested folders, or just a folder only. True - All items in the folder and its nested folders are listed, False - Only items in the folder are listed. The default value is true.",
+            "type": "boolean",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "rootFolderId",
+            "description": "This parameter allows users to filter items based on a specific root folder. If not provided, the workspace is used as the root folder.",
+            "type": "string",
+            "format": "uuid",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/semanticModel.SemanticModels"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidItemType - Invalid item type.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "580",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/semanticModels"
+      },
+      "post": {
+        "summary": "Creates a semantic model in the specified workspace.",
+        "description": "This API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\nThe API supports three creation modes: (1) provide a `definition` for full control over the model structure, (2) provide a `creationPayload` with OneLake table URLs to create a DirectLake model, or (3) omit both to create an empty semantic model. Use `definition` or `creationPayload`. You can't use both at the same time.\n\n## Permissions\n\nThe caller must have a *contributor* workspace role. When creating a DirectLake model with a `creationPayload` that references OneLake tables, the caller must also have access to each referenced source Lakehouse or data item, including when those sources reside in a different workspace (cross-workspace sources).\n\n## Required Delegated Scopes\n\nSemanticModel.ReadWrite.All or Item.ReadWrite.All\n\n## Limitations\n\n- To create a semantic model, the user must have the appropriate license. For more information see: [Microsoft Fabric license types](/fabric/enterprise/licenses#microsoft-fabric-license-types).\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_CreateSemanticModel",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "createSemanticModelRequest",
+            "description": "Create item request payload.",
+            "schema": {
+              "$ref": "#/definitions/semanticModel.CreateSemanticModelRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successfully created",
+            "schema": {
+              "$ref": "#/definitions/semanticModel.SemanticModel"
+            }
+          },
+          "202": {
+            "description": "Request accepted, semantic model provisioning in progress.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemDisplayNameAlreadyInUse - Item display name is already used. \n\n* CorruptedPayload - The provided payload is corrupted. \n\n* MutuallyExclusiveProperties - The `definition` and `creationPayload` cannot both be provided. \n\n* InvalidOneLakeTableUrl - One or more OneLake table URLs are invalid. \n\n* DuplicateTableName - Duplicate table names are not allowed.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "create",
+        "x-spotultra-spotultra-id": "581",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/semanticModels"
+      }
+    },
+    "/v1.0/myorg/groups/{groupId}/datasets": {
+      "get": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Returns a list of datasets from the specified workspace.",
+        "description": "\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nDataset.ReadWrite.All or Dataset.Read.All\n## Limitations\n\n Caller must have Write permissions on the dataset to get full content. Caller with Read Permission only get limited content in response.\n<br><br>",
+        "operationId": "Datasets_GetDatasetsInGroup",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "description": "The workspace ID",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Datasets"
+            },
+            "x-spotultra-result-collection": {
+              "collection_path": "value"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "160",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/datasets"
+      },
+      "post": {
+        "tags": [
+          "PushDatasets"
+        ],
+        "summary": "Creates a new dataset in the specified workspace.",
+        "description": "\n## Required Scope\n\nDataset.ReadWrite.All\n\n## Limitations\n\nThis API call only supports **push datasets**. For a complete list of limitations, see [Push datasets limitations](/power-bi/developer/embedded/push-datasets-limitations).\n<br><br>",
+        "operationId": "Datasets_PostDatasetInGroup",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "description": "The workspace ID",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "dataset",
+            "in": "body",
+            "description": "Create dataset parameters",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CreateDatasetRequest"
+            }
+          },
+          {
+            "name": "defaultRetentionPolicy",
+            "description": "The default retention policy",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "None",
+              "basicFIFO"
+            ],
+            "x-ms-enum": {
+              "name": "DefaultRetentionPolicy",
+              "modelAsExtensible": true,
+              "values": [
+                {
+                  "value": "None",
+                  "description": "None"
+                },
+                {
+                  "value": "basicFIFO",
+                  "description": "basicFIFO"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "schema": {
+              "$ref": "#/definitions/Dataset"
+            }
+          },
+          "202": {
+            "description": "Accepted",
+            "schema": {
+              "$ref": "#/definitions/Dataset"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "create",
+        "x-spotultra-spotultra-id": "161",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/datasets"
+      }
+    },
+    "/v1.0/myorg/datasets": {
+      "get": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Returns a list of datasets from **My workspace**.",
+        "description": "\n## Required Scope\n\nDataset.ReadWrite.All or Dataset.Read.All\n<br><br>",
+        "operationId": "Datasets_GetDatasets",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Datasets"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "90",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/datasets"
+      },
+      "post": {
+        "tags": [
+          "PushDatasets"
+        ],
+        "summary": "Creates a new dataset on **My workspace**.",
+        "description": "\n## Required Scope\n\nDataset.ReadWrite.All\n\n## Limitations\n\nThis API call only supports **push datasets**. For a complete list of limitations, see [Push datasets limitations](/power-bi/developer/embedded/push-datasets-limitations).\n<br><br>",
+        "operationId": "Datasets_PostDataset",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "dataset",
+            "in": "body",
+            "description": "Dataset definition to create",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CreateDatasetRequest"
+            }
+          },
+          {
+            "name": "defaultRetentionPolicy",
+            "description": "The default retention policy",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "None",
+              "basicFIFO"
+            ],
+            "x-ms-enum": {
+              "name": "DefaultRetentionPolicy",
+              "modelAsExtensible": true,
+              "values": [
+                {
+                  "value": "None",
+                  "description": "None"
+                },
+                {
+                  "value": "basicFIFO",
+                  "description": "basicFIFO"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "schema": {
+              "$ref": "#/definitions/Dataset"
+            }
+          },
+          "202": {
+            "description": "Accepted",
+            "schema": {
+              "$ref": "#/definitions/Dataset"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "create",
+        "x-spotultra-spotultra-id": "91",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/datasets"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/semanticModels/{semanticModelId}": {
+      "get": {
+        "summary": "Returns properties of the specified semantic model.",
+        "description": "## Permissions\n\nThe caller must have *read* permissions for the semantic model.\n\n## Required Delegated Scopes \n\n SemanticModel.Read.All or SemanticModel.ReadWrite.All or Item.Read.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_GetSemanticModel",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "semanticModelId",
+            "description": "The semantic model ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/semanticModel.SemanticModel"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - The requested item was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get",
+        "x-spotultra-spotultra-id": "583",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/semanticModels/{semanticModelId}"
+      },
+      "patch": {
+        "summary": "Updates the properties of the specified semantic model.",
+        "description": "## Permissions\n\nThe caller must have *read and write* permissions for the semantic model.\n\n## Required Delegated Scopes \n\n SemanticModel.ReadWrite.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_UpdateSemanticModel",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "semanticModelId",
+            "description": "The semantic model ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "updateSemanticModelRequest",
+            "description": "Update semantic model request payload.",
+            "schema": {
+              "$ref": "#/definitions/semanticModel.UpdateSemanticModelRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/semanticModel.SemanticModel"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - The requested item was not found. \n\n* InvalidRequest - Invalid update request",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "update",
+        "x-spotultra-spotultra-id": "584",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/semanticModels/{semanticModelId}"
+      },
+      "delete": {
+        "summary": "Deletes the specified semantic model.",
+        "description": "## Permissions\n\nThe caller must have *write* permissions for the semantic model.\n\n## Required Delegated Scopes \n\n SemanticModel.ReadWrite.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_DeleteSemanticModel",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "semanticModelId",
+            "description": "The semantic model ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "hardDelete",
+            "description": "Specifies whether to perform a hard delete. When set to `true`, the item is permanently deleted and cannot be recovered. When set to `false` or not specified, the item is soft-deleted if the item type supports it.",
+            "type": "boolean",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - The requested item was not found.\n\n* InsufficientWorkspaceRole - User doesn't have sufficient workspace role.\n\n* FeatureNotAvailable - This could be due to the soft deletion feature not being available.\n\n* UnsupportedItemType - This could be due to the soft deletion feature not supported by the requested item type.\n\n* TenantSwitchDisabled - This could be due to the soft deletion feature being disabled by the tenant admin.\n\n* InvalidTargetItemStateForSoftDeletion - The item is in invalid states for soft deletion.\n\n* InvalidParentItemStateForSoftDeletion - The item's parent item is not in Active state.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "delete",
+        "x-spotultra-spotultra-id": "582",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/semanticModels/{semanticModelId}"
+      }
+    },
+    "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}": {
+      "get": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Returns the specified dataset from the specified workspace.",
+        "description": "\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nDataset.ReadWrite.All or Dataset.Read.All\n## Limitations\n\n Caller must have Write permissions on the dataset to get full content. Caller with Read Permission only get limited content in response.\n<br><br>",
+        "operationId": "Datasets_GetDatasetInGroup",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "datasetId",
+            "description": "The dataset ID",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Dataset"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "get",
+        "x-spotultra-spotultra-id": "164",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}"
+      },
+      "patch": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Updates the properties for the specified dataset from the specified workspace.",
+        "description": "\n## Permissions\n\nThe user must be the dataset owner.\n\n## Required Scope\n\nDataset.ReadWrite.All\n<br><br>",
+        "operationId": "Datasets_UpdateDatasetInGroup",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "datasetId",
+            "description": "The dataset ID",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "updateDatasetRequest",
+            "in": "body",
+            "description": "Update dataset request parameters",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UpdateDatasetRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "update",
+        "x-spotultra-spotultra-id": "165",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}"
+      },
+      "delete": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Deletes the specified dataset from the specified workspace.",
+        "description": "\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nDataset.ReadWrite.All\n<br><br>",
+        "operationId": "Datasets_DeleteDatasetInGroup",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "datasetId",
+            "description": "The dataset ID",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "delete",
+        "x-spotultra-spotultra-id": "163",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}"
+      }
+    },
+    "/v1.0/myorg/datasets/{datasetId}": {
+      "get": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Returns the specified dataset from **My workspace**.",
+        "description": "\n## Required Scope\n\nDataset.ReadWrite.All or Dataset.Read.All\n<br><br>",
+        "operationId": "Datasets_GetDataset",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "datasetId",
+            "description": "The dataset ID",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Dataset"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "get",
+        "x-spotultra-spotultra-id": "93",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/datasets/{datasetId}"
+      },
+      "patch": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Updates the properties for the specified dataset from **My workspace**.",
+        "description": "\n## Permissions\n\nThe user must be the dataset owner.\n\n## Required Scope\n\nDataset.ReadWrite.All\n<br><br>",
+        "operationId": "Datasets_UpdateDataset",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "datasetId",
+            "description": "The dataset ID",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "updateDatasetRequest",
+            "in": "body",
+            "description": "Update dataset request parameters",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UpdateDatasetRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "update",
+        "x-spotultra-spotultra-id": "94",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/datasets/{datasetId}"
+      },
+      "delete": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Deletes the specified dataset from **My workspace**.",
+        "description": "\n## Required Scope\n\nDataset.ReadWrite.All\n<br><br>",
+        "operationId": "Datasets_DeleteDataset",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "datasetId",
+            "description": "The dataset ID",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "delete",
+        "x-spotultra-spotultra-id": "92",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/datasets/{datasetId}"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/semanticModels/{semanticModelId}/getDefinition": {
+      "post": {
+        "summary": "Returns the specified semantic model public definition.",
+        "description": "This API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\nWhen you get a semantic model's public definition, the sensitivity label is not a part of the definition.\n\n## Permissions\n\nThe caller must have *read and write* permissions for the semantic model.\n\n## Required Delegated Scopes\n\n SemanticModel.ReadWrite.All or Item.ReadWrite.All \n\n## Limitations\n\n This API is blocked for a semantic model with an encrypted sensitivity label.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_GetSemanticModelDefinition",
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "semanticModelId",
+            "description": "The semantic model ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "description": "The format of the semantic model definition. \n\n The following formats are allowed (case sensitive) \n\n* - TMDL \n\n * - TMSL \n\n If not specified, the default is 'TMDL'.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/semanticModel.SemanticModelDefinitionResponse"
+            }
+          },
+          "202": {
+            "description": "Request accepted. Retrieving the definition is in progress.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* OperationNotSupportedForItem - Operation not supported for requested item.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get-definition",
+        "x-spotultra-spotultra-id": "586",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/semanticModels/{semanticModelId}/getDefinition",
+        "x-spotultra-effect": "read"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/semanticModels/{semanticModelId}/updateDefinition": {
+      "post": {
+        "summary": "Overrides the definition for the specified semantic model.",
+        "description": "This API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\n \nUpdating the semantic model's definition, does not affect its sensitivity label. \n\n## Permissions\n\nThe caller must have *read and write* permissions for the semantic model.\n\n## Required Delegated Scopes \n\n SemanticModel.ReadWrite.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_UpdateSemanticModelDefinition",
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "semanticModelId",
+            "description": "The semantic model ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "updateMetadata",
+            "description": "When set to true and the .platform file is provided as part of the definition, the item's metadata is updated using the metadata in the .platform file",
+            "type": "boolean",
+            "required": false
+          },
+          {
+            "in": "body",
+            "name": "updateSemanticModelDefinitionRequest",
+            "description": "Update semantic model definition request payload.",
+            "schema": {
+              "$ref": "#/definitions/semanticModel.UpdateSemanticModelDefinitionRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "202": {
+            "description": "Request accepted. Update definition is in progress.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* OperationNotSupportedForItem - Operation not supported for requested item. \n\n* CorruptedPayload - The provided payload is corrupted.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "update-definition",
+        "x-spotultra-spotultra-id": "587",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/semanticModels/{semanticModelId}/updateDefinition"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/semanticModels/{semanticModelId}/bindConnection": {
+      "post": {
+        "summary": "Binds a semantic model data source reference to a data connection.",
+        "description": "This API can also be used to unbind data source references. \n\n## Permissions \n\nThe caller must be the owner of the semantic model. \n\n## Limitations \n\nThis API does not support bulk operations. To bind multiple data source references of a semantic model, the user must submit multiple bindConnection requests. \n\n## Required Delegated Scopes \n\nSemanticModel.ReadWrite.All or Item.ReadWrite.All \n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_BindSemanticModelConnection",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "semanticModelId",
+            "description": "The semantic model ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "bindSemanticModelConnectionRequest",
+            "description": "Bind semantic model connection request payload.",
+            "schema": {
+              "$ref": "#/definitions/semanticModel.BindSemanticModelConnectionRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - The requested semantic model was not found. \n\n* InvalidRequest - Invalid bind semantic model connection request.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "bind-connection",
+        "x-spotultra-spotultra-id": "585",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/semanticModels/{semanticModelId}/bindConnection"
+      }
+    },
+    "/v1.0/myorg/groups/{groupId}/datasets/upstreamDataflows": {
+      "get": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Returns a list of upstream dataflows for datasets from the specified workspace.",
+        "description": "\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nDataset.ReadWrite.All or Dataset.Read.All\n<br><br>",
+        "operationId": "Datasets_GetDatasetToDataflowsLinksInGroup",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/DatasetToDataflowLinksResponse"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "dataset-dataflow-links",
+        "x-spotultra-spotultra-id": "162",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/datasets/upstreamDataflows"
+      }
+    }
+  },
+  "definitions": {
+    "Datasets": {
+      "description": "A dataset OData list wrapper",
+      "properties": {
+        "@odata.context": {
+          "type": "string",
+          "description": "OData context",
+          "x-spotultra-name-semantics": "literal"
+        },
+        "value": {
+          "type": "array",
+          "description": "The datasets",
+          "items": {
+            "$ref": "#/definitions/Dataset"
+          }
+        }
+      }
+    },
+    "Dataset": {
+      "description": "A Power BI dataset. The API returns a subset of the following list of dataset properties. The subset depends on the API called, caller permissions, and the availability of the data in the Power BI database.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/DatasetBaseProperties"
+        },
+        {
+          "$ref": "#/definitions/DatasetNavigationProperties"
+        },
+        {
+          "$ref": "#/definitions/DatasetSecurityProperties"
+        },
+        {
+          "$ref": "#/definitions/DatasetUserProperties"
+        },
+        {
+          "$ref": "#/definitions/DatasetMiscProperties"
+        },
+        {
+          "$ref": "#/definitions/DatasetStorageMode"
+        },
+        {
+          "properties": {
+            "queryScaleOutSettings": {
+              "$ref": "#/definitions/DatasetQueryScaleOutSettings"
+            }
+          }
+        }
+      ]
+    },
+    "DatasetBaseProperties": {
+      "required": [
+        "id"
+      ],
+      "description": "A Power BI dataset. The API returns a subset of the following list of dataset properties. The subset depends on the API called, caller permissions, and the availability of the data in the Power BI database.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The dataset ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "The dataset name"
+        },
+        "configuredBy": {
+          "type": "string",
+          "description": "The dataset owner"
+        },
+        "createdDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The dataset creation date and time"
+        },
+        "ContentProviderType": {
+          "type": "string",
+          "description": "The content provider type for the semantic model.\n\nThe following ContentProviderTypes are stored in the tenant home region:\n\n| ContentProviderType |\n|-|\n| Excel |\n| CSV |\n| UsageMetricsUserReport |\n| UsageMetricsUserDashboard |\n| RealTimeInPushMode |\n| RealTimeInPubNubMode |\n| RealTimeInStreamingMode |\n\nThe following ContentProviderTypes are stored in the Capacity region:\n\n| ContentProviderType |\n|-|\n| PowerBIDesktop |\n| PowerBIModelingService |\n| PbixInImportMode |\n| PbixInDirectQueryMode |\n| PbixInCompositeMode |\n| InImportMode |\n| InDirectQueryMode |\n| InCompositeMode |"
+        },
+        "description": {
+          "type": "string",
+          "description": "The dataset description"
+        },
+        "upstreamDataflows": {
+          "type": "array",
+          "description": "The list of all the dataflows this item depends on",
+          "items": {
+            "$ref": "#/definitions/DependentDataflow"
+          }
+        }
+      }
+    },
+    "DependentDataflow": {
+      "description": "A Power BI dependent dataflow",
+      "properties": {
+        "targetDataflowId": {
+          "type": "string",
+          "description": "The target dataflow ID"
+        },
+        "groupId": {
+          "type": "string",
+          "description": "The target group ID"
+        }
+      }
+    },
+    "DatasetNavigationProperties": {
+      "description": "A list of navigation related properties of a dataset.",
+      "properties": {
+        "createReportEmbedURL": {
+          "type": "string",
+          "description": "The dataset create report embed URL"
+        },
+        "qnaEmbedURL": {
+          "type": "string",
+          "description": "The dataset Q&A embed URL"
+        },
+        "webUrl": {
+          "type": "string",
+          "description": "The web URL of the dataset"
+        }
+      }
+    },
+    "DatasetSecurityProperties": {
+      "description": "A list of security related properties of a Power BI dataset.",
+      "properties": {
+        "isEffectiveIdentityRequired": {
+          "type": "boolean",
+          "description": "Whether the dataset requires an effective identity, which you must send in a [GenerateToken](/rest/api/power-bi/embed-token/generate-token) API call."
+        },
+        "isEffectiveIdentityRolesRequired": {
+          "type": "boolean",
+          "description": "Whether row-level security is defined inside the Power BI .pbix file. If so, you must specify a role."
+        },
+        "isOnPremGatewayRequired": {
+          "type": "boolean",
+          "description": "Whether the dataset requires an on-premises data gateway"
+        },
+        "Encryption": {
+          "$ref": "#/definitions/Encryption"
+        }
+      }
+    },
+    "Encryption": {
+      "description": "Encryption information for a dataset",
+      "properties": {
+        "EncryptionStatus": {
+          "type": "string",
+          "description": "Dataset encryption status",
+          "enum": [
+            "Unknown",
+            "NotSupported",
+            "InSyncWithWorkspace",
+            "NotInSyncWithWorkspace"
+          ],
+          "x-ms-enum": {
+            "name": "EncryptionStatus",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "Unknown",
+                "description": "The encryption status is unknown due to dataset corruption"
+              },
+              {
+                "value": "NotSupported",
+                "description": "Encryption isn't supported for this dataset"
+              },
+              {
+                "value": "InSyncWithWorkspace",
+                "description": "Encryption is supported and is in sync with the encryption settings"
+              },
+              {
+                "value": "NotInSyncWithWorkspace",
+                "description": "Encryption is supported but isn't in sync with the encryption settings"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "DatasetUserProperties": {
+      "properties": {
+        "users": {
+          "type": "array",
+          "description": "(Empty value) The dataset user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI item (such as a report or a dashboard) by using the [Get Dataset Users as Admin](/rest/api/power-bi/admin/datasets-get-dataset-users-as-admin) API, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API with the `getArtifactUsers` parameter.",
+          "items": {
+            "$ref": "#/definitions/DatasetUser"
+          }
+        }
+      }
+    },
+    "DatasetUser": {
+      "required": [
+        "datasetUserAccessRight"
+      ],
+      "description": "A Power BI user access right entry for a dataset",
+      "properties": {
+        "datasetUserAccessRight": {
+          "type": "string",
+          "description": "The access right that the user has for the dataset (permission level)",
+          "enum": [
+            "None",
+            "Read",
+            "ReadWrite",
+            "ReadReshare",
+            "ReadWriteReshare",
+            "ReadExplore",
+            "ReadReshareExplore",
+            "ReadWriteExplore",
+            "ReadWriteReshareExplore"
+          ],
+          "x-ms-enum": {
+            "name": "DatasetUserAccessRight",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "None",
+                "description": "Removes permission to the content in the dataset"
+              },
+              {
+                "value": "Read",
+                "description": "Grants Read access to the content in the dataset"
+              },
+              {
+                "value": "ReadWrite",
+                "description": "Grants Read and Write access to the content in the dataset"
+              },
+              {
+                "value": "ReadReshare",
+                "description": "Grants Read and Reshare access to the content in the dataset"
+              },
+              {
+                "value": "ReadWriteReshare",
+                "description": "Grants Read, Write, and Reshare access to the content in the dataset"
+              },
+              {
+                "value": "ReadExplore",
+                "description": "Grants Read and Explore access to the content in the dataset"
+              },
+              {
+                "value": "ReadReshareExplore",
+                "description": "Grants Read, Reshare, and Explore access to the content in the dataset"
+              },
+              {
+                "value": "ReadWriteExplore",
+                "description": "Grants Read, Write, and Explore access to the content in the dataset"
+              },
+              {
+                "value": "ReadWriteReshareExplore",
+                "description": "Grants Read, Write, Reshare, and Explore access to the content in the dataset"
+              }
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/User"
+        }
+      ]
+    },
+    "User": {
+      "required": [
+        "principalType",
+        "identifier"
+      ],
+      "description": "A Power BI user",
+      "properties": {
+        "emailAddress": {
+          "type": "string",
+          "description": "Email address of the user"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name of the principal"
+        },
+        "identifier": {
+          "type": "string",
+          "description": "Identifier of the principal"
+        },
+        "graphId": {
+          "type": "string",
+          "description": "Identifier of the principal in Microsoft Graph. Only available for admin APIs."
+        },
+        "userType": {
+          "type": "string",
+          "description": "Type of the user."
+        },
+        "principalType": {
+          "$ref": "#/definitions/PrincipalType"
+        },
+        "profile": {
+          "$ref": "#/definitions/ServicePrincipalProfile"
+        }
+      }
+    },
+    "PrincipalType": {
+      "type": "string",
+      "description": "The principal type",
+      "enum": [
+        "None",
+        "User",
+        "Group",
+        "App"
+      ],
+      "x-ms-enum": {
+        "name": "PrincipalType",
+        "modelAsExtensible": true,
+        "values": [
+          {
+            "value": "None",
+            "description": "No principal type. Use for whole organization level access."
+          },
+          {
+            "value": "User",
+            "description": "User principal type"
+          },
+          {
+            "value": "Group",
+            "description": "Group principal type"
+          },
+          {
+            "value": "App",
+            "description": "Service principal type"
+          }
+        ]
+      }
+    },
+    "ServicePrincipalProfile": {
+      "required": [
+        "id"
+      ],
+      "description": "A Power BI service principal profile. Only relevant for [Power BI Embedded multi-tenancy solution](/power-bi/developer/embedded/embed-multi-tenancy).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The service principal profile ID"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The service principal profile name"
+        }
+      }
+    },
+    "DatasetMiscProperties": {
+      "description": "A list of miscellaneous properties returned for a dataset. Returned by User and Admin APIs.",
+      "properties": {
+        "addRowsAPIEnabled": {
+          "type": "boolean",
+          "description": "Whether the dataset allows adding new rows"
+        },
+        "isRefreshable": {
+          "type": "boolean",
+          "description": "This field returns `true` when the dataset is either recently refreshed or is configured for automatic refresh, with the connection mode specifically set to 'Import'. The value will return `false` for other connection modes, such as 'DirectQuery' and 'LiveConnection', regardless of whether the dataset is manually refreshed or is set up for automatic refresh."
+        },
+        "isInPlaceSharingEnabled": {
+          "type": "boolean",
+          "description": "Whether the dataset can be shared with external users to be consumed in their own tenant"
+        }
+      }
+    },
+    "DatasetStorageMode": {
+      "properties": {
+        "targetStorageMode": {
+          "type": "string",
+          "description": "The dataset storage mode"
+        }
+      }
+    },
+    "DatasetQueryScaleOutSettings": {
+      "description": "Query scale-out settings of a dataset",
+      "properties": {
+        "autoSyncReadOnlyReplicas": {
+          "type": "boolean",
+          "description": "Whether the dataset automatically syncs read-only replicas"
+        },
+        "maxReadOnlyReplicas": {
+          "type": "integer",
+          "minimum": -1,
+          "maximum": 64,
+          "description": "Maximum number of read-only replicas for the dataset (0-64, -1 for automatic number of replicas)"
+        }
+      }
+    },
+    "CreateDatasetRequest": {
+      "required": [
+        "name",
+        "tables"
+      ],
+      "description": "A Power BI dataset",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The dataset name"
+        },
+        "tables": {
+          "type": "array",
+          "description": "The dataset tables",
+          "items": {
+            "$ref": "#/definitions/Table"
+          }
+        },
+        "relationships": {
+          "type": "array",
+          "description": "The dataset relationships",
+          "items": {
+            "$ref": "#/definitions/Relationship"
+          }
+        },
+        "datasources": {
+          "type": "array",
+          "description": "The data sources associated with this dataset",
+          "items": {
+            "$ref": "#/definitions/Datasource"
+          }
+        },
+        "defaultMode": {
+          "type": "string",
+          "description": "The dataset mode or type",
+          "enum": [
+            "AsAzure",
+            "AsOnPrem",
+            "Push",
+            "Streaming",
+            "PushStreaming"
+          ],
+          "x-ms-enum": {
+            "name": "DatasetMode",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "AsAzure",
+                "description": "A dataset with a live connection to Azure Analysis Services"
+              },
+              {
+                "value": "AsOnPrem",
+                "description": "A dataset with a live connection to on-premises Azure Analysis Services"
+              },
+              {
+                "value": "Push",
+                "description": "A dataset that allows programmatic access for pushing data into Power BI"
+              },
+              {
+                "value": "Streaming",
+                "description": "A dataset that supports data streaming. For more information, see [Real-time streaming in Power BI](/power-bi/connect-data/service-real-time-streaming)."
+              },
+              {
+                "value": "PushStreaming",
+                "description": "A dataset that supports data streaming and allows programmatic access for pushing data into Power BI"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "Table": {
+      "required": [
+        "name",
+        "columns"
+      ],
+      "description": "A dataset table",
+      "properties": {
+        "name": {
+          "pattern": "^[\\x09\\x0A\\x0D\\x20\\x23\\x2D\\x30-\\x39\\x40-\\x5A\\x5E-\\x5F\\x61-\\x7A\\x7E-\\uD7FF\\uE000-\\uFFFD\\u10000-\\u10FFFF]{1,100}$",
+          "type": "string",
+          "description": "The table name"
+        },
+        "columns": {
+          "type": "array",
+          "description": "The column schema for this table",
+          "items": {
+            "$ref": "#/definitions/Column"
+          }
+        },
+        "rows": {
+          "type": "array",
+          "description": "The data rows within this table",
+          "items": {
+            "$ref": "#/definitions/Row"
+          }
+        },
+        "measures": {
+          "type": "array",
+          "description": "The measures within this table",
+          "items": {
+            "$ref": "#/definitions/Measure"
+          }
+        },
+        "isHidden": {
+          "type": "boolean",
+          "description": "Optional. Whether this dataset table is hidden."
+        },
+        "description": {
+          "type": "string",
+          "description": "The table description"
+        },
+        "source": {
+          "type": "array",
+          "description": "The table source",
+          "items": {
+            "$ref": "#/definitions/ASMashupExpression"
+          }
+        }
+      }
+    },
+    "Column": {
+      "required": [
+        "name",
+        "dataType"
+      ],
+      "description": "A dataset column",
+      "properties": {
+        "name": {
+          "pattern": "^[\\x09\\x0A\\x0D\\x20-\\uD7FF\\uE000-\\uFFFD\\u10000-\\u10FFFF]+$",
+          "type": "string",
+          "description": "The column name"
+        },
+        "dataType": {
+          "type": "string",
+          "description": "The column data type"
+        },
+        "formatString": {
+          "type": "string",
+          "description": "Optional. The format of the column as specified in [FORMAT_STRING](https://docs.microsoft.com/analysis-services/multidimensional-models/mdx/mdx-cell-properties-format-string-contents)."
+        },
+        "sortByColumn": {
+          "type": "string",
+          "description": "Optional. String name of a column in the same table to be used to order the current column."
+        },
+        "dataCategory": {
+          "type": "string",
+          "description": "Optional. The string value to be used for the data category which describes the data within this column."
+        },
+        "isHidden": {
+          "type": "boolean",
+          "description": "Optional. Whether the column is hidden. The default is `false`."
+        },
+        "summarizeBy": {
+          "type": "string",
+          "description": "Optional. The aggregate function to use for summarizing this column."
+        }
+      }
+    },
+    "Row": {
+      "description": "A data row in a dataset",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The unique row ID"
+        }
+      }
+    },
+    "Measure": {
+      "required": [
+        "name",
+        "expression"
+      ],
+      "description": "A Power BI measure",
+      "properties": {
+        "name": {
+          "pattern": "^[\\x09\\x0A\\x0D\\x20-\\uD7FF\\uE000-\\uFFFD\\u10000-\\u10FFFF]+$",
+          "type": "string",
+          "description": "The measure name"
+        },
+        "expression": {
+          "type": "string",
+          "description": "A valid DAX expression"
+        },
+        "formatString": {
+          "type": "string",
+          "description": "Optional. A string describing how the value should be formatted when it's displayed as specified in [FORMAT_STRING](https://docs.microsoft.com/analysis-services/multidimensional-models/mdx/mdx-cell-properties-format-string-contents)."
+        },
+        "description": {
+          "type": "string",
+          "description": "Optional. The measure description."
+        },
+        "isHidden": {
+          "type": "boolean",
+          "description": "Optional. Whether the measure is hidden."
+        }
+      }
+    },
+    "ASMashupExpression": {
+      "description": "A dataset table source",
+      "required": [
+        "expression"
+      ],
+      "properties": {
+        "expression": {
+          "type": "string",
+          "description": "The source expression"
+        }
+      }
+    },
+    "Relationship": {
+      "required": [
+        "name",
+        "fromTable",
+        "fromColumn",
+        "toTable",
+        "toColumn"
+      ],
+      "description": "A relationship between tables in a dataset",
+      "properties": {
+        "name": {
+          "pattern": "^[\\x09\\x0A\\x0D\\x20\\x23\\x2D\\x30-\\x39\\x40-\\x5A\\x5E-\\x5F\\x61-\\x7A\\x7E-\\uD7FF\\uE000-\\uFFFD\\u10000-\\u10FFFF]{1,100}$",
+          "type": "string",
+          "description": "The relationship name and identifier"
+        },
+        "crossFilteringBehavior": {
+          "type": "string",
+          "description": "The filter direction of the relationship",
+          "enum": [
+            "OneDirection",
+            "BothDirections",
+            "Automatic"
+          ],
+          "x-ms-enum": {
+            "name": "CrossFilteringBehavior",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "OneDirection",
+                "description": "For filtering purposes, the filter will be applied on the table where values are being aggregated."
+              },
+              {
+                "value": "BothDirections",
+                "description": "For filtering purposes, both tables are treated as a single table."
+              },
+              {
+                "value": "Automatic",
+                "description": "Cross filtering behavior is automatically defined"
+              }
+            ]
+          },
+          "default": "OneDirection"
+        },
+        "fromTable": {
+          "pattern": "^[\\x09\\x0A\\x0D\\x20\\x23\\x2D\\x30-\\x39\\x40-\\x5A\\x5E-\\x5F\\x61-\\x7A\\x7E-\\uD7FF\\uE000-\\uFFFD\\u10000-\\u10FFFF]{1,100}$",
+          "type": "string",
+          "description": "The name of the foreign key table"
+        },
+        "fromColumn": {
+          "pattern": "^[\\x09\\x0A\\x0D\\x20-\\uD7FF\\uE000-\\uFFFD\\u10000-\\u10FFFF]+$",
+          "type": "string",
+          "description": "The name of the foreign key column"
+        },
+        "toTable": {
+          "pattern": "^[\\x09\\x0A\\x0D\\x20\\x23\\x2D\\x30-\\x39\\x40-\\x5A\\x5E-\\x5F\\x61-\\x7A\\x7E-\\uD7FF\\uE000-\\uFFFD\\u10000-\\u10FFFF]{1,100}$",
+          "type": "string",
+          "description": "The name of the primary key table"
+        },
+        "toColumn": {
+          "pattern": "^[\\x09\\x0A\\x0D\\x20-\\uD7FF\\uE000-\\uFFFD\\u10000-\\u10FFFF]+$",
+          "type": "string",
+          "description": "The name of the primary key column"
+        }
+      }
+    },
+    "Datasource": {
+      "description": "A Power BI data source",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "(Deprecated) The data source name. Available only for DirectQuery."
+        },
+        "connectionString": {
+          "type": "string",
+          "description": "(Deprecated) The data source connection string. Available only for DirectQuery."
+        },
+        "datasourceType": {
+          "type": "string",
+          "description": "The data source type"
+        },
+        "connectionDetails": {
+          "$ref": "#/definitions/DatasourceConnectionDetails"
+        },
+        "gatewayId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The bound gateway ID, which is empty when not bound to a gateway. When using a gateway cluster, the gateway ID refers to the primary (first) gateway in the cluster and is similar to the gateway cluster ID."
+        },
+        "datasourceId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The bound data source ID, which is empty when not bound to a gateway"
+        }
+      }
+    },
+    "DatasourceConnectionDetails": {
+      "description": "The Power BI data source connection details. See examples in [Get Datasources](/rest/api/power-bi/datasets/get-datasources#examples) or [Get Datasources In Group](/rest/api/power-bi/datasets/get-datasources-in-group#examples).",
+      "properties": {
+        "server": {
+          "type": "string",
+          "description": "The connection server"
+        },
+        "database": {
+          "type": "string",
+          "description": "The connection database"
+        },
+        "url": {
+          "type": "string",
+          "description": "The connection URL"
+        },
+        "path": {
+          "type": "string",
+          "description": "The connection path"
+        },
+        "kind": {
+          "type": "string",
+          "description": "The connection kind"
+        },
+        "account": {
+          "type": "string",
+          "description": "The connection account"
+        },
+        "domain": {
+          "type": "string",
+          "description": "The connection domain"
+        },
+        "emailAddress": {
+          "type": "string",
+          "description": "The connection email address"
+        },
+        "loginServer": {
+          "type": "string",
+          "description": "The connection login server"
+        },
+        "classInfo": {
+          "type": "string",
+          "description": "The connection class information"
+        }
+      }
+    },
+    "UpdateDatasetRequest": {
+      "description": "Update dataset request",
+      "properties": {
+        "targetStorageMode": {
+          "type": "string",
+          "description": "The dataset storage mode"
+        },
+        "queryScaleOutSettings": {
+          "$ref": "#/definitions/DatasetQueryScaleOutSettings"
+        }
+      }
+    },
+    "DatasetToDataflowLinksResponse": {
+      "description": "The OData response wrapper for a list of Power BI dataset to dataflow links",
+      "properties": {
+        "@odata.context": {
+          "type": "string",
+          "x-spotultra-name-semantics": "literal"
+        },
+        "value": {
+          "type": "array",
+          "description": "The dataset to dataflow links ",
+          "items": {
+            "$ref": "#/definitions/DatasetToDataflowLinkResponse"
+          }
+        }
+      }
+    },
+    "DatasetToDataflowLinkResponse": {
+      "description": "A Power BI dataset to dataflow link",
+      "properties": {
+        "datasetObjectId": {
+          "type": "string",
+          "description": "The dataset object ID"
+        },
+        "dataflowObjectId": {
+          "type": "string",
+          "description": "The dataflow object ID"
+        },
+        "workspaceObjectId": {
+          "type": "string",
+          "description": "The workspace object ID"
+        }
+      }
+    },
+    "semanticModel.SemanticModels": {
+      "description": "A list of semantic models.",
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "A list of semantic models.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/semanticModel.SemanticModel"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "semanticModel.SemanticModel": {
+      "description": "A semantic model object.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Item"
+        }
+      ]
+    },
+    "common.Item": {
+      "description": "An item object.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "id": {
+          "description": "The item ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "displayName": {
+          "description": "The item display name.",
+          "type": "string",
+          "readOnly": false
+        },
+        "description": {
+          "description": "The item description.",
+          "type": "string",
+          "readOnly": false
+        },
+        "type": {
+          "$ref": "#/definitions/common.ItemType"
+        },
+        "workspaceId": {
+          "description": "The workspace ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "folderId": {
+          "description": "The folder ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "tags": {
+          "description": "List of applied tags.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ItemTag"
+          },
+          "readOnly": true
+        },
+        "defaultIdentity": {
+          "$ref": "#/definitions/common.Principal"
+        },
+        "sensitivityLabel": {
+          "$ref": "#/definitions/common.SensitivityLabel"
+        },
+        "logicalId": {
+          "description": "The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        }
+      }
+    },
+    "common.ItemType": {
+      "description": "The type of the item. Additional item types may be added over time.",
+      "type": "string",
+      "enum": [
+        "Dashboard",
+        "Report",
+        "SemanticModel",
+        "PaginatedReport",
+        "Datamart",
+        "Lakehouse",
+        "Eventhouse",
+        "Environment",
+        "KQLDatabase",
+        "KQLQueryset",
+        "KQLDashboard",
+        "DataPipeline",
+        "Notebook",
+        "SparkJobDefinition",
+        "MLExperiment",
+        "MLModel",
+        "Warehouse",
+        "Eventstream",
+        "SQLEndpoint",
+        "MirroredWarehouse",
+        "MirroredDatabase",
+        "Reflex",
+        "GraphQLApi",
+        "MountedDataFactory",
+        "SQLDatabase",
+        "CopyJob",
+        "VariableLibrary",
+        "Dataflow",
+        "ApacheAirflowJob",
+        "WarehouseSnapshot",
+        "DigitalTwinBuilder",
+        "DigitalTwinBuilderFlow",
+        "MirroredAzureDatabricksCatalog",
+        "Map",
+        "AnomalyDetector",
+        "UserDataFunction",
+        "GraphModel",
+        "GraphQuerySet",
+        "SnowflakeDatabase",
+        "OperationsAgent",
+        "CosmosDBDatabase",
+        "Ontology",
+        "EventSchemaSet",
+        "DataAgent",
+        "MirroredCatalog",
+        "AppBackend",
+        "OrgApp",
+        "OrgAppAudience",
+        "DataBuildToolJob",
+        "AzureDatabricksStorage",
+        "PolicySet",
+        "Monitoring",
+        "DeploymentPlan",
+        "ShareSubscription",
+        "Share"
+      ],
+      "x-ms-enum": {
+        "name": "ItemType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Dashboard",
+            "description": "PowerBI dashboard."
+          },
+          {
+            "value": "Report",
+            "description": "PowerBI report."
+          },
+          {
+            "value": "SemanticModel",
+            "description": "PowerBI semantic model."
+          },
+          {
+            "value": "PaginatedReport",
+            "description": "PowerBI paginated report."
+          },
+          {
+            "value": "Datamart",
+            "description": "PowerBI datamart."
+          },
+          {
+            "value": "Lakehouse",
+            "description": "A lakehouse."
+          },
+          {
+            "value": "Eventhouse",
+            "description": "An eventhouse."
+          },
+          {
+            "value": "Environment",
+            "description": "An environment."
+          },
+          {
+            "value": "KQLDatabase",
+            "description": "A KQL database."
+          },
+          {
+            "value": "KQLQueryset",
+            "description": "A KQL queryset."
+          },
+          {
+            "value": "KQLDashboard",
+            "description": "A KQL dashboard."
+          },
+          {
+            "value": "DataPipeline",
+            "description": "A data pipeline."
+          },
+          {
+            "value": "Notebook",
+            "description": "A notebook."
+          },
+          {
+            "value": "SparkJobDefinition",
+            "description": "A spark job definition."
+          },
+          {
+            "value": "MLExperiment",
+            "description": "A machine learning experiment."
+          },
+          {
+            "value": "MLModel",
+            "description": "A machine learning model."
+          },
+          {
+            "value": "Warehouse",
+            "description": "A warehouse."
+          },
+          {
+            "value": "Eventstream",
+            "description": "An eventstream."
+          },
+          {
+            "value": "SQLEndpoint",
+            "description": "An SQL endpoint."
+          },
+          {
+            "value": "MirroredWarehouse",
+            "description": "A mirrored warehouse."
+          },
+          {
+            "value": "MirroredDatabase",
+            "description": "A mirrored database."
+          },
+          {
+            "value": "Reflex",
+            "description": "A Reflex."
+          },
+          {
+            "value": "GraphQLApi",
+            "description": "An API for GraphQL item."
+          },
+          {
+            "value": "MountedDataFactory",
+            "description": "A MountedDataFactory."
+          },
+          {
+            "value": "ApacheAirflowJob",
+            "description": "An ApacheAirflowJob."
+          },
+          {
+            "value": "SQLDatabase",
+            "description": "A SQLDatabase."
+          },
+          {
+            "value": "CopyJob",
+            "description": "A Copy job."
+          },
+          {
+            "value": "VariableLibrary",
+            "description": "A VariableLibrary."
+          },
+          {
+            "value": "MirroredAzureDatabricksCatalog",
+            "description": "A mirrored azure databricks catalog."
+          },
+          {
+            "value": "Dataflow",
+            "description": "A Dataflow."
+          },
+          {
+            "value": "WarehouseSnapshot",
+            "description": "A Warehouse snapshot."
+          },
+          {
+            "value": "DigitalTwinBuilder",
+            "description": "A DigitalTwinBuilder."
+          },
+          {
+            "value": "DigitalTwinBuilderFlow",
+            "description": "A Digital Twin Builder Flow."
+          },
+          {
+            "value": "AnomalyDetector",
+            "description": "An Anomaly Detector."
+          },
+          {
+            "value": "Map",
+            "description": "A Map."
+          },
+          {
+            "value": "Ontology",
+            "description": "An Ontology."
+          },
+          {
+            "value": "UserDataFunction",
+            "description": "A User Data Function."
+          },
+          {
+            "value": "GraphModel",
+            "description": "A GraphModel."
+          },
+          {
+            "value": "GraphQuerySet",
+            "description": "A Graph QuerySet."
+          },
+          {
+            "value": "SnowflakeDatabase",
+            "description": "A Snowflake Database to store Iceberg tables created from Snowflake account."
+          },
+          {
+            "value": "OperationsAgent",
+            "description": "A OperationsAgent."
+          },
+          {
+            "value": "CosmosDBDatabase",
+            "description": "A Cosmos DB Database."
+          },
+          {
+            "value": "EventSchemaSet",
+            "description": "An EventSchemaSet."
+          },
+          {
+            "value": "DataAgent",
+            "description": "A DataAgent."
+          },
+          {
+            "value": "MirroredCatalog",
+            "description": "A MirroredCatalog."
+          },
+          {
+            "value": "PolicySet",
+            "description": "A PolicySet."
+          },
+          {
+            "value": "AppBackend",
+            "description": "An AppBackend."
+          },
+          {
+            "value": "OrgApp",
+            "description": "An Org App."
+          },
+          {
+            "value": "OrgAppAudience",
+            "description": "An Org App Audience."
+          },
+          {
+            "value": "DataBuildToolJob",
+            "description": "A DataBuildToolJob."
+          },
+          {
+            "value": "AzureDatabricksStorage",
+            "description": "A OneLake-backed storage item for Azure Databricks."
+          },
+          {
+            "value": "Monitoring",
+            "description": "A Monitoring item."
+          },
+          {
+            "value": "DeploymentPlan",
+            "description": "A Deployment plan."
+          },
+          {
+            "value": "ShareSubscription",
+            "description": "A Share Subscription."
+          },
+          {
+            "value": "Share",
+            "description": "A share."
+          }
+        ]
+      },
+      "readOnly": false
+    },
+    "common.ItemTag": {
+      "type": "object",
+      "description": "Represents a tag applied on an item.",
+      "required": [
+        "id",
+        "displayName"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.AppliedTag"
+        }
+      ]
+    },
+    "common.AppliedTag": {
+      "type": "object",
+      "description": "Represents an applied tag.",
+      "required": [
+        "id",
+        "displayName"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The tag ID.",
+          "format": "uuid"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The name of the tag."
+        }
+      }
+    },
+    "common.Principal": {
+      "description": "Represents an identity or a Microsoft Entra group.",
+      "type": "object",
+      "required": [
+        "id",
+        "type"
+      ],
+      "discriminator": "type",
+      "properties": {
+        "id": {
+          "description": "The principal's ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": false
+        },
+        "displayName": {
+          "description": "The principal's display name.",
+          "type": "string",
+          "readOnly": true
+        },
+        "type": {
+          "$ref": "#/definitions/common.PrincipalType"
+        }
+      }
+    },
+    "common.PrincipalType": {
+      "description": "The type of the principal. Additional principal types may be added over time.",
+      "type": "string",
+      "enum": [
+        "User",
+        "ServicePrincipal",
+        "Group",
+        "ServicePrincipalProfile",
+        "EntireTenant"
+      ],
+      "x-ms-enum": {
+        "name": "PrincipalType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "User",
+            "description": "Principal is a Microsoft Entra user principal."
+          },
+          {
+            "value": "ServicePrincipal",
+            "description": "Principal is a Microsoft Entra service principal."
+          },
+          {
+            "value": "Group",
+            "description": "Principal is a security group."
+          },
+          {
+            "value": "ServicePrincipalProfile",
+            "description": "Principal is a service principal profile."
+          },
+          {
+            "value": "EntireTenant",
+            "description": "Principal represents all tenant users."
+          }
+        ]
+      },
+      "readOnly": false
+    },
+    "common.EntireTenantPrincipal": {
+      "description": "Represents a tenant principal",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "x-ms-discriminator-value": "EntireTenant"
+    },
+    "common.GroupPrincipal": {
+      "description": "Represents a security group.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "groupDetails": {
+          "$ref": "#/definitions/common.GroupDetails"
+        }
+      },
+      "x-ms-discriminator-value": "Group"
+    },
+    "common.GroupDetails": {
+      "description": "Group specific details. Applicable when the principal type is `Group`.",
+      "type": "object",
+      "properties": {
+        "groupType": {
+          "$ref": "#/definitions/common.GroupType"
+        }
+      }
+    },
+    "common.GroupType": {
+      "description": "The type of the group. Additional group types may be added over time.",
+      "type": "string",
+      "enum": [
+        "Unknown",
+        "SecurityGroup",
+        "DistributionList"
+      ],
+      "x-ms-enum": {
+        "name": "GroupType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Unknown",
+            "description": "Principal group type is unknown."
+          },
+          {
+            "value": "SecurityGroup",
+            "description": "Principal is a security group."
+          },
+          {
+            "value": "DistributionList",
+            "description": "Principal is a distribution list."
+          }
+        ]
+      }
+    },
+    "common.ServicePrincipalPrincipal": {
+      "description": "Represents a Microsoft Entra service principal.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "servicePrincipalDetails": {
+          "$ref": "#/definitions/common.ServicePrincipalDetails"
+        }
+      },
+      "x-ms-discriminator-value": "ServicePrincipal"
+    },
+    "common.ServicePrincipalDetails": {
+      "description": "Service principal specific details. Applicable when the principal type is `ServicePrincipal`.",
+      "type": "object",
+      "properties": {
+        "aadAppId": {
+          "description": "The service principal's Microsoft Entra AppId.",
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "common.ServicePrincipalProfilePrincipal": {
+      "description": "Represents a service principal profile.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "servicePrincipalProfileDetails": {
+          "$ref": "#/definitions/common.ServicePrincipalProfileDetails"
+        }
+      },
+      "x-ms-discriminator-value": "ServicePrincipalProfile"
+    },
+    "common.ServicePrincipalProfileDetails": {
+      "description": "Service principal profile details. Applicable when the principal type is `ServicePrincipalProfile`.",
+      "type": "object",
+      "properties": {
+        "parentPrincipal": {
+          "$ref": "#/definitions/common.Principal"
+        }
+      }
+    },
+    "common.UserPrincipal": {
+      "description": "Represents a Microsoft Entra user principal.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "userDetails": {
+          "$ref": "#/definitions/common.UserDetails"
+        }
+      },
+      "x-ms-discriminator-value": "User"
+    },
+    "common.UserDetails": {
+      "description": "User principal specific details. Applicable when the principal type is `User`.",
+      "type": "object",
+      "properties": {
+        "userPrincipalName": {
+          "description": "The user principal name.",
+          "type": "string"
+        }
+      }
+    },
+    "common.SensitivityLabel": {
+      "type": "object",
+      "description": "Represents a sensitivity label applied to an item.",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The sensitivity label ID.",
+          "format": "uuid"
+        }
+      }
+    },
+    "common.PaginatedResponse": {
+      "properties": {
+        "continuationToken": {
+          "type": "string",
+          "description": "The token for the next result set batch. If there are no more records, it's removed from the response."
+        },
+        "continuationUri": {
+          "type": "string",
+          "description": "The URI of the next result set batch. If there are no more records, it's removed from the response."
+        }
+      }
+    },
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "$ref": "#/definitions/common.ErrorRelatedResource"
+        },
+        "parameters": {
+          "description": "Structured parameters providing additional machine-readable context about the error.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorParameter"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "semanticModel.CreateSemanticModelRequest": {
+      "description": "Create semantic model request payload.",
+      "required": [
+        "displayName"
+      ],
+      "properties": {
+        "displayName": {
+          "description": "The semantic model display name. The display name must follow naming rules according to item type.",
+          "type": "string",
+          "readOnly": false
+        },
+        "description": {
+          "description": "The semantic model description. Maximum length is 256 characters.",
+          "type": "string",
+          "readOnly": false
+        },
+        "folderId": {
+          "description": "The folder ID. If not specified or null, the semantic model is created with the workspace as its folder.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": false
+        },
+        "definition": {
+          "$ref": "#/definitions/semanticModel.SemanticModelDefinition",
+          "description": "The semantic model public definition. Use `definition` or `creationPayload`. You can't use both at the same time."
+        },
+        "sensitivityLabelSettings": {
+          "$ref": "#/definitions/common.SensitivityLabelSettings"
+        },
+        "creationPayload": {
+          "description": "The creation payload for creating a semantic model without a full definition. Provide OneLake table URLs to create a DirectLake model, or omit both `definition` and `creationPayload` to create an empty semantic model. Use `definition` or `creationPayload`. You can't use both at the same time.",
+          "$ref": "#/definitions/semanticModel.SemanticModelCreationPayload",
+          "readOnly": false
+        }
+      }
+    },
+    "semanticModel.SemanticModelDefinition": {
+      "description": "Semantic model public definition object. Refer to this [article](/rest/api/fabric/articles/item-management/definitions/semantic-model-definition) for more details on the structure of the Semantic model definition.",
+      "type": "object",
+      "required": [
+        "parts"
+      ],
+      "properties": {
+        "format": {
+          "description": "The format of the semantic model definition.",
+          "type": "string",
+          "readOnly": false
+        },
+        "parts": {
+          "description": "A list of definition parts.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/semanticModel.SemanticModelDefinitionPart"
+          },
+          "readOnly": false
+        }
+      }
+    },
+    "semanticModel.SemanticModelDefinitionPart": {
+      "description": "Semantic model definition part object.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "The semantic model part path.",
+          "type": "string",
+          "readOnly": false
+        },
+        "payload": {
+          "description": "The semantic model part payload.",
+          "type": "string",
+          "readOnly": false
+        },
+        "payloadType": {
+          "$ref": "#/definitions/common.PayloadType"
+        }
+      }
+    },
+    "common.PayloadType": {
+      "description": "The type of the definition part payload. Additional payload types may be added over time.",
+      "type": "string",
+      "enum": [
+        "InlineBase64"
+      ],
+      "x-ms-enum": {
+        "name": "PayloadType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "InlineBase64",
+            "description": "Inline Base 64."
+          }
+        ]
+      },
+      "readOnly": false
+    },
+    "common.SensitivityLabelSettings": {
+      "description": "The sensitivity label settings.",
+      "type": "object",
+      "required": [
+        "labelId"
+      ],
+      "properties": {
+        "labelId": {
+          "description": "The sensitivity label ID.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "sensitivityLabelApplyStrategy": {
+          "$ref": "#/definitions/common.SensitivityLabelApplyStrategy"
+        }
+      }
+    },
+    "common.SensitivityLabelApplyStrategy": {
+      "description": "The strategy for applying the sensitivity label. The default value is ApplyOrFail. Additional types may be added over time.",
+      "type": "string",
+      "enum": [
+        "ApplyOrFail",
+        "Ignore"
+      ],
+      "x-ms-enum": {
+        "name": "SensitivityLabelApplyStrategy",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "ApplyOrFail",
+            "description": "Apply the sensitivity label or fail the operation if it cannot be applied."
+          },
+          {
+            "value": "Ignore",
+            "description": "Ignore the sensitivity label if it cannot be applied and proceed with the operation without applying the label."
+          }
+        ]
+      }
+    },
+    "semanticModel.UpdateSemanticModelRequest": {
+      "description": "Update semantic model request.",
+      "properties": {
+        "displayName": {
+          "description": "The semantic model display name. The display name must follow naming rules according to item type.",
+          "type": "string",
+          "readOnly": false
+        },
+        "description": {
+          "description": "The semantic model description. Maximum length is 256 characters.",
+          "type": "string",
+          "readOnly": false
+        }
+      }
+    },
+    "semanticModel.SemanticModelDefinitionResponse": {
+      "description": "Semantic model public definition response.",
+      "required": [
+        "definition"
+      ],
+      "properties": {
+        "definition": {
+          "$ref": "#/definitions/semanticModel.SemanticModelDefinition"
+        }
+      }
+    },
+    "semanticModel.UpdateSemanticModelDefinitionRequest": {
+      "description": "Update semantic model public definition request payload.",
+      "required": [
+        "definition"
+      ],
+      "properties": {
+        "definition": {
+          "$ref": "#/definitions/semanticModel.SemanticModelDefinition"
+        },
+        "options": {
+          "description": "Options for the semantic model whose definition is being updated.",
+          "$ref": "#/definitions/semanticModel.SemanticModelDefinitionOptions",
+          "readOnly": false
+        }
+      }
+    },
+    "semanticModel.BindSemanticModelConnectionRequest": {
+      "description": "The payload of a bindConnection request to bind a data source reference of a semantic model to a data connection.",
+      "required": [
+        "connectionBinding"
+      ],
+      "properties": {
+        "connectionBinding": {
+          "$ref": "#/definitions/semanticModel.ConnectionBinding"
+        }
+      }
+    },
+    "semanticModel.ConnectionBinding": {
+      "description": "The details of the connection binding.",
+      "required": [
+        "connectionDetails"
+      ],
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The object ID of the connection.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "connectivityType": {
+          "$ref": "#/definitions/connections.ConnectivityType"
+        },
+        "connectionDetails": {
+          "$ref": "#/definitions/connections.ListConnectionDetails"
+        }
+      }
+    },
+    "connections.ConnectivityType": {
+      "type": "string",
+      "description": "The connectivity type of the connection. Additional connectivity types may be added over time.",
+      "enum": [
+        "ShareableCloud",
+        "PersonalCloud",
+        "OnPremisesGateway",
+        "OnPremisesGatewayPersonal",
+        "VirtualNetworkGateway",
+        "StreamingVirtualNetworkGateway",
+        "Automatic",
+        "None"
+      ],
+      "x-ms-enum": {
+        "name": "ConnectivityType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "ShareableCloud",
+            "description": "The connection connects through the cloud and can be shared with others."
+          },
+          {
+            "value": "PersonalCloud",
+            "description": "The connection connects through the cloud and cannot be shared with others."
+          },
+          {
+            "value": "OnPremisesGateway",
+            "description": "The connection connects through an on-premises data gateway."
+          },
+          {
+            "value": "OnPremisesGatewayPersonal",
+            "description": "The connection connects through a personal on-premises data gateway."
+          },
+          {
+            "value": "VirtualNetworkGateway",
+            "description": "The connection connects through a virtual network data gateway."
+          },
+          {
+            "value": "StreamingVirtualNetworkGateway",
+            "description": "The connection connects through a streaming virtual network data gateway."
+          },
+          {
+            "value": "Automatic",
+            "description": "The connection connects through the cloud using an implicit data connection. This option is only available for specific scenarios like semantic models that use Single Sign-On (SSO).”"
+          },
+          {
+            "value": "None",
+            "description": "The connection is not bound"
+          }
+        ]
+      }
+    },
+    "connections.ListConnectionDetails": {
+      "required": [
+        "path"
+      ],
+      "type": "object",
+      "description": "The connection details output for list operations.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.ConnectionDetails"
+        }
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "The path of the connection. "
+        }
+      }
+    },
+    "connections.ConnectionDetails": {
+      "required": [
+        "type"
+      ],
+      "type": "object",
+      "description": "The base object of connection details.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "The type of the connection."
+        }
+      }
+    },
+    "common.ErrorParameter": {
+      "description": "A structured parameter providing additional machine-readable context about an error.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The parameter identifier.",
+          "readOnly": true
+        },
+        "value": {
+          "type": "string",
+          "description": "The parameter value.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human-readable description of the parameter's meaning.",
+          "readOnly": true
+        }
+      }
+    },
+    "semanticModel.SemanticModelCreationPayload": {
+      "description": "Creation payload for creating a semantic model without a definition.",
+      "type": "object",
+      "required": [
+        "oneLakeTables"
+      ],
+      "properties": {
+        "oneLakeTables": {
+          "description": "A list of OneLake table URLs to connect the semantic model to (maximum 100). Each URL must follow one of two formats: `https://onelake.dfs.fabric.microsoft.com/{workspaceId}/{dataItemId}/Tables/{tableName}` for a table in the default `dbo` schema, or `https://onelake.dfs.fabric.microsoft.com/{workspaceId}/{dataItemId}/Tables/{schemaName}/{tableName}` for a table in an explicit custom schema. URLs may reference different workspaces and data items, and a single request may mix default-schema and custom-schema URLs. The system infers table names and columns from the OneLake source.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          },
+          "readOnly": false
+        }
+      }
+    },
+    "semanticModel.SemanticModelDefinitionOptions": {
+      "description": "Options that apply when creating a semantic model with a definition or updating a semantic model's definition.",
+      "type": "object",
+      "properties": {
+        "allowPurgeData": {
+          "description": "Whether to allow purging the semantic model's existing data when applying the updated definition. Some definition changes require existing data to be cleared; set this to true to allow those changes to proceed, in which case any data that can't be retained under the new definition is purged. After the operation completes, refresh the semantic model to reload the data. Default value is false.",
+          "type": "boolean",
+          "readOnly": false
+        }
+      }
+    }
+  }
+}

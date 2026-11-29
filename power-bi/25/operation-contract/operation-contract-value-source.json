@@ -1,0 +1,271 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "25",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "tenant",
+      "paging": {
+        "by": "offset",
+        "top": "query_parameters:$top",
+        "skip": "query_parameters:$skip"
+      },
+      "show": [
+        "response:value[].name"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].configuredBy",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].createdDate",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].ContentProviderType",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].upstreamDataflows[].targetDataflowId",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/21",
+            "collection": "/v1.0/myorg/admin/dataflows",
+            "scope": "tenant",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].name",
+            "match_on": [
+              "response:value[].name",
+              "response:value[].modelUrl",
+              "response:value[].configuredBy"
+            ],
+            "paging": {
+              "by": "offset",
+              "top": "query_parameters:$top",
+              "skip": "query_parameters:$skip"
+            },
+            "basis": "ruling:CR-ARRAY-UPSTREAM-DATAFLOW-ADMIN"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].upstreamDataflows[].groupId",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/28",
+            "collection": "/v1.0/myorg/admin/groups",
+            "scope": "tenant",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].name",
+            "match_on": [
+              "response:value[].name",
+              "response:value[].logAnalyticsWorkspace.resourceGroup",
+              "response:value[].logAnalyticsWorkspace.resourceName",
+              "response:value[].state"
+            ],
+            "paging": {
+              "by": "offset",
+              "top": "query_parameters:$top",
+              "skip": "query_parameters:$skip",
+              "page_size": 5000
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].createReportEmbedURL",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].qnaEmbedURL",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].webUrl",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].isEffectiveIdentityRequired",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].isEffectiveIdentityRolesRequired",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].isOnPremGatewayRequired",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].Encryption.EncryptionStatus",
+          "compare": "fixed_values",
+          "enum_ref": 185,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].addRowsAPIEnabled",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].isRefreshable",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].isInPlaceSharingEnabled",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].targetStorageMode",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].workspaceId",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/28",
+            "collection": "/v1.0/myorg/admin/groups",
+            "scope": "tenant",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].name",
+            "match_on": [
+              "response:value[].name",
+              "response:value[].logAnalyticsWorkspace.resourceGroup",
+              "response:value[].logAnalyticsWorkspace.resourceName",
+              "response:value[].state"
+            ],
+            "paging": {
+              "by": "offset",
+              "top": "query_parameters:$top",
+              "skip": "query_parameters:$skip",
+              "page_size": 5000
+            },
+            "basis": "ruling:CR-PBI-ADMIN-WORKSPACE"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].queryScaleOutSettings.autoSyncReadOnlyReplicas",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].queryScaleOutSettings.maxReadOnlyReplicas",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].id",
+          "compare": "child_list",
+          "child": {
+            "operation": "power-bi/26",
+            "records": "response:value[]",
+            "context": [
+              {
+                "input": "path_parameters:datasetId",
+                "from_member": "response:value[].id"
+              }
+            ]
+          },
+          "applied": "after-reading",
+          "basis": "rule:child-list"
+        },
+        {
+          "member": "response:value[].id",
+          "compare": "child_list",
+          "child": {
+            "operation": "power-bi/27",
+            "records": "response:value[]",
+            "context": [
+              {
+                "input": "path_parameters:datasetId",
+                "from_member": "response:value[].id"
+              }
+            ]
+          },
+          "applied": "after-reading",
+          "basis": "rule:child-list"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "query_parameters:$filter",
+      "required": false,
+      "kind": "option",
+      "basis": "ruling:N-Q-OPTIONS",
+      "reason": "Expansion, filtering, selection, ordering, result limits, definition format and included extras shape what this call returns; the caller chooses them from the goal. No operation supplies them."
+    },
+    {
+      "member": "query_parameters:$top",
+      "required": false,
+      "kind": "runtime",
+      "source": {
+        "handled_by": "offset-paging"
+      },
+      "basis": "rule:offset-paging"
+    },
+    {
+      "member": "query_parameters:$skip",
+      "required": false,
+      "kind": "runtime",
+      "source": {
+        "handled_by": "offset-paging"
+      },
+      "basis": "rule:offset-paging"
+    }
+  ]
+}

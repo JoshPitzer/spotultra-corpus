@@ -1,0 +1,239 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "692",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "caller",
+      "paging": {
+        "by": "continuation",
+        "uri": "response:continuationUri",
+        "token": "response:continuationToken",
+        "token_query_parameter": "continuationToken"
+      },
+      "show": [
+        "response:value[].displayName"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].isSelected",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].displayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].type",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].dataType",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].hasSubElements",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].state",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].indexState",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].lastSyncDateTime",
+          "compare": "date",
+          "basis": "ruling:ST-TIME-AS-TEXT",
+          "reason": "A timestamp declared as plain text ('The last sync date time in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.', 'Job start time in UTC') never equals the date a person states, so whole-value equality gives a wrongly empty set; it is compared as a date.",
+          "applied": "after-reading"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:dataAgentId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/183",
+        "collection": "/v1/workspaces/{workspaceId}/dataAgents",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/184",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:datasourceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/690",
+        "collection": "/v1/workspaces/{workspaceId}/dataAgents/{dataAgentId}/staging/datasources",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].type",
+          "response:value[].itemReference.variableReference",
+          "response:value[].lakehouseReference.variableReference"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          },
+          {
+            "input": "path_parameters:dataAgentId",
+            "from": "path_parameters:dataAgentId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/700",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              },
+              {
+                "input": "path_parameters:dataAgentId",
+                "from_producer": "path_parameters:dataAgentId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "query_parameters:rootId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/692",
+        "collection": "/v1/workspaces/{workspaceId}/dataAgents/{dataAgentId}/staging/datasources/{datasourceId}/elements",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].type",
+          "response:value[].dataType",
+          "response:value[].state",
+          "response:value[].indexState"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          },
+          {
+            "input": "path_parameters:dataAgentId",
+            "from": "path_parameters:dataAgentId"
+          },
+          {
+            "input": "path_parameters:datasourceId",
+            "from": "path_parameters:datasourceId"
+          }
+        ]
+      },
+      "basis": "ruling:M-DATA-AGENT-ELEMENTS-ROOT-STAGING",
+      "reason": "The root narrows this same elements list to one element's subtree; an earlier call of the list without rootId returns the element ids, so the first call never needs the value it supplies."
+    }
+  ]
+}

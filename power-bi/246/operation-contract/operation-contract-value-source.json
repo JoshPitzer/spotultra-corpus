@@ -1,0 +1,146 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "246",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:groupId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/132",
+        "collection": "/v1.0/myorg/groups",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].logAnalyticsWorkspace.resourceGroup",
+          "response:value[].logAnalyticsWorkspace.resourceName"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/133",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:groupUserAccessRight",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 232
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:emailAddress",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:displayName",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:identifier",
+      "required": true,
+      "kind": "person",
+      "accepts": [
+        {
+          "form": "user-principal-name",
+          "when": "the principal is a user",
+          "from": "person"
+        },
+        {
+          "form": "microsoft-entra-object-id",
+          "when": "the principal is a group, service principal or app",
+          "from": "gap",
+          "gap": "external:microsoft-entra"
+        }
+      ],
+      "basis": "ruling:N-B-PBI-IDENTIFIER",
+      "reason": "A Power BI principal identifier takes a user's principal name or a non-user principal's object id: the Principal schema says 'For principal type User, provide the UPN. Otherwise provide the object ID', and the group-user operations' evidence adds users by email address. A person can give a user's sign-in name; a group's or app's object id is an Entra id no corpus operation lists."
+    },
+    {
+      "member": "body:graphId",
+      "required": false,
+      "kind": "gap",
+      "gap": "external:microsoft-entra",
+      "basis": "ruling:N-B-ENTRA",
+      "reason": "The value is a Microsoft Entra object, application, tenant or principal id. Entra directory objects are not owned by any operation in this corpus, and none of these inputs accepts a sign-in name instead."
+    },
+    {
+      "member": "body:userType",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:principalType",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 241
+      },
+      "basis": "rule:enum-ref",
+      "meanings": {
+        "App": [
+          "Service principal type"
+        ],
+        "User": [
+          "person",
+          "people"
+        ]
+      }
+    },
+    {
+      "member": "body:profile.id",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/268",
+        "collection": "/v1.0/myorg/profiles",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/269",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "ruling:R-PROFILE",
+      "reason": "A profile id identifies a Power BI service principal profile; the profiles collection lists them."
+    },
+    {
+      "member": "body:profile.displayName",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    }
+  ]
+}

@@ -1,0 +1,223 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "105",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:workspaces[]",
+      "scope": "tenant",
+      "paging": {
+        "by": "continuation",
+        "uri": "response:continuationUri",
+        "token": "response:continuationToken",
+        "token_query_parameter": "continuationToken"
+      },
+      "show": [
+        "response:workspaces[].name"
+      ],
+      "conditions": [
+        {
+          "member": "response:workspaces[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:workspaces[].type",
+          "compare": "fixed_values",
+          "enum_ref": 15,
+          "filter": {
+            "input": "query_parameters:type"
+          },
+          "applied": "filter"
+        },
+        {
+          "member": "response:workspaces[].state",
+          "compare": "fixed_values",
+          "enum_ref": 227,
+          "filter": {
+            "input": "query_parameters:state"
+          },
+          "applied": "filter"
+        },
+        {
+          "member": "response:workspaces[].capacityId",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/9",
+            "collection": "/v1.0/myorg/admin/capacities",
+            "scope": "tenant",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName",
+              "response:value[].sku",
+              "response:value[].region"
+            ],
+            "paging": {
+              "by": "none"
+            },
+            "basis": "ruling:R-CAPACITY-ADMIN"
+          },
+          "filter": {
+            "input": "query_parameters:capacityId"
+          },
+          "applied": "filter"
+        },
+        {
+          "member": "response:workspaces[].domainId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/62",
+            "collection": "/v1/admin/domains",
+            "scope": "tenant",
+            "records": "response:domains[]",
+            "identity": "response:domains[].id",
+            "name": "response:domains[].displayName",
+            "match_on": [
+              "response:domains[].displayName"
+            ],
+            "paging": {
+              "by": "none"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:workspaces[].tags[].id",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/93",
+            "collection": "/v1/admin/tags",
+            "scope": "tenant",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "basis": "ruling:R-FABRIC-TAG-ELEMENT-ADMIN"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:workspaces[].tags[].displayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:workspaces[].encryption.previousStatus",
+          "compare": "fixed_values",
+          "enum_ref": 228,
+          "meanings": {
+            "DisableInProgress": [
+              "Workspace encryption is disabling"
+            ],
+            "EnableInProgress": [
+              "Workspace encryption is enabling"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:workspaces[].encryption.status",
+          "compare": "fixed_values",
+          "enum_ref": 228,
+          "meanings": {
+            "DisableInProgress": [
+              "Workspace encryption is disabling"
+            ],
+            "EnableInProgress": [
+              "Workspace encryption is enabling"
+            ]
+          },
+          "filter": {
+            "input": "query_parameters:encryptionStatus"
+          },
+          "applied": "filter"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "query_parameters:type",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 15
+      },
+      "basis": "rule:list-filter-enum(response:workspaces[].type)"
+    },
+    {
+      "member": "query_parameters:capacityId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/9",
+        "collection": "/v1.0/myorg/admin/capacities",
+        "scope": "tenant",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].sku",
+          "response:value[].region"
+        ],
+        "paging": {
+          "by": "none"
+        }
+      },
+      "basis": "ruling:R-CAPACITY-ADMIN",
+      "reason": "A capacity id on a tenant-wide Fabric admin operation names any capacity in the tenant. Fabric has no admin capacity list; power-bi/9 is the tenant-wide list of the same capacities, which fabric/1's own disambiguation names as the choice for a Fabric administrator who needs every capacity in the tenant."
+    },
+    {
+      "member": "query_parameters:name",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "query_parameters:state",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 227
+      },
+      "basis": "rule:list-filter-enum(response:workspaces[].state)"
+    },
+    {
+      "member": "query_parameters:encryptionStatus",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 228
+      },
+      "basis": "rule:list-filter-enum(response:workspaces[].encryption.status)",
+      "meanings": {
+        "DisableInProgress": [
+          "Workspace encryption is disabling"
+        ],
+        "EnableInProgress": [
+          "Workspace encryption is enabling"
+        ]
+      }
+    },
+    {
+      "member": "query_parameters:include",
+      "required": false,
+      "kind": "option",
+      "basis": "ruling:N-Q-OPTIONS",
+      "reason": "Expansion, filtering, selection, ordering, result limits, definition format and included extras shape what this call returns; the caller chooses them from the goal. No operation supplies them."
+    }
+  ]
+}

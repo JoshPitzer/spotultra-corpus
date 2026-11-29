@@ -1,0 +1,55 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "93",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "tenant",
+      "paging": {
+        "by": "continuation",
+        "uri": "response:continuationUri",
+        "token": "response:continuationToken",
+        "token_query_parameter": "continuationToken"
+      },
+      "show": [
+        "response:value[].displayName"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].displayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].scope.type",
+          "compare": "fixed_values",
+          "enum_ref": 151,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].scope.domainId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/62",
+            "collection": "/v1/admin/domains",
+            "scope": "tenant",
+            "records": "response:domains[]",
+            "identity": "response:domains[].id",
+            "name": "response:domains[].displayName",
+            "match_on": [
+              "response:domains[].displayName"
+            ],
+            "paging": {
+              "by": "none"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        }
+      ]
+    }
+  ],
+  "members": []
+}

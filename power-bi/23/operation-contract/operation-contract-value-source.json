@@ -1,0 +1,33 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "23",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:dataflowId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/21",
+        "collection": "/v1.0/myorg/admin/dataflows",
+        "scope": "tenant",
+        "records": "response:value[]",
+        "identity": "response:value[].objectId",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].modelUrl",
+          "response:value[].configuredBy"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip"
+        }
+      },
+      "basis": "ruling:C-PBI-ADMIN-DATAFLOWS",
+      "reason": "Power BI dataflows carry their identity in objectId, not id."
+    }
+  ]
+}

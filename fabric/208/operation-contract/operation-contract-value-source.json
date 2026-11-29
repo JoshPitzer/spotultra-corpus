@@ -1,0 +1,237 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "208",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "caller",
+      "paging": {
+        "by": "continuation",
+        "uri": "response:continuationUri",
+        "token": "response:continuationToken",
+        "token_query_parameter": "continuationToken"
+      },
+      "show": [
+        "response:value[].id",
+        "response:value[].enabled",
+        "response:value[].configuration.type",
+        "response:value[].owner.type",
+        "response:value[].configuration.occurrence.occurrenceType",
+        "response:value[].configuration.occurrence.weekIndex",
+        "response:value[].configuration.occurrence.weekday",
+        "response:value[].owner.groupDetails.groupType",
+        "response:value[].configuration.localTimeZoneId",
+        "response:value[].owner.displayName",
+        "response:value[].owner.userDetails.userPrincipalName"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].enabled",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].createdDateTime",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].configuration.type",
+          "compare": "fixed_values",
+          "enum_ref": 44,
+          "meanings": {
+            "Cron": [
+              "Triggers a job periodically"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].configuration.startDateTime",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].configuration.endDateTime",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].configuration.localTimeZoneId",
+          "compare": "value",
+          "basis": "ruling:CR-TIME-ZONE",
+          "reason": "A schedule's time zone id is a Windows time zone name, compared as a value; it names no listed resource.",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].owner.id",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-entra",
+            "basis": "ruling:CR-SCHEDULE-OWNER"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].owner.displayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].owner.type",
+          "compare": "fixed_values",
+          "enum_ref": 21,
+          "meanings": {
+            "User": [
+              "person",
+              "people"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].configuration.interval",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].configuration.times[]",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].configuration.occurrence.occurrenceType",
+          "compare": "fixed_values",
+          "enum_ref": 385,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].configuration.recurrence",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].configuration.occurrence.dayOfMonth",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].configuration.occurrence.weekIndex",
+          "compare": "fixed_values",
+          "enum_ref": 386,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].configuration.occurrence.weekday",
+          "compare": "fixed_values",
+          "enum_ref": 152,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].configuration.weekdays[]",
+          "compare": "fixed_values",
+          "enum_ref": 152,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].owner.groupDetails.groupType",
+          "compare": "fixed_values",
+          "enum_ref": 379,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].owner.servicePrincipalDetails.aadAppId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-entra",
+            "basis": "ruling:N-B-ENTRA"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].owner.userDetails.userPrincipalName",
+          "compare": "value",
+          "applied": "after-reading"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:dataPipelineId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/199",
+        "collection": "/v1/workspaces/{workspaceId}/dataPipelines",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/200",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    }
+  ]
+}

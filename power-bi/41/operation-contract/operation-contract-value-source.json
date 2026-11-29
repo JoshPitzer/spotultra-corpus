@@ -1,0 +1,99 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "41",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:groupId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/28",
+        "collection": "/v1.0/myorg/admin/groups",
+        "scope": "tenant",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].logAnalyticsWorkspace.resourceGroup",
+          "response:value[].logAnalyticsWorkspace.resourceName",
+          "response:value[].state"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip",
+          "page_size": 5000
+        }
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:user",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/39",
+        "collection": "/v1.0/myorg/admin/groups/{groupId}/users",
+        "scope": "tenant",
+        "records": "response:value[]",
+        "identity": "response:value[].identifier",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].emailAddress",
+          "response:value[].identifier",
+          "response:value[].userType"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "path_parameters:groupId"
+          }
+        ]
+      },
+      "basis": "ruling:C-PBI-ADMIN-GROUP-USERS",
+      "reason": "A workspace user is addressed by its identifier (principal name or object id); the workspace users list returns it."
+    },
+    {
+      "member": "query_parameters:profileId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/49",
+        "collection": "/v1.0/myorg/admin/profiles",
+        "scope": "tenant",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip",
+          "page_size": 5000
+        }
+      },
+      "basis": "rule:identity-name-owner"
+    },
+    {
+      "member": "query_parameters:isGroup",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    }
+  ]
+}

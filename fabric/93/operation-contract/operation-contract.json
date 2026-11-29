@@ -1,0 +1,94 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "93",
+  "operation": "Tags_ListTags",
+  "method": "GET",
+  "path": "/v1/admin/tags",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "value",
+            "type": "array",
+            "always_present": true,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "id",
+                  "type": "string",
+                  "always_present": true,
+                  "format": "uuid"
+                },
+                {
+                  "name": "displayName",
+                  "type": "string",
+                  "always_present": true
+                },
+                {
+                  "name": "scope.type",
+                  "type": "string",
+                  "always_present": true,
+                  "enum_ref": 151
+                },
+                {
+                  "name": "scope.domainId",
+                  "type": "string",
+                  "always_present": false,
+                  "format": "uuid"
+                }
+              ]
+            }
+          },
+          {
+            "name": "continuationToken",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "continuationUri",
+            "type": "string",
+            "always_present": false
+          }
+        ],
+        "discriminators": [
+          {
+            "path": "value[].scope.type",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "Domain",
+                "members": [
+                  "value[].scope.domainId"
+                ],
+                "required": []
+              },
+              {
+                "value": "Tenant",
+                "members": [],
+                "required": []
+              }
+            ]
+          }
+        ],
+        "pagination": {
+          "collection_path": "value",
+          "continuation_uri_path": "continuationUri",
+          "continuation_token_path": "continuationToken",
+          "token_query_parameter": "continuationToken"
+        }
+      }
+    ]
+  }
+}

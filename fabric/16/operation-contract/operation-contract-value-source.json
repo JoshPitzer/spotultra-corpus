@@ -1,0 +1,771 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "16",
+  "rules": "value-source-rules.json",
+  "choices": [
+    {
+      "at": "body:",
+      "choose": "exactly_one",
+      "applies": "always",
+      "selected_by": {
+        "member": "body:connectivityType",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "OnPremisesGateway",
+          "members": [
+            "body:gatewayId",
+            "body:credentialDetails.credentials.credentialType",
+            "body:credentialDetails.credentials.values[].gatewayId",
+            "body:credentialDetails.credentials.values[].encryptedCredentials",
+            "body:credentialDetails.singleSignOnType",
+            "body:credentialDetails.connectionEncryption",
+            "body:credentialDetails.skipTestConnection"
+          ],
+          "required": [
+            "body:gatewayId",
+            "body:credentialDetails.credentials.credentialType",
+            "body:credentialDetails.credentials.values[].gatewayId",
+            "body:credentialDetails.credentials.values[].encryptedCredentials"
+          ]
+        },
+        {
+          "value": "ShareableCloud",
+          "members": [
+            "body:credentialDetails.credentials.credentialType",
+            "body:credentialDetails.singleSignOnType",
+            "body:credentialDetails.connectionEncryption",
+            "body:credentialDetails.skipTestConnection",
+            "body:allowConnectionUsageInGateway",
+            "body:allowUsageInUserControlledCode"
+          ],
+          "required": [
+            "body:credentialDetails.credentials.credentialType"
+          ]
+        },
+        {
+          "value": "StreamingVirtualNetworkGateway",
+          "members": [
+            "body:gatewayId",
+            "body:credentialDetails.credentials.credentialType",
+            "body:credentialDetails.singleSignOnType",
+            "body:credentialDetails.connectionEncryption",
+            "body:credentialDetails.skipTestConnection"
+          ],
+          "required": [
+            "body:gatewayId",
+            "body:credentialDetails.credentials.credentialType"
+          ]
+        },
+        {
+          "value": "VirtualNetworkGateway",
+          "members": [
+            "body:gatewayId",
+            "body:credentialDetails.credentials.credentialType",
+            "body:credentialDetails.singleSignOnType",
+            "body:credentialDetails.connectionEncryption",
+            "body:credentialDetails.skipTestConnection"
+          ],
+          "required": [
+            "body:gatewayId",
+            "body:credentialDetails.credentials.credentialType"
+          ]
+        },
+        {
+          "value": "Automatic",
+          "members": [],
+          "required": []
+        },
+        {
+          "value": "None",
+          "members": [],
+          "required": []
+        },
+        {
+          "value": "OnPremisesGatewayPersonal",
+          "members": [],
+          "required": []
+        },
+        {
+          "value": "PersonalCloud",
+          "members": [],
+          "required": []
+        }
+      ],
+      "basis": "contract:discriminators"
+    },
+    {
+      "at": "body:credentialDetails.credentials",
+      "choose": "exactly_one",
+      "applies": "when-present",
+      "scope": {
+        "member": "body:connectivityType",
+        "values": [
+          "ShareableCloud",
+          "StreamingVirtualNetworkGateway",
+          "VirtualNetworkGateway"
+        ]
+      },
+      "selected_by": {
+        "member": "body:credentialDetails.credentials.credentialType",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "Anonymous",
+          "members": [],
+          "required": []
+        },
+        {
+          "value": "Basic",
+          "members": [
+            "body:credentialDetails.credentials.username",
+            "body:credentialDetails.credentials.password",
+            "body:credentialDetails.credentials.passwordReference.connectionId",
+            "body:credentialDetails.credentials.passwordReference.secretName",
+            "body:credentialDetails.credentials.passwordReference.version"
+          ],
+          "required": [
+            "body:credentialDetails.credentials.username"
+          ]
+        },
+        {
+          "value": "Key",
+          "members": [
+            "body:credentialDetails.credentials.key",
+            "body:credentialDetails.credentials.keyReference.connectionId",
+            "body:credentialDetails.credentials.keyReference.secretName",
+            "body:credentialDetails.credentials.keyReference.version"
+          ],
+          "required": []
+        },
+        {
+          "value": "KeyPair",
+          "members": [
+            "body:credentialDetails.credentials.identifier",
+            "body:credentialDetails.credentials.privateKey",
+            "body:credentialDetails.credentials.passphrase"
+          ],
+          "required": [
+            "body:credentialDetails.credentials.identifier",
+            "body:credentialDetails.credentials.privateKey"
+          ]
+        },
+        {
+          "value": "OAuth2",
+          "members": [
+            "body:credentialDetails.credentials.useCallerIdentity"
+          ],
+          "required": [
+            "body:credentialDetails.credentials.useCallerIdentity"
+          ]
+        },
+        {
+          "value": "ServicePrincipal",
+          "members": [
+            "body:credentialDetails.credentials.tenantId",
+            "body:credentialDetails.credentials.servicePrincipalClientId",
+            "body:credentialDetails.credentials.servicePrincipalSecret",
+            "body:credentialDetails.credentials.servicePrincipalSecretReference.connectionId",
+            "body:credentialDetails.credentials.servicePrincipalSecretReference.secretName",
+            "body:credentialDetails.credentials.servicePrincipalSecretReference.version"
+          ],
+          "required": [
+            "body:credentialDetails.credentials.tenantId",
+            "body:credentialDetails.credentials.servicePrincipalClientId"
+          ]
+        },
+        {
+          "value": "SharedAccessSignature",
+          "members": [
+            "body:credentialDetails.credentials.token",
+            "body:credentialDetails.credentials.tokenReference.connectionId",
+            "body:credentialDetails.credentials.tokenReference.secretName",
+            "body:credentialDetails.credentials.tokenReference.version"
+          ],
+          "required": []
+        },
+        {
+          "value": "Windows",
+          "members": [
+            "body:credentialDetails.credentials.username",
+            "body:credentialDetails.credentials.password"
+          ],
+          "required": [
+            "body:credentialDetails.credentials.username",
+            "body:credentialDetails.credentials.password"
+          ]
+        },
+        {
+          "value": "WindowsWithoutImpersonation",
+          "members": [],
+          "required": []
+        },
+        {
+          "value": "WorkspaceIdentity",
+          "members": [],
+          "required": []
+        }
+      ],
+      "basis": "contract:discriminators"
+    },
+    {
+      "at": "body:connectionDetails.parameters[]",
+      "choose": "exactly_one",
+      "applies": "always",
+      "selected_by": {
+        "member": "body:connectionDetails.parameters[].dataType",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "Boolean",
+          "members": [
+            "body:connectionDetails.parameters[].value"
+          ],
+          "required": [
+            "body:connectionDetails.parameters[].value"
+          ]
+        },
+        {
+          "value": "Date",
+          "members": [
+            "body:connectionDetails.parameters[].value"
+          ],
+          "required": [
+            "body:connectionDetails.parameters[].value"
+          ]
+        },
+        {
+          "value": "DateTime",
+          "members": [
+            "body:connectionDetails.parameters[].value"
+          ],
+          "required": [
+            "body:connectionDetails.parameters[].value"
+          ]
+        },
+        {
+          "value": "DateTimeZone",
+          "members": [
+            "body:connectionDetails.parameters[].value"
+          ],
+          "required": [
+            "body:connectionDetails.parameters[].value"
+          ]
+        },
+        {
+          "value": "Duration",
+          "members": [
+            "body:connectionDetails.parameters[].value"
+          ],
+          "required": [
+            "body:connectionDetails.parameters[].value"
+          ]
+        },
+        {
+          "value": "Number",
+          "members": [
+            "body:connectionDetails.parameters[].value"
+          ],
+          "required": [
+            "body:connectionDetails.parameters[].value"
+          ]
+        },
+        {
+          "value": "Text",
+          "members": [
+            "body:connectionDetails.parameters[].value"
+          ],
+          "required": [
+            "body:connectionDetails.parameters[].value"
+          ]
+        },
+        {
+          "value": "Time",
+          "members": [
+            "body:connectionDetails.parameters[].value"
+          ],
+          "required": [
+            "body:connectionDetails.parameters[].value"
+          ]
+        }
+      ],
+      "basis": "contract:discriminators"
+    }
+  ],
+  "members": [
+    {
+      "member": "body:connectivityType",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 245
+      },
+      "basis": "rule:enum-ref",
+      "meanings": {
+        "None": [
+          "connection is not bound"
+        ]
+      }
+    },
+    {
+      "member": "body:displayName",
+      "required": true,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:connectionDetails.creationMethod",
+      "required": true,
+      "kind": "person",
+      "existing": "connection-creation-method",
+      "basis": "ruling:M-EXISTING-CONNECTION-METHOD",
+      "reason": "The value names a creation method, or one of its parameters, of the chosen connection type. The supported connection types list nests them inside each type, so they are not selectable records; the person states them exactly."
+    },
+    {
+      "member": "body:connectionDetails.parameters[].dataType",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 248
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:connectionDetails.parameters[].name",
+      "required": true,
+      "kind": "person",
+      "existing": "connection-creation-method",
+      "basis": "ruling:M-EXISTING-CONNECTION-METHOD",
+      "reason": "The value names a creation method, or one of its parameters, of the chosen connection type. The supported connection types list nests them inside each type, so they are not selectable records; the person states them exactly."
+    },
+    {
+      "member": "body:connectionDetails.parameters[].value",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:connectionDetails.type",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/17",
+        "collection": "/v1/connections/supportedConnectionTypes",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].type",
+        "name": "response:value[].type",
+        "match_on": [
+          "response:value[].type"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        }
+      },
+      "basis": "ruling:M-CONNECTION-TYPE",
+      "reason": "The connection type must be one of the supported connection types; the supported connection types list returns each type."
+    },
+    {
+      "member": "body:privacyLevel",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 279
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:gatewayId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/68",
+        "collection": "/v1/gateways",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].version",
+          "response:value[].virtualNetworkAzureResource.resourceGroupName",
+          "response:value[].virtualNetworkAzureResource.virtualNetworkName",
+          "response:value[].virtualNetworkAzureResource.subnetName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/69",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner"
+    },
+    {
+      "member": "body:credentialDetails.credentials.credentialType",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 376
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:credentialDetails.credentials.values[].gatewayId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/68",
+        "collection": "/v1/gateways",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].version",
+          "response:value[].virtualNetworkAzureResource.resourceGroupName",
+          "response:value[].virtualNetworkAzureResource.virtualNetworkName",
+          "response:value[].virtualNetworkAzureResource.subnetName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/69",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner",
+      "many": {
+        "element": "each credentialDetails.credentials.values[] element's gatewayId",
+        "fill": "either"
+      }
+    },
+    {
+      "member": "body:credentialDetails.credentials.values[].encryptedCredentials",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:credentialDetails.singleSignOnType",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 377
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:credentialDetails.connectionEncryption",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 378
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:credentialDetails.skipTestConnection",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:allowConnectionUsageInGateway",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:allowUsageInUserControlledCode",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:credentialDetails.credentials.username",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:credentialDetails.credentials.password",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:credentialDetails.credentials.passwordReference.connectionId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/15",
+        "collection": "/v1/connections",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].connectionDetails.path",
+          "response:value[].connectionDetails.type"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/16",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner"
+    },
+    {
+      "member": "body:credentialDetails.credentials.passwordReference.secretName",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:credentialDetails.credentials.passwordReference.version",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:credentialDetails.credentials.key",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:credentialDetails.credentials.keyReference.connectionId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/15",
+        "collection": "/v1/connections",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].connectionDetails.path",
+          "response:value[].connectionDetails.type"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/16",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner"
+    },
+    {
+      "member": "body:credentialDetails.credentials.keyReference.secretName",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:credentialDetails.credentials.keyReference.version",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:credentialDetails.credentials.identifier",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:credentialDetails.credentials.privateKey",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:credentialDetails.credentials.passphrase",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:credentialDetails.credentials.useCallerIdentity",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:credentialDetails.credentials.tenantId",
+      "required": false,
+      "kind": "gap",
+      "gap": "external:microsoft-entra",
+      "basis": "ruling:N-B-ENTRA",
+      "reason": "The value is a Microsoft Entra object, application, tenant or principal id. Entra directory objects are not owned by any operation in this corpus, and none of these inputs accepts a sign-in name instead."
+    },
+    {
+      "member": "body:credentialDetails.credentials.servicePrincipalClientId",
+      "required": false,
+      "kind": "person",
+      "basis": "ruling:M-FABRIC-16-SP-CLIENT-ID",
+      "reason": "The ServicePrincipal credentials take \"The client ID of the service principal.\" (connections.ServicePrincipalCredentials, servicePrincipalClientId): the application registration whose secret or certificate the connection authenticates with is the person's choice, and no Fabric list returns application client ids."
+    },
+    {
+      "member": "body:credentialDetails.credentials.servicePrincipalSecret",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:credentialDetails.credentials.servicePrincipalSecretReference.connectionId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/15",
+        "collection": "/v1/connections",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].connectionDetails.path",
+          "response:value[].connectionDetails.type"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/16",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner"
+    },
+    {
+      "member": "body:credentialDetails.credentials.servicePrincipalSecretReference.secretName",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:credentialDetails.credentials.servicePrincipalSecretReference.version",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:credentialDetails.credentials.token",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:credentialDetails.credentials.tokenReference.connectionId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/15",
+        "collection": "/v1/connections",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].connectionDetails.path",
+          "response:value[].connectionDetails.type"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/16",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner"
+    },
+    {
+      "member": "body:credentialDetails.credentials.tokenReference.secretName",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:credentialDetails.credentials.tokenReference.version",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    }
+  ]
+}

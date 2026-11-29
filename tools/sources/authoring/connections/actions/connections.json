@@ -1,0 +1,1990 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — connections / connections",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for connections operations in the connections API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/connections": {
+      "get": {
+        "summary": "Returns a list of on-premises, virtual network and cloud connections the user has permission for.",
+        "description": "## Permissions\n\nThe caller must have permission for the connection.\n\n## Required Delegated Scopes\n\nConnection.Read.All or Connection.ReadWrite.All\n\n## Throttling limits\n\n| Limit Type | Value |\n|-|-|\n| [Unified Quota for Platform APIs](https://learn.microsoft.com/en-us/rest/api/fabric/articles/throttling#how-the-quota-model-works) | 500 calls/min |\n| API limit | 50 calls/min |\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Connections"
+        ],
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "operationId": "Connections_ListConnections",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK. The operation was successful.",
+            "schema": {
+              "$ref": "#/definitions/connections.ListConnectionsResponse"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* UnknownError - An error occurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "15",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/connections",
+        "x-spotultra-nullable-containers": [
+          "value[].credentialDetails"
+        ]
+      },
+      "post": {
+        "summary": "Creates a connection.",
+        "description": "To encrypt credentials, see [Configure credentials programmatically](/power-bi/developer/embedded/configure-credentials).\n\n## Permissions\n\n- If creating a gateway connection, the caller must have permissions for the gateway..\n- Service Principals must have permission granted by Fabric administrator. For more information see: [Service principals can create workspaces, connections, and deployment pipelines](/fabric/admin/service-admin-portal-developer#service-principals-can-create-workspaces-connections-and-deployment-pipelines). \n\n## Required Delegated Scopes\n\nConnection.ReadWrite.All\n\n## Throttling limits\n\n| Limit Type | Value |\n|-|-|\n| [Unified Quota for Platform APIs](https://learn.microsoft.com/en-us/rest/api/fabric/articles/throttling#how-the-quota-model-works) | 500 calls/min |\n| API limit | 50 calls/min |\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Connections"
+        ],
+        "operationId": "Connections_CreateConnection",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "createConnectionRequest",
+            "description": "The request payload for creating the connection",
+            "schema": {
+              "$ref": "#/definitions/connections.CreateConnectionRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created. The operation was successful.",
+            "schema": {
+              "$ref": "#/definitions/connections.Connection"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* DuplicateConnectionName - The connection name is already in use.\n\n* InvalidConnectionDetails - The ConnectionDetails input provided is not valid.\n\n* InvalidCredentialDetails - The CredentialDetails input provided is not valid.\n\n* IncorrectCredentials - Failed to establish connection using the Credentials input.\n\n* CreateGatewayConnectionFailed - Failed to create gateway connection.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "create",
+        "x-spotultra-spotultra-id": "16",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/connections"
+      }
+    },
+    "/v1/connections/{connectionId}": {
+      "get": {
+        "summary": "Get connection by ID.",
+        "description": "## Permissions\n\nThe caller must have permission for the connection or admin permission for the gateway of the connection.\n\n## Required Delegated Scopes\n\nConnection.Read.All or Connection.ReadWrite.All\n\n## Throttling limits\n\n| Limit Type | Value |\n|-|-|\n| [Unified Quota for Platform APIs](https://learn.microsoft.com/en-us/rest/api/fabric/articles/throttling#how-the-quota-model-works) | 500 calls/min |\n| API limit | 50 calls/min |\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Connections"
+        ],
+        "operationId": "Connections_GetConnection",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connectionId",
+            "description": "The ID of the connection.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK. The operation was successful.",
+            "schema": {
+              "$ref": "#/definitions/connections.Connection"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* EntityNotFound - The requested resource could not be found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get",
+        "x-spotultra-spotultra-id": "19",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/connections/{connectionId}",
+        "x-spotultra-nullable-containers": [
+          "credentialDetails"
+        ]
+      },
+      "patch": {
+        "summary": "Updates connection by ID.",
+        "description": "To encrypt credentials, see [Configure credentials programmatically](/power-bi/developer/embedded/configure-credentials).\n\n## Permissions\n\nThe caller must have permission for the connection or admin permission for the gateway of the connection.\n\n## Required Delegated Scopes\n\nConnection.ReadWrite.All\n\n## Throttling limits\n\n| Limit Type | Value |\n|-|-|\n| [Unified Quota for Platform APIs](https://learn.microsoft.com/en-us/rest/api/fabric/articles/throttling#how-the-quota-model-works) | 500 calls/min |\n| API limit | 50 calls/min |\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Connections"
+        ],
+        "operationId": "Connections_UpdateConnection",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connectionId",
+            "description": "The ID of the connection.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "updateConnectionRequest",
+            "description": "The request payload for updating the connection",
+            "schema": {
+              "$ref": "#/definitions/connections.UpdateConnectionRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK. The operation was successful.",
+            "schema": {
+              "$ref": "#/definitions/connections.Connection"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* EntityNotFound - The requested resource could not be found.\n\n* InsufficientPermissionsToManageConnection - The caller has insufficient permissions to manage this connection.\n\n* DuplicateConnectionName - The connection name is already in use.\n\n* IncorrectCredentials - Failed to establish connection using the Credentials input.\n\n* UpdateGatewayConnectionFailed - Failed to update gateway connection.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "update",
+        "x-spotultra-spotultra-id": "20",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/connections/{connectionId}"
+      },
+      "delete": {
+        "summary": "Delete connection by ID.",
+        "description": "## Permissions\n\nThe caller must have owner permission for the connection or admin permission for the gateway of the connection.\n\n## Required Delegated Scopes\n\nConnection.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Connections"
+        ],
+        "operationId": "Connections_DeleteConnection",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connectionId",
+            "description": "The ID of the connection.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* EntityNotFound - The requested resource could not be found.\n\n* InsufficientPermissionsToManageConnection - The caller has insufficient permissions to manage this connection.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "delete",
+        "x-spotultra-spotultra-id": "18",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/connections/{connectionId}"
+      }
+    },
+    "/v1/connections/{connectionId}/testConnection": {
+      "post": {
+        "summary": "Tests the connection.",
+        "description": "Provides the status of the specified connection.\n\nThis API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\n[!NOTE]\n> Connections that route through a streaming virtual network gateway (`connectivityType` = `StreamingVirtualNetworkGateway`) are not supported.\n\n## Permissions\n\nPermission to read the connection, or admin permission for the gateway that hosts the connection.\n\n## Required Delegated Scopes \n\nConnection.Read.All or Connection.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Connections"
+        ],
+        "operationId": "Connections_TestConnection",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connectionId",
+            "description": "The ID of the connection.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK. The Status of the connection has been fetched.",
+            "schema": {
+              "$ref": "#/definitions/connections.ConnectionStatusResponse"
+            }
+          },
+          "202": {
+            "description": "Request accepted, fetching the status of the connection.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status which tracks the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* EntityNotFound - The requested resource could not be found.\n\n* InsufficientPermissionsToManageConnection - The caller has insufficient permissions to manage this connection.\n\n* IncorrectCredentials - Failed to establish connection using the Credentials input.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "test",
+        "x-spotultra-spotultra-id": "26",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/connections/{connectionId}/testConnection"
+      }
+    }
+  },
+  "definitions": {
+    "connections.ListConnectionsResponse": {
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "A list of connections returned.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/connections.Connection"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "connections.Connection": {
+      "required": [
+        "id",
+        "connectivityType",
+        "connectionDetails"
+      ],
+      "type": "object",
+      "description": "The base object of a connection.",
+      "discriminator": "connectivityType",
+      "properties": {
+        "id": {
+          "description": "The object ID of the connection.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "displayName": {
+          "description": "The display name of the connection.",
+          "type": "string"
+        },
+        "connectivityType": {
+          "$ref": "#/definitions/connections.ConnectivityType"
+        },
+        "connectionDetails": {
+          "$ref": "#/definitions/connections.ListConnectionDetails"
+        },
+        "privacyLevel": {
+          "$ref": "#/definitions/connections.PrivacyLevel"
+        },
+        "credentialDetails": {
+          "$ref": "#/definitions/connections.ListCredentialDetails"
+        },
+        "connectionRecency": {
+          "$ref": "#/definitions/connections.ConnectionRecency"
+        },
+        "myRole": {
+          "description": "The calling principal's effective role on the connection. When the principal is part of multiple security groups with different roles, the highest role is returned. If the principal has no role on the connection, this property is not returned.",
+          "readOnly": true,
+          "$ref": "#/definitions/connections.ConnectionRole"
+        }
+      }
+    },
+    "connections.ConnectivityType": {
+      "type": "string",
+      "description": "The connectivity type of the connection. Additional connectivity types may be added over time.",
+      "enum": [
+        "ShareableCloud",
+        "PersonalCloud",
+        "OnPremisesGateway",
+        "OnPremisesGatewayPersonal",
+        "VirtualNetworkGateway",
+        "StreamingVirtualNetworkGateway",
+        "Automatic",
+        "None"
+      ],
+      "x-ms-enum": {
+        "name": "ConnectivityType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "ShareableCloud",
+            "description": "The connection connects through the cloud and can be shared with others."
+          },
+          {
+            "value": "PersonalCloud",
+            "description": "The connection connects through the cloud and cannot be shared with others."
+          },
+          {
+            "value": "OnPremisesGateway",
+            "description": "The connection connects through an on-premises data gateway."
+          },
+          {
+            "value": "OnPremisesGatewayPersonal",
+            "description": "The connection connects through a personal on-premises data gateway."
+          },
+          {
+            "value": "VirtualNetworkGateway",
+            "description": "The connection connects through a virtual network data gateway."
+          },
+          {
+            "value": "StreamingVirtualNetworkGateway",
+            "description": "The connection connects through a streaming virtual network data gateway."
+          },
+          {
+            "value": "Automatic",
+            "description": "The connection connects through the cloud using an implicit data connection. This option is only available for specific scenarios like semantic models that use Single Sign-On (SSO).”"
+          },
+          {
+            "value": "None",
+            "description": "The connection is not bound"
+          }
+        ]
+      }
+    },
+    "connections.ListConnectionDetails": {
+      "required": [
+        "path"
+      ],
+      "type": "object",
+      "description": "The connection details output for list operations.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.ConnectionDetails"
+        }
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "The path of the connection. "
+        }
+      }
+    },
+    "connections.ConnectionDetails": {
+      "required": [
+        "type"
+      ],
+      "type": "object",
+      "description": "The base object of connection details.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "The type of the connection."
+        }
+      }
+    },
+    "connections.PrivacyLevel": {
+      "type": "string",
+      "description": "The privacy level setting of the connection. Additional privacy levels may be added over time.",
+      "enum": [
+        "None",
+        "Private",
+        "Organizational",
+        "Public"
+      ],
+      "x-ms-enum": {
+        "name": "PrivacyLevel",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "None",
+            "description": "No privacy level setting is configured."
+          },
+          {
+            "value": "Private",
+            "description": "Connections set to private contain sensitive or confidential information. Visibility can be restricted to authorized users. Data from a private connection won't fold in to other connections, including other private connections."
+          },
+          {
+            "value": "Organizational",
+            "description": "Connections set to organizational can fold in to private and other organizational connections. They can't fold in to public connections. Visibility is set to a trusted group."
+          },
+          {
+            "value": "Public",
+            "description": "Files, internet connections, and workbook data can be set to public. Data can fold in to other connections. Visibility is available to everyone."
+          }
+        ]
+      }
+    },
+    "connections.ListCredentialDetails": {
+      "type": "object",
+      "description": "The credential details returned when fetching a connection.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.CredentialDetails"
+        }
+      ],
+      "properties": {
+        "credentialType": {
+          "$ref": "#/definitions/connections.CredentialType"
+        }
+      }
+    },
+    "connections.CredentialDetails": {
+      "type": "object",
+      "description": "The base object of credential details.",
+      "properties": {
+        "singleSignOnType": {
+          "$ref": "#/definitions/connections.SingleSignOnType"
+        },
+        "connectionEncryption": {
+          "$ref": "#/definitions/connections.ConnectionEncryption"
+        },
+        "skipTestConnection": {
+          "type": "boolean",
+          "description": "Whether the connection should skip the test connection during creation and update. True - Skip the test connection, False - Do not skip the test connection."
+        }
+      }
+    },
+    "connections.SingleSignOnType": {
+      "type": "string",
+      "description": "The single sign-on type of the connection. Additional single sign on types may be added over time.",
+      "enum": [
+        "None",
+        "Kerberos",
+        "MicrosoftEntraID",
+        "SecurityAssertionMarkupLanguage",
+        "KerberosDirectQueryAndRefresh"
+      ],
+      "x-ms-enum": {
+        "name": "SingleSignOnType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "None",
+            "description": "Connection does not use single sign-on to connect."
+          },
+          {
+            "value": "Kerberos",
+            "description": "Connection uses Kerberos single sign-on to connect."
+          },
+          {
+            "value": "MicrosoftEntraID",
+            "description": "Connection uses Microsoft Entra ID single sign-on to connect."
+          },
+          {
+            "value": "SecurityAssertionMarkupLanguage",
+            "description": "Connection uses Security Assertion Markup Language (SAML) single sign-on to connect."
+          },
+          {
+            "value": "KerberosDirectQueryAndRefresh",
+            "description": "Connection uses Kerberos DirectQuery and Refresh single sign-on to connect."
+          }
+        ]
+      }
+    },
+    "connections.ConnectionEncryption": {
+      "type": "string",
+      "description": "The connection encryption type of the connection. Additional connection encryption values may be added over time.",
+      "enum": [
+        "Encrypted",
+        "Any",
+        "NotEncrypted"
+      ],
+      "x-ms-enum": {
+        "name": "ConnectionEncryption",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Encrypted",
+            "description": "The connection attempt is made using an encrypted connection."
+          },
+          {
+            "value": "Any",
+            "description": "The connection attempt is first made using an encrypted connection, then falls back to unencrypted connection if unsuccessful."
+          },
+          {
+            "value": "NotEncrypted",
+            "description": "The connection attempt is made using an unencrypted connection."
+          }
+        ]
+      }
+    },
+    "connections.CredentialType": {
+      "type": "string",
+      "description": "The credential type of the connection. Additional credential types may be added over time.",
+      "enum": [
+        "Windows",
+        "Anonymous",
+        "Basic",
+        "Key",
+        "OAuth2",
+        "WindowsWithoutImpersonation",
+        "SharedAccessSignature",
+        "ServicePrincipal",
+        "WorkspaceIdentity",
+        "KeyPair"
+      ],
+      "x-ms-enum": {
+        "name": "CredentialType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Windows",
+            "description": "Connection uses Windows authentication to connect. Only supported for on-premises gateways."
+          },
+          {
+            "value": "Anonymous",
+            "description": "Connection uses anonymous authentication to connect."
+          },
+          {
+            "value": "Basic",
+            "description": "Connection uses basic authentication to connect."
+          },
+          {
+            "value": "Key",
+            "description": "Connection uses key authentication to connect."
+          },
+          {
+            "value": "OAuth2",
+            "description": "Connection uses OAuth 2.0 authentication to connect."
+          },
+          {
+            "value": "WindowsWithoutImpersonation",
+            "description": "Connection uses Windows (without the option for impersonation) authentication to connect. Only supported for on-premises gateways (personal mode)."
+          },
+          {
+            "value": "SharedAccessSignature",
+            "description": "Connection uses shared access signature (SAS) authentication to connect."
+          },
+          {
+            "value": "ServicePrincipal",
+            "description": "Connection uses service principal authentication to connect."
+          },
+          {
+            "value": "WorkspaceIdentity",
+            "description": "Connection uses workspace identity authentication to connect."
+          },
+          {
+            "value": "KeyPair",
+            "description": "Connection uses key pair authentication to connect."
+          }
+        ]
+      }
+    },
+    "connections.ConnectionRecency": {
+      "type": "object",
+      "description": "Represents the recency details about the connection.",
+      "properties": {
+        "createdDateTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the connection was created in UTC, using the YYYY-MM-DDTHH:mm:ssZ format."
+        },
+        "lastBoundDateTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the connection was most recently bound to any item in UTC, using the YYYY-MM-DDTHH:mm:ssZ format."
+        },
+        "lastCredentialUsedDateTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the connection credentials were most recently used in UTC, using the YYYY-MM-DDTHH:mm:ssZ format."
+        },
+        "myLastBoundDateTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the connection was most recently bound to any item by the calling user in UTC, using the YYYY-MM-DDTHH:mm:ssZ format."
+        },
+        "myLastCredentialUsedDateTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the connection credentials were most recently used by the calling user in UTC, using the YYYY-MM-DDTHH:mm:ssZ format."
+        }
+      }
+    },
+    "common.PaginatedResponse": {
+      "properties": {
+        "continuationToken": {
+          "type": "string",
+          "description": "The token for the next result set batch. If there are no more records, it's removed from the response."
+        },
+        "continuationUri": {
+          "type": "string",
+          "description": "The URI of the next result set batch. If there are no more records, it's removed from the response."
+        }
+      }
+    },
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "$ref": "#/definitions/common.ErrorRelatedResource"
+        },
+        "parameters": {
+          "description": "Structured parameters providing additional machine-readable context about the error.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorParameter"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "connections.CreateConnectionRequest": {
+      "required": [
+        "connectivityType",
+        "displayName",
+        "connectionDetails"
+      ],
+      "type": "object",
+      "description": "The base object of create connection request.",
+      "discriminator": "connectivityType",
+      "properties": {
+        "connectivityType": {
+          "$ref": "#/definitions/connections.ConnectivityType"
+        },
+        "displayName": {
+          "description": "The display name of the connection. Maximum length is 200 characters.",
+          "type": "string"
+        },
+        "connectionDetails": {
+          "$ref": "#/definitions/connections.CreateConnectionDetails"
+        },
+        "privacyLevel": {
+          "$ref": "#/definitions/connections.PrivacyLevel"
+        }
+      }
+    },
+    "connections.CreateConnectionDetails": {
+      "required": [
+        "creationMethod",
+        "parameters"
+      ],
+      "type": "object",
+      "description": "The connection details input for create operations.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.ConnectionDetails"
+        }
+      ],
+      "properties": {
+        "creationMethod": {
+          "type": "string",
+          "description": "The creation method used to create the connection. For a list of creation methods use the [ListSupportedConnectionTypes](/rest/api/fabric/core/connections/list-supported-connection-types) API."
+        },
+        "parameters": {
+          "type": "array",
+          "description": "The list of connection parameters. For a list of parameters for each creation method use the [ListSupportedConnectionTypes](/rest/api/fabric/core/connections/list-supported-connection-types) API.",
+          "items": {
+            "$ref": "#/definitions/connections.ConnectionDetailsParameter"
+          }
+        }
+      }
+    },
+    "connections.ConnectionDetailsParameter": {
+      "required": [
+        "dataType",
+        "name"
+      ],
+      "type": "object",
+      "description": "The base object of ConnectionDetailsParameter.",
+      "discriminator": "dataType",
+      "properties": {
+        "dataType": {
+          "$ref": "#/definitions/connections.DataType"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the parameter."
+        }
+      }
+    },
+    "connections.DataType": {
+      "type": "string",
+      "description": "The data type of the connection creation parameter value. Additional data type values may be added over time.",
+      "enum": [
+        "Text",
+        "Number",
+        "Boolean",
+        "Duration",
+        "Date",
+        "DateTime",
+        "DateTimeZone",
+        "Time"
+      ],
+      "x-ms-enum": {
+        "name": "DataType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Text",
+            "description": "Use text as the parameter input value."
+          },
+          {
+            "value": "Number",
+            "description": "Use number as the parameter input value (integer or floating point)."
+          },
+          {
+            "value": "Boolean",
+            "description": "Use boolean as the parameter input value. False - the value is false, True - the value is true."
+          },
+          {
+            "value": "Duration",
+            "description": "Use duration as the parameter input value, using [-]P(n)DT(n)H(n)M(n)S format. For example: P3DT4H30M10S (for 3 days, 4 hours, 30 minutes, and 10 seconds)."
+          },
+          {
+            "value": "Date",
+            "description": "Use date as the parameter input value, using YYYY-MM-DD format."
+          },
+          {
+            "value": "DateTime",
+            "description": "Use date time as the parameter input value, using YYYY-MM-DDTHH:mm:ss.FFFZ format."
+          },
+          {
+            "value": "DateTimeZone",
+            "description": "Use date time zone as the parameter input value, using YYYY-MM-DDTHH:mm:ss.FFF±hh:mm format."
+          },
+          {
+            "value": "Time",
+            "description": "Use time as the parameter input value, using HH:mm:ss.FFFZ format."
+          }
+        ]
+      }
+    },
+    "connections.UpdateConnectionRequest": {
+      "required": [
+        "connectivityType"
+      ],
+      "type": "object",
+      "description": "The base object of update connection request.",
+      "discriminator": "connectivityType",
+      "properties": {
+        "connectivityType": {
+          "$ref": "#/definitions/connections.ConnectivityType"
+        },
+        "privacyLevel": {
+          "$ref": "#/definitions/connections.PrivacyLevel"
+        }
+      }
+    },
+    "connections.ConnectionStatusResponse": {
+      "description": "The connection status response returned when testing a connection. Includes the status and any errors encountered.",
+      "required": [
+        "status"
+      ],
+      "type": "object",
+      "properties": {
+        "status": {
+          "description": "The status of the connection. Additional statuses may be added over time.",
+          "type": "string",
+          "enum": [
+            "Online",
+            "Offline"
+          ],
+          "x-ms-enum": {
+            "name": "TestConnectionStatus",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "Online",
+                "description": "The connection is online."
+              },
+              {
+                "value": "Offline",
+                "description": "The connection is offline."
+              }
+            ]
+          }
+        },
+        "errors": {
+          "description": "",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/connections.ConnectionStatusError"
+          }
+        }
+      }
+    },
+    "connections.ConnectionStatusError": {
+      "description": "The error information when the connection is offline.",
+      "required": [
+        "errorCode",
+        "message"
+      ],
+      "type": "object",
+      "properties": {
+        "errorCode": {
+          "description": "The error code that caused the connection to be offline.",
+          "type": "string"
+        },
+        "message": {
+          "description": "The message that explains why the connection is offline.",
+          "type": "string"
+        }
+      }
+    },
+    "connections.ShareableCloudConnection": {
+      "type": "object",
+      "description": "A connection that connects through the cloud and can be shared with others.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.Connection"
+        }
+      ],
+      "properties": {
+        "gatewayId": {
+          "description": "The gateway object ID through which the connection is made. For cloud connections, this is the virtual gateway ID.",
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "x-ms-discriminator-value": "ShareableCloud"
+    },
+    "connections.PersonalCloudConnection": {
+      "type": "object",
+      "description": "A connection that connects through the cloud and cannot be shared with others.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.Connection"
+        }
+      ],
+      "properties": {
+        "gatewayId": {
+          "description": "The gateway object ID through which the connection is made. For cloud connections, this is the virtual gateway ID.",
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "x-ms-discriminator-value": "PersonalCloud"
+    },
+    "connections.OnPremisesGatewayConnection": {
+      "type": "object",
+      "description": "A connection that connects through an on-premises data gateway.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.Connection"
+        }
+      ],
+      "properties": {
+        "gatewayId": {
+          "description": "The gateway object ID through which the connection is made. For cloud connections, this is the virtual gateway ID.",
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "x-ms-discriminator-value": "OnPremisesGateway"
+    },
+    "connections.OnPremisesGatewayPersonalConnection": {
+      "type": "object",
+      "description": "A connection that connects through a personal on-premises data gateway.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.Connection"
+        }
+      ],
+      "properties": {
+        "gatewayId": {
+          "description": "The gateway object ID through which the connection is made. For cloud connections, this is the virtual gateway ID.",
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "x-ms-discriminator-value": "OnPremisesGatewayPersonal"
+    },
+    "connections.VirtualNetworkGatewayConnection": {
+      "type": "object",
+      "description": "A connection that connects through a virtual network data gateway.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.Connection"
+        }
+      ],
+      "properties": {
+        "gatewayId": {
+          "description": "The gateway object ID through which the connection is made. For cloud connections, this is the virtual gateway ID.",
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "x-ms-discriminator-value": "VirtualNetworkGateway"
+    },
+    "connections.StreamingVirtualNetworkGatewayConnection": {
+      "type": "object",
+      "description": "A connection that connects through a streaming virtual network data gateway.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.Connection"
+        }
+      ],
+      "properties": {
+        "gatewayId": {
+          "description": "The gateway object ID through which the connection is made. For cloud connections, this is the virtual gateway ID.",
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "x-ms-discriminator-value": "StreamingVirtualNetworkGateway"
+    },
+    "connections.ConnectionRole": {
+      "type": "string",
+      "description": "A connection role. Additional connection roles may be added over time.",
+      "enum": [
+        "User",
+        "UserWithReshare",
+        "Owner",
+        "PendingOwner"
+      ],
+      "x-ms-enum": {
+        "name": "ConnectionRole",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "User",
+            "description": "Enables user access for the connection."
+          },
+          {
+            "value": "UserWithReshare",
+            "description": "Enables user with resharing access for the connection."
+          },
+          {
+            "value": "Owner",
+            "description": "Enables ownership access for the connection."
+          },
+          {
+            "value": "PendingOwner",
+            "description": "Ownership of the connection is not yet effective; the principal must update the connection credentials (using [Update Connection API](/rest/api/fabric/core/connections/update-connection)) to make it effective."
+          }
+        ]
+      }
+    },
+    "common.ErrorParameter": {
+      "description": "A structured parameter providing additional machine-readable context about an error.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The parameter identifier.",
+          "readOnly": true
+        },
+        "value": {
+          "type": "string",
+          "description": "The parameter value.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human-readable description of the parameter's meaning.",
+          "readOnly": true
+        }
+      }
+    },
+    "connections.ConnectionDetailsTextParameter": {
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "description": "ConnectionDetailsParameter for text dataType.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.ConnectionDetailsParameter"
+        }
+      ],
+      "x-ms-discriminator-value": "Text",
+      "properties": {
+        "value": {
+          "type": "string",
+          "description": "The text value."
+        }
+      }
+    },
+    "connections.ConnectionDetailsNumberParameter": {
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "description": "ConnectionDetailsParameter for number dataType.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.ConnectionDetailsParameter"
+        }
+      ],
+      "x-ms-discriminator-value": "Number",
+      "properties": {
+        "value": {
+          "type": "number",
+          "description": "The number value."
+        }
+      }
+    },
+    "connections.ConnectionDetailsBooleanParameter": {
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "description": "ConnectionDetailsParameter for boolean dataType.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.ConnectionDetailsParameter"
+        }
+      ],
+      "x-ms-discriminator-value": "Boolean",
+      "properties": {
+        "value": {
+          "type": "boolean",
+          "description": "The boolean value."
+        }
+      }
+    },
+    "connections.ConnectionDetailsDurationParameter": {
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "description": "ConnectionDetailsParameter for duration dataType.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.ConnectionDetailsParameter"
+        }
+      ],
+      "x-ms-discriminator-value": "Duration",
+      "properties": {
+        "value": {
+          "type": "string",
+          "format": "time-span",
+          "description": "The duration value using [-]P(n)DT(n)H(n)M(n)S format. For example: P3DT4H30M10S (for 3 days, 4 hours, 30 minutes, and 10 seconds)."
+        }
+      }
+    },
+    "connections.ConnectionDetailsDateParameter": {
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "description": "ConnectionDetailsParameter for date dataType.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.ConnectionDetailsParameter"
+        }
+      ],
+      "x-ms-discriminator-value": "Date",
+      "properties": {
+        "value": {
+          "type": "string",
+          "format": "date",
+          "description": "The date value using YYYY-MM-DD format."
+        }
+      }
+    },
+    "connections.ConnectionDetailsDateTimeParameter": {
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "description": "ConnectionDetailsParameter for dateTime dataType.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.ConnectionDetailsParameter"
+        }
+      ],
+      "x-ms-discriminator-value": "DateTime",
+      "properties": {
+        "value": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The date time value using YYYY-MM-DDTHH:mm:ss.FFFZ format."
+        }
+      }
+    },
+    "connections.ConnectionDetailsDateTimeZoneParameter": {
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "description": "ConnectionDetailsParameter for dateTimeZone dataType.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.ConnectionDetailsParameter"
+        }
+      ],
+      "x-ms-discriminator-value": "DateTimeZone",
+      "properties": {
+        "value": {
+          "type": "string",
+          "format": "date-time-offset",
+          "description": "The date time zone value using YYYY-MM-DDTHH:mm:ss.FFF±hh:mm format."
+        }
+      }
+    },
+    "connections.ConnectionDetailsTimeParameter": {
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "description": "ConnectionDetailsParameter for time dataType.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.ConnectionDetailsParameter"
+        }
+      ],
+      "x-ms-discriminator-value": "Time",
+      "properties": {
+        "value": {
+          "type": "string",
+          "format": "time",
+          "description": "The time value using HH:mm:ss.FFFZ format."
+        }
+      }
+    },
+    "connections.CreateOnPremisesConnectionRequest": {
+      "required": [
+        "gatewayId",
+        "credentialDetails"
+      ],
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.CreateConnectionRequest"
+        }
+      ],
+      "x-ms-discriminator-value": "OnPremisesGateway",
+      "properties": {
+        "gatewayId": {
+          "type": "string",
+          "description": "The object ID of the primary gateway of the on-premises gateway that the connection is created under.",
+          "format": "uuid"
+        },
+        "credentialDetails": {
+          "description": "The credential details of the connection.",
+          "$ref": "#/definitions/connections.CreateOnPremisesCredentialDetails"
+        }
+      }
+    },
+    "connections.CreateOnPremisesCredentialDetails": {
+      "required": [
+        "credentials"
+      ],
+      "type": "object",
+      "description": "The credential details input for creating an on-premises gateway connection.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.CreateCredentialDetailsRequest"
+        }
+      ],
+      "properties": {
+        "credentials": {
+          "description": "The credentials of the connection.",
+          "$ref": "#/definitions/connections.OnPremisesGatewayCredentials"
+        }
+      }
+    },
+    "connections.CreateCredentialDetailsRequest": {
+      "type": "object",
+      "description": "Create credential details payload.",
+      "properties": {
+        "singleSignOnType": {
+          "description": "(Optional) The single sign-on type of the connection. When no value is passed, the connection doesn't use single sign-on.",
+          "$ref": "#/definitions/connections.SingleSignOnType"
+        },
+        "connectionEncryption": {
+          "description": "(Optional) The connection encryption setting that is used during the test connection. When no value is passed, the connection is not encrypted.",
+          "$ref": "#/definitions/connections.ConnectionEncryption"
+        },
+        "skipTestConnection": {
+          "type": "boolean",
+          "description": "Whether the connection should skip the test connection during creation and update. True - Skip the test connection, False - Do not skip the test connection. When no value is passed, this is set to 'False'."
+        }
+      }
+    },
+    "connections.OnPremisesGatewayCredentials": {
+      "required": [
+        "credentialType",
+        "values"
+      ],
+      "type": "object",
+      "description": "Credentials for authenticating through an on-premises gateway.",
+      "properties": {
+        "credentialType": {
+          "description": "The credential type of the connection.",
+          "$ref": "#/definitions/connections.CredentialType"
+        },
+        "values": {
+          "type": "array",
+          "description": "The credential payload to send to the on-premises gateway.",
+          "items": {
+            "$ref": "#/definitions/connections.OnPremisesCredentialEntry"
+          }
+        }
+      }
+    },
+    "connections.OnPremisesCredentialEntry": {
+      "required": [
+        "gatewayId",
+        "encryptedCredentials"
+      ],
+      "type": "object",
+      "description": "A gateway ID and its encrypted serialized credentials.",
+      "properties": {
+        "gatewayId": {
+          "type": "string",
+          "description": "The object ID of the gateway.",
+          "format": "uuid"
+        },
+        "encryptedCredentials": {
+          "type": "string",
+          "description": "The encrypted serialized .json of the list of name value pairs. Name is a credential name and value is a credential value. Encryption is performed using the Rivest-Shamir-Adleman (RSA) encryption algorithm with the on-premises gateway member's public key."
+        }
+      }
+    },
+    "connections.CreateVirtualNetworkGatewayConnectionRequest": {
+      "required": [
+        "gatewayId",
+        "credentialDetails"
+      ],
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.CreateConnectionRequest"
+        }
+      ],
+      "x-ms-discriminator-value": "VirtualNetworkGateway",
+      "properties": {
+        "gatewayId": {
+          "type": "string",
+          "description": "The object ID of the virtual network gateway that the connection is created under.",
+          "format": "uuid"
+        },
+        "credentialDetails": {
+          "description": "The credential details of the connection.",
+          "$ref": "#/definitions/connections.CreateCredentialDetails"
+        }
+      }
+    },
+    "connections.CreateCredentialDetails": {
+      "required": [
+        "credentials"
+      ],
+      "type": "object",
+      "description": "The credential details input for creating a connection.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.CreateCredentialDetailsRequest"
+        }
+      ],
+      "properties": {
+        "credentials": {
+          "description": "The credentials of the connection.",
+          "$ref": "#/definitions/connections.Credentials"
+        }
+      }
+    },
+    "connections.Credentials": {
+      "required": [
+        "credentialType"
+      ],
+      "type": "object",
+      "description": "The base object of credentials.",
+      "discriminator": "credentialType",
+      "properties": {
+        "credentialType": {
+          "description": "The credential type of the connection.",
+          "$ref": "#/definitions/connections.CredentialType"
+        }
+      }
+    },
+    "connections.AnonymousCredentials": {
+      "type": "object",
+      "description": "Credentials for Anonymous CredentialType.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.Credentials"
+        }
+      ],
+      "x-ms-discriminator-value": "Anonymous"
+    },
+    "connections.WindowsWithoutImpersonationCredentials": {
+      "type": "object",
+      "description": "Credentials for WindowsWithoutImpersonation CredentialType.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.Credentials"
+        }
+      ],
+      "x-ms-discriminator-value": "WindowsWithoutImpersonation"
+    },
+    "connections.WorkspaceIdentityCredentials": {
+      "type": "object",
+      "description": "Credentials for WorkspaceIdentity CredentialType.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.Credentials"
+        }
+      ],
+      "x-ms-discriminator-value": "WorkspaceIdentity"
+    },
+    "connections.WindowsCredentials": {
+      "required": [
+        "username",
+        "password"
+      ],
+      "type": "object",
+      "description": "Credentials for Windows CredentialType.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.Credentials"
+        }
+      ],
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "The username."
+        },
+        "password": {
+          "type": "string",
+          "description": "The password.",
+          "x-spotultra-sensitivity": {
+            "kind": "credential",
+            "when": "always"
+          }
+        }
+      },
+      "x-ms-discriminator-value": "Windows"
+    },
+    "connections.BasicCredentials": {
+      "required": [
+        "username"
+      ],
+      "type": "object",
+      "description": "Credentials for Basic CredentialType.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.Credentials"
+        }
+      ],
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "The username."
+        },
+        "password": {
+          "type": "string",
+          "description": "The password. Use password or passwordReference. You can't use both at the same time",
+          "x-spotultra-sensitivity": {
+            "kind": "credential",
+            "when": "always"
+          }
+        },
+        "passwordReference": {
+          "description": "The reference to a password stored in Azure Key Vault. Use password or passwordReference. You can't use both at the same time.",
+          "$ref": "#/definitions/connections.KeyVaultSecretReference"
+        }
+      },
+      "x-ms-discriminator-value": "Basic"
+    },
+    "connections.KeyVaultSecretReference": {
+      "required": [
+        "connectionId",
+        "secretName"
+      ],
+      "type": "object",
+      "description": "The reference to a secret stored in Azure Key Vault.",
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The connection ID of the Key Vault connection."
+        },
+        "secretName": {
+          "type": "string",
+          "description": "The name of the secret in Key Vault."
+        },
+        "version": {
+          "type": "string",
+          "description": "The version of the secret in Key Vault."
+        }
+      }
+    },
+    "connections.KeyCredentials": {
+      "type": "object",
+      "description": "Credentials for Key CredentialType.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.Credentials"
+        }
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "description": "The key. Use key or keyReference. You can't use both at the same time.",
+          "x-spotultra-sensitivity": {
+            "kind": "credential",
+            "when": "always"
+          }
+        },
+        "keyReference": {
+          "description": "The reference to a key stored in Azure Key Vault. Use key or keyReference. You can't use both at the same time.",
+          "$ref": "#/definitions/connections.KeyVaultSecretReference"
+        }
+      },
+      "x-ms-discriminator-value": "Key"
+    },
+    "connections.OAuth2Credentials": {
+      "required": [
+        "useCallerIdentity"
+      ],
+      "type": "object",
+      "description": "Credentials for OAuth2 CredentialType.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.Credentials"
+        }
+      ],
+      "properties": {
+        "useCallerIdentity": {
+          "type": "boolean",
+          "description": "Whether the connection uses the caller's identity. The service refuses a new OAuth2 connection without it."
+        }
+      },
+      "x-ms-discriminator-value": "OAuth2"
+    },
+    "connections.ServicePrincipalCredentials": {
+      "required": [
+        "tenantId",
+        "servicePrincipalClientId"
+      ],
+      "type": "object",
+      "description": "Credentials for ServicePrincipal CredentialType.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.Credentials"
+        }
+      ],
+      "properties": {
+        "tenantId": {
+          "type": "string",
+          "description": "The tenant ID of the service principal.",
+          "format": "uuid"
+        },
+        "servicePrincipalClientId": {
+          "type": "string",
+          "description": "The client ID of the service principal.",
+          "format": "uuid"
+        },
+        "servicePrincipalSecret": {
+          "type": "string",
+          "description": "The secret of the service principal. Use servicePrincipalSecret or servicePrincipalSecretReference. You can't use both at the same time.",
+          "x-spotultra-sensitivity": {
+            "kind": "credential",
+            "when": "always"
+          }
+        },
+        "servicePrincipalSecretReference": {
+          "description": "The reference to a service principal secret stored in Azure Key Vault. Use servicePrincipalSecret or servicePrincipalSecretReference. You can't use both at the same time.",
+          "$ref": "#/definitions/connections.KeyVaultSecretReference"
+        }
+      },
+      "x-ms-discriminator-value": "ServicePrincipal"
+    },
+    "connections.SharedAccessSignatureCredentials": {
+      "type": "object",
+      "description": "Credentials for SharedAccessSignature CredentialType.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.Credentials"
+        }
+      ],
+      "properties": {
+        "token": {
+          "type": "string",
+          "description": "The token. Use token or tokenReference. You can't use both at the same time.",
+          "x-spotultra-sensitivity": {
+            "kind": "credential",
+            "when": "always"
+          }
+        },
+        "tokenReference": {
+          "description": "The reference to a token stored in Azure Key Vault. Use token or tokenReference. You can't use both at the same time.",
+          "$ref": "#/definitions/connections.KeyVaultSecretReference"
+        }
+      },
+      "x-ms-discriminator-value": "SharedAccessSignature"
+    },
+    "connections.KeyPairCredentials": {
+      "required": [
+        "identifier",
+        "privateKey"
+      ],
+      "type": "object",
+      "description": "Credentials for KeyPair CredentialType.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.Credentials"
+        }
+      ],
+      "properties": {
+        "identifier": {
+          "type": "string",
+          "description": "The identifier for the key."
+        },
+        "privateKey": {
+          "type": "string",
+          "description": "The private key based on PKCS #8 standard.",
+          "x-spotultra-sensitivity": {
+            "kind": "credential",
+            "when": "always"
+          }
+        },
+        "passphrase": {
+          "type": "string",
+          "description": "The passphrase for the private key if the private key is encrypted.",
+          "x-spotultra-sensitivity": {
+            "kind": "credential",
+            "when": "always"
+          }
+        }
+      },
+      "x-ms-discriminator-value": "KeyPair"
+    },
+    "connections.CreateStreamingVirtualNetworkGatewayConnectionRequest": {
+      "description": "Creates a connection that connects through a streaming virtual network data gateway.",
+      "required": [
+        "gatewayId",
+        "credentialDetails"
+      ],
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.CreateConnectionRequest"
+        }
+      ],
+      "x-ms-discriminator-value": "StreamingVirtualNetworkGateway",
+      "properties": {
+        "gatewayId": {
+          "type": "string",
+          "description": "The object ID of the streaming virtual network gateway that the connection is created under.",
+          "format": "uuid"
+        },
+        "credentialDetails": {
+          "description": "The credential details of the connection.",
+          "$ref": "#/definitions/connections.CreateCredentialDetails"
+        }
+      }
+    },
+    "connections.CreateCloudConnectionRequest": {
+      "required": [
+        "credentialDetails"
+      ],
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.CreateConnectionRequest"
+        }
+      ],
+      "x-ms-discriminator-value": "ShareableCloud",
+      "properties": {
+        "credentialDetails": {
+          "description": "The credential details of the connection.",
+          "$ref": "#/definitions/connections.CreateCredentialDetails"
+        },
+        "allowConnectionUsageInGateway": {
+          "description": "Allow this connection to be utilized with either on-premises data gateways or VNet data gateways.",
+          "type": "boolean"
+        },
+        "allowUsageInUserControlledCode": {
+          "type": "boolean",
+          "description": "Allow this connection to be used with items that allow user-controlled code such as Notebook",
+          "default": false
+        }
+      }
+    },
+    "connections.UpdateOnPremisesGatewayConnectionRequest": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.UpdateConnectionRequest"
+        }
+      ],
+      "x-ms-discriminator-value": "OnPremisesGateway",
+      "properties": {
+        "displayName": {
+          "description": "The display name of the connection. Maximum length is 200 characters.",
+          "type": "string"
+        },
+        "credentialDetails": {
+          "description": "The credential details of the connection.",
+          "$ref": "#/definitions/connections.UpdateOnPremisesGatewayCredentialDetails"
+        }
+      }
+    },
+    "connections.UpdateOnPremisesGatewayCredentialDetails": {
+      "type": "object",
+      "description": "The credential details input for updating an on-premises gateway connection.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.CredentialDetails"
+        }
+      ],
+      "properties": {
+        "credentials": {
+          "description": "The credentials of the connection.",
+          "$ref": "#/definitions/connections.OnPremisesGatewayCredentials"
+        }
+      }
+    },
+    "connections.UpdateOnPremisesGatewayPersonalConnectionRequest": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.UpdateConnectionRequest"
+        }
+      ],
+      "x-ms-discriminator-value": "OnPremisesGatewayPersonal",
+      "properties": {
+        "credentialDetails": {
+          "description": "The credential details of the connection.",
+          "$ref": "#/definitions/connections.UpdateOnPremisesGatewayPersonalCredentialDetails"
+        }
+      }
+    },
+    "connections.UpdateOnPremisesGatewayPersonalCredentialDetails": {
+      "type": "object",
+      "description": "The credential details input for updating an on-premises gateway connection.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.CredentialDetails"
+        }
+      ],
+      "properties": {
+        "credentials": {
+          "description": "The credentials of the connection.",
+          "$ref": "#/definitions/connections.OnPremisesGatewayPersonalCredentials"
+        }
+      }
+    },
+    "connections.OnPremisesGatewayPersonalCredentials": {
+      "required": [
+        "credentialType",
+        "encryptedCredentials"
+      ],
+      "type": "object",
+      "description": "Credentials for authenticating through an on-premises gateway (personal mode).",
+      "properties": {
+        "credentialType": {
+          "description": "The credential type of the connection.",
+          "$ref": "#/definitions/connections.CredentialType"
+        },
+        "encryptedCredentials": {
+          "type": "string",
+          "description": "The encrypted serialized .json of the list of name value pairs. Name is a credential name and value is a credential value. Encryption is performed using the Rivest-Shamir-Adleman (RSA) encryption algorithm with the on-premises gateway's public key."
+        }
+      }
+    },
+    "connections.UpdateVirtualNetworkGatewayConnectionRequest": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.UpdateConnectionRequest"
+        }
+      ],
+      "x-ms-discriminator-value": "VirtualNetworkGateway",
+      "properties": {
+        "displayName": {
+          "description": "The display name of the connection. Maximum length is 200 characters.",
+          "type": "string"
+        },
+        "credentialDetails": {
+          "description": "The credential details of the connection.",
+          "$ref": "#/definitions/connections.UpdateCredentialDetails"
+        }
+      }
+    },
+    "connections.UpdateCredentialDetails": {
+      "type": "object",
+      "description": "The credential details input for updating a connection.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.CredentialDetails"
+        }
+      ],
+      "properties": {
+        "credentials": {
+          "description": "The credentials of the connection.",
+          "$ref": "#/definitions/connections.Credentials"
+        }
+      }
+    },
+    "connections.UpdateStreamingVirtualNetworkGatewayConnectionRequest": {
+      "description": "Updates a connection that connects through a streaming virtual network data gateway.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.UpdateConnectionRequest"
+        }
+      ],
+      "x-ms-discriminator-value": "StreamingVirtualNetworkGateway",
+      "properties": {
+        "displayName": {
+          "description": "The display name of the connection. Maximum length is 200 characters.",
+          "type": "string"
+        },
+        "credentialDetails": {
+          "description": "The credential details of the connection.",
+          "$ref": "#/definitions/connections.UpdateCredentialDetails"
+        }
+      }
+    },
+    "connections.UpdateShareableCloudConnectionRequest": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.UpdateConnectionRequest"
+        }
+      ],
+      "x-ms-discriminator-value": "ShareableCloud",
+      "properties": {
+        "displayName": {
+          "description": "The display name of the connection. Maximum length is 200 characters.",
+          "type": "string"
+        },
+        "credentialDetails": {
+          "description": "The credential details of the connection.",
+          "$ref": "#/definitions/connections.UpdateCredentialDetails"
+        },
+        "allowConnectionUsageInGateway": {
+          "description": "Allow this connection to be utilized with either on-premises data gateways or VNet data gateways.",
+          "type": "boolean"
+        }
+      }
+    },
+    "connections.UpdatePersonalCloudConnectionRequest": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/connections.UpdateConnectionRequest"
+        }
+      ],
+      "x-ms-discriminator-value": "PersonalCloud",
+      "properties": {
+        "credentialDetails": {
+          "description": "The credential details of the connection.",
+          "$ref": "#/definitions/connections.UpdateCredentialDetails"
+        },
+        "allowConnectionUsageInGateway": {
+          "description": "Allow this connection to be utilized with either on-premises data gateways or VNet data gateways.",
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

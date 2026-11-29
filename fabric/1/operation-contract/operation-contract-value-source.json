@@ -1,0 +1,93 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "1",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "caller",
+      "paging": {
+        "by": "continuation",
+        "uri": "response:continuationUri",
+        "token": "response:continuationToken",
+        "token_query_parameter": "continuationToken"
+      },
+      "show": [
+        "response:value[].displayName"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].displayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].sku",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].region",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].state",
+          "compare": "fixed_values",
+          "enum_ref": 1,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].id",
+          "compare": "child_list",
+          "child": {
+            "operation": "fabric/753",
+            "records": "response:value[]",
+            "context": [
+              {
+                "input": "path_parameters:capacityId",
+                "from_member": "response:value[].id"
+              }
+            ]
+          },
+          "applied": "after-reading",
+          "basis": "rule:child-list"
+        },
+        {
+          "member": "response:value[].id",
+          "compare": "child_list",
+          "child": {
+            "operation": "fabric/755",
+            "records": "response:value[]",
+            "context": [
+              {
+                "input": "path_parameters:capacityId",
+                "from_member": "response:value[].id"
+              }
+            ]
+          },
+          "applied": "after-reading",
+          "basis": "rule:child-list"
+        },
+        {
+          "member": "response:value[].id",
+          "compare": "child_list",
+          "child": {
+            "operation": "fabric/757",
+            "records": "response:value[]",
+            "context": [
+              {
+                "input": "path_parameters:capacityId",
+                "from_member": "response:value[].id"
+              }
+            ]
+          },
+          "applied": "after-reading",
+          "basis": "rule:child-list"
+        }
+      ]
+    }
+  ],
+  "members": []
+}

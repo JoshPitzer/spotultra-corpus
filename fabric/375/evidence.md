@@ -1,0 +1,32 @@
+---
+plane: Fabric
+spotultra_id: "375"
+operation_id: JobScheduler_UpdateItemSchedule
+capability: fabric-items/job-schedules/update
+method: PATCH
+path: /v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/schedules/{scheduleId}
+host: api.fabric.microsoft.com
+is_write: true
+document: evidence
+---
+
+# Fabric 375 — JobScheduler_UpdateItemSchedule
+
+## Spec source
+
+`tools/sources/authoring/fabric-items/actions/job-schedules.json` — the operation located by `"x-spotultra-spotultra-id": "375"` on the Fabric plane.
+
+## Documentation sources
+
+### `tools/sources/authoring/fabric-items/actions/job-schedules.json` (spec record)
+
+"Update an existing schedule for an item." (`paths["/v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/schedules/{scheduleId}"]["patch"].summary`)
+Required Delegated Scopes: "Item.Execute.All and Item.ReadWrite.All" (`paths["/v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/schedules/{scheduleId}"]["patch"].description`).
+Common error codes: "InsufficientPrivileges - The caller does not have sufficient permissions to access the item" (`paths["/v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/schedules/{scheduleId}"]["patch"].responses.default.description`), "ItemNotFound - Requested item id not found" (`paths["/v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/schedules/{scheduleId}"]["patch"].responses.default.description`).
+
+### https://learn.microsoft.com/en-us/rest/api/fabric/core/job-scheduler/update-item-schedule
+
+Microsoft Entra supported identities: User — Yes; Service principal and Managed identities — Yes.
+Interface: `PATCH https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/schedules/{scheduleId}`.
+Request body (`UpdateScheduleRequest`): `enabled` (boolean, required) — whether the schedule is enabled; `configuration` (required) — the recurrence settings (Cron, Daily, Weekly, or Monthly); `executionData` (optional) — fixed static data defined by the item's job type.
+Response 200 returns the updated `ItemSchedule` reflecting the new settings.

@@ -1,0 +1,474 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — tenant-settings / tenant-settings",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for tenant-settings operations in the tenant-settings API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/admin/tenantsettings": {
+      "get": {
+        "summary": "Returns a list of the tenant settings.",
+        "description": "## Permissions\n\nThe caller must be a Fabric administrator or authenticate using a service principal.\n\n## Required Delegated Scopes\n\nTenant.Read.All or Tenant.ReadWrite.All\n\n## Limitations\n\nMaximum 25 requests per minute.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Tenants"
+        ],
+        "operationId": "Tenants_ListTenantSettings",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri",
+          "itemName": "value"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK. The operation was successful.",
+            "schema": {
+              "$ref": "#/definitions/admin.TenantSettings"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* Forbidden - The caller doesn't have permissions to call the API.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "98",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1/admin",
+        "x-spotultra-full-path": "/v1/admin/tenantsettings"
+      }
+    },
+    "/v1/admin/tenantsettings/{tenantSettingName}/update": {
+      "post": {
+        "summary": "Update a given tenant setting.",
+        "description": "## Permissions\n\nThe caller must be a Fabric administrator or authenticate using a service principal.\n\n## Required Delegated Scopes\n\nTenant.ReadWrite.All\n\n## Limitations\n\nMaximum 25 requests per minute.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Tenants"
+        ],
+        "operationId": "Tenants_UpdateTenantSetting",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tenantSettingName",
+            "description": "The name of tenant setting.",
+            "type": "string",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "updateTenantSettingRequest",
+            "description": "The request payload for updating a tenant setting.",
+            "schema": {
+              "$ref": "#/definitions/admin.UpdateTenantSettingRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK. The operation was successful.",
+            "schema": {
+              "$ref": "#/definitions/admin.UpdateTenantSettingResponse"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* Forbidden - The caller doesn't have permissions to call the API.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "update",
+        "x-spotultra-spotultra-id": "99",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1/admin",
+        "x-spotultra-full-path": "/v1/admin/tenantsettings/{tenantSettingName}/update"
+      }
+    }
+  },
+  "definitions": {
+    "admin.TenantSettings": {
+      "description": "A list of tenant settings.",
+      "properties": {
+        "value": {
+          "type": "array",
+          "description": "A list of tenant settings.",
+          "items": {
+            "$ref": "#/definitions/admin.TenantSetting"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "admin.TenantSetting": {
+      "description": "Tenant level setting details.",
+      "properties": {
+        "delegateToWorkspace": {
+          "type": "boolean",
+          "description": "Indicates whether the tenant setting can be delegated to a workspace admin. False - Workspace admin cannot override the tenant setting. True - Workspace admin can override the tenant setting."
+        },
+        "delegateToCapacity": {
+          "type": "boolean",
+          "description": "Indicates whether the tenant setting can be delegated to a capacity admin. False - Capacity admin cannot override the tenant setting. True - Capacity admin can override the tenant setting."
+        },
+        "delegateToDomain": {
+          "type": "boolean",
+          "description": "Indicates whether the tenant setting can be delegated to a domain admin. False - Domain admin cannot override the tenant setting. True - Domain admin can override the tenant setting."
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/admin.BaseTenantSetting"
+        }
+      ]
+    },
+    "admin.BaseTenantSetting": {
+      "required": [
+        "settingName",
+        "title",
+        "enabled",
+        "canSpecifySecurityGroups"
+      ],
+      "description": "The base object of tenant setting details.",
+      "properties": {
+        "settingName": {
+          "type": "string",
+          "description": "The name of the tenant setting."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the tenant setting."
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "The status of the tenant setting. False - Disabled, True - Enabled."
+        },
+        "canSpecifySecurityGroups": {
+          "type": "boolean",
+          "description": "Indicates if the tenant setting is enabled for a security group. False - The tenant setting is enabled for the entire organization. True - The tenant setting is enabled for security groups."
+        },
+        "enabledSecurityGroups": {
+          "type": "array",
+          "description": "A list of enabled security groups.",
+          "items": {
+            "$ref": "#/definitions/admin.TenantSettingSecurityGroup"
+          }
+        },
+        "excludedSecurityGroups": {
+          "type": "array",
+          "description": "A list of excluded security groups.",
+          "items": {
+            "$ref": "#/definitions/admin.TenantSettingSecurityGroup"
+          }
+        },
+        "tenantSettingGroup": {
+          "type": "string",
+          "description": "Tenant setting group name."
+        },
+        "properties": {
+          "type": "array",
+          "description": "Tenant setting properties.",
+          "items": {
+            "$ref": "#/definitions/admin.TenantSettingProperty"
+          }
+        }
+      }
+    },
+    "admin.TenantSettingSecurityGroup": {
+      "required": [
+        "graphId",
+        "name"
+      ],
+      "type": "object",
+      "description": "Tenant setting security group.",
+      "properties": {
+        "graphId": {
+          "type": "string",
+          "description": "The graph ID of the security group."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the security group."
+        }
+      }
+    },
+    "admin.TenantSettingProperty": {
+      "description": "Tenant setting property.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the property."
+        },
+        "value": {
+          "type": "string",
+          "description": "The value of the property."
+        },
+        "type": {
+          "$ref": "#/definitions/admin.TenantSettingPropertyType"
+        }
+      }
+    },
+    "admin.TenantSettingPropertyType": {
+      "type": "string",
+      "description": "Tenant setting property type. Additional tenant setting property types may be added over time.",
+      "enum": [
+        "FreeText",
+        "Url",
+        "Boolean",
+        "MailEnabledSecurityGroup",
+        "Integer"
+      ],
+      "x-ms-enum": {
+        "name": "TenantSettingPropertyType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "FreeText",
+            "description": "UI accepts any string for the text box."
+          },
+          {
+            "value": "Url",
+            "description": "UI accepts only URLs for the text box."
+          },
+          {
+            "value": "Boolean",
+            "description": "A checkbox in the UI."
+          },
+          {
+            "value": "MailEnabledSecurityGroup",
+            "description": "UI accepts only email enabled security groups for the text box."
+          },
+          {
+            "value": "Integer",
+            "description": "UI accepts only integers for the text box."
+          }
+        ]
+      }
+    },
+    "common.PaginatedResponse": {
+      "properties": {
+        "continuationToken": {
+          "type": "string",
+          "description": "The token for the next result set batch. If there are no more records, it's removed from the response."
+        },
+        "continuationUri": {
+          "type": "string",
+          "description": "The URI of the next result set batch. If there are no more records, it's removed from the response."
+        }
+      }
+    },
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "$ref": "#/definitions/common.ErrorRelatedResource"
+        },
+        "parameters": {
+          "description": "Structured parameters providing additional machine-readable context about the error.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorParameter"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "admin.UpdateTenantSettingRequest": {
+      "required": [
+        "enabled"
+      ],
+      "description": "Tenant setting update request.",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "The status of the tenant setting. False - Disabled, True - Enabled."
+        },
+        "enabledSecurityGroups": {
+          "type": "array",
+          "description": "A list of enabled security groups.",
+          "items": {
+            "$ref": "#/definitions/admin.TenantSettingSecurityGroup"
+          }
+        },
+        "excludedSecurityGroups": {
+          "type": "array",
+          "description": "A list of excluded security groups.",
+          "items": {
+            "$ref": "#/definitions/admin.TenantSettingSecurityGroup"
+          }
+        },
+        "properties": {
+          "type": "array",
+          "description": "Tenant setting properties.",
+          "items": {
+            "$ref": "#/definitions/admin.TenantSettingProperty"
+          }
+        },
+        "delegateToCapacity": {
+          "type": "boolean",
+          "description": "Indicates whether the tenant setting can be delegated to a capacity admin. False - Capacity admin cannot override the tenant setting. True - Capacity admin can override the tenant setting. "
+        },
+        "delegateToDomain": {
+          "type": "boolean",
+          "description": "Indicates whether the tenant setting can be delegated to a domain admin. False - Domain admin cannot override the tenant setting. True - Domain admin can override the tenant setting."
+        },
+        "delegateToWorkspace": {
+          "type": "boolean",
+          "description": "Indicates whether the tenant setting can be delegated to a workspace admin. False - Workspace admin cannot override the tenant setting. True - Workspace admin can override the tenant setting."
+        }
+      }
+    },
+    "admin.UpdateTenantSettingResponse": {
+      "description": "Tenant setting update response.",
+      "properties": {
+        "tenantSettings": {
+          "type": "array",
+          "description": "A list of tenant settings that were updated.",
+          "items": {
+            "$ref": "#/definitions/admin.TenantSetting"
+          }
+        }
+      }
+    },
+    "common.ErrorParameter": {
+      "description": "A structured parameter providing additional machine-readable context about an error.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The parameter identifier.",
+          "readOnly": true
+        },
+        "value": {
+          "type": "string",
+          "description": "The parameter value.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human-readable description of the parameter's meaning.",
+          "readOnly": true
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,257 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "813",
+  "operation": "SurgeProtection_CreateBlockedActor",
+  "method": "POST",
+  "path": "/v1/capacities/{capacityId}/surgeProtection/blockedActors",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "capacityId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "body": {
+    "required": true,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "actorDetails.actorType",
+        "type": "string",
+        "required": true,
+        "enum_ref": 74
+      },
+      {
+        "name": "expirationPolicy.policyType",
+        "type": "string",
+        "required": true,
+        "enum_ref": 347
+      },
+      {
+        "name": "actorDetails.workspaceId",
+        "type": "string",
+        "required": false,
+        "format": "uuid"
+      },
+      {
+        "name": "expirationPolicy.expireAfterDateTime",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "discriminators": [
+      {
+        "path": "actorDetails.actorType",
+        "ownership": "person_owned",
+        "branches": [
+          {
+            "value": "Workspace",
+            "members": [
+              "actorDetails.workspaceId"
+            ],
+            "required": [
+              "actorDetails.workspaceId"
+            ]
+          }
+        ]
+      },
+      {
+        "path": "expirationPolicy.policyType",
+        "ownership": "person_owned",
+        "branches": [
+          {
+            "value": "ExpireAfterDate",
+            "members": [
+              "expirationPolicy.expireAfterDateTime"
+            ],
+            "required": [
+              "expirationPolicy.expireAfterDateTime"
+            ]
+          },
+          {
+            "value": "NeverExpire",
+            "members": [],
+            "required": []
+          }
+        ]
+      }
+    ],
+    "required_wrappers": [
+      {
+        "path": "actorDetails",
+        "when": "always"
+      },
+      {
+        "path": "expirationPolicy",
+        "when": "always"
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "id",
+            "type": "string",
+            "always_present": true,
+            "format": "uuid"
+          },
+          {
+            "name": "actorDetails.actorType",
+            "type": "string",
+            "always_present": true,
+            "enum_ref": 336
+          },
+          {
+            "name": "expirationPolicy.policyType",
+            "type": "string",
+            "always_present": true,
+            "enum_ref": 337
+          },
+          {
+            "name": "actorDetails.workspaceId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "expirationPolicy.expireAfterDateTime",
+            "type": "string",
+            "always_present": false
+          }
+        ],
+        "discriminators": [
+          {
+            "path": "actorDetails.actorType",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "Workspace",
+                "members": [
+                  "actorDetails.workspaceId"
+                ],
+                "required": [
+                  "actorDetails.workspaceId"
+                ]
+              }
+            ]
+          },
+          {
+            "path": "expirationPolicy.policyType",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "ExpireAfterDate",
+                "members": [
+                  "expirationPolicy.expireAfterDateTime"
+                ],
+                "required": [
+                  "expirationPolicy.expireAfterDateTime"
+                ]
+              },
+              {
+                "value": "NeverExpire",
+                "members": [],
+                "required": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "status": 201,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "id",
+            "type": "string",
+            "always_present": true,
+            "format": "uuid"
+          },
+          {
+            "name": "actorDetails.actorType",
+            "type": "string",
+            "always_present": true,
+            "enum_ref": 336
+          },
+          {
+            "name": "expirationPolicy.policyType",
+            "type": "string",
+            "always_present": true,
+            "enum_ref": 337
+          },
+          {
+            "name": "actorDetails.workspaceId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "expirationPolicy.expireAfterDateTime",
+            "type": "string",
+            "always_present": false
+          }
+        ],
+        "discriminators": [
+          {
+            "path": "actorDetails.actorType",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "Workspace",
+                "members": [
+                  "actorDetails.workspaceId"
+                ],
+                "required": [
+                  "actorDetails.workspaceId"
+                ]
+              }
+            ]
+          },
+          {
+            "path": "expirationPolicy.policyType",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "ExpireAfterDate",
+                "members": [
+                  "expirationPolicy.expireAfterDateTime"
+                ],
+                "required": [
+                  "expirationPolicy.expireAfterDateTime"
+                ]
+              },
+              {
+                "value": "NeverExpire",
+                "members": [],
+                "required": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

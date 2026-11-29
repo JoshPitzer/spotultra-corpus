@@ -1,0 +1,66 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "OneLake",
+  "spotultra_id": "48",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:workspaceGUID",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "ruling:C-ONELAKE-WORKSPACE",
+      "reason": "The first OneLake path segment is a workspace id. OneLake has no workspace list of its own; the approved designation for OneLake workspace discovery is fabric/106."
+    },
+    {
+      "member": "query_parameters:resource",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "fixed_value": "filesystem"
+      },
+      "basis": "rule:fixed-value"
+    },
+    {
+      "member": "query_parameters:timeout",
+      "required": false,
+      "kind": "runtime",
+      "source": {
+        "handled_by": "server-timeout"
+      },
+      "basis": "ruling:N-Q-TIMEOUT",
+      "reason": "The server-side timeout is a transport setting of the runtime, not a value about the resource."
+    },
+    {
+      "member": "header_parameters:x-ms-version",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "fixed_value": "2026-06-06"
+      },
+      "basis": "rule:fixed-value"
+    }
+  ]
+}

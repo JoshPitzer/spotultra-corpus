@@ -1,0 +1,150 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "50",
+  "operation": "Domains_AssignDomainWorkspacesByPrincipals",
+  "method": "POST",
+  "path": "/v1/admin/domains/{domainId}/assignWorkspacesByPrincipals",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "domainId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "body": {
+    "required": true,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "principals",
+        "type": "array",
+        "required": false,
+        "items": {
+          "type": "object",
+          "members": [
+            {
+              "name": "id",
+              "type": "string",
+              "required": true,
+              "format": "uuid"
+            },
+            {
+              "name": "displayName",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "type",
+              "type": "string",
+              "required": true,
+              "enum_ref": 264
+            },
+            {
+              "name": "groupDetails.groupType",
+              "type": "string",
+              "required": false,
+              "enum_ref": 380
+            },
+            {
+              "name": "servicePrincipalDetails.aadAppId",
+              "type": "string",
+              "required": false,
+              "format": "uuid"
+            },
+            {
+              "name": "servicePrincipalProfileDetails.parentPrincipal",
+              "type": "object",
+              "required": false,
+              "recursive": true
+            },
+            {
+              "name": "userDetails.userPrincipalName",
+              "type": "string",
+              "required": false
+            }
+          ]
+        }
+      }
+    ],
+    "discriminators": [
+      {
+        "path": "principals[].type",
+        "ownership": "person_owned",
+        "branches": [
+          {
+            "value": "EntireTenant",
+            "members": [],
+            "required": []
+          },
+          {
+            "value": "Group",
+            "members": [
+              "principals[].groupDetails.groupType"
+            ],
+            "required": []
+          },
+          {
+            "value": "ServicePrincipal",
+            "members": [
+              "principals[].servicePrincipalDetails.aadAppId"
+            ],
+            "required": []
+          },
+          {
+            "value": "ServicePrincipalProfile",
+            "members": [
+              "principals[].servicePrincipalProfileDetails.parentPrincipal"
+            ],
+            "required": []
+          },
+          {
+            "value": "User",
+            "members": [
+              "principals[].userDetails.userPrincipalName"
+            ],
+            "required": []
+          }
+        ]
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 202,
+        "lifecycle": {
+          "kind": "fabric_core_lro"
+        },
+        "headers": {
+          "members": [
+            {
+              "name": "location",
+              "type": "string",
+              "always_present": false
+            },
+            {
+              "name": "retry-after",
+              "type": "integer",
+              "always_present": false
+            },
+            {
+              "name": "x-ms-operation-id",
+              "type": "string",
+              "format": "uuid",
+              "always_present": false
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

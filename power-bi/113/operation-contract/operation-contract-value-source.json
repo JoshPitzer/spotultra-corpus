@@ -1,0 +1,48 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "113",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:datasetId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/90",
+        "collection": "/v1.0/myorg/datasets",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].configuredBy",
+          "response:value[].ContentProviderType",
+          "response:value[].createReportEmbedURL",
+          "response:value[].qnaEmbedURL",
+          "response:value[].webUrl",
+          "response:value[].targetStorageMode"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/91",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:refreshId",
+      "required": true,
+      "kind": "gap",
+      "gap": "unselectable-identity",
+      "basis": "ruling:C-PBI-REFRESHES",
+      "reason": "A refresh is listed by the refresh history only by its request id, times and status: no name a person could match, and the refresh request (power-bi/111, power-bi/184) is accepted untrackable with no request id captured in its contract, so no earlier call hands it over."
+    }
+  ]
+}

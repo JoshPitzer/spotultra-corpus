@@ -1,0 +1,106 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — onelake / table-iceberg-post-646ad03f705b",
+    "version": "1.0.0",
+    "description": "Self-contained OpenAPI 2.0 specification for the table-iceberg-commit-table-updates OneLake action. The file contains one operation and no external references."
+  },
+  "paths": {
+    "/iceberg/v1/{prefix}/namespaces/{namespace}/tables/{table}": {
+      "post": {
+        "description": "Commits metadata updates to an existing native Iceberg table. The request body uses the Iceberg REST Catalog CommitTableRequest shape, with requirements (optimistic concurrency checks) and updates. Updates can't be committed for table shortcuts or for virtual Iceberg metadata generated for Delta Lake tables. Returns 404 when the table doesn't exist, 409 when a requirement fails and 400 for unknown requirements or updates.",
+        "operationId": "OneLakeIceberg_CommitTable",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "prefix",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "The Iceberg catalog prefix returned by the Get configuration call; ordinarily the same value as <workspace>/<item>."
+          },
+          {
+            "name": "namespace",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "The Iceberg namespace (the Delta/Lakehouse schema) identifier."
+          },
+          {
+            "name": "table",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "The Iceberg table name within the namespace."
+          },
+          {
+            "in": "body",
+            "name": "commitTableRequest",
+            "required": true,
+            "description": "The Iceberg REST Catalog CommitTableRequest.",
+            "schema": {
+              "$ref": "#/definitions/CommitTableRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The updates were committed; the response carries the full table metadata.",
+            "schema": {
+              "$ref": "#/definitions/LoadTableResult"
+            }
+          }
+        },
+        "x-spotultra-operation": "table-iceberg-commit-table-updates",
+        "x-spotultra-spotultra-id": "77",
+        "x-spotultra-plane": "OneLake",
+        "x-spotultra-host": "onelake.table.fabric.microsoft.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/iceberg/v1/{prefix}/namespaces/{namespace}/tables/{table}"
+      }
+    }
+  },
+  "definitions": {
+    "CommitTableRequest": {
+      "type": "object",
+      "required": [
+        "requirements",
+        "updates"
+      ],
+      "properties": {
+        "requirements": {
+          "type": "array",
+          "description": "Iceberg table requirements, each identified by its type (for example assert-table-uuid).",
+          "items": {
+            "type": "object"
+          }
+        },
+        "updates": {
+          "type": "array",
+          "description": "Iceberg table updates, each identified by its action (for example set-properties).",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "LoadTableResult": {
+      "type": "object",
+      "properties": {
+        "metadata-location": {
+          "type": "string",
+          "description": "The location of the table's current metadata file."
+        },
+        "metadata": {
+          "type": "object",
+          "description": "The full Iceberg table metadata."
+        }
+      }
+    }
+  }
+}

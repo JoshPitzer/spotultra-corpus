@@ -1,0 +1,190 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "113",
+  "operation": "Workspaces_GetWorkspace",
+  "method": "GET",
+  "path": "/v1/workspaces/{workspaceId}",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "query_parameters": {
+    "members": [
+      {
+        "name": "preferWorkspaceSpecificEndpoints",
+        "type": "boolean",
+        "required": false
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "capacityAssignmentProgress",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 20
+          },
+          {
+            "name": "workspaceIdentity.applicationId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "workspaceIdentity.servicePrincipalId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "workspaceIdentity.identityReference.referenceType",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 52
+          },
+          {
+            "name": "oneLakeEndpoints.blobEndpoint",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "oneLakeEndpoints.dfsEndpoint",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "always_present": true,
+            "format": "uuid"
+          },
+          {
+            "name": "displayName",
+            "type": "string",
+            "always_present": true
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "always_present": true
+          },
+          {
+            "name": "type",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 15
+          },
+          {
+            "name": "capacityId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "apiEndpoint",
+            "type": "string",
+            "always_present": false,
+            "format": "uri"
+          },
+          {
+            "name": "domainId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "tags",
+            "type": "array",
+            "always_present": false,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "id",
+                  "type": "string",
+                  "always_present": true,
+                  "format": "uuid"
+                },
+                {
+                  "name": "displayName",
+                  "type": "string",
+                  "always_present": true
+                }
+              ]
+            }
+          },
+          {
+            "name": "capacityRegion",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 14
+          },
+          {
+            "name": "workspaceIdentity.identityReference.itemId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "workspaceIdentity.identityReference.workspaceId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "workspaceIdentity.identityReference.variableReference",
+            "type": "string",
+            "always_present": false
+          }
+        ],
+        "discriminators": [
+          {
+            "path": "workspaceIdentity.identityReference.referenceType",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "ById",
+                "members": [
+                  "workspaceIdentity.identityReference.itemId",
+                  "workspaceIdentity.identityReference.workspaceId"
+                ],
+                "required": [
+                  "workspaceIdentity.identityReference.itemId",
+                  "workspaceIdentity.identityReference.workspaceId"
+                ]
+              },
+              {
+                "value": "ByVariable",
+                "members": [
+                  "workspaceIdentity.identityReference.variableReference"
+                ],
+                "required": [
+                  "workspaceIdentity.identityReference.variableReference"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

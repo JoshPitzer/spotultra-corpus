@@ -1,0 +1,139 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "311",
+  "operation": "Git_GetConnection",
+  "method": "GET",
+  "path": "/v1/workspaces/{workspaceId}/git/connection",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "gitProviderDetails.gitProviderType",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 18
+          },
+          {
+            "name": "gitProviderDetails.repositoryName",
+            "type": "string",
+            "always_present": false,
+            "max_length": 128
+          },
+          {
+            "name": "gitProviderDetails.branchName",
+            "type": "string",
+            "always_present": false,
+            "max_length": 250
+          },
+          {
+            "name": "gitProviderDetails.directoryName",
+            "type": "string",
+            "always_present": false,
+            "max_length": 256
+          },
+          {
+            "name": "gitSyncDetails.head",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "gitSyncDetails.lastSyncTime",
+            "type": "string",
+            "always_present": false,
+            "format": "date-time"
+          },
+          {
+            "name": "gitConnectionState",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 68
+          },
+          {
+            "name": "gitConnectionType",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 269
+          },
+          {
+            "name": "gitProviderDetails.organizationName",
+            "type": "string",
+            "always_present": false,
+            "max_length": 100
+          },
+          {
+            "name": "gitProviderDetails.projectName",
+            "type": "string",
+            "always_present": false,
+            "max_length": 100
+          },
+          {
+            "name": "gitProviderDetails.ownerName",
+            "type": "string",
+            "always_present": false,
+            "max_length": 100
+          },
+          {
+            "name": "gitProviderDetails.customDomainName",
+            "type": "string",
+            "always_present": false,
+            "max_length": 100
+          }
+        ],
+        "nullable_containers": [
+          "gitProviderDetails",
+          "gitSyncDetails"
+        ],
+        "discriminators": [
+          {
+            "path": "gitProviderDetails.gitProviderType",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "AzureDevOps",
+                "members": [
+                  "gitProviderDetails.organizationName",
+                  "gitProviderDetails.projectName"
+                ],
+                "required": [
+                  "gitProviderDetails.organizationName",
+                  "gitProviderDetails.projectName"
+                ]
+              },
+              {
+                "value": "GitHub",
+                "members": [
+                  "gitProviderDetails.ownerName",
+                  "gitProviderDetails.customDomainName"
+                ],
+                "required": [
+                  "gitProviderDetails.ownerName"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

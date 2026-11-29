@@ -1,0 +1,362 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "616",
+  "rules": "value-source-rules.json",
+  "choices": [
+    {
+      "at": "body:creationPayload",
+      "choose": "exactly_one",
+      "applies": "when-present",
+      "selected_by": {
+        "member": "body:creationPayload.creationMode",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "New",
+          "members": [
+            "body:creationPayload.backupRetentionDays",
+            "body:creationPayload.collation"
+          ],
+          "required": []
+        },
+        {
+          "value": "Restore",
+          "members": [
+            "body:creationPayload.restorePointInTime",
+            "body:creationPayload.sourceDatabaseReference.itemId",
+            "body:creationPayload.sourceDatabaseReference.workspaceId",
+            "body:creationPayload.sourceDatabaseReference.referenceType"
+          ],
+          "required": []
+        },
+        {
+          "value": "RestoreDeletedDatabase",
+          "members": [
+            "body:creationPayload.restorePointInTime",
+            "body:creationPayload.restorableDeletedDatabaseName"
+          ],
+          "required": [
+            "body:creationPayload.restorePointInTime",
+            "body:creationPayload.restorableDeletedDatabaseName"
+          ]
+        }
+      ],
+      "basis": "contract:discriminators"
+    },
+    {
+      "at": "body:creationPayload.sourceDatabaseReference",
+      "choose": "exactly_one",
+      "applies": "when-present",
+      "scope": {
+        "member": "body:creationPayload.creationMode",
+        "values": [
+          "Restore"
+        ]
+      },
+      "selected_by": {
+        "member": "body:creationPayload.sourceDatabaseReference.referenceType",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "ById",
+          "members": [
+            "body:creationPayload.sourceDatabaseReference.itemId",
+            "body:creationPayload.sourceDatabaseReference.workspaceId"
+          ],
+          "required": [
+            "body:creationPayload.sourceDatabaseReference.itemId",
+            "body:creationPayload.sourceDatabaseReference.workspaceId"
+          ]
+        }
+      ],
+      "basis": "contract:discriminators"
+    }
+  ],
+  "content": [
+    {
+      "input": "body:definition",
+      "handed_over_by": [
+        {
+          "operation": "fabric/621",
+          "returns": "response:definition",
+          "carries": [
+            {
+              "input": "body:definition.format",
+              "from_producer": "query_parameters:format"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:displayName",
+      "required": true,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:description",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:folderId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/303",
+        "collection": "/v1/workspaces/{workspaceId}/folders",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/304",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ],
+            "basis": "ruling:HC-FOLDER-WORKSPACE",
+            "reason": "A folder lives in one workspace: each of these members falls back to the workspace of the call itself when left out, and its own source is that workspace's folder list. A folder created by fabric/304 is in the workspace 304 was called on, so this operation's workspaceId is that workspace."
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner"
+    },
+    {
+      "member": "body:creationPayload.creationMode",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 134
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:definition.format",
+      "required": false,
+      "kind": "option",
+      "basis": "ruling:N-B-FORMAT",
+      "reason": "An export, definition or file format is the caller's choice of output shape for this call; where the contract carries no enum the allowed values are stated only in prose."
+    },
+    {
+      "member": "body:definition.parts[].path",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "Supported SQL database content extensions: `.dacpac` for `dacpac` format; `.sqlproj`, `.sql` for `sqlproj` format."
+      }
+    },
+    {
+      "member": "body:definition.parts[].payload",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "encoded": {
+        "as": "base64",
+        "when": {
+          "member": "body:definition.parts[].payloadType",
+          "values": [
+            "InlineBase64"
+          ]
+        }
+      }
+    },
+    {
+      "member": "body:definition.parts[].payloadType",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 272
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:sensitivityLabelSettings.labelId",
+      "required": false,
+      "kind": "gap",
+      "gap": "external:microsoft-purview-labels",
+      "basis": "ruling:N-B-LABELS",
+      "reason": "Sensitivity labels are defined in Microsoft Purview Information Protection; no operation in this corpus lists them."
+    },
+    {
+      "member": "body:sensitivityLabelSettings.sensitivityLabelApplyStrategy",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 24
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:creationPayload.backupRetentionDays",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:creationPayload.collation",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:creationPayload.restorePointInTime",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "Set the time to restore the source database in UTC, using the YYYY-MM-DDTHH:mm:ssZ format."
+      }
+    },
+    {
+      "member": "body:creationPayload.sourceDatabaseReference.itemId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/343",
+        "collection": "/v1/workspaces/{workspaceId}/items",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "select_by": [
+          {
+            "member": "response:value[].type",
+            "enum_ref": 8,
+            "filter": "query_parameters:type"
+          }
+        ],
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "body:creationPayload.sourceDatabaseReference.workspaceId",
+            "when_absent": "branch-required"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/344",
+            "returns": "response:id",
+            "unbound": [
+              {
+                "input": "path_parameters:workspaceId",
+                "why": "not-in-path"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "ruling:R-ITEM",
+      "reason": "A generic item id identifies a Fabric item of any type; the workspace's generic items collection lists every item. Type-specific collections (lakehouses, warehouses ...) list subsets and are not chosen for an untyped item id."
+    },
+    {
+      "member": "body:creationPayload.sourceDatabaseReference.workspaceId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner"
+    },
+    {
+      "member": "body:creationPayload.sourceDatabaseReference.referenceType",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 303
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:creationPayload.restorableDeletedDatabaseName",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    }
+  ]
+}

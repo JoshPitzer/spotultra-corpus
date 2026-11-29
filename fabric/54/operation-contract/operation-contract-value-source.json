@@ -1,0 +1,43 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "54",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:domainId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/62",
+        "collection": "/v1/admin/domains",
+        "scope": "tenant",
+        "records": "response:domains[]",
+        "identity": "response:domains[].id",
+        "name": "response:domains[].displayName",
+        "match_on": [
+          "response:domains[].displayName"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/63",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:role",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 231
+      },
+      "basis": "rule:enum-ref"
+    }
+  ]
+}

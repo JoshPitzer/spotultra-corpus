@@ -1,0 +1,112 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "62",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:domains[]",
+      "scope": "tenant",
+      "paging": {
+        "by": "none"
+      },
+      "show": [
+        "response:domains[].displayName"
+      ],
+      "conditions": [
+        {
+          "member": "response:domains[].defaultLabelId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-purview-labels",
+            "basis": "ruling:N-B-LABELS"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:domains[].displayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:domains[].parentDomainId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/62",
+            "collection": "/v1/admin/domains",
+            "scope": "tenant",
+            "records": "response:domains[]",
+            "identity": "response:domains[].id",
+            "name": "response:domains[].displayName",
+            "match_on": [
+              "response:domains[].displayName"
+            ],
+            "paging": {
+              "by": "none"
+            },
+            "basis": "ruling:R-PARENT-DOMAIN"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:domains[].id",
+          "compare": "child_list",
+          "child": {
+            "operation": "fabric/51",
+            "records": "response:value[]",
+            "context": [
+              {
+                "input": "path_parameters:domainId",
+                "from_member": "response:domains[].id"
+              }
+            ]
+          },
+          "applied": "after-reading",
+          "basis": "rule:child-list"
+        },
+        {
+          "member": "response:domains[].id",
+          "compare": "child_list",
+          "child": {
+            "operation": "fabric/57",
+            "records": "response:value[]",
+            "context": [
+              {
+                "input": "path_parameters:domainId",
+                "from_member": "response:domains[].id"
+              }
+            ]
+          },
+          "applied": "after-reading",
+          "basis": "rule:child-list"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "query_parameters:nonEmptyOnly",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "query_parameters:withAssignedWorkspacesOnly",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    }
+  ]
+}

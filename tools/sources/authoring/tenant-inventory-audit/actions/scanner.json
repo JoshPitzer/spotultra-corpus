@@ -1,0 +1,2063 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — tenant-inventory-audit / scanner",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for scanner operations in the tenant-inventory-audit API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1.0/myorg/admin/workspaces/getInfo": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Initiates a call to receive metadata for the requested list of workspaces.",
+        "description": "\n> [!IMPORTANT]\n> If you set the `datasetSchema` or `datasetExpressions` parameters to `true`, you must fully enable metadata scanning in order for data to be returned. For more information, see [Enable tenant settings for metadata scanning](/power-bi/admin/service-admin-metadata-scanning-setup#enable-tenant-settings-for-metadata-scanning).\n\n## Permissions\n\nThe user must be a Fabric administrator or authenticate using a service principal.\n\nWhen running under service principal authentication, an app **must not** have any admin-consent required permissions for Power BI set on it in the Azure portal.\n\n## Required Scope\n\nTenant.Read.All or Tenant.ReadWrite.All\n\nRelevant only when authenticating via a standard delegated admin access token. Must not be present when authentication via a service principal is used.\n\n## Limitations\n\n- Maximum 500 requests per hour.\n- Maximum 16 simultaneous requests.\n<br><br>",
+        "operationId": "WorkspaceInfo_PostWorkspaceInfo",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "requiredWorkspaces",
+            "in": "body",
+            "description": "Required workspace IDs to get info for",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/RequiredWorkspaces"
+            }
+          },
+          {
+            "name": "lineage",
+            "in": "query",
+            "description": "Whether to return lineage info (upstream dataflows, tiles, data source IDs)",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "datasourceDetails",
+            "in": "query",
+            "description": "Whether to return data source details",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "datasetSchema",
+            "in": "query",
+            "description": "Whether to return dataset schema (tables, columns and measures). If you set this parameter to `true`, you must fully enable metadata scanning in order for data to be returned. For more information, see [Enable tenant settings for metadata scanning](/power-bi/admin/service-admin-metadata-scanning-setup#enable-tenant-settings-for-metadata-scanning).",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "datasetExpressions",
+            "in": "query",
+            "description": "Whether to return dataset expressions (DAX and Mashup queries). If you set this parameter to `true`, you must fully enable metadata scanning in order for data to be returned. For more information, see [Enable tenant settings for metadata scanning](/power-bi/admin/service-admin-metadata-scanning-setup#enable-tenant-settings-for-metadata-scanning).",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "getArtifactUsers",
+            "in": "query",
+            "description": "Whether to return user details for a Power BI item (such as a report or a dashboard)",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "schema": {
+              "$ref": "#/definitions/ScanRequest"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "post-workspace-info",
+        "x-spotultra-spotultra-id": "61",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/admin/workspaces/getInfo",
+        "x-spotultra-tracking": {
+          "202": {
+            "kind": "accepted_with_reconciliation_read",
+            "read": {
+              "plane": "PowerBI",
+              "spotultra_id": "64",
+              "bindings": [
+                {
+                  "from": "response:id",
+                  "to": "path:scanId"
+                }
+              ],
+              "completion": {
+                "path": "response:status",
+                "pending_values": [
+                  "NotStarted"
+                ],
+                "succeeded_values": [
+                  "Succeeded"
+                ],
+                "failed_values": []
+              },
+              "result": {
+                "plane": "PowerBI",
+                "spotultra_id": "63",
+                "bindings": [
+                  {
+                    "from": "path:scanId",
+                    "to": "path:scanId"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1.0/myorg/admin/workspaces/modified": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Gets a list of workspace IDs in the organization.",
+        "description": "\nIf the optional `modifiedSince` parameter is set to a date-time, only the IDs of workspaces that changed after that date-time are returned. If the `modifiedSince` parameter isn't used, the IDs of all workspaces in the organization are returned. The date-time specified by the `modifiedSince` parameter must be in the range of 30 minutes (to allow workspace changes to take effect) to 30 days prior to the current time.\n\n## Permissions\n\nThe user must be a Fabric administrator or authenticate using a service principal.\n\nWhen running under service principal authentication, an app **must not** have any admin-consent required permissions for Power BI set on it in the Azure portal. \n\n## Required Scope\n\nTenant.Read.All or Tenant.ReadWrite.All\n\nRelevant only when authenticating via a standard delegated admin access token. Must not be present when authentication via a service principal is used.\n\n## Limitations\n\nMaximum 30 requests per hour.\n<br><br>",
+        "operationId": "WorkspaceInfo_GetModifiedWorkspaces",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "modifiedSince",
+            "in": "query",
+            "description": "Last modified date (must be in ISO 8601 compliant UTC format)",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "excludePersonalWorkspaces",
+            "in": "query",
+            "description": "Whether to exclude personal workspaces",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "excludeInActiveWorkspaces",
+            "in": "query",
+            "description": "Whether to exclude inactive workspaces",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "array",
+              "description": "The modified workspaces list",
+              "items": {
+                "$ref": "#/definitions/ModifiedWorkspace"
+              }
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "modified-workspaces",
+        "x-spotultra-spotultra-id": "62",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/admin/workspaces/modified"
+      }
+    },
+    "/v1.0/myorg/admin/workspaces/scanResult/{scanId}": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Gets the scan result for the specified scan.",
+        "description": "\nOnly make this API call after a successful [GetScanStatus](/rest/api/power-bi/admin/workspace-info-get-scan-status) API call. The scan result will remain available for 24 hours.\n\n## Permissions\n\nThe user must be a Fabric administrator or authenticate using a service principal.\n\nWhen running under service principal authentication, an app **must not** have any admin-consent required permissions for Power BI set on it in the Azure portal.\n\n## Required Scope\n\nTenant.Read.All or Tenant.ReadWrite.All\n\nRelevant only when authenticating via a standard delegated admin access token. Must not be present when authentication via a service principal is used.\n\n## Limitations\n\nMaximum 500 requests per hour.\n<br><br>",
+        "operationId": "WorkspaceInfo_GetScanResult",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "scanId",
+            "description": "The scan ID, which is included in the response from the workspaces or the [Admin - WorkspaceInfo PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call that triggered the scan.",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/WorkspaceInfoResponse"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "scan-result",
+        "x-spotultra-spotultra-id": "63",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/admin/workspaces/scanResult/{scanId}"
+      }
+    },
+    "/v1.0/myorg/admin/workspaces/scanStatus/{scanId}": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Gets the scan status for the specified scan.",
+        "description": "\n## Permissions\n\nThe user must be a Fabric administrator or authenticate using a service principal.\n\nWhen running under service principal authentication, an app **must not** have any admin-consent required permissions for Power BI set on it in the Azure portal. \n\n## Required Scope\n\nTenant.Read.All or Tenant.ReadWrite.All\n\nRelevant only when authenticating via a standard delegated admin access token. Must not be present when authentication via a service principal is used.\n\n## Limitations\n\nMaximum 10,000 requests per hour.\n<br><br>",
+        "operationId": "WorkspaceInfo_GetScanStatus",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "scanId",
+            "description": "The scan ID, which is included in the response from the workspaces or the [Admin - WorkspaceInfo PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call that triggered the scan.",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/ScanRequest"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "scan-status",
+        "x-spotultra-spotultra-id": "64",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/admin/workspaces/scanStatus/{scanId}"
+      }
+    }
+  },
+  "definitions": {
+    "RequiredWorkspaces": {
+      "description": "A required workspaces request",
+      "properties": {
+        "workspaces": {
+          "type": "array",
+          "description": "The required workspace IDs to be scanned (supports 1 to 100 workspace IDs)",
+          "items": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Workspace object ID"
+          }
+        }
+      }
+    },
+    "ScanRequest": {
+      "description": "A scan request",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The scan ID"
+        },
+        "createdDateTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The scan creation date and time"
+        },
+        "status": {
+          "type": "string",
+          "description": "The scan state"
+        },
+        "error": {
+          "$ref": "#/definitions/PowerBIApiErrorResponseDetail"
+        }
+      }
+    },
+    "PowerBIApiErrorResponseDetail": {
+      "description": "Detailed information about a Power BI error response",
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "The error code"
+        },
+        "message": {
+          "type": "string",
+          "description": "The error message"
+        },
+        "target": {
+          "type": "string",
+          "description": "The error target"
+        }
+      }
+    },
+    "ModifiedWorkspace": {
+      "required": [
+        "id"
+      ],
+      "description": "A modified workspace",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The workspace object ID"
+        }
+      }
+    },
+    "WorkspaceInfoResponse": {
+      "description": "Workspace info response",
+      "properties": {
+        "workspaces": {
+          "type": "array",
+          "description": "The workspace info associated with this scan",
+          "items": {
+            "$ref": "#/definitions/WorkspaceInfo"
+          }
+        },
+        "datasourceInstances": {
+          "type": "array",
+          "description": "The data source instances associated with this scan",
+          "items": {
+            "$ref": "#/definitions/Datasource"
+          }
+        },
+        "misconfiguredDatasourceInstances": {
+          "type": "array",
+          "description": "The data source misconfigured instances associated with this scan",
+          "items": {
+            "$ref": "#/definitions/Datasource"
+          }
+        }
+      }
+    },
+    "WorkspaceInfo": {
+      "required": [
+        "id"
+      ],
+      "description": "Workspace info details",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The workspace object ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "The workspace name"
+        },
+        "description": {
+          "type": "string",
+          "description": "The workspace description"
+        },
+        "type": {
+          "type": "string",
+          "description": "The workspace type"
+        },
+        "state": {
+          "type": "string",
+          "description": "The workspace state"
+        },
+        "dataRetrievalState": {
+          "type": "string",
+          "description": "The workspace data retrieval state"
+        },
+        "isOnDedicatedCapacity": {
+          "type": "boolean",
+          "description": "Whether the workspace is assigned to a dedicated capacity"
+        },
+        "capacityId": {
+          "type": "string",
+          "description": "The workspace capacity ID"
+        },
+        "defaultDatasetStorageFormat": {
+          "$ref": "#/definitions/DefaultDatasetStorageFormat"
+        },
+        "reports": {
+          "type": "array",
+          "description": "The reports associated with this workspace. The list of report properties returned varies for different API calls, so you might not see all report properties in an API response.",
+          "items": {
+            "$ref": "#/definitions/WorkspaceInfoReport"
+          }
+        },
+        "dashboards": {
+          "type": "array",
+          "description": "The dashboards associated with this workspace. The list of dashboard properties returned varies for different API calls, so you might not see all dashboard properties in an API response.",
+          "items": {
+            "$ref": "#/definitions/WorkspaceInfoDashboard"
+          }
+        },
+        "datasets": {
+          "type": "array",
+          "description": "The datasets associated with this workspace. The list of dataset properties returned varies for different API calls, so you might not see all dataset properties in an API response.",
+          "items": {
+            "$ref": "#/definitions/WorkspaceInfoDataset"
+          }
+        },
+        "dataflows": {
+          "type": "array",
+          "description": "The dataflows associated with this workspace. The list of dataflow properties returned varies for different API calls, so you might not see all dataflow properties in an API response.",
+          "items": {
+            "$ref": "#/definitions/WorkspaceInfoDataflow"
+          }
+        },
+        "datamarts": {
+          "type": "array",
+          "description": "The datamarts associated with this workspace. The list of datamart properties returned varies for different API calls, so you might not see all datamart properties in an API response.",
+          "items": {
+            "$ref": "#/definitions/WorkspaceInfoDatamart"
+          }
+        },
+        "users": {
+          "type": "array",
+          "description": "The users with access to the workspace. The list is returned only when explicitly requested. To retrieve a list of users for a classic workspace, use the Azure Active Directory Graph API.",
+          "items": {
+            "$ref": "#/definitions/GroupUser"
+          }
+        }
+      }
+    },
+    "DefaultDatasetStorageFormat": {
+      "type": "string",
+      "description": "The default dataset storage format in the group",
+      "enum": [
+        "Small",
+        "Large"
+      ],
+      "x-ms-enum": {
+        "name": "DefaultDatasetStorageFormat",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Small",
+            "description": "Small dataset storage format"
+          },
+          {
+            "value": "Large",
+            "description": "Large dataset storage format"
+          }
+        ]
+      }
+    },
+    "WorkspaceInfoReport": {
+      "description": "A Power BI report returned by Workspace Info APIs. The API returns a subset of the following list of report properties. The subset depends on the API called, caller permissions, and the availability of data in the Power BI database.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/ReportBaseProperties"
+        },
+        {
+          "$ref": "#/definitions/ReportAuthoringProperties"
+        },
+        {
+          "$ref": "#/definitions/ReportAuthoringPropertiesById"
+        },
+        {
+          "$ref": "#/definitions/EndorsmentProperties"
+        },
+        {
+          "$ref": "#/definitions/SensitivityProperties"
+        },
+        {
+          "$ref": "#/definitions/ReportUserProperties"
+        },
+        {
+          "$ref": "#/definitions/RelatedDatasetProperties"
+        },
+        {
+          "$ref": "#/definitions/TagsProperties"
+        }
+      ]
+    },
+    "ReportBaseProperties": {
+      "required": [
+        "id"
+      ],
+      "description": "Power BI report common properties. The API returns a subset of the following list of report properties. The subset depends on the API called, caller permissions, and the availability of data in the Power BI database.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The report ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the report. App reports start with the prefix [App]."
+        },
+        "datasetId": {
+          "type": "string",
+          "description": "The dataset ID of the report"
+        },
+        "appId": {
+          "type": "string",
+          "description": "The app ID, returned only if the report belongs to an app"
+        },
+        "description": {
+          "type": "string",
+          "description": "The report description"
+        },
+        "reportType": {
+          "type": "string",
+          "description": "The report type",
+          "enum": [
+            "PaginatedReport",
+            "PowerBIReport"
+          ]
+        },
+        "originalReportId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The actual report ID when the workspace is published as an app."
+        },
+        "isOwnedByMe": {
+          "type": "boolean",
+          "description": "Indicates whether the current user has the ability to either modify or create a copy of the report."
+        },
+        "format": {
+          "type": "string",
+          "description": "The report definition format type.\nFor **PowerBIReport**:\n- [PBIR](https://learn.microsoft.com/power-bi/developer/projects/projects-report?tabs=v2%2Cdesktop#pbir-format)\n- [PBIRLegacy](https://learn.microsoft.com/power-bi/developer/projects/projects-report?tabs=v2%2Cdesktop#reportjson) \n\nFor **PaginatedReport**: \n- [`RDL`](https://learn.microsoft.com/power-bi/paginated-reports/report-definition-language)"
+        }
+      }
+    },
+    "ReportAuthoringProperties": {
+      "properties": {
+        "createdBy": {
+          "type": "string",
+          "description": "The report owner. Available only for reports created after June 2019."
+        },
+        "modifiedBy": {
+          "type": "string",
+          "description": "The last user that modified the report"
+        },
+        "createdDateTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The report creation date and time"
+        },
+        "modifiedDateTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The date and time that the report was last modified"
+        }
+      }
+    },
+    "ReportAuthoringPropertiesById": {
+      "properties": {
+        "createdById": {
+          "type": "string",
+          "description": "The ID of the report owner. Available only for reports created after June 2019."
+        },
+        "modifiedById": {
+          "type": "string",
+          "description": "The ID of the last user that modified the report"
+        }
+      }
+    },
+    "EndorsmentProperties": {
+      "description": "A list of properties returned for a Power BI item (such as a report or a dashboard) by WorkspaceInfo APIs",
+      "properties": {
+        "endorsementDetails": {
+          "$ref": "#/definitions/EndorsementDetails"
+        }
+      }
+    },
+    "EndorsementDetails": {
+      "description": "Power BI endorsement details",
+      "properties": {
+        "endorsement": {
+          "type": "string",
+          "description": "The endorsement status"
+        },
+        "certifiedBy": {
+          "type": "string",
+          "description": "The user that certified the Power BI item (such as a report or a dashboard)"
+        }
+      }
+    },
+    "SensitivityProperties": {
+      "description": "A list of properties returned for a Power BI item (such as a report or a dashboard) by WorkspaceInfo APIs",
+      "properties": {
+        "sensitivityLabel": {
+          "$ref": "#/definitions/SensitivityLabel"
+        }
+      }
+    },
+    "SensitivityLabel": {
+      "required": [
+        "labelId"
+      ],
+      "description": "Sensitivity label info for a Power BI item (such as a report or a dashboard)",
+      "properties": {
+        "labelId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The sensitivity label ID"
+        }
+      }
+    },
+    "ReportUserProperties": {
+      "properties": {
+        "users": {
+          "type": "array",
+          "description": "(Empty value) The user access details for a Power BI report. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI report by using the [Get Report Users as Admin](/rest/api/power-bi/admin/reports-get-report-users-as-admin) API call, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter.",
+          "items": {
+            "$ref": "#/definitions/ReportUser"
+          }
+        }
+      }
+    },
+    "ReportUser": {
+      "required": [
+        "reportUserAccessRight"
+      ],
+      "description": "A Power BI user access right entry for a report",
+      "properties": {
+        "reportUserAccessRight": {
+          "type": "string",
+          "description": "The access right that the user has for the report (permission level)",
+          "enum": [
+            "None",
+            "Read",
+            "ReadWrite",
+            "ReadReshare",
+            "ReadCopy",
+            "Owner"
+          ],
+          "x-ms-enum": {
+            "name": "ReportUserAccessRight",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "None",
+                "description": "No permission to content in report"
+              },
+              {
+                "value": "Read",
+                "description": "Grants Read access to content in report"
+              },
+              {
+                "value": "ReadWrite",
+                "description": "Grants Read and Write access to content in report"
+              },
+              {
+                "value": "ReadReshare",
+                "description": "Grants Read and Reshare access to content in report"
+              },
+              {
+                "value": "ReadCopy",
+                "description": "Grants Read and Copy access to content in report"
+              },
+              {
+                "value": "Owner",
+                "description": "Grants Read, Write and Reshare access to content in report"
+              }
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/User"
+        }
+      ]
+    },
+    "User": {
+      "required": [
+        "principalType",
+        "identifier"
+      ],
+      "description": "A Power BI user",
+      "properties": {
+        "emailAddress": {
+          "type": "string",
+          "description": "Email address of the user"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name of the principal"
+        },
+        "identifier": {
+          "type": "string",
+          "description": "Identifier of the principal"
+        },
+        "graphId": {
+          "type": "string",
+          "description": "Identifier of the principal in Microsoft Graph. Only available for admin APIs."
+        },
+        "userType": {
+          "type": "string",
+          "description": "Type of the user."
+        },
+        "principalType": {
+          "$ref": "#/definitions/PrincipalType"
+        },
+        "profile": {
+          "$ref": "#/definitions/ServicePrincipalProfile"
+        }
+      }
+    },
+    "PrincipalType": {
+      "type": "string",
+      "description": "The principal type",
+      "enum": [
+        "None",
+        "User",
+        "Group",
+        "App"
+      ],
+      "x-ms-enum": {
+        "name": "PrincipalType",
+        "modelAsExtensible": true,
+        "values": [
+          {
+            "value": "None",
+            "description": "No principal type. Use for whole organization level access."
+          },
+          {
+            "value": "User",
+            "description": "User principal type"
+          },
+          {
+            "value": "Group",
+            "description": "Group principal type"
+          },
+          {
+            "value": "App",
+            "description": "Service principal type"
+          }
+        ]
+      }
+    },
+    "ServicePrincipalProfile": {
+      "required": [
+        "id"
+      ],
+      "description": "A Power BI service principal profile. Only relevant for [Power BI Embedded multi-tenancy solution](/power-bi/developer/embedded/embed-multi-tenancy).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The service principal profile ID"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The service principal profile name"
+        }
+      }
+    },
+    "RelatedDatasetProperties": {
+      "properties": {
+        "datasetWorkspaceId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The workspace ID of the related dataset, returned only if the related dataset belongs to a different workspace"
+        }
+      }
+    },
+    "TagsProperties": {
+      "description": "A list of tag properties returned for a Power BI item (such as a report or a dashboard) by WorkspaceInfo APIs",
+      "properties": {
+        "tags": {
+          "type": "array",
+          "description": "The unique identifiers for the tags applied on an item.",
+          "items": {
+            "type": "string",
+            "format": "uuid",
+            "description": "A business tag ID"
+          }
+        }
+      }
+    },
+    "WorkspaceInfoDashboard": {
+      "required": [
+        "id"
+      ],
+      "description": "A Power BI dashboard returned by WorkspaceInfo APIs. The API returns a subset of the following list of dashboard properties. The subset depends on the API called, caller permissions, and the availability of data in the Power BI database.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/DashboardBaseProperties"
+        },
+        {
+          "$ref": "#/definitions/DataClassificationProperties"
+        },
+        {
+          "$ref": "#/definitions/SensitivityProperties"
+        },
+        {
+          "$ref": "#/definitions/WorkspaceInfoDashboardTilesProperties"
+        },
+        {
+          "$ref": "#/definitions/DashboardUserProperties"
+        },
+        {
+          "$ref": "#/definitions/TagsProperties"
+        }
+      ]
+    },
+    "DashboardBaseProperties": {
+      "required": [
+        "id"
+      ],
+      "description": "Power BI dashboard common properties. The API returns a subset of the following list of report properties. The subset depends on the API called, caller permissions, and the availability of data in the Power BI database.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The dashboard ID"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The display name of the dashboard"
+        },
+        "isReadOnly": {
+          "type": "boolean",
+          "description": "Whether the dashboard is read-only"
+        },
+        "appId": {
+          "type": "string",
+          "description": "The app ID, returned only if the dashboard belongs to an app"
+        }
+      }
+    },
+    "DataClassificationProperties": {
+      "properties": {
+        "dataClassification": {
+          "type": "string",
+          "description": "The data classification tag of a Power BI item (such as a report or a dashboard)"
+        }
+      }
+    },
+    "WorkspaceInfoDashboardTilesProperties": {
+      "properties": {
+        "tiles": {
+          "type": "array",
+          "description": "The tiles that belong to the dashboard",
+          "items": {
+            "$ref": "#/definitions/WorkspaceInfoTile"
+          }
+        }
+      }
+    },
+    "WorkspaceInfoTile": {
+      "description": "A Power BI tile returned by WorkspaceInfo APIs",
+      "allOf": [
+        {
+          "$ref": "#/definitions/TileBaseProperties"
+        },
+        {
+          "$ref": "#/definitions/RelatedDatasetProperties"
+        }
+      ]
+    },
+    "TileBaseProperties": {
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The tile ID"
+        },
+        "title": {
+          "type": "string",
+          "description": "The display name of the tile "
+        },
+        "reportId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The report ID. Available only for tiles created from a report."
+        },
+        "datasetId": {
+          "type": "string",
+          "description": "The dataset ID. Available only for tiles created from a report or by using a dataset, such as Q&A tiles."
+        }
+      }
+    },
+    "DashboardUserProperties": {
+      "properties": {
+        "users": {
+          "type": "array",
+          "description": "(Empty value) The dashboard user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI dashboard by using the [Get Dashboard Users as Admin](/rest/api/power-bi/admin/dashboards-get-dashboard-users-as-admin) API call, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter.",
+          "items": {
+            "$ref": "#/definitions/DashboardUser"
+          }
+        }
+      }
+    },
+    "DashboardUser": {
+      "required": [
+        "dashboardUserAccessRight"
+      ],
+      "description": "A Power BI user access right entry for a dashboard",
+      "properties": {
+        "dashboardUserAccessRight": {
+          "type": "string",
+          "description": "The access right that the user has for the dashboard (permission level)",
+          "enum": [
+            "None",
+            "Read",
+            "ReadWrite",
+            "ReadReshare",
+            "ReadCopy",
+            "Owner"
+          ],
+          "x-ms-enum": {
+            "name": "DashboardUserAccessRight",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "None",
+                "description": "No permission to content in dashboard"
+              },
+              {
+                "value": "Read",
+                "description": "Grants Read access to content in dashboard"
+              },
+              {
+                "value": "ReadWrite",
+                "description": "Grants Read and Write access to content in dashboard"
+              },
+              {
+                "value": "ReadReshare",
+                "description": "Grants Read and Reshare access to content in dashboard"
+              },
+              {
+                "value": "ReadCopy",
+                "description": "Grants Read and Copy access to content in dashboard"
+              },
+              {
+                "value": "Owner",
+                "description": "Grants Read, Write and Reshare access to content in report"
+              }
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/User"
+        }
+      ]
+    },
+    "WorkspaceInfoDataset": {
+      "description": "A Power BI dataset returned by WorkspaceInfo APIs. The API returns a subset of the following list of dataset properties. The subset depends on the API called, caller permissions, and the availability of the data in the Power BI database.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/DatasetBaseProperties"
+        },
+        {
+          "$ref": "#/definitions/DatasetSchemaProperties"
+        },
+        {
+          "$ref": "#/definitions/EndorsmentProperties"
+        },
+        {
+          "$ref": "#/definitions/SensitivityProperties"
+        },
+        {
+          "$ref": "#/definitions/DatasetStorageMode"
+        },
+        {
+          "$ref": "#/definitions/WorkspaceInfoDataflowProperties"
+        },
+        {
+          "$ref": "#/definitions/UpstreamDatasetsProperties"
+        },
+        {
+          "$ref": "#/definitions/DatasetUserProperties"
+        },
+        {
+          "$ref": "#/definitions/TagsProperties"
+        }
+      ]
+    },
+    "DatasetBaseProperties": {
+      "required": [
+        "id"
+      ],
+      "description": "A Power BI dataset. The API returns a subset of the following list of dataset properties. The subset depends on the API called, caller permissions, and the availability of the data in the Power BI database.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The dataset ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "The dataset name"
+        },
+        "configuredBy": {
+          "type": "string",
+          "description": "The dataset owner"
+        },
+        "createdDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The dataset creation date and time"
+        },
+        "ContentProviderType": {
+          "type": "string",
+          "description": "The content provider type for the semantic model.\n\nThe following ContentProviderTypes are stored in the tenant home region:\n\n| ContentProviderType |\n|-|\n| Excel |\n| CSV |\n| UsageMetricsUserReport |\n| UsageMetricsUserDashboard |\n| RealTimeInPushMode |\n| RealTimeInPubNubMode |\n| RealTimeInStreamingMode |\n\nThe following ContentProviderTypes are stored in the Capacity region:\n\n| ContentProviderType |\n|-|\n| PowerBIDesktop |\n| PowerBIModelingService |\n| PbixInImportMode |\n| PbixInDirectQueryMode |\n| PbixInCompositeMode |\n| InImportMode |\n| InDirectQueryMode |\n| InCompositeMode |"
+        },
+        "description": {
+          "type": "string",
+          "description": "The dataset description"
+        },
+        "upstreamDataflows": {
+          "type": "array",
+          "description": "The list of all the dataflows this item depends on",
+          "items": {
+            "$ref": "#/definitions/DependentDataflow"
+          }
+        }
+      }
+    },
+    "DependentDataflow": {
+      "description": "A Power BI dependent dataflow",
+      "properties": {
+        "targetDataflowId": {
+          "type": "string",
+          "description": "The target dataflow ID"
+        },
+        "groupId": {
+          "type": "string",
+          "description": "The target group ID"
+        }
+      }
+    },
+    "DatasetSchemaProperties": {
+      "description": "A list of properties related to the schema of the dataset.",
+      "properties": {
+        "tables": {
+          "type": "array",
+          "description": "The dataset tables",
+          "items": {
+            "$ref": "#/definitions/Table"
+          }
+        },
+        "schemaRetrievalError": {
+          "type": "string",
+          "description": "The dataset schema retrieval error"
+        },
+        "schemaMayNotBeUpToDate": {
+          "type": "boolean",
+          "description": "Whether the dataset schema might not be up to date"
+        },
+        "expressions": {
+          "type": "array",
+          "description": "The dataset expressions",
+          "items": {
+            "$ref": "#/definitions/Expression"
+          }
+        },
+        "roles": {
+          "type": "array",
+          "description": "The dataset roles",
+          "items": {
+            "$ref": "#/definitions/Role"
+          }
+        }
+      }
+    },
+    "Table": {
+      "required": [
+        "name",
+        "columns"
+      ],
+      "description": "A dataset table",
+      "properties": {
+        "name": {
+          "pattern": "^[\\x09\\x0A\\x0D\\x20\\x23\\x2D\\x30-\\x39\\x40-\\x5A\\x5E-\\x5F\\x61-\\x7A\\x7E-\\uD7FF\\uE000-\\uFFFD\\u10000-\\u10FFFF]{1,100}$",
+          "type": "string",
+          "description": "The table name"
+        },
+        "columns": {
+          "type": "array",
+          "description": "The column schema for this table",
+          "items": {
+            "$ref": "#/definitions/Column"
+          }
+        },
+        "rows": {
+          "type": "array",
+          "description": "The data rows within this table",
+          "items": {
+            "$ref": "#/definitions/Row"
+          }
+        },
+        "measures": {
+          "type": "array",
+          "description": "The measures within this table",
+          "items": {
+            "$ref": "#/definitions/Measure"
+          }
+        },
+        "isHidden": {
+          "type": "boolean",
+          "description": "Optional. Whether this dataset table is hidden."
+        },
+        "description": {
+          "type": "string",
+          "description": "The table description"
+        },
+        "source": {
+          "type": "array",
+          "description": "The table source",
+          "items": {
+            "$ref": "#/definitions/ASMashupExpression"
+          }
+        }
+      }
+    },
+    "Column": {
+      "required": [
+        "name",
+        "dataType"
+      ],
+      "description": "A dataset column",
+      "properties": {
+        "name": {
+          "pattern": "^[\\x09\\x0A\\x0D\\x20-\\uD7FF\\uE000-\\uFFFD\\u10000-\\u10FFFF]+$",
+          "type": "string",
+          "description": "The column name"
+        },
+        "dataType": {
+          "type": "string",
+          "description": "The column data type"
+        },
+        "formatString": {
+          "type": "string",
+          "description": "Optional. The format of the column as specified in [FORMAT_STRING](https://docs.microsoft.com/analysis-services/multidimensional-models/mdx/mdx-cell-properties-format-string-contents)."
+        },
+        "sortByColumn": {
+          "type": "string",
+          "description": "Optional. String name of a column in the same table to be used to order the current column."
+        },
+        "dataCategory": {
+          "type": "string",
+          "description": "Optional. The string value to be used for the data category which describes the data within this column."
+        },
+        "isHidden": {
+          "type": "boolean",
+          "description": "Optional. Whether the column is hidden. The default is `false`."
+        },
+        "summarizeBy": {
+          "type": "string",
+          "description": "Optional. The aggregate function to use for summarizing this column."
+        }
+      }
+    },
+    "Row": {
+      "description": "A data row in a dataset",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The unique row ID"
+        }
+      }
+    },
+    "Measure": {
+      "required": [
+        "name",
+        "expression"
+      ],
+      "description": "A Power BI measure",
+      "properties": {
+        "name": {
+          "pattern": "^[\\x09\\x0A\\x0D\\x20-\\uD7FF\\uE000-\\uFFFD\\u10000-\\u10FFFF]+$",
+          "type": "string",
+          "description": "The measure name"
+        },
+        "expression": {
+          "type": "string",
+          "description": "A valid DAX expression"
+        },
+        "formatString": {
+          "type": "string",
+          "description": "Optional. A string describing how the value should be formatted when it's displayed as specified in [FORMAT_STRING](https://docs.microsoft.com/analysis-services/multidimensional-models/mdx/mdx-cell-properties-format-string-contents)."
+        },
+        "description": {
+          "type": "string",
+          "description": "Optional. The measure description."
+        },
+        "isHidden": {
+          "type": "boolean",
+          "description": "Optional. Whether the measure is hidden."
+        }
+      }
+    },
+    "ASMashupExpression": {
+      "description": "A dataset table source",
+      "required": [
+        "expression"
+      ],
+      "properties": {
+        "expression": {
+          "type": "string",
+          "description": "The source expression"
+        }
+      }
+    },
+    "Expression": {
+      "description": "A dataset expression",
+      "required": [
+        "expression"
+      ],
+      "properties": {
+        "expression": {
+          "type": "string",
+          "description": "The expression value"
+        },
+        "name": {
+          "type": "string",
+          "description": "The expression name"
+        },
+        "description": {
+          "type": "string",
+          "description": "The expression description"
+        }
+      }
+    },
+    "Role": {
+      "description": "A role in a dataset’s RLS configuration",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the role"
+        },
+        "modelPermission": {
+          "type": "string",
+          "description": "The permissions that the role has on the dataset. For example, Read"
+        },
+        "members": {
+          "$ref": "#/definitions/RoleMember"
+        },
+        "tablePermissions": {
+          "$ref": "#/definitions/RoleTablePermission"
+        }
+      }
+    },
+    "RoleMember": {
+      "description": "A role member",
+      "required": [
+        "memberName"
+      ],
+      "properties": {
+        "memberName": {
+          "type": "string",
+          "description": "The name of the role member"
+        },
+        "memberId": {
+          "type": "string",
+          "description": "The role member GUID as assigned by the identity provider"
+        },
+        "memberType": {
+          "type": "string",
+          "description": "The role member type (user or group)"
+        },
+        "identityProvider": {
+          "type": "string",
+          "description": "The role member identity provider"
+        }
+      }
+    },
+    "RoleTablePermission": {
+      "description": "A role filter",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the table specified in the filter"
+        },
+        "filterExpression": {
+          "type": "string",
+          "description": "The expression that filters the table specified in the filter"
+        }
+      }
+    },
+    "DatasetStorageMode": {
+      "properties": {
+        "targetStorageMode": {
+          "type": "string",
+          "description": "The dataset storage mode"
+        }
+      }
+    },
+    "WorkspaceInfoDataflowProperties": {
+      "properties": {
+        "datasourceUsages": {
+          "type": "array",
+          "description": "The data source usages",
+          "items": {
+            "$ref": "#/definitions/DatasourceUsage"
+          }
+        },
+        "misconfiguredDatasourceUsages": {
+          "type": "array",
+          "description": "The data source misconfigured usages",
+          "items": {
+            "$ref": "#/definitions/DatasourceUsage"
+          }
+        },
+        "upstreamDataflows": {
+          "type": "array",
+          "description": "The list of all the dataflows this item depends on",
+          "items": {
+            "$ref": "#/definitions/DependentDataflow"
+          }
+        },
+        "upstreamDatamarts": {
+          "type": "array",
+          "description": "The list of all the datamarts this item depends on",
+          "items": {
+            "$ref": "#/definitions/DependentDatamart"
+          }
+        }
+      }
+    },
+    "DatasourceUsage": {
+      "required": [
+        "datasourceInstanceId"
+      ],
+      "description": "Data source usage",
+      "properties": {
+        "datasourceInstanceId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The data source instance ID"
+        }
+      }
+    },
+    "DependentDatamart": {
+      "description": "A Power BI dependent datamart",
+      "properties": {
+        "targetDatamartId": {
+          "type": "string",
+          "description": "The target datamart ID"
+        },
+        "groupId": {
+          "type": "string",
+          "description": "The target group ID"
+        }
+      }
+    },
+    "UpstreamDatasetsProperties": {
+      "properties": {
+        "upstreamDatasets": {
+          "type": "array",
+          "description": "The upstream datasets",
+          "items": {
+            "$ref": "#/definitions/DependentDataset"
+          }
+        }
+      }
+    },
+    "DependentDataset": {
+      "description": "A Power BI dependent dataset",
+      "properties": {
+        "targetDatasetId": {
+          "type": "string",
+          "description": "The target dataset ID"
+        },
+        "groupId": {
+          "type": "string",
+          "description": "The target group ID"
+        }
+      }
+    },
+    "DatasetUserProperties": {
+      "properties": {
+        "users": {
+          "type": "array",
+          "description": "(Empty value) The dataset user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI item (such as a report or a dashboard) by using the [Get Dataset Users as Admin](/rest/api/power-bi/admin/datasets-get-dataset-users-as-admin) API, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API with the `getArtifactUsers` parameter.",
+          "items": {
+            "$ref": "#/definitions/DatasetUser"
+          }
+        }
+      }
+    },
+    "DatasetUser": {
+      "required": [
+        "datasetUserAccessRight"
+      ],
+      "description": "A Power BI user access right entry for a dataset",
+      "properties": {
+        "datasetUserAccessRight": {
+          "type": "string",
+          "description": "The access right that the user has for the dataset (permission level)",
+          "enum": [
+            "None",
+            "Read",
+            "ReadWrite",
+            "ReadReshare",
+            "ReadWriteReshare",
+            "ReadExplore",
+            "ReadReshareExplore",
+            "ReadWriteExplore",
+            "ReadWriteReshareExplore"
+          ],
+          "x-ms-enum": {
+            "name": "DatasetUserAccessRight",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "None",
+                "description": "Removes permission to the content in the dataset"
+              },
+              {
+                "value": "Read",
+                "description": "Grants Read access to the content in the dataset"
+              },
+              {
+                "value": "ReadWrite",
+                "description": "Grants Read and Write access to the content in the dataset"
+              },
+              {
+                "value": "ReadReshare",
+                "description": "Grants Read and Reshare access to the content in the dataset"
+              },
+              {
+                "value": "ReadWriteReshare",
+                "description": "Grants Read, Write, and Reshare access to the content in the dataset"
+              },
+              {
+                "value": "ReadExplore",
+                "description": "Grants Read and Explore access to the content in the dataset"
+              },
+              {
+                "value": "ReadReshareExplore",
+                "description": "Grants Read, Reshare, and Explore access to the content in the dataset"
+              },
+              {
+                "value": "ReadWriteExplore",
+                "description": "Grants Read, Write, and Explore access to the content in the dataset"
+              },
+              {
+                "value": "ReadWriteReshareExplore",
+                "description": "Grants Read, Write, Reshare, and Explore access to the content in the dataset"
+              }
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/User"
+        }
+      ]
+    },
+    "WorkspaceInfoDataflow": {
+      "description": "The metadata of a dataflow returned by Workspace Info APIs. Below is a list of properties that may be returned for a dataflow. Only a subset of the properties will be returned depending on the API called, the caller permissions and the availability of the data in the Power BI database.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/DataflowBaseProperties"
+        },
+        {
+          "$ref": "#/definitions/WorkspaceInfoDataflowProperties"
+        },
+        {
+          "$ref": "#/definitions/EndorsmentProperties"
+        },
+        {
+          "$ref": "#/definitions/SensitivityProperties"
+        },
+        {
+          "$ref": "#/definitions/TagsProperties"
+        }
+      ]
+    },
+    "DataflowBaseProperties": {
+      "required": [
+        "objectId"
+      ],
+      "description": "The metadata of a dataflow. The API returns a subset of the following list of dataflow properties. The subset depends on the API called, caller permissions, and the availability of data in the Power BI database.",
+      "properties": {
+        "objectId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The dataflow ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "The dataflow name"
+        },
+        "description": {
+          "type": "string",
+          "description": "The dataflow description"
+        },
+        "modelUrl": {
+          "type": "string",
+          "description": "A URL to the dataflow definition file (model.json)"
+        },
+        "configuredBy": {
+          "type": "string",
+          "description": "The dataflow owner"
+        },
+        "users": {
+          "type": "array",
+          "description": "(Empty value) The dataflow user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI dataflow by using the [Get Dataflow Users as Admin](/rest/api/power-bi/admin/dataflows-get-dataflow-users-as-admin) API call, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUser` parameter.",
+          "items": {
+            "$ref": "#/definitions/DataflowUser"
+          }
+        }
+      }
+    },
+    "DataflowUser": {
+      "required": [
+        "dataflowUserAccessRight"
+      ],
+      "description": "A Power BI user access right entry for a dataflow",
+      "properties": {
+        "DataflowUserAccessRight": {
+          "type": "string",
+          "description": "The access right that a user has for the dataflow (permission level)",
+          "enum": [
+            "None",
+            "Read",
+            "ReadWrite",
+            "ReadReshare",
+            "Owner"
+          ],
+          "x-ms-enum": {
+            "name": "DataflowUserAccessRight",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "None",
+                "description": "Removes permission to content in dataflow"
+              },
+              {
+                "value": "Read",
+                "description": "Grants Read access to content in dataflow"
+              },
+              {
+                "value": "ReadWrite",
+                "description": "Grants Read and Write access to content in dataflow"
+              },
+              {
+                "value": "ReadReshare",
+                "description": "Grants Read and Reshare access to content in dataflow"
+              },
+              {
+                "value": "Owner",
+                "description": "Grants Read, Write and Reshare access to content in dataflow"
+              }
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/User"
+        }
+      ]
+    },
+    "WorkspaceInfoDatamart": {
+      "description": "A Power BI datamart returned by Workspace Info APIs. The API returns a subset of the following list of datamart properties. The subset depends on the API called, caller permissions, and the availability of data in the Power BI database.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/DatamartBaseProperties"
+        },
+        {
+          "$ref": "#/definitions/DatamartEndorsmentProperties"
+        },
+        {
+          "$ref": "#/definitions/DatamartSensitivityLabelProperties"
+        },
+        {
+          "$ref": "#/definitions/DatamartAuthoringProperties"
+        },
+        {
+          "$ref": "#/definitions/DatamartAuthoringPropertiesById"
+        },
+        {
+          "$ref": "#/definitions/DatamartUpstreamProperties"
+        },
+        {
+          "$ref": "#/definitions/DatamartDatasourceUsagesProperties"
+        },
+        {
+          "$ref": "#/definitions/DatamartUserProperties"
+        },
+        {
+          "$ref": "#/definitions/TagsProperties"
+        }
+      ]
+    },
+    "DatamartBaseProperties": {
+      "required": [
+        "id"
+      ],
+      "description": "Power BI datamart common properties. The API returns a subset of the following list of datamart properties. The subset depends on the API called, caller permissions, and the availability of data in the Power BI database.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The datamart ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "The datamart name"
+        },
+        "description": {
+          "type": "string",
+          "description": "The datamart description"
+        },
+        "type": {
+          "type": "string",
+          "description": "The datamart type",
+          "enum": [
+            "Unset",
+            "Ignore",
+            "Sql",
+            "Lakehouse",
+            "Dataverse",
+            "Datawarehouse"
+          ],
+          "x-ms-enum": {
+            "name": "datamartType",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "Unset",
+                "description": "The datamart type was unset"
+              },
+              {
+                "value": "Ignore",
+                "description": "The datamart has no type"
+              },
+              {
+                "value": "Sql",
+                "description": "The datamart is of Sql type"
+              },
+              {
+                "value": "Lakehouse",
+                "description": "The datamart is of Lakehouse type"
+              },
+              {
+                "value": "Dataverse",
+                "description": "The datamart is of Dataverse type"
+              },
+              {
+                "value": "Datawarehouse",
+                "description": "The datamart is of Datawarehouse type"
+              }
+            ]
+          }
+        },
+        "status": {
+          "type": "string",
+          "description": "The datamart status",
+          "enum": [
+            "Invalid",
+            "Available",
+            "SuspendedInCriticalPhase",
+            "InProgress",
+            "Error",
+            "OutOfRegion",
+            "NoCapacity"
+          ],
+          "x-ms-enum": {
+            "name": "datamartStatus",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "Invalid",
+                "description": "The datamart has invalid status"
+              },
+              {
+                "value": "Available",
+                "description": "The datamart is available"
+              },
+              {
+                "value": "SuspendedInCriticalPhase",
+                "description": "The datamart is suspended in critical phase"
+              },
+              {
+                "value": "InProgress",
+                "description": "The datamart is in progress"
+              },
+              {
+                "value": "Error",
+                "description": "The datamart has error status"
+              },
+              {
+                "value": "OutOfRegion",
+                "description": "The datamart is out of region"
+              },
+              {
+                "value": "NoCapacity",
+                "description": "The datamart has no capacity"
+              }
+            ]
+          }
+        },
+        "state": {
+          "type": "string",
+          "description": "The datamart current state",
+          "enum": [
+            "Invalid",
+            "Initialized",
+            "Active",
+            "Migrating",
+            "Evicted",
+            "Deleted"
+          ],
+          "x-ms-enum": {
+            "name": "datamartState",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "Invalid",
+                "description": "The datamart has invalid state"
+              },
+              {
+                "value": "Initialized",
+                "description": "The datamart was initialized"
+              },
+              {
+                "value": "Active",
+                "description": "The datamart is active"
+              },
+              {
+                "value": "Migrating",
+                "description": "The datamart is migrating"
+              },
+              {
+                "value": "Evicted",
+                "description": "The datamart was evicted"
+              },
+              {
+                "value": "Deleted",
+                "description": "The datamart was deleted"
+              }
+            ]
+          }
+        },
+        "suspendedBatchId": {
+          "type": "string",
+          "description": "datamart suspended batch id"
+        }
+      }
+    },
+    "DatamartEndorsmentProperties": {
+      "properties": {
+        "endorsementDetails": {
+          "$ref": "#/definitions/EndorsementDetails"
+        }
+      }
+    },
+    "DatamartSensitivityLabelProperties": {
+      "properties": {
+        "sensitivityLabel": {
+          "$ref": "#/definitions/SensitivityLabel"
+        }
+      }
+    },
+    "DatamartAuthoringProperties": {
+      "properties": {
+        "modifiedBy": {
+          "type": "string",
+          "description": "The last user that modified the datamart"
+        },
+        "modifiedDateTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The date and time that the datamart was last modified"
+        },
+        "configuredBy": {
+          "type": "string",
+          "description": "The name of the datamart owner"
+        }
+      }
+    },
+    "DatamartAuthoringPropertiesById": {
+      "properties": {
+        "modifiedById": {
+          "type": "string",
+          "description": "The ID of the last user that modified the datamart"
+        },
+        "configuredById": {
+          "type": "string",
+          "description": "The ID of the datamart owner"
+        }
+      }
+    },
+    "DatamartUpstreamProperties": {
+      "properties": {
+        "upstreamDataflows": {
+          "type": "array",
+          "description": "The list of all the dataflows this item depends on",
+          "items": {
+            "$ref": "#/definitions/DependentDataflow"
+          }
+        },
+        "upstreamDatamarts": {
+          "type": "array",
+          "description": "The list of all the datamarts this item depends on",
+          "items": {
+            "$ref": "#/definitions/DependentDatamart"
+          }
+        }
+      }
+    },
+    "DatamartDatasourceUsagesProperties": {
+      "properties": {
+        "datasourceUsages": {
+          "type": "array",
+          "description": "The data source usages",
+          "items": {
+            "$ref": "#/definitions/DatasourceUsage"
+          }
+        }
+      }
+    },
+    "DatamartUserProperties": {
+      "properties": {
+        "users": {
+          "type": "array",
+          "description": "The user access details for a Power BI datamart.",
+          "items": {
+            "$ref": "#/definitions/DatamartUser"
+          }
+        }
+      }
+    },
+    "DatamartUser": {
+      "required": [
+        "datamartUserAccessRight"
+      ],
+      "description": "A Power BI user access right entry for a report",
+      "properties": {
+        "datamartUserAccessRight": {
+          "type": "string",
+          "description": "The access right that the user has for the datamart (permission level)",
+          "enum": [
+            "None",
+            "Read",
+            "Write",
+            "Reshare",
+            "Explore",
+            "ReadWrite",
+            "ReadReshare",
+            "ReadWriteReshare",
+            "ReadExplore",
+            "ReadReshareExplore",
+            "ReadWriteExplore",
+            "ReadWriteReshareExplore"
+          ],
+          "x-ms-enum": {
+            "name": "DatamartUserAccessRight",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "None",
+                "description": "No permission to content in datamart"
+              },
+              {
+                "value": "Read",
+                "description": "Grants Read access to content in datamart"
+              },
+              {
+                "value": "Write",
+                "description": "Grants write access to content in datamart"
+              },
+              {
+                "value": "Reshare",
+                "description": "Grants reshare access to content in datamart"
+              },
+              {
+                "value": "Explore",
+                "description": "Grants explore access to content in datamart"
+              },
+              {
+                "value": "ReadWrite",
+                "description": "Grants read and write access to content in datamart"
+              },
+              {
+                "value": "ReadReshare",
+                "description": "Grants read and reshare access to content in datamart"
+              },
+              {
+                "value": "ReadWriteReshare",
+                "description": "Grants read and write and reshare access to content in datamart"
+              },
+              {
+                "value": "ReadExplore",
+                "description": "Grants read and explore access to content in datamart"
+              },
+              {
+                "value": "ReadReshareExplore",
+                "description": "Grants read and reshare and explore access to content in datamart"
+              },
+              {
+                "value": "ReadWriteExplore",
+                "description": "Grants read and write and explore access to content in datamart"
+              },
+              {
+                "value": "ReadWriteReshareExplore",
+                "description": "Grants read and write and reshare and explore access to content in datamart"
+              }
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/User"
+        }
+      ]
+    },
+    "GroupUser": {
+      "required": [
+        "groupUserAccessRight"
+      ],
+      "description": "A Power BI user with access to the workspace",
+      "properties": {
+        "groupUserAccessRight": {
+          "type": "string",
+          "description": "The access right (permission level) that a user has on the workspace",
+          "enum": [
+            "None",
+            "Member",
+            "Admin",
+            "Contributor",
+            "Viewer"
+          ],
+          "x-ms-enum": {
+            "name": "GroupUserAccessRight",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "None",
+                "description": "No access to workspace content"
+              },
+              {
+                "value": "Member",
+                "description": "Read, reshare and explore (ReadReshareExplore) access rights to workspace content"
+              },
+              {
+                "value": "Admin",
+                "description": "Administrator rights to workspace content"
+              },
+              {
+                "value": "Contributor",
+                "description": "Read and explore (ReadExplore) access to workspace content"
+              },
+              {
+                "value": "Viewer",
+                "description": "Read-only (Read) access to workspace content"
+              }
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/User"
+        }
+      ]
+    },
+    "Datasource": {
+      "description": "A Power BI data source",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "(Deprecated) The data source name. Available only for DirectQuery."
+        },
+        "connectionString": {
+          "type": "string",
+          "description": "(Deprecated) The data source connection string. Available only for DirectQuery."
+        },
+        "datasourceType": {
+          "type": "string",
+          "description": "The data source type"
+        },
+        "connectionDetails": {
+          "$ref": "#/definitions/DatasourceConnectionDetails"
+        },
+        "gatewayId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The bound gateway ID, which is empty when not bound to a gateway. When using a gateway cluster, the gateway ID refers to the primary (first) gateway in the cluster and is similar to the gateway cluster ID."
+        },
+        "datasourceId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The bound data source ID, which is empty when not bound to a gateway"
+        }
+      }
+    },
+    "DatasourceConnectionDetails": {
+      "description": "The Power BI data source connection details. See examples in [Get Datasources](/rest/api/power-bi/datasets/get-datasources#examples) or [Get Datasources In Group](/rest/api/power-bi/datasets/get-datasources-in-group#examples).",
+      "properties": {
+        "server": {
+          "type": "string",
+          "description": "The connection server"
+        },
+        "database": {
+          "type": "string",
+          "description": "The connection database"
+        },
+        "url": {
+          "type": "string",
+          "description": "The connection URL"
+        },
+        "path": {
+          "type": "string",
+          "description": "The connection path"
+        },
+        "kind": {
+          "type": "string",
+          "description": "The connection kind"
+        },
+        "account": {
+          "type": "string",
+          "description": "The connection account"
+        },
+        "domain": {
+          "type": "string",
+          "description": "The connection domain"
+        },
+        "emailAddress": {
+          "type": "string",
+          "description": "The connection email address"
+        },
+        "loginServer": {
+          "type": "string",
+          "description": "The connection login server"
+        },
+        "classInfo": {
+          "type": "string",
+          "description": "The connection class information"
+        }
+      }
+    }
+  }
+}

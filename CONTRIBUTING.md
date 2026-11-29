@@ -1,0 +1,108 @@
+# Contributing
+
+How to add, change, deprecate and retire a corpus operation. The standing rules in [AGENTS.md](AGENTS.md) apply throughout; the formats are in [docs/formats/](docs/formats/README.md) and [docs/value-source-format.md](docs/value-source-format.md).
+
+Two tools do the mechanical work:
+
+- [tools/upstream-refresh](tools/upstream-refresh/) compares the corpus with Microsoft's published API surface and records a pass ([docs/upstream-refresh.md](docs/upstream-refresh.md)).
+- [tools/update-operations](tools/update-operations/README.md) applies a request to the corpus: spec copy, contract, value directory, execution identity, card front matter, index, routing and enums. Its README gives every request field and every refusal; this page gives the procedure.
+
+By hand you write only what no tool can decide: prose cards, rulings, the judgements in a request (where a new operation's spec copy goes, its label, which upstream operations to admit), and the changelog.
+
+## Before you start
+
+- Node.js 18 or later. No packages.
+- Work from a clean tree. `update-operations apply` refuses to run with uncommitted changes outside `tools/update-operations/requests/`.
+- An upstream cache outside the repository, fetched by `tools/upstream-refresh/refresh.mjs fetch --cache <cache>`, and a snapshot cache of the commits the corpus was last brought to (the `base` of the latest request under `tools/update-operations/requests/`, or the pass baseline).
+- Read the latest pass under `tools/upstream-refresh/passes/`. Its `comparison.json` classifies every operation; its `decisions.json` holds the judged replacements.
+
+## Add an operation
+
+1. Plan: `node tools/update-operations/update.mjs plan --comparison <pass>/comparison.json --source <source> --cache <cache> --base-cache <snapshot> --out tools/update-operations/requests/<date>-<name>.json`. Keep the `add` entries you are adding, and the `refresh` entries the same spec files need (see "Change an operation").
+2. Decide each `add` entry's `spec` (the `tools/sources/authoring/{family}/actions/{file}.json` it belongs in, with `{family}` and `{file}` in lower-case letters, digits and hyphens; a new file is created) and `label` (its `x-spotultra-operation`, unique within that file). The capability in the cards becomes `{family}/{file}/{label}`.
+3. Apply: `node tools/update-operations/update.mjs apply --request <request> --cache <cache> --base-cache <snapshot>`. Pass `--base-cache` exactly when the request has a `base`, that is, when it was planned with one; apply refuses it otherwise, and refuses to run without it for a request that has one.
+4. Write the five scaffolded cards of each new operation (`evidence.md` is generated). Follow [docs/formats/cards.md](docs/formats/cards.md) and the existing cards of neighbouring operations. `node tools/update-operations/update.mjs pending` must list nothing before you commit.
+
+   Sourcing rule for every card you write or edit (in full under [Sources and quotation](docs/formats/cards.md#sources-and-quotation)):
+   - Quote only the operation's spec copy (MIT) or the Fabric documentation repository at its pinned commit (CC BY 4.0), and name the source. In `evidence.md`, a spec quotation goes under `` ### `{spec path}` (spec record) `` with its JSON-path locator, and a documentation quotation under its GitHub URL at the pinned commit.
+   - Microsoft Learn REST reference pages have no open licence. Link them, but never quote or closely paraphrase them, and do not copy their sample requests or responses: state the facts in your own words.
+   - `node tools/card-sources/cli.mjs check` must pass.
+5. Rebuild the value-source layer: `node tools/derive-value-sources.mjs --mode build`. Where it reports an input it cannot settle (`gap_not_reviewed`, `condition_resource_missing`), add a ruling to `tools/rulings/value-source-rulings.json` with a reason taken from the source, quoted where it binds a value, and build again.
+6. Run the checks (below), add the CHANGELOG entry, commit.
+
+An operation whose spec copy you write by hand (no swagger upstream, as for the OneLake table APIs) is added with a `derive` entry instead: write the spec copy with its `x-spotultra-*` keys first, commit it, then apply a request naming the operation, its `spec` and its `provenance` (repository, commit, commit date, file, location, URL of the documentation it was written from). An operation that shares its method and path with others is routed by `conditions`: state them in the entry (`location`, `name`, `operator`, and `value` except for `absent` and `present`), or they are made from its fixed values only, and a sibling's absent parameter is lost.
+
+An upstream operation that cannot be represented without a new key or vocabulary value is not added. List it, with what it would need, in the changelog entry and the pass report; a format change goes through [docs/compatibility.md](docs/compatibility.md) first.
+
+## Change an operation
+
+1. Plan as above; keep the `refresh` entries. A refresh merges three versions of the spec copy: the snapshot upstream (base), the corpus copy, and the current upstream. Only Microsoft's change since the snapshot is applied; corpus edits are kept.
+2. Apply. It writes nothing when it reports any of the following; resolve each, then apply again:
+   - `conflicts`: the corpus and upstream changed the same value. Edit the spec copy or contract by hand and commit.
+   - `untouchedChanges` naming a `spec` and its `differences`: a shared definition in that spec copy would change an operation the request does not name. Add that operation's `refresh`, or `pin` it when it must stay as it is (an operation Microsoft no longer publishes, or one being kept as it is).
+   - `untouchedChanges` naming an `enum` and the values `added`: an enum the operation shares with a named operation would gain values. Add that operation's `refresh` too, or list it in the request's `affected` to accept the new values for it.
+   - `lostAnnotations`: an `x-spotultra-*` annotation that a contract is generated from sits where the new upstream version has nothing to carry it to. Decide where it belongs, move or remove it in the spec copy by hand, and commit.
+   - `duplicateOperations`: a spec copy would hold two operations with the same plane and id. Correct the spec copy or the request's `spec` so that each operation is annotated once, and commit.
+3. Read the contract diffs. Mark new secret-bearing members with `sensitivity` by hand, as the corpus does for keys and connection strings. Where an applied operation's report lists `lostAnnotations`, those annotations were not carried over; put back by hand any that still apply.
+4. Fix the prose of any card the change makes wrong (a removed parameter, a field the card lists, a preview statement). Leave cards that remain true.
+5. Build the value-source layer, add rulings where needed, run the checks, add the CHANGELOG entry, commit.
+
+Re-running a `refresh`, `derive` or `deprecate` request on its own result writes nothing. An `add` entry is refused once its id is in `index.json`.
+
+## Change the generator
+
+A change to how contracts are generated from spec copies (`tools/update-operations/lib/contract/`, `lib/spec/schema.mjs` or the `contract` section of its `config.json`) reaches no existing contract by itself: a refresh compares two contracts built by the same generator.
+
+1. Commit the generator change, with its tests. Note the commit before it.
+2. Regenerate: `node tools/update-operations/update.mjs regenerate --since <the commit before the change>`. It writes nothing when it reports `conflicts` (a contract value both edited by hand and changed by the generator); resolve each by hand in the contract, commit, and run it again. A second run writes nothing.
+3. Read the contract diffs and the report's `enums` (`added`, `extended`). Mark new secret-bearing members with `sensitivity` as in "Change an operation", preferably by annotating the spec copy so the generator carries it.
+4. Where `node tools/check-corpus/cli.mjs` reports a `source-requirements` failure in a contract the merge kept as it was (a hand-made omission), make the contract enforce the requirement, or record the reviewed difference with its reason in `tools/rulings/source-requirement-exceptions.json`.
+5. Rebuild the value-source layer, add rulings where needed, run the checks, add the CHANGELOG entry (operations and files touched), commit.
+
+## Deprecate an operation
+
+A deprecated operation stays in the corpus until Microsoft stops publishing it; then it is retired (below).
+
+1. Add a `deprecate` entry to a request: `date` (the retirement date the source states, as a real calendar date `YYYY-MM-DD`, or `null`), `replacedBy` (the plane/ids to use instead; each must be in `index.json`, and none may be the operation itself), `basis` (in your own words: what the source says and where and when it was read) and `sources`. When there is no replacement, give `"replacedBy": []` with `"noReplacement": true`.
+2. Apply. The tool adds `Deprecated: …` to `## Limitations` in `what-it-does.md` and a `## Deprecation` section to `evidence.md`, replacing what an earlier run wrote. When the date changes, change the request and apply again.
+3. Correct any other card text that states an outdated date or status.
+
+## Retire an operation
+
+An operation Microsoft no longer publishes is not deleted. It becomes a retired stub: its `index.json` entry carries `retired`, which says when it was removed (where the evidence states a day), the evidence, and the operations replacing it or why none does; its folder keeps the contract and execution identity, and its cards say it is retired. The format is in [docs/formats/index.md](docs/formats/index.md) and [docs/formats/cards.md](docs/formats/cards.md). The `retired` object is a field of the `index.json` entry; no `schema_version` changes.
+
+1. Decide from the pass's `decisions.json` (class `removed`). Every replacement must be a live operation in the corpus: add it first if it is new upstream (see "Add an operation"), and never name a retired operation or the operation itself.
+2. Write a request with one `retire` entry per operation: `removed_on` (`null` unless the recorded evidence states the day Microsoft removed it; the day the removal was seen is not one, and belongs in the evidence), `evidence` (plain sentences shown to a client as they are: what Microsoft removed, where and when this was seen), and `replaced_by` (`[{"operation": "<plane>/<id>"}]`, with `when` on an entry where several replacements apply in different cases) or `no_replacement` (`{"reason": "…"}`).
+3. Apply: `node tools/update-operations/update.mjs apply --request <request>` (no cache is needed). The tool refuses an entry the marker rules refuse, naming the field; it writes the marker, removes the value directory and value-source file, reduces the cards and pins the operation from now on. A retired operation can then be named only by `retire` (to correct its marker; its cards are left alone).
+4. Complete `evidence.md` by hand: the "Last published at" line (the upstream file, location and commit where it was last published, with its URL) and what the spec copy said about the operation's status, in your own words under the sourcing rule. Check the reduced cards read well; keep `search-terms.md`, adding the operation's old name and its method and path if they are missing. `pending` must list nothing.
+5. Rebuild the value-source layer. A live operation whose value source named the retired operation (as a source, producer, hand-over, state, result or condition resource) is re-derived without it; where the rules then cannot settle an input, add a ruling with a reason from evidence (for example, that the replacement now supplies it). A ruling only the retired operation used becomes unused and fails the check: remove it or, if the replacement takes the same input in the same sense, move it there. Compare a dump before and after, and explain every difference.
+6. Run the checks, add the CHANGELOG entry, commit. Never reuse a retired operation's id; it stays in the index.
+
+## Checks
+
+Before every commit:
+
+```bash
+node tools/derive-value-sources.mjs --mode check
+node --test tools/derive-tests/
+node tools/check-corpus/cli.mjs
+node --test tools/check-corpus/
+node --test tools/upstream-refresh/test/
+node --test tools/update-operations/test/
+node tools/card-sources/cli.mjs check
+node --test tools/card-sources/
+node tools/update-operations/update.mjs pending
+node tools/job-tracking/cli.mjs check
+node --test tools/job-tracking/test/
+```
+
+`job-tracking check` covers every success answer. It fails when a rule no longer holds against the contracts (a status read that is not a GET or HEAD, a handle, state, header or continuation input that is gone, an upstream long-running flag), when a spec copy's `x-spotultra-tracking` or a contract's lifecycle for a status differs from what the rules give, and when an answer that can say work remains has neither a rule nor a reviewed exception: every `202`, and every `200` or `201` of a write that carries a header in the tool's `signals.headers` or a state member whose values include one of its `signals.pendingValues`. A read is not flagged for its state: reporting it is the read's work. It also fails when a spec copy answers a success status that its contract lacks (run `regenerate`), when a state value of a member with no enum is not stated in its rule's `evidence`, when a `fabric_core_lro` answer's spec copy is not marked long-running, and when an `accepted_with_reconciliation_read` answer has no rule and does not agree with its spec copy's `x-spotultra-reconciliation-reads` (the Fabric job reads; each read is checked as a rule's read is, and each binding must come from an input the producer takes, a member or header its answer returns, or the `Location`, at the place the `Location` template gives it). A rule's state sets may not share a value, must name a success, may leave pending empty only when the read's own `202` is the pending answer, may not count a configured pending or failure word the other way, and must classify every value of the state member's enum or name it in `undecided`. A `complete` exception settles only a `terminal` answer. Settle a flagged answer in `tools/rulings/job-tracking-rulings.json`: a rule with its `statuses` and either a `read` (same-job status or the readiness of the resource the answer names, with `handle`, `completion`, and where they apply `initial`, `match` and `result`) or a `continuation` (a further request of the same operation); or an exception naming each answer it settles (`operation`, `status`, and `signals`: what the answer carried when it was reviewed, its signal headers and state members and any possible handle, a body `id`, a `Location` or a header naming an operation; an answer that gains or loses one goes back to review) with its disposition: `resource` (the member is a property of a resource, not a job), `history`, `complete` (the answer is the finished work), `other_action` (the signal belongs to another action of a shared response) or `review` (not yet settled; the check lists it under `unresolved` without failing). Evidence and reasons follow the card rule on Microsoft Learn reference pages: link them and state the fact in your own words; `card-sources check` (`ruling-quotes`) fails a quote beside such a link. Then `node tools/job-tracking/cli.mjs build` writes the annotations, and `update.mjs regenerate` or a refresh carries them into the contracts.
+
+Do not weaken a check to make it pass. When the corpus legitimately grows, update the counts that README.md and [docs/formats/](docs/formats/README.md) state.
+
+## After an update
+
+- Add one CHANGELOG entry per day of work, in the format its header gives, listing operations and files touched per class.
+- Record a new upstream-refresh pass and baseline (see [docs/upstream-refresh.md](docs/upstream-refresh.md)), so the next comparison starts from the updated corpus.
+- When you draw on a new upstream or a new pinned commit, update [NOTICE](NOTICE).
+- No GUID may enter corpus content unless it is on the allowlist in `tools/check-corpus/config.json`, which holds only publicly documented Microsoft sample ids.

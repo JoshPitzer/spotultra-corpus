@@ -1,0 +1,203 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "575",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "caller",
+      "paging": {
+        "by": "continuation",
+        "uri": "response:continuationUri",
+        "token": "response:continuationToken",
+        "token_query_parameter": "continuationToken"
+      },
+      "show": [
+        "response:value[].id",
+        "response:value[].principal.type",
+        "response:value[].role",
+        "response:value[].principal.groupDetails.groupType",
+        "response:value[].principal.displayName",
+        "response:value[].principal.userDetails.userPrincipalName"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].principal.id",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-entra",
+            "lookup": {
+              "by": "response:value[].principal.type",
+              "sources": {
+                "User": {
+                  "operation": "microsoft-graph/1",
+                  "collection": "/v1.0/users",
+                  "scope": "tenant",
+                  "records": "response:value[]",
+                  "identity": "response:value[].id",
+                  "name": "response:value[].displayName",
+                  "match_on": [
+                    "response:value[].displayName",
+                    "response:value[].userPrincipalName",
+                    "response:value[].mail"
+                  ],
+                  "paging": {
+                    "by": "continuation",
+                    "uri": "response:@odata.nextLink"
+                  },
+                  "match_filter": {
+                    "input": "query_parameters:$filter",
+                    "between": " eq '",
+                    "after": "'",
+                    "escape": [
+                      {
+                        "text": "'",
+                        "as": "''"
+                      }
+                    ],
+                    "join": " and ",
+                    "basis": "ruling:MF-GRAPH-DIRECTORY"
+                  }
+                },
+                "Group": {
+                  "operation": "microsoft-graph/2",
+                  "collection": "/v1.0/groups",
+                  "scope": "tenant",
+                  "records": "response:value[]",
+                  "identity": "response:value[].id",
+                  "name": "response:value[].displayName",
+                  "match_on": [
+                    "response:value[].displayName",
+                    "response:value[].mail"
+                  ],
+                  "paging": {
+                    "by": "continuation",
+                    "uri": "response:@odata.nextLink"
+                  },
+                  "match_filter": {
+                    "input": "query_parameters:$filter",
+                    "between": " eq '",
+                    "after": "'",
+                    "escape": [
+                      {
+                        "text": "'",
+                        "as": "''"
+                      }
+                    ],
+                    "join": " and ",
+                    "basis": "ruling:MF-GRAPH-DIRECTORY"
+                  }
+                },
+                "ServicePrincipal": {
+                  "operation": "microsoft-graph/3",
+                  "collection": "/v1.0/servicePrincipals",
+                  "scope": "tenant",
+                  "records": "response:value[]",
+                  "identity": "response:value[].id",
+                  "name": "response:value[].displayName",
+                  "match_on": [
+                    "response:value[].displayName"
+                  ],
+                  "paging": {
+                    "by": "continuation",
+                    "uri": "response:@odata.nextLink"
+                  },
+                  "match_filter": {
+                    "input": "query_parameters:$filter",
+                    "between": " eq '",
+                    "after": "'",
+                    "escape": [
+                      {
+                        "text": "'",
+                        "as": "''"
+                      }
+                    ],
+                    "join": " and ",
+                    "basis": "ruling:MF-GRAPH-DIRECTORY"
+                  }
+                }
+              }
+            },
+            "basis": "ruling:R-PRINCIPAL"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].principal.displayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].principal.type",
+          "compare": "fixed_values",
+          "enum_ref": 21,
+          "meanings": {
+            "User": [
+              "person",
+              "people"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].role",
+          "compare": "fixed_values",
+          "enum_ref": 131,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].principal.groupDetails.groupType",
+          "compare": "fixed_values",
+          "enum_ref": 379,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].principal.servicePrincipalDetails.aadAppId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-entra",
+            "basis": "ruling:N-B-ENTRA"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].principal.userDetails.userPrincipalName",
+          "compare": "value",
+          "applied": "after-reading"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    }
+  ]
+}

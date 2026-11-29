@@ -1,0 +1,144 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "617",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "caller",
+      "paging": {
+        "by": "continuation",
+        "uri": "response:continuationUri",
+        "token": "response:continuationToken"
+      },
+      "show": [
+        "response:value[].displayName"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].displayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].properties.restorableDeletedDatabaseName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].properties.earliestRestorePoint",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].properties.latestRestorePoint",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].properties.deletionTimestamp",
+          "compare": "value",
+          "applied": "after-reading"
+        }
+      ],
+      "reach": [
+        {
+          "input": "query_parameters:recursive",
+          "default": true,
+          "default_basis": "prose",
+          "whole_list": "Leave recursive and rootFolderId unset: the default true, with the workspace as root, lists every record in the workspace including nested folders.",
+          "evidence": "Lists items in a folder and its nested folders, or just a folder only. True - All items in the folder and its nested folders are listed, False - Only items in the folder are listed. The default value is true.",
+          "basis": "ruling:LR-RECURSIVE"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "query_parameters:recursive",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "query_parameters:rootFolderId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/303",
+        "collection": "/v1/workspaces/{workspaceId}/folders",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/304",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ],
+            "basis": "ruling:HC-FOLDER-WORKSPACE",
+            "reason": "A folder lives in one workspace: each of these members falls back to the workspace of the call itself when left out, and its own source is that workspace's folder list. A folder created by fabric/304 is in the workspace 304 was called on, so this operation's workspaceId is that workspace."
+          }
+        ]
+      },
+      "basis": "ruling:R-FOLDER",
+      "reason": "Root, parent and target folder ids identify Fabric workspace folders; the folders collection of the workspace lists them."
+    }
+  ]
+}

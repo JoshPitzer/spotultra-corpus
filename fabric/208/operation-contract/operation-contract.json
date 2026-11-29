@@ -1,0 +1,329 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "208",
+  "operation": "BackgroundJobs_ListExecuteSchedules",
+  "method": "GET",
+  "path": "/v1/workspaces/{workspaceId}/dataPipelines/{dataPipelineId}/jobs/execute/schedules",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "dataPipelineId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "value",
+            "type": "array",
+            "always_present": true,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "id",
+                  "type": "string",
+                  "always_present": true,
+                  "format": "uuid"
+                },
+                {
+                  "name": "enabled",
+                  "type": "boolean",
+                  "always_present": true
+                },
+                {
+                  "name": "createdDateTime",
+                  "type": "string",
+                  "always_present": false,
+                  "format": "date-time"
+                },
+                {
+                  "name": "configuration.type",
+                  "type": "string",
+                  "always_present": false,
+                  "enum_ref": 44
+                },
+                {
+                  "name": "configuration.startDateTime",
+                  "type": "string",
+                  "always_present": false,
+                  "format": "date-time"
+                },
+                {
+                  "name": "configuration.endDateTime",
+                  "type": "string",
+                  "always_present": false,
+                  "format": "date-time"
+                },
+                {
+                  "name": "configuration.localTimeZoneId",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "owner.id",
+                  "type": "string",
+                  "always_present": false,
+                  "format": "uuid"
+                },
+                {
+                  "name": "owner.displayName",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "owner.type",
+                  "type": "string",
+                  "always_present": false,
+                  "enum_ref": 21
+                },
+                {
+                  "name": "configuration.interval",
+                  "type": "integer",
+                  "always_present": false,
+                  "format": "int32",
+                  "minimum": 1,
+                  "maximum": 5270400
+                },
+                {
+                  "name": "configuration.times",
+                  "type": "array",
+                  "always_present": false,
+                  "max_items": 100,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "name": "configuration.occurrence.occurrenceType",
+                  "type": "string",
+                  "always_present": false,
+                  "enum_ref": 385
+                },
+                {
+                  "name": "configuration.recurrence",
+                  "type": "integer",
+                  "always_present": false,
+                  "format": "int32",
+                  "minimum": 1,
+                  "maximum": 12
+                },
+                {
+                  "name": "configuration.occurrence.dayOfMonth",
+                  "type": "integer",
+                  "always_present": false,
+                  "format": "int32",
+                  "minimum": 1,
+                  "maximum": 31
+                },
+                {
+                  "name": "configuration.occurrence.weekIndex",
+                  "type": "string",
+                  "always_present": false,
+                  "enum_ref": 386
+                },
+                {
+                  "name": "configuration.occurrence.weekday",
+                  "type": "string",
+                  "always_present": false,
+                  "enum_ref": 152
+                },
+                {
+                  "name": "configuration.weekdays",
+                  "type": "array",
+                  "always_present": false,
+                  "max_items": 7,
+                  "items": {
+                    "type": "string",
+                    "enum_ref": 152
+                  }
+                },
+                {
+                  "name": "owner.groupDetails.groupType",
+                  "type": "string",
+                  "always_present": false,
+                  "enum_ref": 379
+                },
+                {
+                  "name": "owner.servicePrincipalDetails.aadAppId",
+                  "type": "string",
+                  "always_present": false,
+                  "format": "uuid"
+                },
+                {
+                  "name": "owner.servicePrincipalProfileDetails.parentPrincipal",
+                  "type": "object",
+                  "always_present": false,
+                  "recursive": true
+                },
+                {
+                  "name": "owner.userDetails.userPrincipalName",
+                  "type": "string",
+                  "always_present": false
+                }
+              ]
+            }
+          },
+          {
+            "name": "continuationToken",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "continuationUri",
+            "type": "string",
+            "always_present": false
+          }
+        ],
+        "discriminators": [
+          {
+            "path": "value[].configuration.type",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "Cron",
+                "members": [
+                  "value[].configuration.interval"
+                ],
+                "required": [
+                  "value[].configuration.interval"
+                ]
+              },
+              {
+                "value": "Daily",
+                "members": [
+                  "value[].configuration.times"
+                ],
+                "required": [
+                  "value[].configuration.times"
+                ]
+              },
+              {
+                "value": "Monthly",
+                "members": [
+                  "value[].configuration.times",
+                  "value[].configuration.occurrence.occurrenceType",
+                  "value[].configuration.recurrence"
+                ],
+                "required": [
+                  "value[].configuration.times",
+                  "value[].configuration.occurrence.occurrenceType",
+                  "value[].configuration.recurrence"
+                ]
+              },
+              {
+                "value": "Weekly",
+                "members": [
+                  "value[].configuration.times",
+                  "value[].configuration.weekdays"
+                ],
+                "required": [
+                  "value[].configuration.times",
+                  "value[].configuration.weekdays"
+                ]
+              }
+            ]
+          },
+          {
+            "path": "value[].configuration.occurrence.occurrenceType",
+            "ownership": "derived",
+            "scope": {
+              "path": "value[].configuration.type",
+              "values": [
+                "Monthly"
+              ]
+            },
+            "branches": [
+              {
+                "value": "DayOfMonth",
+                "members": [
+                  "value[].configuration.occurrence.dayOfMonth"
+                ],
+                "required": [
+                  "value[].configuration.occurrence.dayOfMonth"
+                ]
+              },
+              {
+                "value": "OrdinalWeekday",
+                "members": [
+                  "value[].configuration.occurrence.weekIndex",
+                  "value[].configuration.occurrence.weekday"
+                ],
+                "required": [
+                  "value[].configuration.occurrence.weekIndex",
+                  "value[].configuration.occurrence.weekday"
+                ]
+              }
+            ]
+          },
+          {
+            "path": "value[].owner.type",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "EntireTenant",
+                "members": [],
+                "required": []
+              },
+              {
+                "value": "Group",
+                "members": [
+                  "value[].owner.groupDetails.groupType"
+                ],
+                "required": []
+              },
+              {
+                "value": "ServicePrincipal",
+                "members": [
+                  "value[].owner.servicePrincipalDetails.aadAppId"
+                ],
+                "required": []
+              },
+              {
+                "value": "ServicePrincipalProfile",
+                "members": [
+                  "value[].owner.servicePrincipalProfileDetails.parentPrincipal"
+                ],
+                "required": []
+              },
+              {
+                "value": "User",
+                "members": [
+                  "value[].owner.userDetails.userPrincipalName"
+                ],
+                "required": []
+              }
+            ]
+          }
+        ],
+        "pagination": {
+          "collection_path": "value",
+          "continuation_uri_path": "continuationUri",
+          "continuation_token_path": "continuationToken",
+          "token_query_parameter": "continuationToken"
+        }
+      }
+    ]
+  }
+}

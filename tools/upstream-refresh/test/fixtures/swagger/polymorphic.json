@@ -1,0 +1,40 @@
+{
+  "swagger": "2.0",
+  "basePath": "/v1",
+  "paths": {
+    "/connections": {
+      "post": {
+        "operationId": "Connections_CreateConnection",
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [{ "in": "body", "name": "request", "required": true, "schema": { "$ref": "#/definitions/connections.CreateConnectionRequest" } }],
+        "responses": { "201": { "description": "Created", "schema": { "$ref": "common.json#/definitions/Item" } } }
+      },
+      "get": {
+        "operationId": "Connections_ListConnections",
+        "responses": { "200": { "description": "OK", "schema": { "$ref": "#/definitions/connections.CreateConnectionRequest" } } }
+      }
+    }
+  },
+  "definitions": {
+    "connections.CreateConnectionRequest": {
+      "discriminator": "connectivityType",
+      "properties": { "connectivityType": { "type": "string" }, "displayName": { "type": "string" } },
+      "required": ["connectivityType", "displayName"]
+    },
+    "connections.CreateCloudConnectionRequest": {
+      "x-ms-discriminator-value": "ShareableCloud",
+      "allOf": [{ "$ref": "#/definitions/connections.CreateConnectionRequest" }],
+      "properties": { "allowConnectionUsageInGateway": { "type": "boolean" } },
+      "required": ["allowConnectionUsageInGateway"]
+    },
+    "connections.CreateGatewayConnectionRequest": {
+      "allOf": [{ "$ref": "#/definitions/connections.CreateConnectionRequest" }],
+      "properties": { "gatewayId": { "type": "string" }, "displayName": { "type": "string" } },
+      "required": ["displayName"]
+    },
+    "connections.Unrelated": {
+      "allOf": [{ "$ref": "common.json#/definitions/Item" }],
+      "properties": { "other": { "type": "string" } }
+    }
+  }
+}

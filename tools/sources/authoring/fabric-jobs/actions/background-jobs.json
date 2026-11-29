@@ -1,0 +1,1977 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — fabric-jobs / background-jobs",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for background-jobs operations in the fabric-jobs API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/workspaces/{workspaceId}/dataBuildToolJobs/{dataBuildToolJobId}/jobs/execute/instances": {
+      "post": {
+        "summary": "Run on-demand DataBuildToolJob execute job instance.",
+        "description": "> [!NOTE]\n> DataBuildToolJob item is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\n## Permissions\n\n- The caller must have a *member* or higher workspace role.\n\n## Required Delegated Scopes\n\nItem.Execute.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "BackgroundJobs"
+        ],
+        "operationId": "BackgroundJobs_RunOnDemandExecute",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "dataBuildToolJobId",
+            "description": "The DataBuildToolJob item ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Request accepted, job execution is in progress.\n\n---\n**Headers:**\n\n**Location** `string` - The URL to the job instance resource.\n\n**Retry-After** `integer` - The number of seconds the client should wait before polling the job status for the first time. Clients must use this value to determine when to check the job status and should wait at least this many seconds before the first status poll.",
+            "x-spotultra-reconciliation-reads": [
+              {
+                "location_host": "api.fabric.microsoft.com",
+                "location_template": "/v1/workspaces/{workspaceId}/dataBuildToolJobs/{dataBuildToolJobId}/jobs/execute/instances/{jobInstanceId}",
+                "location_query": [],
+                "target_plane": "Fabric",
+                "target_method": "GET",
+                "target_path": "/v1/workspaces/{workspaceId}/dataBuildToolJobs/{dataBuildToolJobId}/jobs/execute/instances/{jobInstanceId}",
+                "bindings": [
+                  {
+                    "from": "path:workspaceId",
+                    "to": "path:workspaceId"
+                  },
+                  {
+                    "from": "path:dataBuildToolJobId",
+                    "to": "path:dataBuildToolJobId"
+                  }
+                ],
+                "disposition": "poll",
+                "completion": {
+                  "path": "response:status",
+                  "pending_values": [
+                    "NotStarted",
+                    "InProgress"
+                  ],
+                  "succeeded_values": [
+                    "Completed",
+                    "Deduped"
+                  ],
+                  "failed_values": [
+                    "Failed",
+                    "Cancelled"
+                  ]
+                }
+              }
+            ]
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InsufficientPrivileges - The caller does not have sufficient permissions to run job instance.\n\n* InvalidJobType - The requested job type is invalid.\n\n* TooManyRequestsForJobs - The caller requests too many on-demand job requests.\n\n* ItemNotFound - Requested item ID not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "run-dbt-execute",
+        "x-spotultra-spotultra-id": "196",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/dataBuildToolJobs/{dataBuildToolJobId}/jobs/execute/instances"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/dataPipelines/{dataPipelineId}/jobs/execute/instances": {
+      "get": {
+        "summary": "Returns a list of execute job instances for the specified data pipeline.",
+        "description": "This API supports [pagination](/rest/api/fabric/articles/pagination).\n\n## Required Delegated Scopes\n\nDataPipeline.Read.All or DataPipeline.ReadWrite.All or Item.Read.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "BackgroundJobs"
+        ],
+        "operationId": "BackgroundJobs_ListExecuteJobInstances",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "dataPipelineId",
+            "description": "The data pipeline ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/dataPipeline.DataPipelineExecuteJobInstances"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InsufficientPrivileges - The caller does not have sufficient permissions to access the item.\n\n* ItemNotFound - Requested item id not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list-pipeline-instances",
+        "x-spotultra-spotultra-id": "205",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/dataPipelines/{dataPipelineId}/jobs/execute/instances"
+      },
+      "post": {
+        "summary": "Runs an on-demand execute job instance.",
+        "description": "## Required Delegated Scopes\n\n- Specific scope: DataPipeline.Execute.All or Item.Execute.All\n\nfor more information about scopes, see: [scopes article](/rest/api/fabric/articles/scopes).\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "BackgroundJobs"
+        ],
+        "operationId": "BackgroundJobs_RunOnDemandExecute",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "dataPipelineId",
+            "description": "The data pipeline ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Request accepted, job execution is in progress.\n\n---\n**Headers:**\n\n**Location** `string` - The URL to the job instance resource.\n\n**Retry-After** `integer` - The number of seconds the client should wait before polling the job status for the first time. Clients must use this value to determine when to check the job status and should wait at least this many seconds before the first status poll.",
+            "x-spotultra-reconciliation-reads": [
+              {
+                "location_host": "api.fabric.microsoft.com",
+                "location_template": "/v1/workspaces/{workspaceId}/items/{dataPipelineId}/jobs/instances/{jobInstanceId}",
+                "location_query": [],
+                "target_plane": "Fabric",
+                "target_method": "GET",
+                "target_path": "/v1/workspaces/{workspaceId}/items/{itemId}/jobs/instances/{jobInstanceId}",
+                "bindings": [
+                  {
+                    "from": "path:workspaceId",
+                    "to": "path:workspaceId"
+                  },
+                  {
+                    "from": "path:dataPipelineId",
+                    "to": "path:itemId"
+                  }
+                ],
+                "disposition": "poll",
+                "completion": {
+                  "path": "response:status",
+                  "pending_values": [
+                    "NotStarted",
+                    "InProgress"
+                  ],
+                  "succeeded_values": [
+                    "Completed",
+                    "Deduped"
+                  ],
+                  "failed_values": [
+                    "Failed",
+                    "Cancelled"
+                  ]
+                }
+              }
+            ]
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InsufficientPrivileges - The caller does not have sufficient permissions to run job instance.\n\n* InvalidJobType - The requested job type is invalid.\n\n* TooManyRequestsForJobs - The caller requests too many on-demand job requests.\n\n* ItemNotFound - Requested item ID not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "run-pipeline-execute",
+        "x-spotultra-spotultra-id": "206",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/dataPipelines/{dataPipelineId}/jobs/execute/instances"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/dataPipelines/{dataPipelineId}/jobs/execute/instances/{jobInstanceId}": {
+      "get": {
+        "summary": "Returns the specified execute job instance for a data pipeline.",
+        "description": "## Required Delegated Scopes\n\nDataPipeline.Read.All or DataPipeline.ReadWrite.All or Item.Read.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "BackgroundJobs"
+        ],
+        "operationId": "BackgroundJobs_GetExecuteJobInstance",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "dataPipelineId",
+            "description": "The data pipeline ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "jobInstanceId",
+            "description": "The job instance ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.\n\n---\n**Headers:**\n\n**Retry-After** `integer` - The number of seconds to wait before checking the status of the job instance.",
+            "schema": {
+              "$ref": "#/definitions/dataPipeline.DataPipelineExecuteJobInstance"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InsufficientPrivileges - The caller does not have sufficient permissions to access the item.\n\n* ItemNotFound - Requested item id not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get-pipeline-instance",
+        "x-spotultra-spotultra-id": "207",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/dataPipelines/{dataPipelineId}/jobs/execute/instances/{jobInstanceId}"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/graphModels/{graphModelId}/jobs/refreshGraph/instances": {
+      "post": {
+        "summary": "Run on-demand RefreshGraph job model.",
+        "description": "> [!NOTE]\n> GraphModel item is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\n## Required Delegated Scopes\n\nItem.Execute.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "BackgroundJobs"
+        ],
+        "operationId": "BackgroundJobs_RunOnDemandRefreshGraph",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "graphModelId",
+            "description": "The GraphModel item ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "202": {
+            "description": "Request accepted, job execution is in progress.\n\n---\n**Headers:**\n\n**Location** `string` - The URL to the job instance resource.\n\n**Retry-After** `integer` - The number of seconds the client should wait before polling the job status for the first time. Clients must use this value to determine when to check the job status and should wait at least this many seconds before the first status poll.",
+            "x-spotultra-reconciliation-reads": [
+              {
+                "location_host": "api.fabric.microsoft.com",
+                "location_template": "/v1/workspaces/{workspaceId}/items/{graphModelId}/jobs/instances/{jobInstanceId}",
+                "location_query": [],
+                "target_plane": "Fabric",
+                "target_method": "GET",
+                "target_path": "/v1/workspaces/{workspaceId}/items/{itemId}/jobs/instances/{jobInstanceId}",
+                "bindings": [
+                  {
+                    "from": "path:workspaceId",
+                    "to": "path:workspaceId"
+                  },
+                  {
+                    "from": "path:graphModelId",
+                    "to": "path:itemId"
+                  }
+                ],
+                "disposition": "poll",
+                "completion": {
+                  "path": "response:status",
+                  "pending_values": [
+                    "NotStarted",
+                    "InProgress"
+                  ],
+                  "succeeded_values": [
+                    "Completed",
+                    "Deduped"
+                  ],
+                  "failed_values": [
+                    "Failed",
+                    "Cancelled"
+                  ]
+                }
+              }
+            ]
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* MissingMinimalPermisisons - The caller does not have sufficient permissions to run job instance. n\n* InvalidJobType - The requested job type is invalid. \n\n* TooManyRequestsForJobs - The caller is making to many run on-demand job requests. \n\n* ItemNotFound - Requested item id not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "run-graph-refresh",
+        "x-spotultra-spotultra-id": "327",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/graphModels/{graphModelId}/jobs/refreshGraph/instances"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/lakehouses/{lakehouseId}/jobs/refreshMaterializedLakeViews/instances": {
+      "post": {
+        "summary": "Run on-demand [Refresh MaterializedLakeViews](/fabric/data-engineering/materialized-lake-views/refresh-materialized-lake-view) job instance.",
+        "description": "> [!NOTE]\n> The URL for this API has been updated to include the job type as part of the path, replacing the previous use of a query parameter. For backward compatibility, invocations using the query parameter are still supported.\n\n## Permissions\n\nThe caller must have a *contributor* or higher workspace role.\n\n## Required Delegated Scopes\n\nLakehouse.Execute.All or Item.Execute.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "BackgroundJobs"
+        ],
+        "operationId": "BackgroundJobs_RunOnDemandRefreshMaterializedLakeViews",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "lakehouseId",
+            "description": "The lakehouse ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Request accepted, job execution is in progress.\n\n---\n**Headers:**\n\n**Location** `string` - The URL to the job instance resource.\n\n**Retry-After** `integer` - The number of seconds the client should wait before polling the job status for the first time. Clients must use this value to determine when to check the job status and should wait at least this many seconds before the first status poll.",
+            "x-spotultra-reconciliation-reads": [
+              {
+                "location_host": "api.fabric.microsoft.com",
+                "location_template": "/v1/workspaces/{workspaceId}/items/{lakehouseId}/jobs/instances/{jobInstanceId}",
+                "location_query": [],
+                "target_plane": "Fabric",
+                "target_method": "GET",
+                "target_path": "/v1/workspaces/{workspaceId}/items/{itemId}/jobs/instances/{jobInstanceId}",
+                "bindings": [
+                  {
+                    "from": "path:workspaceId",
+                    "to": "path:workspaceId"
+                  },
+                  {
+                    "from": "path:lakehouseId",
+                    "to": "path:itemId"
+                  }
+                ],
+                "disposition": "poll",
+                "completion": {
+                  "path": "response:status",
+                  "pending_values": [
+                    "NotStarted",
+                    "InProgress"
+                  ],
+                  "succeeded_values": [
+                    "Completed",
+                    "Deduped"
+                  ],
+                  "failed_values": [
+                    "Failed",
+                    "Cancelled"
+                  ]
+                }
+              }
+            ]
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* MissingMinimalPermissions - The caller does not have sufficient permissions to run job instance. n\n* InvalidJobType - The requested job type is invalid. \n\n* TooManyRequestsForJobs - The caller is making too many run on-demand job requests. \n\n* ItemNotFound - Requested item id not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "run-lakehouse-refresh-mlv",
+        "x-spotultra-spotultra-id": "416",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/lakehouses/{lakehouseId}/jobs/refreshMaterializedLakeViews/instances"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/lakehouses/{lakehouseId}/jobs/tableMaintenance/instances": {
+      "post": {
+        "summary": "Run on-demand [table maintenance](/fabric/data-engineering/lakehouse-table-maintenance) job instance.",
+        "description": "> [!NOTE]\n> This API is part of a Preview release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use.\n> The URL for this API has been updated to include the job type as part of the path, replacing the previous use of a query parameter. For backward compatibility, invocations using the query parameter are still supported.\n\n## Required Delegated Scopes \n\nLakehouse.Execute.All or Item.Execute.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "BackgroundJobs"
+        ],
+        "operationId": "BackgroundJobs_RunOnDemandTableMaintenance",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "lakehouseId",
+            "description": "The Lakehouse item ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "runOnDemandTableMaintenanceRequest",
+            "description": "Run on-demand table maintenance request payload.",
+            "schema": {
+              "$ref": "#/definitions/lakehouse.RunOnDemandTableMaintenanceRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Request accepted, job execution is in progress.\n\n---\n**Headers:**\n\n**Location** `string` - The URL to the job instance resource.\n\n**Retry-After** `integer` - The number of seconds the client should wait before polling the job status for the first time. Clients must use this value to determine when to check the job status and should wait at least this many seconds before the first status poll.",
+            "x-spotultra-reconciliation-reads": [
+              {
+                "location_host": "api.fabric.microsoft.com",
+                "location_template": "/v1/workspaces/{workspaceId}/items/{lakehouseId}/jobs/instances/{jobInstanceId}",
+                "location_query": [],
+                "target_plane": "Fabric",
+                "target_method": "GET",
+                "target_path": "/v1/workspaces/{workspaceId}/items/{itemId}/jobs/instances/{jobInstanceId}",
+                "bindings": [
+                  {
+                    "from": "path:workspaceId",
+                    "to": "path:workspaceId"
+                  },
+                  {
+                    "from": "path:lakehouseId",
+                    "to": "path:itemId"
+                  }
+                ],
+                "disposition": "poll",
+                "completion": {
+                  "path": "response:status",
+                  "pending_values": [
+                    "NotStarted",
+                    "InProgress"
+                  ],
+                  "succeeded_values": [
+                    "Completed",
+                    "Deduped"
+                  ],
+                  "failed_values": [
+                    "Failed",
+                    "Cancelled"
+                  ]
+                }
+              }
+            ]
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* MissingMinimalPermissions - The caller does not have sufficient permissions to run job instance. \n\n* InvalidJobType - The requested job type is invalid. \n\n* TooManyRequestsForJobs - The caller is spamming by lots of run on-demand job requests. \n\n* ItemNotFound - Requested item id not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "run-lakehouse-table-maintenance",
+        "x-spotultra-spotultra-id": "420",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/lakehouses/{lakehouseId}/jobs/tableMaintenance/instances"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/notebooks/{notebookId}/jobs/execute/instances/{jobInstanceId}?beta=true": {
+      "get": {
+        "summary": "Get one notebook's job instance.",
+        "description": "> [!NOTE]\n> This API is part of a Beta release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use.\n**When calling this API, callers must specify `true` as the value for the query parameter `beta`.**\n\n## Required Delegated Scopes\n\nNotebook.Read.All or Notebook.ReadWrite.All or Item.Read.All or Item.ReadWrite.All\n\n ## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "BackgroundJobs"
+        ],
+        "operationId": "BackgroundJobs_Get_Notebook_Job_Instance_(beta)",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "notebookId",
+            "description": "The notebook ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "jobInstanceId",
+            "description": "The job instance ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "name": "beta",
+            "in": "query",
+            "description": "This required parameter must be set to `true` to access this API, which is currently in beta.",
+            "required": true,
+            "type": "boolean"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.\n\n---\n**Headers:**\n\n**Retry-After** `integer` - The number of seconds to wait before checking the status of the job instance.",
+            "schema": {
+              "$ref": "#/definitions/notebook.NotebookJobInstance"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InsufficientPrivileges - The caller does not have sufficient permissions to access the item.\n\n* ItemNotFound - Requested item id not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get-notebook-instance",
+        "x-spotultra-spotultra-id": "514",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/notebooks/{notebookId}/jobs/execute/instances/{jobInstanceId}?beta=true"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/sparkJobDefinitions/{sparkJobDefinitionId}/jobs/sparkjob/instances": {
+      "post": {
+        "summary": "Run on-demand [Spark job definition](/fabric/data-engineering/run-spark-job-definition) job instance.",
+        "description": "> [!NOTE]\n> The URL for this API has been updated to include the job type as part of the path, replacing the previous use of a query parameter. For backward compatibility, invocations using the query parameter are still supported.\n\n## Required Delegated Scopes\n\nSparkJobDefinition.Execute.All or Item.Execute.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "BackgroundJobs"
+        ],
+        "operationId": "BackgroundJobs_RunOnDemandSparkJobDefinition",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "sparkJobDefinitionId",
+            "description": "The Spark job definition item ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "runSparkJobDefinitionRequest",
+            "description": "Run spark job definition request payload with parameters to use.",
+            "schema": {
+              "$ref": "#/definitions/sparkjobdefinition.RunSparkJobDefinitionRequest"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Request accepted, job execution is in progress.\n\n---\n**Headers:**\n\n**Location** `string` - The URL to the job instance resource.\n\n**Retry-After** `integer` - The number of seconds the client should wait before polling the job status for the first time. Clients must use this value to determine when to check the job status and should wait at least this many seconds before the first status poll.",
+            "x-spotultra-reconciliation-reads": [
+              {
+                "location_host": "api.fabric.microsoft.com",
+                "location_template": "/v1/workspaces/{workspaceId}/items/{sparkJobDefinitionId}/jobs/instances/{jobInstanceId}",
+                "location_query": [],
+                "target_plane": "Fabric",
+                "target_method": "GET",
+                "target_path": "/v1/workspaces/{workspaceId}/items/{itemId}/jobs/instances/{jobInstanceId}",
+                "bindings": [
+                  {
+                    "from": "path:workspaceId",
+                    "to": "path:workspaceId"
+                  },
+                  {
+                    "from": "path:sparkJobDefinitionId",
+                    "to": "path:itemId"
+                  }
+                ],
+                "disposition": "poll",
+                "completion": {
+                  "path": "response:status",
+                  "pending_values": [
+                    "NotStarted",
+                    "InProgress"
+                  ],
+                  "succeeded_values": [
+                    "Completed",
+                    "Deduped"
+                  ],
+                  "failed_values": [
+                    "Failed",
+                    "Cancelled"
+                  ]
+                }
+              }
+            ]
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* MissingMinimalPermissions - The caller does not have sufficient permissions to run job instance. n\n* InvalidJobType - The requested job type is invalid. \n\n* TooManyRequestsForJobs - The caller is making to many run on-demand job requests. \n\n* ItemNotFound - Requested item id not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "run-spark-job-definition",
+        "x-spotultra-spotultra-id": "610",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/sparkJobDefinitions/{sparkJobDefinitionId}/jobs/sparkjob/instances"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/dataBuildToolJobs/{dataBuildToolJobId}/jobs/execute/instances/{jobInstanceId}": {
+      "get": {
+        "summary": "Returns the specified execute job instance for a DataBuildToolJob.",
+        "description": "> [!NOTE]\n> DataBuildToolJob item is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nReturns the specified execute job instance for a DataBuildToolJob. This is the job instance resource addressed by the `Location` header that `BackgroundJobs_RunOnDemandExecute` returns for a DataBuildToolJob execute run.\n\n## Required Delegated Scopes\n\nUnresolved. No located first-party Microsoft source states the read scopes for this exact route.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "BackgroundJobs"
+        ],
+        "operationId": "BackgroundJobs_GetExecuteJobInstance",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "dataBuildToolJobId",
+            "description": "The DataBuildToolJob item ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "jobInstanceId",
+            "description": "The job instance ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.\n\n---\n**Headers:**\n\n**Retry-After** `integer` - The number of seconds to wait before checking the status of the job instance.",
+            "schema": {
+              "$ref": "#/definitions/dataBuildToolJob.DataBuildToolJobExecuteJobInstance.pinned"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse.pinned"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InsufficientPrivileges - The caller does not have sufficient permissions to access the item.\n\n* ItemNotFound - Requested item id not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse.pinned"
+            }
+          }
+        },
+        "x-spotultra-operation": "get-databuildtooljob-instance",
+        "x-spotultra-spotultra-id": "674",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/dataBuildToolJobs/{dataBuildToolJobId}/jobs/execute/instances/{jobInstanceId}"
+      }
+    }
+  },
+  "definitions": {
+    "dataflow.RunOnDemandDataflowExecuteJobRequest": {
+      "description": "Run on demand execute dataflow job instance payload",
+      "type": "object",
+      "properties": {
+        "executionData": {
+          "$ref": "#/definitions/dataflow.DataflowExecutionPayload"
+        }
+      }
+    },
+    "dataflow.DataflowExecutionPayload": {
+      "description": "The execution data payload for Dataflow",
+      "type": "object",
+      "properties": {
+        "executeOption": {
+          "description": "Options to run the execute operation. Additional executeOptions may be added over time.",
+          "type": "string",
+          "enum": [
+            "SkipApplyChanges",
+            "ApplyChangesIfNeeded"
+          ],
+          "x-ms-enum": {
+            "name": "ExecuteOption",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "SkipApplyChanges",
+                "description": "Default Value. Apply Changes operation is skipped."
+              },
+              {
+                "value": "ApplyChangesIfNeeded",
+                "description": "Appply Changes operation is done if needed. Can be used when the latest changes are required for Execute."
+              }
+            ]
+          }
+        },
+        "parameters": {
+          "description": "A list of parameters to override during execution.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/dataflow.ItemJobParameter"
+          }
+        }
+      }
+    },
+    "dataflow.ItemJobParameter": {
+      "description": "Parameter details.",
+      "type": "object",
+      "required": [
+        "parameterName",
+        "type",
+        "value"
+      ],
+      "properties": {
+        "parameterName": {
+          "description": "Name of the parameter.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The parameter type. Additional parameter types may be added over time.",
+          "type": "string",
+          "enum": [
+            "Automatic"
+          ],
+          "x-ms-enum": {
+            "name": "Type",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "Automatic",
+                "description": "Value must be Automatic"
+              }
+            ]
+          }
+        },
+        "value": {
+          "description": "The value of the parameter to override during execution.",
+          "type": "object"
+        }
+      }
+    },
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "$ref": "#/definitions/common.ErrorRelatedResource"
+        },
+        "parameters": {
+          "description": "Structured parameters providing additional machine-readable context about the error.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorParameter"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "dataPipeline.DataPipelineExecuteJobInstances": {
+      "description": "A list of data pipeline execute job instances.",
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ],
+      "properties": {
+        "value": {
+          "description": "A list of data pipeline execute job instances.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/dataPipeline.DataPipelineExecuteJobInstance"
+          }
+        }
+      }
+    },
+    "common.PaginatedResponse": {
+      "properties": {
+        "continuationToken": {
+          "type": "string",
+          "description": "The token for the next result set batch. If there are no more records, it's removed from the response."
+        },
+        "continuationUri": {
+          "type": "string",
+          "description": "The URI of the next result set batch. If there are no more records, it's removed from the response."
+        }
+      }
+    },
+    "dataPipeline.DataPipelineExecuteJobInstance": {
+      "description": "A data pipeline execute job instance.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/platform.ItemJobInstance"
+        }
+      ]
+    },
+    "platform.ItemJobInstance": {
+      "description": "An object representing item job instance",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Job instance Id",
+          "type": "string",
+          "format": "uuid"
+        },
+        "itemId": {
+          "description": "Item Id",
+          "type": "string",
+          "format": "uuid"
+        },
+        "jobType": {
+          "description": "Job type",
+          "type": "string"
+        },
+        "invokeType": {
+          "description": "The item job invoke type. Additional invokeTypes may be added over time.",
+          "type": "string",
+          "enum": [
+            "Scheduled",
+            "Manual"
+          ],
+          "x-ms-enum": {
+            "name": "InvokeType",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "Scheduled",
+                "description": "Job is scheduled"
+              },
+              {
+                "value": "Manual",
+                "description": "Job is invoked manually"
+              }
+            ]
+          }
+        },
+        "status": {
+          "description": "The item job status. Additional statuses may be added over time.",
+          "type": "string",
+          "enum": [
+            "NotStarted",
+            "InProgress",
+            "Completed",
+            "Failed",
+            "Cancelled",
+            "Deduped"
+          ],
+          "x-ms-enum": {
+            "name": "ItemJobStatus",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "NotStarted",
+                "description": "Job not started"
+              },
+              {
+                "value": "InProgress",
+                "description": "Job in progress"
+              },
+              {
+                "value": "Completed",
+                "description": "Job completed"
+              },
+              {
+                "value": "Failed",
+                "description": "Job failed"
+              },
+              {
+                "value": "Cancelled",
+                "description": "Job cancelled"
+              },
+              {
+                "value": "Deduped",
+                "description": "A job instance of the same job type is already running and this job instance is skipped"
+              }
+            ]
+          }
+        },
+        "rootActivityId": {
+          "description": "Root activity id to trace requests across services",
+          "type": "string",
+          "format": "uuid"
+        },
+        "startTimeUtc": {
+          "description": "Job start time in UTC",
+          "type": "string"
+        },
+        "endTimeUtc": {
+          "description": "Job end time in UTC",
+          "type": "string"
+        },
+        "failureReason": {
+          "$ref": "#/definitions/common.ErrorResponse",
+          "nullable": true
+        }
+      }
+    },
+    "lakehouse.RunOnDemandTableMaintenanceRequest": {
+      "description": "Run on demand lakehouse table maintenance instance payload",
+      "type": "object",
+      "required": [
+        "executionData"
+      ],
+      "properties": {
+        "executionData": {
+          "$ref": "#/definitions/lakehouse.TableMaintenanceExecutionData"
+        }
+      }
+    },
+    "lakehouse.TableMaintenanceExecutionData": {
+      "type": "object",
+      "description": "Run on demand lakehouse table maintenance instance payload",
+      "required": [
+        "tableName"
+      ],
+      "properties": {
+        "tableName": {
+          "type": "string",
+          "description": "Name of the table to run maintenance on. Max length of 256 character alphanumeric string with underscores.",
+          "pattern": "^(?=[0-9]*[a-zA-Z_])[a-zA-Z0-9_]{1,256}$"
+        },
+        "schemaName": {
+          "type": "string",
+          "description": "Name of the schema under which the table is created. This property is applicable only for a schema enabled Lakehouse. Max length of 128 character alphanumeric string with underscores.",
+          "pattern": "^(?=[0-9]*[a-zA-Z_])[a-zA-Z0-9_]{1,128}$"
+        },
+        "optimizeSettings": {
+          "$ref": "#/definitions/lakehouse.OptimizeSettings"
+        },
+        "vacuumSettings": {
+          "$ref": "#/definitions/lakehouse.VacuumSettings"
+        },
+        "purgeDeletionVectors": {
+          "type": "boolean",
+          "description": "When true, executes REORG TABLE APPLY (PURGE) to rewrite files with [deletion vectors](https://docs.delta.io/latest/delta-deletion-vectors.html), physically removing deleted rows."
+        }
+      }
+    },
+    "lakehouse.OptimizeSettings": {
+      "type": "object",
+      "description": "Table maintenance optimization settings.",
+      "properties": {
+        "zOrderBy": {
+          "type": "array",
+          "description": "A list of column names to Z-Order the data by. If not provided, Z-Ordering isn't applied.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "vOrder": {
+          "type": "boolean",
+          "description": "The [V-Order](/fabric/data-engineering/delta-optimization-and-v-order#what-is-v-order) settings. True - Enabled, False - Disabled."
+        }
+      }
+    },
+    "lakehouse.VacuumSettings": {
+      "type": "object",
+      "description": "Table maintenance [vacuum](/fabric/data-engineering/lakehouse-table-maintenance#table-maintenance-operations) settings.",
+      "properties": {
+        "retentionPeriod": {
+          "type": "string",
+          "pattern": "^(\\d+:)?\\d{1,2}:\\d{1,2}:\\d{1,2}$",
+          "description": "Overrides the default retention period. Unreferenced files or data files associated with delta table versions older than the specified retention period are removed. This value should follow the pattern of `d:hh:mm:ss` where d is the number of days, hh is the number of hours between 00 and 23, mm is the number of minutes between 00 and 59, and ss is the number of seconds between 00 and 59."
+        }
+      }
+    },
+    "notebook.NotebookJobInstance": {
+      "description": "An object representing notebook job instance.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/platform.ItemJobInstance"
+        }
+      ],
+      "properties": {
+        "properties": {
+          "$ref": "#/definitions/notebook.NotebookJobInstanceProperties"
+        }
+      }
+    },
+    "notebook.NotebookJobInstanceProperties": {
+      "description": "Notebook job instance properties.",
+      "type": "object",
+      "required": [
+        "compute"
+      ],
+      "properties": {
+        "exitValue": {
+          "description": "User defined exit value in notebook. Refer to this [article](/fabric/data-engineering/notebook-utilities#exit-a-notebook) for more details on how to set the notebook exit value.",
+          "type": "string"
+        },
+        "compute": {
+          "$ref": "#/definitions/notebook.ComputeType"
+        }
+      },
+      "discriminator": "compute"
+    },
+    "notebook.ComputeType": {
+      "type": "string",
+      "description": "Represents the type of the compute. Additional `ComputeType` types may be added over time.",
+      "enum": [
+        "Spark",
+        "Jupyter",
+        "DataWarehouse"
+      ],
+      "x-ms-enum": {
+        "name": "ComputeType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Spark",
+            "description": "Spark compute type."
+          },
+          {
+            "value": "Jupyter",
+            "description": "Jupyter compute type."
+          },
+          {
+            "value": "DataWarehouse",
+            "description": "Data Warehouse compute type."
+          }
+        ]
+      }
+    },
+    "sparkjobdefinition.RunSparkJobDefinitionRequest": {
+      "description": "Run spark job definition request with executionData.",
+      "properties": {
+        "executionData": {
+          "$ref": "#/definitions/sparkjobdefinition.ExecutionData"
+        }
+      }
+    },
+    "sparkjobdefinition.ExecutionData": {
+      "description": "ExecutionData for spark job definition run if customer wants to override default values.",
+      "type": "object",
+      "properties": {
+        "executableFile": {
+          "description": "Executable main file to be used. The path must be an abfs path.",
+          "type": "string",
+          "readOnly": false
+        },
+        "mainClass": {
+          "description": "Main class name to be used. This is not needed for python and r executable files.",
+          "type": "string",
+          "readOnly": false
+        },
+        "commandLineArguments": {
+          "description": "Command line arguments. The arguments are space separated",
+          "type": "string",
+          "readOnly": false
+        },
+        "additionalLibraryUris": {
+          "description": "List of additional library paths needed for execution.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/sparkjobdefinition.libraryuris"
+          }
+        },
+        "environmentId": {
+          "$ref": "#/definitions/common.ItemReferenceById"
+        },
+        "defaultLakehouseId": {
+          "$ref": "#/definitions/common.ItemReferenceById"
+        }
+      }
+    },
+    "sparkjobdefinition.libraryuris": {
+      "description": "The fully qualified path of libraries.",
+      "type": "string",
+      "readOnly": false
+    },
+    "common.ItemReferenceById": {
+      "description": "An item reference by ID object.",
+      "type": "object",
+      "required": [
+        "itemId",
+        "workspaceId"
+      ],
+      "properties": {
+        "itemId": {
+          "description": "The ID of the item.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "workspaceId": {
+          "description": "The workspace ID of the item.",
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ItemReference"
+        }
+      ],
+      "x-ms-discriminator-value": "ById"
+    },
+    "common.ItemReference": {
+      "description": "An item reference object.",
+      "type": "object",
+      "required": [
+        "referenceType"
+      ],
+      "discriminator": "referenceType",
+      "properties": {
+        "referenceType": {
+          "$ref": "#/definitions/common.ItemReferenceType"
+        }
+      }
+    },
+    "common.ItemReferenceType": {
+      "type": "string",
+      "description": "The item reference type. Additional `ItemReferenceType` types may be added over time.",
+      "enum": [
+        "ById",
+        "ByVariable"
+      ],
+      "x-ms-enum": {
+        "name": "ItemReferenceType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "ById",
+            "description": "The item is referenced by its ID."
+          },
+          {
+            "value": "ByVariable",
+            "description": "The item is referenced by a variable."
+          }
+        ]
+      }
+    },
+    "notebook.SparkNotebookJobInstanceProperties": {
+      "type": "object",
+      "description": "Spark notebook job instance properties.",
+      "required": [
+        "computeDetails"
+      ],
+      "properties": {
+        "computeDetails": {
+          "description": "The details of spark notebook job instance.",
+          "$ref": "#/definitions/notebook.SparkNotebookComputeDetails"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/notebook.NotebookJobInstanceProperties"
+        }
+      ],
+      "x-ms-discriminator-value": "Spark"
+    },
+    "notebook.SparkNotebookComputeDetails": {
+      "type": "object",
+      "description": "Spark notebook compute details.",
+      "properties": {
+        "highConcurrencyModeStatus": {
+          "description": "The high concurrency mode details.",
+          "$ref": "#/definitions/notebook.HighConcurrencyModeStatus"
+        },
+        "livyId": {
+          "description": "The livy id.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "monitoringInfo": {
+          "description": "The spark notebook monitoring infomation.",
+          "$ref": "#/definitions/notebook.SparkNotebookMonitoringInfo"
+        }
+      }
+    },
+    "notebook.HighConcurrencyModeStatus": {
+      "type": "object",
+      "description": "Spark notebook high concurrency mode status.",
+      "properties": {
+        "sessionSource": {
+          "description": "A new created session or attach to existing sessions.",
+          "$ref": "#/definitions/notebook.SessionSource"
+        },
+        "sessionTag": {
+          "description": "Session tag value to execute the notebook in a shared Spark session.",
+          "type": "string"
+        }
+      }
+    },
+    "notebook.SessionSource": {
+      "type": "string",
+      "description": "Represents the session source. Additional source types may be added over time.",
+      "enum": [
+        "Created",
+        "Attached"
+      ],
+      "x-ms-enum": {
+        "name": "SessionSource",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Created",
+            "description": "The session is created by the current notebook job instance."
+          },
+          {
+            "value": "Attached",
+            "description": "The current notebook job instance is attached to an existing session."
+          }
+        ]
+      }
+    },
+    "notebook.SparkNotebookMonitoringInfo": {
+      "type": "object",
+      "description": "Spark notebook monitoring information.",
+      "properties": {
+        "activityDetails": {
+          "description": "Livy session details.",
+          "$ref": "#/definitions/notebook.SparkNotebookActivityDetails"
+        },
+        "sparkUiUrl": {
+          "description": "Spark UI url.",
+          "type": "string"
+        },
+        "sparkJobDetailsUrl": {
+          "description": "Spark job details url.",
+          "type": "string"
+        },
+        "driverLogUrl": {
+          "description": "Driver log url.",
+          "type": "string"
+        },
+        "executionSnapshotUrl": {
+          "description": "Notebook execution snapshot url.",
+          "type": "string"
+        }
+      }
+    },
+    "notebook.SparkNotebookActivityDetails": {
+      "type": "object",
+      "description": "Spark notebook livy session details.",
+      "properties": {
+        "sparkApplicationId": {
+          "type": "string",
+          "description": "A Spark application ID is a unique identifier assigned to each Apache Spark application. It also appears in the Spark UI."
+        },
+        "livyName": {
+          "type": "string",
+          "description": "Name of the Livy session."
+        },
+        "creatorItem": {
+          "description": "ID of the item creator. When `isHighConcurrency` is set to `true` this value might be different than `itemId`.",
+          "$ref": "#/definitions/common.ItemReferenceById"
+        },
+        "itemName": {
+          "type": "string",
+          "description": "Name of the item."
+        },
+        "jobType": {
+          "description": "Current state of the job.",
+          "$ref": "#/definitions/notebook.LivySessionJobType"
+        },
+        "submittedDateTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the job was submitted in UTC, using the YYYY-MM-DDTHH:mm:ssZ format."
+        },
+        "startDateTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the job started in UTC, using the YYYY-MM-DDTHH:mm:ssZ format."
+        },
+        "endDateTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the job ended in UTC, using the YYYY-MM-DDTHH:mm:ssZ format."
+        },
+        "isHighConcurrency": {
+          "type": "boolean",
+          "description": "Flag indicating high concurrency."
+        },
+        "cancellationReason": {
+          "type": "string",
+          "description": "Reason for the job cancellation."
+        },
+        "capacityId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the capacity."
+        },
+        "operationName": {
+          "type": "string",
+          "description": "Name of the operation. Possible values include: _Notebook run_, _Notebook HC run_ and _Notebook pipeline run_."
+        },
+        "runtimeVersion": {
+          "type": "string",
+          "description": "The fabric runtime version."
+        }
+      }
+    },
+    "notebook.LivySessionJobType": {
+      "type": "string",
+      "description": "Type of the job. Values are: `Unknown`, `SparkSession`, `SparkBatch`, `JupyterSession`. Additional `LivySessionJobType` types may be added over time.",
+      "enum": [
+        "Unknown",
+        "SparkSession",
+        "SparkBatch",
+        "JupyterSession"
+      ],
+      "x-ms-enum": {
+        "name": "JobType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Unknown",
+            "description": "Job type is unknown."
+          },
+          {
+            "value": "SparkSession",
+            "description": "Job type is from a spark session."
+          },
+          {
+            "value": "SparkBatch",
+            "description": "Job type is from a spark batch."
+          },
+          {
+            "value": "JupyterSession",
+            "description": "Job type is from jupyter session."
+          }
+        ]
+      }
+    },
+    "notebook.JupyterNotebookJobInstanceProperties": {
+      "type": "object",
+      "description": "Jupyter notebook job instance properties.",
+      "required": [
+        "computeDetails"
+      ],
+      "properties": {
+        "computeDetails": {
+          "description": "The details of jupyter notebook job instance.",
+          "$ref": "#/definitions/notebook.JupyterNotebookComputeDetails"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/notebook.NotebookJobInstanceProperties"
+        }
+      ],
+      "x-ms-discriminator-value": "Jupyter"
+    },
+    "notebook.JupyterNotebookComputeDetails": {
+      "type": "object",
+      "description": "Jupyter notebook compute details.",
+      "properties": {
+        "activityId": {
+          "description": "The jupyter session id.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "monitoringInfo": {
+          "description": "The jupyter notebook monitoring infomation.",
+          "$ref": "#/definitions/notebook.JupyterNotebookMonitoringInfo"
+        }
+      }
+    },
+    "notebook.JupyterNotebookMonitoringInfo": {
+      "type": "object",
+      "description": "Jupyter notebook monitoring information.",
+      "properties": {
+        "executionSnapshotUrl": {
+          "description": "Notebook execution snapshot url.",
+          "type": "string"
+        }
+      }
+    },
+    "notebook.DataWarehouseNotebookJobInstanceProperties": {
+      "type": "object",
+      "description": "Data warehouse notebook job instance properties.",
+      "required": [
+        "computeDetails"
+      ],
+      "properties": {
+        "computeDetails": {
+          "description": "The details of data warehouse notebook job instance.",
+          "$ref": "#/definitions/notebook.DataWarehouseNotebookComputeDetails"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/notebook.NotebookJobInstanceProperties"
+        }
+      ],
+      "x-ms-discriminator-value": "DataWarehouse"
+    },
+    "notebook.DataWarehouseNotebookComputeDetails": {
+      "type": "object",
+      "description": "Data warehouse notebook compute details.",
+      "properties": {
+        "primaryWarehouse": {
+          "description": "The primary warehouse.",
+          "$ref": "#/definitions/common.ItemReferenceById"
+        },
+        "monitoringInfo": {
+          "description": "The data warehouse notebook monitoring infomation.",
+          "$ref": "#/definitions/notebook.DataWarehouseNotebookMonitoringInfo"
+        }
+      }
+    },
+    "notebook.DataWarehouseNotebookMonitoringInfo": {
+      "type": "object",
+      "description": "Data Warehouse notebook monitoring information.",
+      "properties": {
+        "executionSnapshotUrl": {
+          "description": "Notebook execution snapshot url.",
+          "type": "string"
+        }
+      }
+    },
+    "dataBuildToolJob.DataBuildToolJobExecuteJobInstance": {
+      "description": "A DataBuildToolJob execute job instance.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/platform.ItemJobInstance"
+        }
+      ]
+    },
+    "common.ErrorParameter": {
+      "description": "A structured parameter providing additional machine-readable context about an error.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The parameter identifier.",
+          "readOnly": true
+        },
+        "value": {
+          "type": "string",
+          "description": "The parameter value.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human-readable description of the parameter's meaning.",
+          "readOnly": true
+        }
+      }
+    },
+    "common.ItemReferenceByVariable": {
+      "description": "An item reference by variable.",
+      "type": "object",
+      "required": [
+        "variableReference"
+      ],
+      "properties": {
+        "variableReference": {
+          "$ref": "#/definitions/variableLibrary.VariableReference"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ItemReference"
+        }
+      ],
+      "x-ms-discriminator-value": "ByVariable"
+    },
+    "variableLibrary.VariableReference": {
+      "description": "A variable reference string that specifies the Variable Library and the variable name inside it. Format: `$(/**/_VarLibrary_/_VarName_)` for a Variable Library named VarLibrary and a variable named VarName.",
+      "type": "string"
+    },
+    "dataBuildToolJob.DataBuildToolJobExecuteJobInstance.pinned": {
+      "description": "A DataBuildToolJob execute job instance.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/platform.ItemJobInstance.pinned"
+        }
+      ]
+    },
+    "common.ErrorResponse.pinned": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails.pinned"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails.pinned"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "platform.ItemJobInstance.pinned": {
+      "description": "An object representing item job instance",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Job instance Id",
+          "type": "string",
+          "format": "uuid"
+        },
+        "itemId": {
+          "description": "Item Id",
+          "type": "string",
+          "format": "uuid"
+        },
+        "jobType": {
+          "description": "Job type",
+          "type": "string"
+        },
+        "invokeType": {
+          "description": "The item job invoke type. Additional invokeTypes may be added over time.",
+          "type": "string",
+          "enum": [
+            "Scheduled",
+            "Manual"
+          ],
+          "x-ms-enum": {
+            "name": "InvokeType",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "Scheduled",
+                "description": "Job is scheduled"
+              },
+              {
+                "value": "Manual",
+                "description": "Job is invoked manually"
+              }
+            ]
+          }
+        },
+        "status": {
+          "description": "The item job status. Additional statuses may be added over time.",
+          "type": "string",
+          "enum": [
+            "NotStarted",
+            "InProgress",
+            "Completed",
+            "Failed",
+            "Cancelled",
+            "Deduped"
+          ],
+          "x-ms-enum": {
+            "name": "ItemJobStatus",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "NotStarted",
+                "description": "Job not started"
+              },
+              {
+                "value": "InProgress",
+                "description": "Job in progress"
+              },
+              {
+                "value": "Completed",
+                "description": "Job completed"
+              },
+              {
+                "value": "Failed",
+                "description": "Job failed"
+              },
+              {
+                "value": "Cancelled",
+                "description": "Job cancelled"
+              },
+              {
+                "value": "Deduped",
+                "description": "A job instance of the same job type is already running and this job instance is skipped"
+              }
+            ]
+          }
+        },
+        "rootActivityId": {
+          "description": "Root activity id to trace requests across services",
+          "type": "string",
+          "format": "uuid"
+        },
+        "startTimeUtc": {
+          "description": "Job start time in UTC",
+          "type": "string"
+        },
+        "endTimeUtc": {
+          "description": "Job end time in UTC",
+          "type": "string"
+        },
+        "failureReason": {
+          "$ref": "#/definitions/common.ErrorResponse.pinned",
+          "nullable": true
+        }
+      }
+    },
+    "common.ErrorResponseDetails.pinned": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "$ref": "#/definitions/common.ErrorRelatedResource"
+        }
+      }
+    },
+    "dataPipeline.DataPipelineExecuteJobInstance.pinned": {
+      "description": "A data pipeline execute job instance.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/platform.ItemJobInstance.pinned"
+        }
+      ]
+    },
+    "notebook.NotebookJobInstance.pinned": {
+      "description": "An object representing notebook job instance.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/platform.ItemJobInstance.pinned"
+        }
+      ],
+      "properties": {
+        "properties": {
+          "$ref": "#/definitions/notebook.NotebookJobInstanceProperties"
+        }
+      }
+    }
+  }
+}

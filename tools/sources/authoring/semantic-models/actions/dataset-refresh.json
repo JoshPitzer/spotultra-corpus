@@ -1,0 +1,1624 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — semantic-models / dataset-refresh",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for dataset-refresh operations in the semantic-models API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1.0/myorg/datasets/{datasetId}/refreshes": {
+      "post": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Triggers a refresh for the specified dataset from **My workspace**. An [enhanced refresh](/power-bi/connect-data/asynchronous-refresh) is triggered only if a request payload other than `notifyOption` is set.",
+        "description": "\n## Required Scope\n\nDataset.ReadWrite.All\n\n## Limitations\n\n- For Shared capacities, a maximum of eight requests per day, including refreshes executed by using scheduled refresh, can be initiated.\n- For Shared capacities, only `notifyOption` can be specified in the request body.\n- Enhanced refresh is not supported for shared capacities.\n- For enhanced refresh, `notifyOption` is not required and must be excluded from the request body. However, one or more parameters other than `notifyOption` are required.\n- For Premium capacities, the maximum requests per day is only limited by the available resources in the capacity. If available resources are overloaded, refreshes are throttled until the load is reduced. The refresh will fail if throttling exceeds 1 hour.\n<br><br>",
+        "operationId": "Datasets_RefreshDataset",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "datasetId",
+            "description": "The dataset ID",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "datasetRefreshRequest",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/DatasetRefreshRequest"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "headers": {
+              "x-ms-request-id": {
+                "description": "The `refreshId` for [getting refresh execution details](#/operationId/Datasets_GetRefreshExecutionDetails) or [cancelling refresh](/rest/api/power-bi/datasets/cancel-refresh). This would be returned only if any request payload except `notifyOption` is set.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Location": {
+                "description": "The full URI for [getting refresh execution details](#/operationId/Datasets_GetRefreshExecutionDetails) or [cancelling refresh](/rest/api/power-bi/datasets/cancel-refresh). This would be returned only if any request payload except `notifyOption` is set.",
+                "type": "string",
+                "format": "url"
+              }
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "refresh",
+        "x-spotultra-spotultra-id": "111",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/datasets/{datasetId}/refreshes",
+        "x-spotultra-tracking": {
+          "202": {
+            "kind": "accepted_with_reconciliation_read",
+            "read": {
+              "plane": "PowerBI",
+              "spotultra_id": "113",
+              "target": {
+                "kind": "response_location",
+                "header": "Location",
+                "origin": "contracted"
+              },
+              "bindings": [
+                {
+                  "from": "path:datasetId",
+                  "to": "path:datasetId"
+                },
+                {
+                  "from": "response_header:x-ms-request-id",
+                  "to": "path:refreshId"
+                }
+              ],
+              "completion": {
+                "path": "response:status",
+                "pending_values": [],
+                "succeeded_values": [
+                  "Completed"
+                ],
+                "failed_values": [
+                  "Failed"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Returns the refresh history for the specified dataset from **My workspace**.",
+        "description": "\n## Required Scope\n\nDataset.ReadWrite.All or Dataset.Read.All\n\n## Limitations\n\nOneDrive refresh history isn't returned.\n\nThere are always between 20–60 available refresh history entries for each dataset, depending on the number of refreshes in the last 3 days.  \nThe most recent 60 are kept if they are all less than 3 days old. \nEntries more than 3 days old are deleted when there are more than 20 entries.\n<br><br>",
+        "operationId": "Datasets_GetRefreshHistory",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "datasetId",
+            "description": "The dataset ID",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "$top",
+            "description": "The requested number of entries in the refresh history. If not provided, the default is the last available 60 entries.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "minimum": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Refreshes"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "get-refresh-history",
+        "x-spotultra-spotultra-id": "110",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/datasets/{datasetId}/refreshes"
+      }
+    },
+    "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/refreshes": {
+      "post": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Triggers a refresh for the specified dataset from the specified workspace. An [enhanced refresh](/power-bi/connect-data/asynchronous-refresh) is triggered only if a request payload other than `notifyOption` is set.",
+        "description": "\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nDataset.ReadWrite.All\n\n## Limitations\n\n- For Shared capacities, a maximum of eight requests per day, including refreshes executed by using scheduled refresh, can be initiated.\n- For Shared capacities, only `notifyOption` can be specified in the request body.\n- Enhanced refresh is not supported for shared capacities.\n- For enhanced refresh, `notifyOption` is not required and must be excluded from the request body. However, one or more parameters other than `notifyOption` are required.\n- For Premium capacities, the maximum requests per day is only limited by the available resources in the capacity. If available resources are overloaded, refreshes are throttled until the load is reduced. The refresh will fail if throttling exceeds 1 hour.\n<br><br>",
+        "operationId": "Datasets_RefreshDatasetInGroup",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "datasetId",
+            "description": "The dataset ID",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "datasetRefreshRequest",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/DatasetRefreshRequest"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "headers": {
+              "x-ms-request-id": {
+                "description": "The `refreshId` for [getting refresh execution details in group](#/operationId/Datasets_GetRefreshExecutionDetailsInGroup) or [cancelling refresh in group](/rest/api/power-bi/datasets/cancel-refresh-in-group). This would be returned only if any request payload except `notifyOption` is set.",
+                "type": "string",
+                "format": "url"
+              },
+              "Location": {
+                "description": "The full URI for [getting refresh execution details in group](#/operationId/Datasets_GetRefreshExecutionDetailsInGroup) or [cancelling refresh in group](/rest/api/power-bi/datasets/cancel-refresh-in-group). This would be returned only if any request payload except `notifyOption` is set.",
+                "type": "string",
+                "format": "url"
+              }
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "refresh",
+        "x-spotultra-spotultra-id": "184",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/refreshes",
+        "x-spotultra-tracking": {
+          "202": {
+            "kind": "accepted_with_reconciliation_read",
+            "read": {
+              "plane": "PowerBI",
+              "spotultra_id": "186",
+              "target": {
+                "kind": "response_location",
+                "header": "Location",
+                "origin": "contracted"
+              },
+              "bindings": [
+                {
+                  "from": "path:groupId",
+                  "to": "path:groupId"
+                },
+                {
+                  "from": "path:datasetId",
+                  "to": "path:datasetId"
+                },
+                {
+                  "from": "response_header:x-ms-request-id",
+                  "to": "path:refreshId"
+                }
+              ],
+              "completion": {
+                "path": "response:status",
+                "pending_values": [],
+                "succeeded_values": [
+                  "Completed"
+                ],
+                "failed_values": [
+                  "Failed"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Returns the refresh history for the specified dataset from the specified workspace.",
+        "description": "\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nDataset.ReadWrite.All or Dataset.Read.All\n\n## Limitations\n\nOneDrive refresh history isn't returned.\n Caller must have Write permissions on the dataset.\n<br><br>",
+        "operationId": "Datasets_GetRefreshHistoryInGroup",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "datasetId",
+            "description": "The dataset ID",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "$top",
+            "description": "The requested number of entries in the refresh history. If not provided, the default is the last available 60 entries.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "minimum": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Refreshes"
+            },
+            "x-spotultra-result-collection": {
+              "collection_path": "value"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "get-refresh-history",
+        "x-spotultra-spotultra-id": "183",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/refreshes"
+      }
+    },
+    "/v1.0/myorg/datasets/{datasetId}/refreshes/{refreshId}": {
+      "delete": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Cancels the specified refresh operation for the specified dataset from **My workspace**.",
+        "description": "\n## Required Scope\n\nDataset.ReadWrite.All\n<br><br>",
+        "operationId": "Datasets_CancelRefresh",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "datasetId",
+            "description": "The dataset ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "refreshId",
+            "description": "The refresh ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "cancel-refresh",
+        "x-spotultra-spotultra-id": "112",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/datasets/{datasetId}/refreshes/{refreshId}"
+      },
+      "get": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Returns execution details of a refresh operation for the specified dataset from **My workspace**.",
+        "description": "\n## Required Scope\n\nDataset.ReadWrite.All or Dataset.Read.All\n<br><br>",
+        "operationId": "Datasets_GetRefreshExecutionDetails",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "datasetId",
+            "description": "The dataset ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "refreshId",
+            "description": "The refresh ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK (this response is returned when the refresh operation has completed or failed)",
+            "schema": {
+              "$ref": "#/definitions/DatasetRefreshDetail"
+            }
+          },
+          "202": {
+            "description": "Accepted (this response is returned when the refresh operation is still in progress)",
+            "schema": {
+              "$ref": "#/definitions/DatasetRefreshDetail"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "get-refresh-execution-details",
+        "x-spotultra-spotultra-id": "113",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/datasets/{datasetId}/refreshes/{refreshId}",
+        "x-spotultra-tracking": {
+          "202": {
+            "kind": "accepted_with_reconciliation_read",
+            "read": {
+              "plane": "PowerBI",
+              "spotultra_id": "113",
+              "bindings": [
+                {
+                  "from": "path:datasetId",
+                  "to": "path:datasetId"
+                },
+                {
+                  "from": "path:refreshId",
+                  "to": "path:refreshId"
+                }
+              ],
+              "completion": {
+                "path": "response:status",
+                "pending_values": [],
+                "succeeded_values": [
+                  "Completed"
+                ],
+                "failed_values": [
+                  "Failed"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/refreshes/{refreshId}": {
+      "delete": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Cancels the specified refresh operation for the specified dataset from the specified workspace.",
+        "description": "\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nDataset.ReadWrite.All\n<br><br>",
+        "operationId": "Datasets_CancelRefreshInGroup",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "description": "The workspace ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "datasetId",
+            "description": "The dataset ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "refreshId",
+            "description": "The refresh ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "cancel-refresh",
+        "x-spotultra-spotultra-id": "185",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/refreshes/{refreshId}"
+      },
+      "get": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Returns execution details of a refresh operation for the specified dataset from the specified workspace.",
+        "description": "\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nDataset.ReadWrite.All or Dataset.Read.All\n<br><br>",
+        "operationId": "Datasets_GetRefreshExecutionDetailsInGroup",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "description": "The workspace ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "datasetId",
+            "description": "The dataset ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "refreshId",
+            "description": "The refresh ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK (this response is returned when the refresh operation has completed or failed)",
+            "schema": {
+              "$ref": "#/definitions/DatasetRefreshDetail"
+            }
+          },
+          "202": {
+            "description": "Accepted (this response is returned when the refresh operation is still in progress)",
+            "schema": {
+              "$ref": "#/definitions/DatasetRefreshDetail"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "get-refresh-execution-details",
+        "x-spotultra-spotultra-id": "186",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/refreshes/{refreshId}",
+        "x-spotultra-tracking": {
+          "202": {
+            "kind": "accepted_with_reconciliation_read",
+            "read": {
+              "plane": "PowerBI",
+              "spotultra_id": "186",
+              "bindings": [
+                {
+                  "from": "path:groupId",
+                  "to": "path:groupId"
+                },
+                {
+                  "from": "path:datasetId",
+                  "to": "path:datasetId"
+                },
+                {
+                  "from": "path:refreshId",
+                  "to": "path:refreshId"
+                }
+              ],
+              "completion": {
+                "path": "response:status",
+                "pending_values": [],
+                "succeeded_values": [
+                  "Completed"
+                ],
+                "failed_values": [
+                  "Failed"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1.0/myorg/datasets/{datasetId}/refreshSchedule": {
+      "get": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Returns the refresh schedule for the specified dataset from **My workspace**.",
+        "description": "\n## Required Scope\n\nDataset.ReadWrite.All or Dataset.Read.All\n<br><br>",
+        "operationId": "Datasets_GetRefreshSchedule",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "datasetId",
+            "description": "The dataset ID",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/RefreshSchedule"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "get-refresh-schedule",
+        "x-spotultra-spotultra-id": "108",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/datasets/{datasetId}/refreshSchedule"
+      },
+      "patch": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Updates the refresh schedule for the specified dataset from **My workspace**.",
+        "description": "\nA request that disables the refresh schedule should contain no other changes.\n\nAt least one day must be specified. If no times are specified, then Power BI will use a default single time per day.\n\n## Permissions\n\nThe user must be the dataset owner.\n\n## Required Scope\n\nDataset.ReadWrite.All\n\n## Limitations\n\nThe limit on the number of time slots per day depends on whether a [Premium](/power-bi/admin/service-premium-what-is) or Shared capacity is used.\n<br><br>",
+        "operationId": "Datasets_UpdateRefreshSchedule",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "datasetId",
+            "description": "The dataset ID",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "datasetModelRefreshScheduleRequest",
+            "description": "Update Refresh Schedule parameters, by specifying all or some of the parameters",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/RefreshScheduleRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "update-refresh-schedule",
+        "x-spotultra-spotultra-id": "109",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/datasets/{datasetId}/refreshSchedule"
+      }
+    },
+    "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/refreshSchedule": {
+      "get": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Returns the refresh schedule for the specified dataset from the specified workspace.",
+        "description": "\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nDataset.ReadWrite.All or Dataset.Read.All\n<br><br>",
+        "operationId": "Datasets_GetRefreshScheduleInGroup",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "datasetId",
+            "description": "The dataset ID",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/RefreshSchedule"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "get-refresh-schedule",
+        "x-spotultra-spotultra-id": "181",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/refreshSchedule"
+      },
+      "patch": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Updates the refresh schedule for the specified dataset from the specified workspace.",
+        "description": "\nA request that disables the refresh schedule should contain no other changes.\n\nAt least one day must be specified. If no times are specified, then Power BI will use a default single time per day.\n\n## Permissions\n\n- The user must be the dataset owner.\n- This API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nDataset.ReadWrite.All\n\n## Limitations\n\nThe limit on the number of time slots per day depends on whether a [Premium](/power-bi/admin/service-premium-what-is) or Shared capacity is used.\n<br><br>",
+        "operationId": "Datasets_UpdateRefreshScheduleInGroup",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "datasetId",
+            "description": "The dataset ID",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "datasetModelRefreshScheduleRequest",
+            "description": "Update Refresh Schedule parameters, by specifying all or some of the parameters",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/RefreshScheduleRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "update-refresh-schedule",
+        "x-spotultra-spotultra-id": "182",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/refreshSchedule"
+      }
+    },
+    "/v1.0/myorg/datasets/{datasetId}/directQueryRefreshSchedule": {
+      "get": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Returns the refresh schedule for a specified [DirectQuery](/power-bi/connect-data/desktop-directquery-about) or [LiveConnection](/power-bi/connect-data/desktop-directquery-about#live-connections) dataset from **My workspace**.",
+        "description": "\n## Required Scope\n\nDataset.ReadWrite.All or Dataset.Read.All\n<br><br>",
+        "operationId": "Datasets_GetDirectQueryRefreshSchedule",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "datasetId",
+            "description": "The dataset ID",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/DirectQueryRefreshSchedule"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "get-direct-query-refresh-schedule",
+        "x-spotultra-spotultra-id": "102",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/datasets/{datasetId}/directQueryRefreshSchedule"
+      },
+      "patch": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Updates the refresh schedule for a specified [DirectQuery](/power-bi/connect-data/desktop-directquery-about) or [LiveConnection](/power-bi/connect-data/desktop-directquery-about#live-connections) dataset from **My workspace**.",
+        "description": "\nA request should contain either a set of days and times *or* a valid frequency, but not both. If you choose a set of days without specifying any times, then Power BI will use a default single time per day. Setting the frequency will automatically overwrite the days and times setting.\n\n## Permissions\n\nThe user must be the dataset owner.\n\n## Required Scope\n\nDataset.ReadWrite.All\n<br><br>",
+        "operationId": "Datasets_UpdateDirectQueryRefreshSchedule",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "datasetId",
+            "description": "The dataset ID",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "datasetDQRefreshScheduleRequest",
+            "description": "Patch DirectQuery or LiveConnection Refresh Schedule parameters, by specifying all or some of the parameters",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/DirectQueryRefreshScheduleRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "update-direct-query-refresh-schedule",
+        "x-spotultra-spotultra-id": "103",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/datasets/{datasetId}/directQueryRefreshSchedule"
+      }
+    },
+    "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/directQueryRefreshSchedule": {
+      "get": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Returns the refresh schedule for a specified [DirectQuery](/power-bi/connect-data/desktop-directquery-about) or [LiveConnection](/power-bi/connect-data/desktop-directquery-about#live-connections) dataset from the specified workspace.",
+        "description": "\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nDataset.ReadWrite.All or Dataset.Read.All\n<br><br>",
+        "operationId": "Datasets_GetDirectQueryRefreshScheduleInGroup",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "datasetId",
+            "description": "The dataset ID",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/DirectQueryRefreshSchedule"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "get-direct-query-refresh-schedule",
+        "x-spotultra-spotultra-id": "175",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/directQueryRefreshSchedule"
+      },
+      "patch": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Updates the refresh schedule for a specified [DirectQuery](/power-bi/connect-data/desktop-directquery-about) or [LiveConnection](/power-bi/connect-data/desktop-directquery-about#live-connections) dataset from the specified workspace.",
+        "description": "\nA request should contain either a set of days and times *or* a valid frequency, but not both. If you choose a set of days without specifying any times, then Power BI will use a default single time per day. Setting the frequency will automatically overwrite the days and times setting.\n\n## Permissions\n\n- The user must be the dataset owner.\n- This API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nDataset.ReadWrite.All\n<br><br>",
+        "operationId": "Datasets_UpdateDirectQueryRefreshScheduleInGroup",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "datasetId",
+            "description": "The dataset ID",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "datasetDQRefreshScheduleRequest",
+            "description": "Patch DirectQuery or LiveConnection Refresh Schedule parameters, by specifying all or some of the parameters",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/DirectQueryRefreshScheduleRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "update-direct-query-refresh-schedule",
+        "x-spotultra-spotultra-id": "176",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/directQueryRefreshSchedule"
+      }
+    }
+  },
+  "definitions": {
+    "DatasetRefreshRequest": {
+      "description": "Power BI dataset refresh request",
+      "properties": {
+        "notifyOption": {
+          "type": "string",
+          "description": "Mail notification options. This parameter is not applicable to enhanced refreshes or API operations with a service principal.",
+          "enum": [
+            "NoNotification",
+            "MailOnFailure",
+            "MailOnCompletion"
+          ],
+          "x-ms-enum": {
+            "name": "NotifyOption",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "NoNotification",
+                "description": "No notification will be sent"
+              },
+              {
+                "value": "MailOnFailure",
+                "description": "A mail notification will be sent on refresh failure"
+              },
+              {
+                "value": "MailOnCompletion",
+                "description": "A mail notification indicating success or failure will be sent on refresh completion"
+              }
+            ]
+          }
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of processing to perform",
+          "enum": [
+            "Full",
+            "ClearValues",
+            "Calculate",
+            "DataOnly",
+            "Automatic",
+            "Defragment"
+          ],
+          "x-ms-enum": {
+            "name": "DatasetRefreshType",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "Full",
+                "description": "For all partitions in the specified partition, table, or database, refresh data and recalculate all dependents. For a calculation partition, recalculate the partition and all its dependents."
+              },
+              {
+                "value": "ClearValues",
+                "description": "Clear values in this object and all its dependents"
+              },
+              {
+                "value": "Calculate",
+                "description": "Recalculate this object and all its dependents, but only if needed. This value doesn't force recalculation, except for volatile formulas."
+              },
+              {
+                "value": "DataOnly",
+                "description": "Refresh data in this object and clear all dependents"
+              },
+              {
+                "value": "Automatic",
+                "description": "If the object needs to be refreshed and recalculated, refresh and recalculate the object and all its dependents. Applies if the partition is in a state other than Ready."
+              },
+              {
+                "value": "Defragment",
+                "description": "Defragment the data in the specified table. As data is added to or removed from a table, the dictionaries of each column can become polluted with values that no longer exist in the actual column values. The defragment option will clean up the values in the dictionaries that are no longer used."
+              }
+            ]
+          }
+        },
+        "commitMode": {
+          "type": "string",
+          "description": "Determines if objects will be committed in batches or only when complete",
+          "enum": [
+            "Transactional",
+            "PartialBatch"
+          ],
+          "x-ms-enum": {
+            "name": "DatasetCommitMode",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "Transactional",
+                "description": "Commit the whole refresh operation as a transaction"
+              },
+              {
+                "value": "PartialBatch",
+                "description": "Commit the refresh operation in batches. When utilizing `partialBatch` mode, the refresh operation does not occur within a transaction. Consequently, each command will be committed individually, and in the event of a failure, the model may end up in a state where only a subset of the data is loaded, or the table is left empty. If you desire to guarantee the preservation of previous data in case of a failure, you should execute the operation with `commitMode = transactional.`"
+              }
+            ]
+          }
+        },
+        "maxParallelism": {
+          "type": "integer",
+          "description": "The maximum number of threads on which to run parallel processing commands"
+        },
+        "retryCount": {
+          "type": "integer",
+          "description": "Number of times the operation will retry before failing. Temporary internal errors may trigger a retry of the refresh, even when this parameter is set to 0."
+        },
+        "objects": {
+          "type": "array",
+          "description": "An array of objects to be processed",
+          "items": {
+            "$ref": "#/definitions/DatasetRefreshObjects"
+          }
+        },
+        "applyRefreshPolicy": {
+          "type": "boolean",
+          "description": "Determine if the policy is applied or not"
+        },
+        "effectiveDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "If an incremental refresh policy is applied, the `effectiveDate` parameter overrides the current date."
+        },
+        "timeout": {
+          "type": "string",
+          "pattern": "^([0-1]?[0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$",
+          "example": "01:59:59",
+          "description": "If a `timeout` is specified, each data refresh attempt on the semantic model will adhere to that timeout. Note that a single refresh request can include multiple attempts if `retryCount` is specified, which may cause the total refresh duration to exceed the specified timeout. For instance, setting a `timeout` of 1 hour with a `retryCount` of 2 could result in a total refresh duration of up to 3 hours. Users can adjust the `timeout` to shorten the refresh duration for faster failure detection or extend it beyond the default 5 hours for more complex data refreshes. However, the total refresh duration, including retries, cannot exceed 24 hours."
+        }
+      },
+      "required": [
+        "notifyOption"
+      ]
+    },
+    "DatasetRefreshObjects": {
+      "description": "Power BI dataset refresh target",
+      "properties": {
+        "table": {
+          "type": "string",
+          "description": "Table to refresh"
+        },
+        "partition": {
+          "type": "string",
+          "description": "Partition to refresh"
+        }
+      }
+    },
+    "Refreshes": {
+      "description": "The OData response wrapper for a Power BI refresh history list",
+      "properties": {
+        "@odata.context": {
+          "type": "string",
+          "x-spotultra-name-semantics": "literal"
+        },
+        "value": {
+          "type": "array",
+          "description": "The refresh history list",
+          "items": {
+            "$ref": "#/definitions/Refresh"
+          }
+        }
+      }
+    },
+    "Refresh": {
+      "description": "A Power BI refresh history entry",
+      "properties": {
+        "refreshType": {
+          "type": "string",
+          "description": "The type of refresh request",
+          "enum": [
+            "Scheduled",
+            "OnDemand",
+            "ViaApi",
+            "ViaXmlaEndpoint",
+            "ViaEnhancedApi",
+            "OnDemandTraining"
+          ],
+          "x-ms-enum": {
+            "name": "RefreshType",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "Scheduled",
+                "description": "The refresh was triggered by a dataset refresh schedule setting"
+              },
+              {
+                "value": "OnDemand",
+                "description": "The refresh was triggered interactively through the Power BI portal"
+              },
+              {
+                "value": "ViaApi",
+                "description": "The refresh was triggered by an API call"
+              },
+              {
+                "value": "ViaXmlaEndpoint",
+                "description": "The refresh was triggered through Power BI public XMLA endpoint"
+              },
+              {
+                "value": "ViaEnhancedApi",
+                "description": "The refresh was triggered by an enhanced refresh REST API call"
+              },
+              {
+                "value": "OnDemandTraining",
+                "description": "The refresh was triggered interactively through the Power BI portal with automatic aggregations training"
+              }
+            ]
+          }
+        },
+        "startTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The start date and time of the refresh in UTC format."
+        },
+        "endTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The end date and time of the refresh (may be empty if a refresh is in progress) in UTC format."
+        },
+        "serviceExceptionJson": {
+          "type": "string",
+          "description": "Failure error code in JSON format (empty if no error)"
+        },
+        "status": {
+          "type": "string",
+          "description": "- `Unknown` if the completion state is unknown or a refresh is in progress.\n- `Completed` for a successfully completed refresh.\n- `Failed` for an unsuccessful refresh (`serviceExceptionJson` will contain the error code).\n- `Disabled` if the refresh is disabled by a selective refresh."
+        },
+        "requestId": {
+          "type": "string",
+          "description": "The identifier of the refresh request. Provide this identifier in all service requests."
+        },
+        "refreshAttempts": {
+          "type": "array",
+          "description": "The refresh attempt list.",
+          "items": {
+            "$ref": "#/definitions/RefreshAttempt"
+          }
+        }
+      }
+    },
+    "RefreshAttempt": {
+      "description": "Power BI automatically makes multiple attempts to refresh a dataset if it experiences a refresh failure. This object contains information about each refresh attempt.",
+      "properties": {
+        "attemptId": {
+          "type": "integer",
+          "description": "The index of the refresh attempt."
+        },
+        "startTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The start date and time of the refresh attempt."
+        },
+        "endTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The end date and time of the refresh attempt. The value is void if the refresh attempt is in progress."
+        },
+        "serviceExceptionJson": {
+          "type": "string",
+          "description": "Failure error code in JSON format. Void if there's no error."
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of refresh attempt.",
+          "enum": [
+            "Data",
+            "Query"
+          ],
+          "x-ms-enum": {
+            "name": "RefreshAttemptType",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "Data",
+                "description": "The refresh attempt to load data into the dataset."
+              },
+              {
+                "value": "Query",
+                "description": "The attempt to refresh premium query caches and dashboard tiles.u"
+              }
+            ]
+          }
+        },
+        "executionMetrics": {
+          "type": "array",
+          "description": "The Analysis Services engine execution metrics captured during the refresh attempt.",
+          "items": {
+            "type": "object",
+            "description": "A dictionary of execution metrics as key-value pairs. Keys are metric names (e.g., 'timeStart', 'durationMs', 'commandType') and values can be strings, numbers, or timestamps depending on the metric.",
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    "DatasetRefreshDetail": {
+      "description": "A Power BI refresh detail entry",
+      "properties": {
+        "startTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The start date and time of the refresh"
+        },
+        "endTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The end date and time of the refresh (may be empty if a refresh is in progress)"
+        },
+        "type": {
+          "$ref": "#/definitions/DatasetRefreshDetailType"
+        },
+        "commitMode": {
+          "type": "string",
+          "description": "Determines if objects will be committed in batches or only when complete",
+          "enum": [
+            "Transactional",
+            "PartialBatch"
+          ],
+          "x-ms-enum": {
+            "name": "DatasetRefreshDetailCommitMode",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "Transactional",
+                "description": "Commit the whole refresh operation as a transaction"
+              },
+              {
+                "value": "PartialBatch",
+                "description": "Commit the refresh operation in batches"
+              }
+            ]
+          }
+        },
+        "status": {
+          "type": "string",
+          "description": "Dataset operation general status",
+          "enum": [
+            "Unknown",
+            "Completed",
+            "Failed",
+            "Disabled"
+          ],
+          "x-ms-enum": {
+            "name": "DatasetRefreshDetailStatus",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "Unknown",
+                "description": "The completion state is unknown or a refresh is in progress"
+              },
+              {
+                "value": "Completed",
+                "description": "The refresh operation is successfully completed"
+              },
+              {
+                "value": "Failed",
+                "description": "The refresh operation is unsuccessful"
+              },
+              {
+                "value": "Disabled",
+                "description": "The refresh operation is disabled by a selective refresh"
+              }
+            ]
+          }
+        },
+        "extendedStatus": {
+          "type": "string",
+          "description": "Dataset operation detailed status",
+          "enum": [
+            "Unknown",
+            "NotStarted",
+            "InProgress",
+            "Completed",
+            "TimedOut",
+            "Failed",
+            "Disabled",
+            "Cancelled"
+          ],
+          "x-ms-enum": {
+            "name": "DatasetRefreshDetailExtendedStatus",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "Unknown",
+                "description": "The completion state is unknown"
+              },
+              {
+                "value": "NotStarted",
+                "description": "The refresh operation isn't started"
+              },
+              {
+                "value": "InProgress",
+                "description": "The refresh operation is in progress"
+              },
+              {
+                "value": "Completed",
+                "description": "The refresh operation is successfully completed"
+              },
+              {
+                "value": "TimedOut",
+                "description": "The refresh operation is timed out"
+              },
+              {
+                "value": "Failed",
+                "description": "The refresh operation is unsuccessful"
+              },
+              {
+                "value": "Disabled",
+                "description": "The refresh operation is disabled by a selective refresh"
+              },
+              {
+                "value": "Cancelled",
+                "description": "The refresh operation has been cancelled by customer"
+              }
+            ]
+          }
+        },
+        "currentRefreshType": {
+          "$ref": "#/definitions/DatasetRefreshDetailType"
+        },
+        "numberOfAttempts": {
+          "type": "integer",
+          "description": "The number of attempts for the refresh request"
+        },
+        "objects": {
+          "type": "array",
+          "description": "An array of objects included in the refresh request",
+          "items": {
+            "$ref": "#/definitions/DatasetRefreshObjects"
+          }
+        },
+        "messages": {
+          "type": "array",
+          "description": "An array of engine error or warning messages for the refresh request",
+          "items": {
+            "$ref": "#/definitions/EngineMessage"
+          }
+        },
+        "refreshAttempts": {
+          "type": "array",
+          "description": "The refresh attempt list.",
+          "items": {
+            "$ref": "#/definitions/RefreshAttempt"
+          }
+        },
+        "initiatedBy": {
+          "type": "string",
+          "description": "The type of refresh request that initiated this refresh operation",
+          "enum": [
+            "Scheduled",
+            "OnDemand",
+            "ViaApi",
+            "ViaXmlaEndpoint",
+            "ViaEnhancedApi",
+            "OnDemandTraining"
+          ],
+          "x-ms-enum": {
+            "name": "initiatedBy",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "Scheduled",
+                "description": "The refresh was triggered by a dataset refresh schedule setting"
+              },
+              {
+                "value": "OnDemand",
+                "description": "The refresh was triggered interactively through the Power BI portal"
+              },
+              {
+                "value": "ViaApi",
+                "description": "The refresh was triggered by an API call"
+              },
+              {
+                "value": "ViaXmlaEndpoint",
+                "description": "The refresh was triggered through Power BI public XMLA endpoint"
+              },
+              {
+                "value": "ViaEnhancedApi",
+                "description": "The refresh was triggered by an enhanced refresh REST API call"
+              },
+              {
+                "value": "OnDemandTraining",
+                "description": "The refresh was triggered interactively through the Power BI portal with automatic aggregations training"
+              }
+            ]
+          }
+        },
+        "serviceExceptionJson": {
+          "type": "string",
+          "description": "The service exception details in JSON format, if any"
+        }
+      }
+    },
+    "DatasetRefreshDetailType": {
+      "type": "string",
+      "description": "The type of processing to perform",
+      "enum": [
+        "Full",
+        "ClearValues",
+        "Calculate",
+        "DataOnly",
+        "Automatic",
+        "Defragment"
+      ],
+      "x-ms-enum": {
+        "name": "DatasetRefreshDetailType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Full",
+            "description": "For all partitions in the specified partition, table, or database, refresh data and recalculate all dependents. For a calculation partition, recalculate the partition and all its dependents."
+          },
+          {
+            "value": "ClearValues",
+            "description": "Clear values in this object and all its dependents"
+          },
+          {
+            "value": "Calculate",
+            "description": "Recalculate this object and all its dependents, but only if needed. This value doesn't force recalculation, except for volatile formulas."
+          },
+          {
+            "value": "DataOnly",
+            "description": "Refresh data in this object and clear all dependents"
+          },
+          {
+            "value": "Automatic",
+            "description": "If the object needs to be refreshed and recalculated, refresh and recalculate the object and all its dependents. Applies if the partition is in a state other than Ready."
+          },
+          {
+            "value": "Defragment",
+            "description": "Defragment the data in the specified table. As data is added to or removed from a table, the dictionaries of each column can become polluted with values that no longer exist in the actual column values. The defragment option will clean up the values in the dictionaries that are no longer used."
+          }
+        ]
+      }
+    },
+    "EngineMessage": {
+      "description": "The error or warning message from engine for enhanced refresh",
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "The error code in hex format"
+        },
+        "message": {
+          "type": "string",
+          "description": "The text of error or warning message"
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of the error",
+          "enum": [
+            "Error",
+            "Warning"
+          ],
+          "x-ms-enum": {
+            "name": "RefreshEngineErrorType",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "Error",
+                "description": "Error message"
+              },
+              {
+                "value": "Warning",
+                "description": "Warning message"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "RefreshSchedule": {
+      "description": "A Power BI refresh schedule for [imported model](/power-bi/connect-data/refresh-data#datasets-in-import-mode)",
+      "properties": {
+        "days": {
+          "type": "array",
+          "description": "The days on which to execute the refresh",
+          "items": {
+            "type": "string",
+            "description": "Days of week",
+            "enum": [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Thursday",
+              "Friday",
+              "Saturday",
+              "Sunday"
+            ],
+            "x-ms-enum": {
+              "name": "days",
+              "modelAsExtensible": true
+            }
+          }
+        },
+        "times": {
+          "type": "array",
+          "description": "The times of day to execute the refresh",
+          "items": {
+            "type": "string",
+            "description": "A time of day in the format of `hh:mm`, where `hh` is the hour (from *00* to *23*) and `mm` is the minute (can only be *00* or *30*)."
+          }
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether the refresh is enabled"
+        },
+        "localTimeZoneId": {
+          "type": "string",
+          "description": "The ID of the time zone to use. For more information, see [Time zone info](/dotnet/api/system.timezoneinfo.id)."
+        },
+        "notifyOption": {
+          "type": "string",
+          "description": "The notification option on termination of a scheduled refresh. Service principals only support the `NoNotification` value.",
+          "enum": [
+            "NoNotification",
+            "MailOnFailure"
+          ],
+          "x-ms-enum": {
+            "name": "ScheduleNotifyOption",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "NoNotification",
+                "description": "No notification will be sent"
+              },
+              {
+                "value": "MailOnFailure",
+                "description": "A mail notification will be sent on refresh failure"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "RefreshScheduleRequest": {
+      "required": [
+        "value"
+      ],
+      "description": "Power BI refresh schedule request",
+      "properties": {
+        "value": {
+          "$ref": "#/definitions/RefreshSchedule"
+        }
+      }
+    },
+    "DirectQueryRefreshSchedule": {
+      "description": "A Power BI refresh schedule for DirectQuery or LiveConnection, specifying either the frequency or a combination of days and times.",
+      "properties": {
+        "frequency": {
+          "type": "integer",
+          "description": "The interval in minutes between successive refreshes. Supported values are *15*, *30*, *60*, *120*, and *180*."
+        },
+        "days": {
+          "type": "array",
+          "description": "The days on which to execute the refresh",
+          "items": {
+            "type": "string",
+            "description": "Days of week",
+            "enum": [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Thursday",
+              "Friday",
+              "Saturday",
+              "Sunday"
+            ],
+            "x-ms-enum": {
+              "name": "days",
+              "modelAsExtensible": true
+            }
+          }
+        },
+        "times": {
+          "type": "array",
+          "description": "The times of day to execute the refresh",
+          "items": {
+            "type": "string",
+            "description": "A time of day in the format of `hh:mm`, where `hh` is the hour (from *00* to *23*) and `mm` is the minute (can only be *00* or *30*)."
+          }
+        },
+        "localTimeZoneId": {
+          "type": "string",
+          "description": "The ID of the time zone to use. For more information, see [Time zone info](/dotnet/api/system.timezoneinfo.id)"
+        }
+      }
+    },
+    "DirectQueryRefreshScheduleRequest": {
+      "required": [
+        "value"
+      ],
+      "description": "Power BI refresh schedule request for DirectQuery or LiveConnection ",
+      "properties": {
+        "value": {
+          "$ref": "#/definitions/DirectQueryRefreshSchedule"
+        }
+      }
+    }
+  }
+}

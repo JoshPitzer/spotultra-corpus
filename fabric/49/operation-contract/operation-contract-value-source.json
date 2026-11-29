@@ -1,0 +1,61 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "49",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:domainId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/62",
+        "collection": "/v1/admin/domains",
+        "scope": "tenant",
+        "records": "response:domains[]",
+        "identity": "response:domains[].id",
+        "name": "response:domains[].displayName",
+        "match_on": [
+          "response:domains[].displayName"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/63",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:capacitiesIds",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/9",
+        "collection": "/v1.0/myorg/admin/capacities",
+        "scope": "tenant",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].sku",
+          "response:value[].region"
+        ],
+        "paging": {
+          "by": "none"
+        }
+      },
+      "basis": "ruling:R-CAPACITIES-IDS",
+      "reason": "Each element identifies a capacity for an admin domain operation. The tenant-wide list of the same capacities is power-bi/9, which fabric/1's own disambiguation names as the choice for a Fabric administrator who needs every capacity in the tenant; fabric/1 returns only the caller's capacities.",
+      "many": {
+        "element": "each element",
+        "fill": "either"
+      }
+    }
+  ]
+}

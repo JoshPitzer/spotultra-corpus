@@ -1,0 +1,71 @@
+---
+plane: Fabric
+spotultra_id: "515"
+operation_id: BackgroundJobs_RunOnDemandNotebook
+capability: notebook/run/run
+method: POST
+path: /v1/workspaces/{workspaceId}/notebooks/{notebookId}/jobs/execute/instances?beta=false
+host: api.fabric.microsoft.com
+is_write: true
+document: evidence
+---
+
+# Fabric 515 — BackgroundJobs_RunOnDemandNotebook
+
+## Spec source
+
+`tools/sources/authoring/notebook/actions/run.json` — the operation located by `"x-spotultra-spotultra-id": "515"` on the Fabric plane. This file contains exactly one operation.
+
+## Documentation sources
+
+### `tools/sources/authoring/notebook/actions/run.json` (spec record)
+
+"Run on-demand notebook job instance." (`paths["/v1/workspaces/{workspaceId}/notebooks/{notebookId}/jobs/execute/instances?beta=false"]["post"].summary`)
+Note: "This API is a release version of a beta version due to be deprecated on April 1, 2028. When calling this API - callers must set the query parameter `beta` to the value `false`." (`paths["/v1/workspaces/{workspaceId}/notebooks/{notebookId}/jobs/execute/instances?beta=false"]["post"].description`)
+Required Delegated Scopes: Notebook.Execute.All or Item.Execute.All. (`paths["/v1/workspaces/{workspaceId}/notebooks/{notebookId}/jobs/execute/instances?beta=false"]["post"].description`)
+202 Accepted: "Request accepted, job execution is in progress," (`paths["/v1/workspaces/{workspaceId}/notebooks/{notebookId}/jobs/execute/instances?beta=false"]["post"].responses["202"].description`) with headers `Location` (URL to the job instance resource) and `Retry-After` (seconds to wait before the first status poll).
+`parameters`: "Note: parameter names are case-insensitive, but the casing must match the parameter name used in the code cell." (`definitions["notebook.RunNotebookRequest"].properties.parameters.description`)
+
+### https://learn.microsoft.com/en-us/rest/api/fabric/notebook/background-jobs/run-on-demand-notebook
+
+Microsoft Entra supported identities: User — Yes; Service principal and Managed identities — Yes.
+Interface: `POST https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/notebooks/{notebookId}/jobs/execute/instances?beta={beta}`, confirming the path, both path parameters (`workspaceId`, `notebookId`, both required uuids), and the required boolean query parameter `beta` (must be `false` to use the release version).
+Request body (`RunNotebookRequest`, optional): `executionData` — one of `RunSparkNotebookExecutionData`, `RunJupyterNotebookExecutionData`, `RunDataWarehouseNotebookExecutionData`, each carrying a `compute` discriminator (`Spark`, `Jupyter`, `DataWarehouse`) whose value must be the one for the language the notebook is written in, plus an optional `computeConfiguration` (session name, cores, memory, mount points, default lakehouse, attached environment, Spark-specific settings such as `driverMemory`, `executorCores`, `numExecutors`, `jars`, `pyFiles`, instance pool, high-concurrency options); and `parameters` — an array of per-run `Parameter` objects (`name`, `type`, `value`), with the casing rule for their names given in the spec record above.
+Examples confirm these request shapes: no body, a Spark body, a Jupyter body, a Data Warehouse body, and a body with `parameters` plus `executionData`.
+429 Too Many Requests: rate limit exceeded, `Retry-After` header returned.
+Other documented error codes: `MissingMinimalPermissions`, `InvalidJobType`, `TooManyRequestsForJobs`, `ItemNotFound`, `ComputeTypeMismatch`.
+
+For context, not as a disambiguation target: `tools/sources/authoring/fabric-jobs/actions/item-jobs.json` separately defines `JobScheduler_RunOnDemandItemJob` (spotultra id 370, `POST /v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/instances`), a generic run-on-demand endpoint that takes any Fabric item type plus a `jobType` path parameter, rather than the notebook-specific path and notebook-specific execution-data schema used by this operation. It lives in a different action file, so it is not a same-file sibling of this operation. No other operation in the inventory shares the operationId `BackgroundJobs_RunOnDemandNotebook`, and no separate beta/non-beta variant of it exists under a different spotultra id — the beta transition for this operation is expressed as a single endpoint with a required `beta` query parameter, not as two separate operations.
+
+## Upstream change
+
+The spec copy was brought to `notebook/swagger.json` paths["/workspaces/{workspaceId}/notebooks/{notebookId}/jobs/execute/instances?beta=false"].post in https://github.com/microsoft/fabric-rest-api-specs.git at commit `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10 by tools/update-operations.
+
+Contract members and keys that changed (+ added, - removed):
+
+- `body.members[+executionData.computeConfiguration.name]`
+- `body.members[+executionData.computeConfiguration.numCores]`
+- `body.members[+executionData.computeConfiguration.mountPoints]`
+- `body.members[+executionData.computeConfiguration.defaultLakehouse.itemId]`
+- `body.members[+executionData.computeConfiguration.defaultLakehouse.workspaceId]`
+- `body.members[+executionData.computeConfiguration.defaultLakehouse.referenceType]`
+- `body.members[+executionData.computeConfiguration.attachedEnvironment.itemId]`
+- `body.members[+executionData.computeConfiguration.attachedEnvironment.workspaceId]`
+- `body.members[+executionData.computeConfiguration.attachedEnvironment.referenceType]`
+- `body.members[+executionData.computeConfiguration.driverCores]`
+- `body.members[+executionData.computeConfiguration.driverMemory]`
+- `body.members[+executionData.computeConfiguration.executorCores]`
+- `body.members[+executionData.computeConfiguration.executorMemory]`
+- `body.members[+executionData.computeConfiguration.numExecutors]`
+- `body.members[+executionData.computeConfiguration.jars]`
+- `body.members[+executionData.computeConfiguration.pyFiles]`
+- `body.members[+executionData.computeConfiguration.files]`
+- `body.members[+executionData.computeConfiguration.archives]`
+- `body.members[+executionData.computeConfiguration.sparkProperties]`
+- `body.members[+executionData.computeConfiguration.instancePool.name]`
+- `body.members[+executionData.computeConfiguration.instancePool.type]`
+- `body.members[+executionData.computeConfiguration.instancePool.id]`
+- `body.members[+executionData.computeConfiguration.instancePool.maxClustersToHydrateLimit]`
+- `body.members[+executionData.computeConfiguration.highConcurrencyModeOptions.enabled]`
+- `body.members[+executionData.computeConfiguration.highConcurrencyModeOptions.sessionTag]`
+- `body.discriminators`

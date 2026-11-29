@@ -1,0 +1,260 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — workloads / workloads",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for workloads operations in the workloads API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/admin/workloads": {
+      "get": {
+        "summary": "Returns all workloads, optionally filtered by assignment status. If AssignmentStatus is not specified or set to AssignmentStatus.Any, the result will include assigned workloads and unassigned workloads.",
+        "description": "This API supports [pagination](/rest/api/fabric/articles/pagination).\n\nNote: Only published workloads are visible.\n\n## Permissions\n\nThe caller must be a Fabric administrator or authenticate using a service principal.\n\n## Required Delegated Scopes\n\nTenant.Read.All or Tenant.ReadWrite.All\n\n## Limitations\n\nMaximum 200 requests per hour.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Workloads"
+        ],
+        "operationId": "Workloads_ListWorkloads",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri",
+          "itemName": "value"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "assignmentStatus",
+            "type": "string",
+            "description": "Assignment status of workloads. Additional assignment statuses may be added over time.",
+            "enum": [
+              "Any",
+              "Assigned",
+              "Unassigned"
+            ],
+            "default": "Any",
+            "x-ms-enum": {
+              "name": "WorkloadAssignmentStatus",
+              "modelAsString": true,
+              "values": [
+                {
+                  "value": "Any",
+                  "description": "Workloads that are assigned or unassigned."
+                },
+                {
+                  "value": "Assigned",
+                  "description": "Workloads that are assigned to the tenant or to at least one workspace or capacity in the tenant."
+                },
+                {
+                  "value": "Unassigned",
+                  "description": "Workloads that are not assigned to the tenant, any workspace, or any capacity in the tenant."
+                }
+              ]
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "Continuation token. Used to get the next items in the list.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK. The operation was successful.",
+            "schema": {
+              "$ref": "#/definitions/admin.WorkloadAssignmentInfos"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* BadRequest - Invalid query parameters.\n\n* PrivateLinksUnsupported - The API is not supported with Private Links enabled.\n\n* Unauthorized - The caller doesn't have permission to call the API.\n\n* TooManyRequests - The caller has exceeded the number of requests allowed in the current time frame and further requests will fail.\n\n* InternalServerError - Unexpected server error.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "101",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1/admin",
+        "x-spotultra-full-path": "/v1/admin/workloads"
+      }
+    }
+  },
+  "definitions": {
+    "admin.WorkloadAssignmentInfos": {
+      "description": "A paginated list of workloads in the tenant. Contains workload information with assignment status details.",
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "array",
+          "description": "The list of workloads with their assignment information.",
+          "items": {
+            "$ref": "#/definitions/admin.WorkloadAssignmentInfo"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "admin.WorkloadAssignmentInfo": {
+      "required": [
+        "id",
+        "name",
+        "publisher",
+        "isAssignable",
+        "isAssignedToTenant",
+        "assignedCapacitiesCount",
+        "assignedWorkspacesCount"
+      ],
+      "description": "Workload assignment information. Contains details about a workload and its assignment status across the tenant, capacities, and workspaces.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The unique identifier of the workload.",
+          "readOnly": true
+        },
+        "name": {
+          "type": "string",
+          "description": "The display name of the workload.",
+          "readOnly": true
+        },
+        "publisher": {
+          "type": "string",
+          "description": "The publisher of the workload.",
+          "readOnly": true
+        },
+        "isAssignable": {
+          "type": "boolean",
+          "description": "Specifies if the workload is assignable. When true, the workload can be assigned to tenant, capacities or workspaces.",
+          "readOnly": true
+        },
+        "isAssignedToTenant": {
+          "type": "boolean",
+          "description": "Specifies if the workload is assigned to the tenant scope. When true, the workload is available across the entire tenant.",
+          "readOnly": true
+        },
+        "assignedCapacitiesCount": {
+          "type": "integer",
+          "description": "The number of capacities to which the workload has been assigned.",
+          "readOnly": true
+        },
+        "assignedWorkspacesCount": {
+          "type": "integer",
+          "description": "The number of workspaces to which the workload has been assigned.",
+          "readOnly": true
+        }
+      }
+    },
+    "common.PaginatedResponse": {
+      "properties": {
+        "continuationToken": {
+          "type": "string",
+          "description": "The token for the next result set batch. If there are no more records, it's removed from the response."
+        },
+        "continuationUri": {
+          "type": "string",
+          "description": "The URI of the next result set batch. If there are no more records, it's removed from the response."
+        }
+      }
+    },
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "$ref": "#/definitions/common.ErrorRelatedResource"
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    }
+  }
+}

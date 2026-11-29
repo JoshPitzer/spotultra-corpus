@@ -1,0 +1,251 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — directory / principals",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for principals operations in the directory API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1.0/users": {
+      "get": {
+        "summary": "Returns the users of the organization's directory.",
+        "operationId": "Graph_ListUsers",
+        "description": "Lists the user objects of the signed-in user's Microsoft Entra directory, a page at a time. Each user carries its object ID, display name, sign-in name (user principal name) and mail address. A guest's sign-in name differs from the mail address the guest is known by. A signed-in guest cannot call this operation.\n\n## Required Scope\n\nUser.ReadBasic.All or User.Read.All or User.ReadWrite.All or Directory.Read.All or Directory.ReadWrite.All\n<br><br>",
+        "parameters": [
+          {
+            "name": "$filter",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "description": "An OData filter expression that narrows the users returned, such as an equality test on one property (displayName eq 'Finance Analysts')."
+          },
+          {
+            "name": "$select",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "x-spotultra-fixed-value": "id,displayName,userPrincipalName,mail",
+            "description": "The properties each returned object carries. This contract reads only the identifying properties it declares."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of users.",
+            "schema": {
+              "$ref": "#/definitions/UserCollection"
+            }
+          }
+        },
+        "x-ms-pageable": {
+          "nextLinkName": "@odata.nextLink",
+          "itemName": "value"
+        },
+        "x-spotultra-operation": "list-users",
+        "x-spotultra-spotultra-id": "1",
+        "x-spotultra-plane": "Graph",
+        "x-spotultra-host": "graph.microsoft.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/users"
+      }
+    },
+    "/v1.0/groups": {
+      "get": {
+        "summary": "Returns the groups of the organization's directory.",
+        "operationId": "Graph_ListGroups",
+        "description": "Lists the group objects of the signed-in user's Microsoft Entra directory, a page at a time: security groups and Microsoft 365 groups, without dynamic distribution groups. Each group carries its object ID, display name and, where it has one, its mail address. Display names are not unique: several groups can carry the same one.\n\n## Required Scope\n\nGroupMember.Read.All or Group.Read.All or Group.ReadWrite.All or Directory.Read.All or Directory.ReadWrite.All\n<br><br>",
+        "parameters": [
+          {
+            "name": "$filter",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "description": "An OData filter expression that narrows the groups returned, such as an equality test on one property (displayName eq 'Finance Analysts')."
+          },
+          {
+            "name": "$select",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "x-spotultra-fixed-value": "id,displayName,mail",
+            "description": "The properties each returned object carries. This contract reads only the identifying properties it declares."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of groups.",
+            "schema": {
+              "$ref": "#/definitions/GroupCollection"
+            }
+          }
+        },
+        "x-ms-pageable": {
+          "nextLinkName": "@odata.nextLink",
+          "itemName": "value"
+        },
+        "x-spotultra-operation": "list-groups",
+        "x-spotultra-spotultra-id": "2",
+        "x-spotultra-plane": "Graph",
+        "x-spotultra-host": "graph.microsoft.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/groups"
+      }
+    },
+    "/v1.0/servicePrincipals": {
+      "get": {
+        "summary": "Returns the service principals of the organization's directory.",
+        "operationId": "Graph_ListServicePrincipals",
+        "description": "Lists the service principal objects of the signed-in user's Microsoft Entra directory, a page at a time. Each service principal carries its object ID, its display name and the application (client) ID of the application it stands for. The object ID and the application ID are different values. Display names are not unique.\n\n## Required Scope\n\nApplication.Read.All or Application.ReadWrite.All or Directory.Read.All or Directory.ReadWrite.All\n<br><br>",
+        "parameters": [
+          {
+            "name": "$filter",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "description": "An OData filter expression that narrows the service principals returned, such as an equality test on one property (displayName eq 'Finance Analysts')."
+          },
+          {
+            "name": "$select",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "x-spotultra-fixed-value": "id,displayName,appId",
+            "description": "The properties each returned object carries. This contract reads only the identifying properties it declares."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of service principals.",
+            "schema": {
+              "$ref": "#/definitions/ServicePrincipalCollection"
+            }
+          }
+        },
+        "x-ms-pageable": {
+          "nextLinkName": "@odata.nextLink",
+          "itemName": "value"
+        },
+        "x-spotultra-operation": "list-service-principals",
+        "x-spotultra-spotultra-id": "3",
+        "x-spotultra-plane": "Graph",
+        "x-spotultra-host": "graph.microsoft.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/servicePrincipals"
+      }
+    }
+  },
+  "definitions": {
+    "UserCollection": {
+      "type": "object",
+      "description": "One page of users.",
+      "properties": {
+        "@odata.nextLink": {
+          "type": "string",
+          "description": "The URL of the next page, present while more users remain."
+        },
+        "value": {
+          "type": "array",
+          "description": "The users on this page.",
+          "items": {
+            "$ref": "#/definitions/User"
+          }
+        }
+      }
+    },
+    "User": {
+      "type": "object",
+      "description": "A user of the directory, by its identifying properties.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The object ID of the directory object."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The name shown for the object in the directory."
+        },
+        "userPrincipalName": {
+          "type": "string",
+          "description": "The sign-in name of the user, in the form of an internet address (alias@domain)."
+        },
+        "mail": {
+          "type": "string",
+          "description": "The mail address of the user. A guest is known by this address rather than by the sign-in name."
+        }
+      }
+    },
+    "GroupCollection": {
+      "type": "object",
+      "description": "One page of groups.",
+      "properties": {
+        "@odata.nextLink": {
+          "type": "string",
+          "description": "The URL of the next page, present while more groups remain."
+        },
+        "value": {
+          "type": "array",
+          "description": "The groups on this page.",
+          "items": {
+            "$ref": "#/definitions/Group"
+          }
+        }
+      }
+    },
+    "Group": {
+      "type": "object",
+      "description": "A group of the directory, by its identifying properties.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The object ID of the directory object."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The name shown for the object in the directory."
+        },
+        "mail": {
+          "type": "string",
+          "description": "The mail address of the group, where it has one."
+        }
+      }
+    },
+    "ServicePrincipalCollection": {
+      "type": "object",
+      "description": "One page of service principals.",
+      "properties": {
+        "@odata.nextLink": {
+          "type": "string",
+          "description": "The URL of the next page, present while more service principals remain."
+        },
+        "value": {
+          "type": "array",
+          "description": "The service principals on this page.",
+          "items": {
+            "$ref": "#/definitions/ServicePrincipal"
+          }
+        }
+      }
+    },
+    "ServicePrincipal": {
+      "type": "object",
+      "description": "A service principal of the directory, by its identifying properties.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The object ID of the directory object."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The name shown for the object in the directory."
+        },
+        "appId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The application (client) ID of the application the service principal stands for. It is not the object ID."
+        }
+      }
+    }
+  }
+}

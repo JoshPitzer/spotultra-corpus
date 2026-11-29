@@ -1,0 +1,33 @@
+---
+plane: Fabric
+spotultra_id: "219"
+operation_id: QueryExecution_ExecuteQuery
+capability: dataflows/execute-query/execute-query
+method: POST
+path: /v1/workspaces/{workspaceId}/dataflows/{dataflowId}/executeQuery
+host: api.fabric.microsoft.com
+is_write: true
+document: what-it-does
+---
+
+# Fabric 219 — QueryExecution_ExecuteQuery
+
+## Operation
+
+POST `/v1/workspaces/{workspaceId}/dataflows/{dataflowId}/executeQuery` — Fabric plane, `api.fabric.microsoft.com`.
+
+## What it does
+
+This operation executes a single named query from a specified dataflow and streams the query's result back to the caller, rather than refreshing the dataflow's stored output. The caller names which query to run; the operation optionally accepts a custom mashup document to override the dataflow's default mashup for advanced scenarios, letting the caller run modified logic without changing the dataflow's saved definition. It supports long-running operations, since query execution and result streaming can take time.
+
+## What it returns or changes
+
+On success, the result is streamed in Apache Arrow format — the only response format currently offered — negotiated via the request's `Accept` header. The `Accept` header's `pq-arrow-version` parameter selects between version 1 (compatible with all dataflows, including those using an on-premises data gateway) and version 2 (better streaming performance, but not supported for gateway-connected dataflows); if omitted, version 1 is used by default. Errors encountered while executing or streaming the query are reported in an extra column named "PQ Arrow Metadata" within the returned data rather than as a separate error payload. This operation returns query results; it does not persist or change the dataflow's stored data.
+
+## Who can call it and at what scope
+
+Effects and results are scoped to the single dataflow identified in the request, not tenant-wide. The caller must have execute permissions for the dataflow, and must hold the `Dataflow.Execute.All` or `Item.Execute.All` delegated scope. Both user identities and service principal or managed identities are supported.
+
+## Limitations
+
+Queries can run for a maximum of 90 seconds. The service enforces a rate limit; when exceeded, it returns a 429 response with a `Retry-After` header. The common error `DataflowExecuteQueryError` can occur if the query name is invalid or empty, the custom mashup document is invalid, or the named query cannot be found. Apache Arrow is currently the only supported response format, and Arrow version 2 is unavailable for dataflows connected through an on-premises data gateway.

@@ -1,0 +1,190 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "211",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "caller",
+      "paging": {
+        "by": "none"
+      },
+      "show": [
+        "response:value[].name"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].datasourceType",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].connectionDetails.server",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].connectionDetails.database",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].connectionDetails.url",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].connectionDetails.path",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].connectionDetails.kind",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].connectionDetails.account",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].connectionDetails.domain",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].connectionDetails.emailAddress",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].connectionDetails.loginServer",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].connectionDetails.classInfo",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].gatewayId",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/121",
+            "collection": "/v1.0/myorg/gateways",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].name",
+            "match_on": [
+              "response:value[].name",
+              "response:value[].type",
+              "response:value[].gatewayStatus"
+            ],
+            "paging": {
+              "by": "none"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].datasourceId",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/123",
+            "collection": "/v1.0/myorg/gateways/{gatewayId}/datasources",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].datasourceName",
+            "match_on": [
+              "response:value[].datasourceName",
+              "response:value[].datasourceType"
+            ],
+            "paging": {
+              "by": "none"
+            },
+            "context": [
+              {
+                "input": "path_parameters:gatewayId",
+                "from_member": "response:value[].gatewayId"
+              }
+            ],
+            "basis": "ruling:CR-REPORT-DATASOURCE-GATEWAY"
+          },
+          "applied": "after-reading"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:groupId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/132",
+        "collection": "/v1.0/myorg/groups",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].logAnalyticsWorkspace.resourceGroup",
+          "response:value[].logAnalyticsWorkspace.resourceName"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/133",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:reportId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/198",
+        "collection": "/v1.0/myorg/groups/{groupId}/reports",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].format",
+          "response:value[].webUrl",
+          "response:value[].embedUrl"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "path_parameters:groupId"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    }
+  ]
+}

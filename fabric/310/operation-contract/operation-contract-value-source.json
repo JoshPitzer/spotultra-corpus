@@ -1,0 +1,217 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "310",
+  "rules": "value-source-rules.json",
+  "choices": [
+    {
+      "at": "body:gitProviderDetails",
+      "choose": "exactly_one",
+      "applies": "always",
+      "selected_by": {
+        "member": "body:gitProviderDetails.gitProviderType",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "AzureDevOps",
+          "members": [
+            "body:gitProviderDetails.organizationName",
+            "body:gitProviderDetails.projectName"
+          ],
+          "required": [
+            "body:gitProviderDetails.organizationName",
+            "body:gitProviderDetails.projectName"
+          ]
+        },
+        {
+          "value": "GitHub",
+          "members": [
+            "body:gitProviderDetails.ownerName",
+            "body:gitProviderDetails.customDomainName"
+          ],
+          "required": [
+            "body:gitProviderDetails.ownerName"
+          ]
+        }
+      ],
+      "basis": "contract:discriminators"
+    },
+    {
+      "at": "body:myGitCredentials",
+      "choose": "exactly_one",
+      "applies": "when-present",
+      "selected_by": {
+        "member": "body:myGitCredentials.source",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "Automatic",
+          "members": [],
+          "required": []
+        },
+        {
+          "value": "ConfiguredConnection",
+          "members": [
+            "body:myGitCredentials.connectionId"
+          ],
+          "required": [
+            "body:myGitCredentials.connectionId"
+          ]
+        },
+        {
+          "value": "None",
+          "members": [],
+          "required": []
+        }
+      ],
+      "basis": "contract:discriminators"
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:gitProviderDetails.gitProviderType",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 247
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:gitProviderDetails.repositoryName",
+      "required": true,
+      "kind": "person",
+      "existing": "git-repository",
+      "basis": "ruling:M-EXISTING-GIT-REPOSITORY",
+      "reason": "The value names an existing organization, project, owner, repository, branch or directory at the Git provider. No corpus operation lists them; the person states it exactly."
+    },
+    {
+      "member": "body:gitProviderDetails.branchName",
+      "required": true,
+      "kind": "person",
+      "existing": "git-repository",
+      "basis": "ruling:M-EXISTING-GIT-REPOSITORY",
+      "reason": "The value names an existing organization, project, owner, repository, branch or directory at the Git provider. No corpus operation lists them; the person states it exactly."
+    },
+    {
+      "member": "body:gitProviderDetails.directoryName",
+      "required": true,
+      "kind": "person",
+      "existing": "git-repository",
+      "basis": "ruling:M-EXISTING-GIT-REPOSITORY",
+      "reason": "The value names an existing organization, project, owner, repository, branch or directory at the Git provider. No corpus operation lists them; the person states it exactly."
+    },
+    {
+      "member": "body:myGitCredentials.source",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 244
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:connectionSettings.additionalRolesAuthorizedToChangeBranch",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 330
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:gitProviderDetails.organizationName",
+      "required": false,
+      "kind": "person",
+      "existing": "git-repository",
+      "basis": "ruling:M-EXISTING-GIT-REPOSITORY",
+      "reason": "The value names an existing organization, project, owner, repository, branch or directory at the Git provider. No corpus operation lists them; the person states it exactly."
+    },
+    {
+      "member": "body:gitProviderDetails.projectName",
+      "required": false,
+      "kind": "person",
+      "existing": "git-repository",
+      "basis": "ruling:M-EXISTING-GIT-REPOSITORY",
+      "reason": "The value names an existing organization, project, owner, repository, branch or directory at the Git provider. No corpus operation lists them; the person states it exactly."
+    },
+    {
+      "member": "body:gitProviderDetails.ownerName",
+      "required": false,
+      "kind": "person",
+      "existing": "git-repository",
+      "basis": "ruling:M-EXISTING-GIT-REPOSITORY",
+      "reason": "The value names an existing organization, project, owner, repository, branch or directory at the Git provider. No corpus operation lists them; the person states it exactly."
+    },
+    {
+      "member": "body:gitProviderDetails.customDomainName",
+      "required": false,
+      "kind": "person",
+      "existing": "git-repository",
+      "basis": "ruling:M-EXISTING-GIT-REPOSITORY",
+      "reason": "The value names an existing organization, project, owner, repository, branch or directory at the Git provider. No corpus operation lists them; the person states it exactly."
+    },
+    {
+      "member": "body:myGitCredentials.connectionId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/15",
+        "collection": "/v1/connections",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].connectionDetails.path",
+          "response:value[].connectionDetails.type"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/16",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner"
+    }
+  ]
+}

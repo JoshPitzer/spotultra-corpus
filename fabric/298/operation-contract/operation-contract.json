@@ -1,0 +1,225 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "298",
+  "operation": "Topology_GetEventstreamSourceConnection",
+  "method": "GET",
+  "path": "/v1/workspaces/{workspaceId}/eventstreams/{eventstreamId}/sources/{sourceId}/connection",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "eventstreamId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "sourceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "type",
+            "type": "string",
+            "always_present": true,
+            "enum_ref": 327
+          },
+          {
+            "name": "fullyQualifiedNamespace",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "eventHubName",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "consumerGroupName",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "accessKeys.primaryKey",
+            "type": "string",
+            "always_present": false,
+            "sensitivity": {
+              "kind": "credential",
+              "when": "always"
+            }
+          },
+          {
+            "name": "accessKeys.secondaryKey",
+            "type": "string",
+            "always_present": false,
+            "sensitivity": {
+              "kind": "credential",
+              "when": "always"
+            }
+          },
+          {
+            "name": "accessKeys.primaryConnectionString",
+            "type": "string",
+            "always_present": false,
+            "sensitivity": {
+              "kind": "credential",
+              "when": "always"
+            }
+          },
+          {
+            "name": "accessKeys.secondaryConnectionString",
+            "type": "string",
+            "always_present": false,
+            "sensitivity": {
+              "kind": "credential",
+              "when": "always"
+            }
+          },
+          {
+            "name": "bootstrapServer",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "topicName",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "securityProtocol",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 390
+          },
+          {
+            "name": "authentications",
+            "type": "array",
+            "always_present": false,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "saslMechanism",
+                  "type": "string",
+                  "always_present": true,
+                  "enum_ref": 328
+                },
+                {
+                  "name": "scope",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "primaryConnectionString",
+                  "type": "string",
+                  "always_present": false,
+                  "sensitivity": {
+                    "kind": "credential",
+                    "when": "always"
+                  }
+                },
+                {
+                  "name": "secondaryConnectionString",
+                  "type": "string",
+                  "always_present": false,
+                  "sensitivity": {
+                    "kind": "credential",
+                    "when": "always"
+                  }
+                },
+                {
+                  "name": "saslJaasConfig",
+                  "type": "string",
+                  "always_present": false,
+                  "sensitivity": {
+                    "kind": "credential",
+                    "when": "always"
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "discriminators": [
+          {
+            "path": "type",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "CustomEndpoint",
+                "members": [
+                  "fullyQualifiedNamespace",
+                  "eventHubName",
+                  "consumerGroupName",
+                  "accessKeys.primaryKey",
+                  "accessKeys.secondaryKey",
+                  "accessKeys.primaryConnectionString",
+                  "accessKeys.secondaryConnectionString"
+                ],
+                "required": []
+              },
+              {
+                "value": "KafkaEndpoint",
+                "members": [
+                  "bootstrapServer",
+                  "topicName",
+                  "securityProtocol",
+                  "authentications"
+                ],
+                "required": []
+              }
+            ]
+          },
+          {
+            "path": "authentications[].saslMechanism",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "OAuthBearer",
+                "members": [
+                  "authentications[].scope"
+                ],
+                "required": [
+                  "authentications[].scope"
+                ]
+              },
+              {
+                "value": "Plain",
+                "members": [
+                  "authentications[].primaryConnectionString",
+                  "authentications[].secondaryConnectionString",
+                  "authentications[].saslJaasConfig"
+                ],
+                "required": [
+                  "authentications[].primaryConnectionString"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

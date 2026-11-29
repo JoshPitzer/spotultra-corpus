@@ -1,0 +1,775 @@
+{
+  "document": "job-tracking-rulings",
+  "rules": [
+    {
+      "id": "JT-EXPORT-GROUP",
+      "producer": "power-bi/207",
+      "statuses": [
+        202
+      ],
+      "read": "power-bi/212",
+      "handle": {
+        "from": "response:id",
+        "to": "path:exportId"
+      },
+      "completion": {
+        "path": "response:status",
+        "pending_values": [
+          "NotStarted",
+          "Running"
+        ],
+        "succeeded_values": [
+          "Succeeded"
+        ],
+        "failed_values": [
+          "Failed"
+        ]
+      },
+      "undecided": [
+        "Undefined"
+      ],
+      "result": "power-bi/213",
+      "evidence": "Confirm a workspace report's export job reached `Succeeded` before trying to download the file; detect that an export job has `Failed` (power-bi/212; status values Failed, NotStarted, Running, Succeeded, Undefined). Result: After polling confirms a workspace report's export job status is `Succeeded`, this operation retrieves the actual PDF file that was rendered (power-bi/213).",
+      "reason": "Migrated from value-source ruling HS-EXPORT-GROUP, which requirement C turned into the hand-written lifecycle of power-bi/207: the 202 returns the export's id, power-bi/212 reports that export's state and power-bi/213 returns its file. Undefined, which the read also lists, decides nothing."
+    },
+    {
+      "id": "JT-EXPORT-MYORG",
+      "producer": "power-bi/280",
+      "statuses": [
+        202
+      ],
+      "read": "power-bi/284",
+      "handle": {
+        "from": "response:id",
+        "to": "path:exportId"
+      },
+      "completion": {
+        "path": "response:status",
+        "pending_values": [
+          "NotStarted",
+          "Running"
+        ],
+        "succeeded_values": [
+          "Succeeded"
+        ],
+        "failed_values": [
+          "Failed"
+        ]
+      },
+      "undecided": [
+        "Undefined"
+      ],
+      "result": "power-bi/285",
+      "evidence": "Confirm your report's export job reached `Succeeded` before trying to download the file; detect that an export job has `Failed` (power-bi/284; status values Failed, NotStarted, Running, Succeeded, Undefined). Result: Choose this operation when: a My-workspace export job has already succeeded and you need the rendered file itself (power-bi/285). It is the download step of the asynchronous export flow, used after the job has finished rendering the report into whatever format was requested (for example PDF, PPTX, or an image).",
+      "reason": "Migrated from value-source ruling HS-EXPORT-MYORG: the producer's 202 returns the job's id and a later read reports that job's state, so the contract declares how the job is followed and the planner reads the same definition. Undefined, which the read also lists, decides nothing."
+    },
+    {
+      "id": "JT-SCAN",
+      "producer": "power-bi/61",
+      "statuses": [
+        202
+      ],
+      "read": "power-bi/64",
+      "handle": {
+        "from": "response:id",
+        "to": "path:scanId"
+      },
+      "completion": {
+        "path": "response:status",
+        "pending_values": [
+          "NotStarted"
+        ],
+        "succeeded_values": [
+          "Succeeded"
+        ],
+        "failed_values": []
+      },
+      "result": "power-bi/63",
+      "evidence": "Documented sample values show the status moving from `NotStarted` right after the scan is created to `Succeeded` once it completes (power-bi/64). No failure value is stated. Result: Only make this API call after a successful GetScanStatus API call. The scan result will remain available for 24 hours (power-bi/63).",
+      "reason": "Migrated from value-source ruling HS-SCAN: the producer's 202 returns the job's id and a later read reports that job's state, so the contract declares how the job is followed and the planner reads the same definition. Its pending values hold only `NotStarted`: neither the corpus nor Microsoft (GetScanStatus, PostWorkspaceInfo and the metadata scanning walkthrough) names any other state before `Succeeded`, so an unnamed state ends a wait as an invalid answer with its resume token instead of being counted as pending."
+    },
+    {
+      "id": "JT-PBI-DEPLOY",
+      "producer": "power-bi/257",
+      "statuses": [
+        202
+      ],
+      "read": "power-bi/260",
+      "handle": {
+        "from": "response:id",
+        "to": "path:operationId"
+      },
+      "completion": {
+        "path": "response:status",
+        "pending_values": [
+          "NotStarted",
+          "Executing"
+        ],
+        "succeeded_values": [
+          "Succeeded"
+        ],
+        "failed_values": [
+          "Failed"
+        ]
+      },
+      "result": null,
+      "evidence": "Getting the operation by id, repeated until the status moves from Executing to Succeeded or Failed, tracks the deployment to completion (power-bi/260; status values Executing, Failed, NotStarted, Succeeded). No operation fetches a separate result: power-bi/260, the state read itself, returns the deploy operation's full details, including the deployment execution plan with one step per artifact deployed and each step's status and error details.",
+      "reason": "Migrated from value-source ruling HS-PBI-DEPLOY: the producer's 202 returns the job's id and a later read reports that job's state, so the contract declares how the job is followed and the planner reads the same definition."
+    },
+    {
+      "id": "JT-PBI-DEPLOY-ALL",
+      "producer": "power-bi/258",
+      "statuses": [
+        202
+      ],
+      "read": "power-bi/260",
+      "handle": {
+        "from": "response:id",
+        "to": "path:operationId"
+      },
+      "completion": {
+        "path": "response:status",
+        "pending_values": [
+          "NotStarted",
+          "Executing"
+        ],
+        "succeeded_values": [
+          "Succeeded"
+        ],
+        "failed_values": [
+          "Failed"
+        ]
+      },
+      "result": null,
+      "evidence": "Getting the operation by id, repeated until the status moves from Executing to Succeeded or Failed, tracks the deployment to completion (power-bi/260; status values Executing, Failed, NotStarted, Succeeded). No operation fetches a separate result: power-bi/260, the state read itself, returns the deploy operation's full details, including the deployment execution plan with one step per artifact deployed and each step's status and error details.",
+      "reason": "Migrated from value-source ruling HS-PBI-DEPLOY-ALL: the producer's 202 returns the job's id and a later read reports that job's state, so the contract declares how the job is followed and the planner reads the same definition."
+    },
+    {
+      "id": "JT-REFRESH-GROUP",
+      "producer": "power-bi/184",
+      "statuses": [
+        202
+      ],
+      "read": "power-bi/186",
+      "handle": {
+        "from": "response_header:x-ms-request-id",
+        "to": "path:refreshId"
+      },
+      "location": true,
+      "completion": {
+        "path": "response:status",
+        "pending_values": [],
+        "succeeded_values": [
+          "Completed"
+        ],
+        "failed_values": [
+          "Failed"
+        ]
+      },
+      "undecided": [
+        "Disabled",
+        "Unknown"
+      ],
+      "result": null,
+      "evidence": "The producer's 202 headers: x-ms-request-id is \"The `refreshId` for [getting refresh execution details in group](#/operationId/Datasets_GetRefreshExecutionDetailsInGroup)\" and Location is \"The full URI for\" the same read; both \"would be returned only if any request payload except `notifyOption` is set.\" The read answers 202 \"when the refresh operation is still in progress\" and 200 \"when the refresh operation has completed or failed\".",
+      "reason": "An enhanced refresh is followed only when the 202 carries a Location that names the read's path with the request's own scope and an x-ms-request-id that agrees with it; the read is sent to the contracted host. A refresh whose payload is only notifyOption carries neither and stays untrackable. Pending is the read's 202; at 200 Completed is success and Failed failure, and Disabled or Unknown decide nothing."
+    },
+    {
+      "id": "JT-REFRESH",
+      "producer": "power-bi/111",
+      "statuses": [
+        202
+      ],
+      "read": "power-bi/113",
+      "handle": {
+        "from": "response_header:x-ms-request-id",
+        "to": "path:refreshId"
+      },
+      "location": true,
+      "completion": {
+        "path": "response:status",
+        "pending_values": [],
+        "succeeded_values": [
+          "Completed"
+        ],
+        "failed_values": [
+          "Failed"
+        ]
+      },
+      "undecided": [
+        "Disabled",
+        "Unknown"
+      ],
+      "result": null,
+      "evidence": "The producer's 202 headers: x-ms-request-id is \"The `refreshId` for [getting refresh execution details](#/operationId/Datasets_GetRefreshExecutionDetails)\" and Location is \"The full URI for\" the same read; both \"would be returned only if any request payload except `notifyOption` is set.\" The read answers 202 \"when the refresh operation is still in progress\" and 200 \"when the refresh operation has completed or failed\".",
+      "reason": "An enhanced refresh is followed only when the 202 carries a Location that names the read's path with the request's own scope and an x-ms-request-id that agrees with it; the read is sent to the contracted host. A refresh whose payload is only notifyOption carries neither and stays untrackable. Pending is the read's 202; at 200 Completed is success and Failed failure, and Disabled or Unknown decide nothing."
+    },
+    {
+      "id": "JT-IMPORT-GROUP",
+      "producer": "power-bi/195",
+      "statuses": [
+        200,
+        202
+      ],
+      "read": "power-bi/197",
+      "handle": {
+        "from": "response:id",
+        "to": "path:importId"
+      },
+      "completion": {
+        "path": "response:importState",
+        "pending_values": [
+          "Publishing"
+        ],
+        "succeeded_values": [
+          "Succeeded"
+        ],
+        "failed_values": [
+          "Failed"
+        ]
+      },
+      "initial": "response:importState",
+      "result": null,
+      "evidence": "The 202 body is the spec's `Import` object, whose `id` is \"The import ID\" and whose `importState` is \"The import upload state\" with values Publishing, Succeeded and Failed; the read returns the same `Import` object by `importId`.",
+      "reason": "The accepted import returns its own id, and the import read by that id reports the same import's upload state; the read itself is the outcome, so there is no separate result. The 200 answer carries the same Import object with the same id, so it is followed the same way; an answer that already says Succeeded or Failed is settled without a read."
+    },
+    {
+      "id": "JT-IMPORT",
+      "producer": "power-bi/249",
+      "statuses": [
+        200,
+        202
+      ],
+      "read": "power-bi/251",
+      "handle": {
+        "from": "response:id",
+        "to": "path:importId"
+      },
+      "completion": {
+        "path": "response:importState",
+        "pending_values": [
+          "Publishing"
+        ],
+        "succeeded_values": [
+          "Succeeded"
+        ],
+        "failed_values": [
+          "Failed"
+        ]
+      },
+      "initial": "response:importState",
+      "result": null,
+      "evidence": "The 202 body is the spec's `Import` object, whose `id` is \"The import ID\" and whose `importState` is \"The import upload state\" with values Publishing, Succeeded and Failed; the read returns the same `Import` object by `importId`.",
+      "reason": "The accepted import returns its own id, and the import read by that id reports the same import's upload state; the read itself is the outcome, so there is no separate result. The 200 answer carries the same Import object with the same id, so it is followed the same way; an answer that already says Succeeded or Failed is settled without a read."
+    },
+    {
+      "id": "JT-MPE-READINESS",
+      "producer": "fabric/429",
+      "statuses": [
+        201
+      ],
+      "read": "fabric/431",
+      "handle": {
+        "from": "response:id",
+        "to": "path:managedPrivateEndpointId"
+      },
+      "completion": {
+        "path": "response:provisioningState",
+        "pending_values": [
+          "Provisioning",
+          "Updating"
+        ],
+        "succeeded_values": [
+          "Succeeded"
+        ],
+        "failed_values": [
+          "Failed"
+        ]
+      },
+      "undecided": [
+        "Deleting"
+      ],
+      "initial": "response:provisioningState",
+      "result": null,
+      "evidence": "The spec copy of fabric/429 answers 201 with a ManagedPrivateEndpoint whose provisioningState is one of Provisioning, Succeeded, Updating, Deleting and Failed. Microsoft's create reference (https://learn.microsoft.com/en-us/rest/api/fabric/core/managed-private-endpoints/create-workspace-managed-private-endpoint) shows a newly created endpoint answered while still Provisioning. fabric/431 returns the same object for the id the 201 gives. connectionState.status (Pending, Approved, Rejected, Disconnected) is a separate member that the target resource owner decides.",
+      "reason": "The 201 means the endpoint exists, not that it is ready: readiness is read from provisioningState of that same endpoint through fabric/431. Deleting decides nothing. Connection approval is not read, because it is another party action and not the outcome of this request."
+    },
+    {
+      "id": "JT-BLOB-COPY",
+      "producer": "onelake/18",
+      "statuses": [
+        202
+      ],
+      "read": "onelake/44",
+      "completion": {
+        "path": "response_header:x-ms-copy-status",
+        "pending_values": [
+          "pending"
+        ],
+        "succeeded_values": [
+          "success"
+        ],
+        "failed_values": [
+          "failed",
+          "aborted"
+        ]
+      },
+      "initial": "response_header:x-ms-copy-status",
+      "match": {
+        "from": "response_header:x-ms-copy-id",
+        "to": "response_header:x-ms-copy-id"
+      },
+      "result": null,
+      "evidence": "The spec copy of onelake/18 answers 202 with x-ms-copy-id (the identifier for this copy operation) and x-ms-copy-status (pending, success, failed, aborted). Microsoft's Copy Blob reference (https://learn.microsoft.com/en-us/rest/api/storageservices/copy-blob) says the returned copy id serves to check the copy, and that a pending copy is followed by reading the destination's properties and its x-ms-copy-status until the copy succeeds or fails. It does not say to compare the id; this rule does, because the destination reports its last copy.",
+      "reason": "A 202 that says pending is not a finished copy. The destination properties read reports the last copy into that path, so it is interpreted only when it repeats this copy id; a missing or different id leaves the outcome unknown. Whether the OneLake properties HEAD returns the copy headers is not documented, and where it does not the follow ends as untrackable, never as completed."
+    },
+    {
+      "id": "JT-PATH-DELETE",
+      "producer": "onelake/42",
+      "statuses": [
+        200,
+        202
+      ],
+      "continuation": {
+        "header": "x-ms-continuation",
+        "to": "query:continuation"
+      },
+      "evidence": "The spec copy of onelake/42 declares x-ms-continuation on its 200 and 202 answers and the continuation query input: when deleting a directory the number of paths deleted with each invocation is limited, and a returned token must be sent in a later invocation of the delete to continue.",
+      "reason": "A delete that returns a continuation token has removed only part of the directory. Continuing is another delete, so it is named as the next request and never sent while following or resuming."
+    },
+    {
+      "id": "JT-PATH-RENAME",
+      "producer": "onelake/57",
+      "statuses": [
+        201
+      ],
+      "continuation": {
+        "header": "x-ms-continuation",
+        "to": "query:continuation"
+      },
+      "evidence": "The spec copy of onelake/57 declares x-ms-continuation on its 201 answer and the continuation query input; its descriptions of both are the shared ones that speak of deleting and listing. Microsoft's Path - Create reference (https://learn.microsoft.com/en-us/rest/api/storageservices/datalakestoragegen2/path/create) states, for the continuation parameter, that a directory rename moves a limited number of paths per request and that a token it returns is sent with the next rename request to carry on.",
+      "reason": "A rename that returns a continuation token has moved only part of the directory. Continuing is another write, so it is named as the next request and never sent while following or resuming."
+    }
+  ],
+  "exceptions": [
+    {
+      "id": "JX-PUSH-DATASET",
+      "answers": [
+        {
+          "operation": "power-bi/91",
+          "status": 202,
+          "signals": [
+            "response:id"
+          ]
+        },
+        {
+          "operation": "power-bi/161",
+          "status": 202,
+          "signals": [
+            "response:id"
+          ]
+        }
+      ],
+      "disposition": "resource",
+      "reason": "The 202 body is the created dataset (`Dataset.id` names the model, not a job); no read reports the state of this create, so the dataset is read as a resource, not followed."
+    },
+    {
+      "id": "JX-CAPACITY-ASSIGNMENT",
+      "answers": [
+        {
+          "operation": "fabric/153",
+          "status": 202,
+          "signals": []
+        },
+        {
+          "operation": "fabric/635",
+          "status": 202,
+          "signals": []
+        }
+      ],
+      "disposition": "resource",
+      "reason": "The 202 carries no handle; the workspace read shows its latest capacity assignment progress, which is the resource's state, not this request's."
+    },
+    {
+      "id": "JX-GOAL-REFRESH",
+      "answers": [
+        {
+          "operation": "power-bi/230",
+          "status": 202,
+          "signals": []
+        },
+        {
+          "operation": "power-bi/231",
+          "status": 202,
+          "signals": []
+        }
+      ],
+      "disposition": "history",
+      "reason": "The 202 is empty; the goal's refresh history lists entries with a rootActivityId, but nothing documented links an entry to this request."
+    },
+    {
+      "id": "JX-COPY-SYNCHRONOUS",
+      "answers": [
+        {
+          "operation": "onelake/17",
+          "status": 202,
+          "signals": [
+            "response_header:x-ms-copy-status"
+          ]
+        }
+      ],
+      "disposition": "complete",
+      "reason": "Blob_CopyFromUrl fixes x-ms-requires-sync to true, which makes the copy synchronous, and success is the only x-ms-copy-status its answer documents; the 202 is the finished copy."
+    },
+    {
+      "id": "JX-STORAGE-PENDING-UNPROVEN",
+      "answers": [
+        {
+          "operation": "onelake/26",
+          "status": 202,
+          "signals": [
+            "response_header:x-ms-copy-status"
+          ]
+        },
+        {
+          "operation": "onelake/41",
+          "status": 202,
+          "signals": []
+        }
+      ],
+      "disposition": "review",
+      "reason": "Azure Storage documents a pending incremental copy (x-ms-copy-status) and a pending tier change (202). Nothing OneLake publishes says it supports either, and its parity page says the access tier header is ignored, so no follow is declared until OneLake evidence exists."
+    },
+    {
+      "id": "JX-LEASE-TIME",
+      "answers": [
+        {
+          "operation": "onelake/28",
+          "status": 202,
+          "signals": [
+            "response_header:x-ms-lease-time"
+          ]
+        },
+        {
+          "operation": "onelake/52",
+          "status": 200,
+          "signals": [
+            "response_header:x-ms-lease-time"
+          ]
+        },
+        {
+          "operation": "onelake/53",
+          "status": 200,
+          "signals": [
+            "response_header:x-ms-lease-time"
+          ]
+        },
+        {
+          "operation": "onelake/54",
+          "status": 200,
+          "signals": [
+            "response_header:x-ms-lease-time"
+          ]
+        },
+        {
+          "operation": "onelake/55",
+          "status": 200,
+          "signals": [
+            "response_header:x-ms-lease-time"
+          ]
+        },
+        {
+          "operation": "onelake/56",
+          "status": 200,
+          "signals": [
+            "response_header:x-ms-lease-time"
+          ]
+        }
+      ],
+      "disposition": "resource",
+      "reason": "x-ms-lease-time is the time remaining in the lease period in seconds: a property of the lease, which carries no job identifier. A break that is not immediate ends when that time has passed, and the lease state is read from the path properties."
+    },
+    {
+      "id": "JX-PATH-CONTINUATION-UNUSED",
+      "answers": [
+        {
+          "operation": "onelake/49",
+          "status": 200,
+          "signals": [
+            "response_header:x-ms-continuation"
+          ]
+        },
+        {
+          "operation": "onelake/50",
+          "status": 200,
+          "signals": [
+            "response_header:x-ms-continuation"
+          ]
+        },
+        {
+          "operation": "onelake/51",
+          "status": 200,
+          "signals": [
+            "response_header:x-ms-continuation"
+          ]
+        },
+        {
+          "operation": "onelake/60",
+          "status": 201,
+          "signals": [
+            "response_header:x-ms-continuation"
+          ]
+        },
+        {
+          "operation": "onelake/61",
+          "status": 201,
+          "signals": [
+            "response_header:x-ms-continuation"
+          ]
+        }
+      ],
+      "disposition": "other_action",
+      "reason": "These operations share the response of Path_Update or Path_Create, which declares x-ms-continuation for the recursive access control change and the directory rename. Append, flush, set properties, create directory and create file are single requests that return no token."
+    },
+    {
+      "id": "JX-ITEM-SQL-ENDPOINT",
+      "answers": [
+        {
+          "operation": "fabric/411",
+          "status": 201,
+          "signals": [
+            "response:id",
+            "response:properties.sqlEndpointProperties.provisioningStatus"
+          ]
+        },
+        {
+          "operation": "fabric/414",
+          "status": 200,
+          "signals": [
+            "response:id",
+            "response:properties.sqlEndpointProperties.provisioningStatus"
+          ]
+        },
+        {
+          "operation": "fabric/427",
+          "status": 200,
+          "signals": [
+            "response:id",
+            "response:properties.sqlEndpointProperties.provisioningStatus"
+          ]
+        },
+        {
+          "operation": "fabric/448",
+          "status": 201,
+          "signals": [
+            "response:id",
+            "response:properties.sqlEndpointProperties.provisioningStatus"
+          ]
+        },
+        {
+          "operation": "fabric/451",
+          "status": 200,
+          "signals": [
+            "response:id",
+            "response:properties.sqlEndpointProperties.provisioningStatus"
+          ]
+        },
+        {
+          "operation": "fabric/458",
+          "status": 201,
+          "signals": [
+            "response:id",
+            "response:properties.sqlEndpointProperties.provisioningStatus"
+          ]
+        },
+        {
+          "operation": "fabric/461",
+          "status": 200,
+          "signals": [
+            "response:id",
+            "response:properties.sqlEndpointProperties.provisioningStatus"
+          ]
+        },
+        {
+          "operation": "fabric/589",
+          "status": 201,
+          "signals": [
+            "response:id",
+            "response:properties.sqlEndpointProperties.provisioningStatus"
+          ]
+        },
+        {
+          "operation": "fabric/592",
+          "status": 200,
+          "signals": [
+            "response:id",
+            "response:properties.sqlEndpointProperties.provisioningStatus"
+          ]
+        }
+      ],
+      "disposition": "resource",
+      "reason": "The answer is the item itself. properties.sqlEndpointProperties.provisioningStatus is the provisioning status of the SQL endpoint the service adds to the item, a property read again with the item get, not the state of this create or update."
+    },
+    {
+      "id": "JX-ITEM-PROPERTY-STATE",
+      "answers": [
+        {
+          "operation": "fabric/244",
+          "status": 201,
+          "signals": [
+            "response:id",
+            "response:properties.publishDetails.componentPublishInfo.sparkLibraries.state",
+            "response:properties.publishDetails.componentPublishInfo.sparkSettings.state",
+            "response:properties.publishDetails.state"
+          ]
+        },
+        {
+          "operation": "fabric/247",
+          "status": 200,
+          "signals": [
+            "response:id",
+            "response:properties.publishDetails.componentPublishInfo.sparkLibraries.state",
+            "response:properties.publishDetails.componentPublishInfo.sparkSettings.state",
+            "response:properties.publishDetails.state"
+          ]
+        },
+        {
+          "operation": "fabric/440",
+          "status": 201,
+          "signals": [
+            "response:id",
+            "response:properties.syncDetails.status"
+          ]
+        },
+        {
+          "operation": "fabric/443",
+          "status": 200,
+          "signals": [
+            "response:id",
+            "response:properties.syncDetails.status"
+          ]
+        }
+      ],
+      "disposition": "resource",
+      "reason": "The answer is the item itself. publishDetails is the state of the environment last publish and syncDetails the state of the catalog sync: properties of the item that its get returns, not the state of this create or update."
+    },
+    {
+      "id": "JX-ML-VERSION-SCALE",
+      "answers": [
+        {
+          "operation": "fabric/485",
+          "status": 200,
+          "signals": [
+            "response:status"
+          ]
+        }
+      ],
+      "disposition": "resource",
+      "reason": "The answer is the endpoint version itself. This update changes only its scaleRule; it does not activate or deactivate the version, so status is the state the version was already in, a property its get returns (fabric/485 what-it-does)."
+    },
+    {
+      "id": "JX-SHARE-LIFECYCLE",
+      "answers": [
+        {
+          "operation": "fabric/360",
+          "status": 201,
+          "signals": [
+            "response:id",
+            "response:status",
+            "response_header:location"
+          ]
+        },
+        {
+          "operation": "fabric/807",
+          "status": 200,
+          "signals": [
+            "response:id",
+            "response:properties.status"
+          ]
+        },
+        {
+          "operation": "fabric/847",
+          "status": 201,
+          "signals": [
+            "response:id",
+            "response:properties.status"
+          ]
+        }
+      ],
+      "disposition": "resource",
+      "reason": "status is the lifecycle of the share or subscription (Pending until the other party accepts, then Active, Revoked or expired). It changes by another party action, not by this request finishing."
+    },
+    {
+      "id": "JX-STATE-UNREVIEWED",
+      "answers": [
+        {
+          "operation": "fabric/32",
+          "status": 200,
+          "signals": [
+            "response:id",
+            "response:status"
+          ]
+        },
+        {
+          "operation": "fabric/254",
+          "status": 200,
+          "signals": [
+            "response:publishDetails.componentPublishInfo.sparkLibraries.state",
+            "response:publishDetails.componentPublishInfo.sparkSettings.state",
+            "response:publishDetails.state"
+          ]
+        },
+        {
+          "operation": "fabric/264",
+          "status": 200,
+          "signals": [
+            "response:publishDetails.componentPublishInfo.sparkLibraries.state",
+            "response:publishDetails.componentPublishInfo.sparkSettings.state",
+            "response:publishDetails.state"
+          ]
+        },
+        {
+          "operation": "fabric/265",
+          "status": 200,
+          "signals": [
+            "response:publishDetails.componentPublishInfo.sparkLibraries.state",
+            "response:publishDetails.componentPublishInfo.sparkSettings.state",
+            "response:publishDetails.state"
+          ]
+        },
+        {
+          "operation": "power-bi/159",
+          "status": 200,
+          "signals": [
+            "response:artifactMetadata.provisionState"
+          ]
+        },
+        {
+          "operation": "power-bi/217",
+          "status": 200,
+          "signals": [
+            "response:id",
+            "response:provisioningStatus"
+          ]
+        },
+        {
+          "operation": "power-bi/220",
+          "status": 200,
+          "signals": [
+            "response:id",
+            "response:provisioningStatus"
+          ]
+        },
+        {
+          "operation": "fabric/481",
+          "status": 200,
+          "signals": [
+            "response:defaultVersionInfo.status"
+          ]
+        }
+      ],
+      "disposition": "review",
+      "reason": "The 200 answer carries a state that can say work is still running: the deployment operation status, the environment publish state, a dataflow provisionState, a scorecard provisioningStatus and the activation status of the version an ML model endpoint now serves by default. Which read reports that same work by a verified identifier has not been reviewed, so the answer stays terminal and is listed as unresolved."
+    }
+  ]
+}

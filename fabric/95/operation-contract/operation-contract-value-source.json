@@ -1,0 +1,75 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "95",
+  "rules": "value-source-rules.json",
+  "choices": [
+    {
+      "at": "body:scope",
+      "choose": "exactly_one",
+      "applies": "when-present",
+      "selected_by": {
+        "member": "body:scope.type",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "Domain",
+          "members": [
+            "body:scope.domainId"
+          ],
+          "required": []
+        },
+        {
+          "value": "Tenant",
+          "members": [],
+          "required": []
+        }
+      ],
+      "basis": "contract:discriminators"
+    }
+  ],
+  "members": [
+    {
+      "member": "body:scope.type",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 263
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:createTagsRequest[].displayName",
+      "required": true,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:scope.domainId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/62",
+        "collection": "/v1/admin/domains",
+        "scope": "tenant",
+        "records": "response:domains[]",
+        "identity": "response:domains[].id",
+        "name": "response:domains[].displayName",
+        "match_on": [
+          "response:domains[].displayName"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/63",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner"
+    }
+  ]
+}

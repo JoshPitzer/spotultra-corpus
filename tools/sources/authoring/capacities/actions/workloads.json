@@ -1,0 +1,226 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — capacities / workloads",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for workloads operations in the capacities API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1.0/myorg/capacities/{capacityId}/Workloads": {
+      "get": {
+        "tags": [
+          "Capacities"
+        ],
+        "summary": "Returns the current state of the specified capacity workloads. If a workload is enabled, the percentage of maximum memory that the workload can consume is also returned.",
+        "description": "\nWorkload APIs aren't relevant for [Gen2](/power-bi/developer/embedded/power-bi-embedded-generation-2) capacities.\n\n## Required Scope\n\nCapacity.Read.All or Capacity.ReadWrite.All\n<br><br>",
+        "operationId": "Capacities_GetWorkloads",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "capacityId",
+            "in": "path",
+            "description": "The capacity ID",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Workloads"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "77",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/capacities/{capacityId}/Workloads"
+      }
+    },
+    "/v1.0/myorg/capacities/{capacityId}/Workloads/{workloadName}": {
+      "get": {
+        "tags": [
+          "Capacities"
+        ],
+        "summary": "Returns the current state of a workload. If the workload is enabled, the percentage of maximum memory that the workload can consume is also returned.",
+        "description": "\nWorkload APIs aren't relevant for [Gen2](/power-bi/developer/embedded/power-bi-embedded-generation-2) capacities.\n\n## Required Scope\n\nCapacity.Read.All or Capacity.ReadWrite.All\n<br><br>",
+        "operationId": "Capacities_GetWorkload",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "capacityId",
+            "in": "path",
+            "description": "The capacity ID",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "workloadName",
+            "in": "path",
+            "description": "The name of the workload",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Workload"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "get",
+        "x-spotultra-spotultra-id": "78",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/capacities/{capacityId}/Workloads/{workloadName}"
+      },
+      "patch": {
+        "tags": [
+          "Capacities"
+        ],
+        "summary": "Changes the state of a specific workload to *Enabled* or *Disabled*. When enabling a workload, specify the percentage of maximum memory that the workload can consume.",
+        "description": "\nWorkload APIs aren't relevant for [Gen2](/power-bi/developer/embedded/power-bi-embedded-generation-2) capacities.\n\n## Required Scope\n\nCapacity.ReadWrite.All\n<br><br>",
+        "operationId": "Capacities_PatchWorkload",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "capacityId",
+            "in": "path",
+            "description": "The capacity ID",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "workloadName",
+            "in": "path",
+            "description": "The name of the workload",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "workload",
+            "in": "body",
+            "description": "Patch workload parameters",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PatchWorkloadRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "patch",
+        "x-spotultra-spotultra-id": "79",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/capacities/{capacityId}/Workloads/{workloadName}"
+      }
+    }
+  },
+  "definitions": {
+    "Workloads": {
+      "description": "OData response wrapper for capacity workload settings list",
+      "properties": {
+        "@odata.context": {
+          "type": "string",
+          "x-spotultra-name-semantics": "literal"
+        },
+        "value": {
+          "type": "array",
+          "description": "The list of capacity workload settings",
+          "items": {
+            "$ref": "#/definitions/Workload"
+          }
+        }
+      }
+    },
+    "Workload": {
+      "required": [
+        "state"
+      ],
+      "description": "A capacity workload setting",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The workload name"
+        },
+        "state": {
+          "$ref": "#/definitions/WorkloadState"
+        },
+        "maxMemoryPercentageSetByUser": {
+          "type": "integer",
+          "description": "The percentage of the maximum memory that a workload can consume (set by the user)"
+        }
+      }
+    },
+    "WorkloadState": {
+      "type": "string",
+      "enum": [
+        "Disabled",
+        "Enabled",
+        "Unsupported"
+      ],
+      "x-ms-enum": {
+        "name": "WorkloadState",
+        "modelAsExtensible": true,
+        "values": [
+          {
+            "value": "Disabled",
+            "description": "The workload is disabled"
+          },
+          {
+            "value": "Enabled",
+            "description": "The workload is enabled"
+          },
+          {
+            "value": "Unsupported",
+            "description": "The workload is unsupported by the current capacity SKU and can't be enabled. This value can't be set by the user in a [Patch Workload](/rest/api/power-bi/capacities/patch-workload) API call."
+          }
+        ]
+      },
+      "description": "The capacity workload state"
+    },
+    "PatchWorkloadRequest": {
+      "required": [
+        "state"
+      ],
+      "description": "Patch workload setting request",
+      "properties": {
+        "state": {
+          "$ref": "#/definitions/WorkloadState"
+        },
+        "maxMemoryPercentageSetByUser": {
+          "type": "integer",
+          "description": "The percentage of the maximum memory that a workload can consume (set by the user)"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "813",
+  "rules": "value-source-rules.json",
+  "choices": [
+    {
+      "at": "body:actorDetails",
+      "choose": "exactly_one",
+      "applies": "always",
+      "selected_by": {
+        "member": "body:actorDetails.actorType",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "Workspace",
+          "members": [
+            "body:actorDetails.workspaceId"
+          ],
+          "required": [
+            "body:actorDetails.workspaceId"
+          ]
+        }
+      ],
+      "basis": "contract:discriminators"
+    },
+    {
+      "at": "body:expirationPolicy",
+      "choose": "exactly_one",
+      "applies": "always",
+      "selected_by": {
+        "member": "body:expirationPolicy.policyType",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "ExpireAfterDate",
+          "members": [
+            "body:expirationPolicy.expireAfterDateTime"
+          ],
+          "required": [
+            "body:expirationPolicy.expireAfterDateTime"
+          ]
+        },
+        {
+          "value": "NeverExpire",
+          "members": [],
+          "required": []
+        }
+      ],
+      "basis": "contract:discriminators"
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:capacityId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/1",
+        "collection": "/v1/capacities",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].sku",
+          "response:value[].region"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        }
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:actorDetails.actorType",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 74
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:expirationPolicy.policyType",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 347
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:actorDetails.workspaceId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner"
+    },
+    {
+      "member": "body:expirationPolicy.expireAfterDateTime",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "Expressed in UTC, using the YYYY-MM-DDTHH:mm:ssZ format."
+      }
+    }
+  ]
+}

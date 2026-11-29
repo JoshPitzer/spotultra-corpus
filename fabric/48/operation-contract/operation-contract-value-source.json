@@ -1,0 +1,69 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "48",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:domainId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/62",
+        "collection": "/v1/admin/domains",
+        "scope": "tenant",
+        "records": "response:domains[]",
+        "identity": "response:domains[].id",
+        "name": "response:domains[].displayName",
+        "match_on": [
+          "response:domains[].displayName"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/63",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:workspacesIds",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/105",
+        "collection": "/v1/admin/workspaces",
+        "scope": "tenant",
+        "records": "response:workspaces[]",
+        "identity": "response:workspaces[].id",
+        "name": "response:workspaces[].name",
+        "match_on": [
+          "response:workspaces[].name"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "select_by": [
+          {
+            "member": "response:workspaces[].type",
+            "enum_ref": 15,
+            "filter": "query_parameters:type"
+          }
+        ]
+      },
+      "basis": "ruling:R-WORKSPACES-IDS-ADMIN",
+      "reason": "Each element identifies a workspace for an admin domain operation; the admin workspace list matches the consumer's admin scope.",
+      "many": {
+        "element": "each element",
+        "fill": "either"
+      }
+    }
+  ]
+}

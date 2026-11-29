@@ -1,0 +1,194 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "420",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:lakehouseId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/410",
+        "collection": "/v1/workspaces/{workspaceId}/lakehouses",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].properties.oneLakeTablesPath",
+          "response:value[].properties.oneLakeFilesPath",
+          "response:value[].properties.defaultSchema"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/411",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:executionData.tableName",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/425",
+        "collection": "/v1/workspaces/{workspaceId}/lakehouses/{lakehouseId}/tables",
+        "scope": "caller",
+        "records": "response:data[]",
+        "identity": "response:data[].name",
+        "name": "response:data[].name",
+        "match_on": [
+          "response:data[].name",
+          "response:data[].location",
+          "response:data[].format"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          },
+          {
+            "input": "path_parameters:lakehouseId",
+            "from": "path_parameters:lakehouseId"
+          }
+        ]
+      },
+      "basis": "ruling:M-LAKEHOUSE-MAINTENANCE-TABLE",
+      "reason": "Table maintenance runs on an existing table of the lakehouse; the lakehouse's tables list returns each table's name."
+    },
+    {
+      "member": "body:executionData.schemaName",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "onelake/62",
+        "collection": "/delta/{workspace}/{item}/api/2.1/unity-catalog/schemas",
+        "scope": "caller",
+        "records": "response:schemas[]",
+        "identity": "response:schemas[].name",
+        "name": "response:schemas[].name",
+        "match_on": [
+          "response:schemas[].name",
+          "response:schemas[].catalog_name",
+          "response:schemas[].full_name",
+          "response:schemas[].owner",
+          "response:schemas[].created_by",
+          "response:schemas[].updated_by"
+        ],
+        "paging": {
+          "by": "first-page-only",
+          "next": "response:next_page_token"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspace",
+            "from": "path_parameters:workspaceId"
+          },
+          {
+            "input": "path_parameters:item",
+            "from": "path_parameters:lakehouseId"
+          }
+        ]
+      },
+      "basis": "ruling:M-LAKEHOUSE-MAINTENANCE-SCHEMA",
+      "reason": "Fabric has no lakehouse schema list; the OneLake table endpoint's schemas list for the same workspace and lakehouse returns each schema's name."
+    },
+    {
+      "member": "body:executionData.optimizeSettings.zOrderBy",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:executionData.optimizeSettings.vOrder",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:executionData.vacuumSettings.retentionPeriod",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "This value should follow the pattern of `d:hh:mm:ss` where d is the number of days, hh is the number of hours between 00 and 23, mm is the number of minutes between 00 and 59, and ss is the number of seconds between 00 and 59.",
+        "named": "time-of-day-hh:mm"
+      }
+    },
+    {
+      "member": "body:executionData.purgeDeletionVectors",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    }
+  ]
+}

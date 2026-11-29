@@ -1,0 +1,233 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "230",
+  "rules": "value-source-rules.json",
+  "choices": [
+    {
+      "at": "body:creationPayload.digitalTwinBuilderItemReference",
+      "choose": "exactly_one",
+      "applies": "when-present",
+      "selected_by": {
+        "member": "body:creationPayload.digitalTwinBuilderItemReference.referenceType",
+        "ownership": "derived"
+      },
+      "branches": [
+        {
+          "value": "ById",
+          "members": [
+            "body:creationPayload.digitalTwinBuilderItemReference.itemId",
+            "body:creationPayload.digitalTwinBuilderItemReference.workspaceId"
+          ],
+          "required": [
+            "body:creationPayload.digitalTwinBuilderItemReference.itemId",
+            "body:creationPayload.digitalTwinBuilderItemReference.workspaceId"
+          ]
+        }
+      ],
+      "basis": "contract:discriminators"
+    }
+  ],
+  "content": [
+    {
+      "input": "body:definition",
+      "handed_over_by": [
+        {
+          "operation": "fabric/234",
+          "returns": "response:definition",
+          "carries": [
+            {
+              "input": "body:definition.format",
+              "from_producer": "query_parameters:format"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:displayName",
+      "required": true,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:description",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:creationPayload.digitalTwinBuilderItemReference.itemId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/343",
+        "collection": "/v1/workspaces/{workspaceId}/items",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "select_by": [
+          {
+            "member": "response:value[].type",
+            "enum_ref": 8,
+            "filter": "query_parameters:type"
+          }
+        ],
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "body:creationPayload.digitalTwinBuilderItemReference.workspaceId",
+            "when_absent": "branch-required"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/344",
+            "returns": "response:id",
+            "unbound": [
+              {
+                "input": "path_parameters:workspaceId",
+                "why": "not-in-path"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "ruling:R-ITEM",
+      "reason": "A generic item id identifies a Fabric item of any type; the workspace's generic items collection lists every item. Type-specific collections (lakehouses, warehouses ...) list subsets and are not chosen for an untyped item id."
+    },
+    {
+      "member": "body:creationPayload.digitalTwinBuilderItemReference.workspaceId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner"
+    },
+    {
+      "member": "body:creationPayload.digitalTwinBuilderItemReference.referenceType",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 303
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:definition.format",
+      "required": false,
+      "kind": "option",
+      "basis": "ruling:N-B-FORMAT",
+      "reason": "An export, definition or file format is the caller's choice of output shape for this call; where the contract carries no enum the allowed values are stated only in prose."
+    },
+    {
+      "member": "body:definition.parts[].path",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:definition.parts[].payload",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "encoded": {
+        "as": "base64",
+        "when": {
+          "member": "body:definition.parts[].payloadType",
+          "values": [
+            "InlineBase64"
+          ]
+        }
+      }
+    },
+    {
+      "member": "body:definition.parts[].payloadType",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 272
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:sensitivityLabelSettings.labelId",
+      "required": false,
+      "kind": "gap",
+      "gap": "external:microsoft-purview-labels",
+      "basis": "ruling:N-B-LABELS",
+      "reason": "Sensitivity labels are defined in Microsoft Purview Information Protection; no operation in this corpus lists them."
+    },
+    {
+      "member": "body:sensitivityLabelSettings.sensitivityLabelApplyStrategy",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 24
+      },
+      "basis": "rule:enum-ref"
+    }
+  ]
+}

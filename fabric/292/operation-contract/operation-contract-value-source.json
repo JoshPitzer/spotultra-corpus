@@ -1,0 +1,111 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "292",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:eventstreamId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/285",
+        "collection": "/v1/workspaces/{workspaceId}/eventstreams",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/286",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:destinationId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/301",
+        "collection": "/v1/workspaces/{workspaceId}/eventstreams/{eventstreamId}/topology",
+        "scope": "caller",
+        "records": "response:destinations[]",
+        "identity": "response:destinations[].id",
+        "name": "response:destinations[].name",
+        "match_on": [
+          "response:destinations[].name",
+          "response:destinations[].error.errorCode",
+          "response:destinations[].properties.inputSerialization.properties.fieldDelimiter"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          },
+          {
+            "input": "path_parameters:eventstreamId",
+            "from": "path_parameters:eventstreamId"
+          }
+        ]
+      },
+      "basis": "ruling:C-EVENTSTREAM-DESTINATIONS",
+      "reason": "Eventstream destinations have no list of their own; the eventstream topology enumerates every destination with its id and name."
+    }
+  ]
+}

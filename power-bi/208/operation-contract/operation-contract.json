@@ -1,0 +1,157 @@
+{
+  "document": "operation-contract",
+  "plane": "PowerBI",
+  "spotultra_id": "208",
+  "operation": "Reports_GenerateTokenInGroup",
+  "method": "POST",
+  "path": "/v1.0/myorg/groups/{groupId}/reports/{reportId}/GenerateToken",
+  "host": "api.powerbi.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "groupId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "reportId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "body": {
+    "required": true,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "accessLevel",
+        "type": "string",
+        "required": false,
+        "enum_ref": 177
+      },
+      {
+        "name": "datasetId",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "allowSaveAs",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "identities",
+        "type": "array",
+        "required": false,
+        "items": {
+          "type": "object",
+          "members": [
+            {
+              "name": "username",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "auditableContext",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "datasets",
+              "type": "array",
+              "required": false,
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "roles",
+              "type": "array",
+              "required": false,
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "customData",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "identityBlob.value",
+              "type": "string",
+              "required": false,
+              "sensitivity": {
+                "kind": "credential",
+                "when": "always"
+              },
+              "credential_input": {
+                "mode": "sql_token",
+                "max_decoded_bytes": 4096,
+                "sql_token": {
+                  "encoding": "token"
+                }
+              }
+            },
+            {
+              "name": "reports",
+              "type": "array",
+              "required": false,
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "lifetimeInMinutes",
+        "type": "integer",
+        "required": false
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "token",
+            "type": "string",
+            "always_present": true,
+            "sensitivity": {
+              "kind": "credential",
+              "when": "always"
+            }
+          },
+          {
+            "name": "tokenId",
+            "type": "string",
+            "always_present": true,
+            "format": "uuid"
+          },
+          {
+            "name": "expiration",
+            "type": "string",
+            "always_present": true,
+            "format": "date-time"
+          }
+        ]
+      }
+    ]
+  }
+}

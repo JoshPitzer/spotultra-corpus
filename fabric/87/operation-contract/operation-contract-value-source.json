@@ -1,0 +1,81 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "87",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "body:items[].id",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/85",
+        "collection": "/v1/admin/items",
+        "scope": "tenant",
+        "records": "response:itemEntities[]",
+        "identity": "response:itemEntities[].id",
+        "name": "response:itemEntities[].name",
+        "match_on": [
+          "response:itemEntities[].name"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "select_by": [
+          {
+            "member": "response:itemEntities[].type",
+            "enum_ref": 8,
+            "filter": "query_parameters:type"
+          }
+        ]
+      },
+      "basis": "ruling:R-ITEMS-ADMIN",
+      "reason": "Each element identifies a Fabric item for a tenant-wide admin operation; the admin items list matches the consumer's admin scope.",
+      "records": {
+        "requires": [
+          {
+            "member": "response:itemEntities[].type",
+            "values": [
+              "Report"
+            ]
+          }
+        ],
+        "basis": "ruling:EL-REMOVE-SHARING-LINKS",
+        "reason": "The operation's own limitations state the most items one request may carry and that only Power BI reports are supported; the contract carries neither."
+      },
+      "many": {
+        "element": "each items[] element's id",
+        "fill": "either",
+        "max_items": 500,
+        "max_items_basis": "ruling:EL-REMOVE-SHARING-LINKS",
+        "max_items_evidence": "Limitations: Maximum 10 requests per minute; each request can delete organization sharing links for up to 500 Fabric items; only Power BI Reports are supported."
+      }
+    },
+    {
+      "member": "body:items[].type",
+      "required": true,
+      "kind": "same_record",
+      "source": {
+        "input": "body:items[].id",
+        "record_member": "response:itemEntities[].type",
+        "allowed": {
+          "enum_ref": 238
+        }
+      },
+      "basis": "ruling:M-ELEMENT-TYPE-ADMIN-ITEMS",
+      "reason": "Each element names an item by id and type; the type is the type of the same item selected for that element's id."
+    },
+    {
+      "member": "body:sharingLinkType",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 290
+      },
+      "basis": "rule:enum-ref"
+    }
+  ]
+}

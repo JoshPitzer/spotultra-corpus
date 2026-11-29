@@ -1,0 +1,38 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "104",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:assignmentId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/102",
+        "collection": "/v1/admin/workloads/assignments",
+        "scope": "tenant",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": null,
+        "match_on": [
+          "response:value[].capacityName",
+          "response:value[].workspaceName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/103",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    }
+  ]
+}

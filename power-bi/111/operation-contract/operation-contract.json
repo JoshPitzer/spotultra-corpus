@@ -1,0 +1,147 @@
+{
+  "document": "operation-contract",
+  "plane": "PowerBI",
+  "spotultra_id": "111",
+  "operation": "Datasets_RefreshDataset",
+  "method": "POST",
+  "path": "/v1.0/myorg/datasets/{datasetId}/refreshes",
+  "host": "api.powerbi.com",
+  "execution_identity": "delegated_only",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "datasetId",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  "body": {
+    "required": false,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "notifyOption",
+        "type": "string",
+        "required": false,
+        "enum_ref": 160
+      },
+      {
+        "name": "type",
+        "type": "string",
+        "required": false,
+        "enum_ref": 243
+      },
+      {
+        "name": "commitMode",
+        "type": "string",
+        "required": false,
+        "enum_ref": 293
+      },
+      {
+        "name": "maxParallelism",
+        "type": "integer",
+        "required": false
+      },
+      {
+        "name": "retryCount",
+        "type": "integer",
+        "required": false
+      },
+      {
+        "name": "objects",
+        "type": "array",
+        "required": false,
+        "items": {
+          "type": "object",
+          "members": [
+            {
+              "name": "table",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "partition",
+              "type": "string",
+              "required": false
+            }
+          ]
+        }
+      },
+      {
+        "name": "applyRefreshPolicy",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "effectiveDate",
+        "type": "string",
+        "required": false,
+        "format": "date-time"
+      },
+      {
+        "name": "timeout",
+        "type": "string",
+        "required": false,
+        "pattern": "^([0-1]?[0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$"
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 202,
+        "lifecycle": {
+          "kind": "accepted_with_reconciliation_read",
+          "read": {
+            "plane": "PowerBI",
+            "spotultra_id": "113",
+            "target": {
+              "kind": "response_location",
+              "header": "Location",
+              "origin": "contracted"
+            },
+            "bindings": [
+              {
+                "from": "path:datasetId",
+                "to": "path:datasetId"
+              },
+              {
+                "from": "response_header:x-ms-request-id",
+                "to": "path:refreshId"
+              }
+            ],
+            "completion": {
+              "path": "response:status",
+              "pending_values": [],
+              "succeeded_values": [
+                "Completed"
+              ],
+              "failed_values": [
+                "Failed"
+              ]
+            }
+          }
+        },
+        "headers": {
+          "members": [
+            {
+              "name": "location",
+              "type": "string",
+              "always_present": false
+            },
+            {
+              "name": "x-ms-request-id",
+              "type": "string",
+              "format": "uuid",
+              "always_present": false
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "420",
+  "operation": "BackgroundJobs_RunOnDemandTableMaintenance",
+  "method": "POST",
+  "path": "/v1/workspaces/{workspaceId}/lakehouses/{lakehouseId}/jobs/tableMaintenance/instances",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "lakehouseId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "body": {
+    "required": true,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "executionData.tableName",
+        "type": "string",
+        "required": true,
+        "pattern": "^(?=[0-9]*[a-zA-Z_])[a-zA-Z0-9_]{1,256}$"
+      },
+      {
+        "name": "executionData.schemaName",
+        "type": "string",
+        "required": false,
+        "pattern": "^(?=[0-9]*[a-zA-Z_])[a-zA-Z0-9_]{1,128}$"
+      },
+      {
+        "name": "executionData.optimizeSettings.zOrderBy",
+        "type": "array",
+        "required": false,
+        "items": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "executionData.optimizeSettings.vOrder",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "executionData.vacuumSettings.retentionPeriod",
+        "type": "string",
+        "required": false,
+        "pattern": "^(\\d+:)?\\d{1,2}:\\d{1,2}:\\d{1,2}$"
+      },
+      {
+        "name": "executionData.purgeDeletionVectors",
+        "type": "boolean",
+        "required": false
+      }
+    ],
+    "required_wrappers": [
+      {
+        "path": "executionData",
+        "when": "always"
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 202,
+        "lifecycle": {
+          "kind": "accepted_with_reconciliation_read",
+          "read": {
+            "plane": "Fabric",
+            "spotultra_id": "368",
+            "target": {
+              "kind": "response_location",
+              "header": "Location",
+              "retry_after_header": "Retry-After"
+            },
+            "bindings": [
+              {
+                "from": "path:workspaceId",
+                "to": "path:workspaceId"
+              },
+              {
+                "from": "path:lakehouseId",
+                "to": "path:itemId"
+              }
+            ],
+            "completion": {
+              "path": "response:status",
+              "pending_values": [
+                "NotStarted",
+                "InProgress"
+              ],
+              "succeeded_values": [
+                "Completed",
+                "Deduped"
+              ],
+              "failed_values": [
+                "Failed",
+                "Cancelled"
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

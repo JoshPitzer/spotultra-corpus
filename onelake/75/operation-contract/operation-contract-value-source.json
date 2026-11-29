@@ -1,0 +1,56 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "OneLake",
+  "spotultra_id": "75",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:prefix",
+      "required": true,
+      "kind": "gap",
+      "gap": "opaque-configuration",
+      "basis": "ruling:C-ICEBERG-PREFIX",
+      "reason": "The Iceberg prefix is published inside the configuration response's free-form overrides map, which the contract declares as an opaque object; no record member holds it."
+    },
+    {
+      "member": "path_parameters:namespace",
+      "required": true,
+      "kind": "gap",
+      "gap": "composed-identity",
+      "basis": "ruling:C-ICEBERG-NAMESPACE",
+      "reason": "An Iceberg namespace is returned as an array of name levels and addressed as one encoded string; the value is composed from the levels rather than copied from a member."
+    },
+    {
+      "member": "path_parameters:table",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "onelake/68",
+        "collection": "/iceberg/v1/{prefix}/namespaces/{namespace}/tables",
+        "scope": "caller",
+        "records": "response:identifiers[]",
+        "identity": "response:identifiers[].name",
+        "name": "response:identifiers[].name",
+        "match_on": [
+          "response:identifiers[].name"
+        ],
+        "paging": {
+          "by": "first-page-only",
+          "next": "response:next-page-token"
+        },
+        "context": [
+          {
+            "input": "path_parameters:prefix",
+            "from": "path_parameters:prefix"
+          },
+          {
+            "input": "path_parameters:namespace",
+            "from": "path_parameters:namespace"
+          }
+        ]
+      },
+      "basis": "ruling:C-ICEBERG-TABLE",
+      "reason": "Within a namespace an Iceberg table is addressed by its name; the namespace's tables list returns identifiers with that name."
+    }
+  ]
+}

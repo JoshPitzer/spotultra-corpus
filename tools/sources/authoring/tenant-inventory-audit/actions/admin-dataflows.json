@@ -1,0 +1,446 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — tenant-inventory-audit / admin-dataflows",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for admin-dataflows operations in the tenant-inventory-audit API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1.0/myorg/admin/dataflows": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Returns a list of dataflows for the organization.",
+        "description": "\n## Permissions\n\n- The user must be a Fabric administrator or authenticate using a service principal.\n- Delegated permissions are supported.\n\nWhen running under service prinicipal authentication, an app **must not** have any admin-consent required premissions for Power BI set on it in the Azure portal.\n\n## Required Scope\n\nTenant.Read.All or Tenant.ReadWrite.All\n\nRelevant only when authenticating via a standard delegated admin access token. Must not be present when authentication via a service principal is used.\n\n## Limitations\n\nMaximum 200 requests per hour.",
+        "operationId": "Dataflows_GetDataflowsAsAdmin",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "$filter",
+            "in": "query",
+            "description": "Returns a subset of a results based on [Odata](https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part2-url-conventions.html#sec_SystemQueryOptions) filter query parameter condition.",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "$top",
+            "in": "query",
+            "description": "Returns only the first n results",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "$skip",
+            "in": "query",
+            "description": "Skips the first n results",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/AdminDataflows"
+            },
+            "x-spotultra-result-collection": {
+              "collection_path": "value"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "21",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/admin/dataflows"
+      }
+    },
+    "/v1.0/myorg/admin/dataflows/{dataflowId}/datasources": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Returns a list of data sources for the specified dataflow.",
+        "description": "\nDeleted data sources will still appear in the response. This may include both cloud and on-premise data gateway sources. For more information see [Dataflows considerations and limitations](/power-bi/transform-model/dataflows/dataflows-features-limitations).\n\n## Permissions\n\n- The user must be a Fabric administrator or authenticate using a service principal.\n- Delegated permissions are supported.\n\nWhen running under service prinicipal authentication, an app **must not** have any admin-consent required premissions for Power BI set on it in the Azure portal.\n\n## Required Scope\n\nTenant.Read.All or Tenant.ReadWrite.All\n\nRelevant only when authenticating via a standard delegated admin access token. Must not be present when authentication via a service principal is used.\n<br><br>",
+        "operationId": "Dataflows_GetDataflowDatasourcesAsAdmin",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "dataflowId",
+            "description": "The dataflow ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Datasources"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "datasources",
+        "x-spotultra-spotultra-id": "22",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/admin/dataflows/{dataflowId}/datasources"
+      }
+    },
+    "/v1.0/myorg/admin/dataflows/{dataflowId}/export": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Exports the definition for the specified dataflow to a JSON file.",
+        "description": "\n## Permissions\n\n- The user must be a Fabric administrator or authenticate using a service principal.\n- Delegated permissions are supported.\n\nWhen running under service prinicipal authentication, an app **must not** have any admin-consent required premissions for Power BI set on it in the Azure portal.\n\n## Required Scope\n\nTenant.Read.All or Tenant.ReadWrite.All\n\nRelevant only when authenticating via a standard delegated admin access token. Must not be present when authentication via a service principal is used.\n\n## Limitations\n\nMaximum 200 requests per hour.",
+        "operationId": "Dataflows_ExportDataflowAsAdmin",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "dataflowId",
+            "description": "The dataflow ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Exported Json file",
+            "schema": {
+              "type": "file"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "export",
+        "x-spotultra-spotultra-id": "23",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/admin/dataflows/{dataflowId}/export"
+      }
+    }
+  },
+  "definitions": {
+    "AdminDataflows": {
+      "description": "OData response wrapper for a Power BI Admin dataflow collection",
+      "properties": {
+        "@odata.context": {
+          "type": "string",
+          "description": "OData context",
+          "x-spotultra-name-semantics": "literal"
+        },
+        "value": {
+          "type": "array",
+          "description": "The report collection",
+          "items": {
+            "$ref": "#/definitions/AdminDataflow"
+          }
+        }
+      }
+    },
+    "AdminDataflow": {
+      "description": "The metadata of a dataflow returned by Admin APIs. Below is a list of properties that may be returned for a dataflow. Only a subset of the properties will be returned depending on the API called, the caller permissions and the availability of the data in the Power BI database.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/DataflowBaseProperties"
+        },
+        {
+          "$ref": "#/definitions/DataflowWorkspaceIdProperty"
+        }
+      ]
+    },
+    "DataflowBaseProperties": {
+      "required": [
+        "objectId"
+      ],
+      "description": "The metadata of a dataflow. The API returns a subset of the following list of dataflow properties. The subset depends on the API called, caller permissions, and the availability of data in the Power BI database.",
+      "properties": {
+        "objectId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The dataflow ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "The dataflow name"
+        },
+        "description": {
+          "type": "string",
+          "description": "The dataflow description"
+        },
+        "modelUrl": {
+          "type": "string",
+          "description": "A URL to the dataflow definition file (model.json)"
+        },
+        "configuredBy": {
+          "type": "string",
+          "description": "The dataflow owner"
+        },
+        "users": {
+          "type": "array",
+          "description": "(Empty value) The dataflow user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI dataflow by using the [Get Dataflow Users as Admin](/rest/api/power-bi/admin/dataflows-get-dataflow-users-as-admin) API call, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUser` parameter.",
+          "items": {
+            "$ref": "#/definitions/DataflowUser"
+          }
+        }
+      }
+    },
+    "DataflowUser": {
+      "required": [
+        "dataflowUserAccessRight"
+      ],
+      "description": "A Power BI user access right entry for a dataflow",
+      "properties": {
+        "DataflowUserAccessRight": {
+          "type": "string",
+          "description": "The access right that a user has for the dataflow (permission level)",
+          "enum": [
+            "None",
+            "Read",
+            "ReadWrite",
+            "ReadReshare",
+            "Owner"
+          ],
+          "x-ms-enum": {
+            "name": "DataflowUserAccessRight",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "None",
+                "description": "Removes permission to content in dataflow"
+              },
+              {
+                "value": "Read",
+                "description": "Grants Read access to content in dataflow"
+              },
+              {
+                "value": "ReadWrite",
+                "description": "Grants Read and Write access to content in dataflow"
+              },
+              {
+                "value": "ReadReshare",
+                "description": "Grants Read and Reshare access to content in dataflow"
+              },
+              {
+                "value": "Owner",
+                "description": "Grants Read, Write and Reshare access to content in dataflow"
+              }
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/User"
+        }
+      ]
+    },
+    "User": {
+      "required": [
+        "principalType",
+        "identifier"
+      ],
+      "description": "A Power BI user",
+      "properties": {
+        "emailAddress": {
+          "type": "string",
+          "description": "Email address of the user"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name of the principal"
+        },
+        "identifier": {
+          "type": "string",
+          "description": "Identifier of the principal"
+        },
+        "graphId": {
+          "type": "string",
+          "description": "Identifier of the principal in Microsoft Graph. Only available for admin APIs."
+        },
+        "userType": {
+          "type": "string",
+          "description": "Type of the user."
+        },
+        "principalType": {
+          "$ref": "#/definitions/PrincipalType"
+        },
+        "profile": {
+          "$ref": "#/definitions/ServicePrincipalProfile"
+        }
+      }
+    },
+    "PrincipalType": {
+      "type": "string",
+      "description": "The principal type",
+      "enum": [
+        "None",
+        "User",
+        "Group",
+        "App"
+      ],
+      "x-ms-enum": {
+        "name": "PrincipalType",
+        "modelAsExtensible": true,
+        "values": [
+          {
+            "value": "None",
+            "description": "No principal type. Use for whole organization level access."
+          },
+          {
+            "value": "User",
+            "description": "User principal type"
+          },
+          {
+            "value": "Group",
+            "description": "Group principal type"
+          },
+          {
+            "value": "App",
+            "description": "Service principal type"
+          }
+        ]
+      }
+    },
+    "ServicePrincipalProfile": {
+      "required": [
+        "id"
+      ],
+      "description": "A Power BI service principal profile. Only relevant for [Power BI Embedded multi-tenancy solution](/power-bi/developer/embedded/embed-multi-tenancy).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The service principal profile ID"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The service principal profile name"
+        }
+      }
+    },
+    "DataflowWorkspaceIdProperty": {
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The dataflow workspace ID."
+        }
+      }
+    },
+    "Datasources": {
+      "description": "The OData response wrapper for a Power BI data source collection",
+      "properties": {
+        "@odata.context": {
+          "type": "string",
+          "description": "OData context",
+          "x-spotultra-name-semantics": "literal"
+        },
+        "value": {
+          "type": "array",
+          "description": "The data source collection",
+          "items": {
+            "$ref": "#/definitions/Datasource"
+          }
+        }
+      }
+    },
+    "Datasource": {
+      "description": "A Power BI data source",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "(Deprecated) The data source name. Available only for DirectQuery."
+        },
+        "connectionString": {
+          "type": "string",
+          "description": "(Deprecated) The data source connection string. Available only for DirectQuery."
+        },
+        "datasourceType": {
+          "type": "string",
+          "description": "The data source type"
+        },
+        "connectionDetails": {
+          "$ref": "#/definitions/DatasourceConnectionDetails"
+        },
+        "gatewayId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The bound gateway ID, which is empty when not bound to a gateway. When using a gateway cluster, the gateway ID refers to the primary (first) gateway in the cluster and is similar to the gateway cluster ID."
+        },
+        "datasourceId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The bound data source ID, which is empty when not bound to a gateway"
+        }
+      }
+    },
+    "DatasourceConnectionDetails": {
+      "description": "The Power BI data source connection details. See examples in [Get Datasources](/rest/api/power-bi/datasets/get-datasources#examples) or [Get Datasources In Group](/rest/api/power-bi/datasets/get-datasources-in-group#examples).",
+      "properties": {
+        "server": {
+          "type": "string",
+          "description": "The connection server"
+        },
+        "database": {
+          "type": "string",
+          "description": "The connection database"
+        },
+        "url": {
+          "type": "string",
+          "description": "The connection URL"
+        },
+        "path": {
+          "type": "string",
+          "description": "The connection path"
+        },
+        "kind": {
+          "type": "string",
+          "description": "The connection kind"
+        },
+        "account": {
+          "type": "string",
+          "description": "The connection account"
+        },
+        "domain": {
+          "type": "string",
+          "description": "The connection domain"
+        },
+        "emailAddress": {
+          "type": "string",
+          "description": "The connection email address"
+        },
+        "loginServer": {
+          "type": "string",
+          "description": "The connection login server"
+        },
+        "classInfo": {
+          "type": "string",
+          "description": "The connection class information"
+        }
+      }
+    }
+  }
+}

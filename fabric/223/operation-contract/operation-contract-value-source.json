@@ -1,0 +1,140 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "223",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:dataflowId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/214",
+        "collection": "/v1/workspaces/{workspaceId}/dataflows",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/215",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:executionData.executeOption",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 49
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:executionData.parameters[].parameterName",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/225",
+        "collection": "/v1/workspaces/{workspaceId}/dataflows/{dataflowId}/parameters",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].name",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          },
+          {
+            "input": "path_parameters:dataflowId",
+            "from": "path_parameters:dataflowId"
+          }
+        ]
+      },
+      "basis": "ruling:M-DATAFLOW-RUN-PARAMETER",
+      "reason": "A parameter override names an existing parameter of the dataflow; the dataflow's parameters list returns each parameter name.",
+      "many": {
+        "element": "each executionData.parameters[] element's parameterName",
+        "fill": "either"
+      }
+    },
+    {
+      "member": "body:executionData.parameters[].type",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 50
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:executionData.parameters[].value",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    }
+  ]
+}

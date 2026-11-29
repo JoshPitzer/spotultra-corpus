@@ -1,0 +1,281 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "88",
+  "rules": "value-source-rules.json",
+  "choices": [
+    {
+      "at": "body:delegatedPrincipal",
+      "choose": "exactly_one",
+      "applies": "when-present",
+      "selected_by": {
+        "member": "body:delegatedPrincipal.type",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "EntireTenant",
+          "members": [],
+          "required": []
+        },
+        {
+          "value": "Group",
+          "members": [
+            "body:delegatedPrincipal.groupDetails.groupType"
+          ],
+          "required": []
+        },
+        {
+          "value": "ServicePrincipal",
+          "members": [
+            "body:delegatedPrincipal.servicePrincipalDetails.aadAppId"
+          ],
+          "required": []
+        },
+        {
+          "value": "ServicePrincipalProfile",
+          "members": [
+            "body:delegatedPrincipal.servicePrincipalProfileDetails.parentPrincipal"
+          ],
+          "required": []
+        },
+        {
+          "value": "User",
+          "members": [
+            "body:delegatedPrincipal.userDetails.userPrincipalName"
+          ],
+          "required": []
+        }
+      ],
+      "basis": "contract:discriminators"
+    }
+  ],
+  "members": [
+    {
+      "member": "body:items[].id",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/85",
+        "collection": "/v1/admin/items",
+        "scope": "tenant",
+        "records": "response:itemEntities[]",
+        "identity": "response:itemEntities[].id",
+        "name": "response:itemEntities[].name",
+        "match_on": [
+          "response:itemEntities[].name"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "select_by": [
+          {
+            "member": "response:itemEntities[].type",
+            "enum_ref": 8,
+            "filter": "query_parameters:type"
+          }
+        ]
+      },
+      "basis": "ruling:R-ITEMS-ADMIN",
+      "reason": "Each element identifies a Fabric item for a tenant-wide admin operation; the admin items list matches the consumer's admin scope.",
+      "many": {
+        "element": "each items[] element's id",
+        "fill": "either",
+        "max_items": 2000,
+        "max_items_basis": "ruling:EL-SET-LABELS",
+        "max_items_evidence": "Each request can update up to 2,000 Fabric items."
+      }
+    },
+    {
+      "member": "body:items[].type",
+      "required": true,
+      "kind": "same_record",
+      "source": {
+        "input": "body:items[].id",
+        "record_member": "response:itemEntities[].type",
+        "allowed": {
+          "enum_ref": 238
+        }
+      },
+      "basis": "ruling:M-ELEMENT-TYPE-ADMIN-ITEMS",
+      "reason": "Each element names an item by id and type; the type is the type of the same item selected for that element's id."
+    },
+    {
+      "member": "body:labelId",
+      "required": true,
+      "kind": "gap",
+      "gap": "external:microsoft-purview-labels",
+      "basis": "ruling:N-B-LABELS",
+      "reason": "Sensitivity labels are defined in Microsoft Purview Information Protection; no operation in this corpus lists them."
+    },
+    {
+      "member": "body:delegatedPrincipal.id",
+      "required": false,
+      "kind": "gap",
+      "gap": "external:microsoft-entra",
+      "lookup": {
+        "by": "body:delegatedPrincipal.type",
+        "sources": {
+          "User": {
+            "operation": "microsoft-graph/1",
+            "collection": "/v1.0/users",
+            "scope": "tenant",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName",
+              "response:value[].userPrincipalName",
+              "response:value[].mail"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:@odata.nextLink"
+            },
+            "match_filter": {
+              "input": "query_parameters:$filter",
+              "between": " eq '",
+              "after": "'",
+              "escape": [
+                {
+                  "text": "'",
+                  "as": "''"
+                }
+              ],
+              "join": " and ",
+              "basis": "ruling:MF-GRAPH-DIRECTORY"
+            }
+          },
+          "Group": {
+            "operation": "microsoft-graph/2",
+            "collection": "/v1.0/groups",
+            "scope": "tenant",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName",
+              "response:value[].mail"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:@odata.nextLink"
+            },
+            "match_filter": {
+              "input": "query_parameters:$filter",
+              "between": " eq '",
+              "after": "'",
+              "escape": [
+                {
+                  "text": "'",
+                  "as": "''"
+                }
+              ],
+              "join": " and ",
+              "basis": "ruling:MF-GRAPH-DIRECTORY"
+            }
+          },
+          "ServicePrincipal": {
+            "operation": "microsoft-graph/3",
+            "collection": "/v1.0/servicePrincipals",
+            "scope": "tenant",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:@odata.nextLink"
+            },
+            "match_filter": {
+              "input": "query_parameters:$filter",
+              "between": " eq '",
+              "after": "'",
+              "escape": [
+                {
+                  "text": "'",
+                  "as": "''"
+                }
+              ],
+              "join": " and ",
+              "basis": "ruling:MF-GRAPH-DIRECTORY"
+            }
+          }
+        }
+      },
+      "basis": "ruling:R-PRINCIPAL",
+      "reason": "The value is the object id of a Microsoft Entra principal, and the sibling type says which kind: User, Group or ServicePrincipal. No Fabric, Power BI or OneLake operation owns directory objects, so the value stays a gap that the person may state exactly. The Microsoft Graph directory lists (microsoft-graph/1, 2 and 3) return each kind's object id as id, so where the directory lookup is enabled the value can be looked up in the list of its type. EntireTenant and ServicePrincipalProfile have no directory list: the tenant is not a directory object of these lists, and nothing in the corpus records that a profile principal's id is the id power-bi/268 returns.",
+      "sign_in_name": {
+        "for": "User",
+        "operations": [
+          "power-bi/44"
+        ],
+        "basis": "ruling:SN-LABEL-DELEGATE"
+      }
+    },
+    {
+      "member": "body:delegatedPrincipal.displayName",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:delegatedPrincipal.type",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 264
+      },
+      "basis": "rule:enum-ref",
+      "meanings": {
+        "User": [
+          "person",
+          "people"
+        ]
+      }
+    },
+    {
+      "member": "body:assignmentMethod",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 149
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:delegatedPrincipal.groupDetails.groupType",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 380
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:delegatedPrincipal.servicePrincipalDetails.aadAppId",
+      "required": false,
+      "kind": "gap",
+      "gap": "external:microsoft-entra",
+      "basis": "ruling:N-B-ENTRA",
+      "reason": "The value is a Microsoft Entra object, application, tenant or principal id. Entra directory objects are not owned by any operation in this corpus, and none of these inputs accepts a sign-in name instead."
+    },
+    {
+      "member": "body:delegatedPrincipal.servicePrincipalProfileDetails.parentPrincipal",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:delegatedPrincipal.userDetails.userPrincipalName",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    }
+  ]
+}

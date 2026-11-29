@@ -1,0 +1,280 @@
+{
+  "document": "operation-contract",
+  "plane": "PowerBI",
+  "spotultra_id": "4",
+  "operation": "EmbedToken_GenerateToken",
+  "method": "POST",
+  "path": "/v1.0/myorg/GenerateToken",
+  "host": "api.powerbi.com",
+  "execution_identity": "either",
+  "body": {
+    "required": true,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "datasets",
+        "type": "array",
+        "required": false,
+        "items": {
+          "type": "object",
+          "members": [
+            {
+              "name": "id",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "xmlaPermissions",
+              "type": "string",
+              "required": false,
+              "enum_ref": 208
+            }
+          ]
+        }
+      },
+      {
+        "name": "reports",
+        "type": "array",
+        "required": false,
+        "items": {
+          "type": "object",
+          "members": [
+            {
+              "name": "allowEdit",
+              "type": "boolean",
+              "required": false
+            },
+            {
+              "name": "id",
+              "type": "string",
+              "required": true,
+              "format": "uuid"
+            }
+          ]
+        }
+      },
+      {
+        "name": "targetWorkspaces",
+        "type": "array",
+        "required": false,
+        "items": {
+          "type": "object",
+          "members": [
+            {
+              "name": "id",
+              "type": "string",
+              "required": true,
+              "format": "uuid"
+            }
+          ]
+        }
+      },
+      {
+        "name": "identities",
+        "type": "array",
+        "required": false,
+        "items": {
+          "type": "object",
+          "members": [
+            {
+              "name": "username",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "auditableContext",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "datasets",
+              "type": "array",
+              "required": false,
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "roles",
+              "type": "array",
+              "required": false,
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "customData",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "identityBlob.value",
+              "type": "string",
+              "required": false,
+              "sensitivity": {
+                "kind": "credential",
+                "when": "always"
+              },
+              "credential_input": {
+                "mode": "sql_token",
+                "max_decoded_bytes": 4096,
+                "sql_token": {
+                  "encoding": "token"
+                }
+              }
+            },
+            {
+              "name": "reports",
+              "type": "array",
+              "required": false,
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "lifetimeInMinutes",
+        "type": "integer",
+        "required": false
+      },
+      {
+        "name": "datasourceIdentities",
+        "type": "array",
+        "required": false,
+        "items": {
+          "type": "object",
+          "members": [
+            {
+              "name": "identityBlob",
+              "type": "string",
+              "required": true,
+              "sensitivity": {
+                "kind": "credential",
+                "when": "always"
+              },
+              "credential_input": {
+                "mode": "sql_token",
+                "max_decoded_bytes": 4096,
+                "sql_token": {
+                  "encoding": "token"
+                }
+              }
+            },
+            {
+              "name": "datasources",
+              "type": "array",
+              "required": true,
+              "items": {
+                "type": "object",
+                "members": [
+                  {
+                    "name": "datasourceType",
+                    "type": "string",
+                    "required": true
+                  },
+                  {
+                    "name": "connectionDetails.server",
+                    "type": "string",
+                    "required": false
+                  },
+                  {
+                    "name": "connectionDetails.database",
+                    "type": "string",
+                    "required": false
+                  },
+                  {
+                    "name": "connectionDetails.url",
+                    "type": "string",
+                    "required": false
+                  },
+                  {
+                    "name": "connectionDetails.path",
+                    "type": "string",
+                    "required": false
+                  },
+                  {
+                    "name": "connectionDetails.kind",
+                    "type": "string",
+                    "required": false
+                  },
+                  {
+                    "name": "connectionDetails.account",
+                    "type": "string",
+                    "required": false
+                  },
+                  {
+                    "name": "connectionDetails.domain",
+                    "type": "string",
+                    "required": false
+                  },
+                  {
+                    "name": "connectionDetails.emailAddress",
+                    "type": "string",
+                    "required": false
+                  },
+                  {
+                    "name": "connectionDetails.loginServer",
+                    "type": "string",
+                    "required": false
+                  },
+                  {
+                    "name": "connectionDetails.classInfo",
+                    "type": "string",
+                    "required": false
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "required_wrappers": [
+      {
+        "path": "datasourceIdentities[].datasources[].connectionDetails",
+        "when": "parent_present"
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "token",
+            "type": "string",
+            "always_present": true,
+            "sensitivity": {
+              "kind": "credential",
+              "when": "always"
+            }
+          },
+          {
+            "name": "tokenId",
+            "type": "string",
+            "always_present": true,
+            "format": "uuid"
+          },
+          {
+            "name": "expiration",
+            "type": "string",
+            "always_present": true,
+            "format": "date-time"
+          }
+        ]
+      }
+    ]
+  }
+}

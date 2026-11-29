@@ -1,0 +1,2239 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — dataflows / dataflows",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for dataflows operations in the dataflows API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/workspaces/{workspaceId}/dataflows": {
+      "get": {
+        "summary": "Returns a list of Dataflows from the specified workspace.",
+        "description": "This API supports [pagination](/rest/api/fabric/articles/pagination).\n\n## Permissions\n\n The caller must have a *viewer* workspace role. \n\n## Required Delegated Scopes\n\nWorkspace.Read.All or Workspace.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_ListDataflows",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "recursive",
+            "description": "Lists items in a folder and its nested folders, or just a folder only. True - All items in the folder and its nested folders are listed, False - Only items in the folder are listed. The default value is true.",
+            "type": "boolean",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "rootFolderId",
+            "description": "This parameter allows users to filter items based on a specific root folder. If not provided, the workspace is used as the root folder.",
+            "type": "string",
+            "format": "uuid",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/dataflow.Dataflows"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidItemType - Invalid item type.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "214",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/dataflows"
+      },
+      "post": {
+        "summary": "Creates a Dataflow in the specified workspace.",
+        "description": "This API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\n To create Dataflow with a public definition, refer to [Dataflow](/rest/api/fabric/articles/item-management/definitions/dataflow-definition) article. \n\n ## Permissions \n The caller must have a *contributor* workspace role. \n\n## Required Delegated Scopes\n\n Dataflow.ReadWrite.All or Item.ReadWrite.All \n\n## Limitations \n- To create a Dataflow the workspace must be on a supported Fabric capacity. For more information see: [Microsoft Fabric license types](/fabric/enterprise/licenses#microsoft-fabric-license-types).\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_CreateDataflow",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "createDataflowRequest",
+            "description": "Create item request payload.",
+            "schema": {
+              "$ref": "#/definitions/dataflow.CreateDataflowRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successfully created",
+            "schema": {
+              "$ref": "#/definitions/dataflow.Dataflow"
+            }
+          },
+          "202": {
+            "description": "Request accepted, Dataflow provisioning in progress.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidItemType - Item type is invalid\n\n* ItemDisplayNameAlreadyInUse - Item display name is already used.\n\n* CorruptedPayload - The provided payload is corrupted.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "create",
+        "x-spotultra-spotultra-id": "215",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/dataflows"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/dataflows/{dataflowId}": {
+      "get": {
+        "summary": "Returns properties of the specified Dataflow.",
+        "description": "## Permissions\n\n The caller must have *read* permissions for the dataflow. \n\n## Required Delegated Scopes\n\n Dataflow.Read.All or Dataflow.ReadWrite.All or Item.Read.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_GetDataflow",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "dataflowId",
+            "description": "The Dataflow ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/dataflow.Dataflow"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - The requested item was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get",
+        "x-spotultra-spotultra-id": "217",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/dataflows/{dataflowId}"
+      },
+      "patch": {
+        "summary": "Updates the properties of the specified Dataflow.",
+        "description": "## Permissions\n\n The caller must have *read and write* permissions for the dataflow.\n\n## Required Delegated Scopes\n\n Dataflow.ReadWrite.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_UpdateDataflow",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "dataflowId",
+            "description": "The Dataflow ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "updateDataflowRequest",
+            "description": "Update Dataflow request payload.",
+            "schema": {
+              "$ref": "#/definitions/dataflow.UpdateDataflowRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/dataflow.Dataflow"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - The requested item was not found. \n\n* InvalidRequest - Invalid update request.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "update",
+        "x-spotultra-spotultra-id": "218",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/dataflows/{dataflowId}"
+      },
+      "delete": {
+        "summary": "Deletes the specified Dataflow.",
+        "description": "## Permissions\n\n The caller must have *write* permissions for the dataflow. \n\n## Required Delegated Scopes\n\n Dataflow.ReadWrite.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_DeleteDataflow",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "dataflowId",
+            "description": "The Dataflow ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "hardDelete",
+            "description": "Specifies whether to perform a hard delete. When set to `true`, the item is permanently deleted and cannot be recovered. When set to `false` or not specified, the item is soft-deleted if the item type supports it.",
+            "type": "boolean",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - The requested item was not found.\n\n* InsufficientWorkspaceRole - User doesn't have sufficient workspace role.\n\n* FeatureNotAvailable - This could be due to the soft deletion feature not being available.\n\n* UnsupportedItemType - This could be due to the soft deletion feature not supported by the requested item type.\n\n* TenantSwitchDisabled - This could be due to the soft deletion feature being disabled by the tenant admin.\n\n* InvalidTargetItemStateForSoftDeletion - The item is in invalid states for soft deletion.\n\n* InvalidParentItemStateForSoftDeletion - The item's parent item is not in Active state.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "delete",
+        "x-spotultra-spotultra-id": "216",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/dataflows/{dataflowId}"
+      }
+    },
+    "/v1.0/myorg/groups/{groupId}/dataflows": {
+      "get": {
+        "tags": [
+          "Dataflows"
+        ],
+        "summary": "Returns a list of all dataflows from the specified workspace.",
+        "description": "\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nDataflow.ReadWrite.All or Dataflow.Read.All\n<br><br>",
+        "operationId": "Dataflows_GetDataflows",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Dataflows"
+            },
+            "x-spotultra-result-collection": {
+              "collection_path": "value"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "149",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/dataflows"
+      }
+    },
+    "/v1.0/myorg/groups/{groupId}/dataflows/{dataflowId}": {
+      "get": {
+        "tags": [
+          "Dataflows"
+        ],
+        "summary": "Exports the specified dataflow definition to a JSON file.",
+        "description": "\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nDataflow.ReadWrite.All or Dataflow.Read.All\n<br><br>",
+        "operationId": "Dataflows_GetDataflow",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "dataflowId",
+            "description": "The dataflow ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Exported Json file",
+            "schema": {
+              "type": "file"
+            }
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "get",
+        "x-spotultra-spotultra-id": "152",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/dataflows/{dataflowId}"
+      },
+      "patch": {
+        "tags": [
+          "Dataflows"
+        ],
+        "summary": "Updates dataflow properties, capabilities and settings.",
+        "description": "\n## Required Scope\n\nDataflow.ReadWrite.All\n<br><br>",
+        "operationId": "Dataflows_UpdateDataflow",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "dataflowId",
+            "description": "The dataflow ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "dataflowUpdateRequest",
+            "description": "Patch dataflow properties, capabilities and settings",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/DataflowUpdateRequestMessage"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "update",
+        "x-spotultra-spotultra-id": "153",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/dataflows/{dataflowId}"
+      },
+      "delete": {
+        "tags": [
+          "Dataflows"
+        ],
+        "summary": "Deletes a dataflow from Power BI data prep storage, including its definition file and model.",
+        "description": "\n## Permissions\n\nThis API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy).\n\n## Required Scope\n\nDataflow.ReadWrite.All\n<br><br>",
+        "operationId": "Dataflows_DeleteDataflow",
+        "consumes": [],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "description": "The workspace ID",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "dataflowId",
+            "description": "The dataflow ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "deprecated": false,
+        "x-spotultra-operation": "delete",
+        "x-spotultra-spotultra-id": "151",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/dataflows/{dataflowId}"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/dataflows/gen1UpgradeReadinessResults": {
+      "get": {
+        "summary": "Lists Gen1 dataflow upgrade readiness results in the specified workspace.",
+        "description": "> [!NOTE]\n> Gen1 dataflow upgrade is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nThis API supports [pagination](/rest/api/fabric/articles/pagination).\n\nEvaluates all Gen1 dataflows in the specified workspace and returns a deterministic readiness verdict with the reasons behind it. Gen2 dataflows are excluded.\n\n## Permissions\n\nThe caller must have a *viewer* or higher workspace role. The operation returns readiness results for all Gen1 dataflows in the workspace without ownership filtering.\n\n## Required Delegated Scopes\n\nDataflow.Read.All or Dataflow.ReadWrite.All or Item.Read.All or Item.ReadWrite.All\n\n## Limitations\n\n- The operation evaluates all Gen1 dataflows in the workspace and does not support selecting an individual dataflow.\n- Server-side filtering and sorting are not supported.\n- The page size must be between 1 and 30 when specified.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Upgrade"
+        ],
+        "operationId": "Upgrade_ListReadiness",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "description": "The maximum number of results per page. The value must be between 1 and 30. When omitted, the server selects the page size.",
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 30,
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/dataflow.DataflowUpgradeReadinessList"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* WorkspaceNotFound - The specified workspace does not exist.\n\n* InsufficientPrivileges - The caller does not have access to the workspace.\n\n* InvalidParameter - The page size is outside the allowed range.\n\n* InvalidContinuationToken - The continuation token is invalid or has been altered.\n\n* FeatureNotAvailable - The operation is not enabled for the caller's tenant.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list-gen1-upgrade-readiness",
+        "x-spotultra-spotultra-id": "773",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/dataflows/gen1UpgradeReadinessResults"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/dataflows/gen1Upgrade": {
+      "post": {
+        "summary": "Upgrades Gen1 dataflows in the specified workspace.",
+        "description": "> [!NOTE]\n> Gen1 dataflow upgrade is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nThis API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\nUpgrades a caller-supplied batch of Gen1 dataflows to Dataflow Gen2 in place. Each successful upgrade preserves the dataflow identifier and workspace. The batch supports partial success. The operation returns the batch result synchronously when processing completes immediately, or returns an accepted response for asynchronous processing and makes the result available through the long-running operation.\n\n## Permissions\n\nThe caller must own each dataflow being upgraded or have the *admin* workspace role. Authorization is evaluated independently for each dataflow; an unauthorized dataflow is returned as a failed result row without failing the batch request.\n\n## Required Delegated Scopes\n\nDataflow.ReadWrite.All or Item.ReadWrite.All\n\n## Limitations\n\n- Each request must contain between 1 and 50 dataflows from the specified workspace.\n- The request body must not exceed 13 KiB (13,312 bytes), including whitespace.\n- Upgrades run in place and do not support cross-workspace targets.\n- Cancellation is not supported.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Upgrade"
+        ],
+        "operationId": "Upgrade_UpgradeDataflows",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "upgradeGen1DataflowsRequest",
+            "description": "The Gen1 dataflow upgrade request payload.",
+            "schema": {
+              "$ref": "#/definitions/dataflow.UpgradeGen1DataflowsRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/dataflow.DataflowUpgradeResult"
+            }
+          },
+          "202": {
+            "description": "Request accepted, the Gen1 dataflow upgrade is in progress. After the operation reaches a terminal state, retrieve the `DataflowUpgradeResult` payload by using the long running operations (LRO) APIs.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "description": "The number of seconds to wait before retrying the request.",
+                "type": "integer"
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* WorkspaceNotFound - The specified workspace does not exist.\n\n* InvalidItemsCount - The request contains fewer than 1 or more than 50 dataflows.\n\n* InvalidParameter - A dataflow entry is malformed.\n\n* InsufficientPrivileges - The caller does not have access to the workspace.\n\n* FeatureNotAvailable - The operation is not enabled for the caller's tenant.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "upgrade-gen1",
+        "x-spotultra-spotultra-id": "822",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/dataflows/gen1Upgrade"
+      }
+    }
+  },
+  "definitions": {
+    "Dataflows": {
+      "description": "OData response wrapper for a dataflow metadata list",
+      "properties": {
+        "@odata.context": {
+          "type": "string",
+          "x-spotultra-name-semantics": "literal"
+        },
+        "value": {
+          "type": "array",
+          "description": "The dataflow metadata list",
+          "items": {
+            "$ref": "#/definitions/Dataflow"
+          }
+        }
+      }
+    },
+    "Dataflow": {
+      "description": "The metadata of a dataflow. Below is a list of properties that may be returned for a dataflow. Only a subset of the properties will be returned depending on the API called, the caller permissions and the availability of the data in the Power BI database.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/DataflowBaseProperties"
+        }
+      ]
+    },
+    "DataflowBaseProperties": {
+      "required": [
+        "objectId"
+      ],
+      "description": "The metadata of a dataflow. The API returns a subset of the following list of dataflow properties. The subset depends on the API called, caller permissions, and the availability of data in the Power BI database.",
+      "properties": {
+        "objectId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The dataflow ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "The dataflow name"
+        },
+        "description": {
+          "type": "string",
+          "description": "The dataflow description"
+        },
+        "modelUrl": {
+          "type": "string",
+          "description": "A URL to the dataflow definition file (model.json)"
+        },
+        "configuredBy": {
+          "type": "string",
+          "description": "The dataflow owner"
+        },
+        "users": {
+          "type": "array",
+          "description": "(Empty value) The dataflow user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI dataflow by using the [Get Dataflow Users as Admin](/rest/api/power-bi/admin/dataflows-get-dataflow-users-as-admin) API call, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUser` parameter.",
+          "items": {
+            "$ref": "#/definitions/DataflowUser"
+          }
+        }
+      }
+    },
+    "DataflowUser": {
+      "required": [
+        "dataflowUserAccessRight"
+      ],
+      "description": "A Power BI user access right entry for a dataflow",
+      "properties": {
+        "DataflowUserAccessRight": {
+          "type": "string",
+          "description": "The access right that a user has for the dataflow (permission level)",
+          "enum": [
+            "None",
+            "Read",
+            "ReadWrite",
+            "ReadReshare",
+            "Owner"
+          ],
+          "x-ms-enum": {
+            "name": "DataflowUserAccessRight",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "None",
+                "description": "Removes permission to content in dataflow"
+              },
+              {
+                "value": "Read",
+                "description": "Grants Read access to content in dataflow"
+              },
+              {
+                "value": "ReadWrite",
+                "description": "Grants Read and Write access to content in dataflow"
+              },
+              {
+                "value": "ReadReshare",
+                "description": "Grants Read and Reshare access to content in dataflow"
+              },
+              {
+                "value": "Owner",
+                "description": "Grants Read, Write and Reshare access to content in dataflow"
+              }
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/User"
+        }
+      ]
+    },
+    "User": {
+      "required": [
+        "principalType",
+        "identifier"
+      ],
+      "description": "A Power BI user",
+      "properties": {
+        "emailAddress": {
+          "type": "string",
+          "description": "Email address of the user"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name of the principal"
+        },
+        "identifier": {
+          "type": "string",
+          "description": "Identifier of the principal"
+        },
+        "graphId": {
+          "type": "string",
+          "description": "Identifier of the principal in Microsoft Graph. Only available for admin APIs."
+        },
+        "userType": {
+          "type": "string",
+          "description": "Type of the user."
+        },
+        "principalType": {
+          "$ref": "#/definitions/PrincipalType"
+        },
+        "profile": {
+          "$ref": "#/definitions/ServicePrincipalProfile"
+        }
+      }
+    },
+    "PrincipalType": {
+      "type": "string",
+      "description": "The principal type",
+      "enum": [
+        "None",
+        "User",
+        "Group",
+        "App"
+      ],
+      "x-ms-enum": {
+        "name": "PrincipalType",
+        "modelAsExtensible": true,
+        "values": [
+          {
+            "value": "None",
+            "description": "No principal type. Use for whole organization level access."
+          },
+          {
+            "value": "User",
+            "description": "User principal type"
+          },
+          {
+            "value": "Group",
+            "description": "Group principal type"
+          },
+          {
+            "value": "App",
+            "description": "Service principal type"
+          }
+        ]
+      }
+    },
+    "ServicePrincipalProfile": {
+      "required": [
+        "id"
+      ],
+      "description": "A Power BI service principal profile. Only relevant for [Power BI Embedded multi-tenancy solution](/power-bi/developer/embedded/embed-multi-tenancy).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The service principal profile ID"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The service principal profile name"
+        }
+      }
+    },
+    "DataflowUpdateRequestMessage": {
+      "description": "A request to update dataflow information",
+      "properties": {
+        "name": {
+          "description": "The new name for the dataflow",
+          "type": "string"
+        },
+        "description": {
+          "description": "The new description for the dataflow",
+          "type": "string"
+        },
+        "allowNativeQueries": {
+          "description": "Whether to allow native queries",
+          "type": "boolean"
+        },
+        "computeEngineBehavior": {
+          "description": "The behavior of the compute engine",
+          "type": "string",
+          "enum": [
+            "computeOptimized",
+            "computeOn",
+            "computeDisabled"
+          ]
+        }
+      }
+    },
+    "dataflow.Dataflows": {
+      "description": "A list of Dataflows.",
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "A list of Dataflows.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/dataflow.Dataflow"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "dataflow.Dataflow": {
+      "description": "A Dataflow object.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Item"
+        }
+      ]
+    },
+    "common.Item": {
+      "description": "An item object.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "id": {
+          "description": "The item ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "displayName": {
+          "description": "The item display name.",
+          "type": "string",
+          "readOnly": false
+        },
+        "description": {
+          "description": "The item description.",
+          "type": "string",
+          "readOnly": false
+        },
+        "type": {
+          "$ref": "#/definitions/common.ItemType"
+        },
+        "workspaceId": {
+          "description": "The workspace ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "folderId": {
+          "description": "The folder ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "tags": {
+          "description": "List of applied tags.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ItemTag"
+          },
+          "readOnly": true
+        },
+        "defaultIdentity": {
+          "$ref": "#/definitions/common.Principal"
+        },
+        "sensitivityLabel": {
+          "$ref": "#/definitions/common.SensitivityLabel"
+        },
+        "logicalId": {
+          "description": "The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        }
+      }
+    },
+    "common.ItemType": {
+      "description": "The type of the item. Additional item types may be added over time.",
+      "type": "string",
+      "enum": [
+        "Dashboard",
+        "Report",
+        "SemanticModel",
+        "PaginatedReport",
+        "Datamart",
+        "Lakehouse",
+        "Eventhouse",
+        "Environment",
+        "KQLDatabase",
+        "KQLQueryset",
+        "KQLDashboard",
+        "DataPipeline",
+        "Notebook",
+        "SparkJobDefinition",
+        "MLExperiment",
+        "MLModel",
+        "Warehouse",
+        "Eventstream",
+        "SQLEndpoint",
+        "MirroredWarehouse",
+        "MirroredDatabase",
+        "Reflex",
+        "GraphQLApi",
+        "MountedDataFactory",
+        "SQLDatabase",
+        "CopyJob",
+        "VariableLibrary",
+        "Dataflow",
+        "ApacheAirflowJob",
+        "WarehouseSnapshot",
+        "DigitalTwinBuilder",
+        "DigitalTwinBuilderFlow",
+        "MirroredAzureDatabricksCatalog",
+        "Map",
+        "AnomalyDetector",
+        "UserDataFunction",
+        "GraphModel",
+        "GraphQuerySet",
+        "SnowflakeDatabase",
+        "OperationsAgent",
+        "CosmosDBDatabase",
+        "Ontology",
+        "EventSchemaSet",
+        "DataAgent",
+        "MirroredCatalog",
+        "AppBackend",
+        "OrgApp",
+        "OrgAppAudience",
+        "DataBuildToolJob",
+        "AzureDatabricksStorage",
+        "PolicySet",
+        "Monitoring",
+        "DeploymentPlan",
+        "ShareSubscription",
+        "Share"
+      ],
+      "x-ms-enum": {
+        "name": "ItemType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Dashboard",
+            "description": "PowerBI dashboard."
+          },
+          {
+            "value": "Report",
+            "description": "PowerBI report."
+          },
+          {
+            "value": "SemanticModel",
+            "description": "PowerBI semantic model."
+          },
+          {
+            "value": "PaginatedReport",
+            "description": "PowerBI paginated report."
+          },
+          {
+            "value": "Datamart",
+            "description": "PowerBI datamart."
+          },
+          {
+            "value": "Lakehouse",
+            "description": "A lakehouse."
+          },
+          {
+            "value": "Eventhouse",
+            "description": "An eventhouse."
+          },
+          {
+            "value": "Environment",
+            "description": "An environment."
+          },
+          {
+            "value": "KQLDatabase",
+            "description": "A KQL database."
+          },
+          {
+            "value": "KQLQueryset",
+            "description": "A KQL queryset."
+          },
+          {
+            "value": "KQLDashboard",
+            "description": "A KQL dashboard."
+          },
+          {
+            "value": "DataPipeline",
+            "description": "A data pipeline."
+          },
+          {
+            "value": "Notebook",
+            "description": "A notebook."
+          },
+          {
+            "value": "SparkJobDefinition",
+            "description": "A spark job definition."
+          },
+          {
+            "value": "MLExperiment",
+            "description": "A machine learning experiment."
+          },
+          {
+            "value": "MLModel",
+            "description": "A machine learning model."
+          },
+          {
+            "value": "Warehouse",
+            "description": "A warehouse."
+          },
+          {
+            "value": "Eventstream",
+            "description": "An eventstream."
+          },
+          {
+            "value": "SQLEndpoint",
+            "description": "An SQL endpoint."
+          },
+          {
+            "value": "MirroredWarehouse",
+            "description": "A mirrored warehouse."
+          },
+          {
+            "value": "MirroredDatabase",
+            "description": "A mirrored database."
+          },
+          {
+            "value": "Reflex",
+            "description": "A Reflex."
+          },
+          {
+            "value": "GraphQLApi",
+            "description": "An API for GraphQL item."
+          },
+          {
+            "value": "MountedDataFactory",
+            "description": "A MountedDataFactory."
+          },
+          {
+            "value": "ApacheAirflowJob",
+            "description": "An ApacheAirflowJob."
+          },
+          {
+            "value": "SQLDatabase",
+            "description": "A SQLDatabase."
+          },
+          {
+            "value": "CopyJob",
+            "description": "A Copy job."
+          },
+          {
+            "value": "VariableLibrary",
+            "description": "A VariableLibrary."
+          },
+          {
+            "value": "MirroredAzureDatabricksCatalog",
+            "description": "A mirrored azure databricks catalog."
+          },
+          {
+            "value": "Dataflow",
+            "description": "A Dataflow."
+          },
+          {
+            "value": "WarehouseSnapshot",
+            "description": "A Warehouse snapshot."
+          },
+          {
+            "value": "DigitalTwinBuilder",
+            "description": "A DigitalTwinBuilder."
+          },
+          {
+            "value": "DigitalTwinBuilderFlow",
+            "description": "A Digital Twin Builder Flow."
+          },
+          {
+            "value": "AnomalyDetector",
+            "description": "An Anomaly Detector."
+          },
+          {
+            "value": "Map",
+            "description": "A Map."
+          },
+          {
+            "value": "Ontology",
+            "description": "An Ontology."
+          },
+          {
+            "value": "UserDataFunction",
+            "description": "A User Data Function."
+          },
+          {
+            "value": "GraphModel",
+            "description": "A GraphModel."
+          },
+          {
+            "value": "GraphQuerySet",
+            "description": "A Graph QuerySet."
+          },
+          {
+            "value": "SnowflakeDatabase",
+            "description": "A Snowflake Database to store Iceberg tables created from Snowflake account."
+          },
+          {
+            "value": "OperationsAgent",
+            "description": "A OperationsAgent."
+          },
+          {
+            "value": "CosmosDBDatabase",
+            "description": "A Cosmos DB Database."
+          },
+          {
+            "value": "EventSchemaSet",
+            "description": "An EventSchemaSet."
+          },
+          {
+            "value": "DataAgent",
+            "description": "A DataAgent."
+          },
+          {
+            "value": "MirroredCatalog",
+            "description": "A MirroredCatalog."
+          },
+          {
+            "value": "PolicySet",
+            "description": "A PolicySet."
+          },
+          {
+            "value": "AppBackend",
+            "description": "An AppBackend."
+          },
+          {
+            "value": "OrgApp",
+            "description": "An Org App."
+          },
+          {
+            "value": "OrgAppAudience",
+            "description": "An Org App Audience."
+          },
+          {
+            "value": "DataBuildToolJob",
+            "description": "A DataBuildToolJob."
+          },
+          {
+            "value": "AzureDatabricksStorage",
+            "description": "A OneLake-backed storage item for Azure Databricks."
+          },
+          {
+            "value": "Monitoring",
+            "description": "A Monitoring item."
+          },
+          {
+            "value": "DeploymentPlan",
+            "description": "A Deployment plan."
+          },
+          {
+            "value": "ShareSubscription",
+            "description": "A Share Subscription."
+          },
+          {
+            "value": "Share",
+            "description": "A share."
+          }
+        ]
+      },
+      "readOnly": false
+    },
+    "common.ItemTag": {
+      "type": "object",
+      "description": "Represents a tag applied on an item.",
+      "required": [
+        "id",
+        "displayName"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.AppliedTag"
+        }
+      ]
+    },
+    "common.AppliedTag": {
+      "type": "object",
+      "description": "Represents an applied tag.",
+      "required": [
+        "id",
+        "displayName"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The tag ID.",
+          "format": "uuid"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The name of the tag."
+        }
+      }
+    },
+    "common.Principal": {
+      "description": "Represents an identity or a Microsoft Entra group.",
+      "type": "object",
+      "required": [
+        "id",
+        "type"
+      ],
+      "discriminator": "type",
+      "properties": {
+        "id": {
+          "description": "The principal's ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": false
+        },
+        "displayName": {
+          "description": "The principal's display name.",
+          "type": "string",
+          "readOnly": true
+        },
+        "type": {
+          "$ref": "#/definitions/common.PrincipalType"
+        }
+      }
+    },
+    "common.PrincipalType": {
+      "description": "The type of the principal. Additional principal types may be added over time.",
+      "type": "string",
+      "enum": [
+        "User",
+        "ServicePrincipal",
+        "Group",
+        "ServicePrincipalProfile",
+        "EntireTenant"
+      ],
+      "x-ms-enum": {
+        "name": "PrincipalType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "User",
+            "description": "Principal is a Microsoft Entra user principal."
+          },
+          {
+            "value": "ServicePrincipal",
+            "description": "Principal is a Microsoft Entra service principal."
+          },
+          {
+            "value": "Group",
+            "description": "Principal is a security group."
+          },
+          {
+            "value": "ServicePrincipalProfile",
+            "description": "Principal is a service principal profile."
+          },
+          {
+            "value": "EntireTenant",
+            "description": "Principal represents all tenant users."
+          }
+        ]
+      },
+      "readOnly": false
+    },
+    "common.SensitivityLabel": {
+      "type": "object",
+      "description": "Represents a sensitivity label applied to an item.",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The sensitivity label ID.",
+          "format": "uuid"
+        }
+      }
+    },
+    "common.PaginatedResponse": {
+      "properties": {
+        "continuationToken": {
+          "type": "string",
+          "description": "The token for the next result set batch. If there are no more records, it's removed from the response."
+        },
+        "continuationUri": {
+          "type": "string",
+          "description": "The URI of the next result set batch. If there are no more records, it's removed from the response."
+        }
+      }
+    },
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "description": "The error related resource details.",
+          "$ref": "#/definitions/common.ErrorRelatedResource",
+          "readOnly": true
+        },
+        "parameters": {
+          "description": "Structured parameters providing additional machine-readable context about the error.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorParameter"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      }
+    },
+    "dataflow.CreateDataflowRequest": {
+      "description": "Create Dataflow request payload.",
+      "required": [
+        "displayName"
+      ],
+      "properties": {
+        "displayName": {
+          "description": "The Dataflow display name. The display name must follow naming rules according to item type.",
+          "type": "string",
+          "readOnly": false
+        },
+        "description": {
+          "description": "The Dataflow description. Maximum length is 256 characters.",
+          "type": "string",
+          "readOnly": false
+        },
+        "folderId": {
+          "description": "The folder ID. If not specified or null, the Dataflow is created with the workspace as its folder.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": false
+        },
+        "definition": {
+          "$ref": "#/definitions/dataflow.DataflowDefinition"
+        },
+        "sensitivityLabelSettings": {
+          "$ref": "#/definitions/common.SensitivityLabelSettings"
+        }
+      }
+    },
+    "dataflow.DataflowDefinition": {
+      "description": "Dataflow public definition object. Refer to this [article](/rest/api/fabric/articles/item-management/definitions/dataflow-definition) for more details on the structure of the Dataflow definition.",
+      "type": "object",
+      "required": [
+        "parts"
+      ],
+      "properties": {
+        "format": {
+          "description": "The format of the data flow definition.",
+          "type": "string",
+          "readOnly": false
+        },
+        "parts": {
+          "description": "A list of definition parts.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/dataflow.DataflowDefinitionPart"
+          },
+          "readOnly": false
+        }
+      }
+    },
+    "dataflow.DataflowDefinitionPart": {
+      "description": "Dataflow definition part object.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "The Dataflow public definition part path.",
+          "type": "string",
+          "readOnly": false
+        },
+        "payload": {
+          "description": "The Dataflow public definition part payload.",
+          "type": "string",
+          "readOnly": false
+        },
+        "payloadType": {
+          "$ref": "#/definitions/common.PayloadType"
+        }
+      }
+    },
+    "common.PayloadType": {
+      "description": "The type of the definition part payload. Additional payload types may be added over time.",
+      "type": "string",
+      "enum": [
+        "InlineBase64"
+      ],
+      "x-ms-enum": {
+        "name": "PayloadType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "InlineBase64",
+            "description": "Inline Base 64."
+          }
+        ]
+      },
+      "readOnly": false
+    },
+    "common.SensitivityLabelSettings": {
+      "description": "The sensitivity label settings.",
+      "type": "object",
+      "required": [
+        "labelId"
+      ],
+      "properties": {
+        "labelId": {
+          "description": "The sensitivity label ID.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "sensitivityLabelApplyStrategy": {
+          "$ref": "#/definitions/common.SensitivityLabelApplyStrategy"
+        }
+      }
+    },
+    "common.SensitivityLabelApplyStrategy": {
+      "description": "The strategy for applying the sensitivity label. The default value is ApplyOrFail. Additional types may be added over time.",
+      "type": "string",
+      "enum": [
+        "ApplyOrFail",
+        "Ignore"
+      ],
+      "x-ms-enum": {
+        "name": "SensitivityLabelApplyStrategy",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "ApplyOrFail",
+            "description": "Apply the sensitivity label or fail the operation if it cannot be applied."
+          },
+          {
+            "value": "Ignore",
+            "description": "Ignore the sensitivity label if it cannot be applied and proceed with the operation without applying the label."
+          }
+        ]
+      }
+    },
+    "dataflow.UpdateDataflowRequest": {
+      "description": "Update Dataflow request.",
+      "properties": {
+        "displayName": {
+          "description": "The Dataflow display name. The display name must follow naming rules according to item type.",
+          "type": "string",
+          "readOnly": false
+        },
+        "description": {
+          "description": "The Dataflow description. Maximum length is 256 characters.",
+          "type": "string",
+          "readOnly": false
+        }
+      }
+    },
+    "common.UserPrincipal": {
+      "description": "Represents a Microsoft Entra user principal.",
+      "type": "object",
+      "x-ms-discriminator-value": "User",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "userDetails": {
+          "description": "User principal specific details. Applicable when the principal type is `User`.",
+          "type": "object",
+          "properties": {
+            "userPrincipalName": {
+              "description": "The user principal name.",
+              "type": "string",
+              "readOnly": true
+            }
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "common.ServicePrincipalPrincipal": {
+      "description": "Represents a Microsoft Entra service principal.",
+      "type": "object",
+      "x-ms-discriminator-value": "ServicePrincipal",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "servicePrincipalDetails": {
+          "description": "Service principal specific details. Applicable when the principal type is `ServicePrincipal`.",
+          "type": "object",
+          "properties": {
+            "aadAppId": {
+              "description": "The service principal's Microsoft Entra AppId.",
+              "type": "string",
+              "format": "uuid",
+              "readOnly": true
+            }
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "common.GroupPrincipal": {
+      "description": "Represents a security group.",
+      "type": "object",
+      "x-ms-discriminator-value": "Group",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "groupDetails": {
+          "description": "Group specific details. Applicable when the principal type is `Group`.",
+          "type": "object",
+          "properties": {
+            "groupType": {
+              "description": "The type of the group. Additional group types may be added over time.",
+              "type": "string",
+              "enum": [
+                "Unknown",
+                "SecurityGroup",
+                "DistributionList"
+              ],
+              "x-ms-enum": {
+                "name": "GroupType",
+                "modelAsString": true,
+                "values": [
+                  {
+                    "value": "Unknown",
+                    "description": "Principal group type is unknown."
+                  },
+                  {
+                    "value": "SecurityGroup",
+                    "description": "Principal is a security group."
+                  },
+                  {
+                    "value": "DistributionList",
+                    "description": "Principal is a distribution list."
+                  }
+                ]
+              },
+              "readOnly": false
+            }
+          },
+          "readOnly": false
+        }
+      }
+    },
+    "common.ServicePrincipalProfilePrincipal": {
+      "description": "Represents a service principal profile.",
+      "type": "object",
+      "x-ms-discriminator-value": "ServicePrincipalProfile",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "servicePrincipalProfileDetails": {
+          "description": "Service principal profile details. Applicable when the principal type is `ServicePrincipalProfile`.",
+          "type": "object",
+          "properties": {
+            "parentPrincipal": {
+              "description": "The service principal profile's parent principal.",
+              "$ref": "#/definitions/common.Principal",
+              "readOnly": false,
+              "type": "object"
+            }
+          },
+          "readOnly": false
+        }
+      }
+    },
+    "common.EntireTenantPrincipal": {
+      "description": "Represents a tenant principal",
+      "type": "object",
+      "x-ms-discriminator-value": "EntireTenant",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ]
+    },
+    "common.ErrorParameter": {
+      "description": "A structured parameter providing additional machine-readable context about an error.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The parameter identifier.",
+          "readOnly": true
+        },
+        "value": {
+          "type": "string",
+          "description": "The parameter value.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human-readable description of the parameter's meaning.",
+          "readOnly": true
+        }
+      }
+    },
+    "dataflow.DataflowUpgradeReadinessList": {
+      "description": "A paginated list of Gen1 dataflow upgrade readiness results.",
+      "type": "object",
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "description": "The Gen1 dataflow upgrade readiness results.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/dataflow.DataflowUpgradeReadiness"
+          },
+          "readOnly": true
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "dataflow.DataflowUpgradeReadiness": {
+      "description": "The upgrade readiness assessment for a Gen1 dataflow.",
+      "type": "object",
+      "required": [
+        "id",
+        "displayName",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "description": "The identifier of the assessed Gen1 dataflow.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "displayName": {
+          "description": "The display name of the Gen1 dataflow.",
+          "type": "string",
+          "readOnly": true
+        },
+        "status": {
+          "description": "The overall readiness verdict for the dataflow. The value is the highest severity among the reasons in this order: `UpgradeUnavailable`, `NeedsAttention`, and `ReadyToMigrate`. `Unknown` is not an aggregation outcome and means the readiness assessment could not be completed.",
+          "$ref": "#/definitions/dataflow.DataflowUpgradeReadinessStatus",
+          "readOnly": true
+        },
+        "reasons": {
+          "description": "The reasons behind the readiness verdict. This property is omitted when the status is `ReadyToMigrate` and is always present when the status is `Unknown`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/dataflow.DataflowUpgradeReadinessReason"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "dataflow.DataflowUpgradeReadinessStatus": {
+      "description": "The Gen1 dataflow upgrade readiness status. Additional DataflowUpgradeReadinessStatus types may be added over time.",
+      "type": "string",
+      "enum": [
+        "Unknown",
+        "ReadyToMigrate",
+        "NeedsAttention",
+        "UpgradeUnavailable"
+      ],
+      "x-ms-enum": {
+        "name": "DataflowUpgradeReadinessStatus",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Unknown",
+            "description": "The readiness assessment could not be completed and should be reported for investigation."
+          },
+          {
+            "value": "ReadyToMigrate",
+            "description": "The upgrade is expected to succeed without changes before or after the upgrade."
+          },
+          {
+            "value": "NeedsAttention",
+            "description": "The upgrade is expected to succeed, but follow-up changes may be needed or the upgrade may adjust the dataflow automatically."
+          },
+          {
+            "value": "UpgradeUnavailable",
+            "description": "The upgrade is expected to fail until the reported reasons are resolved."
+          }
+        ]
+      }
+    },
+    "dataflow.DataflowUpgradeReadinessReason": {
+      "description": "A reason contributing to a Gen1 dataflow upgrade readiness verdict.",
+      "type": "object",
+      "required": [
+        "status",
+        "code",
+        "message"
+      ],
+      "properties": {
+        "status": {
+          "description": "The readiness severity contributed by this reason.",
+          "$ref": "#/definitions/dataflow.DataflowUpgradeReadinessStatus",
+          "readOnly": true
+        },
+        "code": {
+          "description": "The stable code identifying the readiness reason.",
+          "$ref": "#/definitions/dataflow.DataflowUpgradeReasonCode",
+          "readOnly": true
+        },
+        "message": {
+          "description": "The human-readable message accompanying the reason code.",
+          "type": "string",
+          "readOnly": true
+        }
+      }
+    },
+    "dataflow.DataflowUpgradeReasonCode": {
+      "description": "The reason for a Gen1 dataflow upgrade readiness result. Additional DataflowUpgradeReasonCode types may be added over time.",
+      "type": "string",
+      "enum": [
+        "MightBeAccessedByDirectQuery",
+        "HasByolAsStorage",
+        "HasIncrementalRefresh",
+        "HasLinkedEntities",
+        "IsReferencedByLinkedEntities",
+        "ServiceThrottled",
+        "HasUnsupportedNameCharacters",
+        "DisplayNameAlreadyInUse",
+        "ExceedsGen2QueryLimit",
+        "HasUnresolvedConnections",
+        "AssessmentUnavailable"
+      ],
+      "x-ms-enum": {
+        "name": "DataflowUpgradeReasonCode",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "MightBeAccessedByDirectQuery",
+            "description": "The dataflow might be accessed through DirectQuery."
+          },
+          {
+            "value": "HasByolAsStorage",
+            "description": "The dataflow uses bring-your-own-lake storage."
+          },
+          {
+            "value": "HasIncrementalRefresh",
+            "description": "The dataflow uses incremental refresh."
+          },
+          {
+            "value": "HasLinkedEntities",
+            "description": "The dataflow has linked entities."
+          },
+          {
+            "value": "IsReferencedByLinkedEntities",
+            "description": "The dataflow is referenced by linked entities in other dataflows."
+          },
+          {
+            "value": "ServiceThrottled",
+            "description": "The readiness assessment was throttled and may succeed when retried later."
+          },
+          {
+            "value": "HasUnsupportedNameCharacters",
+            "description": "The display name contains characters that are unsupported by Dataflow Gen2 and are sanitized during the upgrade."
+          },
+          {
+            "value": "DisplayNameAlreadyInUse",
+            "description": "The sanitized display name is already in use and is prefixed during the upgrade."
+          },
+          {
+            "value": "ExceedsGen2QueryLimit",
+            "description": "The dataflow has more load-enabled queries than Dataflow Gen2 supports."
+          },
+          {
+            "value": "HasUnresolvedConnections",
+            "description": "One or more data source connections could not be resolved and must be recreated or rebound before the upgrade."
+          },
+          {
+            "value": "AssessmentUnavailable",
+            "description": "The readiness assessment could not run and should be reported for investigation."
+          }
+        ]
+      }
+    },
+    "dataflow.UpgradeGen1DataflowsRequest": {
+      "description": "The request payload for upgrading Gen1 dataflows.",
+      "type": "object",
+      "required": [
+        "dataflows"
+      ],
+      "properties": {
+        "dataflows": {
+          "description": "The Gen1 dataflows to upgrade in the specified workspace.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/definitions/dataflow.Gen1DataflowUpgradeTarget"
+          },
+          "readOnly": false
+        }
+      }
+    },
+    "dataflow.Gen1DataflowUpgradeTarget": {
+      "description": "A Gen1 dataflow targeted for an in-place upgrade.",
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "description": "The identifier of the Gen1 dataflow to upgrade. The dataflow must belong to the specified workspace.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": false
+        }
+      }
+    },
+    "dataflow.DataflowUpgradeResult": {
+      "description": "The result of a Gen1 dataflow upgrade batch.",
+      "type": "object",
+      "required": [
+        "summary",
+        "migrations"
+      ],
+      "properties": {
+        "summary": {
+          "description": "The roll-up counts for the upgrade batch.",
+          "$ref": "#/definitions/dataflow.DataflowUpgradeSummary",
+          "readOnly": true
+        },
+        "migrations": {
+          "description": "The migration result for each requested dataflow.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/dataflow.DataflowMigration"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "dataflow.DataflowUpgradeSummary": {
+      "description": "The roll-up counts for a Gen1 dataflow upgrade batch.",
+      "type": "object",
+      "required": [
+        "totalCount",
+        "succeededCount",
+        "failedCount"
+      ],
+      "properties": {
+        "totalCount": {
+          "description": "The total number of dataflows in the request.",
+          "type": "integer",
+          "format": "int32",
+          "readOnly": true
+        },
+        "succeededCount": {
+          "description": "The number of dataflows that were upgraded successfully.",
+          "type": "integer",
+          "format": "int32",
+          "readOnly": true
+        },
+        "failedCount": {
+          "description": "The number of dataflows that failed to upgrade.",
+          "type": "integer",
+          "format": "int32",
+          "readOnly": true
+        }
+      }
+    },
+    "dataflow.DataflowMigration": {
+      "description": "The migration result for a Gen1 dataflow.",
+      "type": "object",
+      "required": [
+        "dataflowId",
+        "dataflowName",
+        "targetDataflowName",
+        "workspaceId",
+        "workspaceName",
+        "assessmentStatus",
+        "migrationStatus"
+      ],
+      "properties": {
+        "dataflowId": {
+          "description": "The identifier of the dataflow, which is preserved by a successful in-place upgrade.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "dataflowName": {
+          "description": "The source Gen1 dataflow display name.",
+          "type": "string",
+          "readOnly": true
+        },
+        "targetDataflowName": {
+          "description": "The resulting Dataflow Gen2 display name, which may differ from the source display name.",
+          "type": "string",
+          "readOnly": true
+        },
+        "workspaceId": {
+          "description": "The identifier of the workspace containing the dataflow.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "workspaceName": {
+          "description": "The display name of the workspace containing the dataflow.",
+          "type": "string",
+          "readOnly": true
+        },
+        "assessmentStatus": {
+          "description": "The readiness verdict evaluated for the dataflow during the upgrade. This property does not report `UpgradeUnavailable`; a readiness result that predicts failure is reported as `NeedsAttention` because the migration status and migration error describe the actual outcome.",
+          "$ref": "#/definitions/dataflow.DataflowUpgradeReadinessStatus",
+          "readOnly": true
+        },
+        "requiredActions": {
+          "description": "The changes required before the dataflow can be upgraded. This property is omitted when no changes are required.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/dataflow.DataflowUpgradeRequiredAction"
+          },
+          "readOnly": true
+        },
+        "migrationStatus": {
+          "description": "The migration outcome for the dataflow.",
+          "$ref": "#/definitions/dataflow.DataflowMigrationStatus",
+          "readOnly": true
+        },
+        "migrationEndDateTime": {
+          "description": "The time when the dataflow migration reached a terminal state. This property is omitted when the time is not available. When present, the value is in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.",
+          "type": "string",
+          "format": "date-time",
+          "readOnly": true
+        },
+        "migrationError": {
+          "description": "The failure detail for the dataflow migration. This property is present only when the migration status is `Failed`, and `isRetriable` is always included. The `requestId` contains the upgrade operation ID. The error code is one of `InsufficientPrivileges`, `DataflowNotFound`, `DataflowBusy`, `DataflowRequiresChanges`, `CapacityOrLicenseNotSupported`, or `UpgradeFailed`.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/common.ErrorResponse"
+            },
+            {
+              "type": "object",
+              "required": [
+                "isRetriable"
+              ],
+              "properties": {
+                "isRetriable": {
+                  "description": "Indicates whether the dataflow migration can be retried.",
+                  "type": "boolean",
+                  "readOnly": true
+                }
+              }
+            }
+          ],
+          "readOnly": true
+        }
+      }
+    },
+    "dataflow.DataflowUpgradeRequiredAction": {
+      "description": "A change required before a Gen1 dataflow can be upgraded.",
+      "type": "object",
+      "required": [
+        "status",
+        "code",
+        "message"
+      ],
+      "properties": {
+        "status": {
+          "description": "The readiness severity contributed by this required action.",
+          "$ref": "#/definitions/dataflow.DataflowUpgradeReadinessStatus",
+          "readOnly": true
+        },
+        "code": {
+          "description": "The stable reason code identifying the required change.",
+          "$ref": "#/definitions/dataflow.DataflowUpgradeReasonCode",
+          "readOnly": true
+        },
+        "message": {
+          "description": "The human-readable description of the required change.",
+          "type": "string",
+          "readOnly": true
+        }
+      }
+    },
+    "dataflow.DataflowMigrationStatus": {
+      "description": "The outcome of a Gen1 dataflow migration. Additional DataflowMigrationStatus types may be added over time.",
+      "type": "string",
+      "enum": [
+        "Unknown",
+        "Succeeded",
+        "Failed"
+      ],
+      "x-ms-enum": {
+        "name": "DataflowMigrationStatus",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Unknown",
+            "description": "The migration outcome was not populated and indicates a service defect if returned."
+          },
+          {
+            "value": "Succeeded",
+            "description": "The dataflow was upgraded successfully."
+          },
+          {
+            "value": "Failed",
+            "description": "The dataflow failed to upgrade."
+          }
+        ]
+      }
+    }
+  }
+}

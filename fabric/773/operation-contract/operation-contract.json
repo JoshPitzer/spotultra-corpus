@@ -1,0 +1,117 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "773",
+  "operation": "Upgrade_ListReadiness",
+  "method": "GET",
+  "path": "/v1/workspaces/{workspaceId}/dataflows/gen1UpgradeReadinessResults",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "query_parameters": {
+    "members": [
+      {
+        "name": "pageSize",
+        "type": "integer",
+        "required": false,
+        "format": "int32",
+        "minimum": 1,
+        "maximum": 30
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "value",
+            "type": "array",
+            "always_present": true,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "id",
+                  "type": "string",
+                  "always_present": true,
+                  "format": "uuid"
+                },
+                {
+                  "name": "displayName",
+                  "type": "string",
+                  "always_present": true
+                },
+                {
+                  "name": "status",
+                  "type": "string",
+                  "always_present": true,
+                  "enum_ref": 338
+                },
+                {
+                  "name": "reasons",
+                  "type": "array",
+                  "always_present": false,
+                  "items": {
+                    "type": "object",
+                    "members": [
+                      {
+                        "name": "status",
+                        "type": "string",
+                        "always_present": true,
+                        "enum_ref": 339
+                      },
+                      {
+                        "name": "code",
+                        "type": "string",
+                        "always_present": true,
+                        "enum_ref": 340
+                      },
+                      {
+                        "name": "message",
+                        "type": "string",
+                        "always_present": true
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "continuationToken",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "continuationUri",
+            "type": "string",
+            "always_present": false
+          }
+        ],
+        "pagination": {
+          "collection_path": "value",
+          "continuation_uri_path": "continuationUri",
+          "continuation_token_path": "continuationToken",
+          "token_query_parameter": "continuationToken"
+        }
+      }
+    ]
+  }
+}

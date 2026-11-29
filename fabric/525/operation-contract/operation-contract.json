@@ -1,0 +1,147 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "525",
+  "operation": "OneLakeSettings_ModifyDiagnostics",
+  "method": "POST",
+  "path": "/v1/workspaces/{workspaceId}/onelake/settings/modifyDiagnostics",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "body": {
+    "required": false,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "status",
+        "type": "string",
+        "required": true,
+        "enum_ref": 261
+      },
+      {
+        "name": "destination.type",
+        "type": "string",
+        "required": false,
+        "enum_ref": 273
+      },
+      {
+        "name": "destination.lakehouse.referenceType",
+        "type": "string",
+        "required": false,
+        "enum_ref": 250
+      },
+      {
+        "name": "destination.lakehouse.itemId",
+        "type": "string",
+        "required": false,
+        "format": "uuid"
+      },
+      {
+        "name": "destination.lakehouse.workspaceId",
+        "type": "string",
+        "required": false,
+        "format": "uuid"
+      },
+      {
+        "name": "destination.lakehouse.variableReference",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "discriminators": [
+      {
+        "path": "destination.type",
+        "ownership": "person_owned",
+        "branches": [
+          {
+            "value": "Lakehouse",
+            "members": [
+              "destination.lakehouse.referenceType"
+            ],
+            "required": []
+          }
+        ]
+      },
+      {
+        "path": "destination.lakehouse.referenceType",
+        "ownership": "person_owned",
+        "scope": {
+          "path": "destination.type",
+          "values": [
+            "Lakehouse"
+          ]
+        },
+        "branches": [
+          {
+            "value": "ById",
+            "members": [
+              "destination.lakehouse.itemId",
+              "destination.lakehouse.workspaceId"
+            ],
+            "required": [
+              "destination.lakehouse.itemId",
+              "destination.lakehouse.workspaceId"
+            ]
+          },
+          {
+            "value": "ByVariable",
+            "members": [
+              "destination.lakehouse.variableReference"
+            ],
+            "required": [
+              "destination.lakehouse.variableReference"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        }
+      },
+      {
+        "status": 202,
+        "lifecycle": {
+          "kind": "fabric_core_lro"
+        },
+        "headers": {
+          "members": [
+            {
+              "name": "location",
+              "type": "string",
+              "always_present": false
+            },
+            {
+              "name": "retry-after",
+              "type": "integer",
+              "always_present": false
+            },
+            {
+              "name": "x-ms-operation-id",
+              "type": "string",
+              "format": "uuid",
+              "always_present": false
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

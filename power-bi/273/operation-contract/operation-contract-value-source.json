@@ -1,0 +1,158 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "273",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "caller",
+      "paging": {
+        "by": "none"
+      },
+      "show": [
+        "response:value[].name"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].datasetId",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/90",
+            "collection": "/v1.0/myorg/datasets",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].name",
+            "match_on": [
+              "response:value[].name",
+              "response:value[].configuredBy",
+              "response:value[].ContentProviderType",
+              "response:value[].createReportEmbedURL",
+              "response:value[].qnaEmbedURL",
+              "response:value[].webUrl",
+              "response:value[].targetStorageMode"
+            ],
+            "paging": {
+              "by": "none"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].appId",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/65",
+            "collection": "/v1.0/myorg/apps",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].name",
+            "match_on": [
+              "response:value[].name",
+              "response:value[].publishedBy"
+            ],
+            "paging": {
+              "by": "none"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].reportType",
+          "compare": "fixed_values",
+          "enum_ref": 190,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].originalReportId",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/273",
+            "collection": "/v1.0/myorg/reports",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].name",
+            "match_on": [
+              "response:value[].name",
+              "response:value[].format",
+              "response:value[].webUrl",
+              "response:value[].embedUrl"
+            ],
+            "paging": {
+              "by": "none"
+            },
+            "basis": "ruling:CR-ORIGINAL-REPORT-MYORG"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].isOwnedByMe",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].format",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].webUrl",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].embedUrl",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].id",
+          "compare": "child_list",
+          "child": {
+            "operation": "power-bi/283",
+            "records": "response:value[]",
+            "context": [
+              {
+                "input": "path_parameters:reportId",
+                "from_member": "response:value[].id"
+              }
+            ]
+          },
+          "applied": "after-reading",
+          "basis": "rule:child-list"
+        },
+        {
+          "member": "response:value[].id",
+          "compare": "child_list",
+          "child": {
+            "operation": "power-bi/286",
+            "records": "response:value[]",
+            "context": [
+              {
+                "input": "path_parameters:reportId",
+                "from_member": "response:value[].id"
+              }
+            ]
+          },
+          "applied": "after-reading",
+          "basis": "rule:child-list"
+        }
+      ]
+    }
+  ],
+  "members": []
+}

@@ -1,0 +1,176 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "610",
+  "operation": "BackgroundJobs_RunOnDemandSparkJobDefinition",
+  "method": "POST",
+  "path": "/v1/workspaces/{workspaceId}/sparkJobDefinitions/{sparkJobDefinitionId}/jobs/sparkjob/instances",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "sparkJobDefinitionId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "body": {
+    "required": false,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "executionData.executableFile",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "executionData.mainClass",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "executionData.commandLineArguments",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "executionData.additionalLibraryUris",
+        "type": "array",
+        "required": false,
+        "items": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "executionData.environmentId.itemId",
+        "type": "string",
+        "required": false,
+        "format": "uuid"
+      },
+      {
+        "name": "executionData.environmentId.workspaceId",
+        "type": "string",
+        "required": false,
+        "format": "uuid"
+      },
+      {
+        "name": "executionData.environmentId.referenceType",
+        "type": "string",
+        "required": false,
+        "enum_ref": 303
+      },
+      {
+        "name": "executionData.defaultLakehouseId.itemId",
+        "type": "string",
+        "required": false,
+        "format": "uuid"
+      },
+      {
+        "name": "executionData.defaultLakehouseId.workspaceId",
+        "type": "string",
+        "required": false,
+        "format": "uuid"
+      },
+      {
+        "name": "executionData.defaultLakehouseId.referenceType",
+        "type": "string",
+        "required": false,
+        "enum_ref": 303
+      }
+    ],
+    "discriminators": [
+      {
+        "path": "executionData.environmentId.referenceType",
+        "ownership": "derived",
+        "derived_value": "ById",
+        "branches": [
+          {
+            "value": "ById",
+            "members": [
+              "executionData.environmentId.itemId",
+              "executionData.environmentId.workspaceId"
+            ],
+            "required": [
+              "executionData.environmentId.itemId",
+              "executionData.environmentId.workspaceId"
+            ]
+          }
+        ]
+      },
+      {
+        "path": "executionData.defaultLakehouseId.referenceType",
+        "ownership": "derived",
+        "derived_value": "ById",
+        "branches": [
+          {
+            "value": "ById",
+            "members": [
+              "executionData.defaultLakehouseId.itemId",
+              "executionData.defaultLakehouseId.workspaceId"
+            ],
+            "required": [
+              "executionData.defaultLakehouseId.itemId",
+              "executionData.defaultLakehouseId.workspaceId"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 202,
+        "lifecycle": {
+          "kind": "accepted_with_reconciliation_read",
+          "read": {
+            "plane": "Fabric",
+            "spotultra_id": "368",
+            "target": {
+              "kind": "response_location",
+              "header": "Location",
+              "retry_after_header": "Retry-After"
+            },
+            "bindings": [
+              {
+                "from": "path:workspaceId",
+                "to": "path:workspaceId"
+              },
+              {
+                "from": "path:sparkJobDefinitionId",
+                "to": "path:itemId"
+              }
+            ],
+            "completion": {
+              "path": "response:status",
+              "pending_values": [
+                "NotStarted",
+                "InProgress"
+              ],
+              "succeeded_values": [
+                "Completed",
+                "Deduped"
+              ],
+              "failed_values": [
+                "Failed",
+                "Cancelled"
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "131",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:gatewayId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/121",
+        "collection": "/v1.0/myorg/gateways",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].type",
+          "response:value[].gatewayStatus"
+        ],
+        "paging": {
+          "by": "none"
+        }
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:datasourceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/123",
+        "collection": "/v1.0/myorg/gateways/{gatewayId}/datasources",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": null,
+        "match_on": [
+          "response:value[].datasourceName",
+          "response:value[].datasourceType"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:gatewayId",
+            "from": "path_parameters:gatewayId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "power-bi/124",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:gatewayId",
+                "from_producer": "path_parameters:gatewayId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:emailAdress",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/129",
+        "collection": "/v1.0/myorg/gateways/{gatewayId}/datasources/{datasourceId}/users",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].emailAddress",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].emailAddress",
+          "response:value[].identifier"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:gatewayId",
+            "from": "path_parameters:gatewayId"
+          },
+          {
+            "input": "path_parameters:datasourceId",
+            "from": "path_parameters:datasourceId"
+          }
+        ]
+      },
+      "basis": "ruling:C-PBI-DATASOURCE-USERS",
+      "reason": "A data source user is addressed by email address; the data source users list returns it."
+    },
+    {
+      "member": "query_parameters:profileId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/268",
+        "collection": "/v1.0/myorg/profiles",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/269",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner"
+    }
+  ]
+}

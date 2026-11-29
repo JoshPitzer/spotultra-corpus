@@ -1,0 +1,126 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — onelake / table-common-post-9c55ca71584b",
+    "version": "1.0.0",
+    "description": "Self-contained OpenAPI 2.0 specification for the table-common-set-additional-metadata OneLake action. The file contains one operation and no external references."
+  },
+  "paths": {
+    "/common/v1/{workspaceId}/{itemId}/schemas/{schemaName}/tables/{tableName}/additionalMetadata": {
+      "post": {
+        "description": "Replaces the additional metadata of a table and its columns: the table description and tags, and column descriptions and tags. It is not a partial update: metadata left out of the request is removed. To change part of it, read it first, change it and send it back whole.",
+        "operationId": "OneLakeTable_SetAdditionalMetadata",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "The workspace ID.",
+            "format": "uuid"
+          },
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "The data item ID.",
+            "format": "uuid"
+          },
+          {
+            "name": "schemaName",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "The schema name of the table, URL-encoded as one path segment."
+          },
+          {
+            "name": "tableName",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "The table name, URL-encoded as one path segment."
+          },
+          {
+            "in": "body",
+            "name": "additionalMetadata",
+            "required": true,
+            "description": "The complete additional metadata to set.",
+            "schema": {
+              "$ref": "#/definitions/AdditionalMetadata"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The table's additional metadata after the write.",
+            "schema": {
+              "$ref": "#/definitions/AdditionalMetadata"
+            }
+          }
+        },
+        "x-spotultra-operation": "table-common-set-additional-metadata",
+        "x-spotultra-spotultra-id": "82",
+        "x-spotultra-plane": "OneLake",
+        "x-spotultra-host": "onelake.table.fabric.microsoft.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/common/v1/{workspaceId}/{itemId}/schemas/{schemaName}/tables/{tableName}/additionalMetadata"
+      }
+    }
+  },
+  "definitions": {
+    "AdditionalMetadata": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "description": "The table description. Maximum 1,024 characters.",
+          "maxLength": 1024
+        },
+        "tags": {
+          "type": "object",
+          "description": "Table tags as string key-value pairs; keys up to 128 characters, values up to 256.",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ColumnMetadata"
+          }
+        }
+      }
+    },
+    "ColumnMetadata": {
+      "type": "object",
+      "required": [
+        "columnName"
+      ],
+      "properties": {
+        "columnName": {
+          "type": "string",
+          "description": "The name of an existing column."
+        },
+        "description": {
+          "type": "string",
+          "description": "The column description. Maximum 1,024 characters.",
+          "maxLength": 1024
+        },
+        "tags": {
+          "type": "object",
+          "description": "Column tags as string key-value pairs; keys up to 128 characters, values up to 256.",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

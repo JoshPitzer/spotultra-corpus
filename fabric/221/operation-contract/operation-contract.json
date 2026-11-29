@@ -1,0 +1,70 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "221",
+  "operation": "BackgroundJobs_RunOnDemandApplyChanges",
+  "method": "POST",
+  "path": "/v1/workspaces/{workspaceId}/dataflows/{dataflowId}/jobs/applyChanges/instances",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "delegated_only",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "dataflowId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 202,
+        "lifecycle": {
+          "kind": "accepted_with_reconciliation_read",
+          "read": {
+            "plane": "Fabric",
+            "spotultra_id": "368",
+            "target": {
+              "kind": "response_location",
+              "header": "Location",
+              "retry_after_header": "Retry-After"
+            },
+            "bindings": [
+              {
+                "from": "path:workspaceId",
+                "to": "path:workspaceId"
+              },
+              {
+                "from": "path:dataflowId",
+                "to": "path:itemId"
+              }
+            ],
+            "completion": {
+              "path": "response:status",
+              "pending_values": [
+                "NotStarted",
+                "InProgress"
+              ],
+              "succeeded_values": [
+                "Completed",
+                "Deduped"
+              ],
+              "failed_values": [
+                "Failed",
+                "Cancelled"
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "42",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "caller",
+      "paging": {
+        "by": "continuation",
+        "uri": "response:continuationUri",
+        "token": "response:continuationToken",
+        "token_query_parameter": "continuationToken"
+      },
+      "show": [
+        "response:value[].itemType",
+        "response:value[].itemDisplayName"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].itemType",
+          "compare": "fixed_values",
+          "enum_ref": 8,
+          "meanings": {
+            "GraphQLApi": [
+              "API for GraphQL item"
+            ],
+            "MLExperiment": [
+              "machine learning experiment"
+            ],
+            "MLModel": [
+              "machine learning model"
+            ],
+            "SQLEndpoint": [
+              "SQL analytics endpoint"
+            ],
+            "SemanticModel": [
+              "dataset"
+            ],
+            "Reflex": [
+              "Activator",
+              "Data Activator"
+            ],
+            "Warehouse": [
+              "data warehouse"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].itemDisplayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].sourceItemId",
+          "compare": "identity",
+          "resource": {
+            "gap": "per-record-context",
+            "basis": "ruling:CR-STAGE-ITEM-PAIR-SOURCE"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].targetItemId",
+          "compare": "identity",
+          "resource": {
+            "gap": "per-record-context",
+            "basis": "ruling:CR-STAGE-ITEM-PAIR-TARGET"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].lastDeploymentTime",
+          "compare": "date",
+          "applied": "after-reading"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:deploymentPipelineId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/27",
+        "collection": "/v1/deploymentPipelines",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/28",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:stageId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/38",
+        "collection": "/v1/deploymentPipelines/{deploymentPipelineId}/stages",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].order",
+          "response:value[].workspaceName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:deploymentPipelineId",
+            "from": "path_parameters:deploymentPipelineId"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    }
+  ]
+}

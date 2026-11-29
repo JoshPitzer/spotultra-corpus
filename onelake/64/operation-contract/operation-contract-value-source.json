@@ -1,0 +1,246 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "OneLake",
+  "spotultra_id": "64",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:tables[]",
+      "scope": "caller",
+      "paging": {
+        "by": "first-page-only",
+        "next": "response:next_page_token"
+      },
+      "show": [
+        "response:tables[].name"
+      ],
+      "conditions": [
+        {
+          "member": "response:tables[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tables[].catalog_name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tables[].schema_name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tables[].table_type",
+          "compare": "fixed_values",
+          "enum_ref": 315,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tables[].data_source_format",
+          "compare": "fixed_values",
+          "enum_ref": 313,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tables[].columns[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tables[].columns[].type_text",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tables[].columns[].type_name",
+          "compare": "fixed_values",
+          "enum_ref": 312,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tables[].columns[].type_precision",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tables[].columns[].type_scale",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tables[].columns[].type_interval_type",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tables[].columns[].position",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tables[].columns[].nullable",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tables[].columns[].partition_index",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tables[].storage_location",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tables[].owner",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tables[].created_by",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tables[].updated_by",
+          "compare": "value",
+          "applied": "after-reading"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspace",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "ruling:C-DELTA-WORKSPACE",
+      "reason": "The OneLake table endpoint's workspace segment is a workspace id; fabric/106 is the designated OneLake workspace discovery source."
+    },
+    {
+      "member": "path_parameters:item",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/343",
+        "collection": "/v1/workspaces/{workspaceId}/items",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "select_by": [
+          {
+            "member": "response:value[].type",
+            "enum_ref": 8,
+            "filter": "query_parameters:type"
+          }
+        ],
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspace"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/344",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspace",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ],
+            "basis": "ruling:HC-ONELAKE-ITEM-NAME",
+            "reason": "The OneLake table API names the Fabric item within its workspace; the workspace may be given by GUID. An item created by fabric/344 is in the workspace 344 was called on, so the path's workspace is that workspace's id."
+          }
+        ]
+      },
+      "basis": "ruling:C-DELTA-ITEM",
+      "reason": "The OneLake table endpoint's item segment is the id of an item in that workspace; the workspace's generic items collection lists them."
+    },
+    {
+      "member": "query_parameters:catalog_name",
+      "required": true,
+      "kind": "gap",
+      "gap": "onelake-catalog-name-unlisted",
+      "basis": "ruling:N-Q-UNITY-CATALOG",
+      "reason": "The OneLake table endpoints take a catalog or warehouse name that no corpus operation returns as a record member; how it relates to the item's own name is not established by the contracts."
+    },
+    {
+      "member": "query_parameters:schema_name",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "onelake/62",
+        "collection": "/delta/{workspace}/{item}/api/2.1/unity-catalog/schemas",
+        "scope": "caller",
+        "records": "response:schemas[]",
+        "identity": "response:schemas[].name",
+        "name": "response:schemas[].name",
+        "match_on": [
+          "response:schemas[].name",
+          "response:schemas[].catalog_name",
+          "response:schemas[].full_name",
+          "response:schemas[].owner",
+          "response:schemas[].created_by",
+          "response:schemas[].updated_by"
+        ],
+        "paging": {
+          "by": "first-page-only",
+          "next": "response:next_page_token"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspace",
+            "from": "path_parameters:workspace"
+          },
+          {
+            "input": "path_parameters:item",
+            "from": "path_parameters:item"
+          }
+        ]
+      },
+      "basis": "ruling:M-DELTA-SCHEMA-FILTER",
+      "reason": "The schema filter names an existing schema of the item; the item's schemas list returns each schema name."
+    }
+  ]
+}

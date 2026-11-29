@@ -1,0 +1,49 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "284",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:reportId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/273",
+        "collection": "/v1.0/myorg/reports",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].format",
+          "response:value[].webUrl",
+          "response:value[].embedUrl"
+        ],
+        "paging": {
+          "by": "none"
+        }
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:exportId",
+      "required": true,
+      "kind": "runtime",
+      "source": {
+        "handled_by": "export-handle",
+        "produced_by": "power-bi/280",
+        "returns": "response:id",
+        "context": [
+          {
+            "input": "path_parameters:reportId",
+            "from": "path_parameters:reportId"
+          }
+        ]
+      },
+      "basis": "ruling:C-EXPORT-MYORG",
+      "reason": "An export id is the handle returned by the export request that started the export; it is a newly produced execution value."
+    }
+  ]
+}

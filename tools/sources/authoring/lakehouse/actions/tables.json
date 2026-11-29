@@ -1,0 +1,621 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — lakehouse / tables",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for tables operations in the lakehouse API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/workspaces/{workspaceId}/lakehouses/{lakehouseId}/tables": {
+      "get": {
+        "summary": "Returns a list of lakehouse Tables.",
+        "description": "> [!NOTE]\n> This API is part of a Preview release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use.\n\nThis API supports [pagination](/rest/api/fabric/articles/pagination).\n\n## Required Delegated Scopes \n\nLakehouse.Read.All or Lakehouse.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Tables"
+        ],
+        "operationId": "Tables_ListTables",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri",
+          "itemName": "data"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "lakehouseId",
+            "description": "The lakehouse ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "maxResults",
+            "description": "The maximum number of results per page to return.",
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 100,
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "Token to retrieve the next page of results, if available.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/lakehouse.Tables"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* UnknownError - An error occurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "425",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/lakehouses/{lakehouseId}/tables"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/lakehouses/{lakehouseId}/tables/{tableName}/load": {
+      "post": {
+        "summary": "Starts a load table operation and returns the operation status URL in the response location header.",
+        "description": "> [!NOTE]\n> This API is part of a Preview release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use.\n\nThis API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\n## Permissions\n\nWrite permission to the lakehouse item. \n\n## Required Delegated Scopes \n\nLakehouse.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Tables"
+        ],
+        "operationId": "Tables_LoadTable",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "description": "The workspace ID.",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "lakehouseId",
+            "in": "path",
+            "description": "The lakehouse item ID.",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "tableName",
+            "in": "path",
+            "description": "The table name.",
+            "required": true,
+            "type": "string",
+            "pattern": "^(?=[0-9]*[a-zA-Z_])[a-zA-Z0-9_]{1,256}$"
+          },
+          {
+            "name": "loadTableRequest",
+            "in": "body",
+            "description": "The load table request payload.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/lakehouse.LoadTableRequest"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Request accepted, load table operation is in progress.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "description": "The number of seconds to wait before retrying the request.",
+                "type": "integer"
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* UnknownError - An error occurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "load",
+        "x-spotultra-spotultra-id": "426",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/lakehouses/{lakehouseId}/tables/{tableName}/load"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/lakehouses/{lakehouseId}/schemas/{schemaName}/tables/{tableName}/load?beta=true": {
+      "post": {
+        "summary": "Starts a load table operation for a table within a schema enabled lakehouse and returns the operation status URL in the response location header.",
+        "description": "> [!NOTE]\n> This API is part of a Beta release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use.\n**When calling this API, callers must specify `true` as the value for the query parameter `beta`.**\n\nThis API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\n## Permissions\n\nWrite permission to the lakehouse item. \n\n## Required Delegated Scopes \n\nLakehouse.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Tables"
+        ],
+        "operationId": "Tables_Load_Schema_Table_(beta)",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "description": "The workspace ID.",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "lakehouseId",
+            "in": "path",
+            "description": "The lakehouse item ID.",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "schemaName",
+            "in": "path",
+            "description": "The schema name.",
+            "required": true,
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_]{1,128}$"
+          },
+          {
+            "name": "tableName",
+            "in": "path",
+            "description": "The table name.",
+            "required": true,
+            "type": "string",
+            "pattern": "^(?=[0-9]*[a-zA-Z_])[a-zA-Z0-9_]{1,256}$"
+          },
+          {
+            "in": "query",
+            "name": "beta",
+            "description": "This required parameter must be set to `true` to access this API, which is currently in beta.",
+            "type": "boolean",
+            "required": true
+          },
+          {
+            "name": "loadTableRequest",
+            "in": "body",
+            "description": "The load table request payload.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/lakehouse.LoadTableRequest"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Request accepted, load table operation is in progress.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "description": "The number of seconds to wait before retrying the request.",
+                "type": "integer"
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* UnknownError - An error occurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "load-schema-table",
+        "x-spotultra-spotultra-id": "424",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/lakehouses/{lakehouseId}/schemas/{schemaName}/tables/{tableName}/load?beta=true"
+      }
+    }
+  },
+  "definitions": {
+    "lakehouse.Tables": {
+      "required": [
+        "data"
+      ],
+      "description": "A paginated list of tables.",
+      "type": "object",
+      "properties": {
+        "continuationToken": {
+          "description": "Token to get the next page of results.",
+          "type": "string"
+        },
+        "continuationUri": {
+          "description": "The URI of the next chunk in the result set.",
+          "type": "string"
+        },
+        "data": {
+          "description": "List of tables.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/lakehouse.Table"
+          }
+        }
+      }
+    },
+    "lakehouse.Table": {
+      "required": [
+        "type",
+        "name",
+        "location",
+        "format"
+      ],
+      "description": "Table information.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "$ref": "#/definitions/lakehouse.TableType"
+        },
+        "name": {
+          "type": "string",
+          "description": "Table name."
+        },
+        "location": {
+          "type": "string",
+          "description": "Table location."
+        },
+        "format": {
+          "type": "string",
+          "description": "Table format."
+        }
+      }
+    },
+    "lakehouse.TableType": {
+      "type": "string",
+      "description": "The table type. Additional `TableType` types may be added over time.",
+      "enum": [
+        "Managed",
+        "External"
+      ],
+      "x-ms-enum": {
+        "name": "TableType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Managed",
+            "description": "Managed table."
+          },
+          {
+            "value": "External",
+            "description": "External table."
+          }
+        ]
+      }
+    },
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "$ref": "#/definitions/common.ErrorRelatedResource"
+        },
+        "parameters": {
+          "description": "Structured parameters providing additional machine-readable context about the error.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorParameter"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "lakehouse.LoadTableRequest": {
+      "type": "object",
+      "description": "Represents a load table operation request.",
+      "required": [
+        "relativePath",
+        "pathType"
+      ],
+      "properties": {
+        "relativePath": {
+          "pattern": "^Files(\\/[\\p{L}\\w]{1}([ \\p{L}\\w\\.-]*[\\p{L}\\w\\.-]{1})*)*$",
+          "type": "string",
+          "description": "The relative path of the data file or folder."
+        },
+        "pathType": {
+          "type": "string",
+          "description": "The type of `relativePath`, either file or folder. Additional `PathType` types may be added over time.",
+          "enum": [
+            "File",
+            "Folder"
+          ],
+          "x-ms-enum": {
+            "name": "PathType",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "File",
+                "description": "load table from file."
+              },
+              {
+                "value": "Folder",
+                "description": "load table from folder."
+              }
+            ]
+          }
+        },
+        "fileExtension": {
+          "pattern": "^[a-zA-Z0-9_-]{1,16}$",
+          "type": "string",
+          "description": "The file extension of the data file."
+        },
+        "mode": {
+          "type": "string",
+          "description": "The load table operation mode, overwrite or append. Additional mode types may be added over time.",
+          "enum": [
+            "Overwrite",
+            "Append"
+          ],
+          "x-ms-enum": {
+            "name": "ModeType",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "Overwrite",
+                "description": "load table in overwrite mode."
+              },
+              {
+                "value": "Append",
+                "description": "load table in append mode."
+              }
+            ]
+          }
+        },
+        "recursive": {
+          "type": "boolean",
+          "description": "Indicates whether to search data files recursively or not, when loading a table from a folder."
+        },
+        "formatOptions": {
+          "$ref": "#/definitions/lakehouse.FileFormatOptions"
+        }
+      }
+    },
+    "lakehouse.FileFormatOptions": {
+      "type": "object",
+      "description": "Abstract type of data file format options.",
+      "discriminator": "format",
+      "required": [
+        "format"
+      ],
+      "properties": {
+        "format": {
+          "type": "string",
+          "description": "Data file format name. Additional file format types may be added over time.",
+          "enum": [
+            "Csv",
+            "Parquet"
+          ],
+          "x-ms-enum": {
+            "name": "FileFormat",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "Csv",
+                "description": "CSV format name."
+              },
+              {
+                "value": "Parquet",
+                "description": "Parquet format name."
+              }
+            ]
+          }
+        }
+      }
+    },
+    "lakehouse.Csv": {
+      "type": "object",
+      "description": "CSV format options for CSV files.",
+      "properties": {
+        "header": {
+          "type": "boolean",
+          "description": "This property indicates whether the CSV data file contains a header line or not."
+        },
+        "delimiter": {
+          "pattern": "^[^\\(\\)\\[\\]\\{\\}'\"\"]{0,8}$",
+          "type": "string",
+          "description": "The delimiter of CSV file."
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/lakehouse.FileFormatOptions"
+        }
+      ],
+      "x-ms-discriminator-value": "Csv"
+    },
+    "lakehouse.Parquet": {
+      "type": "object",
+      "description": "Format options for Parquet files.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/lakehouse.FileFormatOptions"
+        }
+      ],
+      "x-ms-discriminator-value": "Parquet"
+    },
+    "common.ErrorParameter": {
+      "description": "A structured parameter providing additional machine-readable context about an error.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The parameter identifier.",
+          "readOnly": true
+        },
+        "value": {
+          "type": "string",
+          "description": "The parameter value.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human-readable description of the parameter's meaning.",
+          "readOnly": true
+        }
+      }
+    }
+  }
+}

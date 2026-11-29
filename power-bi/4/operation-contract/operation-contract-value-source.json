@@ -1,0 +1,284 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "4",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "body:datasets[].id",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/160",
+        "collection": "/v1.0/myorg/groups/{groupId}/datasets",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].configuredBy",
+          "response:value[].ContentProviderType",
+          "response:value[].createReportEmbedURL",
+          "response:value[].qnaEmbedURL",
+          "response:value[].webUrl",
+          "response:value[].targetStorageMode"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/161",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "ruling:M-PBI-GENERATE-TOKEN-DATASETS",
+      "reason": "Each element identifies a dataset in some workspace; the workspace datasets list owns it. Its workspace is not an input here and resolves through the list's own source.",
+      "many": {
+        "element": "each datasets[] element's id",
+        "fill": "either",
+        "max_items": 50,
+        "max_items_basis": "ruling:EL-GENERATE-TOKEN-DATASETS",
+        "max_items_evidence": "Maximum of 50 reports, 50 datasets, and 50 target workspaces per request."
+      }
+    },
+    {
+      "member": "body:datasets[].xmlaPermissions",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 208
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:reports[].allowEdit",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:reports[].id",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/198",
+        "collection": "/v1.0/myorg/groups/{groupId}/reports",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].format",
+          "response:value[].webUrl",
+          "response:value[].embedUrl"
+        ],
+        "paging": {
+          "by": "none"
+        }
+      },
+      "basis": "ruling:M-PBI-GENERATE-TOKEN-REPORTS",
+      "reason": "Each element identifies a report in some workspace; the workspace reports list owns it. Its workspace is not an input here and resolves through the list's own source.",
+      "many": {
+        "element": "each reports[] element's id",
+        "fill": "either",
+        "max_items": 50,
+        "max_items_basis": "ruling:EL-GENERATE-TOKEN-REPORTS",
+        "max_items_evidence": "Maximum of 50 reports, 50 datasets, and 50 target workspaces per request."
+      }
+    },
+    {
+      "member": "body:targetWorkspaces[].id",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/132",
+        "collection": "/v1.0/myorg/groups",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].logAnalyticsWorkspace.resourceGroup",
+          "response:value[].logAnalyticsWorkspace.resourceName"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/133",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "ruling:M-PBI-GENERATE-TOKEN-WORKSPACES",
+      "reason": "Each element identifies a workspace; the groups collection lists them.",
+      "many": {
+        "element": "each targetWorkspaces[] element's id",
+        "fill": "either",
+        "max_items": 50,
+        "max_items_basis": "ruling:EL-GENERATE-TOKEN-WORKSPACES",
+        "max_items_evidence": "Maximum of 50 reports, 50 datasets, and 50 target workspaces per request."
+      }
+    },
+    {
+      "member": "body:identities[].username",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:identities[].auditableContext",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:identities[].datasets",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:identities[].roles",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:identities[].customData",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:identities[].identityBlob.value",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:identities[].reports",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:lifetimeInMinutes",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "The maximum lifetime of the token in minutes, starting from the time it was generated."
+      }
+    },
+    {
+      "member": "body:datasourceIdentities[].identityBlob",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:datasourceIdentities[].datasources[].datasourceType",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:datasourceIdentities[].datasources[].connectionDetails.server",
+      "required": false,
+      "kind": "person",
+      "existing": "dataset-data-source",
+      "basis": "ruling:M-EXISTING-DATASET-DATASOURCE",
+      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly."
+    },
+    {
+      "member": "body:datasourceIdentities[].datasources[].connectionDetails.database",
+      "required": false,
+      "kind": "person",
+      "existing": "dataset-data-source",
+      "basis": "ruling:M-EXISTING-DATASET-DATASOURCE",
+      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly."
+    },
+    {
+      "member": "body:datasourceIdentities[].datasources[].connectionDetails.url",
+      "required": false,
+      "kind": "person",
+      "existing": "dataset-data-source",
+      "basis": "ruling:M-EXISTING-DATASET-DATASOURCE",
+      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly.",
+      "form": {
+        "evidence": "The connection URL"
+      }
+    },
+    {
+      "member": "body:datasourceIdentities[].datasources[].connectionDetails.path",
+      "required": false,
+      "kind": "person",
+      "existing": "dataset-data-source",
+      "basis": "ruling:M-EXISTING-DATASET-DATASOURCE",
+      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly."
+    },
+    {
+      "member": "body:datasourceIdentities[].datasources[].connectionDetails.kind",
+      "required": false,
+      "kind": "person",
+      "existing": "dataset-data-source",
+      "basis": "ruling:M-EXISTING-DATASET-DATASOURCE",
+      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly."
+    },
+    {
+      "member": "body:datasourceIdentities[].datasources[].connectionDetails.account",
+      "required": false,
+      "kind": "person",
+      "existing": "dataset-data-source",
+      "basis": "ruling:M-EXISTING-DATASET-DATASOURCE",
+      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly."
+    },
+    {
+      "member": "body:datasourceIdentities[].datasources[].connectionDetails.domain",
+      "required": false,
+      "kind": "person",
+      "existing": "dataset-data-source",
+      "basis": "ruling:M-EXISTING-DATASET-DATASOURCE",
+      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly."
+    },
+    {
+      "member": "body:datasourceIdentities[].datasources[].connectionDetails.emailAddress",
+      "required": false,
+      "kind": "person",
+      "existing": "dataset-data-source",
+      "basis": "ruling:M-EXISTING-DATASET-DATASOURCE",
+      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly."
+    },
+    {
+      "member": "body:datasourceIdentities[].datasources[].connectionDetails.loginServer",
+      "required": false,
+      "kind": "person",
+      "existing": "dataset-data-source",
+      "basis": "ruling:M-EXISTING-DATASET-DATASOURCE",
+      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly."
+    },
+    {
+      "member": "body:datasourceIdentities[].datasources[].connectionDetails.classInfo",
+      "required": false,
+      "kind": "person",
+      "existing": "dataset-data-source",
+      "basis": "ruling:M-EXISTING-DATASET-DATASOURCE",
+      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly."
+    }
+  ]
+}

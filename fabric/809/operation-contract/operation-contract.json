@@ -1,0 +1,239 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "809",
+  "operation": "Connections_AddConnectionRoleAssignment",
+  "method": "POST",
+  "path": "/v1/admin/connections/{connectionId}/roleAssignments",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "connectionId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "body": {
+    "required": true,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "principal.id",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "principal.displayName",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "principal.type",
+        "type": "string",
+        "required": true,
+        "enum_ref": 264
+      },
+      {
+        "name": "role",
+        "type": "string",
+        "required": true,
+        "enum_ref": 345
+      },
+      {
+        "name": "principal.groupDetails.groupType",
+        "type": "string",
+        "required": false,
+        "enum_ref": 380
+      },
+      {
+        "name": "principal.servicePrincipalDetails.aadAppId",
+        "type": "string",
+        "required": false,
+        "format": "uuid"
+      },
+      {
+        "name": "principal.servicePrincipalProfileDetails.parentPrincipal",
+        "type": "object",
+        "required": false,
+        "recursive": true
+      },
+      {
+        "name": "principal.userDetails.userPrincipalName",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "discriminators": [
+      {
+        "path": "principal.type",
+        "ownership": "person_owned",
+        "branches": [
+          {
+            "value": "EntireTenant",
+            "members": [],
+            "required": []
+          },
+          {
+            "value": "Group",
+            "members": [
+              "principal.groupDetails.groupType"
+            ],
+            "required": []
+          },
+          {
+            "value": "ServicePrincipal",
+            "members": [
+              "principal.servicePrincipalDetails.aadAppId"
+            ],
+            "required": []
+          },
+          {
+            "value": "ServicePrincipalProfile",
+            "members": [
+              "principal.servicePrincipalProfileDetails.parentPrincipal"
+            ],
+            "required": []
+          },
+          {
+            "value": "User",
+            "members": [
+              "principal.userDetails.userPrincipalName"
+            ],
+            "required": []
+          }
+        ]
+      }
+    ],
+    "required_wrappers": [
+      {
+        "path": "principal",
+        "when": "always"
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 201,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "id",
+            "type": "string",
+            "always_present": true,
+            "format": "uuid"
+          },
+          {
+            "name": "principal.id",
+            "type": "string",
+            "always_present": true,
+            "format": "uuid"
+          },
+          {
+            "name": "principal.displayName",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "principal.type",
+            "type": "string",
+            "always_present": true,
+            "enum_ref": 21
+          },
+          {
+            "name": "role",
+            "type": "string",
+            "always_present": true,
+            "enum_ref": 47
+          },
+          {
+            "name": "principal.groupDetails.groupType",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 379
+          },
+          {
+            "name": "principal.servicePrincipalDetails.aadAppId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "principal.servicePrincipalProfileDetails.parentPrincipal",
+            "type": "object",
+            "always_present": false,
+            "recursive": true
+          },
+          {
+            "name": "principal.userDetails.userPrincipalName",
+            "type": "string",
+            "always_present": false
+          }
+        ],
+        "discriminators": [
+          {
+            "path": "principal.type",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "EntireTenant",
+                "members": [],
+                "required": []
+              },
+              {
+                "value": "Group",
+                "members": [
+                  "principal.groupDetails.groupType"
+                ],
+                "required": []
+              },
+              {
+                "value": "ServicePrincipal",
+                "members": [
+                  "principal.servicePrincipalDetails.aadAppId"
+                ],
+                "required": []
+              },
+              {
+                "value": "ServicePrincipalProfile",
+                "members": [
+                  "principal.servicePrincipalProfileDetails.parentPrincipal"
+                ],
+                "required": []
+              },
+              {
+                "value": "User",
+                "members": [
+                  "principal.userDetails.userPrincipalName"
+                ],
+                "required": []
+              }
+            ]
+          }
+        ],
+        "headers": {
+          "members": [
+            {
+              "name": "location",
+              "type": "string",
+              "always_present": false
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

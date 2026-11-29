@@ -1,0 +1,164 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "184",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:groupId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/132",
+        "collection": "/v1.0/myorg/groups",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].logAnalyticsWorkspace.resourceGroup",
+          "response:value[].logAnalyticsWorkspace.resourceName"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip"
+        },
+        "handed_over_by": [
+          {
+            "operation": "power-bi/133",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:datasetId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/160",
+        "collection": "/v1.0/myorg/groups/{groupId}/datasets",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].configuredBy",
+          "response:value[].ContentProviderType",
+          "response:value[].createReportEmbedURL",
+          "response:value[].qnaEmbedURL",
+          "response:value[].webUrl",
+          "response:value[].targetStorageMode"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "path_parameters:groupId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "power-bi/161",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:groupId",
+                "from_producer": "path_parameters:groupId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:notifyOption",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 160
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:type",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 243
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:commitMode",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 293
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:maxParallelism",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:retryCount",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:objects[].table",
+      "required": false,
+      "kind": "person",
+      "existing": "semantic-model-table-or-partition",
+      "basis": "ruling:M-EXISTING-MODEL-OBJECT",
+      "reason": "The value names an existing table or partition of the semantic model. The corpus lists tables only for push datasets, so no list can confirm it for a model; the person states it exactly."
+    },
+    {
+      "member": "body:objects[].partition",
+      "required": false,
+      "kind": "person",
+      "existing": "semantic-model-table-or-partition",
+      "basis": "ruling:M-EXISTING-MODEL-OBJECT",
+      "reason": "The value names an existing table or partition of the semantic model. The corpus lists tables only for push datasets, so no list can confirm it for a model; the person states it exactly."
+    },
+    {
+      "member": "body:applyRefreshPolicy",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:effectiveDate",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:timeout",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "For instance, setting a `timeout` of 1 hour with a `retryCount` of 2 could result in a total refresh duration of up to 3 hours."
+      }
+    }
+  ]
+}

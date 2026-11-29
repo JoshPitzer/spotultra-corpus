@@ -1,0 +1,92 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "144",
+  "operation": "Files_List_Apache_Airflow_Job_Files_(beta)",
+  "method": "GET",
+  "path": "/v1/workspaces/{workspaceId}/apacheAirflowJobs/{apacheAirflowJobId}/files",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "apacheAirflowJobId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "query_parameters": {
+    "members": [
+      {
+        "name": "rootPath",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "beta",
+        "type": "boolean",
+        "required": true
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "value",
+            "type": "array",
+            "always_present": true,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "filePath",
+                  "type": "string",
+                  "always_present": true
+                },
+                {
+                  "name": "sizeInBytes",
+                  "type": "integer",
+                  "always_present": false,
+                  "format": "int64"
+                }
+              ]
+            }
+          },
+          {
+            "name": "continuationToken",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "continuationUri",
+            "type": "string",
+            "always_present": false
+          }
+        ],
+        "pagination": {
+          "collection_path": "value",
+          "continuation_uri_path": "continuationUri",
+          "continuation_token_path": "continuationToken",
+          "token_query_parameter": "continuationToken"
+        }
+      }
+    ]
+  }
+}

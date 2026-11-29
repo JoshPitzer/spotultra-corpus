@@ -1,0 +1,909 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — spark / workspace-livy-sessions",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for workspace-livy-sessions operations in the spark API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/workspaces/{workspaceId}/spark/livySessions": {
+      "get": {
+        "tags": [
+          "LivySessions"
+        ],
+        "summary": "Returns a list of livy sessions from the specified workspace.",
+        "description": "This API supports [pagination](/rest/api/fabric/articles/pagination).\n\n## Permissions\n\nThe caller must have *viewer* or higher workspace role.\n\n## Required Delegated Scopes\n\nWorkspace.Read.All or Workspace.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n| --- | --- |\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "operationId": "LivySessions_ListLivySessions",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace identifier.",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "Token to retrieve the next page of results, if available.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK -- Returns a list of all livy sessions associated to an itemId.",
+            "schema": {
+              "$ref": "#/definitions/spark_definitions.LivySessions"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* SparkCoreItemNotFound - SparkJobDefinition identifier does not exist\n\n* SparkCoreUnexpectedException - Unhandled exception ocurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "595",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/spark/livySessions"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/spark/livySessions?beta=true": {
+      "get": {
+        "tags": [
+          "LivySessions"
+        ],
+        "summary": "Returns a list of livy sessions from the specified workspace (beta).",
+        "description": "[!NOTE]\n> This API is part of a Beta release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use.\n\n**When calling this API, callers must specify `true` as the value for the query parameter `beta`.**\n\nThis API supports [pagination](/rest/api/fabric/articles/pagination).\n\n## Permissions\n\nThe caller must have *viewer* or higher workspace role.\n\n## Required Delegated Scopes\n\nWorkspace.Read.All or Workspace.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n| --- | --- |\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "operationId": "LivySessions_List_Livy_Sessions_(beta)",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace identifier.",
+            "format": "uuid",
+            "type": "string",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "beta",
+            "description": "This required parameter must be set to `true` to access this API, which is currently in beta.",
+            "type": "boolean",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "submittedDateTime",
+            "description": "Submitted date time filter. Filter the sessions based on the submitted date time in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.",
+            "type": "string",
+            "format": "date-time",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "endDateTime",
+            "description": "Ended date time filter. Filter the sessions based on the ended date time in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.",
+            "type": "string",
+            "format": "date-time",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "submitter.Id",
+            "description": "The GUID value of the user who submitted the session.",
+            "type": "string",
+            "format": "uuid",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "description": "The state of the session. Possible values are: `NotStarted`, `InProgress`, `Cancelled`, `Failed`, `Succeeded`, `Unknown`. This value maps to the `state` field in the response.",
+            "type": "string",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "Token to retrieve the next page of results, if available.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK -- Returns a list of all livy sessions associated to an itemId.",
+            "schema": {
+              "$ref": "#/definitions/spark_definitions.LivySessions"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* SparkCoreItemNotFound - SparkJobDefinition identifier does not exist\n\n* SparkCoreUnexpectedException - Unhandled exception ocurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "596",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/spark/livySessions?beta=true"
+      }
+    }
+  },
+  "definitions": {
+    "spark_definitions.LivySessions": {
+      "required": [
+        "value"
+      ],
+      "description": "A paginated list of livy sessions.",
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "A list of livy sessions.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/spark_definitions.LivySession"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "spark_definitions.LivySession": {
+      "type": "object",
+      "description": "The livy session response",
+      "properties": {
+        "sparkApplicationId": {
+          "type": "string",
+          "description": "A Spark application ID is a unique identifier assigned to each Apache Spark application. It also appears in the Spark UI."
+        },
+        "state": {
+          "$ref": "#/definitions/spark_definitions.LivySessionState"
+        },
+        "livyId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the Livy session or Livy batch."
+        },
+        "origin": {
+          "$ref": "#/definitions/spark_definitions.LivySessionOrigin"
+        },
+        "attemptNumber": {
+          "type": "integer",
+          "description": "Current attempt number."
+        },
+        "maxNumberOfAttempts": {
+          "type": "integer",
+          "description": "Maximum number of attempts."
+        },
+        "livyName": {
+          "type": "string",
+          "description": "Name of the Livy session or Livy batch."
+        },
+        "submitter": {
+          "$ref": "#/definitions/common.Principal"
+        },
+        "item": {
+          "$ref": "#/definitions/common.ItemReferenceById"
+        },
+        "itemType": {
+          "$ref": "#/definitions/spark_definitions.LivySessionItemType"
+        },
+        "itemName": {
+          "type": "string",
+          "description": "Name of the item."
+        },
+        "jobType": {
+          "$ref": "#/definitions/spark_definitions.LivySessionJobType"
+        },
+        "submittedDateTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the job was submitted in UTC, using the YYYY-MM-DDTHH:mm:ssZ format."
+        },
+        "startDateTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the job started in UTC, using the YYYY-MM-DDTHH:mm:ssZ format."
+        },
+        "endDateTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the job ended in UTC, using the YYYY-MM-DDTHH:mm:ssZ format."
+        },
+        "queuedDuration": {
+          "$ref": "#/definitions/common.Duration"
+        },
+        "runningDuration": {
+          "$ref": "#/definitions/common.Duration"
+        },
+        "totalDuration": {
+          "$ref": "#/definitions/common.Duration"
+        },
+        "jobInstanceId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the job instance."
+        },
+        "creatorItem": {
+          "$ref": "#/definitions/common.ItemReferenceById"
+        },
+        "isHighConcurrency": {
+          "type": "boolean",
+          "description": "Flag indicating high concurrency."
+        },
+        "cancellationReason": {
+          "type": "string",
+          "description": "Reason for the job cancellation."
+        },
+        "capacityId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the capacity."
+        },
+        "operationName": {
+          "type": "string",
+          "description": "Name of the operation. Possible values include: _Notebook run_, _Notebook HC run_ and _Notebook pipeline run_."
+        },
+        "consumerId": {
+          "$ref": "#/definitions/common.Principal"
+        },
+        "runtimeVersion": {
+          "type": "string",
+          "description": "The fabric runtime version."
+        },
+        "livySessionItemResourceUri": {
+          "type": "string",
+          "description": "The URI used to retrieve all Livy sessions for a given item."
+        },
+        "driverMemory": {
+          "type": "integer",
+          "description": "The amount of memory (in GB) assigned to the Spark driver process. Affects the driver's ability to handle job coordination and metadata. "
+        },
+        "driverCores": {
+          "type": "integer",
+          "description": "The number of CPU cores allocated to the Spark driver. Controls how much parallel processing the driver can handle."
+        },
+        "executorMemory": {
+          "type": "integer",
+          "description": "The amount of memory (in GB) assigned to each Spark executor process. Impacts how much data can be processed in memory per executor."
+        },
+        "executorCores": {
+          "description": "The number of CPU cores allocated to each Spark executor. Determines how many tasks each executor can run in parallel. "
+        },
+        "numExecutors": {
+          "type": "integer",
+          "description": "The total number of executors requested for the Spark job. Controls the parallelism and scalability of the job. "
+        },
+        "isDynamicAllocationEnabled": {
+          "type": "boolean",
+          "description": "Flag indicating whether dynamic allocation is enabled for the Spark job."
+        },
+        "dynamicAllocationMaxExecutors": {
+          "type": "integer",
+          "description": "Sets the maximum number of executors that Spark's dynamic allocation can scale up to during job execution. "
+        }
+      }
+    },
+    "spark_definitions.LivySessionState": {
+      "type": "string",
+      "description": "Current state of the job. Values are: `NotStarted`, `InProgress`, `Cancelled`, `Succeeded`, `Stopped`, `Failed`, `Unknown`. Additional `LivySessionState` types may be added over time.",
+      "enum": [
+        "InProgress",
+        "Cancelled",
+        "NotStarted",
+        "Succeeded",
+        "Failed",
+        "Unknown"
+      ],
+      "x-ms-enum": {
+        "name": "State",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "InProgress",
+            "description": "Job is in running or is cancelling state."
+          },
+          {
+            "value": "Cancelled",
+            "description": "Job got cancelled."
+          },
+          {
+            "value": "NotStarted",
+            "description": "Job is queued, is starting or in library packaging state."
+          },
+          {
+            "value": "Succeeded",
+            "description": "Job has stopped or is in success state."
+          },
+          {
+            "value": "Failed",
+            "description": "Job failed or its session timed out."
+          },
+          {
+            "value": "Unknown",
+            "description": "Job is in invalid state."
+          }
+        ]
+      }
+    },
+    "spark_definitions.LivySessionOrigin": {
+      "type": "string",
+      "description": "Origin of the job. Values are: `SubmittedJob`, `PendingJob`. Additional `LivySessionOrigin` types may be added over time.",
+      "enum": [
+        "SubmittedJob",
+        "PendingJob"
+      ],
+      "x-ms-enum": {
+        "name": "Origin",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "SubmittedJob",
+            "description": "Job is coming from submitted data source."
+          },
+          {
+            "value": "PendingJob",
+            "description": "Job is coming from pending data source."
+          }
+        ]
+      }
+    },
+    "common.Principal": {
+      "description": "Represents an identity or a Microsoft Entra group.",
+      "type": "object",
+      "required": [
+        "id",
+        "type"
+      ],
+      "discriminator": "type",
+      "properties": {
+        "id": {
+          "description": "The principal's ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": false
+        },
+        "displayName": {
+          "description": "The principal's display name.",
+          "type": "string",
+          "readOnly": true
+        },
+        "type": {
+          "$ref": "#/definitions/common.PrincipalType"
+        }
+      }
+    },
+    "common.PrincipalType": {
+      "description": "The type of the principal. Additional principal types may be added over time.",
+      "type": "string",
+      "enum": [
+        "User",
+        "ServicePrincipal",
+        "Group",
+        "ServicePrincipalProfile",
+        "EntireTenant"
+      ],
+      "x-ms-enum": {
+        "name": "PrincipalType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "User",
+            "description": "Principal is a Microsoft Entra user principal."
+          },
+          {
+            "value": "ServicePrincipal",
+            "description": "Principal is a Microsoft Entra service principal."
+          },
+          {
+            "value": "Group",
+            "description": "Principal is a security group."
+          },
+          {
+            "value": "ServicePrincipalProfile",
+            "description": "Principal is a service principal profile."
+          },
+          {
+            "value": "EntireTenant",
+            "description": "Principal represents all tenant users."
+          }
+        ]
+      },
+      "readOnly": false
+    },
+    "common.EntireTenantPrincipal": {
+      "description": "Represents a tenant principal",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "x-ms-discriminator-value": "EntireTenant"
+    },
+    "common.GroupPrincipal": {
+      "description": "Represents a security group.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "groupDetails": {
+          "$ref": "#/definitions/common.GroupDetails"
+        }
+      },
+      "x-ms-discriminator-value": "Group"
+    },
+    "common.GroupDetails": {
+      "description": "Group specific details. Applicable when the principal type is `Group`.",
+      "type": "object",
+      "properties": {
+        "groupType": {
+          "$ref": "#/definitions/common.GroupType"
+        }
+      }
+    },
+    "common.GroupType": {
+      "description": "The type of the group. Additional group types may be added over time.",
+      "type": "string",
+      "enum": [
+        "Unknown",
+        "SecurityGroup",
+        "DistributionList"
+      ],
+      "x-ms-enum": {
+        "name": "GroupType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Unknown",
+            "description": "Principal group type is unknown."
+          },
+          {
+            "value": "SecurityGroup",
+            "description": "Principal is a security group."
+          },
+          {
+            "value": "DistributionList",
+            "description": "Principal is a distribution list."
+          }
+        ]
+      }
+    },
+    "common.ServicePrincipalPrincipal": {
+      "description": "Represents a Microsoft Entra service principal.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "servicePrincipalDetails": {
+          "$ref": "#/definitions/common.ServicePrincipalDetails"
+        }
+      },
+      "x-ms-discriminator-value": "ServicePrincipal"
+    },
+    "common.ServicePrincipalDetails": {
+      "description": "Service principal specific details. Applicable when the principal type is `ServicePrincipal`.",
+      "type": "object",
+      "properties": {
+        "aadAppId": {
+          "description": "The service principal's Microsoft Entra AppId.",
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "common.ServicePrincipalProfilePrincipal": {
+      "description": "Represents a service principal profile.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "servicePrincipalProfileDetails": {
+          "$ref": "#/definitions/common.ServicePrincipalProfileDetails"
+        }
+      },
+      "x-ms-discriminator-value": "ServicePrincipalProfile"
+    },
+    "common.ServicePrincipalProfileDetails": {
+      "description": "Service principal profile details. Applicable when the principal type is `ServicePrincipalProfile`.",
+      "type": "object",
+      "properties": {
+        "parentPrincipal": {
+          "$ref": "#/definitions/common.Principal"
+        }
+      }
+    },
+    "common.UserPrincipal": {
+      "description": "Represents a Microsoft Entra user principal.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.Principal"
+        }
+      ],
+      "properties": {
+        "userDetails": {
+          "$ref": "#/definitions/common.UserDetails"
+        }
+      },
+      "x-ms-discriminator-value": "User"
+    },
+    "common.UserDetails": {
+      "description": "User principal specific details. Applicable when the principal type is `User`.",
+      "type": "object",
+      "properties": {
+        "userPrincipalName": {
+          "description": "The user principal name.",
+          "type": "string"
+        }
+      }
+    },
+    "common.ItemReferenceById": {
+      "description": "An item reference by ID object.",
+      "type": "object",
+      "required": [
+        "itemId",
+        "workspaceId"
+      ],
+      "properties": {
+        "itemId": {
+          "description": "The ID of the item.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "workspaceId": {
+          "description": "The workspace ID of the item.",
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ItemReference"
+        }
+      ],
+      "x-ms-discriminator-value": "ById"
+    },
+    "common.ItemReference": {
+      "description": "An item reference object.",
+      "type": "object",
+      "required": [
+        "referenceType"
+      ],
+      "discriminator": "referenceType",
+      "properties": {
+        "referenceType": {
+          "$ref": "#/definitions/common.ItemReferenceType"
+        }
+      }
+    },
+    "common.ItemReferenceType": {
+      "type": "string",
+      "description": "The item reference type. Additional `ItemReferenceType` types may be added over time.",
+      "enum": [
+        "ById",
+        "ByVariable"
+      ],
+      "x-ms-enum": {
+        "name": "ItemReferenceType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "ById",
+            "description": "The item is referenced by its ID."
+          },
+          {
+            "value": "ByVariable",
+            "description": "The item is referenced by a variable."
+          }
+        ]
+      }
+    },
+    "spark_definitions.LivySessionItemType": {
+      "type": "string",
+      "description": "The item type. Values are: `Lakehouse`, `SparkJobDefinition`, `Notebook`. Additional `LivySessionItemType` types may be added over time.",
+      "enum": [
+        "Lakehouse",
+        "SparkJobDefinition",
+        "Notebook"
+      ],
+      "x-ms-enum": {
+        "name": "LivySessionItemType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Lakehouse",
+            "description": "Item is a lakehouse item."
+          },
+          {
+            "value": "SparkJobDefinition",
+            "description": "Item is a spark job definition item."
+          },
+          {
+            "value": "Notebook",
+            "description": "Item is a notebook item."
+          }
+        ]
+      }
+    },
+    "spark_definitions.LivySessionJobType": {
+      "type": "string",
+      "description": "Type of the job. Values are: `Unknown`, `SparkSession`, `SparkBatch`, `JupyterSession`. Additional `LivySessionJobType` types may be added over time.",
+      "enum": [
+        "Unknown",
+        "SparkSession",
+        "SparkBatch",
+        "JupyterSession"
+      ],
+      "x-ms-enum": {
+        "name": "JobType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Unknown",
+            "description": "Job type is unknown."
+          },
+          {
+            "value": "SparkSession",
+            "description": "Job type is from a spark session."
+          },
+          {
+            "value": "SparkBatch",
+            "description": "Job type is from a spark batch."
+          },
+          {
+            "value": "JupyterSession",
+            "description": "Job type is from jupyter session."
+          }
+        ]
+      }
+    },
+    "common.Duration": {
+      "description": "A duration.",
+      "type": "object",
+      "required": [
+        "value",
+        "timeUnit"
+      ],
+      "properties": {
+        "value": {
+          "type": "number",
+          "description": "The number of timeUnits in the duration."
+        },
+        "timeUnit": {
+          "type": "string",
+          "description": "The unit of time for the duration. Additional duration types may be added over time.",
+          "enum": [
+            "Seconds",
+            "Minutes",
+            "Hours",
+            "Days"
+          ],
+          "x-ms-enum": {
+            "name": "TimeUnit",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "Seconds",
+                "description": "Duration in seconds."
+              },
+              {
+                "value": "Minutes",
+                "description": "Duration in minutes."
+              },
+              {
+                "value": "Hours",
+                "description": "Duration in hours."
+              },
+              {
+                "value": "Days",
+                "description": "Duration in days."
+              }
+            ]
+          }
+        }
+      }
+    },
+    "common.PaginatedResponse": {
+      "properties": {
+        "continuationToken": {
+          "type": "string",
+          "description": "The token for the next result set batch. If there are no more records, it's removed from the response."
+        },
+        "continuationUri": {
+          "type": "string",
+          "description": "The URI of the next result set batch. If there are no more records, it's removed from the response."
+        }
+      }
+    },
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "$ref": "#/definitions/common.ErrorRelatedResource"
+        },
+        "parameters": {
+          "description": "Structured parameters providing additional machine-readable context about the error.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorParameter"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "common.ItemReferenceByVariable": {
+      "description": "An item reference by variable.",
+      "type": "object",
+      "required": [
+        "variableReference"
+      ],
+      "properties": {
+        "variableReference": {
+          "$ref": "#/definitions/variableLibrary.VariableReference"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ItemReference"
+        }
+      ],
+      "x-ms-discriminator-value": "ByVariable"
+    },
+    "variableLibrary.VariableReference": {
+      "description": "A variable reference string that specifies the Variable Library and the variable name inside it. Format: `$(/**/_VarLibrary_/_VarName_)` for a Variable Library named VarLibrary and a variable named VarName.",
+      "type": "string"
+    },
+    "common.ErrorParameter": {
+      "description": "A structured parameter providing additional machine-readable context about an error.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The parameter identifier.",
+          "readOnly": true
+        },
+        "value": {
+          "type": "string",
+          "description": "The parameter value.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human-readable description of the parameter's meaning.",
+          "readOnly": true
+        }
+      }
+    }
+  }
+}

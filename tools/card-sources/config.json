@@ -1,0 +1,258 @@
+{
+  "planes": [
+    {
+      "folder": "fabric",
+      "name": "Fabric"
+    },
+    {
+      "folder": "power-bi",
+      "name": "PowerBI"
+    },
+    {
+      "folder": "onelake",
+      "name": "OneLake"
+    },
+    {
+      "folder": "microsoft-graph",
+      "name": "Graph"
+    }
+  ],
+  "layout_file": "../shared/corpus-layout/config.json",
+  "swagger_file": "../shared/swagger/config.json",
+  "evidence_card": "evidence",
+  "documentation_section": "Documentation sources",
+  "sources": {
+    "reference": "^https?://(?:learn|docs)\\.microsoft\\.com/(?:[a-z]{2}-[a-z]{2}/)?rest/api/\\S+$",
+    "documentation": "^https?://(?:learn\\.microsoft\\.com/(?:[a-z]{2}-[a-z]{2}/)?fabric/\\S+|github\\.com/MicrosoftDocs/fabric-docs/blob/[0-9a-f]{40}/\\S+)$",
+    "spec": "^`({authoring}/[^`]+\\.json)` \\(spec record\\)$",
+    "documentation_source": "^fabric-docs/(docs/\\S+\\.md)$",
+    "spec_source": "^{authoring}/\\S+\\.json$"
+  },
+  "url_in_text": "https?://(?:learn|docs)\\.microsoft\\.com/[^\\s`<>\"]+",
+  "url_trailing": "[.,;:]+$",
+  "rulings": {
+    "files": ["tools/rulings/job-tracking-rulings.json", "tools/rulings/value-source-rulings.json"],
+    "fields": ["evidence", "reason", "result_reason"]
+  },
+  "quote_pairs": [
+    [
+      "\"",
+      "\""
+    ],
+    [
+      "“",
+      "”"
+    ]
+  ],
+  "quote_min_words": 3,
+  "shared_run_tokens": 8,
+  "ellipsis": "\\.\\.\\.|…",
+  "list_item": "^\\s*(?:[-*+]|\\d+\\.)\\s",
+  "documentation": {
+    "page_stems": ["{relative}", "{relative}/index"],
+    "root": "docs",
+    "commit": "117562257ca0b91d0b8002314ea1e0288c9b85b9",
+    "url": "https://github.com/MicrosoftDocs/fabric-docs/blob/{commit}/{path}",
+    "page_path": [
+      "^https?://learn\\.microsoft\\.com/(?:[a-z]{2}-[a-z]{2}/)?fabric/([^#?]+?)/?(?:[#?].*)?$",
+      "^https?://github\\.com/MicrosoftDocs/fabric-docs/blob/[0-9a-f]{40}/docs/([^#?]+?)\\.md(?:[#?].*)?$"
+    ]
+  },
+  "headings": {
+    "spec": "`{path}` (spec record)",
+    "documentation": "{url}"
+  },
+  "reference_note": "Linked for reference. No text from this page is reproduced here.",
+  "normalize": {
+    "replace": [
+      [
+        "\\[([^\\]]*)\\]\\([^)]*\\)",
+        "$1"
+      ],
+      [
+        "<[^>]*>",
+        " "
+      ]
+    ],
+    "token": "[\\p{L}\\p{N}]+"
+  },
+  "plain_mask": "`[^`\\n]*`|https?://\\S+",
+  "documentation_min_tokens": 8,
+  "locator": " ({locators})",
+  "sentence_break": "(?<=[.!?])\\s+(?=[A-Z`\"*(])",
+  "locator_item": "`{locator}`",
+  "locator_separator": ", ",
+  "locator_suffix": "^ \\((`(?:{paths}|definitions|parameters|responses)[\\[.][^`]*`(?:, `(?:{paths}|definitions|parameters|responses)[\\[.][^`]*`)*)\\)",
+  "locator_item_pattern": "`((?:{paths}|definitions|parameters|responses)[\\[.][^`]*)`",
+  "fetch": {
+    "agent_header": "user-agent",
+    "concurrency": 4,
+    "user_agent": "card-sources/1.0",
+    "timeout_ms": 30000
+  },
+  "html": {
+    "entities": {"amp": "&", "lt": "<", "gt": ">", "quot": "\"", "apos": "'", "nbsp": " "},
+    "entity_pattern": "&(#x[0-9a-f]+|#\\d+|[a-z]+);",
+    "main": "<main\\b[^>]*>([\\s\\S]*?)</main>",
+    "drop": "<(script|style|svg|nav|button)\\b[\\s\\S]*?</\\1>",
+    "block": "<(?:/?(?:p|li|tr|h[1-6]|div|br|pre|table|td|th))\\b[^>]*>",
+    "tag": "<[^>]+>"
+  },
+  "locator_exact_coverage": 0.9,
+  "annotation_prefix": "x-spotultra-",
+  "sample_id": {
+    "pattern": "(?<![0-9A-Za-z])[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}(?![0-9A-Za-z])",
+    "ignore": [
+      "00000000-0000-0000-0000-000000000000"
+    ]
+  },
+  "vocabulary": {
+    "kind": {
+      "text": "text",
+      "prose": "prose",
+      "statement": "statement",
+      "code": "code",
+      "quote": "quote",
+      "authority": "authority"
+    },
+    "source": {
+      "spec": "spec",
+      "documentation": "documentation",
+      "reference": "reference",
+      "empty": "empty",
+      "unchecked": "unchecked",
+      "unfound": "unfound",
+      "none": "none",
+      "other": "other"
+    },
+    "via": {
+      "inline": "inline",
+      "heading": "heading",
+      "source": "source"
+    },
+    "action": {
+      "none": "none",
+      "rewrite": "rewrite",
+      "review": "review",
+      "attribute_spec": "attribute-spec",
+      "attribute_documentation": "attribute-documentation",
+      "unverified_spec_quote": "unverified-spec-quote",
+      "unverified_authority": "unverified-authority"
+    }
+  },
+  "markdown": {
+    "section": "##",
+    "subsection": "###",
+    "fence": "```",
+    "front_matter": "---",
+    "extension": ".md"
+  },
+  "locator_policy": {
+    "identifier": "^[A-Za-z_$][\\w$]*$",
+    "bracket_depth": 1,
+    "paths_bracket_depth": 2,
+    "preference": [
+      "own",
+      "paths",
+      "other"
+    ],
+    "full_coverage": 1
+  },
+  "report_dimensions": [
+    "plane",
+    "card",
+    "kind",
+    "attribution",
+    "source",
+    "action"
+  ],
+  "cli": {
+    "commands": {
+      "measure": "measure",
+      "attribute": "attribute",
+      "check": "check",
+      "reference": "reference"
+    },
+    "valued": {
+      "--corpus": "corpus",
+      "--docs": "docs",
+      "--reference": "reference",
+      "--operations": "operations",
+      "--out": "out"
+    },
+    "flags": {
+      "--detail": "detail"
+    },
+    "paths": [
+      "corpus",
+      "docs",
+      "reference",
+      "out"
+    ],
+    "all": "all"
+  },
+  "messages": {
+    "usage": "Usage: cli.mjs <{commands}> [options]",
+    "option": "Unknown or incomplete option: {flag}",
+    "output_required": "{out} is required: a file outside the repository",
+    "output_inside": "{out} must be outside the repository",
+    "selection_required": "{operations} is required: a comma-separated list of {plane}/{id}, or {all}",
+    "unknown": "Unknown operation(s): {items}",
+    "dirty": "The working tree has {count} uncommitted change(s), first {first}; commit or stash them before running"
+  },
+  "checks": {
+    "referenceQuotes": "reference-quotes",
+    "referenceIds": "reference-ids",
+    "specQuotes": "spec-quotes",
+    "authorityStatements": "authority-statements",
+    "rulingQuotes": "ruling-quotes"
+  },
+  "diagnostics": {
+    "reference_quote": {
+      "code": "reference_quote",
+      "message": "{kind} attributed to {target}"
+    },
+    "reference_sample_id": {
+      "code": "reference_sample_id",
+      "message": "{id} in a unit attributed to {target}"
+    },
+    "authority_statement_missing": {
+      "code": "authority_statement_missing",
+      "message": "entry {entry} not in {target}"
+    },
+    "spec_quote_missing": {
+      "code": "spec_quote_missing",
+      "message": "not in {path}: {text}"
+    },
+    "spec_locator_unknown": {
+      "code": "spec_locator_unknown",
+      "message": "{locators} not in {path}"
+    },
+    "spec_locator_mismatch": {
+      "code": "spec_locator_mismatch",
+      "message": "not at {locators}: {text}"
+    }
+  },
+  "action_rules": [
+    {"kind": "prose", "source": "reference", "action": "rewrite"},
+    {"kind": "prose", "action": "none"},
+    {"kind": "authority", "source": ["spec", "documentation"], "action": "none"},
+    {"kind": "authority", "action": "unverified_authority"},
+    {"attribution": "spec", "source": "spec", "action": "none"},
+    {"attribution": "spec", "kind": "statement", "action": "none"},
+    {"attribution": "spec", "action": "unverified_spec_quote"},
+    {"attribution": "reference", "source": "spec", "action": "attribute_spec"},
+    {"attribution": "reference", "source": "documentation", "action": "attribute_documentation"},
+    {"attribution": "reference", "kind": "statement", "source": "unchecked", "action": "review"},
+    {"attribution": "reference", "source": "reference", "action": "rewrite"},
+    {"attribution": "reference", "kind": "statement", "action": "none"},
+    {"attribution": "reference", "action": "rewrite"},
+    {"attribution": "documentation", "source": "documentation", "same_document": true, "action": "none"},
+    {"attribution": "documentation", "source": "documentation", "action": "attribute_documentation"},
+    {"attribution": "documentation", "source": "spec", "action": "attribute_spec"},
+    {"attribution": "documentation", "source": ["reference", "unchecked", "unfound"], "action": "review"},
+    {"attribution": "documentation", "action": "none"},
+    {"source": "reference", "action": "rewrite"},
+    {"action": "none"}
+  ]
+}

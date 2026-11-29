@@ -1,0 +1,150 @@
+# operation-contract.json
+
+The executable description of one REST operation: where it is sent, every request input, every response the service can return and how the call completes. Spotultra MCP builds and validates requests, and reads responses, from this file together with the enums it names.
+
+Location: `{plane}/{id}/operation-contract/operation-contract.json`, one per operation (1,224). A retired operation (see [index.md](index.md)) keeps its contract byte for byte as it was last live, as the record of what Microsoft published; the format does not change for it. Maintained by `tools/update-operations` (see [CONTRIBUTING.md](../../CONTRIBUTING.md)) and edited by hand where it needs judgement; not a derived file.
+
+## Top-level keys
+
+| Key | Type | Present | Meaning |
+| --- | --- | --- | --- |
+| `document` | string | always | `"operation-contract"`. |
+| `plane` | string | always | `Fabric`, `PowerBI`, `OneLake` or `Graph` (in-file spelling). |
+| `spotultra_id` | string | always | The operation number; equals the folder name. |
+| `operation` | string | always | The source spec's operation name (`Datasets_DeleteDataset`). 1,165 distinct: 39 names are used by more than one operation. |
+| `method` | string | always | `GET` 487, `POST` 423, `DELETE` 126, `PATCH` 121, `PUT` 50, `HEAD` 14. |
+| `path` | string | always | Path template with `{name}` placeholders; never a query string. |
+| `host` | string | always | `api.fabric.microsoft.com` (Fabric), `api.powerbi.com` (Power BI), `graph.microsoft.com` (the 3 Graph directory lists), `api.onelake.fabric.microsoft.com` (63 OneLake) or `onelake.table.fabric.microsoft.com` (19 OneLake). |
+| `execution_identity` | string | always | Which identity may call it: `either` 972, `delegated_only` 243, `application_only` 6. |
+| `effect` | string | 66, all `POST` | `"read"`: a POST that changes nothing. Absent means GET and HEAD are reads and everything else is a write. |
+| `path_parameters` | object | 1,133 | `{members: [request member]}`. Members appear in the order of the placeholders in `path`. |
+| `query_parameters` | object | 432 | `{members: [request member]}`. |
+| `header_parameters` | object | 69 | `{members: [request member]}`. |
+| `body` | object | 442 | The request body; see below. |
+| `response` | object | always | `{variants: [response variant]}`. |
+| `concurrency` | object | 4 | ETag handling: `kind` (`etag`), `read` (the operation that supplies the ETag: `plane`, `spotultra_id`, `bindings[{from, to}]`, `etag{source, name}`) and `apply` (`location` `header`, `name` `If-Match`). |
+
+Top-level keys always appear in this order: `document`, `plane`, `spotultra_id`, `operation`, `method`, `path`, `host`, `execution_identity`, `effect`, `path_parameters`, `query_parameters`, `header_parameters`, `body`, `response`, `concurrency`.
+
+## Request member
+
+Used in the three parameter sections, in `body.members`, and nested under `items` and `members`.
+
+| Key | Type | Meaning |
+| --- | --- | --- |
+| `name` | string | Member name. Nested object members of the body are flattened into dotted names (`connectionDetails.path`); 942 of 1,874 body members are dotted. |
+| `type` | string | `string`, `integer`, `number`, `boolean`, `array` or `object`. |
+| `required` | boolean | Whether the member must be sent. Every path parameter is required. |
+| `format` | string | `uuid`, `date`, `date-time`, `date-time-rfc7231`, `uri`, `byte`, `int32`, `int64`, `double` or `string`. |
+| `enum_ref` | integer | The enum (`enum/{n}/enum.json`) that lists its values. |
+| `fixed_value` | string | The only value; the caller does not choose it. 135 members, all OneLake query and header parameters (`x-ms-version`, `comp`, `restype` …). |
+| `items` | object | For arrays: the element, with `type`, `format`, `enum_ref`, `members`, `items`, `min_length`. |
+| `members` | array | Nested members of an object (10 occurrences; usually flattened instead). |
+| `minimum`, `maximum`, `max_length`, `min_items`, `max_items`, `pattern` | number or string | Constraints. |
+| `recursive` | boolean | The member's type refers to itself. |
+| `sensitivity` | object | `{kind: "credential", when: "always" \| "uri_has_userinfo_or_query"}`: the value is a secret. |
+| `credential_input` | object | `{mode, max_decoded_bytes, sql_token?}`. `mode` `opaque_binding`: the value is supplied through a credential binding, or is a value that carries no secret, not typed in (a required member). `mode` `sql_token`: the member takes only the signed-in user's Azure SQL access token, which the consumer fills in when the request is sent; the client never supplies a value (`sql_token` is then required, and the member may be optional and inside an array's elements, one level deep). `sql_token` on either mode declares that the consumer may fill the signed-in user's Azure SQL access token into the member: `encoding` `token` (the member's value is the token) or `json_text` (the member's value is the JSON text of `template`, an object holding the string `{sql_token}` exactly once where the token goes); `sets` (`[{member, value}]`, members of the same object or array element the consumer sends with exactly those values in the same request, refusing other values); `absent` (members of the same object or array element that must be left out); `present` (members of the same object or array element that must be given). Today: `power-bi/127` `credentialDetails.credentials` (on `opaque_binding`); `power-bi/4`, `144`, `148`, `173`, `199`, `208` `identities[].identityBlob.value`; `power-bi/4` `datasourceIdentities[].identityBlob`; `power-bi/207`, `280` `powerBIReportConfiguration.identities[].identityBlob.value` (with `absent: ["username"]`) and `paginatedReportConfiguration.identities[].identityBlob.value` (with `present: ["username"]`). These declarations are hand-made contract details: the spec copies carry no annotation for them, since the definitions they sit in are shared with operations or report kinds that do not take the token, and `tools/update-operations` keeps them on refresh. |
+
+## body
+
+| Key | Type | Meaning |
+| --- | --- | --- |
+| `required` | boolean | Whether a body must be sent (427 true, 15 false). |
+| `root` | object | The body's root type: `object` 427, `binary` 7, `string` 6, `array` 2, with `format` and `items` where needed. |
+| `additional_properties_allowed` | boolean | Always `false`. |
+| `members` | array | Request members of an object body (427). |
+| `discriminators` | array | Branches selected by a member value: `path`, `ownership` (`person_owned` 80, `derived` 9), `derived_value` (for `derived`: `ById` or `json`), `scope` (for a discriminator inside a branch: `{path, values}`, the enclosing discriminator, listed earlier, and the values whose branch holds this one), `branches[{value, members, required}]`. |
+| `required_wrappers` | array | `{path, when}`: a member that must be sent, an object even when empty; `when` is `always` or `parent_present` (whenever the object that holds it is present, in each array element on its own). |
+| `member_groups` | array | `{members, choose}`: sibling members of which a request sends exactly one (`choose` `exactly_one`, the only value), wherever their parent object is present. Written only where the operation's own text states the rule, as an `x-spotultra-member-groups` annotation on the operation in its spec copy; 1 operation (`fabric/568`, `definition` or `creationPayload`). |
+| `inline_binary` | object | `{content_type, input_encoding: "base64", max_decoded_bytes}` for a binary body passed inline (3). `max_decoded_bytes` is the largest size Microsoft's source states for the content, in bytes; it is absent where the source states none (1), and the service then decides. |
+| `inline_multipart_file` | object | A multipart file part: `part_name`, `content_type`, `input_encoding`, `max_decoded_bytes` (as for `inline_binary`), `filename_policy{allowed_exact_names, allowed_suffixes}` (1). |
+| `wire_format`, `media_type` | string | `xml` and `application/xml` for the 4 XML bodies. |
+
+## Response variant
+
+One per HTTP status the operation can return successfully (1,441 variants), plus, on a read that a write precondition names, one `absent` variant for the answer that means the resource does not exist (1: `fabric/358`).
+
+| Key | Type | Meaning |
+| --- | --- | --- |
+| `status` | integer | `200`, `201`, `202`, `204` or `206`; `404` for an `absent` variant. |
+| `lifecycle` | object | How the call completes. `kind`: `terminal` (done; 1,203; it may carry `continuation{header, to}`, below; 3), `fabric_core_lro` (Fabric long-running operation, with `result_status` 200 or 201; 203), `accepted_untrackable` (accepted with no way to follow it; 6), `accepted_with_reconciliation_read` (followed by reading another operation: `read`, or `reads` for candidates, each with `plane`, `spotultra_id`, `target{kind, header, retry_after_header}`, `bindings[{from, to}]`, `completion{path, pending_values, succeeded_values, failed_values}` and, in `reads`, `disposition`; 29). A binding's `from` may name a member of the accepted response body (`response:id`) or one of its headers (`response_header:x-ms-request-id`). A `read` without `target` is composed from its `bindings` alone and may carry `result{plane, spotultra_id, bindings}`: the read that fetches the outcome once `completion` reports success, its `bindings` taking the status read's own request inputs (`path:exportId`; `power-bi/207`, `power-bi/280`, `power-bi/61`). A `target` with `origin` `contracted` takes the `Location` header only as a statement of the read's path: its scope and identifier must agree with the bindings, its host must be the read's own or one the MCP's provider settings allow, and the read is sent to the read's contracted host (`power-bi/111`, `power-bi/184`). `pending_values` and `failed_values` may be empty; `succeeded_values` may not. A variant of a status read whose lifecycle reads that same operation is a pending answer, whatever its body says (the `202` of `power-bi/113`, `186`, `212` and `284`). It may stand on any success status: the `201` of `fabric/429`, whose endpoint is still provisioning, and the `200` of `power-bi/195` and `249`. `completion.path` names a body member (`response:status`) or a response header of the read (`response_header:x-ms-copy-status`). A `read` may carry `initial`, the place in the first answer that may already give that state (a succeeded or failed value there settles the outcome with no read), and `match{from, to}`, a value of the first answer that the read's answer must repeat before its state counts (the copy id of `onelake/18`, read through `onelake/44`). The linked read is a GET or a HEAD. A `terminal` answer with `continuation` is complete only when the named response header is absent; with it the request succeeded, the action is unfinished and the same operation is sent again with the token in the input `to` names (`onelake/42`, `onelake/57`). Where these lifecycles come from is described below the table, `absent` (the resource does not exist: only on a GET, with `error_codes`, the service error codes that mean it, matched among the codes the error body carries, never a code also given when something else is missing; the variant has no other key; a write precondition that reads the operation then sends the write without `If-Match`, and a plain call still reports an error; 1). |
+| `root` | object | Root type of the body: `object`, `binary`, `string` or `array`. Absent when the source declares no body: that is not a statement that the service sends none, and Spotultra MCP sets a body that arrives aside. Where the service is known to send no body, the MCP's wire policy says so (`response_body` `none`). |
+| `members` | array | Response members: `name`, `type`, `always_present`, and optionally `format`, `enum_ref`, `items`, `members`, `recursive`, `nullable`, `name_semantics` (`literal`), `aliases`, `coercion`, `sensitivity` and constraints. Nested members are flattened into dotted names like request members. `coercion` states that the service may also write the member as a string: `canonical_base10_integer_string` on an `integer` (a base-10 integer), `canonical_boolean_string` on a `boolean` (`true` or `false`). `aliases` lists other names the service uses for the member. |
+| `pagination` | object | How to read further pages: `collection_path`, `continuation_token_path`, `continuation_uri_path`, and `token_query_parameter` or `token_body_member`; rarely `continuation_mode`, `token_transform`. 161 variants. |
+| `discriminators` | array | As for the body, with `ownership` always `derived`; branches may carry `member_types[{path, type}]`. |
+| `headers` | object | `{members: [{name, type, always_present, format?, additional_properties_type?}]}`. |
+| `nullable_containers` | array of string | Response containers that may be `null`. |
+| `result_collection` | object | `{collection_path}`: the array that holds the result records. |
+| `private_artifact_output` | object | The body is a file: `maximum_bytes`, `allowed_media_types`, `logical_filename`. |
+| `wire_format`, `media_type` | string | `xml` and `application/xml` for 6 XML responses. |
+
+Request and response members address each other as `{section}:{name}` (`path:workspaceId`, `query:jobType`, `response:status`, `location:query:jobType` for a value taken from a `Location` header, `response:id` for a value taken from the accepted response body).
+
+Where a success answer's lifecycle comes from:
+
+- `x-spotultra-tracking` on the spec copy's operation: an object keyed by status (`"202"`, `"200"`, `"201"`), each value the lifecycle exactly as the contract carries it. The contract generator copies it into that status's variant. `node tools/job-tracking/cli.mjs build` writes it from `tools/rulings/job-tracking-rulings.json`; it is never written by hand.
+- `x-spotultra-reconciliation-reads` on the spec copy's `202` response, for the 12 Fabric job runs: a list of the reads that follow the job (`target_plane`, `target_method` and `target_path` naming the read, `bindings`, `disposition`, `completion`, and the `location_host`, `location_template` and `location_query` of the `Location`). The contract keeps its `read` (one entry) or `reads` (several), and `job-tracking check` requires it to name the same operations with the same `bindings`, `completion` and, in `reads`, `disposition`.
+- An upstream long-running flag (`x-ms-long-running-operation`, `x-ms-fabric-sdk-long-running-operation`) gives `fabric_core_lro` on the `202`; any other `202` is `accepted_untrackable`, and any other status `terminal`.
+
+## Invariants
+
+All of these hold today. `tools/check-corpus` enforces those that name a check.
+
+- `plane` and `spotultra_id` match the folder; `document` is `operation-contract` (check `documents`).
+- `path` has no `?`. The placeholders in `path` are exactly the `path_parameters` members, in order (check `contract-path`).
+- `effect` appears only on `POST`.
+- A Fabric `beta` or `preview` query member (80 operations, all booleans) has no `fixed_value`. Where it is required (77 operations), the value the operation needs is fixed by the `?{flag}={value}` that ends its cards' front matter `path` (see [cards.md](cards.md)). In 3 it is an optional `beta` member that the caller sets, with no flag in the front matter `path`: `fabric/32`, `fabric/317` and `fabric/827`.
+- `method`, `path` and `plane` equal the operation's `routing-index.json` entry.
+- `operation` and `execution_identity` equal the ones in `execution-identity.json` (check `execution-identity`).
+- Every `enum_ref` names an existing enum whose `type` equals the referencing member's `type` (check `enum-refs`).
+- Cross-operation references (`concurrency.read`, `lifecycle.read`, `lifecycle.reads[]`) name existing operations.
+
+## What the MCP does with it
+
+- **Catalog** (`packages/servers/api-operations/src/catalog/entry.ts`): when the server starts, parses every contract as JSON and keeps `plane`, `operation`, `method`, `path`, `host`, `execution_identity`, `effect` and the query members' `name` and `type`, plus the SHA-256 of the file (`contract_sha256`, shown as `operation_sha256`). `effect` and `method` decide whether the operation is a read or a write; writes must be composed before they are sent. A contract that is not valid JSON fails catalog creation, which refuses an install or update.
+- **Loader** (`packages/servers/api-operations/src/contracts/loader/document.ts`): every time an operation is described, given a form, composed, sent or called, the contract is loaded strictly. `document` must equal `operation-contract` exactly (`packages/servers/api-operations/config/shared/contract.json`). Every object has a closed key set (`packages/servers/api-operations/config/contracts/grammar.json`), and vocabularies such as `execution_identity` and member `type` are closed lists. Any other version, key or value fails that one operation with `operation_contract_invalid`.
+- **Resolver** (`packages/servers/api-operations/src/execution/resolve.ts`): refuses the operation when the file's SHA-256 differs from the one read at startup (`operation_contract_changed`), when `plane` does not match the provider table in `config/execution/settings.json` (`operation_catalog_invalid`), or when `https://{host}{path}` is not on that plane's allowed origins (`operation_endpoint_refused`). It then reads every enum the contract names.
+- `operation_describe` returns the whole contract as parsed JSON.
+- Size limit: 1 MiB per file (`config/shared/limits.json`). The largest today is `power-bi/63`, 57,546 bytes.
+
+## Example
+
+`power-bi/92/operation-contract/operation-contract.json`, complete:
+
+```json
+{
+  "document": "operation-contract",
+  "plane": "PowerBI",
+  "spotultra_id": "92",
+  "operation": "Datasets_DeleteDataset",
+  "method": "DELETE",
+  "path": "/v1.0/myorg/datasets/{datasetId}",
+  "host": "api.powerbi.com",
+  "execution_identity": "delegated_only",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "datasetId",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        }
+      }
+    ]
+  }
+}
+```
+
+## Open questions
+
+- `operation` is not an identifier: 39 names are used by more than one operation (`Workspaces_ListWorkspaces` is both `fabric/105`, the admin list, and `fabric/106`, the caller's list).
+- Naming is not uniform: most names are `Group_Action`, 69 Fabric names end in `_(beta)` or `_(preview)`, and `power-bi/289` and `power-bi/290` use a generated name, `api.powerbi.com.power-bi.datasets.executedaxqueries`.
+- The meaning of each key here comes from the key names, the corpus values and the MCP loader. There is no separate written specification of this format, and the MCP grammar in `config/contracts/grammar.json` is the only list of allowed keys.

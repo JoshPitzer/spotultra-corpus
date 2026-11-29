@@ -1,0 +1,421 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — spark / spark-settings",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for spark-settings operations in the spark API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/workspaces/{workspaceId}/spark/settings": {
+      "get": {
+        "tags": [
+          "WorkspaceSettings"
+        ],
+        "summary": "Get workspace spark settings.",
+        "description": "## Permissions\n\nThe caller must have *viewer* or higher workspace role. \n\n## Required Delegated Scopes \n\nWorkspace.Read.All or Workspace.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "operationId": "WorkspaceSettings_GetSparkSettings",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "description": "The workspace ID.",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/spark.WorkspaceSparkSettings"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* UnknownError - An error occurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get",
+        "x-spotultra-spotultra-id": "602",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/spark/settings"
+      },
+      "patch": {
+        "tags": [
+          "WorkspaceSettings"
+        ],
+        "summary": "Update workspace spark settings.",
+        "description": "## Permissions\n\nThe caller must have *admin* workspace role.\n\n## Required Delegated Scopes \n\nWorkspace.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "operationId": "WorkspaceSettings_UpdateSparkSettings",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "description": "The workspace ID.",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "updateWorkspaceSettingsRequest",
+            "in": "body",
+            "description": "Update workspace Spark settings request payload.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/spark.UpdateWorkspaceSparkSettingsRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/spark.WorkspaceSparkSettings"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* UnknownError - An error occurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "update",
+        "x-spotultra-spotultra-id": "603",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/spark/settings"
+      }
+    }
+  },
+  "definitions": {
+    "spark.WorkspaceSparkSettings": {
+      "type": "object",
+      "description": "Workspace Spark settings.",
+      "properties": {
+        "automaticLog": {
+          "$ref": "#/definitions/spark.AutomaticLogProperties"
+        },
+        "highConcurrency": {
+          "$ref": "#/definitions/spark.HighConcurrencyProperties"
+        },
+        "pool": {
+          "$ref": "#/definitions/spark.PoolProperties"
+        },
+        "environment": {
+          "$ref": "#/definitions/spark.EnvironmentProperties"
+        },
+        "job": {
+          "$ref": "#/definitions/spark.SparkJobsProperties"
+        }
+      }
+    },
+    "spark.AutomaticLogProperties": {
+      "description": "Automatic Log Properties.",
+      "required": [
+        "enabled"
+      ],
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "The status of the automatic log. False - Disabled, true - Enabled."
+        }
+      }
+    },
+    "spark.HighConcurrencyProperties": {
+      "description": "High Concurrency Properties.",
+      "type": "object",
+      "properties": {
+        "notebookInteractiveRunEnabled": {
+          "type": "boolean",
+          "description": "The status of the high concurrency for notebook interactive run. False - Disabled, true - Enabled."
+        },
+        "notebookPipelineRunEnabled": {
+          "type": "boolean",
+          "description": "The status of the high concurrency for notebook pipeline run. False - Disabled, true - Enabled."
+        }
+      }
+    },
+    "spark.PoolProperties": {
+      "type": "object",
+      "description": "Properties of a pool",
+      "properties": {
+        "customizeComputeEnabled": {
+          "description": "Customize compute configurations for items. False - Disabled, true - Enabled.",
+          "type": "boolean"
+        },
+        "defaultPool": {
+          "$ref": "#/definitions/spark_definitions.InstancePool"
+        },
+        "starterPool": {
+          "$ref": "#/definitions/spark.StarterPoolProperties"
+        }
+      }
+    },
+    "spark_definitions.InstancePool": {
+      "type": "object",
+      "description": "The instance pool.",
+      "properties": {
+        "name": {
+          "description": "Instance pool name.",
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/definitions/spark_definitions.CustomPoolType"
+        },
+        "id": {
+          "format": "uuid",
+          "description": "Instance pool ID.",
+          "type": "string"
+        },
+        "maxClustersToHydrateLimit": {
+          "description": "Server-computed upper bound for the live pool `maxClustersToHydrate` setting, determined by the capacity size associated with this pool.",
+          "format": "int32",
+          "type": "integer",
+          "readOnly": true
+        }
+      }
+    },
+    "spark_definitions.CustomPoolType": {
+      "type": "string",
+      "description": "Custom pool type. Additional `CustomPoolType` types may be added over time.",
+      "enum": [
+        "Workspace",
+        "Capacity"
+      ],
+      "x-ms-enum": {
+        "name": "CustomPoolType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Workspace",
+            "description": "Workspace level custom pool"
+          },
+          {
+            "value": "Capacity",
+            "description": "Capacity level custom pool"
+          }
+        ]
+      }
+    },
+    "spark.StarterPoolProperties": {
+      "description": "Custom starter pool.",
+      "type": "object",
+      "properties": {
+        "maxNodeCount": {
+          "format": "int32",
+          "description": "The maximum node count.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxExecutors": {
+          "format": "int32",
+          "description": "The maximum executors count.",
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "spark.EnvironmentProperties": {
+      "description": "Properties of an environment.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The name of the default environment. Empty string indicated there is no workspace default environment.",
+          "type": "string"
+        },
+        "runtimeVersion": {
+          "description": "[Runtime](/fabric/data-engineering/runtime) version. For example: 1.3",
+          "type": "string"
+        }
+      }
+    },
+    "spark.SparkJobsProperties": {
+      "description": "Properties of a Spark job.",
+      "type": "object",
+      "properties": {
+        "conservativeJobAdmissionEnabled": {
+          "description": "Reserve maximum cores for active Spark jobs. When this setting is enabled, your Fabric capacity reserves the maximum number of cores needed for active Spark jobs, ensuring job reliability by making sure that cores are available if a job scales up. When this setting is disabled, jobs are started based on the minimum number of cores needed, letting more jobs run at the same time. For more information see [job admission and management](/fabric/data-engineering/job-admission-management). False - Disabled, true - Enabled.",
+          "type": "boolean"
+        },
+        "sessionTimeoutInMinutes": {
+          "description": "Time to terminate inactive Spark sessions. The maximum is 14 days.",
+          "format": "int32",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20160
+        }
+      }
+    },
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "$ref": "#/definitions/common.ErrorRelatedResource"
+        },
+        "parameters": {
+          "description": "Structured parameters providing additional machine-readable context about the error.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorParameter"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "spark.UpdateWorkspaceSparkSettingsRequest": {
+      "type": "object",
+      "description": "Update workspace Spark settings request payload.",
+      "properties": {
+        "automaticLog": {
+          "$ref": "#/definitions/spark.AutomaticLogProperties"
+        },
+        "highConcurrency": {
+          "$ref": "#/definitions/spark.HighConcurrencyProperties"
+        },
+        "pool": {
+          "$ref": "#/definitions/spark.PoolProperties"
+        },
+        "environment": {
+          "$ref": "#/definitions/spark.EnvironmentProperties"
+        },
+        "job": {
+          "$ref": "#/definitions/spark.SparkJobsProperties"
+        }
+      }
+    },
+    "common.ErrorParameter": {
+      "description": "A structured parameter providing additional machine-readable context about an error.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The parameter identifier.",
+          "readOnly": true
+        },
+        "value": {
+          "type": "string",
+          "description": "The parameter value.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human-readable description of the parameter's meaning.",
+          "readOnly": true
+        }
+      }
+    }
+  }
+}

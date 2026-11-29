@@ -1,0 +1,168 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "9",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "tenant",
+      "paging": {
+        "by": "none"
+      },
+      "show": [
+        "response:value[].displayName"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].displayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].admins[]",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].sku",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].state",
+          "compare": "fixed_values",
+          "enum_ref": 169,
+          "meanings": {
+            "Invalid": [
+              "capacity can't be used"
+            ],
+            "NotActivated": [
+              "Unsupported"
+            ],
+            "PreSuspended": [
+              "Unsupported"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].capacityUserAccessRight",
+          "compare": "fixed_values",
+          "enum_ref": 168,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].region",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].tenantKeyId",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/54",
+            "collection": "/v1.0/myorg/admin/tenantKeys",
+            "scope": "tenant",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].name",
+            "match_on": [
+              "response:value[].name"
+            ],
+            "paging": {
+              "by": "none"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].tenantKey.id",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/54",
+            "collection": "/v1.0/myorg/admin/tenantKeys",
+            "scope": "tenant",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].name",
+            "match_on": [
+              "response:value[].name"
+            ],
+            "paging": {
+              "by": "none"
+            },
+            "basis": "ruling:CR-TENANT-KEY"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].tenantKey.name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].tenantKey.isDefault",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].tenantKey.createdAt",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].tenantKey.updatedAt",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].id",
+          "compare": "child_list",
+          "child": {
+            "operation": "fabric/4",
+            "records": "response:value[]",
+            "context": [
+              {
+                "input": "path_parameters:capacityId",
+                "from_member": "response:value[].id"
+              }
+            ]
+          },
+          "applied": "after-reading",
+          "basis": "rule:child-list"
+        },
+        {
+          "member": "response:value[].id",
+          "compare": "child_list",
+          "child": {
+            "operation": "power-bi/16",
+            "records": "response:value[]",
+            "context": [
+              {
+                "input": "path_parameters:capacityId",
+                "from_member": "response:value[].id"
+              }
+            ]
+          },
+          "applied": "after-reading",
+          "basis": "rule:child-list"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "query_parameters:$expand",
+      "required": false,
+      "kind": "option",
+      "basis": "ruling:N-Q-OPTIONS",
+      "reason": "Expansion, filtering, selection, ordering, result limits, definition format and included extras shape what this call returns; the caller chooses them from the goal. No operation supplies them."
+    }
+  ]
+}

@@ -1,0 +1,258 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "309",
+  "rules": "value-source-rules.json",
+  "choices": [
+    {
+      "at": "body:items[]",
+      "choose": "at_least_one",
+      "applies": "always",
+      "selected_by": "presence",
+      "branches": [
+        {
+          "name": "objectId",
+          "members": [
+            "body:items[].objectId"
+          ],
+          "required": [
+            "body:items[].objectId"
+          ]
+        },
+        {
+          "name": "logicalId",
+          "members": [
+            "body:items[].logicalId"
+          ],
+          "required": [
+            "body:items[].logicalId"
+          ]
+        }
+      ],
+      "basis": "ruling:CH-GIT-ITEM-IDENTIFIER",
+      "reason": "The source schema gitIntegration.ItemIdentifier says 'At least one of the properties must be defined': the object id, or the logical id when the object id is not available."
+    },
+    {
+      "at": "body:itemsWithFileSelection[]",
+      "choose": "at_least_one",
+      "applies": "always",
+      "selected_by": "presence",
+      "branches": [
+        {
+          "name": "objectId",
+          "members": [
+            "body:itemsWithFileSelection[].objectId"
+          ],
+          "required": [
+            "body:itemsWithFileSelection[].objectId"
+          ]
+        },
+        {
+          "name": "logicalId",
+          "members": [
+            "body:itemsWithFileSelection[].logicalId"
+          ],
+          "required": [
+            "body:itemsWithFileSelection[].logicalId"
+          ]
+        }
+      ],
+      "basis": "ruling:CH-GIT-FILE-ITEM-IDENTIFIER",
+      "reason": "The source schema gitIntegration.ItemIdentifierWithFileSelection extends gitIntegration.ItemIdentifier, which says 'At least one of the properties must be defined': the object id, or the logical id when the object id is not available."
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:mode",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 66
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:workspaceHead",
+      "required": false,
+      "kind": "runtime",
+      "source": {
+        "handled_by": "git-status",
+        "produced_by": "fabric/316",
+        "returns": "response:workspaceHead",
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ]
+      },
+      "basis": "ruling:M-GIT-HEAD",
+      "reason": "The workspace head is the current Git state of the workspace, read from its Git status just before the commit; it guards the commit like a precondition."
+    },
+    {
+      "member": "body:comment",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:items[].objectId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/316",
+        "collection": "/v1/workspaces/{workspaceId}/git/status",
+        "scope": "caller",
+        "records": "response:changes[]",
+        "identity": "response:changes[].itemMetadata.itemIdentifier.objectId",
+        "name": "response:changes[].itemMetadata.displayName",
+        "match_on": [
+          "response:changes[].itemMetadata.displayName"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ]
+      },
+      "basis": "ruling:M-FABRIC-309-OBJECT",
+      "reason": "A selective commit names changed items; the workspace Git status lists each change with its object id (approved ruling R-6).",
+      "many": {
+        "element": "each items[] element's objectId",
+        "fill": "either"
+      }
+    },
+    {
+      "member": "body:items[].logicalId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/316",
+        "collection": "/v1/workspaces/{workspaceId}/git/status",
+        "scope": "caller",
+        "records": "response:changes[]",
+        "identity": "response:changes[].itemMetadata.itemIdentifier.logicalId",
+        "name": "response:changes[].itemMetadata.displayName",
+        "match_on": [
+          "response:changes[].itemMetadata.displayName"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ]
+      },
+      "basis": "ruling:M-FABRIC-309-LOGICAL",
+      "reason": "A selective commit names changed items; the workspace Git status lists each change with its logical id (approved ruling R-6). A change carries an object id, a logical id or both ('At least one of the properties must be defined'), so either identifies the same change.",
+      "many": {
+        "element": "each items[] element's logicalId",
+        "fill": "either"
+      }
+    },
+    {
+      "member": "body:itemsWithFileSelection[].selectedFiles",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:itemsWithFileSelection[].objectId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/316",
+        "collection": "/v1/workspaces/{workspaceId}/git/status",
+        "scope": "caller",
+        "records": "response:changes[]",
+        "identity": "response:changes[].itemMetadata.itemIdentifier.objectId",
+        "name": "response:changes[].itemMetadata.displayName",
+        "match_on": [
+          "response:changes[].itemMetadata.displayName"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ]
+      },
+      "basis": "ruling:M-FABRIC-309-FILE-OBJECT",
+      "reason": "A file-level selective commit names changed items with the same identifier as a selective commit: the source schema gitIntegration.ItemIdentifierWithFileSelection is gitIntegration.ItemIdentifier plus selectedFiles. The workspace Git status lists each change with its object id, as for M-FABRIC-309-OBJECT.",
+      "many": {
+        "element": "each itemsWithFileSelection[] element's objectId",
+        "fill": "either"
+      }
+    },
+    {
+      "member": "body:itemsWithFileSelection[].logicalId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/316",
+        "collection": "/v1/workspaces/{workspaceId}/git/status",
+        "scope": "caller",
+        "records": "response:changes[]",
+        "identity": "response:changes[].itemMetadata.itemIdentifier.logicalId",
+        "name": "response:changes[].itemMetadata.displayName",
+        "match_on": [
+          "response:changes[].itemMetadata.displayName"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ]
+      },
+      "basis": "ruling:M-FABRIC-309-FILE-LOGICAL",
+      "reason": "A file-level selective commit names changed items with the same identifier as a selective commit: the source schema gitIntegration.ItemIdentifierWithFileSelection is gitIntegration.ItemIdentifier plus selectedFiles. The workspace Git status lists each change with its logical id, as for M-FABRIC-309-LOGICAL.",
+      "many": {
+        "element": "each itemsWithFileSelection[] element's logicalId",
+        "fill": "either"
+      }
+    }
+  ]
+}

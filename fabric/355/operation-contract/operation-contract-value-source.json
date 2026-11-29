@@ -1,0 +1,240 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "355",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:itemId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/343",
+        "collection": "/v1/workspaces/{workspaceId}/items",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "select_by": [
+          {
+            "member": "response:value[].type",
+            "enum_ref": 8,
+            "filter": "query_parameters:type"
+          }
+        ],
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/344",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "query_parameters:dataAccessRoleConflictPolicy",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 88
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "query_parameters:preview",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:name",
+      "required": true,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "Must start with a letter and may contain only letters and digits."
+      }
+    },
+    {
+      "member": "body:kind",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 295
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:decisionRules[].effect",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 294
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:decisionRules[].permission[].attributeName",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 225
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:decisionRules[].permission[].attributeValueIncludedIn",
+      "required": true,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "When `attributeName` is `Path`, `attributeValueIncludedIn` must specify the location of the resource being accessed, such as \"Tables/Table1\"."
+      }
+    },
+    {
+      "member": "body:decisionRules[].constraints.columns[].tablePath",
+      "required": false,
+      "kind": "person",
+      "existing": "onelake-path",
+      "basis": "ruling:M-EXISTING-ONELAKE-PATH",
+      "reason": "The value names an existing OneLake file, folder or table location. No corpus operation lists OneLake paths, so no list can confirm it; the person states it exactly, and it is never composed or guessed.",
+      "form": {
+        "evidence": "This should be in the form of `/Tables/{optionalSchema}/{tableName}`.",
+        "named": "onelake-item-path"
+      }
+    },
+    {
+      "member": "body:decisionRules[].constraints.columns[].columnNames",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:decisionRules[].constraints.columns[].columnEffect",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 294
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:decisionRules[].constraints.columns[].columnAction",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 296,
+        "applies_to": "items"
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:decisionRules[].constraints.rows[].tablePath",
+      "required": false,
+      "kind": "person",
+      "existing": "onelake-path",
+      "basis": "ruling:M-EXISTING-ONELAKE-PATH",
+      "reason": "The value names an existing OneLake file, folder or table location. No corpus operation lists OneLake paths, so no list can confirm it; the person states it exactly, and it is never composed or guessed.",
+      "form": {
+        "evidence": "This should be in the form of `/Tables/{optionalSchema}/{tableName}`.",
+        "named": "onelake-item-path"
+      }
+    },
+    {
+      "member": "body:decisionRules[].constraints.rows[].value",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:members.fabricItemMembers[].itemAccess",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 266,
+        "applies_to": "items"
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:members.fabricItemMembers[].sourcePath",
+      "required": false,
+      "kind": "person",
+      "existing": "onelake-path",
+      "basis": "ruling:M-EXISTING-ONELAKE-PATH",
+      "reason": "The value names an existing OneLake file, folder or table location. No corpus operation lists OneLake paths, so no list can confirm it; the person states it exactly, and it is never composed or guessed."
+    },
+    {
+      "member": "body:members.microsoftEntraMembers[].tenantId",
+      "required": false,
+      "kind": "gap",
+      "gap": "external:microsoft-entra",
+      "basis": "ruling:N-B-ENTRA",
+      "reason": "The value is a Microsoft Entra object, application, tenant or principal id. Entra directory objects are not owned by any operation in this corpus, and none of these inputs accepts a sign-in name instead."
+    },
+    {
+      "member": "body:members.microsoftEntraMembers[].objectId",
+      "required": false,
+      "kind": "gap",
+      "gap": "external:microsoft-entra",
+      "basis": "ruling:R-ENTRA-MEMBER",
+      "reason": "The value is the object id of a Microsoft Entra user, group or service principal, and the member has no sibling that says which kind, so no one directory list can be named for it. Entra directory objects are not owned by any Fabric, Power BI or OneLake operation."
+    }
+  ]
+}

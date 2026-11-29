@@ -1,0 +1,134 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "277",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:reportId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/273",
+        "collection": "/v1.0/myorg/reports",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].format",
+          "response:value[].webUrl",
+          "response:value[].embedUrl"
+        ],
+        "paging": {
+          "by": "none"
+        }
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:gatewayObjectId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/121",
+        "collection": "/v1.0/myorg/gateways",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].type",
+          "response:value[].gatewayStatus"
+        ],
+        "paging": {
+          "by": "none"
+        }
+      },
+      "basis": "ruling:R-PBI-GATEWAY",
+      "reason": "A gateway object id identifies a gateway; the gateways collection is its owning list."
+    },
+    {
+      "member": "body:bindDetails[].dataSourceName",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/283",
+        "collection": "/v1.0/myorg/reports/{reportId}/datasources",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].name",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].datasourceType",
+          "response:value[].connectionDetails.server",
+          "response:value[].connectionDetails.database",
+          "response:value[].connectionDetails.url",
+          "response:value[].connectionDetails.path",
+          "response:value[].connectionDetails.kind",
+          "response:value[].connectionDetails.account",
+          "response:value[].connectionDetails.domain",
+          "response:value[].connectionDetails.emailAddress",
+          "response:value[].connectionDetails.loginServer",
+          "response:value[].connectionDetails.classInfo"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:reportId",
+            "from": "path_parameters:reportId"
+          }
+        ]
+      },
+      "basis": "ruling:M-RDL-BIND-DATASOURCE-277",
+      "reason": "The bind detail names a data source of the paginated report itself ('Name of the data source in the paginated report', RdlBindDetail); the report's data sources list returns each name.",
+      "many": {
+        "element": "each bindDetails[] element's dataSourceName",
+        "fill": "either"
+      }
+    },
+    {
+      "member": "body:bindDetails[].dataSourceObjectId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/123",
+        "collection": "/v1.0/myorg/gateways/{gatewayId}/datasources",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].datasourceName",
+        "match_on": [
+          "response:value[].datasourceName",
+          "response:value[].datasourceType"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:gatewayId",
+            "from": "body:gatewayObjectId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "power-bi/124",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "ruling:M-PBI-BIND-DATASOURCES-REPORT",
+      "reason": "Each data source to bind is a data source of the gateway chosen in gatewayObjectId; that gateway's data sources list returns them.",
+      "many": {
+        "element": "each bindDetails[] element's dataSourceObjectId",
+        "fill": "either"
+      }
+    }
+  ]
+}

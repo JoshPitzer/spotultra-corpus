@@ -1,0 +1,311 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "224",
+  "rules": "value-source-rules.json",
+  "choices": [
+    {
+      "at": "body:configuration",
+      "choose": "exactly_one",
+      "applies": "always",
+      "selected_by": {
+        "member": "body:configuration.type",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "Cron",
+          "members": [
+            "body:configuration.interval"
+          ],
+          "required": [
+            "body:configuration.interval"
+          ]
+        },
+        {
+          "value": "Daily",
+          "members": [
+            "body:configuration.times"
+          ],
+          "required": [
+            "body:configuration.times"
+          ]
+        },
+        {
+          "value": "Monthly",
+          "members": [
+            "body:configuration.occurrence.occurrenceType",
+            "body:configuration.recurrence",
+            "body:configuration.times"
+          ],
+          "required": [
+            "body:configuration.occurrence.occurrenceType",
+            "body:configuration.recurrence",
+            "body:configuration.times"
+          ]
+        },
+        {
+          "value": "Weekly",
+          "members": [
+            "body:configuration.times",
+            "body:configuration.weekdays"
+          ],
+          "required": [
+            "body:configuration.times",
+            "body:configuration.weekdays"
+          ]
+        }
+      ],
+      "basis": "contract:discriminators"
+    },
+    {
+      "at": "body:configuration.occurrence",
+      "choose": "exactly_one",
+      "applies": "when-present",
+      "scope": {
+        "member": "body:configuration.type",
+        "values": [
+          "Monthly"
+        ]
+      },
+      "selected_by": {
+        "member": "body:configuration.occurrence.occurrenceType",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "DayOfMonth",
+          "members": [
+            "body:configuration.occurrence.dayOfMonth"
+          ],
+          "required": [
+            "body:configuration.occurrence.dayOfMonth"
+          ]
+        },
+        {
+          "value": "OrdinalWeekday",
+          "members": [
+            "body:configuration.occurrence.weekIndex",
+            "body:configuration.occurrence.weekday"
+          ],
+          "required": [
+            "body:configuration.occurrence.weekIndex",
+            "body:configuration.occurrence.weekday"
+          ]
+        }
+      ],
+      "basis": "contract:discriminators"
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:dataflowId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/214",
+        "collection": "/v1/workspaces/{workspaceId}/dataflows",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/215",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:executionData",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:enabled",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:configuration.type",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 256
+      },
+      "basis": "rule:enum-ref",
+      "meanings": {
+        "Cron": [
+          "Triggers a job periodically"
+        ]
+      }
+    },
+    {
+      "member": "body:configuration.startDateTime",
+      "required": true,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "The time is in UTC, using the YYYY-MM-DDTHH:mm:ssZ format."
+      }
+    },
+    {
+      "member": "body:configuration.endDateTime",
+      "required": true,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "It has to be in UTC, using the YYYY-MM-DDTHH:mm:ssZ format."
+      }
+    },
+    {
+      "member": "body:configuration.localTimeZoneId",
+      "required": true,
+      "kind": "person",
+      "form": {
+        "named": "windows-time-zone-id",
+        "evidence": "The time zone identifier registry on local computer for windows, see Default Time Zones (Fabric job scheduler); The ID of the time zone to use, see Time zone info (Power BI refresh schedules)."
+      },
+      "basis": "ruling:N-B-TIMEZONE",
+      "reason": "A schedule's time zone is something a person can state (for example 'Pacific Standard Time' or 'UTC'). The value is a Windows time zone id; the contract carries no list of them, so the consumer asks the person and sends the id they confirm.",
+      "qualifies": [
+        "body:configuration.times",
+        "body:configuration.weekdays"
+      ]
+    },
+    {
+      "member": "body:configuration.interval",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "The time interval in minutes."
+      }
+    },
+    {
+      "member": "body:configuration.times",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "A list of time slots in the hh:mm format.",
+        "named": "time-of-day-hh:mm"
+      }
+    },
+    {
+      "member": "body:configuration.occurrence.occurrenceType",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 383
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:configuration.recurrence",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "For example, when set to 1 the job is triggered every month."
+      }
+    },
+    {
+      "member": "body:configuration.occurrence.dayOfMonth",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "For example, 2 means the second day of the month."
+      }
+    },
+    {
+      "member": "body:configuration.occurrence.weekIndex",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 384
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:configuration.occurrence.weekday",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 267
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:configuration.weekdays",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 267,
+        "applies_to": "items"
+      },
+      "basis": "rule:enum-ref"
+    }
+  ]
+}

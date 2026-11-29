@@ -1,0 +1,144 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "495",
+  "rules": "value-source-rules.json",
+  "content": [
+    {
+      "input": "body:definition",
+      "handed_over_by": [
+        {
+          "operation": "fabric/494",
+          "returns": "response:definition",
+          "carries": [
+            {
+              "input": "body:definition.format",
+              "from_producer": "query_parameters:format"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:mountedDataFactoryId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/489",
+        "collection": "/v1/workspaces/{workspaceId}/mountedDataFactories",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/490",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "query_parameters:updateMetadata",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:definition.format",
+      "required": false,
+      "kind": "option",
+      "basis": "ruling:N-B-FORMAT",
+      "reason": "An export, definition or file format is the caller's choice of output shape for this call; where the contract carries no enum the allowed values are stated only in prose."
+    },
+    {
+      "member": "body:definition.parts[].path",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:definition.parts[].payload",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "encoded": {
+        "as": "base64",
+        "when": {
+          "member": "body:definition.parts[].payloadType",
+          "values": [
+            "InlineBase64"
+          ]
+        }
+      }
+    },
+    {
+      "member": "body:definition.parts[].payloadType",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 272
+      },
+      "basis": "rule:enum-ref"
+    }
+  ]
+}

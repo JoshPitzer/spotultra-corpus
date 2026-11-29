@@ -1,0 +1,57 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "48",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:pipelineId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/45",
+        "collection": "/v1.0/myorg/admin/pipelines",
+        "scope": "tenant",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip",
+          "page_size": 5000
+        }
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:identifier",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/46",
+        "collection": "/v1.0/myorg/admin/pipelines/{pipelineId}/users",
+        "scope": "tenant",
+        "records": "response:value[]",
+        "identity": "response:value[].identifier",
+        "name": null,
+        "match_on": [
+          "response:value[].identifier"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:pipelineId",
+            "from": "path_parameters:pipelineId"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    }
+  ]
+}

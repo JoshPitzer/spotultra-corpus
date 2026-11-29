@@ -1,0 +1,76 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "38",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:unusedArtifactEntities[]",
+      "scope": "tenant",
+      "paging": {
+        "by": "continuation",
+        "uri": "response:continuationUri",
+        "token": "response:continuationToken",
+        "token_query_parameter": "continuationToken"
+      },
+      "show": [
+        "response:unusedArtifactEntities[].displayName"
+      ],
+      "conditions": [
+        {
+          "member": "response:unusedArtifactEntities[].displayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:unusedArtifactEntities[].artifactType",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:unusedArtifactEntities[].artifactSizeInMB",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:unusedArtifactEntities[].createdDateTime",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:unusedArtifactEntities[].lastAccessedDateTime",
+          "compare": "date",
+          "applied": "after-reading"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:groupId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/28",
+        "collection": "/v1.0/myorg/admin/groups",
+        "scope": "tenant",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name",
+          "response:value[].logAnalyticsWorkspace.resourceGroup",
+          "response:value[].logAnalyticsWorkspace.resourceName",
+          "response:value[].state"
+        ],
+        "paging": {
+          "by": "offset",
+          "top": "query_parameters:$top",
+          "skip": "query_parameters:$skip",
+          "page_size": 5000
+        }
+      },
+      "basis": "rule:path-collection-list"
+    }
+  ]
+}

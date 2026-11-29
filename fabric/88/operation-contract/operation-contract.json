@@ -1,0 +1,182 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "88",
+  "operation": "Labels_BulkSetLabels",
+  "method": "POST",
+  "path": "/v1/admin/items/bulkSetLabels",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "delegated_only",
+  "body": {
+    "required": true,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "items",
+        "type": "array",
+        "required": true,
+        "items": {
+          "type": "object",
+          "members": [
+            {
+              "name": "id",
+              "type": "string",
+              "required": true,
+              "format": "uuid"
+            },
+            {
+              "name": "type",
+              "type": "string",
+              "required": true,
+              "enum_ref": 238
+            }
+          ]
+        }
+      },
+      {
+        "name": "labelId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "delegatedPrincipal.id",
+        "type": "string",
+        "required": false,
+        "format": "uuid"
+      },
+      {
+        "name": "delegatedPrincipal.displayName",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "delegatedPrincipal.type",
+        "type": "string",
+        "required": false,
+        "enum_ref": 264
+      },
+      {
+        "name": "assignmentMethod",
+        "type": "string",
+        "required": false,
+        "enum_ref": 149
+      },
+      {
+        "name": "delegatedPrincipal.groupDetails.groupType",
+        "type": "string",
+        "required": false,
+        "enum_ref": 380
+      },
+      {
+        "name": "delegatedPrincipal.servicePrincipalDetails.aadAppId",
+        "type": "string",
+        "required": false,
+        "format": "uuid"
+      },
+      {
+        "name": "delegatedPrincipal.servicePrincipalProfileDetails.parentPrincipal",
+        "type": "object",
+        "required": false,
+        "recursive": true
+      },
+      {
+        "name": "delegatedPrincipal.userDetails.userPrincipalName",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "discriminators": [
+      {
+        "path": "delegatedPrincipal.type",
+        "ownership": "person_owned",
+        "branches": [
+          {
+            "value": "EntireTenant",
+            "members": [],
+            "required": []
+          },
+          {
+            "value": "Group",
+            "members": [
+              "delegatedPrincipal.groupDetails.groupType"
+            ],
+            "required": []
+          },
+          {
+            "value": "ServicePrincipal",
+            "members": [
+              "delegatedPrincipal.servicePrincipalDetails.aadAppId"
+            ],
+            "required": []
+          },
+          {
+            "value": "ServicePrincipalProfile",
+            "members": [
+              "delegatedPrincipal.servicePrincipalProfileDetails.parentPrincipal"
+            ],
+            "required": []
+          },
+          {
+            "value": "User",
+            "members": [
+              "delegatedPrincipal.userDetails.userPrincipalName"
+            ],
+            "required": []
+          }
+        ]
+      }
+    ],
+    "required_wrappers": [
+      {
+        "path": "delegatedPrincipal.id",
+        "when": "parent_present"
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "itemsChangeLabelStatus",
+            "type": "array",
+            "always_present": false,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "id",
+                  "type": "string",
+                  "always_present": true
+                },
+                {
+                  "name": "type",
+                  "type": "string",
+                  "always_present": true,
+                  "enum_ref": 8
+                },
+                {
+                  "name": "status",
+                  "type": "string",
+                  "always_present": true,
+                  "enum_ref": 146
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

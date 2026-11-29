@@ -1,0 +1,81 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "596",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "query_parameters:beta",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "fixed_value": true
+      },
+      "basis": "rule:variant-flag"
+    },
+    {
+      "member": "query_parameters:submittedDateTime",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "Filter the sessions based on the submitted date time in UTC, using the YYYY-MM-DDTHH:mm:ssZ format."
+      }
+    },
+    {
+      "member": "query_parameters:endDateTime",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "Filter the sessions based on the ended date time in UTC, using the YYYY-MM-DDTHH:mm:ssZ format."
+      }
+    },
+    {
+      "member": "query_parameters:submitter.Id",
+      "required": false,
+      "kind": "gap",
+      "gap": "external:microsoft-entra",
+      "basis": "ruling:N-Q-SUBMITTER",
+      "reason": "The submitter id is a Microsoft Entra principal object id. Entra directory objects are not owned by any operation in this corpus."
+    },
+    {
+      "member": "query_parameters:state",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 104
+      },
+      "basis": "rule:list-filter-enum(response:value[].state)"
+    }
+  ]
+}

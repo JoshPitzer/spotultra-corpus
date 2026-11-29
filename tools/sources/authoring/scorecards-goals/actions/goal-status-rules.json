@@ -1,0 +1,289 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — scorecards-goals / goal-status-rules",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for goal-status-rules operations in the scorecards-goals API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1.0/myorg/groups/{groupId}/scorecards({scorecardId})/goals({goalId})/statusRules": {
+      "get": {
+        "summary": "Returns status rules of a goal.",
+        "operationId": "GoalsStatusRules_(Preview)_Get",
+        "description": "\n## Required Scope\n\nDataset.Read.All or Dataset.ReadWrite.All\n<br><br>",
+        "tags": [
+          "GoalsStatusRules_(Preview)"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/parameters/GroupIdParameter"
+          },
+          {
+            "$ref": "#/parameters/ScorecardIdParameter"
+          },
+          {
+            "$ref": "#/parameters/GoalIdParameter"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Status rules object.",
+            "schema": {
+              "$ref": "#/definitions/Goals.Rules.GoalStatusRules"
+            }
+          }
+        },
+        "x-spotultra-operation": "get",
+        "x-spotultra-spotultra-id": "241",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/scorecards({scorecardId})/goals({goalId})/statusRules"
+      },
+      "post": {
+        "summary": "Creates or updates status rules of a goal.",
+        "operationId": "GoalsStatusRules_(Preview)_Post",
+        "description": "\n## Required Scope\n\nDataset.ReadWrite.All\n<br><br>",
+        "tags": [
+          "GoalsStatusRules_(Preview)"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/parameters/GroupIdParameter"
+          },
+          {
+            "$ref": "#/parameters/ScorecardIdParameter"
+          },
+          {
+            "$ref": "#/parameters/GoalIdParameter"
+          },
+          {
+            "name": "statusRulesUpdateRequest",
+            "in": "body",
+            "required": true,
+            "description": "The status rules definition.",
+            "schema": {
+              "$ref": "#/definitions/Goals.Rules.GoalStatusRulesUpdateRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated status rules definition.",
+            "schema": {
+              "$ref": "#/definitions/Goals.Rules.GoalStatusRules"
+            }
+          }
+        },
+        "x-spotultra-operation": "set",
+        "x-spotultra-spotultra-id": "242",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/scorecards({scorecardId})/goals({goalId})/statusRules"
+      },
+      "delete": {
+        "summary": "Removes status rule definitions from a goal.",
+        "operationId": "GoalsStatusRules_(Preview)_Delete",
+        "description": "\n## Required Scope\n\nDataset.ReadWrite.All\n<br><br>",
+        "tags": [
+          "GoalsStatusRules_(Preview)"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/parameters/GroupIdParameter"
+          },
+          {
+            "$ref": "#/parameters/ScorecardIdParameter"
+          },
+          {
+            "$ref": "#/parameters/GoalIdParameter"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Empty response"
+          }
+        },
+        "x-spotultra-operation": "delete",
+        "x-spotultra-spotultra-id": "240",
+        "x-spotultra-plane": "PowerBI",
+        "x-spotultra-host": "api.powerbi.com",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/scorecards({scorecardId})/goals({goalId})/statusRules"
+      }
+    }
+  },
+  "definitions": {
+    "Goals.Rules.GoalStatusRules": {
+      "description": "The request data to be used when defining or reporting rules for the status of a Power BI goal",
+      "properties": {
+        "rules": {
+          "description": "The list of rules",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Goals.Rules.Rule_1OfInt32"
+          }
+        },
+        "defaultOutput": {
+          "description": "The status ID when no rule matches\n\n| ID | Description |\n|-|-|\n| 0 | Not started |\n| 1 | On track |\n| 2 | At risk |\n| 3 | Behind |\n| 4 | Overdue |\n| 5 | Completed |",
+          "type": "integer",
+          "format": "int32"
+        },
+        "scorecardObjectId": {
+          "description": "The scorecard ID",
+          "type": "string"
+        },
+        "goalObjectId": {
+          "description": "The goal ID",
+          "type": "string"
+        },
+        "lastModifiedTime": {
+          "description": "The UTC time at last modification",
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "Goals.Rules.Rule_1OfInt32": {
+      "description": "A status rule object for the Power BI goal",
+      "properties": {
+        "conditions": {
+          "description": "The list of status rule conditions",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Goals.Rules.RuleCondition"
+          }
+        },
+        "output": {
+          "description": "The status ID when conditions are met\n\n| ID | Description |\n|-|-|\n| 0 | Not started |\n| 1 | On track |\n| 2 | At risk |\n| 3 | Behind |\n| 4 | Overdue |\n| 5 | Completed |",
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    },
+    "Goals.Rules.RuleCondition": {
+      "description": "A Power BI goal status rule",
+      "properties": {
+        "fieldComparison": {
+          "$ref": "#/definitions/Goals.Rules.FieldComparison"
+        },
+        "expression": {
+          "description": "The rule condition expression when `fieldComparison` isn't defined",
+          "type": "string"
+        }
+      }
+    },
+    "Goals.Rules.FieldComparison": {
+      "description": "A field comparison specification for Power BI goal status rule",
+      "properties": {
+        "field": {
+          "description": "The name of the field, such as `Timestamp`, `Value`, or `Change`.",
+          "type": "string"
+        },
+        "operator": {
+          "description": "The comparison operator",
+          "type": "string",
+          "enum": [
+            "Equal",
+            "GreaterThan",
+            "GreaterThanOrEqual",
+            "LessThan",
+            "LessThanOrEqual"
+          ],
+          "x-ms-enum": {
+            "name": "GoalRulesFieldComparisonKind",
+            "modelAsExtensible": true,
+            "modelAsString": false,
+            "values": [
+              {
+                "value": "Equal",
+                "description": "Are equal",
+                "name": "Equal"
+              },
+              {
+                "value": "GreaterThan",
+                "description": "Is greater than",
+                "name": "GreaterThan"
+              },
+              {
+                "value": "GreaterThanOrEqual",
+                "description": "Is greater than or equal",
+                "name": "GreaterThanOrEqual"
+              },
+              {
+                "value": "LessThan",
+                "description": "Is less than",
+                "name": "LessThan"
+              },
+              {
+                "value": "LessThanOrEqual",
+                "description": "Is less than or equal",
+                "name": "LessThanOrEqual"
+              }
+            ]
+          }
+        },
+        "value": {
+          "$ref": "#/definitions/Goals.Rules.RuleValue"
+        }
+      }
+    },
+    "Goals.Rules.RuleValue": {
+      "description": "A specification for a condition in a Power BI goal status rule",
+      "properties": {
+        "percentOf": {
+          "$ref": "#/definitions/Goals.Rules.PercentOf"
+        },
+        "field": {
+          "description": "The rule value",
+          "type": "string"
+        },
+        "dateTime": {
+          "description": "The rule value timestamp",
+          "type": "string",
+          "format": "date-time"
+        },
+        "number": {
+          "description": "The rule value number",
+          "type": "number",
+          "format": "double"
+        }
+      }
+    },
+    "Goals.Rules.PercentOf": {
+      "description": "An entry defining a percentage of some target metric in a condition for Power BI goal status rule",
+      "properties": {
+        "field": {
+          "description": "The field for which the percent value is computed",
+          "type": "string"
+        },
+        "percent": {
+          "description": "The percent value",
+          "type": "number",
+          "format": "double"
+        }
+      }
+    },
+    "Goals.Rules.GoalStatusRulesUpdateRequest": {
+      "description": "The request data to be used when updating rules for a Power BI goal",
+      "required": [
+        "defaultOutput"
+      ],
+      "properties": {
+        "rules": {
+          "description": "Optional. The list of rules.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Goals.Rules.Rule_1OfInt32"
+          }
+        },
+        "defaultOutput": {
+          "description": "The status ID when no rule matches\n\n| ID | Description |\n|-|-|\n| 0 | Not started |\n| 1 | On track |\n| 2 | At risk |\n| 3 | Behind |\n| 4 | Overdue |\n| 5 | Completed |",
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    }
+  }
+}

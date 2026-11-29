@@ -1,0 +1,170 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "68",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "caller",
+      "paging": {
+        "by": "continuation",
+        "uri": "response:continuationUri",
+        "token": "response:continuationToken",
+        "token_query_parameter": "continuationToken"
+      },
+      "show": [
+        "response:value[].displayName"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].type",
+          "compare": "fixed_values",
+          "enum_ref": 142,
+          "meanings": {
+            "OnPremisesPersonal": [
+              "on-premises gateway (personal mode)"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].displayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].loadBalancingSetting",
+          "compare": "fixed_values",
+          "enum_ref": 381,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].numberOfMemberGateways",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].version",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].allowCloudConnectionRefresh",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].allowCustomConnectors",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].virtualNetworkAzureResource.subscriptionId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:azure-resource-manager",
+            "basis": "ruling:N-B-AZURE"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].virtualNetworkAzureResource.resourceGroupName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].virtualNetworkAzureResource.virtualNetworkName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].virtualNetworkAzureResource.subnetName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].capacityId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/1",
+            "collection": "/v1/capacities",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName",
+              "response:value[].sku",
+              "response:value[].region"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].inactivityMinutesBeforeSleep",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].maxMemberGatewayCount",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].minMemberGatewayCount",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].id",
+          "compare": "child_list",
+          "child": {
+            "operation": "fabric/74",
+            "records": "response:value[]",
+            "context": [
+              {
+                "input": "path_parameters:gatewayId",
+                "from_member": "response:value[].id"
+              }
+            ]
+          },
+          "applied": "after-reading",
+          "basis": "rule:child-list"
+        },
+        {
+          "member": "response:value[].id",
+          "compare": "child_list",
+          "child": {
+            "operation": "fabric/79",
+            "records": "response:value[]",
+            "context": [
+              {
+                "input": "path_parameters:gatewayId",
+                "from_member": "response:value[].id"
+              }
+            ]
+          },
+          "applied": "after-reading",
+          "basis": "rule:child-list"
+        }
+      ]
+    }
+  ],
+  "members": []
+}

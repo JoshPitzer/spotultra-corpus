@@ -1,0 +1,649 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — ml / model-endpoint",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for model-endpoint operations in the ml API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/workspaces/{workspaceId}/mlmodels/{modelId}/endpoint": {
+      "get": {
+        "summary": "Returns properties of the specified machine learning model's endpoint.",
+        "description": "## Permissions\n\n The caller must have read permission on the MLModel. \n\n## Required Delegated Scopes \n\n MLModel.Read.All or MLModel.ReadWrite.All or Item.Read.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Endpoint"
+        ],
+        "operationId": "Endpoint_GetMLModelEndpoint",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "modelId",
+            "description": "The machine learning model ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/mlModel.MLModelEndpoint"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* NotFound - Could not retrieve endpoint metadata. \n\n* UnknownError - An error occurred.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get",
+        "x-spotultra-spotultra-id": "480",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/mlmodels/{modelId}/endpoint"
+      },
+      "patch": {
+        "summary": "Updates the default version of the specified model.",
+        "description": "## Permissions \n The caller must have write permission on the MLModel.  \n\n## Required Delegated Scopes \n\n MLModel.ReadWrite.All or Item.ReadWrite.All \n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Endpoint"
+        ],
+        "operationId": "Endpoint_UpdateMLModelEndpoint",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "modelId",
+            "description": "The machine learning model ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "updateMLModelEndpointRequest",
+            "description": "Update MLModel endpoint request payload.",
+            "schema": {
+              "$ref": "#/definitions/mlModel.UpdateMLModelEndpointRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Endpoint updated.",
+            "schema": {
+              "$ref": "#/definitions/mlModel.MLModelEndpoint"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* NotFound - Version not found. \n\n* UnknownError - An error occurred. \n\n* Conflict - An operation is already is proress. \n\n* BadInput - User Input is invalid.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "update",
+        "x-spotultra-spotultra-id": "481",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/mlmodels/{modelId}/endpoint"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/mlModels/{modelId}/endpoint/score": {
+      "post": {
+        "summary": "Scores input data using the default version of the endpoint and returns results.",
+        "description": "This API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation). \n\n ## Permissions \n The caller must have write permission on the MLModel.  \n\n## Required Delegated Scopes \n\n MLModel.ReadWrite.All or Item.ReadWrite.All \n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Endpoint"
+        ],
+        "operationId": "Endpoint_ScoreMLModelEndpoint",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "modelId",
+            "description": "The machine learning model ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "scoreDataRequest",
+            "description": "The data to score with the model.",
+            "schema": {
+              "$ref": "#/definitions/mlModel.ScoreDataRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/mlModel.ScoreDataResponse"
+            }
+          },
+          "202": {
+            "description": "Request accepted, scoring in progress.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* NotFound - Version not found. \n\n* UnknownError - An error occurred. \n\n* BadInput - User Input is invalid.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "score",
+        "x-spotultra-spotultra-id": "479",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/mlModels/{modelId}/endpoint/score",
+        "x-spotultra-effect": "read"
+      }
+    }
+  },
+  "definitions": {
+    "mlModel.MLModelEndpoint": {
+      "description": "A machine learning model endpoint object.",
+      "required": [
+        "defaultVersionAssignmentBehavior"
+      ],
+      "type": "object",
+      "properties": {
+        "defaultVersionAssignmentBehavior": {
+          "$ref": "#/definitions/mlModel.EndpointDefaultVersionConfigurationPolicy"
+        },
+        "defaultVersionName": {
+          "type": "string",
+          "description": "Default machine learning model endpoint version name."
+        },
+        "defaultVersionInfo": {
+          "$ref": "#/definitions/mlModel.MLModelEndpointVersionInfo",
+          "nullable": true
+        }
+      }
+    },
+    "mlModel.EndpointDefaultVersionConfigurationPolicy": {
+      "type": "string",
+      "description": "The default version assignment behavior of a given machine learning model endpoint. Additional EndpointDefaultVersionConfigurationPolicy types may be added over time.",
+      "enum": [
+        "StaticallyConfigured",
+        "NotConfigured"
+      ],
+      "x-ms-enum": {
+        "name": "EndpointDefaultVersionConfigurationPolicy",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "StaticallyConfigured",
+            "description": "The default version is statically configured."
+          },
+          {
+            "value": "NotConfigured",
+            "description": "No default version has been configured."
+          }
+        ]
+      }
+    },
+    "mlModel.MLModelEndpointVersionInfo": {
+      "description": "Machine Learning Model Endpoint version information.",
+      "required": [
+        "versionName",
+        "status"
+      ],
+      "type": "object",
+      "properties": {
+        "versionName": {
+          "type": "string",
+          "description": "The machine learning model version name",
+          "readOnly": true
+        },
+        "status": {
+          "$ref": "#/definitions/mlModel.MLModelEndpointVersionStatus"
+        },
+        "inputSignature": {
+          "type": "array",
+          "description": "The input signature for this version of the machine learning model.",
+          "readOnly": true,
+          "items": {
+            "$ref": "#/definitions/mlModel.MLModelDataSchema"
+          }
+        },
+        "outputSignature": {
+          "type": "array",
+          "description": "The output signature for this version of the machine learning model.",
+          "readOnly": true,
+          "items": {
+            "$ref": "#/definitions/mlModel.MLModelDataSchema"
+          }
+        },
+        "scaleRule": {
+          "$ref": "#/definitions/mlModel.ScaleRule"
+        },
+        "failureDetails": {
+          "description": "Activation Failure details.",
+          "type": "object",
+          "allOf": [
+            {
+              "$ref": "#/definitions/common.ErrorResponseDetails"
+            }
+          ]
+        }
+      }
+    },
+    "mlModel.MLModelEndpointVersionStatus": {
+      "type": "string",
+      "description": "The status of a given machine learning model endpoint version. Additional ModelEndpointVersionStatus types may be added over time.",
+      "enum": [
+        "Deactivated",
+        "Activating",
+        "Deactivating",
+        "Active",
+        "Failed"
+      ],
+      "x-ms-enum": {
+        "name": "ModelEndpointVersionStatus",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Deactivated",
+            "description": "All resources are deactivated."
+          },
+          {
+            "value": "Activating",
+            "description": "Machine learning model endpoint activation is under progress."
+          },
+          {
+            "value": "Deactivating",
+            "description": "Machine learning model endpoint deactivation is in progress."
+          },
+          {
+            "value": "Active",
+            "description": "Machine learning model endpoint is available to serve score requests."
+          },
+          {
+            "value": "Failed",
+            "description": "Machine learning model endpoint is in failed state."
+          }
+        ]
+      }
+    },
+    "mlModel.MLModelDataSchema": {
+      "description": "Machine learning model data schema.",
+      "required": [
+        "type",
+        "name",
+        "required"
+      ],
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "The type of the signature."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the signature."
+        },
+        "required": {
+          "type": "boolean",
+          "description": "The boolean value to indicate if the signature is required or no. True - Required, False - Not Required."
+        }
+      }
+    },
+    "mlModel.ScaleRule": {
+      "description": "Machine learning model endpoint scale rule. Additional ScaleRule types may be added over time.",
+      "type": "string",
+      "enum": [
+        "AlwaysOn",
+        "AllowScaleToZero"
+      ],
+      "x-ms-enum": {
+        "name": "ScaleRule",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "AlwaysOn",
+            "description": "Machine learning model endpoint should be AlwaysOn."
+          },
+          {
+            "value": "AllowScaleToZero",
+            "description": "Machine learning model endpoint can be scaled to zero after a period of inactivity."
+          }
+        ]
+      }
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "$ref": "#/definitions/common.ErrorRelatedResource"
+        },
+        "parameters": {
+          "description": "Structured parameters providing additional machine-readable context about the error.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorParameter"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "mlModel.UpdateMLModelEndpointRequest": {
+      "description": "Machine learning model endpoint request body to update Model Endpoint properties.",
+      "type": "object",
+      "properties": {
+        "defaultVersionName": {
+          "description": "Default machine learning model endpoint version name.",
+          "type": "string",
+          "readOnly": false
+        },
+        "defaultVersionAssignmentBehavior": {
+          "$ref": "#/definitions/mlModel.EndpointDefaultVersionConfigurationPolicy"
+        }
+      }
+    },
+    "mlModel.ScoreDataRequest": {
+      "description": "Machine learning model endpoint request to score the given input data.",
+      "type": "object",
+      "required": [
+        "inputs"
+      ],
+      "properties": {
+        "formatType": {
+          "$ref": "#/definitions/mlModel.FormatType"
+        },
+        "orientation": {
+          "$ref": "#/definitions/mlModel.Orientation"
+        },
+        "inputs": {
+          "type": "array",
+          "description": "Machine learning inputs to score in the form of Pandas dataset arrays that can include strings, numbers, integers and booleans.",
+          "items": {
+            "type": "array",
+            "description": "Machine learning inputs to score in the form of Pandas dataset arrays that can include strings, numbers, integers and booleans.",
+            "items": {
+              "description": "Machine learning inputs to score in the form of Pandas dataset arrays that can include strings, numbers, integers and booleans.",
+              "x-spotultra-dynamic-scalar": true
+            }
+          },
+          "readOnly": false
+        }
+      }
+    },
+    "mlModel.FormatType": {
+      "type": "string",
+      "description": "Format type of data. Additional Format types may be added over time.",
+      "enum": [
+        "dataframe"
+      ],
+      "x-ms-enum": {
+        "name": "FormatType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "dataframe",
+            "description": "Dataframe format type."
+          }
+        ]
+      }
+    },
+    "mlModel.Orientation": {
+      "type": "string",
+      "description": "Orientation of data. Additional Orientation types may be added over time.",
+      "enum": [
+        "split",
+        "values",
+        "record",
+        "index",
+        "table"
+      ],
+      "x-ms-enum": {
+        "name": "Orientation",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "split",
+            "description": "Split orientation."
+          },
+          {
+            "value": "values",
+            "description": "Values orientation."
+          },
+          {
+            "value": "record",
+            "description": "Record orientation."
+          },
+          {
+            "value": "index",
+            "description": "Index orientation."
+          },
+          {
+            "value": "table",
+            "description": "Table orientation."
+          }
+        ]
+      }
+    },
+    "mlModel.ScoreDataResponse": {
+      "description": "Machine learning model endpoint response to score the given input data.",
+      "type": "object",
+      "required": [
+        "formatType",
+        "orientation",
+        "predictions"
+      ],
+      "properties": {
+        "formatType": {
+          "$ref": "#/definitions/mlModel.FormatType"
+        },
+        "orientation": {
+          "$ref": "#/definitions/mlModel.Orientation"
+        },
+        "predictions": {
+          "type": "array",
+          "description": "Machine learning predictions represented in the form of Pandas dataset arrays that can include strings, numbers, integers and booleans.",
+          "items": {
+            "type": "array",
+            "description": "Machine learning predictions represented in the form of Pandas dataset arrays that can include strings, numbers, integers and booleans.",
+            "items": {
+              "type": "object",
+              "description": "Machine learning predictions represented in the form of Pandas dataset arrays that can include strings, numbers, integers and booleans."
+            }
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "common.ErrorParameter": {
+      "description": "A structured parameter providing additional machine-readable context about an error.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The parameter identifier.",
+          "readOnly": true
+        },
+        "value": {
+          "type": "string",
+          "description": "The parameter value.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human-readable description of the parameter's meaning.",
+          "readOnly": true
+        }
+      }
+    }
+  }
+}

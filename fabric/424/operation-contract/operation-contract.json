@@ -1,0 +1,153 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "424",
+  "operation": "Tables_Load_Schema_Table_(beta)",
+  "method": "POST",
+  "path": "/v1/workspaces/{workspaceId}/lakehouses/{lakehouseId}/schemas/{schemaName}/tables/{tableName}/load",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "lakehouseId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "schemaName",
+        "type": "string",
+        "required": true,
+        "pattern": "^[a-zA-Z0-9_]{1,128}$"
+      },
+      {
+        "name": "tableName",
+        "type": "string",
+        "required": true,
+        "pattern": "^(?=[0-9]*[a-zA-Z_])[a-zA-Z0-9_]{1,256}$"
+      }
+    ]
+  },
+  "query_parameters": {
+    "members": [
+      {
+        "name": "beta",
+        "type": "boolean",
+        "required": true
+      }
+    ]
+  },
+  "body": {
+    "required": true,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "relativePath",
+        "type": "string",
+        "required": true,
+        "pattern": "^Files(\\/[\\p{L}\\w]{1}([ \\p{L}\\w\\.-]*[\\p{L}\\w\\.-]{1})*)*$"
+      },
+      {
+        "name": "pathType",
+        "type": "string",
+        "required": true,
+        "enum_ref": 107
+      },
+      {
+        "name": "fileExtension",
+        "type": "string",
+        "required": false,
+        "pattern": "^[a-zA-Z0-9_-]{1,16}$"
+      },
+      {
+        "name": "mode",
+        "type": "string",
+        "required": false,
+        "enum_ref": 106
+      },
+      {
+        "name": "recursive",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "formatOptions.format",
+        "type": "string",
+        "required": false,
+        "enum_ref": 105
+      },
+      {
+        "name": "formatOptions.header",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "formatOptions.delimiter",
+        "type": "string",
+        "required": false,
+        "pattern": "^[^\\(\\)\\[\\]\\{\\}'\"\"]{0,8}$"
+      }
+    ],
+    "discriminators": [
+      {
+        "path": "formatOptions.format",
+        "ownership": "person_owned",
+        "branches": [
+          {
+            "value": "Csv",
+            "members": [
+              "formatOptions.header",
+              "formatOptions.delimiter"
+            ],
+            "required": []
+          },
+          {
+            "value": "Parquet",
+            "members": [],
+            "required": []
+          }
+        ]
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 202,
+        "lifecycle": {
+          "kind": "fabric_core_lro"
+        },
+        "headers": {
+          "members": [
+            {
+              "name": "location",
+              "type": "string",
+              "always_present": false
+            },
+            {
+              "name": "retry-after",
+              "type": "integer",
+              "always_present": false
+            },
+            {
+              "name": "x-ms-operation-id",
+              "type": "string",
+              "format": "uuid",
+              "always_present": false
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

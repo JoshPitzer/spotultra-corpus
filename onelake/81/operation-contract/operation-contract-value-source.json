@@ -1,0 +1,166 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "OneLake",
+  "spotultra_id": "81",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "ruling:C-TABLE-METADATA-WORKSPACE",
+      "reason": "The additional table metadata route takes the workspace by ID ('Use GUIDs for <WorkspaceID> and <ItemID>'); fabric/106 is the designated OneLake workspace discovery source."
+    },
+    {
+      "member": "path_parameters:itemId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/343",
+        "collection": "/v1/workspaces/{workspaceId}/items",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "select_by": [
+          {
+            "member": "response:value[].type",
+            "enum_ref": 8,
+            "filter": "query_parameters:type"
+          }
+        ],
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/344",
+            "returns": "response:id",
+            "unbound": [
+              {
+                "input": "path_parameters:workspaceId",
+                "why": "producer-path-differs"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "ruling:C-TABLE-METADATA-ITEM",
+      "reason": "The additional table metadata route takes the data item by ID ('Use GUIDs for <WorkspaceID> and <ItemID>'); the workspace's generic items collection lists them."
+    },
+    {
+      "member": "path_parameters:schemaName",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "onelake/62",
+        "collection": "/delta/{workspace}/{item}/api/2.1/unity-catalog/schemas",
+        "scope": "caller",
+        "records": "response:schemas[]",
+        "identity": "response:schemas[].name",
+        "name": "response:schemas[].name",
+        "match_on": [
+          "response:schemas[].name",
+          "response:schemas[].catalog_name",
+          "response:schemas[].full_name",
+          "response:schemas[].owner",
+          "response:schemas[].created_by",
+          "response:schemas[].updated_by"
+        ],
+        "paging": {
+          "by": "first-page-only",
+          "next": "response:next_page_token"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspace",
+            "from": "path_parameters:workspaceId"
+          },
+          {
+            "input": "path_parameters:item",
+            "from": "path_parameters:itemId"
+          }
+        ]
+      },
+      "basis": "ruling:C-TABLE-METADATA-SCHEMA",
+      "reason": "The route names a schema of the data item by name; OneLake's schemas list for the same workspace and item returns each schema's name, as for C-LAKEHOUSE-SCHEMA."
+    },
+    {
+      "member": "path_parameters:tableName",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "onelake/64",
+        "collection": "/delta/{workspace}/{item}/api/2.1/unity-catalog/tables",
+        "scope": "caller",
+        "records": "response:tables[]",
+        "identity": "response:tables[].name",
+        "name": "response:tables[].name",
+        "match_on": [
+          "response:tables[].name",
+          "response:tables[].catalog_name",
+          "response:tables[].schema_name",
+          "response:tables[].storage_location",
+          "response:tables[].owner",
+          "response:tables[].created_by",
+          "response:tables[].updated_by"
+        ],
+        "paging": {
+          "by": "first-page-only",
+          "next": "response:next_page_token"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspace",
+            "from": "path_parameters:workspaceId"
+          },
+          {
+            "input": "path_parameters:item",
+            "from": "path_parameters:itemId"
+          },
+          {
+            "input": "query_parameters:schema_name",
+            "from": "path_parameters:schemaName"
+          }
+        ]
+      },
+      "basis": "ruling:C-TABLE-METADATA-TABLE",
+      "reason": "The route names a table of the schema by name; OneLake's tables list for the same workspace, item and schema returns each table's name."
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "PowerBI",
+  "spotultra_id": "79",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:capacityId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/75",
+        "collection": "/v1.0/myorg/capacities",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].sku",
+          "response:value[].region"
+        ],
+        "paging": {
+          "by": "none"
+        }
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:workloadName",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/77",
+        "collection": "/v1.0/myorg/capacities/{capacityId}/Workloads",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].name",
+        "name": "response:value[].name",
+        "match_on": [
+          "response:value[].name"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:capacityId",
+            "from": "path_parameters:capacityId"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:state",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 262
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:maxMemoryPercentageSetByUser",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    }
+  ]
+}
