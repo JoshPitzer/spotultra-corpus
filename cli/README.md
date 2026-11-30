@@ -2,6 +2,8 @@
 
 Content the SpotUltra CLI reads at run time, from this folder in the installed package or from `SPOTULTRA_DATA_ROOT` when set.
 
+`mcp-discovery.json` supplies the installed package's compact capability summary for optional MCP discovery. Builds stamp the distribution version into the staged copy. The summary is one printable line of at most 160 characters; MCP uses the package-owned copy, independently of resource overrides.
+
 - `GUIDE.md`: the authoring guide (`spotultra guide`)
 - `config/settings.yaml`: the XMLA address a report's data source names, connection path formats, the CLI's per-user folder (`auth.home`) and its installed `settings.yaml`, and the names of the Spotultra MCP data folder's `catalog`, `downloads`, `cli` and `tenant.json`; the tenant is the Spotultra MCP's, in `tenant.json`
 - `exchange/`: how a command has the Spotultra MCP do tenant work: `instructions.yaml` (every instruction and refusal text, and the wait intervals), `tools.yaml` (the `spotultra/cli` server, its tool, argument, control and reply names, status tools, the status hold, the error codes the CLI acts on, and the MCP protocol names its client uses), `layout.yaml` (the endpoint files, the work folder, the run record and the answer paths) and `kinds.yaml` (the service item type of each item kind)

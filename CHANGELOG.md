@@ -9,6 +9,13 @@ Each entry is headed by its date (`## YYYY-MM-DD`), opens with one or two senten
 
 Changes outside the corpus content (tools, docs, repository files) are mentioned in the opening sentences only when they matter to someone reading the corpus.
 
+## 2026-11-29 (optional CLI discovery metadata)
+
+Added the CLI discovery descriptor and command help, and documented the descriptor in the CLI resource README. 3 CLI resource files; 0 API operations changed.
+
+- **Shape changes**: Added schema 1 `cli/mcp-discovery.json` with the package identity and a bounded one-line capability summary. CLI builds add the distribution version to the installed descriptor.
+- **Value changes**: The summary covers requirements/catalogs, source profiling, model and report development, report-template design and model operations. Detailed CLI guidance remains in the capability tree.
+
 ## 2026-11-29 (public reference specification labels)
 
 Updated 288 source specification titles, 206 descriptions and the template used for new specifications. Updated two repository documents and made two enum tests use the maintained enum configuration. 0 operations changed.
