@@ -1,6 +1,6 @@
 # Rules for agent sessions
 
-Standing rules for every AI agent session in this repository. [README.md](README.md) says what the corpus is and how the MCP installs it; [CONTRIBUTING.md](CONTRIBUTING.md) says how to add, change, deprecate and retire an operation with the tooling.
+Standing rules for every AI agent session in this repository. [format documentation](docs/formats/) describes the corpus layout; [CONTRIBUTING.md](CONTRIBUTING.md) says how to add, change, deprecate and retire an operation with the tooling.
 
 ## The corpus
 
