@@ -22,14 +22,12 @@ def now_utc():
     return datetime.datetime.now(datetime.timezone.utc).strftime(settings()["time_format"])
 
 
-def as_text(value, limit="value"):
+def as_text(value):
     if value is None:
         return None
     if isinstance(value, (datetime.datetime, datetime.date, datetime.time)):
         value = value.isoformat()
-    value = str(value)
-    size = settings()["text_limits"][limit]
-    return value if len(value) <= size else value[: size - 1] + settings()["truncation_mark"]
+    return str(value)
 
 
 def as_int(value):
@@ -64,6 +62,8 @@ def as_float(value):
 def safe_name(name):
     rule = settings()["safe_name"]
     n = re.sub(rule["pattern"], rule["replacement"], name).lower()
+    if settings()["layout"]["separator"] in name or n.startswith(rule["path_prefix"]):
+        return rule["path_prefix"] + name.encode("utf-8").hex()
     return n if n and not n[0].isdigit() else rule["prefix"] + n
 
 
@@ -117,7 +117,7 @@ def type_class(data_type, rules):
 
 
 def error_text(e):
-    return as_text(settings()["error_format"].format(kind=type(e).__name__, text=e), "error")
+    return settings()["error_format"].format(kind=type(e).__name__, text=e)
 
 
 def as_bool(value):

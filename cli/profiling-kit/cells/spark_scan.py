@@ -1,10 +1,13 @@
-class SparkScan(SparkPaths):
+class SparkScan(SparkDatasets):
     def hadoop(self, path):
         p = self.spark._jvm.org.apache.hadoop.fs.Path(path)
         return p, p.getFileSystem(self.spark._jsc.hadoopConfiguration())
 
-    def list_data_files(self, path):
+    def list_data_files(self, path, fmt):
         rules = spark_rules()
+        files = self.scoped_files.get(path, {}).get(fmt)
+        if files is not None:
+            return files if len(files) <= rules["max_listed_files"] else None
         p, fs = self.hadoop(path)
         it = fs.listFiles(p, True)
         out = []
@@ -19,44 +22,13 @@ class SparkScan(SparkPaths):
                 return None
         return out
 
-    def datasets(self, path, rules):
-        separator, dot = settings()["layout"]["separator"], settings()["extension_separator"]
-        root = self.resolve(path).rstrip(separator)
-        hidden = tuple(spark_rules()["hidden_prefixes"])
-        listed = self.fs.ls(root)
-
-        def plain(name):
-            return name.rstrip(separator)
-
-        def reader(name):
-            return rules["formats"].get(name.rsplit(dot, 1)[-1].lower()) if dot in name else None
-
-        if rules["delta_marker"] in [plain(f.name) for f in listed]:
-            return [(root.rsplit(separator, 1)[-1], root, rules["delta_format"])]
-        found = []
-        for f in listed:
-            name = plain(f.name)
-            if name.startswith(hidden):
-                continue
-            if f.isDir:
-                inside = self.fs.ls(f.path)
-                if rules["delta_marker"] in [plain(c.name) for c in inside]:
-                    found.append((name, f.path, rules["delta_format"]))
-                    continue
-                kinds = [k for k in (reader(c.name) for c in inside if not c.isDir) if k]
-                if kinds:
-                    found.append((name, f.path, max(set(kinds), key=kinds.count)))
-            elif reader(name):
-                found.append((name, f.path, reader(name)))
-        return found
-
     def size(self, s):
         rules = spark_rules()
         fmt, path = s["format"].lower(), self.resolve(s["path"])
-        if fmt in rules["delta_formats"]:
+        if fmt in rules["delta_formats"] and fmt not in self.scoped_files.get(path, {}):
             d = self.spark.sql(fill(rules["describe_detail"], {"path": path})).collect()[0].asDict()
             return {"bytes": d.get(rules["detail_bytes"]), "files": d.get(rules["detail_files"]), "method": rules["size_methods"]["delta"]}
-        files = self.list_data_files(path)
+        files = self.list_data_files(path, fmt)
         if files is None:
             return {"bytes": None, "files": None, "method": message("listing_over", n=rules["max_listed_files"])}
         self.listings[s["name"]] = [f for f, _ in files]
@@ -73,13 +45,17 @@ class SparkScan(SparkPaths):
     def register(self, s, opts, plan):
         rules, frules = spark_rules(), file_rules()
         fmt, path, o = s["format"].lower(), self.resolve(s["path"]), s.get("read_options") or {}
-        is_delta = fmt in rules["delta_formats"]
-        full = self.reader(fmt, o).load(path)
+        scoped = self.scoped_files.get(path, {}).get(fmt)
+        is_delta = scoped is None and fmt in rules["delta_formats"]
+        reader = self.reader(fmt, o)
+        if scoped is not None or path in self.partition_roots:
+            reader = reader.option("basePath", o.get("basePath", path))
+        full = reader.load([file for file, _ in scoped] if scoped is not None else path)
         notes, sampled, subset, all_files = [], False, None, None
         if plan.get("file_fraction"):
             all_files = full.inputFiles() if is_delta else self.listings.get(s["name"]) or full.inputFiles()
             subset = pick_files(sorted(all_files), plan["file_fraction"])
-            df = self.spark.read.parquet(*subset) if is_delta else self.reader(fmt, o).load(subset)
+            df = self.spark.read.parquet(*subset) if is_delta else reader.load(subset)
             sampled = True
             notes.append(message("files_read", k=len(subset), n=len(all_files)))
         else:
@@ -89,15 +65,12 @@ class SparkScan(SparkPaths):
         if s.get("columns"):
             df = df.select(*s["columns"])
         rows_total, estimated = None, False
-        count_total = s.get("count_total", fmt in frules["count_total_formats"] and plan["strategy"] == settings()["strategies"]["full"])
-        if count_total and not subset:
-            rows_total = full.count()
         if plan.get("row_fraction"):
             df = df.sample(fraction=float(plan["row_fraction"]), seed=int(s.get("seed", frules["default_seed"])))
             sampled = True
             notes.append(message("row_fraction", fraction=float(plan["row_fraction"])))
         cap, capped_at = plan.get("max_rows"), None
-        if cap and not (rows_total is not None and not sampled and rows_total <= cap):
+        if cap is not None:
             df = df.limit(int(cap))
             capped_at = int(cap)
         view = rules["view_prefix"] + s["name"]
@@ -139,7 +112,7 @@ class SparkScan(SparkPaths):
         rule = spark_rules()["memory"]
         per = parse_memory(self.spark.conf.get(rule["executor_memory_key"], None))
         count = next((n for n in (as_int(self.spark.conf.get(k, None)) for k in rule["executor_count_keys"]) if n), None)
-        return per * (count or 1) if per else None
+        return per * count if per and count and count > 0 else None
 
     def columns(self, view):
         return [(f.name, f.dataType.simpleString()) for f in self.spark.table(view).schema.fields]

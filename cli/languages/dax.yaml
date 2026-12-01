@@ -29,7 +29,7 @@ visual_queries:
   alias: "m{index}"
   named: '"{alias}", {measure}'
   top: "EVALUATE TOPN({rows}, SUMMARIZECOLUMNS({arguments}))"
-  top_rows: 5
+  top_rows: 25
   row: "EVALUATE CALCULATETABLE(ROW({measures}){filters})"
   keep_filter: "KEEPFILTERS(FILTER(ALL({column}), {negation}{column} IN {{{values}}}))"
   negation: "NOT "
@@ -87,7 +87,6 @@ joined:
   escaped: '\\(.)'
   unichar: "UNICHAR({code})"
   substitute: "SUBSTITUTE({text}, {old}, {new})"
-  limited: "IF(LEN({text}) > {limit}, {long}, {chain})"
   concatenate: "CONCATENATEX({table}, {item}, {separator}, {order}, ASC)"
 union:
   evaluate: "EVALUATE {rows}"
@@ -105,9 +104,16 @@ checks:
   high: hi
 discovery:
   readable: "FILTER(ALL({failed}), ISBLANK({failed}))"
+  parent_evidence: ', "parent_rows", COALESCE(COUNTROWS(__parent), 0), "parent_distinct", COALESCE(COUNTROWS(__keys), 0), "parent_blanks", COALESCE(COUNTROWS(FILTER(__parent, LEN(TRIM({key})) = 0)), 0)'
+  verified_parent: >-
+    VAR __parent = FILTER({table}, {item} = {position} && {column} = {name})
+    VAR __keys = DISTINCT(SELECTCOLUMNS(__parent, "__key", {key}))
+    VAR __child = {values}
+    RETURN ROW({index}, {i}, {orphans}, IF(NOT ISEMPTY(__child), COALESCE(COUNTROWS(EXCEPT(__child, __keys)), 0)),
+    {proof}, NOT ISEMPTY(__parent) && COUNTROWS(__parent) = COUNTROWS(__keys) && ISEMPTY(FILTER(__parent, LEN(TRIM({key})) = 0)){evidence})
   failures: "EVALUATE FILTER({table}, NOT ISBLANK({failed}))"
   aliases: {nonblank: nonblank, distinct: distinct, min: min, max: max, nmin: nmin, nmax: nmax, minlen: minlen, maxlen: maxlen, values: values, present: present,
-    empty: empty, latest: latest, sample: sample, index: i, orphans: orphans}
+    empty: empty, latest: latest, sample: sample, index: i, orphans: orphans, parent_key_verified: parent_key_verified}
   min: "MIN({value})"
   max: "MAX({value})"
   counted: "{value} & {separator} & CALCULATE(COUNTROWS({table}))"
@@ -118,7 +124,7 @@ discovery:
         {a[min]}, {low}, {a[max]}, {high},
         {a[nmin]}, MINX({table}, IFERROR(VALUE({value}), BLANK())), {a[nmax]}, MAXX({table}, IFERROR(VALUE({value}), BLANK())),
         {a[minlen]}, MINX({table}, LEN({value})), {a[maxlen]}, MAXX({table}, LEN({value})),
-        {a[values]}, IF(DISTINCTCOUNT({value}) <= {listed} && MAXX({table}, LEN({value})) <= {limit}, {joined}))
+        {a[values]}, IF(DISTINCTCOUNT({value}) <= {listed}, {joined}))
   presence: "EVALUATE SUMMARIZECOLUMNS({item}, {column}, {kind}, {readable}, {present}, COUNTROWS({table}), {empty}, CALCULATE(COUNTROWS({table}), LEN({value}) = 0))"
   recency: "EVALUATE SUMMARIZECOLUMNS({item}, {column}, TREATAS(CALCULATETABLE(SUMMARIZE({times}, {times_item}, {times_column}), {times_readable}), {item}, {column}), {readable}, {latest}, MAXX({table}, IFERROR(DATEVALUE({value}), BLANK())))"
   sampled: "SAMPLE({count}, VALUES({value}), {value}, ASC)"
@@ -126,7 +132,7 @@ discovery:
     EVALUATE SUMMARIZECOLUMNS({item}, {column}, {readable}, FILTER(ALL({kind}), {kind} = {text}), FILTER(ALL({value}), LEN({value}) > 0),
         {sample}, {joined})
   join_values: 'CALCULATETABLE(VALUES({value}), {item} = {position}, {column} = {name}, {value} <> "", {readable})'
-  orphans: "ROW({index}, {i}, {orphans}, COUNTROWS(EXCEPT({values}, {keys})))"
+  orphans: "ROW({index}, {i}, {orphans}, COALESCE(COUNTROWS(EXCEPT({values}, {keys})), 0), {proof}, TRUE())"
   table: "'{table}'"
 key_literals:
   "true": "TRUE()"

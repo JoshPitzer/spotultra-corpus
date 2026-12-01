@@ -34,14 +34,6 @@ def resolve_object(model, name):
     return bare[0] if len(bare) == 1 else None
 
 
-def column_of(o, name):
-    exact = [c for c in o["columns"] if c["name"] == name]
-    if exact:
-        return exact[0]
-    low = [c for c in o["columns"] if str(c["name"]).lower() == str(name).lower()]
-    return low[0] if len(low) == 1 else None
-
-
 def declared_relationships(model, rels):
     declared = {}
     for fk in model["foreign_keys"]:
@@ -86,10 +78,18 @@ def requested_relationships(model, req, rels, declared):
         r["to_columns"] = [column_of(parent, c)["name"] for c in to_cols]
         same = declared.get(signature(r["from_object"], r["from_columns"], r["to_object"], r["to_columns"]))
         if same is not None:
+            if r["origin"] == origins()["documented"]:
+                same["documented"] = True
             same["note"] = join_notes(same["note"], message("requested_declared"), j.get("note"))
             continue
         r.update(check=True, note=join_notes(message("requested"), j.get("note")))
         rels.append(r)
+
+
+def enforced_primary(o, cols):
+    return len(cols) == 1 and any(
+        k.get("enforced") is True and k["type"] in kit_data("answers")["primary_key_types"] and k["columns"] == cols for k in o["keys"]
+    )
 
 
 def parent_unique(o, cols):
@@ -121,11 +121,14 @@ def type_note(child, parent, r):
     return None
 
 
-def plan_check(r, model, asker, src, budget, spent):
+def plan_check(r, model, asker, src, budget, spent, sampled_parents):
     child, parent = model["objects"].get(r["from_object"]), model["objects"].get(r["to_object"])
     if child is None or parent is None:
         name = r["from_object"] if child is None else r["to_object"]
         r.update(status=outcomes()["skipped"], note=join_notes(r["note"], message("relationship_unknown", name=name)))
+        return spent, []
+    if any(column_of(parent, col) is None for col in r["to_columns"]):
+        r.update(status=outcomes()["skipped"], note=message("relationship_column", column=", ".join(r["to_columns"]), object=parent["key"]))
         return spent, []
     r["parent_unique"] = parent_unique(parent, r["to_columns"])
     r["index_support"] = index_support(model, parent, r["to_columns"])
@@ -133,15 +136,24 @@ def plan_check(r, model, asker, src, budget, spent):
     if not asker.can_check() or not r["from_columns"]:
         r.update(status=outcomes()["not_checked"], note=join_notes(r["note"], src.get("not_checked_reason")))
         return spent, []
-    dup = r["parent_unique"] is None and asker.can_dedupe()
+    proof_needed = (
+        (parent["key"] in sampled_parents or r.get("documented") or r["origin"] == origins()["documented"])
+        and len(r["to_columns"]) == 1
+        and not r["primary_verified"]
+    )
+    if proof_needed and not src.get("parent_key_query"):
+        r.update(status=outcomes()["not_checked"], note=join_notes(r["note"], message("parent_key_check")))
+        return spent, []
+    r["proof_needed"] = proof_needed
+    dup = not proof_needed and r["parent_unique"] is None and asker.can_dedupe()
     cb = None if child["is_view"] else child["bytes"]
     pb = None if parent["is_view"] else parent["bytes"]
-    if cb is None or ((dup or not r["index_support"]) and pb is None):
+    if cb is None or ((dup or proof_needed or not r["index_support"]) and pb is None):
         r.update(
             status=outcomes()["skipped"], note=join_notes(r["note"], message("relationship_unsized", object=child["key"] if cb is None else parent["key"]))
         )
         return spent, []
-    est = cb + (0 if r["index_support"] else (pb or 0)) + ((pb or 0) if dup else 0)
+    est = cb + (0 if r["index_support"] else (pb or 0)) + ((pb or 0) if dup or proof_needed else 0)
     r["est_bytes"] = est
     if est > budget["max_scan_bytes_per_source"]:
         r.update(status=outcomes()["skipped"], note=message("over_source", note=r["note"], cap=fmt_bytes(budget["max_scan_bytes_per_source"])))
@@ -151,20 +163,30 @@ def plan_check(r, model, asker, src, budget, spent):
         return spent, []
     r["status"] = outcomes()["planned"]
     asks = [("orphans", asker.orphans(child, r["from_columns"], parent, r["to_columns"]))]
+    if proof_needed:
+        asks.append(("parent_key", asker.parent_key(parent, r["to_columns"][0])))
+        r["note"] = join_notes(r["note"], message("parent_key_check"))
     if dup:
         r["note"] = join_notes(r["note"], message("parent_not_unique"))
         asks.append(("duplicates", asker.duplicates(parent, r["to_columns"])))
     return spent + est, asks
 
 
-def plan_relationships(model, req, asker, src, objs, spent):
+def plan_relationships(model, req, asker, src, objs, spent, tables):
     rels = []
     declared = declared_relationships(model, rels)
     requested_relationships(model, req, rels, declared)
+    sampled_parents = {entry["object"] for entry in tables if entry["strategy"] in ("sample", "capped")}
+    for r in rels:
+        parent = model["objects"].get(r["to_object"])
+        column = column_of(parent, r["to_columns"][0]) if parent and len(r["to_columns"]) == 1 else None
+        r["primary_verified"] = bool(column and column["type_class"] != "string" and enforced_primary(parent, r["to_columns"]))
+        if r["status"] == outcomes()["enforced"] and (r["to_object"] in sampled_parents or r.get("documented")) and not r["primary_verified"]:
+            r["check"] = True
     rank = {o["key"]: i for i, o in enumerate(objs, 1)}
     questions = []
     for r in sorted([r for r in rels if r["check"]], key=lambda r: (rank.get(r["from_object"], len(rank) + 1), r["number"])):
-        spent, asks = plan_check(r, model, asker, src, req["budget"], spent)
+        spent, asks = plan_check(r, model, asker, src, req["budget"], spent, sampled_parents)
         for i, (kind, q) in enumerate(asks):
             questions.append(
                 new_question(

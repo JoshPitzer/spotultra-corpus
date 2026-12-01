@@ -2,6 +2,7 @@ class SqlQuestions:
     def __init__(self, src, budget, opts=None):
         self.src, self.budget = src, budget
         self.values = dict(budget, **(opts or {}))
+        self.forced = {}
 
     def check_row_unit(self, strategy):
         patterns = settings()["row_unit_reads"]
@@ -91,19 +92,29 @@ class SqlQuestions:
             values.append(value)
         return s["list"].join(selects), s["row_separator"].join(rows), s["list"].join(values)
 
-    def measure_parts(self, o, strategy, asks):
+    def measure_parts(self, o, strategy, asks, index):
+        groups = chunks([(None, kit_data("answers")["rows_measure"]), *asks], self.src.get("max_select_items"))
+        return fitted_queries(
+            groups,
+            lambda group: self.measure_group(o, strategy, group),
+            o["key"],
+            "measures",
+            index,
+            self.budget,
+            self.forced,
+            can_split=strategy != "capped",
+        )
+
+    def measure_group(self, o, strategy, chunk):
         s = self.src
-        parts = []
-        for chunk in chunks([(None, kit_data("answers")["rows_measure"]), *asks], s.get("max_select_items")):
-            entries = []
-            for col, measure in chunk:
-                expr, kind = self.measure_expr(measure, col)
-                entries.append((expr, kind, col, {"column": self.lit(col["name"] if col else ""), "measure": self.lit(measure)}))
-            aggregates, rows, values = self.unpivot(entries, "measure_row", "measure_value")
-            q = self.read_query(s["measure_query"], o, strategy, {"aggregates": aggregates, "rows": rows, "values": values})
-            q["expected"] = [(col["name"] if col else "", measure) for col, measure in chunk]
-            parts.append(q)
-        return parts
+        entries = []
+        for col, measure in chunk:
+            expr, kind = self.measure_expr(measure, col)
+            entries.append((expr, kind, col, {"column": self.lit(col["name"] if col else ""), "measure": self.lit(measure)}))
+        aggregates, rows, values = self.unpivot(entries, "measure_row", "measure_value")
+        q = self.read_query(s["measure_query"], o, strategy, {"aggregates": aggregates, "rows": rows, "values": values})
+        q["expected"] = [(col["name"] if col else "", measure) for col, measure in chunk]
+        return q
 
     def row_count(self, o):
         return self.finish(fill(self.src["row_count_query"], {"table": self.table(o)}))
@@ -111,15 +122,24 @@ class SqlQuestions:
     def top_chunks(self, cols):
         return chunks(list(cols), self.budget["max_top_columns"], self.src.get("max_select_items"))
 
-    def top_values_parts(self, o, strategy, cols, n):
+    def top_values_parts(self, o, strategy, cols, n, index):
+        return fitted_queries(
+            self.top_chunks(cols),
+            lambda group: self.top_group(o, strategy, group, n),
+            o["key"],
+            "top_values",
+            index,
+            self.budget,
+            self.forced,
+            can_split=strategy != "capped",
+        )
+
+    def top_group(self, o, strategy, chunk, n):
         s = self.src
-        parts = []
-        for chunk in self.top_chunks(cols):
-            entries = [(self.ident(c["name"]), "value", c, {"column": self.lit(c["name"])}) for c in chunk]
-            columns, rows, values = self.unpivot(entries, "top_values_row", "top_values_value")
-            q = self.read_query(s["top_values_table_query"], o, strategy, {"columns": columns, "rows": rows, "values": values, "n": n})
-            parts.append(dict(q, columns=[c["name"] for c in chunk]))
-        return parts
+        entries = [(self.ident(c["name"]), "value", c, {"column": self.lit(c["name"])}) for c in chunk]
+        columns, rows, values = self.unpivot(entries, "top_values_row", "top_values_value")
+        q = self.read_query(s["top_values_table_query"], o, strategy, {"columns": columns, "rows": rows, "values": values, "n": n})
+        return dict(q, columns=[c["name"] for c in chunk])
 
     def refs(self, alias, cols):
         return [fill(self.src["column_ref"], {"alias": alias, "column": self.ident(c)}) for c in cols]
@@ -134,6 +154,12 @@ class SqlQuestions:
         return self.finish(
             fill(s["orphan_query"], {"child": self.table(child), "parent": self.table(parent), "child_not_null": self.not_null(cr), "match": match})
         )
+
+    def parent_key(self, parent, column):
+        s = self.src
+        ref = self.refs(s["parent_alias"], [column])[0]
+        blank = fill(s["measures"]["blank"]["expr"], {"column": ref}) if column_of(parent, column)["type_class"] == "string" else "0"
+        return self.finish(fill(s["parent_key_query"], {"parent": self.table(parent), "key": ref, "blank": blank}))
 
     def duplicates(self, parent, parent_cols):
         s = self.src

@@ -9,12 +9,40 @@ Each entry is headed by its date (`## YYYY-MM-DD`), opens with one or two senten
 
 Changes outside the corpus content (tools, docs, repository files) are mentioned in the opening sentences only when they matter to someone reading the corpus.
 
+## 2026-11-29 (CLI local connection recovery)
+
+Updated 2 CLI resource files for permanent local-connection diagnostics and recovery instructions. 0 API operations changed.
+
+- **Shape changes**: Added `client.connect_timeout_seconds` to the CLI exchange settings, used only for the connection handshake.
+- **Value changes**: Distinguish shell/network permission denial, refused listeners, handshake timeouts, rejected endpoint authentication and missing live records. Recovery is client-neutral, keeps credentials private and adds no startup probes.
+
 ## 2026-11-29 (optional CLI discovery metadata)
 
 Added the CLI discovery descriptor and command help, and documented the descriptor in the CLI resource README. 3 CLI resource files; 0 API operations changed.
 
 - **Shape changes**: Added schema 1 `cli/mcp-discovery.json` with the package identity and a bounded one-line capability summary. CLI builds add the distribution version to the installed descriptor.
 - **Value changes**: The summary covers requirements/catalogs, source profiling, model and report development, report-template design and model operations. Detailed CLI guidance remains in the capability tree.
+
+## 2026-11-29 (interactive report capabilities)
+
+Updated 7 CLI resource files to install visual-authoring definitions in `catalog/capabilities/interactive-reports/visual-authoring/`. 0 API operations changed.
+
+- **Shape changes**: Added `catalog_files.capabilities` to group catalog capabilities by artifact type.
+- **Value changes**: Initialization migrates the legacy `_settings/visual-authoring/` directory and refuses conflicting locations; catalog instructions describe the new capability directory.
+
+## 2026-11-29 (interactive report template location)
+
+Updated 9 CLI resource files for report templates stored in `spotultra-data/_templates/interactive-reports/`, beside the catalog. 0 API operations changed.
+
+- **Shape changes**: Added `catalog_files.templates` for the data folder's template directory.
+- **Value changes**: CLI instructions and catalog scaffolding describe the relocated templates; initialization refuses conflicting old and new template stores.
+
+## 2026-11-29 (SpotUltra CLI assets)
+
+Added 272 CLI resource files under `cli/` for the SpotUltra Python package build. 0 API operations changed.
+
+- **Shape changes**: Added the `cli/` directory for the package build.
+- **Value changes**: None. The files were carried over from the CLI repo.
 
 ## 2026-11-29 (public reference specification labels)
 

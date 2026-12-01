@@ -6,6 +6,9 @@ query_timeout: '02:00:00'
 activity_timeout: '0.12:00:00'
 root_folder: Files
 markers:
+  error_variable: ERROR_VARIABLE
+  copy_name: COPY_NAME
+  each_name: EACH_NAME
   inventory_copy: INVENTORY_COPY
   measure_copy: MEASURE_COPY
   activities: ACTIVITIES
@@ -72,6 +75,29 @@ depends_on:
   activity: '{{PREVIOUS}}'
   dependencyConditions:
   - Succeeded
+feedback_variable: FailedQuestions{round}
+copy_error:
+  name: 'Record{{COPY_NAME}}'
+  type: AppendVariable
+  dependsOn:
+  - activity: '{{COPY_NAME}}'
+    dependencyConditions: [Failed]
+  typeProperties:
+    variableName: '{{ERROR_VARIABLE}}'
+    value:
+      value: "@string(createArray(item().name, string(activity('{{COPY_NAME}}').error)))"
+      type: Expression
+round_feedback:
+  type: string
+  value:
+    type: Expression
+    value: >-
+      @string(createArray(activity('{{ASK}}').Status,
+      if(equals(activity('{{ASK}}').Status,'Succeeded'),string(activity('{{ASK}}').output.count),'0'),
+      if(equals(activity('{{ASK}}').Status,'Failed'),string(activity('{{ASK}}').error),''),
+      activity('{{EACH_NAME}}').Status,
+      if(equals(activity('{{EACH_NAME}}').Status,'Failed'),string(activity('{{EACH_NAME}}').error),''),
+      variables('{{ERROR_VARIABLE}}')))
 activities:
   step:
     name: '{{NAME}}'
@@ -122,7 +148,7 @@ activities:
     dependsOn: '{{DEPENDS_ON}}'
     typeProperties:
       items:
-        value: '@activity(''{{ASK}}'').output.value'
+        value: "@if(equals(activity('{{ASK}}').Status,'Succeeded'),activity('{{ASK}}').output.value,json('[]'))"
         type: Expression
       isSequential: true
       activities:

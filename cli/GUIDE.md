@@ -6,9 +6,9 @@ SpotUltra generates TMDL/PBIR from YAML, deploys and checks it. Run project comm
 
 `workflow` in spotultra.yaml defaults to `prototype` (`init --workflow` sets it). Confirm model and report deployment, binding, refresh and visuals, then stop for review. Use `query` to diagnose failures. After design approval, `spotultra workflow production` starts reconciliation. Schedule refresh when the requirement calls for it.
 
-1. No build brief? Run `spotultra catalog` first. Else go to step 2.
+1. Without a build brief, run `spotultra catalog` first.
 2. Read the requirement. The source is M for whatever connector reaches it: put its `source` keys (below) in a file and run `spotultra init --requirement <id> --source-file <file> --workspace <ws>`. A `spotultra sources` template is a starting point (`--template <name> --param K=V`). Init prints `table_m` and same-named workspace items. To overwrite a same-named item, pass `--replace` to discovery and each ship; for a distinct one, give `init --name` another name.
-3. `spotultra discover` writes `profile.md` and a model draft. It tries project sources in order, then tenant connections in registration order. First saved profile of the same source wins (connection ID/date printed); otherwise it profiles live. `init --connection` selects the live binding. Read the profile, draft and printed model guide, then documented metrics, codes and controls. Open other source documents for requirement details or failed checks. Do not query the Discovery model.
+3. `spotultra discover` writes `profile.md` and a model draft. It reuses the first saved profile matching the source (project order, then registered connections) or profiles live. `init --connection` selects the binding. For documented joins, pass `--relationship 'Orders[Buyer] -> Customers[ID]' 'CRM dictionary §4'`. Read the profile, draft, printed model guide and relevant source documents. Do not query the Discovery model.
 4. Rename, drop and label fields, activate one date per fact table and add measures. In production, write `checks.yaml`. Run `spotultra ship --until model` to check, deploy, bind, refresh and evaluate measures and checks. If none binds, name the connection's GUID as `connection`. Diagnose a failure with one `query "<DAX>"` (`EVALUATE` is added; use `ROW("v", <expr>)` for a scalar). Fix and ship again. Unchanged stages skip.
 5. Follow the model ship's `next` command to create a separate report project (`guide report-project`). In its folder, run `spotultra dictionary`, write `report.yaml`, then `spotultra ship` to deploy the bound report, verify its visuals and write evidence.
 6. Verify prints counts and failures. Fix and ship again (`--from report|verify` resumes). Finish with no column, measure or visual errors and every check passing.
@@ -82,7 +82,7 @@ Default to `source:` (one source entity; renames, types, labels); use `m:` only 
 
 The draft relates Date to each fact date. Use `USERELATIONSHIP` for secondary dates.
 
-The draft includes the template’s freshness measure. When profile.md shows different file-write and latest data dates, choose the requirement’s as-of date and explain it.
+The draft includes the template’s freshness measure. Use the requirement to choose any reporting as-of date. The profile shows the file-write and latest data dates.
 
 ## Interactive report project
 

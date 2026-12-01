@@ -15,6 +15,8 @@ They are two projects. The semantic model is built in the project folder below. 
 
 Read nothing else outside the project folder except through the SpotUltra CLI. If the CLI does not give you something you need, stop and say so in your hand-back.
 
+When documentation or the user identifies a relationship, pass the source column mapping and its citation to discovery. If the documentation leaves the parent role ambiguous, ask the user to clarify.
+
 ## How
 
 Use the SpotUltra CLI (`{spotultra}`) for all Power BI work; run every command from the project folder. The CLI does its tenant work itself through the Spotultra MCP, which must be running in your client. When a command returns `needs_user`, stop and hand that back. Never pass `--approved-by-user`: when a command needs the user's approval to change an item this project did not author, stop and hand that back. Start with `spotultra guide -p {project_folder}` and follow it. Bind models to the connections the catalog records; when none reaches a source, hand that back for a connection to be created through the Spotultra MCP under the human's authorization. Never enter credentials. Do not set a refresh schedule.

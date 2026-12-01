@@ -58,6 +58,9 @@ report.yaml:
   visual_table: table
 spotultra.yaml:
   sample_rows: sample_rows
+  sample_m: sample_m
+  preview_page_m: preview_page_m
+  full_export_bytes: full_export_bytes
   freshness_m: freshness_m
   connections: connections
   connection_type: type
@@ -180,6 +183,7 @@ discovery:
     value_text: ValueText
     is_datetime: IsDateTime
     to_datetime: ToDateTime
+  parent_keys_table: _ParentKeys
   positional: SourceItem
   text_kind: text
   kind_column: '{column} Kind'
@@ -239,6 +243,22 @@ discovery:
       else if v is time then Time.ToText(v, [Format = "HH:mm:ss.FFFFFFF", Culture = "en-US"]) else if v is duration then Duration.ToText(v)
       else if v is binary then Binary.ToText(v, BinaryEncoding.Base64) else null
     sampled: '(t as table) as table => t'
+    sample_call: "({function})({rows})"
+    preview_pages: |-
+      let
+          Fetch = {function},
+          Read = (cursor, remaining, seen) =>
+              let
+                  page = Fetch(cursor, remaining),
+                  rows = Table.Buffer(Table.FirstN(page[Rows], remaining)),
+                  left = remaining - Table.RowCount(rows)
+              in [Rows = rows, Left = left, Next = if left = 0 then null else page[Next], Seen = seen],
+          Pages = List.Generate(() => Read(null, {rows}, {{}}), each _ <> null,
+              each if [Next] = null then null
+                   else if List.Contains([Seen], [Next]) then error "The preview repeated a page cursor."
+                   else Read([Next], [Left], [Seen] & {{[Next]}}),
+              each [Rows])
+      in Table.Combine(Pages)
     sampled_rows: '(t as table) as table => Table.FirstN(t, {sample})'
     forced: >-
       (t as table) as table => let b = Table.Buffer(t) in
@@ -250,9 +270,9 @@ discovery:
       else if v is table then "table" else if v is function then "function" else "other"
     is_datetime: >-
       (T as table, col as text) as logical => let s = Table.Schema(T){{[{c[name]} = col]}}[{c[type_name]}],
-      v = List.First(List.RemoveNulls(List.FirstN(Table.Column(T, col), 200)), null) in
+      v = List.First(List.RemoveNulls(Table.Column(T, col)), null) in
       s = "DateTime.Type" or s = "DateTimeZone.Type" or ((s = "Text.Type" or s = "Any.Type") and v <> null and
-      (v is datetime or v is datetimezone or (v is text and Text.Length(v) >= 10 and not (try DateTime.FromText(v))[HasError])))
+      (v is datetime or v is datetimezone or (v is text and not (try DateTime.FromText(v))[HasError])))
     to_datetime: >-
       (v as any) as nullable datetime => if v = null then null else if v is text then (try DateTime.FromText(v) otherwise null)
       else (try DateTime.From(v) otherwise null)
@@ -260,17 +280,24 @@ discovery:
       (r as record) as table => Table.AddColumn(Table.SelectColumns(Table.Schema(r[{c[table]}]),
       {{"{c[name]}", "{c[position]}", "{c[type_name]}"}}), "{c[item]}", each r[{c[item]}], Int64.Type)
     rows: '(r as record) as table => #table(Value.Type({empty}), {{{{r[{c[item]}], Table.RowCount(r[{c[table]}])}}}})'
+    profile_text: >-
+      if List.Contains({{"list", "record", "table", "binary", "function", "other"}}, {g[value_kind]}(_)) then "[" & {g[value_kind]}(_) & "]"
+      else if _ is datetimezone then DateTime.ToText(DateTimeZone.RemoveZone(DateTimeZone.ToUtc(_)), [Format = "yyyy-MM-dd HH:mm:ss", Culture = "en-US"])
+      else if _ is datetime then DateTime.ToText(_, [Format = "yyyy-MM-dd HH:mm:ss", Culture = "en-US"])
+      else if _ is date or _ is time then {g[value_text]}(_)
+      else Text.From(_, "en-US")
+    parent_projection: >-
+      (try {g[forced]}(Table.AddColumn(Table.AddColumn(Table.FromColumns({{V}}, {{"{c[value]}"}}), "{c[item]}", each {position}, Int64.Type), "{c[column]}", each {column}, type text)) otherwise {empty})
+    parent_values: >-
+      (let V = List.Transform(Table.Column(Table.SelectColumns({expression}, {{{column}}}), {column}), each if _ = null then null else {profile_text}) in {projection})
+    parent_table: 'Table.Combine({{{empty}, {entries}}})'
     values: |-
       (r as record) as table =>
           let
               T = Table.AddIndexColumn(r[{c[table]}], "{c[row]}", 1, 1, Int64.Type),
               Pairs = Table.TransformColumns(T, List.Transform(List.RemoveItems(Table.ColumnNames(T), {{"{c[row]}"}}),
                   (col) => {{col, each if _ = null then null else {{{g[value_kind]}(_),
-                      if List.Contains({{"list", "record", "table", "binary", "function", "other"}}, {g[value_kind]}(_)) then "[" & {g[value_kind]}(_) & "]"
-                      else if _ is datetimezone then DateTime.ToText(DateTimeZone.RemoveZone(DateTimeZone.ToUtc(_)), [Format = "yyyy-MM-dd HH:mm:ss", Culture = "en-US"])
-                      else if _ is datetime then DateTime.ToText(_, [Format = "yyyy-MM-dd HH:mm:ss", Culture = "en-US"])
-                      else if _ is date or _ is time then {g[value_text]}(_)
-                      else Text.From(_, "en-US")}}}})),
+                      {profile_text}}}}})),
               Long = Table.UnpivotOtherColumns(Pairs, {{"{c[row]}"}}, "{c[column]}", "{c[pair]}"),
               Typed = Table.AddColumn(Table.AddColumn(Long, "{c[value]}", each [{c[pair]}]{{1}}, type text), "{c[kind]}", each [{c[pair]}]{{0}}, type text)
           in

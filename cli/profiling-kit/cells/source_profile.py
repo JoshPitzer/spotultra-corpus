@@ -62,14 +62,14 @@ def column_top(c, e, t):
     return None, None, None
 
 
-def source_column_row(o, c, e, t, rows_total, stage):
+def source_column_row(o, c, e, t, stage):
     a, s = kit_data("answers"), settings()
     labels = a["read_labels"]
     cat, stat = labels["catalog"], labels["statistics"]
     cp = e["columns"][c["name"]]
     vals = t.get("columns", {}).get(c["name"], {})
     st, read, rows_read = cp["stats"], labels.get(e["strategy"]), t.get("rows")
-    used = {read} if vals else set()
+    used = {read} if vals and read is not None else set()
     nn = next((as_int(vals[m]) for m in ("nonnull", "nonnull_any") if vals.get(m) is not None), None)
     cover = cp["covered"]
     nulls_cover = {cover.get("nonnull"), cover.get("nonnull_any")}
@@ -86,9 +86,10 @@ def source_column_row(o, c, e, t, rows_total, stage):
     if vals.get("distinct") is not None or vals.get("distinct_approx") is not None:
         distinct, exact = as_int(vals.get("distinct", vals.get("distinct_approx"))), vals.get("distinct") is not None
     elif cover.get("distinct") == cat:
-        distinct = rows_read if e["strategy"] in ("sample", "capped") else rows_total
-        exact = distinct is not None
-        used.add(cat)
+        distinct = rows_read if rows_read is not None or e["strategy"] in ("sample", "capped") else t.get("row_count")
+        if distinct is not None:
+            exact = True
+            used.add(cat)
     elif cover.get("distinct") == stat:
         distinct, exact = st["distinct_estimate"], False
         used.add(stat)
@@ -101,7 +102,8 @@ def source_column_row(o, c, e, t, rows_total, stage):
     castable = json.dumps({k: percent(v, nn, "share") for k, v in casts.items() if v is not None}) if casts and nn else None
     stats_updated = st["last_updated"] if stat in used else None
     _, top_source, top_updated = column_top(c, e, t)
-    used.add(top_source)
+    if top_source is not None:
+        used.add(top_source)
     label = s["measure_source_separator"].join(x for x in (cat, stat, read) if x in used) or labels["none"]
     return {
         "source": o["key"],
@@ -143,12 +145,12 @@ def key_column(columns, table, names):
 def relationship_row(r, measured, tables, columns, stage):
     m = measured["relationships"].get(r["number"], {})
     status = r["status"]
+    proof = True if r.get("primary_verified") else None
+    if r.get("proof_needed"):
+        proof = m.get("invalid_parent_keys") == 0
     if status == outcomes()["planned"] and stage == settings()["source_done_stage"]:
-        status = (
-            outcomes()["failed"]
-            if m.get("failed") or m.get("orphan_rows") is None or (not r["parent_unique"] and m.get("duplicate_keys") is None)
-            else outcomes()["checked"]
-        )
+        missing_key_check = m.get("invalid_parent_keys") is None if r.get("proof_needed") else not r["parent_unique"] and m.get("duplicate_keys") is None
+        status = outcomes()["failed"] if m.get("failed") or m.get("orphan_rows") is None or missing_key_check else outcomes()["checked"]
     sep, orphans = settings()["list_separator"], m.get("orphan_rows")
     child, parent = key_column(columns, r["from_object"], r["from_columns"]), key_column(columns, r["to_object"], r["to_columns"])
     rows = (tables.get(r["from_object"]) or {}).get("rows_total")
@@ -157,6 +159,8 @@ def relationship_row(r, measured, tables, columns, stage):
     if with_key is not None and orphans > with_key:
         status, with_key = outcomes()["failed"], None
     note = r["note"] if with_key is not None or orphans is None else join_notes(r["note"], message("keyed_rows_unknown", orphans=orphans))
+    child_table = tables.get(r["from_object"]) or {}
+    observed = (child_table.get("rows_profiled") or 0) - ((child or {}).get("nulls") or 0) - ((child or {}).get("blank_count") or 0)
     return {
         "from_source": r["from_object"],
         "from_columns": sep.join(r["from_columns"]),
@@ -172,6 +176,10 @@ def relationship_row(r, measured, tables, columns, stage):
         "to_keys_referenced": child["distinct_count"] if with_key is not None and orphans == 0 else None,
         "type_mismatch": r["type_mismatch"],
         "to_duplicate_keys": m.get("duplicate_keys"),
+        "parent_key_verified": proof,
+        "sampled_child_contained": bool(
+            child_table.get("sampled") and child and child.get("distinct_count") and observed > 0 and orphans == 0 and proof and status == outcomes()["checked"]
+        ),
         "est_scan_bytes": r["est_bytes"],
         "note": note,
     }
@@ -212,7 +220,7 @@ def source_rows(state, view):
         if population is None and not trow["sampled"]:
             population = trow["rows_total"]
         for c in o["columns"]:
-            column = source_column_row(o, c, e, t, trow["rows_total"], stage)
+            column = source_column_row(o, c, e, t, stage)
             values = value_rows(o, c, e, t)
             nulls = column["nulls"]
             nonnull = population - nulls if population is not None and nulls is not None else None
@@ -258,6 +266,12 @@ def write_result(engine, req, state, view, present):
     ):
         status = statuses["partial"]
     head = source_head(req, state, view, present, status)
+    if issues := state.get("transport_errors"):
+        head["transport_errors"] = issues
+        for table in rows["tables"]:
+            failed = view["measured"]["tables"].get(table["source"], {}).get("failed", [])
+            if details := [issues[name] for name in failed if name in issues]:
+                table["error"] = join_notes(*details)
     if state["stage"] != settings()["source_done_stage"] or head["status"] == settings()["statuses"]["failed"]:
         return put_json(engine, run_file(req["run_id"], "result"), dict(head, **rows))
     proof = settings()["inventory_provenance"]

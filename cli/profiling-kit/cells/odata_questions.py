@@ -1,6 +1,7 @@
 class ODataQuestions:
     def __init__(self, src, budget, opts=None):
         self.src, self.budget = src, budget
+        self.forced = {}
 
     def can_sample(self, o):
         return False
@@ -30,10 +31,14 @@ class ODataQuestions:
     def row_count(self, o):
         return self.ask(self.src["row_count"], {"entity_set": o["name"]})
 
-    def measure_parts(self, o, strategy, asks):
+    def measure_parts(self, o, strategy, asks, index):
+        groups = [[(None, kit_data("answers")["rows_measure"]), *asks]]
+        return fitted_queries(groups, lambda group: self.measure_group(o, group), o["key"], "measures", index, self.budget, self.forced)
+
+    def measure_group(self, o, group):
         spec = self.src["aggregate"]
         items, aliases = [], {}
-        for i, (col, measure) in enumerate([(None, kit_data("answers")["rows_measure"]), *asks]):
+        for i, (col, measure) in enumerate(group):
             alias = fill(spec["alias"], {"index": i})
             aliases[alias] = [col["name"] if col else "", measure]
             if col is None:
@@ -43,4 +48,4 @@ class ODataQuestions:
         q = self.ask(spec, {"entity_set": o["name"], "items": spec["separator"].join(items)})
         q["aliases"] = aliases
         q["expected"] = list(aliases.values())
-        return [q]
+        return q

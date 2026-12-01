@@ -19,6 +19,10 @@ def spark_main():
     workspace = lakehouse.get("workspace_id") or kit_nbu.runtime.context[spark_rules()["workspace_context_key"]]
     engine = SparkEngine(spark, workspace, lakehouse["lakehouse_id"], kit_nbu.fs)
     try:
+        if batch_feedback and as_int(pipeline_round):
+            report = json.loads(batch_feedback)
+            report[5] = [json.loads(record) for record in report[5]]
+            req["_batch_feedback"] = report
         return run_request(engine, req, pipeline_round)
     except Exception:
         import traceback

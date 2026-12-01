@@ -4,15 +4,34 @@ Everything in this directory is a default the user may change. `spotultra catalo
 
 ```
 discovery.yaml            what `discover` reads: `sample_rows`, the rows read of each table (a project's `sample_rows` overrides it)
-                          and `profiling`: the `budget` and `options` of a profiling run in Fabric, what it may read and measure
+                          and `profiling`: the `budget` and `options` of a profiling run in Fabric, what it may read and measure.
+                          `profiling.options.approximate_distinct` defaults to false. Exact distinct counts cover the approved rows.
+                          Set it to true to allow estimates where supported. Refresh a stored profile to apply a changed preference.
+                          `profiling.options.listed_values` sets the maximum distinct count for listing all values and their frequencies
+                          in Power Query discovery and Fabric profiling. Power Query also uses it as the distinct text sample size for type hints.
+                          Set it to 0 to omit value lists and infer types from the minimum and maximum alone.
 naming-conventions.yaml   how deployed items are named from the project name: one pattern per kind over {name}
                           (semantic_model, report, discovery, probe, and profiling_lakehouse, profiling_notebook and profiling_pipeline,
                           the profiling workspace's items); {requirement} is also available
-report-templates/_logos/  the catalog's logos, one image per logo named by the logo, and default-logo.json naming the default;
+_processing/_images/      the example report images the user shared, kept by `spotultra example --file <image>` as raw material
+                          any template may be judged against: manifest.json names each by GUID with its sha256 and the time
+                          it was shared (the same image is stored once), _raw/ holds them as shared, _stage/<guid>/ holds what
+                          the steps made of each, with stage.json saying which targets are captured, absent or pending
+preview/                  what `spotultra report-template preview` deploys to show a template: a semantic model with small
+                          invented data written into it (no data source), and a report on it with every visual kind and
+                          styled element; not a project, the same in every catalog, never edited
+```
+
+Visual-authoring capabilities live in `catalog/capabilities/interactive-reports/visual-authoring/`: `index.yaml` and one YAML definition per native visual. `catalog init` installs and migrates them; `visual-catalog install` restores shipped definitions.
+
+Report templates live at the data folder root, beside `catalog/`:
+
+```
+_templates/interactive-reports/_logos/  the catalog's logos, one image per logo named by the logo, and default-logo.json naming the default;
                           it ships with spotultra-logo as the default. A template made from an example whose header had a logo
                           stores its own copy in assets/, the default at creation unless `--logo <name>` names another;
                           `spotultra report-template logo` lists them, adds one and changes the default
-report-templates/         how interactive reports look and what they may contain, one directory per template, named by GUID
+_templates/interactive-reports/         how interactive reports look and what they may contain, one directory per template, named by GUID
   report-templates.json   which template is the default: `default`, its GUID
   palette-baseline.yaml   initial primary and named colours used to identify which template colours follow a reviewed image palette
   <template-id>/
@@ -24,7 +43,7 @@ report-templates/         how interactive reports look and what they may contain
                           buttons, the page budgets, the tooltip page and the fit estimates
     visuals.yaml          the visual vocabulary of report.yaml: each key, its Power BI visual, style, field roles and options;
                           Power BI's core data visuals are all here
-    rules.yaml            authoring policy: the card zero-display companion, the slow-grid warning, the discovery recency gap,
+    rules.yaml            authoring policy: the card zero-display companion, the slow-grid warning,
                           when charts show data labels by default, the slicer words and their default modes, the limits
                           on views per page, figures per strip and reference labels per card, the report behaviours,
                           the words and formats of prior-year measures, the default formats, the model's and the draft's words,
@@ -39,13 +58,6 @@ report-templates/         how interactive reports look and what they may contain
     assets/               the template's images (png, jpg, gif, svg) for its logo and page background, added with
                           `spotultra report-template asset <template> --file <image>` and named by theme.yaml's brand.logo
                           or layout.yaml's canvas.background.image
-_processing/_images/      the example report images the user shared, kept by `spotultra example --file <image>` as raw material
-                          any template may be judged against: manifest.json names each by GUID with its sha256 and the time
-                          it was shared (the same image is stored once), _raw/ holds them as shared, _stage/<guid>/ holds what
-                          the steps made of each, with stage.json saying which targets are captured, absent or pending
-preview/                  what `spotultra report-template preview` deploys to show a template: a semantic model with small
-                          invented data written into it (no data source), and a report on it with every visual kind and
-                          styled element; not a project, the same in every catalog, never edited
 ```
 
 `spotultra catalog init` wrote the shipped template, `spotultra-default`, under a GUID minted for this catalog and named it in `report-templates.json`. A project builds with the template its spotultra.yaml names as `report_template` (`spotultra init --report-template <id|name>`), else with the default.

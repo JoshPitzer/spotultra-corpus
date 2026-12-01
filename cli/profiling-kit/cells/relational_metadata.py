@@ -61,7 +61,14 @@ def model_keys(m, rows, src):
     for (okey, name), rs in grouped(rows, lambda r: (object_key(r["schema_name"] or "", r["table_name"]), r["constraint_name"])).items():
         o = m["objects"].get(okey)
         if o is not None:
-            o["keys"].append({"name": name, "type": str(rs[0]["constraint_type"]).upper(), "columns": [r["column_name"] for r in by_ordinal(rs)]})
+            o["keys"].append(
+                {
+                    "name": name,
+                    "type": str(rs[0]["constraint_type"]).upper(),
+                    "enforced": all(as_bool(r["is_enforced"]) is True for r in rs),
+                    "columns": [r["column_name"] for r in by_ordinal(rs)],
+                }
+            )
 
 
 def model_foreign_keys(m, rows, src):
@@ -131,6 +138,6 @@ def model_frequent_values(m, rows, src):
                 "rows_sampled": as_int(first["rows_sampled"]),
                 "modification_counter": as_int(first["modification_counter"]),
                 "distinct_values": as_int(first["distinct_values"]),
-                "values": [[as_text(r["value"], "top_value"), as_int(r["frequency"])] for r in sorted(rs, key=lambda r: as_int(r["value_rank"]) or 0)],
+                "values": [[as_text(r["value"]), as_int(r["frequency"])] for r in sorted(rs, key=lambda r: as_int(r["value_rank"]) or 0)],
             }
         )

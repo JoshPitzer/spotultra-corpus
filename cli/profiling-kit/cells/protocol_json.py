@@ -20,6 +20,10 @@ def protocol_text(value):
     return value
 
 
+class ProtocolRequestSize(ValueError):
+    pass
+
+
 def protocol_request(spec, request_limit, identity=None, cursor=None, parameter=None):
     parts = spec["path"].split("/")
     if "{id}" in parts:
@@ -32,8 +36,9 @@ def protocol_request(spec, request_limit, identity=None, cursor=None, parameter=
     if cursor is not None:
         query[parameter] = cursor
     path, encoded = "/".join(parts), protocol_url.urlencode(query, quote_via=protocol_url.quote)
-    if len(path) + bool(encoded) + len(encoded) > request_limit:
-        raise ValueError(message("protocol_request_limit"))
+    size = len(path) + bool(encoded) + len(encoded)
+    if request_limit is not None and size > request_limit:
+        raise ProtocolRequestSize(message("request_size", size=size, limit=request_limit))
     return path, encoded
 
 
@@ -81,11 +86,9 @@ def protocol_adapter(src):
 
 def protocol_target(req, adapter, kind, identity=None, cursor=None):
     src, budget = req["source"]["resolved"], req["budget"]
-    batch_limit = budget["batch_max_bytes"]
-    request_limit = budget.get("request_bytes", batch_limit)
-    if type(request_limit) is not int or request_limit < 1 or type(batch_limit) is not int or batch_limit < 1:
+    request_limit = budget.get("request_bytes")
+    if request_limit is not None and (type(request_limit) is not int or request_limit < 1):
         raise ValueError(message("protocol_request_limit"))
-    request_limit = min(request_limit, batch_limit)
     if adapter is None:
         if kind == "inventory":
             meta = src["metadata"]
@@ -96,7 +99,12 @@ def protocol_target(req, adapter, kind, identity=None, cursor=None):
 
     from spotultra_source_adapters.runtime import read_request
 
-    return read_request(adapter, src["options"], kind, identity, cursor, request_limit)
+    try:
+        return read_request(adapter, src["options"], kind, identity, cursor, request_limit if request_limit is not None else float("inf"))
+    except ValueError as error:
+        if request_limit is not None and "byte limit" in str(error):
+            raise ProtocolRequestSize(str(error)) from error
+        raise
 
 
 def protocol_inventory(raw, src, adapter):

@@ -25,6 +25,12 @@
     "pattern": "[A-Za-z0-9][A-Za-z0-9_.-]*",
     "random_hex_chars": 12
   },
+  "fabric_transport": {
+    "lookup_output_bytes": 4194304,
+    "lookup_rows": 5000,
+    "activity_payload_bytes": 917504,
+    "size_error": "(?i)(?:size.{0,180}(?:lookup|payload|activity|result).{0,180}(?:exceed|limit|too large)|(?:lookup|payload|request body|activity (?:input|output)).{0,180}(?:too large|exceed.{0,80}(?:size|byte|limit)|size.{0,100}limit)|RequestBodyTooLarge|PayloadTooLarge|RequestUriTooLong|URI.{0,60}too long|(?:HTTP|status code)[ :]+41[34])"
+  },
   "row_unit_reads": {
     "sampling_clause": "(?i:TABLESAMPLE\\s+SYSTEM)\\s*\\(\\s*\\{rows\\}\\s+(?i:ROWS)\\s*\\)\\s*(?i:REPEATABLE)\\s*\\(\\s*\\{seed\\}\\s*\\)",
     "reads.sample": "\\{table\\}\\s+\\{sampling_clause\\}",
@@ -32,19 +38,13 @@
   },
   "metadata_stage": "metadata",
   "time_format": "%Y-%m-%dT%H:%M:%SZ",
-  "text_limits": {
-    "value": 200,
-    "error": 500,
-    "top_value": 60
-  },
-  "truncation_mark": "…",
   "error_format": "{kind}: {text}",
   "byte_units": [
     "B",
-    "KB",
-    "MB",
-    "GB",
-    "TB"
+    "KiB",
+    "MiB",
+    "GiB",
+    "TiB"
   ],
   "byte_base": 1024,
   "percent": 100,
@@ -62,7 +62,8 @@
   "safe_name": {
     "pattern": "[^0-9a-zA-Z_]",
     "replacement": "_",
-    "prefix": "t_"
+    "prefix": "t_",
+    "path_prefix": "nested_path_"
   },
   "key_name_pattern": "(id|key|code|number|num|no)$",
   "note_separator": "; ",
@@ -87,6 +88,7 @@
     "origins": {
       "declared": "declared",
       "requested": "requested",
+      "documented": "documented",
       "suggested": "suggested"
     },
     "outcomes": {
@@ -114,6 +116,7 @@
     "row_count": "t{table:04d}_rows",
     "top_values": "t{table:04d}_top_{part}",
     "orphans": "r{relationship:04d}_orphans",
+    "parent_key": "r{relationship:04d}_parent_key",
     "duplicates": "r{relationship:04d}_duplicates"
   },
   "inventory_provenance": {"field": "source_inventory_format", "current": "escaped_components_v1", "opaque": "opaque_native_v1"},

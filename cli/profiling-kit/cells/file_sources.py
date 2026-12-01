@@ -1,12 +1,22 @@
 def expand_sources(engine, req):
-    found = []
+    found, aliases = [], {}
     for s in req["sources"]:
         if not s.get("expand"):
             found.append(s)
             continue
-        for item, path, fmt in engine.datasets(s["path"], req["datasets"]):
+        for item, path, fmt in engine.datasets(s["path"], req["datasets"], aliases):
             found.append(dict(s, name=item, item=item, path=path, format=fmt, expand=False))
-    req["sources"] = found
+    preferences = req.get("file_profiles", {})
+    if not isinstance(preferences, dict) or any(not isinstance(v, dict) or v.keys() - {"mode", "max_rows"} for v in preferences.values()):
+        raise ValueError(message("invalid_file_preferences"))
+    preferences = preferences.copy()
+    for old, qualified in aliases.items():
+        if old in preferences:
+            preferences.setdefault(qualified, preferences.pop(old))
+    missing = preferences.keys() - {s.get("item", s["name"]) for s in found}
+    if missing:
+        raise ValueError(message("unknown_file_dataset", name=", ".join(map(str, missing))))
+    req["sources"] = [dict(s, **preferences.get(s.get("item", s["name"]), {})) for s in found]
 
 
 def check_file_sources(req):
@@ -40,6 +50,7 @@ def new_file_table(s):
         "strategy": None,
         "est_scan_bytes": None,
         "plan_note": None,
+        "key_search_note": None,
     }
 
 
@@ -57,7 +68,7 @@ def register_file_source(engine, s, t, plan, opts, found):
         t["rows_total"] = rows
     if info.get("rows_total_estimated"):
         t["sample_note"] = join_notes(t["sample_note"], message("rows_estimated"))
-    found["keys_full"][s["name"]] = info.get("keys_full", True)
+    found["keys_full"][s["name"]] = info.get("keys_full") is not False and (not t["sampled"] or bool(info.get("keys_view") and info.get("keys_full")))
     found["coltypes"][s["name"]] = dict(engine.columns(info["view"]))
     return info, rows
 
@@ -65,10 +76,16 @@ def register_file_source(engine, s, t, plan, opts, found):
 def profile_file_source(engine, s, t, plan, opts, found):
     info, rows = register_file_source(engine, s, t, plan, opts, found)
     cols, values = profile_columns(engine, info["view"], rows, opts)
-    ks = find_keys(engine, info["view"], rows, cols, s.get("keys") or [], opts)
+    ks = find_keys(engine, info["view"], rows, cols, s.get("keys") or [], opts, table=t)
     found["columns"] += [dict(c, source=s["name"]) for c in cols]
     found["keys"] += [dict(k, source=s["name"]) for k in ks]
     found["values"] += [dict(v, source=s["name"]) for v in values]
+
+
+def approved_file_read(scope, approved):
+    cost, estimate = scope["est_scan_bytes"], approved["est_scan_bytes"]
+    within_cost = cost == estimate if cost is None or estimate is None else cost <= estimate
+    return within_cost and all(scope[k] == approved[k] for k in ("strategy", "max_rows", "file_fraction", "row_fraction"))
 
 
 def profile_sources(engine, req):
@@ -78,7 +95,7 @@ def profile_sources(engine, req):
         joined_sources(req)
     opts, budget = req["options"], req["budget"]
     statuses, strategies = settings()["statuses"], settings()["strategies"]
-    memory = engine.memory_bytes()
+    memory = engine.memory_bytes() if budget.get("limit_scan_by_memory") is True else None
     found = {"views": {}, "coltypes": {}, "keys_full": {}, "columns": [], "keys": [], "values": []}
     tables, spent = [], 0
     for s in req["sources"]:
@@ -86,8 +103,15 @@ def profile_sources(engine, req):
         try:
             size = engine.size(s)
             t.update(size_bytes=size.get("bytes"), size_files=size.get("files"), size_method=size.get("method"))
-            plan = plan_source(s, size, budget, spent, memory)
+            approved = (req.get("approved_reads") or {}).get(s["name"])
+            allocated = max(spent, approved["spent_before"]) if approved else spent
+            plan = plan_source(s, size, budget, allocated, memory)
             t.update(strategy=plan["strategy"], est_scan_bytes=plan["est_scan_bytes"], plan_note=plan["note"])
+            scope = {key: plan[key] for key in ("strategy", "max_rows", "file_fraction", "row_fraction", "est_scan_bytes")}
+            if budget["size_only"]:
+                t["read_scope"] = dict(scope, spent_before=spent)
+            elif "approved_reads" in req and plan["strategy"] != strategies["skip"] and not (approved and approved_file_read(scope, approved)):
+                raise ValueError(message("file_plan_changed", name=s["item"], note=plan["note"]))
             if plan["strategy"] == strategies["skip"]:
                 t["status"] = statuses["skipped"]
             else:

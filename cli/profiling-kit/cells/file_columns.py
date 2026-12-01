@@ -62,7 +62,7 @@ def add_top_values(engine, view, out, opts):
     res = engine.query(fill(rules["top_values_query"], {"branches": rules["union"].join(branches)}))
     by = {}
     for x in res:
-        by.setdefault(int(x["o"]), []).append([as_text(x["v"], "top_value"), int(x["n"])])
+        by.setdefault(int(x["o"]), []).append([as_text(x["v"]), int(x["n"])])
     listed = []
     for r in low:
         values = by.get(r["ordinal"], [])
@@ -75,7 +75,7 @@ def add_top_values(engine, view, out, opts):
 def profile_columns(engine, view, rows, opts):
     rules = file_rules()
     cols = engine.columns(view)
-    exact = rows <= opts["exact_distinct_max_rows"] and len(cols) <= opts["exact_distinct_max_columns"]
+    exact = not opts.get("approximate_distinct")
     items, plan = [], []
     for i, (name, dtype) in enumerate(cols):
         tc = file_type_class(dtype)

@@ -93,6 +93,7 @@ styles:
       cast.text: to_text
     nonblank: [metadata.tables.query, metadata.columns.query, "measures.*.expr", "measures.*.text"]
     values:
+      capped_read_cost: [streaming, whole]
       answer: [parquet]
       sink: [parquet]
       metadata.tables.answer: [parquet]
@@ -139,6 +140,7 @@ styles:
       list: string
       row_count_query: string
     optional:
+      capped_read_cost: string
       sampling_clause: string
       reads.sample: string
       reads.capped: string
@@ -146,6 +148,7 @@ styles:
       top_values_row: string
       top_values_value: string
       orphan_query: string
+      parent_key_query: string
       duplicate_query: string
       column_ref: string
       child_alias: string
@@ -182,6 +185,10 @@ styles:
         parent: &customers {path: table_ref.with_schema, with: {table: {identifier: customers}}}
         child_not_null: {path: not_null, with: {ref: &child_key {path: column_ref, with: {alias: {path: child_alias}, column: {identifier: customer_id}}}}}
         match: {path: equals, with: {left: &parent_key {path: column_ref, with: {alias: {path: parent_alias}, column: {identifier: customer_id}}}, right: *child_key}}
+      parent_key_query:
+        parent: *customers
+        key: *parent_key
+        blank: {value: 0}
       duplicate_query:
         parent: *customers
         parent_columns: *parent_key

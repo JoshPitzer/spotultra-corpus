@@ -7,6 +7,11 @@ def check_join(engine, j, views, coltypes):
     parts = {
         "from_view": fv,
         "to_view": tv,
+        "target_columns": rule["list"].join(tq),
+        "parent_blank": rule["or"].join(
+            fill(rule["blank_text_key" if file_type_class(coltypes[j["to"]][name]) == "string" else "blank_key"], {"column": ref})
+            for name, ref in zip(tc, tq, strict=True)
+        ),
         "on": rule["and"].join(fill(rule["on_item"], {"from_column": a, "index": i}) for i, a in enumerate(fq)),
         "not_null": rule["and"].join(fill(rule["not_null_item"], {"from_column": a}) for a in fq),
         "not_null_plain": rule["and"].join(fill(rule["not_null_plain_item"], {"from_column": a}) for a in fq),
@@ -31,6 +36,8 @@ def check_join(engine, j, views, coltypes):
         "matched_rows": matched,
         "from_distinct_keys": f_keys,
         "to_distinct_keys": t_keys,
+        "to_duplicate_keys": int(r["duplicate_keys"]),
+        "parent_key_verified": j.get("parent_full") is True and t_keys > 0 and int(r["duplicate_keys"]) == 0 and int(r["blank_keys"]) == 0,
         "to_keys_referenced": fkm,
         "type_mismatch": mism,
         "note": j.get("note"),
@@ -73,8 +80,10 @@ def run_joins(engine, req, tables, found):
             joins.append(failed_join(jj, message("join_side_failed"), "skipped"))
             continue
         jj["to_keys"] = jj["to"] + file_rules()["keys_view_suffix"]
-        if not found["keys_full"].get(jj["to"], True):
-            jj["note"] = join_notes(jj.get("note"), message("target_sampled"))
+        jj["parent_full"] = found["keys_full"].get(jj["to"], False)
+        if not jj["parent_full"]:
+            joins.append(failed_join(jj, message("target_sampled"), "skipped"))
+            continue
         try:
             joins.append(check_join(engine, jj, found["views"], found["coltypes"]))
         except Exception as e:

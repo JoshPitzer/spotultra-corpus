@@ -4,7 +4,6 @@ checks:
   between: "between {range}"
   value_count: "{value} ({count})"
   group_value: "{group} ({value})"
-  more: "… +{count} more"
   other_values: "other values:\n{values}"
   failed_groups: "{failed} of {rows} groups:\n{groups}"
   source_help: "documentation = a control total the source documents state, structural = a fact about the data shape, requirement = a value the business requirement decides"
@@ -30,6 +29,9 @@ settings:
   not_template: "not a template file:\n{unknown}\na path starts with one of:\n{files}"
   not_mapping: "a template file holds a mapping; give a path into it, such as {first}.<key>=<value>:\n{kinds}"
   refused: "refused, nothing written:"
+  missing_listed_values: "{path}: missing profiling.options.listed_values. Run `spotultra catalog init` to add missing defaults."
+  invalid_sample_rows: "sample_rows must be a positive integer in the source or the catalog discovery settings."
+  invalid_listed_values: "{path}: profiling.options.listed_values must be a nonnegative integer."
   no_discovery: "{path} is missing or empty: it holds `sample_rows`, the rows discover reads of each table; add it, or set `sample_rows` in the source"
   baseline_unreadable: "{path}: cannot read the catalog's palette baseline: {error}"
   baseline_shape: "{path}: the palette baseline needs a primary color and a nonempty colors mapping"
@@ -37,7 +39,7 @@ settings:
   header: "# {kind}.yaml, maintained by `spotultra report-template set`: change it with that command, do not retype it\n{body}"
 datasource:
   unknown: "no data source is called {reference!r}; a new one is a deliberate step: `spotultra data-source new --name <name> --kind <kind>`; known:\n{known}"
-  known_item: "{name} ({id:.8}…)"
+  known_item: "{name} ({id})"
   none: "none yet"
   unnamed: "name the data source (`spotultra data-source` lists them) by one of its:\nid\nname\nalias"
   taken: "{candidate!r} already names data source {id}; a data source is registered once, add aliases to it instead"
@@ -66,12 +68,12 @@ dax:
   unterminated: "unterminated {delimiter} in DAX starting at character {position}: {snippet:.40}"
 naming:
   unknown_placeholder: "naming convention {kind}: {pattern!r} uses an unknown placeholder {error}; placeholders: {{name}}, {{requirement}}"
-  mismatch: "{path}: name '{given}' does not follow the catalog's naming convention ({kind}: '{pattern}' in {file}); expected '{expected}'. Change the name, or change the convention in that file"
 pbip:
   not_item: "{folder}: expected <Name>.SemanticModel or <Name>.Report"
   no_model: "report publication requires an explicit semantic model ID"
   no_definition: "report publication requires definition.pbir"
 raw:
+  batch_failed: "Could not store {count} input(s). See failed for details."
   no_documents: "{path}: expected a documents list"
   not_file: "{source} is not a file"
   empty_folder: "{source} holds no files; nothing stored"
@@ -116,7 +118,7 @@ project:
   report_checks: "{path}: a report project does not run {checks_file}; checks belong to the model's own project"
   model_workspace: "{path}: `model_workspace` needs `model`"
   workflow: "{path}: `workflow` (default {default}) is one of:\n{workflows}"
-  report_template: "{path}: `report_template` is the id or name of a template in the catalog's _settings/report-templates; omit it for the default"
+  report_template: "{path}: `report_template` is the id or name of a template in the data folder's _templates/interactive-reports; omit it for the default"
   workflow_set: "workflow is one of:\n{workflows}"
   theme_missing: "{path}: theme file {theme} not found"
   theme_keys: "{path}: `theme` is a file or mapping as in the library theme, with any of:\n{keys}"
@@ -133,7 +135,7 @@ project:
 rules:
   unstated:
     fragment:
-      checks: [values_in, in_values, between, value_count, group_value, more, other_values, failed_groups, source_help, prefixed, min_max, got_blank, no_groups, groups]
+      checks: [values_in, in_values, between, value_count, group_value, other_values, failed_groups, source_help, prefixed, min_max, got_blank, no_groups, groups]
       specyaml: [location, line_location, located]
     shape:
       checks: [not_list, needs, in_list, between_pair, column_range, by_field, blank_in, blank_column, dax_or_column, scalar_only, dax_only]

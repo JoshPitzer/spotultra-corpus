@@ -15,13 +15,21 @@ def plan_read(o, asker, src, budget, spent):
         return e
     b, rows = (None if o["is_view"] else o["bytes"]), o["row_count"]
     if b is None:
-        if budget["allow_unsized"] and asker.can_cap(o):
-            n = row_limit(budget, o, "capped")
-            e.update(strategy="capped", est_rows=n, note=message("capped", rows=n))
-        else:
+        if not asker.can_cap(o):
             e.update(strategy="skip", note=message("unsized"))
+        elif src.get("capped_read_cost") != "streaming":
+            e.update(strategy="skip", note=message("unsized_full_cost"))
+        elif min(budget["max_scan_bytes_per_source"], budget["max_scan_bytes_total"] - spent) <= 0:
+            e.update(strategy="skip", note=message("no_read_budget"))
+        else:
+            n = row_limit(budget, o, "capped")
+            note = message("capped", rows=n)
+            if o["is_view"]:
+                note = join_notes(note, message("unsized_view"))
+            e.update(strategy="capped", est_rows=n, note=note)
         return e
-    if b <= budget["full_scan_max_bytes"]:
+    available = min(budget["max_scan_bytes_per_source"], budget["max_scan_bytes_total"] - spent)
+    if b <= min(budget["full_scan_max_bytes"], available):
         e.update(strategy="whole", est_rows=rows, est_bytes=b, note=message("whole", size=fmt_bytes(b)))
     elif asker.can_sample(o):
         take = row_limit(budget, o, "sample")
@@ -30,6 +38,16 @@ def plan_read(o, asker, src, budget, spent):
             est_rows=take,
             est_bytes=(b * take + rows - 1) // rows if rows else b,
             note=message("sample", size=fmt_bytes(b), rows=rows, sample=take),
+        )
+    elif asker.can_cap(o):
+        take = row_limit(budget, o, "capped")
+        streaming = src.get("capped_read_cost") == "streaming" and rows is not None and rows > 0
+        cost = (b * min(take, rows) + rows - 1) // rows if streaming else b
+        e.update(
+            strategy="capped",
+            est_rows=min(take, rows) if rows is not None else take,
+            est_bytes=cost,
+            note=message("first_rows" if streaming else "first_rows_full_cost", rows=take, cost=fmt_bytes(cost)),
         )
     else:
         e.update(strategy="skip", note=message("no_sampling", size=fmt_bytes(b)))
@@ -71,8 +89,7 @@ def usable_frequent_values(model, o, col, src, opts, budget):
 
 def unique_columns(o):
     a = kit_data("answers")
-    out = {k["columns"][0] for k in o["keys"] if k["type"] in a["primary_key_types"] + a["unique_types"] and len(k["columns"]) == 1}
-    return out | {ix["columns"][0] for ix in o["indexes"] if ix["unique"] and len(ix["columns"]) == 1}
+    return {k["columns"][0] for k in o["keys"] if k.get("enforced") and k["type"] in a["primary_key_types"] + a["unique_types"] and len(k["columns"]) == 1}
 
 
 def expand_measures(names, src):
@@ -95,7 +112,8 @@ def column_plan(o, col, model, src, budget, opts, uniques, whole_population):
     st = usable_statistics(model, o, col, budget) if whole_population else None
     if st is not None:
         for m in a["statistics_cover"]:
-            covered.setdefault(m, labels["statistics"])
+            if m != "distinct" or (opts.get("approximate_distinct") and st["distinct_estimate"] is not None):
+                covered.setdefault(m, labels["statistics"])
     covered = {m: v for m, v in covered.items() if m in wanted}
     return {
         "covered": covered,
@@ -109,23 +127,21 @@ def table_plan(o, e, model, src, budget, opts):
     uniques = unique_columns(o)
     whole_population = e["strategy"] not in ("sample", "capped")
     cols = {c["name"]: column_plan(o, c, model, src, budget, opts, uniques, whole_population) for c in o["columns"]}
-    n_distinct = sum(1 for p in cols.values() if "distinct" in p["ask"])
-    approx = "distinct_approx" in (src.get("measures") or {}) and (
-        (e["est_rows"] or 0) > opts["exact_distinct_max_rows"] or n_distinct > opts["exact_distinct_max_columns"]
-    )
+    approx = opts.get("approximate_distinct") and "distinct_approx" in src.get("measures", {})
     asks = [(c, "distinct_approx" if approx and m == "distinct" else m) for c in o["columns"] for m in cols[c["name"]]["ask"]]
-    return cols, asks, approx
+    return cols, asks
 
 
 def make_plan(model, setup, req):
     src, budget, opts = setup["src"], req["budget"], req["options"]
     asker = questions_for(src, budget, opts)
+    asker.forced = req.get("_split_questions", {})
     objs = sorted(model["objects"].values(), key=size_order)
     tables, questions, spent = [], [], 0
     for idx, o in enumerate(objs, 1):
         e = plan_read(o, asker, src, budget, spent)
         e.update(index=idx, object=o["key"], measurable=asker.can_measure(model, o))
-        e["columns"], asks, e["approx"] = table_plan(o, e, model, src, budget, opts)
+        e["columns"], asks = table_plan(o, e, model, src, budget, opts)
         e["measure_note"] = None if e["measurable"] else (src.get("not_measured_reason") or message("no_measure_query"))
         tables.append(e)
         if e["strategy"] == "skip":
@@ -133,9 +149,16 @@ def make_plan(model, setup, req):
         first_question = len(questions)
         base = {"object": o["key"], "strategy": e["strategy"], "est_rows": e["est_rows"], "est_bytes": e["est_bytes"]}
         if e["measurable"] and (asks or (e["strategy"] == "whole" and budget["exact_row_count"])):
-            for part, q in enumerate(asker.measure_parts(o, e["strategy"], asks), 1):
-                questions.append(new_question(q, question_name("measures", table=idx, part=part), "measures", order=[1, idx, 0, part], **base))
-        if src["sizing"] == "count" or (budget["exact_row_count"] and e["strategy"] == "sample"):
+            for part, q in enumerate(asker.measure_parts(o, e["strategy"], asks, idx), 1):
+                questions.append(new_question(q, q["name"], "measures", order=[1, idx, 0, part], **base))
+        count_sample = budget["exact_row_count"] and e["strategy"] == "sample"
+        if count_sample:
+            available = min(budget["max_scan_bytes_per_source"], budget["max_scan_bytes_total"] - spent)
+            measure_bytes = sum(q["est_bytes"] for q in questions[first_question:])
+            if o["bytes"] + measure_bytes > available:
+                e["note"] = join_notes(e["note"], message("count_over_budget"))
+                count_sample = False
+        if src["sizing"] == "count" or count_sample:
             questions.append(
                 new_question(
                     asker.row_count(o),
@@ -155,7 +178,7 @@ def make_plan(model, setup, req):
         else:
             spent += size
         e["base_scan_bytes"] = None if e["est_bytes"] is None and table_reads else size
-    rels, rel_questions, spent = plan_relationships(model, req, asker, src, objs, spent)
+    rels, rel_questions, spent = plan_relationships(model, req, asker, src, objs, spent, tables)
     top_count, spent = reserve_top_reads(tables, model, asker, src, opts, budget, spent)
     unknown_cost = any(e["strategy"] != "skip" and e.get("base_scan_bytes") is None for e in tables)
     return {
@@ -176,7 +199,7 @@ def reserve_top_reads(tables, model, asker, src, opts, budget, spent):
             continue
         obj = model["objects"][e["object"]]
         cols = [c for c in obj["columns"] if c["type_class"] in src["top_values_classes"] and e["columns"][c["name"]]["frequent"] is None]
-        count = len(asker.top_chunks(cols))
+        count = sum(1 for _ in asker.top_values_parts(obj, e["strategy"], cols, opts["top_values"], e["index"]))
         cost = e["est_bytes"] or 0
         if cost:
             count = min(count, (budget["max_scan_bytes_total"] - spent) // cost, (budget["max_scan_bytes_per_source"] - e["base_scan_bytes"]) // cost)
@@ -214,10 +237,10 @@ def top_value_questions(plan, model, measured, setup, req):
             continue
         o = model["objects"][e["object"]]
         cols = [c for c in o["columns"] if e["columns"][c["name"]]["frequent"] is None and low_variety(e, c, measured["tables"].get(o["key"]), src, opts)]
-        for part, ask in enumerate(asker.top_values_parts(o, e["strategy"], cols, opts["top_values"]), 1):
+        for part, ask in enumerate(asker.top_values_parts(o, e["strategy"], cols, opts["top_values"], e["index"]), 1):
             q = new_question(
                 ask,
-                question_name("top_values", table=e["index"], part=part),
+                ask["name"],
                 "top_values",
                 object=o["key"],
                 column=sep.join(ask["columns"]),

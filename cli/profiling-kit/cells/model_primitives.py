@@ -42,3 +42,11 @@ def new_column(name, ordinal, data_type, rules):
         "is_identity": None,
         "is_computed": None,
     }
+
+
+def column_of(o, name):
+    exact = [c for c in o["columns"] if c["name"] == name]
+    if exact:
+        return exact[0]
+    low = [c for c in o["columns"] if str(c["name"]).lower() == str(name).lower()]
+    return low[0] if len(low) == 1 else None

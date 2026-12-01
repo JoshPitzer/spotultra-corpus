@@ -20,33 +20,32 @@ class SparkStore(SparkPaths):
         df = self.spark.read.format(rules["write_format"]).option(rules["version_option"], version).load(self.resolve(rel))
         return [r.asDict() for r in df.orderBy(*[spark_functions.col(c).asc() if up else spark_functions.col(c).desc() for c, up in order]).collect()]
 
-    def reply_size(self, path, limit):
+    def reply_size(self, path):
         parent, name = path.rsplit("/", 1)
         size = next((f.size for f in self.fs.ls(parent) if f.name == name and not f.isDir), None)
-        if size is None or size > limit:
-            raise ValueError(message("protocol_reply_bound"))
+        if size is None:
+            raise ValueError(message("protocol_reply_invalid"))
         return size
 
-    def protocol_bytes(self, rel, limit):
+    def protocol_bytes(self, rel):
         path = self.resolve(rel)
-        size = self.reply_size(path, limit)
+        size = self.reply_size(path)
         frame = self.spark.read.format("binaryFile").load(path)
-        rows = frame.where(frame.length <= limit).select("length", "content").take(2)
+        rows = frame.where(frame.length == size).select("length", "content").take(2)
         if len(rows) != 1 or rows[0]["length"] != size or len(rows[0]["content"]) != size:
-            raise ValueError(message("protocol_reply_bound"))
+            raise ValueError(message("protocol_reply_invalid"))
         return bytes(rows[0]["content"])
 
-    def protocol_reply(self, rel, limit):
+    def protocol_reply(self, rel):
         path = self.resolve(rel)
-        size = self.reply_size(path, limit)
+        size = self.reply_size(path)
         text = self.fs.head(path, size) if size else ""
         if len(text.encode()) != size:
-            raise ValueError(message("protocol_reply_bound"))
+            raise ValueError(message("protocol_reply_invalid"))
         return text
 
     def read_text(self, rel):
-        path = self.resolve(rel)
-        return self.fs.head(path, spark_rules()["head_bytes"]) if self.fs.exists(path) else None
+        return self.protocol_reply(rel) if self.fs.exists(self.resolve(rel)) else None
 
     def folders(self, rel):
         path, separator = self.resolve(rel), settings()["layout"]["separator"]

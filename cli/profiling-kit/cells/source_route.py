@@ -1,16 +1,3 @@
-def cut_batch(questions, budget):
-    batch, size = [], len(json.dumps([]).encode())
-    for q in questions:
-        item = len(json.dumps(pipeline_item(q), ensure_ascii=False, separators=(",", ":")).encode()) + bool(batch)
-        if len(batch) >= budget["batch_max_questions"] or size + item > budget["batch_max_bytes"]:
-            if not batch:
-                raise ValueError(message("batch_limit", name=q["name"]))
-            break
-        batch.append(q)
-        size += item
-    return batch
-
-
 def save_state(engine, state, progress):
     put_json(engine, run_file(state["run_id"], "state"), state)
     return json.dumps(progress, separators=(",", ":"))
@@ -47,8 +34,29 @@ def queue_batch(engine, state, batch, known, present):
 
 
 def send_batch(engine, req, state, remaining, known, present):
-    batch = cut_batch(remaining, req["budget"])
-    state["asked"] += [q["name"] for q in batch]
+    issues = state.setdefault("transport_errors", {})
+    failures = []
+    for pos, q in enumerate(remaining):
+        reason = q.get("transport_error")
+        if not reason:
+            try:
+                batch = cut_batch(remaining[pos:], req["budget"], state.get("retry_rows"))
+            except OversizeQuestion as error:
+                reason = str(error)
+            else:
+                if len(batch) < len(remaining) - pos:
+                    state["multi_batch"] = True
+                failures.extend(x for x in batch if x.get("transport_error"))
+                batch = [x for x in batch if not x.get("transport_error")]
+                break
+        q["transport_error"] = reason
+        failures.append(q)
+    else:
+        batch = []
+    for q in failures:
+        issues[q["name"]] = q["transport_error"]
+        state["empty"].append(q["name"])
+    state["asked"].extend(q["name"] for q in [*failures, *batch])
     return queue_batch(engine, state, batch, known, present)
 
 
@@ -57,6 +65,17 @@ def finish_source(engine, req, state, view, present, stage):
     write_result(engine, req, state, view, present)
     put_json(engine, run_file(req["run_id"], "next"), [])
     return save_state(engine, state, status_doc(state, view["known"], present))
+
+
+def affordable_split(q, reason, splits, req, view, state):
+    trial = dict(req, _split_questions={**splits, q["name"]: reason})
+    updated = make_plan(view["model"], view["setup"], trial)
+    approved = state.get("approved_scan_bytes")
+    if approved is not None and (updated["spent"] is None or updated["spent"] > approved):
+        return False
+    return all(
+        old["strategy"] == new["strategy"] and new["top_parts"] >= old["top_parts"] for old, new in zip(view["plan"]["tables"], updated["tables"], strict=True)
+    )
 
 
 def source_step(engine, req, pipeline_round):
@@ -79,7 +98,11 @@ def source_step(engine, req, pipeline_round):
         put_json(engine, run_file(run_id, "next"), [])
         return json.dumps({"run_id": run_id, "stage": state["stage"]}, separators=(",", ":"))
     present = set(engine.list_files(answers_folder(run_id)))
+    req["_split_questions"] = state.get("split_questions", {})
     asked, empty = set(state["asked"]), set(state["empty"])
+    feedback = req.get("_batch_feedback")
+    failed_copies = {name for name, _ in feedback[5]} if feedback is not None else set()
+    present = {f for f in present if f.rsplit(".", 1)[0] not in failed_copies}
     view = None
     if state["stage"] == settings()["metadata_stage"]:
         known = meta
@@ -90,6 +113,25 @@ def source_step(engine, req, pipeline_round):
             put_json(engine, run_file(run_id, "next"), [])
             write_result(engine, req, state, view, present)
             return json.dumps(status_doc(state, known, present), separators=(",", ":"))
+    by_name = {q["name"]: q for q in known}
+    if feedback is not None:
+        pending = [by_name[name] for name in state["pending"]]
+        completed, retry, errors = transport_feedback(state, pending, feedback, present)
+        issues = state.setdefault("transport_errors", {})
+        splits = state.setdefault("split_questions", {})
+        for name, detail in errors.items():
+            q = by_name[name]
+            reason = rejected_question(q, detail)
+            if q.get("splittable") and affordable_split(q, reason, splits, req, view, state):
+                splits[name] = reason
+            else:
+                issues[name] = message("split_budget", detail=reason) if q.get("splittable") else reason
+                empty.add(name)
+        asked.difference_update(q["name"] for q in retry)
+        state.update(asked=sorted(asked), empty=sorted(empty), pending=[q["name"] for q in completed])
+        req["_split_questions"] = splits
+        if retry or errors:
+            view = None
     missing = [q for q in known if q["name"] in state["pending"] and answer_file(q) not in present]
     if missing and not pipeline_round:
         return queue_batch(engine, state, missing, known, present)
@@ -103,6 +145,7 @@ def source_step(engine, req, pipeline_round):
     if view is None or missing:
         view = run_view(engine, req, setup, meta, present, asked, empty)
     if state["stage"] in (settings()["metadata_stage"], "planned") and budget["size_only"]:
+        state["approved_scan_bytes"] = view["plan"]["spent"]
         return finish_source(engine, req, state, view, present, "planned")
     remaining = [q for q in sorted(view["plan"]["questions"] + view["tops"], key=lambda q: q["order"]) if q["name"] not in asked and not q["skip"]]
     if remaining:

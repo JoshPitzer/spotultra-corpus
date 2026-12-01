@@ -75,8 +75,15 @@ def status_doc(state, known, present):
     statuses = [question_status(q, sets, present) for q in live]
     answered = sum(1 for s in statuses if s in ("answered", "empty"))
     return {
+        **batch_progress(state),
         "run_id": state["run_id"],
         "stage": state["stage"],
         "questions": {"planned": len(live), "asked": sum(1 for s in statuses if s != "planned"), "answered": answered, "remaining": len(live) - answered},
         "done": state["stage"] == settings()["source_done_stage"],
     }
+
+
+def batch_progress(state):
+    if state.get("multi_batch") or state.get("retry_rows") or state.get("split_questions") or state.get("transport_errors"):
+        return {"batch_progress": [state.get("retry_rows"), len(state.get("split_questions", {})), len(state.get("transport_errors", {}))]}
+    return {}

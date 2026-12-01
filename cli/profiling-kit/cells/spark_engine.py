@@ -5,3 +5,4 @@ class SparkEngine(SparkScan, SparkStore):
         self.spark = spark_session
         self.root = fill(settings()["layout"]["onelake_root"], {"workspace_id": workspace_id, "lakehouse_id": lakehouse_id})
         self.cached, self.listings = [], {}
+        self.scoped_files, self.partition_roots = {}, set()

@@ -9,7 +9,7 @@ def read_answers(engine, run_id, questions, present):
             parquet.setdefault(q["kind"], []).append(q)
         else:
             text = engine.read_text(folder + separator + name)
-            out[q["name"]] = json.loads(text) if q["answer"] == "json" else text
+            out[q["name"]] = json.loads(text.lstrip(settings()["strip_chars"])) if q["answer"] == "json" else text
     for qs in parquet.values():
         paths = {q["name"]: folder + separator + answer_file(q) for q in qs}
         rows = engine.read_rows_many(list(paths.values()))
@@ -110,13 +110,13 @@ def top_frequencies(answer, columns, table):
         nulls = population - nonnull if population is not None and nonnull is not None else None
         if not consistent_frequencies(groups.items(), population, nonnull, nulls):
             return None
-    return {name: [[as_text(value, "top_value"), n] for value, n in groups.items()] for name, groups in frequencies.items()}
+    return {name: [[as_text(value), n] for value, n in groups.items()] for name, groups in frequencies.items()}
 
 
 def absorb(measured, questions, answers, empty, src):
     rows_measure = kit_data("answers")["rows_measure"]
     for q in questions:
-        if q["kind"] in ("orphans", "duplicates"):
+        if q["kind"] in ("orphans", "duplicates", "parent_key"):
             target = measured["relationships"].setdefault(q["relationship"], {"failed": []})
         else:
             target = measured["tables"].setdefault(q["object"], {"rows": None, "row_count": None, "columns": {}, "top": {}, "failed": []})
@@ -149,7 +149,7 @@ def absorb(measured, questions, answers, empty, src):
                 target["incomplete"] = q["name"]
             else:
                 target["top"].update(groups)
-        elif q["kind"] in ("orphans", "duplicates"):
+        elif q["kind"] in ("orphans", "duplicates", "parent_key"):
             field = kit_data("answers")["kinds"][q["kind"]][0]
             target[field] = scalar_count(a, q["kind"], field)
             if target[field] is None:
@@ -158,18 +158,18 @@ def absorb(measured, questions, answers, empty, src):
 
 def run_view(engine, req, setup, meta, present, asked, empty):
     run_id, src = req["run_id"], setup["src"]
-    got = read_answers(engine, run_id, [q for q in meta if q["name"] in asked], present)
+    got = read_answers(engine, run_id, [q for q in meta if q["name"] in asked and q["name"] not in empty], present)
     answers = {q["kind"]: got[q["name"]] for q in meta if q["name"] in got}
     model = build_model(src, answers)
     plan = make_plan(model, setup, req)
     measured = {"tables": {}, "relationships": {}}
     done = [q for q in plan["questions"] if q["name"] in asked]
-    absorb(measured, done, read_answers(engine, run_id, done, present), empty, src)
+    absorb(measured, done, read_answers(engine, run_id, [q for q in done if q["name"] not in empty], present), empty, src)
     tops = (
         top_value_questions(plan, model, measured, setup, req)
         if all(q["skip"] or (q["name"] in asked and (answer_file(q) in present or q["name"] in empty)) for q in plan["questions"])
         else []
     )
     done = [q for q in tops if q["name"] in asked]
-    absorb(measured, done, read_answers(engine, run_id, done, present), empty, src)
+    absorb(measured, done, read_answers(engine, run_id, [q for q in done if q["name"] not in empty], present), empty, src)
     return {"setup": setup, "model": model, "plan": plan, "measured": measured, "tops": tops, "known": meta + plan["questions"] + tops}

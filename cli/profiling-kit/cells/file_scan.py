@@ -17,51 +17,85 @@ def parse_memory(text):
     return int(float(m.group(1)) * rule["units"][unit])
 
 
-def memory_cap(budget, memory):
-    cap = budget["max_scan_bytes_per_source"]
-    if not memory:
-        return cap, message("memory_unknown", cap=fmt_bytes(cap))
-    cap = min(cap, int(memory * budget["memory_share"]))
-    return cap, message("memory", memory=fmt_bytes(memory), share=budget["memory_share"], cap=fmt_bytes(cap))
-
-
 def plan_source(s, size, budget, spent, memory):
+    source_cap = budget["max_scan_bytes_per_source"]
+    remaining = budget["max_scan_bytes_total"] - spent
+    plan = file_read_plan(s, size, budget, min(source_cap, remaining))
+    enabled = budget.get("limit_scan_by_memory", False)
+    if type(enabled) is not bool:
+        raise ValueError(message("invalid_memory_switch"))
+    if not enabled:
+        return plan
+    share = budget.get("memory_share")
+    if type(share) not in (int, float) or not 0 < share <= 1:
+        raise ValueError(message("invalid_memory_share"))
+    if not memory:
+        plan["note"] = join_notes(plan["note"], message("memory_unknown"))
+        return plan
+
+    memory_limit = int(memory * share)
+    cost = plan["est_scan_bytes"]
+    if plan["strategy"] == settings()["strategies"]["skip"] or cost is None or cost <= memory_limit:
+        return plan
+    limited = file_read_plan(s, size, budget, min(source_cap, remaining, memory_limit), explain_budget=False)
+    limited["note"] = message(
+        "memory_replanned",
+        requested=message("memory_requested_full" if plan["strategy"] == settings()["strategies"]["full"] else "memory_requested_preview"),
+        cost=fmt_bytes(cost),
+        source_cap=fmt_bytes(source_cap),
+        remaining=fmt_bytes(remaining),
+        percent=share * settings()["percent"],
+        memory=fmt_bytes(memory),
+        cap=fmt_bytes(memory_limit),
+        proposed=limited["note"],
+    )
+    return limited
+
+
+def file_read_plan(s, size, budget, available, *, explain_budget=True):
     b, files = size.get("bytes"), size.get("files")
     strategies = settings()["strategies"]
-    rows_cap = int(min(s.get("max_rows") or budget["max_rows_profiled"], budget["max_rows_profiled"]))
-    bytes_cap, memory_note = memory_cap(budget, memory)
+    mode = s.get("mode", "auto")
+    if mode not in ("auto", "full", "preview"):
+        raise ValueError(message("invalid_file_mode"))
+    source_rows = s.get("max_rows")
+    if "max_rows" in s and (type(source_rows) is not int or source_rows < 1):
+        raise ValueError(message("invalid_file_rows"))
+    explicit_preview = mode == "preview" or source_rows is not None or s.get("sample_fraction") is not None
+    if mode == "full" and explicit_preview:
+        raise ValueError(message("conflicting_file_mode"))
+    full = b is not None and b <= available and (mode == "full" or b <= budget["full_scan_max_bytes"]) and not explicit_preview
     plan = {
-        "strategy": None,
-        "est_scan_bytes": None,
+        "strategy": strategies["full"],
+        "est_scan_bytes": b,
         "file_fraction": None,
-        "max_rows": rows_cap,
+        "max_rows": None,
         "size_bytes": b,
         "row_fraction": s.get("sample_fraction"),
         "note": None,
     }
-    if b is None:
-        if not budget["allow_unsized"]:
-            plan.update(strategy=strategies["skip"], note=join_notes(message("unsized_skip"), memory_note))
-            return plan
-        plan.update(strategy=strategies["capped"], note=join_notes(message("unsized_capped", rows=rows_cap), memory_note))
+    if full:
+        plan["note"] = message("full", size=fmt_bytes(b))
         return plan
-    if b <= budget["full_scan_max_bytes"]:
-        plan.update(strategy=strategies["full"], est_scan_bytes=b, note=message("full", size=fmt_bytes(b)))
-    elif files and files > 1:
-        frac = max(min(budget["sample_target_bytes"], bytes_cap) / b, 1 / files)
-        k = max(1, ceil_count(files, frac))
-        est = int(b * k / files)
-        plan.update(
-            strategy=strategies["file_sample"],
-            est_scan_bytes=est,
-            file_fraction=k / files,
-            note=message("file_sample", size=fmt_bytes(b), files=files, k=k, est=fmt_bytes(est)),
-        )
+
+    cap = source_rows if source_rows is not None else row_limit(budget, {}, "capped")
+    plan["max_rows"] = cap
+    provenance = message("source_row_limit" if source_rows is not None else "catalog_row_limit", rows=cap)
+    conflict = None
+    if explain_budget and (mode == "full" or (b is not None and b > available and not explicit_preview)):
+        conflict = message("file_full_budget", size=fmt_bytes(b), available=fmt_bytes(available))
+    if b is None:
+        plan.update(strategy=strategies["skip"], note=message("unsized_file", rows=cap))
+    elif files and files > 1 and b > min(budget["full_scan_max_bytes"], available):
+        target = min(budget["sample_target_bytes"], available)
+        k = max(1, min(ceil_count(files, target / b), max(0, available) * files // b))
+        plan.update(strategy=strategies["file_sample"], est_scan_bytes=(b * k + files - 1) // files, file_fraction=k / files)
+        plan["note"] = message("file_sample", size=fmt_bytes(b), files=files, k=k, est=fmt_bytes(plan["est_scan_bytes"]), rows=cap)
     else:
-        plan.update(strategy=strategies["row_sample"], est_scan_bytes=b, note=message("row_sample", size=fmt_bytes(b), rows=rows_cap))
-    if plan["est_scan_bytes"] > bytes_cap:
-        plan.update(strategy=strategies["skip"], note=message("over_source", note=plan["note"], cap=fmt_bytes(bytes_cap)))
-    elif spent + plan["est_scan_bytes"] > budget["max_scan_bytes_total"]:
-        plan.update(strategy=strategies["skip"], note=message("over_run", note=plan["note"], cap=fmt_bytes(budget["max_scan_bytes_total"])))
-    plan["note"] = join_notes(plan["note"], memory_note)
+        plan.update(strategy=strategies["capped"], note=message("row_sample", size=fmt_bytes(b), rows=cap))
+
+    cost = plan["est_scan_bytes"]
+    if cost is not None and cost > available:
+        plan.update(strategy=strategies["skip"], note=message("file_over_available", cost=fmt_bytes(cost), available=fmt_bytes(available)))
+    plan["note"] = " ".join(part for part in (conflict, plan["note"], provenance) if part)
     return plan

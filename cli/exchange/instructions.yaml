@@ -12,6 +12,7 @@ options:
   in_catalog: --in-catalog
   directory: --directory
   replace: --replace
+  relationship: --relationship
   source_file: --source-file
   from: --from
   until: --until
@@ -68,6 +69,9 @@ needs_workspace:
     {capacities}
     Ask the human which one, then run: {then}
 needs_user:
+  review_read: |-
+    {notice}
+    Explain the source work and the available measurements to the human before starting. With their approval for this read, run: {then}
   text: |-
     SpotUltra is about to change the tenant for subject {subject}, in workspace {workspace}, and the human has not authorized that for this workspace. It will:
     {changes}
@@ -111,8 +115,22 @@ refusals:
     the {kind} this subject recorded ({item}) is no longer in the tenant, so it is no longer recorded here. Run the command again: it creates the
     item again.
   mcp_not_running: >-
-    no running Spotultra MCP was found in {folder}. The CLI reaches the tenant only through the Spotultra MCP, which your client starts. Make sure
-    the Spotultra MCP is connected in your client and call `spotultra_status`, then run this command again.
+    no live Spotultra MCP endpoint record was found in {folder}. Connect the Spotultra MCP in your client and call `spotultra_status`, then retry
+    the same CLI command.
+  mcp_connection_failed: "the CLI could not connect to the local Spotultra MCP endpoint: {reasons}"
+  mcp_network_code_unknown: unknown
+  mcp_connection_permission: >-
+    local network permission denied (OS error {code}). Allow this CLI command to connect to the MCP loopback listener through your client's or
+    shell's permission mechanism, then retry the same command. MCP can report operational while the shell blocks this local connection.
+  mcp_connection_timeout: >-
+    the local MCP handshake timed out (OS error {code}). Confirm the MCP connection in your client is responsive, then retry the same command.
+  mcp_connection_refused: >-
+    the local MCP listener refused the connection (OS error {code}). Reconnect the Spotultra MCP in your client to publish a fresh endpoint,
+    then retry the same command.
+  mcp_connection_unreachable: >-
+    the local MCP endpoint is unreachable (OS error {code}). Check the client's local network access and MCP connection, then retry the same command.
+  mcp_connection_denied: >-
+    endpoint authentication rejected. Reconnect the Spotultra MCP in your client to publish a fresh endpoint and credential, then retry the same command.
   mcp_refused: "the Spotultra MCP refused the call ({code}): {message}"
   mcp_unreadable: "the Spotultra MCP gave a reply the CLI cannot read"
   mcp_tool_error: "the Spotultra MCP refused the call to {tool}: {message}"
@@ -221,6 +239,10 @@ refusals:
     the probe chose no template. Pass --template <name> when a shipped template reads this source; otherwise {source}
 
     {reason}
+  relationship_form: "Supply --relationship 'Child[Column] -> Parent[Column]' and a nonempty document reference or user instruction. Verification takes a child-to-parent mapping."
+  relationship_conflict: "Clarify the documented parent of {table}[{column}]. The supplied mappings identify both {first} and {second}."
+  relationship_action: "--relationship applies to connection discover."
+  relationship_multi: "This project merges stored source profiles. Verify each source mapping with connection discover <connection-id> --relationship PAIR SOURCE, then run project discovery to merge its evidence. Cross-source pairs cannot be verified against a single connection."
   template_or_source_file: >-
     connection discover takes --template <source template> or --source-file <YAML file holding the source written as M>, not both.
   source_file_unreadable: >-
@@ -377,9 +399,8 @@ skipped:
   model: definition unchanged and last refresh completed after the deploy
   report: definition unchanged and bound to the model
 evidence:
-  error: "{code}: {description}{more}"
+  error: "{code}: {description}"
   no_code: error
-  more: "…"
 known_errors:
   form: "{error}\n{advice}"
   codes:

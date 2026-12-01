@@ -17,6 +17,8 @@ def parse_request(request):
     if not req.get("sources") and not req.get("source"):
         raise ValueError(message("no_sources"))
     req["run_id"] = run_id_for(req)
+    if type(req.get("options", {}).get("approximate_distinct", False)) is not bool:
+        raise ValueError(message("invalid_distinct_preference"))
     req.setdefault("joins", [])
     return req
 

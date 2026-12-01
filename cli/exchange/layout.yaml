@@ -90,6 +90,7 @@ run:
 decisions:
   deploy: "{kind}_deploy"
   profile_deploy: "{kind}_profile_deploy"
+  parent_keys_deploy: "{kind}_parent_keys_deploy"
   model_unchanged: model_unchanged
   report_unchanged: report_unchanged
   binding_recorded: binding_recorded
@@ -101,6 +102,7 @@ decisions:
   preview_model: preview_model
   preview_report: preview_report
   kit_route: kit_route
+  read_review: discovery_read_review
   kit_plan: kit_plan_shown
   kit_source_run: kit_source_run
   kit_item: "{kind}_kit"
@@ -227,8 +229,8 @@ run_log:
   file: runlog.jsonl
   file_mode: a
   id_suffix: "_id"
-  id_path: "{prefix}{key}"
-  id_prefix: "{prefix}{key}."
+  id_path: "{parent}.{key}"
+  id_subscript: "{parent}[{index}]"
   outcomes:
     ok: ok
     failed: failed
@@ -279,8 +281,8 @@ connection_record:
 profile_source:
   laid_over: custom
   compared:
-    template: [template, params, parameters, source_m, list_m, table_m, sample_rows]
-    source: [parameters, params, source_m, list_m, table_m, sample_rows]
+    template: [template, params, parameters, source_m, list_m, table_m, sample_rows, sample_m, preview_page_m, full_export_bytes]
+    source: [parameters, params, source_m, list_m, table_m, sample_rows, sample_m, preview_page_m, full_export_bytes]
 profile_record:
   sources: sources
   from_source: from_source
@@ -325,8 +327,6 @@ profile_record:
   from: from
   to: to
   sparse: sparse
-  threshold_days: threshold_days
-  decision_needed: decision_needed
   table: table
   written: written
   latest: latest
@@ -584,6 +584,7 @@ result:
   datasets: datasets
   bookmarks: bookmarks
   slot_visuals: slot_visuals
+  navigation_check: navigation_check
   relationships: relationships
 verify:
   model: model
@@ -823,14 +824,7 @@ source_qualifier: "="
 param_qualifier: "."
 source_naming: {words: "[A-Za-z0-9]+", joined: "", lead: S, again: "{name}{n}", first_again: 2}
 limits:
-  outcome_chars: 200
-  error_chars: 300
-  evidence_error_chars: 100
-  evidence_argv_chars: 80
   query_chunk: 12
-  short_id_chars: 8
-  query_rows: 50
-  run_log_id_depth: 3
   palette_min_colours: 2
 exit_codes:
   uncertain: 2
@@ -868,6 +862,11 @@ raw_manifest:
   transcript_name: transcript
   transcript_from: conversation
 raw_batch:
+  input: input
+  option: option
+  path: path
+  detail: detail
+  failed: failed
   added: added
   held: already_held
   manifest: manifest
@@ -897,6 +896,7 @@ naming_kinds:
   discovery: discovery
   probe: probe
 catalog_files:
+  raw_intake_lock: .raw-intake.lock
   scaffold: scaffold.json
   readme: README.md
   inventory: inventory.json
@@ -944,10 +944,12 @@ catalog_files:
   feedback: feedback
   logos: _logos
   default_logo: default-logo.json
+  capabilities: capabilities
   visual_authoring_index: visual-authoring/index.yaml
   settings_readme: README.md
   naming: naming-conventions.yaml
   discovery: discovery.yaml
+  templates: _templates
   report_templates_dir: report-templates
   default_template: spotultra-default
   template_files: [theme, layout, visuals, rules, power-bi-theme, styles]
@@ -987,8 +989,6 @@ profiling_result:
   questions: questions
   ok: ok
 core_limits:
-  check_budget: 60
-  check_shown: 10
   check_tolerance: 1.0e-09
   lock_timeout: 120.0
   lock_poll: 0.05
