@@ -11,7 +11,7 @@ Changes outside the corpus content (tools, docs, repository files) are mentioned
 
 ## Unreleased
 
-Changed the license for SpotUltra-authored material to Apache 2.0 in 2 repository files (`LICENSE` and `NOTICE`). Third-party terms and attribution notices are retained. 0 API operations and 0 CLI resource files changed.
+Changed the license for SpotUltra-authored material to Apache 2.0 in 2 repository files (`LICENSE` and `NOTICE`), with the explicit copyright owner and year in the license file. Third-party terms and attribution notices are retained. 0 API operations and 0 CLI resource files changed.
 
 - **Shape changes**: None.
 - **Value changes**: None.
