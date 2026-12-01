@@ -9,6 +9,13 @@ Each entry is headed by its date (`## YYYY-MM-DD`), opens with one or two senten
 
 Changes outside the corpus content (tools, docs, repository files) are mentioned in the opening sentences only when they matter to someone reading the corpus.
 
+## Unreleased
+
+Changed the license for SpotUltra-authored material to Apache 2.0 in 2 repository files (`LICENSE` and `NOTICE`). Third-party terms and attribution notices are retained. 0 API operations and 0 CLI resource files changed.
+
+- **Shape changes**: None.
+- **Value changes**: None.
+
 ## 2026-11-29 (CLI local connection recovery)
 
 Updated 2 CLI resource files for permanent local-connection diagnostics and recovery instructions. 0 API operations changed.
