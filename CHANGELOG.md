@@ -9,19 +9,19 @@ Each entry is headed by its date (`## YYYY-MM-DD`), opens with one or two senten
 
 Changes outside the corpus content (tools, docs, repository files) are mentioned in the opening sentences only when they matter to someone reading the corpus.
 
-## Unreleased
+## 2026-12-01
+
+Corrected 2 OneLake Delta metadata operations (`onelake/63` and `onelake/64`) in 8 published corpus files. The updater now preserves the existing authored response-member representation, with regression coverage; the scoped upstream review and baseline are recorded under `tools/upstream-refresh/`. A repository `PRIVACY.md` describing data handling and AI providers was also added.
+
+- **Shape changes**: None. The existing string field and value-condition shapes are retained.
+- **Value changes**: `columns[].type_name` preserves the returned OneLake type string, including lowercase and parameterized forms, instead of referring to the incompatible closed symbolic enum 312. List-table type-name conditions now compare returned text. Enum 312 is retained with no usage; the data-source-format and nullable table-type enums, routes, request selectors and identities are unchanged. Evidence records the authoritative Microsoft sample and source provenance uses that Microsoft documentation revision.
+
+## 2026-11-30 (Apache 2.0 license)
 
 Changed the license for SpotUltra-authored material to Apache 2.0 in 2 repository files (`LICENSE` and `NOTICE`), with the explicit copyright owner and year in the license file. Third-party terms and attribution notices are retained. 0 API operations and 0 CLI resource files changed.
 
 - **Shape changes**: None.
 - **Value changes**: None.
-
-## 2026-12-01
-
-Corrected 2 OneLake Delta metadata operations (`onelake/63` and `onelake/64`) in 8 published corpus files. The updater now preserves the existing authored response-member representation, with regression coverage; the scoped upstream review and baseline are recorded under `tools/upstream-refresh/`.
-
-- **Shape changes**: None. The existing string field and value-condition shapes are retained.
-- **Value changes**: `columns[].type_name` preserves the returned OneLake type string, including lowercase and parameterized forms, instead of referring to the incompatible closed symbolic enum 312. List-table type-name conditions now compare returned text. Enum 312 is retained with no usage; the data-source-format and nullable table-type enums, routes, request selectors and identities are unchanged. Evidence records the authoritative Microsoft sample and source provenance uses that Microsoft documentation revision.
 
 ## 2026-11-29 (CLI local connection recovery)
 
