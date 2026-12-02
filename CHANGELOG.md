@@ -11,6 +11,11 @@ Changes outside the corpus content (tools, docs, repository files) are mentioned
 
 ## 2026-12-02
 
+Moved the CLI `doctor` command's check names, result keys and connection-probe values into CLI data, and changed the not-set-up refusal and the CLI settings messages; 3 CLI resource files changed, 0 operations.
+
+- **Shape changes**: CLI resources only. `cli/exchange/layout.yaml` gains a `doctor_report` block (result keys, `check_names`, and `probe` with `run_id`, `step` and `hold_seconds`). `cli/messages/cli.yaml` `config` gains `override_unusable` and `link_target_missing`, and `not_mapping` no longer takes `{section}`.
+- **Value changes**: `cli/exchange/instructions.yaml` `refusals.not_set_up` names `spotultra catalog init --data-root <folder>` and `spotultra doctor` instead of `spotultra_status` and the `setup/cli` section.
+
 Removed two CLI layout keys that the CLI no longer reads, because it now reads and writes every text file as UTF-8 through one helper; 1 CLI resource file changed, 0 operations.
 
 - **Shape changes**: CLI resources only. `cli/exchange/layout.yaml` drops `run_log.file_mode` and `storage_files.encoding`. A CLI release older than the one that stops reading them fails without them.
