@@ -313,7 +313,7 @@
 | 309 | Format 309 | string | true | 1 | 2 | 2 | active |
 | 310 | Format 310 | string | true | 1 | 2 | 2 | active |
 | 311 | Source Encryption Algorithm 311 | string | true | 1 | 4 | 4 | active |
-| 312 | Type Name 312 | string | true | 22 | 2 | 2 | active |
+| 312 | Type Name 312 | string | true | 22 | 0 | 0 | retired |
 | 313 | Data Source Format 313 | string | true | 8 | 2 | 2 | active |
 | 314 | Copy Source Tag Option 314 | string | true | 2 | 2 | 2 | active |
 | 315 | Table Type 315 | string | true | 6 | 2 | 2 | active |

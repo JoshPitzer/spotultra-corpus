@@ -41,3 +41,9 @@ Microsoft's own pinned OneLake table-API documentation (Fabric docs commit 11756
 - Durable allocation `onelake/64`.
 - Slug `table-delta-list-tables`: the operation's first protocol value, then its NFKD-normalized, hyphenated, lowercased operation title.
 - Execution identity `either`: application-owned, grounded in the pinned `onelake-access-api.md` "Authorization" section (Microsoft Entra ID bearer-token authentication, not restricted to interactive user sign-in).
+
+## Column type representation
+
+### https://github.com/MicrosoftDocs/fabric-docs/blob/117562257ca0b91d0b8002314ea1e0288c9b85b9/docs/onelake/table-apis/delta-table-apis-get-started.md
+
+The Microsoft OneLake worked table response uses lowercase type names such as `string`, `double` and `date`. These are not the uppercase symbolic labels in the supplemental Unity Catalog ColumnTypeName enum. The contract therefore preserves `type_name` as the returned string, including any type parameters, rather than imposing that closed enum or rewriting the value. String type and presence checks remain in force; the separate data-source-format and nullable table-type constraints are unchanged.

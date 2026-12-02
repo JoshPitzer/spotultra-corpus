@@ -1,0 +1,56 @@
+{
+  "document": "upstream-refresh-decisions",
+  "pass": "2026-12-01",
+  "comparison": "comparison.json",
+  "asOf": "2026-12-01",
+  "scope": "Targeted review of the 19 authored OneLake table-API operations against the already-pinned Fabric documentation source; Azure Storage, Fabric REST and Power BI surfaces were not refreshed.",
+  "source_correction": {
+    "operations": [
+      "onelake/63",
+      "onelake/64"
+    ],
+    "reason": "The primary Microsoft OneLake worked response uses lowercase type-name strings; the supplemental uppercase closed Unity Catalog enum is not a valid exhaustive constraint on this field. Preserve returned strings and their type parameters.",
+    "sources": [
+      "https://github.com/MicrosoftDocs/fabric-docs/blob/117562257ca0b91d0b8002314ea1e0288c9b85b9/docs/onelake/table-apis/delta-table-apis-get-started.md"
+    ],
+    "neighboring_constraints": "The nullable table_type and data_source_format enums agree with the documented and retained response and are unchanged.",
+    "generation": "Preserve authored members and nested items.members when standard OpenAPI properties are absent. Standard properties remain authoritative when both representations are present."
+  },
+  "unresolved_retained": [
+    {
+      "operation": "onelake/81",
+      "reason": "Existing unresolved route matching is outside this nested-response correction; no route was added or removed."
+    },
+    {
+      "operation": "onelake/82",
+      "reason": "Existing unresolved route matching is outside this nested-response correction; no route was added or removed."
+    }
+  ],
+  "upstream_not_admitted": [
+    {
+      "key": "GET /common/v1/{}/{}/schemas/dbo/tables/sales/additionalmetadata",
+      "reason": "Not admitted by this targeted correction; existing OneLake applicability decisions are unchanged."
+    },
+    {
+      "key": "GET /common/v1/{}/{}/schemas/dbo/tables/sales_shortcut/additionalmetadata",
+      "reason": "Not admitted by this targeted correction; existing OneLake applicability decisions are unchanged."
+    },
+    {
+      "key": "GET /{}/v1.0/workspaces/{}/items/{}/schemas/{}/tables/{}/readstream/{}",
+      "reason": "Not admitted by this targeted correction; existing OneLake applicability decisions are unchanged."
+    },
+    {
+      "key": "POST /common/v1/{}/{}/schemas/dbo/tables/sales/additionalmetadata",
+      "reason": "Not admitted by this targeted correction; existing OneLake applicability decisions are unchanged."
+    },
+    {
+      "key": "POST /{}/v1.0/workspaces/{}/items/{}/schemas/{}/tables/{}/read",
+      "reason": "Not admitted by this targeted correction; existing OneLake applicability decisions are unchanged."
+    }
+  ],
+  "verification": {
+    "live_tenant_identifiers_or_responses_in_corpus": false,
+    "invalid_regression_fixture": "Restoring enum_ref 312 to the corrected type_name field fails the published-contract regression.",
+    "consumer_cases": "Recorded separately outside the corpus repository; required string typing and neighboring enum refusals are retained."
+  }
+}

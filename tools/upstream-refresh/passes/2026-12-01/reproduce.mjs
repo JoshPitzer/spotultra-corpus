@@ -1,0 +1,25 @@
+import fs from "node:fs";
+import path from "node:path";
+import { loadConfig } from "../../lib/config.mjs";
+import { repositoryRoot } from "../../lib/locations.mjs";
+import { readCorpus } from "../../lib/corpus/read.mjs";
+import { readSources } from "../../lib/upstream/sources.mjs";
+import { runComparison } from "../../lib/compare/run.mjs";
+import { buildResult } from "../../lib/output/result.mjs";
+import { renderMarkdown } from "../../lib/output/markdown.mjs";
+
+const cache = process.argv[2];
+if (!cache) throw new Error("Pass the verified external OneLake documentation cache.");
+const config = loadConfig();
+const sources = config.sources.filter((source) => source.id === "fabric-docs-table-apis");
+const previousFile = "tools/upstream-refresh/baseline/2026-11-14.json";
+const previous = JSON.parse(fs.readFileSync(path.join(repositoryRoot, previousFile), "utf8"));
+previous.sources = Object.fromEntries(Object.entries(previous.sources).filter(([id]) => id === sources[0].id));
+const { states, upstreamBySource, notes } = readSources(cache, sources, config);
+const corpus = readCorpus(repositoryRoot, config).filter((entry) => entry.plane === "onelake" && entry.spec.file.startsWith("tools/sources/authoring/onelake/actions/table-"));
+const comparison = runComparison({ sources, release: config.release, settings: config.comparison, corpus, upstreamBySource, previous, asOf: "2026-12-01" });
+const result = buildResult({ planes: Object.keys(config.planes), states, digests: config.digests, previous, previousFile, asOf: "2026-12-01", acceptedDrops: [], comparison, notes });
+const folder = path.join(repositoryRoot, "tools/upstream-refresh/passes/2026-12-01");
+fs.writeFileSync(path.join(folder, "comparison.json"), JSON.stringify(result, null, 2) + "\n");
+fs.writeFileSync(path.join(folder, "comparison.md"), renderMarkdown(result));
+console.log(JSON.stringify({ source: sources[0].id, corpus_operations: corpus.length, summary: result.summary.onelake }));

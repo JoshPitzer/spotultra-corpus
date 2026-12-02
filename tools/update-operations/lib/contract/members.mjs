@@ -260,6 +260,24 @@ function unenforced(wrappers, discriminators) {
 }
 
 export function topMembers(context, schema, mode) {
+  const described = deref(context.definitions, schema);
+  if (mode === "response" && Array.isArray(described.members) && described.properties === undefined) {
+    const normalize = (member) => {
+      const { _enum, ...value } = member;
+      return {
+        ...value,
+        ...(_enum === undefined ? {} : { enum: _enum }),
+        ...(value.members === undefined ? {} : { members: value.members.map(normalize) }),
+        ...(value.items === undefined ? {} : { items: normalize(value.items) }),
+      };
+    };
+    return {
+      members: structuredClone(described.members).map(normalize),
+      discriminators: structuredClone(described.discriminators ?? []),
+      wrappers: [],
+      containers: structuredClone(described.nullable_containers ?? []),
+    };
+  }
   const lifted = [];
   const nestedContainers = [];
   const nestedWrappers = [];
