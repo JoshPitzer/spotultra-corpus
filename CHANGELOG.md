@@ -11,10 +11,10 @@ Changes outside the corpus content (tools, docs, repository files) are mentioned
 
 ## 2026-12-02
 
-Removed the citation of upstream-refresh pass records from 25 evidence cards (21 Fabric and 4 Power BI `evidence.md` files); 0 contracts, indexes or enums changed. Pass records, baselines, findings reports and update requests are records of individual maintenance runs and are now kept outside the repository: `tools/upstream-refresh` and `tools/update-operations` write them outside it and refuse paths inside it.
+Removed the citation of upstream-refresh pass records from 25 evidence cards (21 Fabric and 4 Power BI `evidence.md` files); 0 contracts, indexes or enums changed. Pass records, baselines, findings reports and update requests are records of individual maintenance runs and are now kept outside the repository: `tools/upstream-refresh` and `tools/update-operations` write them outside it and refuse paths inside it. Also added the CLI resources for two setup commands in 10 files under `cli/`: help, messages and a setup capability entry for `spotultra doctor`, and help and messages for `spotultra catalog init --data-root`; 0 API operations changed.
 
-- **Shape changes**: None.
-- **Value changes**: Each card keeps its Microsoft source evidence for the retirement or deprecation and no longer names `tools/upstream-refresh/passes/<date>/decisions.json`.
+- **Shape changes**: CLI resources only. `cli/help/commands/doctor.yaml` and `cli/capabilities/setup/check.yaml` are new; `cli/messages/setup.yaml` gains a `doctor` section and `catalog` keys for the data root; `cli/messages/cli.yaml` gains `config.unreadable` and `config.not_mapping`; `cli/exchange/layout.yaml` gains `catalog_report.data_root`, `data_root_metavar` and `settings`; `cli/exchange/instructions.yaml` gains the `data_root` option. No corpus operation shape changed.
+- **Value changes**: The `catalog` help, the setup category and its `create` entry describe recording the data folder with `catalog init --data-root`, and the setup category lists the new `check` entry. Each card keeps its Microsoft source evidence for the retirement or deprecation and no longer names `tools/upstream-refresh/passes/<date>/decisions.json`.
 
 ## 2026-12-01
 
