@@ -31,7 +31,7 @@ export function compareCommand(options, config, write) {
   const corpus = readCorpus(repositoryRoot, config);
   const asOf = given ?? asOfDate(states);
   const comparison = runComparison({ sources: config.sources, release: config.release, settings: config.comparison, corpus, upstreamBySource, previous: previous?.document ?? null, asOf });
-  const previousFile = previous ? path.relative(repositoryRoot, previous.file).split(path.sep).join("/") : null;
+  const previousFile = previous ? path.basename(previous.file) : null;
   const result = buildResult({ planes: Object.keys(config.planes), states, digests: config.digests, previous: previous?.document ?? null, previousFile, asOf, acceptedDrops, comparison, notes });
   if (options.out) writeJson(outputFile(options.out), result);
   const markdown = renderMarkdown(result);

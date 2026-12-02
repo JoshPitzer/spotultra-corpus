@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { applyRequest } from "../lib/commands/apply.mjs";
+import { writeRequest } from "../lib/commands/write-request.mjs";
+import { repositoryRoot } from "../lib/config.mjs";
 import { validateRequest } from "../lib/request/validate.mjs";
-import { config } from "./support/fixture.mjs";
+import { config, temporary } from "./support/fixture.mjs";
 import { DELETE, GET, PROVENANCE, SOURCE, SPEC, widgetScenario } from "./support/scenario.mjs";
 
 const COMMIT = "a".repeat(40);
@@ -125,4 +127,16 @@ test("names the request file when it is not valid JSON", (t) => {
   const file = path.join(scenario.work, "broken.json");
   writeFileSync(file, "{");
   assert.throws(() => applyRequest({ root: scenario.root, requestFile: file, config }), new RegExp(`${file.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} is not valid JSON`));
+});
+
+test("a request is a record written outside the repository, never inside it", (t) => {
+  const outside = temporary("update-operations-request-out-");
+  t.after(outside.remove);
+  const request = { operations: [deprecation] };
+  const file = path.join(outside.directory, "records", "request.json");
+  assert.deepEqual(writeRequest(request, file, config), { written: file, operations: 1 });
+  assert.deepEqual(JSON.parse(readFileSync(file, "utf8")), request);
+  const inside = path.join(repositoryRoot, "tools", "update-operations", "request.json");
+  assert.throws(() => writeRequest(request, inside, config), /written outside this repository/);
+  assert.equal(existsSync(inside), false);
 });

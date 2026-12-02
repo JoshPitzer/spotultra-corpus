@@ -46,6 +46,6 @@ The contract did not change; only the spec text did.
 
 ## Deprecation
 
-The operation's description in the Fabric REST API specification (environment/swagger.json paths["/workspaces/{workspaceId}/environments/{environmentId}/staging/libraries"].delete, commit 3f8600f9, 2026-11-10) says this beta API will be deprecated on March 31, 2027 and replaced by a stable version; the corpus snapshot of August 2026 gave August 31, 2026. The released version is fabric/260 (The released version takes the library name in the path (DELETE .../staging/libraries/{libraryName}); the deprecation notice links staging/delete-custom-library.). Recorded in tools/upstream-refresh/passes/2026-11-13/decisions.json.
+The operation's description in the Fabric REST API specification (environment/swagger.json paths["/workspaces/{workspaceId}/environments/{environmentId}/staging/libraries"].delete, commit 3f8600f9, 2026-11-10) says this beta API will be deprecated on March 31, 2027 and replaced by a stable version; the corpus snapshot of August 2026 gave August 31, 2026. The released version is fabric/260 (The released version takes the library name in the path (DELETE .../staging/libraries/{libraryName}); the deprecation notice links staging/delete-custom-library.).
 
 - https://github.com/microsoft/fabric-rest-api-specs/blob/3f8600f9cbe3105b91015db31a6cd96915eeebd4/environment/swagger.json

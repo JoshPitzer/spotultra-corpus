@@ -48,7 +48,7 @@ function writeRefreshed({ workspace, plane, id, found, contract, written }) {
 }
 
 export async function regenerateContracts({ root, since, config }) {
-  assertClean(root, [config.requests]);
+  assertClean(root);
   if (!isCommit(root, since)) throw new Error(fill(diagnostics.invalidSince, { option: cli.options.since, since, root }));
   const before = await generatorAt(root, since, config.regenerate);
   const after = await workingGenerator(root, config.regenerate);

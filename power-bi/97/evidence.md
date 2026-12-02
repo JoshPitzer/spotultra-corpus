@@ -33,6 +33,6 @@ Sample response shows `value` entries (`GatewayDatasource` objects) with `id` an
 
 ## Deprecation
 
-Microsoft's REST reference page for this operation, read on 2026-11-14 (page updated 2026-09-15), marks it as deprecated, states no retirement date, and names Get Datasources (power-bi/101) as the operation to use instead. Recorded in tools/upstream-refresh/passes/2026-11-13/decisions.json.
+Microsoft's REST reference page for this operation, read on 2026-11-14 (page updated 2026-09-15), marks it as deprecated, states no retirement date, and names Get Datasources (power-bi/101) as the operation to use instead.
 
 - https://learn.microsoft.com/en-us/rest/api/power-bi/datasets/get-gateway-datasources

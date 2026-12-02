@@ -19,12 +19,14 @@ test("the cache must be named and must lie outside the repository", async () => 
   });
 });
 
-test("output inside the repository is limited to this tool and docs", () => {
+test("output is a record and is refused anywhere inside the repository", async () => {
   assert.throws(() => outputFile(path.join(repositoryRoot, "index.json")), /Refusing to write/);
   assert.throws(() => outputFile(path.join(repositoryRoot, "fabric", "1", "x.json")), /Refusing to write/);
-  assert.throws(() => outputFile(path.join(repositoryRoot, "docs-extra", "x.md")), /Refusing to write/);
-  assert.ok(outputFile(path.join(repositoryRoot, "docs", "report.md")));
-  assert.ok(outputFile(path.join(repositoryRoot, "tools", "upstream-refresh", "baseline", "x.json")));
+  assert.throws(() => outputFile(path.join(repositoryRoot, "docs", "report.md")), /must be written outside this repository/);
+  assert.throws(() => outputFile(path.join(toolRoot, "baseline", "x.json")), /must be written outside this repository/);
+  await withTemporary((directory) => {
+    assert.equal(outputFile(path.join(directory, "baseline", "x.json")), path.join(directory, "baseline", "x.json"));
+  });
 });
 
 test("a path through a symbolic link into the repository is inside it", async () => {
@@ -48,7 +50,7 @@ test("a path that differs only in letter case is inside the repository on a case
   }
   assert.throws(() => cacheDirectory(path.join(variant, "cache")), /outside this repository/);
   assert.throws(() => outputFile(path.join(variant, "index.json")), /Refusing to write/);
-  assert.ok(outputFile(path.join(caseVariant(toolRoot) ?? toolRoot, "baseline", "x.json")));
+  assert.throws(() => outputFile(path.join(caseVariant(toolRoot) ?? toolRoot, "baseline", "x.json")), /Refusing to write/);
 });
 
 test("a sibling whose name starts with two dots is not outside", async () => {

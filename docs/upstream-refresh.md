@@ -4,7 +4,7 @@ How to find out which corpus operations Microsoft has retired, changed or deprec
 
 The corpus's contracts, indexes and cards were first written from a snapshot of Microsoft's published API surface taken in late August 2026, and on 2026-11-14 brought in line with the surface as compared on 2026-11-13. This process compares the corpus against what Microsoft publishes now. It **finds and classifies** differences. It does not edit the corpus: the changes a pass leads to are made with `tools/update-operations`, by the procedure in [CONTRIBUTING.md](../CONTRIBUTING.md).
 
-The tooling is in `tools/upstream-refresh/`. It reads the corpus and never writes into it: the only places inside the repository it will write to are `tools/upstream-refresh/` and `docs/`. Its [README](../tools/upstream-refresh/README.md) describes the tool itself: its commands and options, the cache and how it is verified, the configuration and the code layout. This page describes the process.
+The tooling is in `tools/upstream-refresh/`. It reads the corpus and never writes into the repository: its comparisons and baselines are records of a run, written to a records folder outside the repository (`<records>` below). Its [README](../tools/upstream-refresh/README.md) describes the tool itself: its commands and options, the cache and how it is verified, the configuration and the code layout. This page describes the process.
 
 ## Where each plane's upstream lives
 
@@ -42,24 +42,24 @@ Run every command from the repository root. Below, `<cache>` is the cache direct
 2. Compare against the previous baseline:
 
    ```bash
-   node tools/upstream-refresh/refresh.mjs compare --cache <cache> --previous tools/upstream-refresh/baseline/<latest>.json --out tools/upstream-refresh/passes/<date>/comparison.json --markdown tools/upstream-refresh/passes/<date>/comparison.md
+   node tools/upstream-refresh/refresh.mjs compare --cache <cache> --previous <records>/upstream-refresh/baseline/<latest>.json --out <records>/upstream-refresh/passes/<date>/comparison.json --markdown <records>/upstream-refresh/passes/<date>/comparison.md
    ```
 
    Without `--markdown`, the Markdown report goes to standard output. `--previous` must be a baseline file; a comparison result is refused. Without `--previous`, nothing can be dated: a difference cannot be told apart from one that already existed, and an unmatched corpus operation is reported as removed, not unresolved. `--as-of <YYYY-MM-DD>` overrides the date that deprecation dates are judged against; it must be a calendar date, and by default it is the latest commit or retrieval date among the inputs, never the clock.
 
    Before reading a source, `compare` (like `baseline`) checks the cache against its manifest and stops, asking you to fetch again, when a checkout is not at the recorded commit or has been changed, or a Learn page is missing or no longer matches its recorded digest. It also stops when a source has lost more than `comparison.maximumDropShare` (10%) of the operations the previous baseline records for it, because that almost always means a broken or partial input. If the removal is real, run it again with `--accept-drop <source id>`; the result records the accepted drop.
 
-3. Review the result (next sections) and write `tools/upstream-refresh/passes/<date>/decisions.json`.
+3. Review the result (next sections) and write `<records>/upstream-refresh/passes/<date>/decisions.json`.
 
 4. Record the new baseline:
 
    ```bash
-   node tools/upstream-refresh/refresh.mjs baseline --cache <cache> --out tools/upstream-refresh/baseline/<date>.json
+   node tools/upstream-refresh/refresh.mjs baseline --cache <cache> --out <records>/upstream-refresh/baseline/<date>.json
    ```
 
    The next pass uses this file as its `--previous`. `--source <id>` limits a baseline to some sources; that is how the snapshot baseline was made.
 
-5. Write the findings report under `docs/`, in the shape of `docs/upstream-refresh-findings-2026-11-13.md`.
+5. Write the findings report as `<records>/upstream-refresh/findings/upstream-refresh-findings-<date>.md`, in the shape of the earlier reports there.
 
 Run the tests with:
 
@@ -71,18 +71,18 @@ They use small fixtures in `tools/upstream-refresh/test/fixtures/` and need no n
 
 ### Reproducing a pass
 
-The output is deterministic: for the same cache, previous baseline, corpus and version of the tool (its code and maintained inputs listed under Configuration), `compare` writes byte-identical files on every machine. Records are sorted by code unit, never by the locale, and nothing inside the compared output is a timestamp of the run. To reproduce a past pass, fetch each git source with `--ref <id>=<commit>` from that pass's baseline and run the tool as it was in the commit that recorded the pass. Learn cannot be fetched as it was, so keep the cache of any pass you may need to reproduce. The page digests in the baseline show whether a cache is the same one.
+The output is deterministic: for the same cache, previous baseline, corpus and version of the tool (its code and maintained inputs listed under Configuration), `compare` writes byte-identical files on every machine. Records are sorted by code unit, never by the locale, and nothing inside the compared output is a timestamp of the run. To reproduce a past pass, fetch each git source with `--ref <id>=<commit>` from that pass's baseline and run the tool as it was on the pass's date. Learn cannot be fetched as it was, so keep the cache of any pass you may need to reproduce. The page digests in the baseline show whether a cache is the same one.
 
-The passes of 2026-11-13 and 2026-11-14 and their baselines were written by an earlier version of the tool, and the current version does not reproduce them byte for byte. From the same inputs it also writes the result's `configuration` section, `releaseSwitch` on records matched by released route, `previousMatchedBy` on removed records and `duplicates` where upstream publishes two records with one key; the Markdown report gains a line on the tool configuration and a "Duplicate upstream keys" section; and a baseline gains `configuration` digests, `subtypes` in Fabric signatures and `notice` in lifecycles. Because those committed baselines record no subtypes or notices, the first pass against one of them reports existing subtype differences, and any notice upstream that the spec copy lacks, as `changed` once (see "How changes are dated").
+The passes of 2026-11-13 and 2026-11-14 and their baselines, kept in the records folder, were written by an earlier version of the tool, and the current version does not reproduce them byte for byte. From the same inputs it also writes the result's `configuration` section, `releaseSwitch` on records matched by released route, `previousMatchedBy` on removed records and `duplicates` where upstream publishes two records with one key; the Markdown report gains a line on the tool configuration and a "Duplicate upstream keys" section; and a baseline gains `configuration` digests, `subtypes` in Fabric signatures and `notice` in lifecycles. Because those baselines record no subtypes or notices, the first pass against one of them reports existing subtype differences, and any notice upstream that the spec copy lacks, as `changed` once (see "How changes are dated").
 
-The snapshot baseline `tools/upstream-refresh/baseline/2026-08-corpus-snapshot.json` was made this way, from the commits the corpus was built from:
+The snapshot baseline `<records>/upstream-refresh/baseline/2026-08-corpus-snapshot.json` was made this way, from the commits the corpus was built from:
 
 ```bash
 node tools/upstream-refresh/refresh.mjs fetch --cache <snapshot-cache> --source fabric-rest-api-specs --source azure-storage-specs --source fabric-docs-table-apis --ref fabric-rest-api-specs=6bc50a0b1502fce598bb0257fc077be07c7e2279 --ref azure-storage-specs=df78633c3e09ab1455f524ed5917268668bc60fb --ref fabric-docs-table-apis=117562257ca0b91d0b8002314ea1e0288c9b85b9
 ```
 
 ```bash
-node tools/upstream-refresh/refresh.mjs baseline --cache <snapshot-cache> --source fabric-rest-api-specs --source azure-storage-specs --source fabric-docs-table-apis --out tools/upstream-refresh/baseline/2026-08-corpus-snapshot.json
+node tools/upstream-refresh/refresh.mjs baseline --cache <snapshot-cache> --source fabric-rest-api-specs --source azure-storage-specs --source fabric-docs-table-apis --out <records>/upstream-refresh/baseline/2026-08-corpus-snapshot.json
 ```
 
 For Fabric, `6bc50a0b` was chosen from the weekly commits of August 2026 as the one with the fewest differences from the corpus source specs. `ace2b54c` (2026-08-18) ties with it, and `6bc50a0b` is the later of the two. Power BI has no snapshot baseline, because Learn has no history (see "How changes are dated").
@@ -169,12 +169,12 @@ Judgement, recorded in the pass's `decisions.json`:
 
 ## Recording a pass
 
-A pass is complete when these exist and are committed together:
+A pass is complete when these exist together in the records folder:
 
-1. `tools/upstream-refresh/passes/<date>/comparison.json` and `comparison.md`: the tool's output, unedited.
-2. `tools/upstream-refresh/passes/<date>/decisions.json`: the judged replacements (`retirements[]`: `operation`, `class`, `replacedBy`, `basis`, plus `deprecation` and evidence, `lastPublished` or `successorsNotInCorpus`) and the findings on unresolved operations (`unresolved[]`).
-3. `tools/upstream-refresh/baseline/<date>.json`: what the pass compared against, for the next pass's `--previous`.
-4. `docs/upstream-refresh-findings-<date>.md`: the short report (counts, full lists, what could not be determined, limits).
+1. `<records>/upstream-refresh/passes/<date>/comparison.json` and `comparison.md`: the tool's output, unedited.
+2. `<records>/upstream-refresh/passes/<date>/decisions.json`: the judged replacements (`retirements[]`: `operation`, `class`, `replacedBy`, `basis`, plus `deprecation` and evidence, `lastPublished` or `successorsNotInCorpus`) and the findings on unresolved operations (`unresolved[]`).
+3. `<records>/upstream-refresh/baseline/<date>.json`: what the pass compared against, for the next pass's `--previous`.
+4. `<records>/upstream-refresh/findings/upstream-refresh-findings-<date>.md`: the short report (counts, full lists, what could not be determined, limits).
 
 Corpus edits that follow from a pass, such as new operations, contract changes or retired-operation stubs (its `retire` action), are separate revisions made with `tools/update-operations`. They are not part of the pass. `update-operations plan` reads the pass's `comparison.json`, and finds the changes this tool cannot see (below the top level of a body or response) by generating each operation's contract from the current upstream.
 
@@ -186,7 +186,7 @@ Once the corpus has been updated from a pass, record a pass of the updated corpu
 2. Copy the decisions forward into that pass's `decisions.json`, naming by corpus id the successors that were added.
 3. Record `baseline/<update date>.json` from the same cache. It describes the upstream commits the corpus now matches, so it is identical to the pass baseline when nothing was fetched in between. It is the next pass's `--previous`, and a cache fetched at its commits is the next update's `--base-cache`.
 
-The update of 2026-11-14 is recorded this way in `passes/2026-11-14/` and `baseline/2026-11-14.json` (byte-identical to `baseline/2026-11-13.json`), with the report `docs/upstream-refresh-findings-2026-11-14.md`.
+The update of 2026-11-14 is recorded this way in `<records>/upstream-refresh/passes/2026-11-14/` and `baseline/2026-11-14.json` (byte-identical to `baseline/2026-11-13.json`), with the report `findings/upstream-refresh-findings-2026-11-14.md`.
 
 ## Configuration
 

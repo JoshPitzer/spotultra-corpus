@@ -24,7 +24,7 @@ function retiredOperations(index, config) {
 export function applyRequest({ root, cache, baseCache, requestFile, config }) {
   const index = readJson(path.join(root, config.corpus.index));
   const request = readRequest({ file: requestFile, index, config, options: { cache, baseCache } });
-  assertClean(root, [config.requests]);
+  assertClean(root);
   const { upstream, base } = openRequestSources(request, { cache, baseCache }, config);
   const workspace = openWorkspace(root, config);
   learnEnumDefinitions(workspace, [...new Set(request[config.request.sections.operations].map((operation) => operation.plane))].map((directory) => planeOf(config, directory)));

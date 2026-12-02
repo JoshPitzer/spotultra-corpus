@@ -27,8 +27,8 @@ function changedPaths(root) {
   return paths;
 }
 
-export function assertClean(root, allowed = []) {
-  const changed = changedPaths(root).filter((file) => !allowed.some((prefix) => file.startsWith(`${prefix}/`)));
+export function assertClean(root) {
+  const changed = changedPaths(root);
   if (changed.length) throw new Error(fill(diagnostics.dirtyTree, { count: changed.length, first: changed[0] }));
 }
 

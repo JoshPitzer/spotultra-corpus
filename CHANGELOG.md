@@ -9,6 +9,13 @@ Each entry is headed by its date (`## YYYY-MM-DD`), opens with one or two senten
 
 Changes outside the corpus content (tools, docs, repository files) are mentioned in the opening sentences only when they matter to someone reading the corpus.
 
+## 2026-12-02
+
+Removed the citation of upstream-refresh pass records from 25 evidence cards (21 Fabric and 4 Power BI `evidence.md` files); 0 contracts, indexes or enums changed. Pass records, baselines, findings reports and update requests are records of individual maintenance runs and are now kept outside the repository: `tools/upstream-refresh` and `tools/update-operations` write them outside it and refuse paths inside it.
+
+- **Shape changes**: None.
+- **Value changes**: Each card keeps its Microsoft source evidence for the retirement or deprecation and no longer names `tools/upstream-refresh/passes/<date>/decisions.json`.
+
 ## 2026-12-01
 
 Corrected 2 OneLake Delta metadata operations (`onelake/63` and `onelake/64`) in 8 published corpus files. The updater now preserves the existing authored response-member representation, with regression coverage; the scoped upstream review and baseline are recorded under `tools/upstream-refresh/`. A repository `PRIVACY.md` describing data handling and AI providers was also added.

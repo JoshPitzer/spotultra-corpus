@@ -2,7 +2,7 @@
 
 Compares the corpus with the API surface Microsoft publishes and classifies every corpus operation as `removed`, `retired`, `deprecated`, `changed`, `divergent`, `unresolved` or `unchanged`, and every unmatched upstream operation as `new`. The process around it (when to run a pass, how to judge and record it) is in [docs/upstream-refresh.md](../../docs/upstream-refresh.md). This file describes the tool itself.
 
-The tool never writes into the corpus. Inside the repository it writes only under `tools/upstream-refresh/` and `docs/`; paths are compared after resolving symbolic links and letter case, so a link or a differently cased path into the repository is refused as well.
+The tool never writes into the repository. Comparisons and baselines are records of a run and are written outside it; paths are compared after resolving symbolic links and letter case, so a link or a differently cased path into the repository is refused as well.
 
 ## Commands
 

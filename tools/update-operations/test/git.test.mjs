@@ -10,25 +10,20 @@ function repository(t) {
   t.after(directory.remove);
   git(directory.directory, ["init", "-q"]);
   write(directory.directory, "a.txt", "a\n");
-  write(directory.directory, "requests/r.json", "{}\n");
   return { root: directory.directory, commit: commitAll(directory.directory) };
 }
 
-test("accepts a clean tree and changes under the allowed folder, and refuses others", (t) => {
+test("accepts a clean tree and refuses any change", (t) => {
   const { root } = repository(t);
   assert.doesNotThrow(() => assertClean(root));
-  write(root, "requests/new.json", "{}\n");
-  assert.doesNotThrow(() => assertClean(root, ["requests"]));
   write(root, "b.txt", "b\n");
-  assert.throws(() => assertClean(root, ["requests"]), /uncommitted change/);
+  assert.throws(() => assertClean(root), /uncommitted change/);
 });
 
-test("refuses a staged rename out of the allowed folder and accepts one inside it", (t) => {
+test("refuses a staged rename", (t) => {
   const { root } = repository(t);
-  git(root, ["mv", "requests/r.json", "requests/renamed.json"]);
-  assert.doesNotThrow(() => assertClean(root, ["requests"]));
-  git(root, ["mv", "requests/renamed.json", "moved out.json"]);
-  assert.throws(() => assertClean(root, ["requests"]), /uncommitted change\(s\), first moved out\.json/);
+  git(root, ["mv", "a.txt", "moved out.txt"]);
+  assert.throws(() => assertClean(root), /uncommitted change\(s\), first moved out\.txt/);
 });
 
 test("reads a file at a commit and never takes the commit as an option", (t) => {

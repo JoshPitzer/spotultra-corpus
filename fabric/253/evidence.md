@@ -44,6 +44,6 @@ Contract members and keys that changed (+ added, - removed):
 
 ## Deprecation
 
-The operation's description in the Fabric REST API specification (environment/swagger.json paths["/workspaces/{workspaceId}/environments/{environmentId}/sparkcompute?beta=true"].get, commit 3f8600f9, 2026-11-10) says this beta API will be deprecated on March 31, 2027 and replaced by a stable version; the corpus snapshot of August 2026 gave August 31, 2026. The released version is fabric/252 (Released twin at the same method and path; the deprecation notice links the released page.). Recorded in tools/upstream-refresh/passes/2026-11-13/decisions.json.
+The operation's description in the Fabric REST API specification (environment/swagger.json paths["/workspaces/{workspaceId}/environments/{environmentId}/sparkcompute?beta=true"].get, commit 3f8600f9, 2026-11-10) says this beta API will be deprecated on March 31, 2027 and replaced by a stable version; the corpus snapshot of August 2026 gave August 31, 2026. The released version is fabric/252 (Released twin at the same method and path; the deprecation notice links the released page.).
 
 - https://github.com/microsoft/fabric-rest-api-specs/blob/3f8600f9cbe3105b91015db31a6cd96915eeebd4/environment/swagger.json

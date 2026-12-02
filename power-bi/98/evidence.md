@@ -33,6 +33,6 @@ Response: `200 OK` with no body.
 
 ## Deprecation
 
-Microsoft's REST reference page for this operation, read on 2026-11-14 (page updated 2026-09-15), marks it as deprecated and no longer supported, states no retirement date, and names Update Parameters (power-bi/100) and Update Datasources (power-bi/99) as the operations to use instead. Whether the service still accepts the call was not tested. Recorded in tools/upstream-refresh/passes/2026-11-13/decisions.json.
+Microsoft's REST reference page for this operation, read on 2026-11-14 (page updated 2026-09-15), marks it as deprecated and no longer supported, states no retirement date, and names Update Parameters (power-bi/100) and Update Datasources (power-bi/99) as the operations to use instead. Whether the service still accepts the call was not tested.
 
 - https://learn.microsoft.com/en-us/rest/api/power-bi/datasets/set-all-dataset-connections

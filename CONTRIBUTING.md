@@ -12,13 +12,14 @@ By hand you write only what no tool can decide: prose cards, rulings, the judgem
 ## Before you start
 
 - Node.js 18 or later. No packages.
-- Work from a clean tree. `update-operations apply` refuses to run with uncommitted changes outside `tools/update-operations/requests/`.
-- An upstream cache outside the repository, fetched by `tools/upstream-refresh/refresh.mjs fetch --cache <cache>`, and a snapshot cache of the commits the corpus was last brought to (the `base` of the latest request under `tools/update-operations/requests/`, or the pass baseline).
-- Read the latest pass under `tools/upstream-refresh/passes/`. Its `comparison.json` classifies every operation; its `decisions.json` holds the judged replacements.
+- Work from a clean tree. `update-operations apply` refuses to run with any uncommitted change.
+- A records folder outside the repository (`<records>` below). Upstream-refresh passes, baselines, findings reports and update requests are records of individual runs and are kept there, never in the repository.
+- An upstream cache outside the repository, fetched by `tools/upstream-refresh/refresh.mjs fetch --cache <cache>`, and a snapshot cache of the commits the corpus was last brought to (the `base` of the latest request under `<records>/update-operations/requests/`, or the pass baseline).
+- Read the latest pass under `<records>/upstream-refresh/passes/`. Its `comparison.json` classifies every operation; its `decisions.json` holds the judged replacements.
 
 ## Add an operation
 
-1. Plan: `node tools/update-operations/update.mjs plan --comparison <pass>/comparison.json --source <source> --cache <cache> --base-cache <snapshot> --out tools/update-operations/requests/<date>-<name>.json`. Keep the `add` entries you are adding, and the `refresh` entries the same spec files need (see "Change an operation").
+1. Plan: `node tools/update-operations/update.mjs plan --comparison <pass>/comparison.json --source <source> --cache <cache> --base-cache <snapshot> --out <records>/update-operations/requests/<date>-<name>.json`. Keep the `add` entries you are adding, and the `refresh` entries the same spec files need (see "Change an operation").
 2. Decide each `add` entry's `spec` (the `tools/sources/authoring/{family}/actions/{file}.json` it belongs in, with `{family}` and `{file}` in lower-case letters, digits and hyphens; a new file is created) and `label` (its `x-spotultra-operation`, unique within that file). The capability in the cards becomes `{family}/{file}/{label}`.
 3. Apply: `node tools/update-operations/update.mjs apply --request <request> --cache <cache> --base-cache <snapshot>`. Pass `--base-cache` exactly when the request has a `base`, that is, when it was planned with one; apply refuses it otherwise, and refuses to run without it for a request that has one.
 4. Write the five scaffolded cards of each new operation (`evidence.md` is generated). Follow [docs/formats/cards.md](docs/formats/cards.md) and the existing cards of neighbouring operations. `node tools/update-operations/update.mjs pending` must list nothing before you commit.

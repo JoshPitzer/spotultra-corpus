@@ -72,7 +72,7 @@ export function planRequest({ root, cache, baseCache, comparisonFile, sourceId, 
     source: sourceId,
     commit: upstream.state.commit,
     ...(base ? { base: base.state.commit } : {}),
-    comparison: path.relative(root, comparisonFile).split(path.sep).join("/"),
+    comparison: path.basename(comparisonFile),
     [config.request.sections.operations]: [...refresh.sort((left, right) => Number(left.id) - Number(right.id)), ...added],
   };
 }

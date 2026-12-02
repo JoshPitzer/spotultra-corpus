@@ -34,6 +34,6 @@ No permissions/service-principal note appears on this page (unlike the sibling g
 
 ## Deprecation
 
-Microsoft's REST reference page for this operation, read on 2026-11-14 (page updated 2026-05-20), marks it as deprecated, states no retirement date, and names Get Datasources In Group (power-bi/174) as the operation to use instead. Recorded in tools/upstream-refresh/passes/2026-11-13/decisions.json.
+Microsoft's REST reference page for this operation, read on 2026-11-14 (page updated 2026-05-20), marks it as deprecated, states no retirement date, and names Get Datasources In Group (power-bi/174) as the operation to use instead.
 
 - https://learn.microsoft.com/en-us/rest/api/power-bi/datasets/get-gateway-datasources-in-group

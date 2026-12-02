@@ -14,19 +14,19 @@ It reads upstream sources only through the cache that `tools/upstream-refresh` f
 
 ## Running
 
-Node.js 18 or later, with no packages to install. Run from the repository root. `<cache>` is the upstream-refresh cache of the current sources and `<snapshot>` a cache of the commits the corpus was last brought to (see "The three-way refresh").
+Node.js 18 or later, with no packages to install. Run from the repository root. `<cache>` is the upstream-refresh cache of the current sources and `<snapshot>` a cache of the commits the corpus was last brought to (see "The three-way refresh"). `<records>` is the records folder outside the repository that holds upstream-refresh passes and update requests.
 
 ```bash
-node tools/update-operations/update.mjs plan --comparison tools/upstream-refresh/passes/<date>/comparison.json --source <source id> --cache <cache> --base-cache <snapshot> --out tools/update-operations/requests/<name>.json
-node tools/update-operations/update.mjs apply --request tools/update-operations/requests/<name>.json --cache <cache> --base-cache <snapshot>
+node tools/update-operations/update.mjs plan --comparison <records>/upstream-refresh/passes/<date>/comparison.json --source <source id> --cache <cache> --base-cache <snapshot> --out <records>/update-operations/requests/<name>.json
+node tools/update-operations/update.mjs apply --request <records>/update-operations/requests/<name>.json --cache <cache> --base-cache <snapshot>
 node tools/update-operations/update.mjs allocate --plane fabric --count 3
 node tools/update-operations/update.mjs pending
 node tools/update-operations/update.mjs regenerate --since <commit>
 node --test tools/update-operations/test/
 ```
 
-- **plan** writes a request for one upstream source. It includes a `refresh` for every operation of the pass whose contract would change, or whose class is in `plan.classes` (`changed`, `deprecated`), and an `add` for every operation the pass lists as new, with the next unused ids. Each `add` carries a suggested `spec` file and `label`; review both before applying. Requests can only be written under `tools/update-operations/requests/`.
-- **apply** carries out a request. Before anything else it checks the whole request (see "Requests") and stops with every problem it finds, each naming the file, the entry and the field. It refuses to run on a working tree with uncommitted changes outside `tools/update-operations/requests/` (both paths of a rename count), when the cache holds another commit than the request was planned against, and when `--base-cache` is given for a request planned without a base or left out for one planned with it. It writes nothing when any operation has a conflict, when an operation the request does not name would change (through its spec copy or through a shared enum gaining values), when a behaviour-driving annotation would be lost, or when a spec copy would hold two operations with one id. It prints a JSON report and exits 1 when it applied nothing, 2 on an error.
+- **plan** writes a request for one upstream source. It includes a `refresh` for every operation of the pass whose contract would change, or whose class is in `plan.classes` (`changed`, `deprecated`), and an `add` for every operation the pass lists as new, with the next unused ids. Each `add` carries a suggested `spec` file and `label`; review both before applying. A request is a record of what was asked and is written outside the repository; `--out` inside it is refused. Its `comparison` names the pass file it was planned from.
+- **apply** carries out a request. Before anything else it checks the whole request (see "Requests") and stops with every problem it finds, each naming the file, the entry and the field. It refuses to run on a working tree with any uncommitted change (both paths of a rename count), when the cache holds another commit than the request was planned against, and when `--base-cache` is given for a request planned without a base or left out for one planned with it. It writes nothing when any operation has a conflict, when an operation the request does not name would change (through its spec copy or through a shared enum gaining values), when a behaviour-driving annotation would be lost, or when a spec copy would hold two operations with one id. It prints a JSON report and exits 1 when it applied nothing, 2 on an error.
 - Every file **apply** writes must resolve, after following symbolic links, inside the repository, outside `.git` and outside every git-ignored folder. Each changed file is first written as a hidden sibling ending in `.update-operations-staged`; only when all are staged are they renamed into place, and a file the run removes is deleted at that point. A failure part way puts back every file already renamed or deleted and removes the staged files and any folder the run created.
 - A `$ref` in a spec copy that names no definition of that copy stops the run with the reference named: a shape is never generated from a definition that is not there.
 - **allocate** prints the next unused ids of a plane, `--count` of them (a whole number from 1 to `corpus.allocateLimit`). Ids are never reused: the highest id ever used, and the ids listed in `corpus.reservedIds` (`fabric/227`, a number no operation holds that must never be allocated), are skipped.
@@ -53,7 +53,7 @@ An operation may be named once by a `refresh`, `add` or `derive` entry and once 
 
 `affected` lists operations the request does not name but accepts as changed because an enum they share with a named operation gains values. Without it, such an enum is reported under `untouchedChanges` and nothing is written.
 
-Requests are kept under `tools/update-operations/requests/` as the record of what was asked.
+Requests are kept outside the repository, under `<records>/update-operations/requests/`, as the record of what was asked.
 
 ## Retiring an operation
 
@@ -125,7 +125,6 @@ lib/merge.mjs                  three-way merge
 lib/differences.mjs            difference listing for reports
 lib/upstream/                  reading an upstream-refresh cache and opening a request's sources
 lib/files.mjs, git.mjs, order.mjs, template.mjs, words.mjs, time.mjs, config.mjs
-requests/                      requests applied to this repository
 test/                          node:test suites; test/support builds a corpus and an upstream repository in a temporary directory
 ```
 

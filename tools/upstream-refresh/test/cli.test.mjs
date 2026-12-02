@@ -4,7 +4,6 @@ import { test } from "node:test";
 import { main, parseCommandLine } from "../lib/cli.mjs";
 import { acceptedDropSources, asOfArgument, previousBaseline, refOverrides, selectedSources } from "../lib/commands/arguments.mjs";
 import { loadConfig } from "../lib/config.mjs";
-import { toolRoot } from "../lib/locations.mjs";
 import { withTemporary, write } from "./helpers.mjs";
 
 const config = loadConfig();
@@ -60,10 +59,7 @@ test("--source and --accept-drop name known sources once", () => {
   assert.throws(() => acceptedDropSources(config, ["nope"]), /Unknown source nope/);
 });
 
-test("--previous must be a baseline; a baseline written before this version still loads", async () => {
-  const committed = previousBaseline(path.join(toolRoot, "baseline", "2026-08-corpus-snapshot.json"));
-  assert.equal(committed.document.document, "upstream-refresh-baseline");
-  assert.equal(committed.document.configuration, undefined);
+test("--previous must be a baseline", async () => {
   await withTemporary((directory) => {
     assert.throws(() => previousBaseline(write(directory, "c.json", { document: "upstream-refresh-comparison" })), /is a comparison result, not a baseline/);
     assert.throws(() => previousBaseline(write(directory, "x.json", { sources: {} })), /is not a baseline: its document field is undefined/);
