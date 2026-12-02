@@ -11,6 +11,11 @@ Changes outside the corpus content (tools, docs, repository files) are mentioned
 
 ## 2026-12-02
 
+Added the CLI's limits for waiting out a Windows sharing conflict, when one process reads or replaces a catalog file that another is replacing or reading; 1 CLI resource file changed, 0 operations.
+
+- **Shape changes**: CLI resources only. `cli/exchange/layout.yaml` `core_limits` gains `sharing_attempts` and `sharing_delay`. A CLI release that reads them fails without them.
+- **Value changes**: None.
+
 Moved the CLI `doctor` command's check names, result keys and connection-probe values into CLI data, and changed the not-set-up refusal and the CLI settings messages; 3 CLI resource files changed, 0 operations.
 
 - **Shape changes**: CLI resources only. `cli/exchange/layout.yaml` gains a `doctor_report` block (result keys, `check_names`, and `probe` with `run_id`, `step` and `hold_seconds`). `cli/messages/cli.yaml` `config` gains `override_unusable` and `link_target_missing`, and `not_mapping` no longer takes `{section}`.
