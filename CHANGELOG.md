@@ -11,6 +11,11 @@ Changes outside the corpus content (tools, docs, repository files) are mentioned
 
 ## 2026-12-02
 
+Removed two CLI layout keys that the CLI no longer reads, because it now reads and writes every text file as UTF-8 through one helper; 1 CLI resource file changed, 0 operations.
+
+- **Shape changes**: CLI resources only. `cli/exchange/layout.yaml` drops `run_log.file_mode` and `storage_files.encoding`. A CLI release older than the one that stops reading them fails without them.
+- **Value changes**: None.
+
 Removed the citation of upstream-refresh pass records from 25 evidence cards (21 Fabric and 4 Power BI `evidence.md` files); 0 contracts, indexes or enums changed. Pass records, baselines, findings reports and update requests are records of individual maintenance runs and are now kept outside the repository: `tools/upstream-refresh` and `tools/update-operations` write them outside it and refuse paths inside it. Also added the CLI resources for two setup commands in 10 files under `cli/`: help, messages and a setup capability entry for `spotultra doctor`, and help and messages for `spotultra catalog init --data-root`; 0 API operations changed.
 
 - **Shape changes**: CLI resources only. `cli/help/commands/doctor.yaml` and `cli/capabilities/setup/check.yaml` are new; `cli/messages/setup.yaml` gains a `doctor` section and `catalog` keys for the data root; `cli/messages/cli.yaml` gains `config.unreadable` and `config.not_mapping`; `cli/exchange/layout.yaml` gains `catalog_report.data_root`, `data_root_metavar` and `settings`; `cli/exchange/instructions.yaml` gains the `data_root` option. No corpus operation shape changed.
