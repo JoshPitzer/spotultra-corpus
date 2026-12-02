@@ -3,12 +3,6 @@ name: check
 on:
   push:
   pull_request:
-  workflow_dispatch:
-    inputs:
-      run_suites:
-        description: Run test suites after development verification is approved
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -31,26 +25,20 @@ jobs:
       - name: Value-source check
         run: node tools/derive-value-sources.mjs --mode check
       - name: Value-source derivation tests
-        if: github.event_name == 'workflow_dispatch' && inputs.run_suites
         run: node --test tools/derive-tests/
       - name: Structural check
         run: node tools/check-corpus/cli.mjs
       - name: Structural check tests
-        if: github.event_name == 'workflow_dispatch' && inputs.run_suites
         run: node --test tools/check-corpus/
       - name: Card sources check
         run: node tools/card-sources/cli.mjs check
       - name: Upstream refresh tests
-        if: github.event_name == 'workflow_dispatch' && inputs.run_suites
         run: node --test tools/upstream-refresh/test/
       - name: Update operations tests
-        if: github.event_name == 'workflow_dispatch' && inputs.run_suites
         run: node --test tools/update-operations/test/
       - name: Card sources tests
-        if: github.event_name == 'workflow_dispatch' && inputs.run_suites
         run: node --test tools/card-sources/
       - name: Job tracking check
         run: node tools/job-tracking/cli.mjs check
       - name: Job tracking tests
-        if: github.event_name == 'workflow_dispatch' && inputs.run_suites
         run: node --test tools/job-tracking/test/
