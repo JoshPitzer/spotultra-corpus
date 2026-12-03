@@ -9,6 +9,13 @@ Each entry is headed by its date (`## YYYY-MM-DD`), opens with one or two senten
 
 Changes outside the corpus content (tools, docs, repository files) are mentioned in the opening sentences only when they matter to someone reading the corpus.
 
+## 2026-12-03
+
+Told the agent to steer Windows users away from OneDrive when it asks where a requirement's projects are developed, because OneDrive sync makes ships fail partway through; 1 CLI resource file changed, 0 operations.
+
+- **Shape changes**: None.
+- **Value changes**: `cli/catalog/next.yaml` `no_project` adds, after the question that asks for the catalog or a folder, that on Windows the agent recommends the catalog or a folder outside OneDrive (paths under `OneDrive\`, which often include Documents and Desktop), since OneDrive syncs the `build/` folder while SpotUltra swaps it, marks folders read-only and leaves placeholders.
+
 ## 2026-12-02
 
 Added the Windows file-name rules the CLI uses to refuse a catalog, project or template name that Windows would reserve or alter, so that every supported Python version refuses the same names; 1 CLI resource file changed, 0 operations.
