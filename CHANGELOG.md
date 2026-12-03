@@ -11,6 +11,11 @@ Changes outside the corpus content (tools, docs, repository files) are mentioned
 
 ## 2026-12-03
 
+Pointed every tag-name lookup at the admin tags list (`fabric/93`, `/v1/admin/tags`) instead of the core tags list (`fabric/94`, `/v1/tags`): the core list needs the delegated scope `Tag.Read.All`, which the Power BI Service API does not publish in Microsoft Entra, so no app can be granted it and every lookup through it was refused with 403 `InsufficientScopes`. The admin list works for a Fabric administrator. 2 rulings and 65 value-source files changed: 64 operations now resolve tags through `fabric/93`, and `fabric/94` is no longer a source.
+
+- **Shape changes**: None.
+- **Value changes**: `R-FABRIC-TAGS` and `R-FABRIC-TAG-ELEMENT` name `/v1/admin/tags`. The `body:tags` input of `fabric/152`, `fabric/352`, `fabric/382` and `fabric/634` (apply and unapply tags on a workspace or item), and the `tags[].id` condition of 60 workspace and item lists, now name `fabric/93` with scope `tenant` instead of `fabric/94` with scope `caller`. `fabric/94` drops its `lists` entry, since nothing resolves through it.
+
 Made the default report template lay pages out by region instead of fixed slots, so a report's optional `banner:` (such as a data as-of label) shows in the footer when the report sets one and no footer is drawn when it does not; fixed-slot pages never placed the banner. 1 CLI resource file changed, 0 operations.
 
 - **Shape changes**: None.
