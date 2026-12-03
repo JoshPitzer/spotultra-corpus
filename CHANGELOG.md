@@ -11,6 +11,11 @@ Changes outside the corpus content (tools, docs, repository files) are mentioned
 
 ## 2026-12-02
 
+Corrected the CLI `init --name` help text, which said the name falls back to the folder name even with `--requirement` and with `--in-catalog`; 1 CLI resource file changed, 0 operations.
+
+- **Shape changes**: None.
+- **Value changes**: `cli/help/commands/init.yaml` `arguments.--name` says that with `--requirement` the default is the requirement's name and `init` refuses when the requirement has none, and that without `--requirement` it is the `--directory` folder's name, or the project's GUID with `--in-catalog`.
+
 Added the CLI's limits for waiting out a Windows sharing conflict, when one process reads or replaces a catalog file that another is replacing or reading; 1 CLI resource file changed, 0 operations.
 
 - **Shape changes**: CLI resources only. `cli/exchange/layout.yaml` `core_limits` gains `sharing_attempts` and `sharing_delay`. A CLI release that reads them fails without them.
