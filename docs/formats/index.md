@@ -8,11 +8,11 @@ Location: `index.json` at the repository root. Maintained by `tools/update-opera
 
 | Key | Type | Meaning |
 | --- | --- | --- |
-| `generated_at` | string, ISO 8601 UTC | When the file was last generated. `2026-11-12T15:15:11Z`. |
-| `count` | integer | Number of operations in `ids`, across all planes. `1221`. |
-| `ids` | object | Plane directory name (`fabric`, `onelake`, `power-bi`) → object of operations. |
+| `generated_at` | string, ISO 8601 UTC | When the file was last generated. `2026-11-13T00:42:35Z`. |
+| `count` | integer | Number of operations in `ids`, across all planes. `1224`. |
+| `ids` | object | Plane directory name (`fabric`, `microsoft-graph`, `onelake`, `power-bi`) → object of operations. |
 | `ids.{plane}.{id}` | object | One operation. The key is the operation number as a string. |
-| `ids.{plane}.{id}.path` | string | The source spec the operation was written from, as a path in this repository (`tools/sources/authoring/{family}/actions/{file}.json`). 287 distinct specs. |
+| `ids.{plane}.{id}.path` | string | The source spec the operation was written from, as a path in this repository (`tools/sources/authoring/{family}/actions/{file}.json`). 288 distinct specs. |
 | `ids.{plane}.{id}.last_updated` | string, ISO 8601 UTC | A last-updated time for the operation's source. See Open questions. |
 | `ids.{plane}.{id}.retired` | object | Present only on a retired operation: one Microsoft no longer publishes, kept as a stub that says so and names what replaces it. 13 entries. Absent on a live operation. See "The retired object". |
 
@@ -37,7 +37,7 @@ A retired operation's folder holds `operation-contract/operation-contract.json`,
 
 All of these hold today.
 
-- The keys of `ids` are exactly the plane folders at the root, in the order `fabric`, `onelake`, `power-bi`.
+- The keys of `ids` are exactly the plane folders at the root, in the order `fabric`, `microsoft-graph`, `onelake`, `power-bi`.
 - The id keys of each plane are exactly the numbered folders of that plane, in ascending numeric order: `fabric` 849 ids (1 to 850, with no 227), `power-bi` 290 (1 to 290), `onelake` 82 (1 to 82), `microsoft-graph` 3 (1 to 3).
 - `count` equals the total number of ids (849 + 290 + 82 + 3 = 1224), retired ones included: 1,211 are live and 13 retired, all Fabric (`fabric/60`, `61`, `64`, `65`, `165`, `166`, `345`, `346`, `453`, `454`, `455`, `659`, `660`).
 - Every entry has `path` and `last_updated`, and a retired one also `retired`, in that order.
@@ -47,12 +47,13 @@ All of these hold today.
 
 ## What the MCP does with it
 
-The MCP reads only the keys of `ids` (planes and ids). Nothing else in the file is read.
+The MCP reads the keys of `ids` (planes and ids) and each entry's `retired` object. Nothing else in the file is read.
 
-- `packages/servers/api-operations/src/catalog/indexes.ts` (`readInventory`, `inventoryOf`) builds the operation list. For each id the catalog then reads that operation's contract, `what-it-does.md` and `search-terms.md` (`src/catalog/entry.ts`).
-- `packages/servers/api-operations/src/composition/inspect.ts` (`corpusContent`) uses the plane keys to choose which folders the install checks out: `index.json`, `routing-index.json`, `value-source-rules.json`, `enum/` and one folder per plane key. `corpusRevision` uses the ids to preview added and removed operations in `corpus check` and `corpus update`.
+- `packages/server-core/src/catalog/indexes.ts` (`readInventory`, `inventoryOf`) builds the operation list. For each id the catalog then reads that operation's contract, `what-it-does.md` and `search-terms.md` (`src/catalog/entry.ts`).
+- `packages/servers/api-operations/src/composition/inspect.ts` (`corpusContent`) uses the plane keys to choose which folders the install checks out: `index.json`, `routing-index.json`, `value-source-rules.json`, `in-kind-lists.json`, `capability-gaps.json`, `enum/` and one folder per plane key. `corpusRevision` uses the ids and their `retired` objects to preview added, removed and newly retired operations in `corpus check` and `corpus update`.
+- `packages/server-core/src/catalog/retired.ts` checks every `retired` object against a closed shape (`config/catalog/retired.json`): `removed_on`, `evidence`, and exactly one of `replaced_by` or `no_replacement`, each replacement in `ids`, not retired and not the operation itself. A malformed object or a bad replacement fails catalog creation (`operation_corpus_invalid`).
 - A missing or unreadable file, invalid JSON, a missing `ids`, or an id whose folder lacks its contract, `what-it-does.md` or `search-terms.md` fails catalog creation. At launch this fails server selection (for an unreadable file the error carries `cause: operation_corpus_unreadable`); on install or update it refuses the new commit.
-- `generated_at`, `count`, `path`, `last_updated` and any other key, `retired` included, are never read. No consumer code checks `count` against `ids`.
+- `generated_at`, `count`, `path`, `last_updated` and any other key are never read. No consumer code checks `count` against `ids`.
 
 ## Example
 
@@ -60,8 +61,8 @@ Trimmed to a live operation and the retired one it replaces:
 
 ```json
 {
-  "generated_at": "2026-11-12T15:15:11Z",
-  "count": 1221,
+  "generated_at": "2026-11-13T00:42:35Z",
+  "count": 1224,
   "ids": {
     "fabric": {
       "58": {
@@ -89,6 +90,6 @@ Trimmed to a live operation and the retired one it replaces:
 ## Open questions
 
 - `fabric/227` does not exist: no folder, no index entry, and nothing in the corpus refers to it. `tools/update-operations` lists it as reserved (`corpus.reservedIds` in its `config.json`) and never allocates it, but why the number was withdrawn is not recorded. It is not a retired operation in the sense of the `retired` marker: that marks an operation that is still in the index.
-- `generated_at` (2026-11-12T15:15:11Z) equals the latest `last_updated`: `tools/update-operations` moves it forward to the latest `last_updated` when it writes an entry. So it records the latest source change rather than when the file was last generated, and nothing checks it.
+- `generated_at` (2026-11-13T00:42:35Z) equals the latest `last_updated`: `tools/update-operations` moves it forward to the latest `last_updated` when it writes an entry. So it records the latest source change rather than when the file was last generated, and nothing checks it.
 - A retired operation's `last_updated` is the time of its source as last refreshed, not of its retirement; the retirement is dated, where it can be, by `removed_on`.
 - What `last_updated` measures is not stated. It is the same for every operation of a spec except in 90 specs, where operations of one spec carry different values; it may be per operation or per spec.

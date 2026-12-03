@@ -12,8 +12,8 @@ Location: `{plane}/{id}/execution-identity.json`, one per operation (1,224), ret
 | `plane` | string | `Fabric`, `PowerBI`, `OneLake` or `Graph`. |
 | `spotultra_id` | string | The operation number; equals the folder name. |
 | `operation` | string | The contract's `operation` name. |
-| `execution_identity` | string | `either` (972), `delegated_only` (243: a signed-in user only) or `application_only` (6: a service principal or managed identity only). |
-| `authority` | array | Optional. The statements the value rests on; 1 or 2 entries. Present in 1,172 files. |
+| `execution_identity` | string | `either` (972), `delegated_only` (246: a signed-in user only) or `application_only` (6: a service principal or managed identity only). |
+| `authority` | array | Optional. The statements the value rests on; 1 or 2 entries. Present in 1,175 files. |
 | `authority[].source` | string | Where the statement comes from, normally the source spec path in this repository. |
 | `authority[].source_locator` | string | Where in the source: a JSON path into the spec plus the section, for example `paths["/v1.0/myorg/datasets/{datasetId}"]["delete"].description § "## Required Scope"`. |
 | `authority[].statement` | string | The quoted source text. |
@@ -25,14 +25,14 @@ Keys appear in the order above.
 All of these hold today.
 
 - `plane`, `spotultra_id`, `operation` and `execution_identity` equal the contract's. `tools/check-corpus` enforces this: `plane` and `spotultra_id` must match the folder in both files (check `documents`), and `operation` and `execution_identity` must equal the contract's (check `execution-identity`).
-- 1,134 of the 1,217 `authority` entries cite the same spec as the operation's `index.json` `path`.
+- 1,137 of the 1,220 `authority` entries cite the same spec as the operation's `index.json` `path`.
 - Every `authority[].statement` whose `source` is a spec path in this repository occurs in that spec. `tools/card-sources` enforces this (`node tools/card-sources/cli.mjs check`, check `authority-statements`).
 
 ## What the MCP does with it
 
-Nothing. No consumer code reads this file. The catalog lists its path under `documents.execution_identity` in `operation_describe` (from `packages/servers/api-operations/config/shared/corpus.json`), and the file is installed with its plane folder, but its content is never opened.
+Nothing. No consumer code reads this file. The catalog lists its path under `documents.execution_identity` in `operation_describe` (from `packages/server-core/config/shared/corpus.json`), and the file is installed with its plane folder, but its content is never opened.
 
-The MCP takes the execution identity from the contract's own `execution_identity` key (`packages/servers/api-operations/src/catalog/entry.ts` and `src/contracts/loader/document.ts`). A change made only here does not change MCP behaviour.
+The MCP takes the execution identity from the contract's own `execution_identity` key (`packages/server-core/src/catalog/entry.ts` and `src/contracts/loader/document.ts`). A change made only here does not change MCP behaviour.
 
 ## Example
 

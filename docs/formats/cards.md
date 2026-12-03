@@ -22,7 +22,7 @@ Every card starts with the same YAML-style block between `---` lines: one `key: 
 | `plane` | text | `Fabric`, `PowerBI`, `OneLake` or `Graph`. |
 | `spotultra_id` | quoted text | The operation number in double quotes (`"92"`). |
 | `operation_id` | text | The contract's `operation`. |
-| `capability` | text | `domain/area/action` (`semantic-models/semantic-model/delete`). 54 domains, 1,073 distinct values; 123 values are shared by more than one operation. |
+| `capability` | text | `domain/area/action` (`semantic-models/semantic-model/delete`). 55 domains, 1,076 distinct values; 123 values are shared by more than one operation. |
 | `method` | text | The contract's `method`. |
 | `path` | text | The contract's `path`, plus `?{flag}={value}` for each of the 77 operations whose contract has a required `beta` or `preview` query flag, giving the value the operation needs (`/v1/workspaces/{workspaceId}/environments/{environmentId}/libraries?beta=false`). |
 | `host` | text | The contract's `host`. |
@@ -35,11 +35,11 @@ Every card starts with the same YAML-style block between `---` lines: one `key: 
 
 - One H1, `# {plane} {id} — {operation_id}` (`# PowerBI 92 — Datasets_DeleteDataset`).
 - `what-it-does.md`: `## Operation`, `## What it does`, `## What it returns or changes`, `## Who can call it and at what scope`, `## Limitations`, in that order. The cards of `onelake/1` to `onelake/71` have no `## What it returns or changes`; those of `onelake/72` to `82` have it.
-- `when-to-use.md`: `## Use this when`, then a bulleted list (1,209 cards) or a numbered list (`fabric/496` to `fabric/507`).
-- `use-cases.md`: numbered H2s, `## 1. {title}`, `## 2. …`; 3 in 1,077 cards, 2 in 83, 1 in 61 (the 13 retired operations among them).
-- `search-terms.md`: `## Search terms`, then a numbered list `1. …`; 10 terms in 1,078 cards, 12 in the 13 retired operations' cards and in `fabric/347`, 2 to 5 in the rest.
-- `evidence.md`: always starts with `## Spec source`, naming the spec by its repository path; that path equals the operation's `index.json` `path`. The sections after it vary (48 different sequences); `## Documentation sources` appears in 959 cards. Under it, `###` headings name the sources, as [Sources and quotation](#sources-and-quotation) describes: a spec copy (`` ### `tools/sources/authoring/….json` (spec record) ``, in 945 cards), a Fabric documentation file at a pinned commit (`### https://github.com/MicrosoftDocs/fabric-docs/blob/{commit}/docs/….md`, in 30 cards), or a published page linked for reference (`### https://learn.microsoft.com/…`).
-- `disambiguation.md`: `## Commonly confused with`, then one `### {plane} {id} — {operation}` per confused operation with "Choose … when:" lines. 30 cards list none and say so in a sentence.
+- `when-to-use.md`: `## Use this when`, then a bulleted list (1,212 cards) or a numbered list (`fabric/496` to `fabric/507`).
+- `use-cases.md`: numbered H2s, `## 1. {title}`, `## 2. …`; 3 in 1,082 cards, 2 in 81, 1 in 61 (the 13 retired operations among them).
+- `search-terms.md`: `## Search terms`, then a numbered list `1. …`; 10 terms in 1,081 cards, 12 in the 13 retired operations' cards and in `fabric/347`, 2 to 5 in the rest.
+- `evidence.md`: always starts with `## Spec source`, naming the spec by its repository path; that path equals the operation's `index.json` `path`. The sections after it vary (61 different sequences of `##` headings); `## Documentation sources` appears in 962 cards. Under it, `###` headings name the sources, as [Sources and quotation](#sources-and-quotation) describes: a spec copy (`` ### `tools/sources/authoring/….json` (spec record) ``, in 948 cards), a Fabric documentation file at a pinned commit (`### https://github.com/MicrosoftDocs/fabric-docs/blob/{commit}/docs/….md`, in 34 cards, and in 2 more under `## Column type representation`), or a published page linked for reference (`### https://learn.microsoft.com/…`).
+- `disambiguation.md`: `## Commonly confused with`, then one `### {plane} {id} — {operation}` per confused operation with "Choose … when:" lines. 28 cards list none and say so in a sentence.
 - A principal named by sign-in name. Some operations take a principal only as its Microsoft Entra object ID (an input that is an `external:microsoft-entra` gap, named `…principal.id`), while an operation on the other plane makes the same change and takes a user's sign-in name (a `person` input that accepts `user-principal-name`, or an `emailAddress`). The `principal-pointers` check of `tools/check-corpus` finds every such pair by rule (same method, and the same `capability` or the same path once the two planes' names for one collection are read as one) and requires that each card names the other: the object-ID side in a sentence of the first paragraph under `## What it does`, which is the summary a client sees, and both sides in a `disambiguation.md` entry that says which of the two takes the sign-in name. Five pairs today: `fabric/576` with `power-bi/245`, `fabric/36` with `power-bi/266` and `power-bi/47`, `fabric/574` with `power-bi/37`, `fabric/88` with `power-bi/44`. Their `when-to-use.md` cards carry the same pointer as a bullet. A group or a service principal is named by its object ID on both planes.
 
 ## Retired operations
@@ -74,7 +74,7 @@ All of these hold today unless listed under Open questions.
 - Front matter `plane`, `operation_id`, `method` and `host` equal the contract's; `spotultra_id` equals the folder; `document` equals the file name; `capability` is three lower-case hyphenated segments. `tools/check-corpus` enforces the front matter (check `cards`), and that all six cards of an operation agree on every key except `document` (check `card-agreement`).
 - The front matter `path` without its query equals the contract `path`. It has a query exactly when the contract has a required `beta` or `preview` query member, and the query is that one flag with the value the operation needs. The query (or its absence) equals the operation's option in a `routing-index.json` flag entry, where it has one (no query for a `null` option), and the release-flag parameter of the `x-spotultra-full-path` annotation of its operation in the source spec copy. `fabric/32`, `fabric/317` and `fabric/827` have an optional `beta` query member that the caller sets, and no query in the front matter `path`. `tools/check-corpus` enforces this (check `card-path`).
 - `is_write` is `false` when the contract's `effect` is `"read"` or, with no `effect`, the `method` is `GET` or `HEAD`; otherwise `true`. `tools/check-corpus` enforces this (check `card-write-flag`).
-- Every operation named in a disambiguation heading exists, and the name given matches its contract.
+- Every operation named in a disambiguation heading exists, and the name given matches its contract. One heading adds a note after the name (`fabric/105`: `### Fabric 106 — Workspaces_ListWorkspaces (caller-scoped variant)`).
 - Every H1 and every disambiguation `###` heading writes the plane in the in-file spelling (`Fabric`, `PowerBI`, `OneLake`, `Graph`), and each `###` heading names one operation.
 - No card attributes a quotation of three or more words, a code block or a sample id (a GUID other than the all-zero one) to a Microsoft Learn REST reference page, and every quotation under a spec-record heading occurs in that spec at the locators it names. `tools/card-sources` enforces this (`node tools/card-sources/cli.mjs check`).
 
@@ -82,14 +82,14 @@ All of these hold today unless listed under Open questions.
 
 For a retired operation the first paragraph under `## What it does` is the retirement statement, so search shows it as the operation's summary.
 
-`packages/servers/api-operations/src/catalog/entry.ts` reads two cards of every operation when the catalog is created, with the patterns in `packages/servers/api-operations/config/catalog/markdown.json`:
+`packages/server-core/src/catalog/entry.ts` reads two cards of every operation when the catalog is created, with the patterns in `packages/server-core/config/catalog/markdown.json`:
 
 - `what-it-does.md`: from the front matter only `capability` and `path`. `capability` is split on `/` into domain, area and action for `operation_hierarchy` and the search filters. The query string of `path` becomes fixed query values: the form marks those inputs as server-owned and the MCP sends that value itself. From the body, the first paragraph under `## What it does` becomes the operation's summary.
 - `search-terms.md`: every numbered line `1. …` is added to the search text.
 
 A missing or unreadable `what-it-does.md` or `search-terms.md` fails catalog creation: selection fails at launch, and install or update refuses the commit. A missing heading or key does not fail; it leaves the summary, the search terms or the category empty.
 
-The other four cards, and the front matter keys `plane`, `spotultra_id`, `operation_id`, `method`, `host`, `is_write` and `document`, are not read by any consumer code. `operation_describe` lists the six card paths under `documents` (from `packages/servers/api-operations/config/shared/corpus.json`) for a client to open, and the files are installed.
+The other four cards, and the front matter keys `plane`, `spotultra_id`, `operation_id`, `method`, `host`, `is_write` and `document`, are not read by any consumer code. `operation_describe` lists the six card paths under `documents` (from `packages/server-core/config/shared/corpus.json`) for a client to open, and the files are installed.
 
 The MCP parses front matter values as raw text after `key: `. Quoting `capability` or `path` would put the quotes into the value.
 

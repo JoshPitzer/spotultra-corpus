@@ -12,8 +12,8 @@ Location: `enum/{n}/enum.json` and `enum/{n}/mapping.json` for `n` = 1 to 396, p
 | `document` | string | `"enum"`. |
 | `id` | integer | The enum number; equals the folder name. |
 | `name` | string | A label: the member's name plus a number. Ids 1 to 221 number each name separately (`State 01`, `State 02`); ids 222 to 396 append the enum id (`Type 231`). |
-| `type` | string | `string` (360), `integer` (4) or `boolean` (2). |
-| `closed` | boolean | `true` (157): the service returns no value outside `values`. `false` (209): `values` are the known values and others may occur. |
+| `type` | string | `string` (390), `integer` (4) or `boolean` (2). |
+| `closed` | boolean | `true` (170): the service returns no value outside `values`. `false` (226): `values` are the known values and others may occur. |
 | `values` | array | The values, each of `type`. No duplicates, never empty. |
 
 ## enum/{n}/mapping.json
@@ -22,9 +22,9 @@ Location: `enum/{n}/enum.json` and `enum/{n}/mapping.json` for `n` = 1 to 396, p
 | --- | --- | --- |
 | `document` | string | `"enum-mapping"`. |
 | `id` | integer | The enum number; equals the folder name. |
-| `usage` | array | Every contract member that names this enum. Empty for 15 retired enums. 2,195 entries. |
+| `usage` | array | Every contract member that names this enum. Empty for 16 retired enums. 2,658 entries. |
 | `usage[].plane_id` | string | The operation, `<plane-directory>/<id>` (`fabric/1`). |
-| `usage[].member` | string | The member: `response:` (1,686), `body:` (462), `query_parameters:` (33) or `header_parameters:` (14), then the path with `[]` for array elements and `.` for nested members (`response:value[].state`). |
+| `usage[].member` | string | The member: `response:` (2,090), `body:` (521), `query_parameters:` (33) or `header_parameters:` (14), then the path with `[]` for array elements and `.` for nested members (`response:value[].state`). |
 
 ## enum/index-enum.md
 
@@ -47,17 +47,17 @@ All of these hold today unless listed under Open questions.
 - Every `enum_ref` in every contract and value-source file names an existing enum. `tools/check-corpus` enforces this for the contracts (check `enum-refs`).
 - Every contract member that names an enum has the same `type` as the enum (check `enum-refs`).
 - `mapping.json` lists exactly the contract members that name the enum, each once. It does not list value-source references. `tools/check-corpus` enforces that every entry names an operation in the index and a member of its contract that names the enum, and that no entry repeats another (check `enum-usage`), and that every contract member that names an enum is listed in that enum's `mapping.json` (check `enum-mapping`).
-- An enum is `retired` in the register exactly when its `usage` is empty (15: 2, 11, 12, 13, 48, 55, 87, 145, 153, 219, 220, 221, 257, 270, 288). Retired enums are kept, not deleted.
+- An enum is `retired` in the register exactly when its `usage` is empty (16: 2, 11, 12, 13, 48, 55, 87, 145, 153, 219, 220, 221, 257, 270, 288, 312). Retired enums are kept, not deleted.
 - The register has one row per enum, and each row's counts equal the JSON files (check `enum-register`).
 
 ## What the MCP does with it
 
-- `packages/servers/api-operations/src/execution/resolve.ts` reads `enum.json` for every `enum_ref` in a contract whenever that operation is loaded. It requires `id` to equal the number, `type` to be `string`, `integer`, `number` or `boolean`, `closed` to be a boolean and `values` to be an array of strings, numbers, booleans or `null`; otherwise every operation that uses the enum refuses with `operation_enum_invalid`. `document` and `name` are not read; other keys are ignored.
-- `packages/servers/api-operations/src/requests/slots.ts` gives each request input its `permitted_values` and `values_closed`, and refuses the form (`enum_unavailable`) if the enum's `type` differs from the member's.
-- `packages/servers/api-operations/src/responses/scalars.ts`: for a `closed` enum, a response value outside `values` is a contract violation and the response is refused. For an open enum, unknown values pass.
+- `packages/server-core/src/execution/resolve.ts` reads `enum.json` for every `enum_ref` in a contract whenever that operation is loaded. It requires `id` to equal the number, `type` to be `string`, `integer`, `number` or `boolean`, `closed` to be a boolean and `values` to be an array of strings, numbers, booleans or `null`; otherwise every operation that uses the enum refuses with `operation_enum_invalid`. `document` and `name` are not read; other keys are ignored.
+- `packages/server-core/src/requests/slots.ts` gives each request input its `permitted_values` and `values_closed`, and refuses the form (`request_enum_unavailable`) if the enum's `type` differs from the member's.
+- `packages/server-core/src/responses/scalars.ts`: for a `closed` enum, a response value outside `values` is a contract violation and the response is refused. For an open enum, unknown values pass.
 - `packages/servers/api-operations/src/composition/planning.ts` reads `values` to offer the allowed values of a `fixed_values` input in a plan.
 - `mapping.json` and `index-enum.md` are never read. They are installed (the whole `enum/` folder is checked out) but no consumer code opens them.
-- Size limit: 16 KiB per `enum.json` (`enum_max_bytes` in `packages/servers/api-operations/config/execution/settings.json`). The largest today is `enum/220`, 4,322 bytes.
+- Size limit: 16 KiB per `enum.json` (`enum_max_bytes` in `packages/server-core/config/execution/settings.json`). The largest today is `enum/220`, 4,322 bytes.
 
 ## Example
 
@@ -98,6 +98,6 @@ Register row:
 
 ## Open questions
 
-- `usage` is in plane, id and member order in 342 of 396 files; the other 54 follow no stated order.
+- `usage` is in plane, id and member order in 340 of 396 files; the other 56 follow no stated order.
 - Two naming schemes are in use (see `name`). Nothing reads `name`, so it has no effect, but it is not a stable label.
 - A change to these shapes cannot be signalled to the MCP; see [../compatibility.md](../compatibility.md).

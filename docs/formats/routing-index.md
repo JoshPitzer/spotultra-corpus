@@ -9,7 +9,7 @@ Location: `routing-index.json` at the repository root. Maintained by `tools/upda
 | Key | Type | Meaning |
 | --- | --- | --- |
 | `document` | string | `"routing-index"`. |
-| `entries` | array | One entry per distinct method and path. 1,145 entries. |
+| `entries` | array | One entry per distinct method and path. 1,148 entries. |
 
 Every entry has these three keys and then one of three shapes:
 
@@ -19,7 +19,7 @@ Every entry has these three keys and then one of three shapes:
 | `path` | string | The path template, equal to the contract `path` of every operation the entry names. No query string. |
 | `plane` | string | `Fabric`, `PowerBI`, `OneLake` or `Graph` (in-file spelling). |
 
-### Plain entry (1,093 entries: 803 Fabric, 290 Power BI)
+### Plain entry (1,096 entries: 803 Fabric, 290 Power BI, 3 Graph)
 
 | Key | Type | Meaning |
 | --- | --- | --- |
@@ -59,11 +59,11 @@ All of these hold today.
 - `method` and `path` equal the contract's `method` and `path` for every operation named; `plane` equals the contract's `plane`.
 - In a flag entry, a twin with a string `value` has a required boolean query member named `flag` in its contract, and its `what-it-does.md` front matter `path` ends in `?{flag}={value}`. A twin with `null` has no query in its front matter path and no such member, except `fabric/827`, whose contract has an optional `beta` query member that the caller sets.
 - In a selector entry, every `equals` condition matches a `fixed_value` the operation's contract gives that member, and every `present` condition names a required member of the contract. No condition says `absent` for a required member. An `absent` condition names a member the contract does not accept, or an optional member that sends the request to a sibling whenever it is sent: `action` on `onelake/44` (its values select `46` and `47`), `resource` on `onelake/57` (its values select `60` and `61`), and `x-ms-rename-source` on `onelake/60` and `61` (it selects `57`). No two options of one entry have the same conditions.
-- Power BI and Fabric single operations use the plain shape. OneLake uses the selector shape for every entry, including the 21 entries with one option.
+- Power BI, Fabric and Graph single operations use the plain shape. OneLake uses the selector shape for every entry, including the 21 entries with one option.
 
 ## What the MCP does with it
 
-`packages/servers/api-operations/src/catalog/indexes.ts` (`readSelectors`) reads `entries` when the catalog is created. For each flag entry it attaches `{flag, value}` to each option's operation; for each selector entry it attaches `{conditions}`. The catalog returns this as `selector` in `operation_search` and `operation_describe` results (`src/catalog/search.ts`). It maps `plane` to the plane directory through the planes found in the contracts.
+`packages/server-core/src/catalog/indexes.ts` (`readSelectors`) reads `entries` when the catalog is created. For each flag entry it attaches `{flag, value}` to each option's operation; for each selector entry it attaches `{conditions}`. The catalog returns this as `selector` in `operation_search` and `operation_describe` results (`src/catalog/search.ts`). It maps `plane` to the plane directory through the planes found in the contracts.
 
 - Plain entries, `method`, `path` and `document` are not read. No consumer code routes a request by method and path; the MCP addresses operations by `<plane-directory>/<id>` only.
 - A missing or unreadable file, invalid JSON, or a missing `entries` fails catalog creation: selection fails at launch and install or update refuses the commit.
