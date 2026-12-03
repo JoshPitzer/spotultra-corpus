@@ -11,6 +11,11 @@ Changes outside the corpus content (tools, docs, repository files) are mentioned
 
 ## 2026-12-03
 
+Made the default report template lay pages out by region instead of fixed slots, so a report's optional `banner:` (such as a data as-of label) shows in the footer when the report sets one and no footer is drawn when it does not; fixed-slot pages never placed the banner. 1 CLI resource file changed, 0 operations.
+
+- **Shape changes**: None.
+- **Value changes**: `cli/settings/report-templates/spotultra-default/layout.yaml` drops its `slots:` list, and `regions.body.per_row` goes from 3 to 2 so the visuals stay two to a row as in the slotted layout. Positions now come from the regions, so pages can shift slightly from the slotted design.
+
 Told the agent to steer Windows users away from OneDrive when it asks where a requirement's projects are developed, because OneDrive sync makes ships fail partway through; 1 CLI resource file changed, 0 operations.
 
 - **Shape changes**: None.
