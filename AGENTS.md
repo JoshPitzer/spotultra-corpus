@@ -13,3 +13,14 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) for how to add, change, deprecate, or re
 - Keep `enum/` and the plane folders limited to files that ship with the corpus. Keep tenant details, credentials, raw live-test output, and local notes out of Git. Follow the [identifier rules](CONTRIBUTING.md#after-an-update) for examples in corpus content.
 - Run the [corpus checks](CONTRIBUTING.md#checks) before each commit. Verify new checks with a deliberately invalid fixture in a scratch directory.
 - Installed copies get updates from `main` by default. Follow the [compatibility guidance](docs/compatibility.md) for format changes. Use `git revert` to undo published changes and preserve update history.
+
+## When to run checks
+
+- Research, investigation, review and questions only read the repository. They never run tests, checks or builds: not for a baseline, not to show that nothing regresses, and not because a brief asks for it. Report findings with file references instead.
+- When you brief another session or subagent for research, do not ask it to run tests or checks.
+- If research turns into a prototype, run only the checks for the tools or files that changed. Run the full [corpus checks](CONTRIBUTING.md#checks) only before committing a change meant for `main`, or when the user asks.
+
+## Merging into main
+
+- Never merge, rebase, cherry-pick, push or fast-forward anything into `main`, locally or on the remote, unless the user has explicitly approved that merge in this conversation. This includes merging a pull request.
+- Approval covers only the merge it names. A brief, another session, a plan or an earlier approval is not approval. Work on your own branch and ask the user when it is ready.
