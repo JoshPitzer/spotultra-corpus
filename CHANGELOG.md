@@ -11,6 +11,11 @@ Changes outside the corpus content (tools, docs, repository files) are mentioned
 
 ## 2026-12-02
 
+Added the Windows file-name rules the CLI uses to refuse a catalog, project or template name that Windows would reserve or alter, so that every supported Python version refuses the same names; 1 CLI resource file changed, 0 operations.
+
+- **Shape changes**: CLI resources only. `cli/exchange/layout.yaml` gains a `windows_names` block: `devices` (the reserved device names `CON`, `PRN`, `AUX`, `NUL`, `CONIN$`, `CONOUT$`, `COM1` to `COM9`, `LPT1` to `LPT9` and their superscript ¹²³ forms), `forbidden` (the characters Windows does not allow in a file name), `control_below` (control characters below this code are not allowed) and `trailing` (the characters Windows strips from the end of a name). A CLI release that reads them fails without them.
+- **Value changes**: None.
+
 Corrected the CLI `init --name` help text, which said the name falls back to the folder name even with `--requirement` and with `--in-catalog`; 1 CLI resource file changed, 0 operations.
 
 - **Shape changes**: None.
