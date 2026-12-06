@@ -93,7 +93,7 @@ export function nameLists(corpus, rulings, documents, specs) {
       const named = { key: recordKey, name: name === null ? null : full(name), match_on: matchOn({ corpus, rulings, specs }, supplier, records, name) };
       naming.set(key, named);
       const { reach, ...head } = list;
-      return { ...head, show: showOf(records, list.conditions, name), ...(reach === undefined ? {} : { reach }), ...named };
+      return { ...head, show: showOf(records, list.conditions, name, nameMemberFor(records)), ...(reach === undefined ? {} : { reach }), ...named };
     });
   }
   for (const [key, own] of consumers) {

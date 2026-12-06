@@ -117,6 +117,19 @@ test("a list whose records have no name has a null name, a show without one, and
   assert.deepEqual(source.match_on, list.match_on);
 });
 
+test("a name stated for records that have no name member of their own leads show, and what they are told apart by still follows it", (t) => {
+  const { list } = built(t, (parts) => {
+    const record = widgetRecord(parts);
+    record.splice(record.findIndex((member) => member.name === "displayName"), 1);
+    record.push(text("label"));
+    parts.rulings.list_names.push(listRuling({ key: ["id"], name: "label" }));
+  });
+  assert.equal(list.name, "response:value[].label");
+  assert.equal(list.show[0], "response:value[].label");
+  assert.ok(list.show.includes("response:value[].id") && list.show.includes("response:value[].size"), JSON.stringify(list.show));
+  assert.equal(new Set(list.show).size, list.show.length);
+});
+
 test("a list ruling may give a list no name", (t) => {
   const { list, source } = built(t, (parts) => parts.rulings.list_names.push(listRuling({ key: ["id"], name: null })));
   assert.equal(list.name, null);
