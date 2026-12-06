@@ -33,7 +33,7 @@ Used in the three parameter sections, in `body.members`, and nested under `items
 | Key | Type | Meaning |
 | --- | --- | --- |
 | `name` | string | Member name. Nested object members of the body are flattened into dotted names (`connectionDetails.path`); 942 of 1,874 body members are dotted. |
-| `type` | string | `string`, `integer`, `number`, `boolean`, `array`, `object` or `discriminated_scalar`. An array's `items` may also be `dynamic_scalar`, any scalar value, and nothing else may (`fabric/479` and `fabric/488` `inputs[][]`). |
+| `type` | string | `string`, `integer`, `number`, `boolean`, `array`, `object` or `discriminated_scalar`. `dynamic_scalar` is any scalar value (text, number, boolean or null), and only two places hold one: an array's `items` (`fabric/479` and `fabric/488` `inputs[][]`), and a member of an array element's object (`fabric/223` `executionData.parameters[].value`, which takes the type of the dataflow parameter it overrides). Both are hand-made contract details, marked `x-spotultra-dynamic-scalar` in the spec copy. |
 | `required` | boolean | Whether the member must be sent. Every path parameter is required. |
 | `format` | string | `uuid`, `date`, `date-time`, `date-time-rfc7231`, `uri`, `byte`, `int32`, `int64`, `double` or `string`. |
 | `enum_ref` | integer | The enum (`enum/{n}/enum.json`) that lists its values. |

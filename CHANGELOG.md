@@ -9,6 +9,13 @@ Each entry is headed by its date (`## YYYY-MM-DD`), opens with one or two senten
 
 Changes outside the corpus content (tools, docs, repository files) are mentioned in the opening sentences only when they matter to someone reading the corpus.
 
+## 2026-12-06
+
+Corrected the type of a dataflow parameter's override value when a dataflow is run (`fabric/223`, Run On Demand Execute). Microsoft's spec types it as an object, but its own example sends `25` and `"start"`, and every parameter type that Discover Dataflow Parameters (`fabric/225`) describes takes a scalar: text, a number, a boolean, or a date, time or duration written as text. Live, an object value made the job fail ("Parameter … contains invalid type"), and the scalar values `"west"` and `25` completed. 1 operation, 1 contract and 1 spec copy changed.
+
+- **Shape changes**: `dynamic_scalar` (any scalar value), until now allowed only as an array's `items`, may also be the type of a member of an array element's object. `fabric/223` `executionData.parameters[].value` is the only such member. An MCP that refuses it fails `fabric/223` with `operation_contract_invalid`, so it must accept it before this reaches `main` (see [docs/compatibility.md](docs/compatibility.md)).
+- **Value changes**: `fabric/223` `executionData.parameters[].value` changes from `object` to `dynamic_scalar`; the spec copy `dataflows/actions/dataflow-jobs.json` marks `dataflow.ItemJobParameter.value` with `x-spotultra-dynamic-scalar`, so a refresh keeps it.
+
 ## 2026-12-05
 
 Stated on every list how its records are identified and named, once, instead of only in the identity sources of the operations that take one of its records: the members that together identify a record (its key, or null where no key is established), its name and how a person names one record; every identity source on a list now carries the list's own `name` and `match_on`. 95 `list_names` rulings, 2 corrected condition rulings, and the names of 12 per-input rulings moved to their lists; 272 value-source files and `value-source-rules.json` changed (231 files carry the 236 lists, 41 more only consume one), 0 contracts.
