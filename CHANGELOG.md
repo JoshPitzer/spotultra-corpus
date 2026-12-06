@@ -11,6 +11,11 @@ Changes outside the corpus content (tools, docs, repository files) are mentioned
 
 ## 2026-12-06
 
+Fixed `$expand=notes` on reading one goal value (`power-bi/235`, GoalValues GetByID). Power BI returns a goal value's `notes` only when `$expand=notes` is sent, and the corpus left `$expand` to the caller as an optional choice, so every read of the notes list came back empty without a warning: a read of the notes, the note lookups of `power-bi/238` (delete a note) and `power-bi/239` (update a note), the `body:notes[].id` input of `power-bi/236`, and the notes handed over from `power-bi/235` to `power-bi/236`. Live, the same goal value read 0 notes without it and 2 notes with it. 1 operation: its contract, value source, value directory and three cards, and 1 spec copy changed.
+
+- **Shape changes**: None.
+- **Value changes**: `power-bi/235` `query_parameters:$expand` gains `fixed_value` `notes` (spec copy `scorecards-goals/actions/goal-values.json`, `x-spotultra-fixed-value`), so its value-source record changes from kind `option` (`N-Q-OPTIONS`) to `fixed_values` (`rule:fixed-value`) and its value-directory record is removed, as for every member with a fixed value. The list goal-values read (`power-bi/232`) keeps `$expand` as an option, since its records are goal values, not notes.
+
 Gave back to 27 lists the members they were shown by before their records were named. Stating a name for a list whose records have no name member of their own (by a `list_names` ruling or by its consumers) had cut its `show` to that name alone, so a person or agent choosing a record no longer saw what tells records apart: a Livy session's state, submitter and item, a role assignment's role and principal type, a tenant setting's group and whether it is enabled. Such a list is now shown by its name first and then the members it was shown by before; a list whose records carry a name member of their own (`displayName` or `name`) is still shown by its name alone. 27 value-source files, `value-source-rules.json` and the derivation changed, 0 contracts.
 
 - **Shape changes**: None. The rules text says that a name stated for a list whose records have no name member comes first in `show` and the other members follow it (`rules_sha256` updated).

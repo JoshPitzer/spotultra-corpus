@@ -18,7 +18,7 @@ Someone suspects a particular date's check-in has an incorrect value and wants t
 
 ## 2. Reading a check-in's notes for a specific date
 
-A reviewer wants to see the commentary attached to one particular day's progress update. Retrieving that check-in with `$expand=notes` returns both the numbers and the notes for that date together.
+A reviewer wants to see the commentary attached to one particular day's progress update. Retrieving that check-in returns both the numbers and the notes for that date together, because the call always sends `$expand=notes`.
 
 ## 3. Confirming a check-in was recorded correctly after posting it
 

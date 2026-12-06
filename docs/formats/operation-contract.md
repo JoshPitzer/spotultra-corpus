@@ -37,7 +37,7 @@ Used in the three parameter sections, in `body.members`, and nested under `items
 | `required` | boolean | Whether the member must be sent. Every path parameter is required. |
 | `format` | string | `uuid`, `date`, `date-time`, `date-time-rfc7231`, `uri`, `byte`, `int32`, `int64`, `double` or `string`. |
 | `enum_ref` | integer | The enum (`enum/{n}/enum.json`) that lists its values. |
-| `fixed_value` | string | The only value; the caller does not choose it. 138 members: 135 OneLake query and header parameters (`x-ms-version`, `comp`, `restype` …) and the `$select` query parameter of the 3 Graph lists. |
+| `fixed_value` | string | The only value; the caller does not choose it. 139 members: 135 OneLake query and header parameters (`x-ms-version`, `comp`, `restype` …), the `$select` query parameter of the 3 Graph lists, and `$expand` (`notes`) of `power-bi/235`, without which Power BI leaves out a goal value's notes and the notes list reads as empty. |
 | `items` | object | For arrays: the element, with `type`, `format`, `enum_ref`, `members`, `items`, `min_length`. |
 | `members` | array | Nested members of an object (10 occurrences; usually flattened instead). |
 | `minimum`, `maximum`, `max_length`, `min_items`, `max_items`, `pattern` | number or string | Constraints. |

@@ -16,5 +16,5 @@ document: when-to-use
 
 - You already know the specific date of a check-in and want its details without pulling the goal's entire history.
 - You want to confirm the exact value, target, and status recorded for a goal on one particular day.
-- You want that single check-in's attached notes alongside its numbers, using `$expand=notes`.
+- You want that single check-in's attached notes alongside its numbers; this call always includes them (`$expand=notes`).
 - You're verifying a check-in's contents right after creating or updating it for that date.

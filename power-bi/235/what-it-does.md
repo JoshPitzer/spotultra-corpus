@@ -20,11 +20,11 @@ GET `/v1.0/myorg/groups/{groupId}/scorecards({scorecardId})/goals({goalId})/goal
 
 This operation reads one specific value check-in, identified by its UTC day `timestamp`, from the timeline of a goal identified by `goalId` on a scorecard identified by `scorecardId` within a Power BI group (workspace) identified by `groupId`. It returns exactly that single dated snapshot — no other check-in recorded for the goal is included in the response.
 
-An optional `$expand=notes` query parameter is available on this call to inline the notes attached to that specific check-in directly into the response.
+The `$expand` query parameter, which Microsoft lists as optional, inlines the notes attached to that specific check-in. Power BI returns the notes only when it is set, so this call always sends `$expand=notes`: the caller does not choose it, and every read of the check-in carries its notes.
 
 ## What it returns or changes
 
-The response is a single `GoalValue` object for the requested date, including `timestamp`, `goalId`, `scorecardId`, `createdTime`, `lastModifiedTime`, `value`, `target`, `valueDisplayString`, `targetDisplayString`, `trend`, `forecast`, `status`, and, when expanded, `notes`. This is a read-only call — it changes no tenant state.
+The response is a single `GoalValue` object for the requested date, including `timestamp`, `goalId`, `scorecardId`, `createdTime`, `lastModifiedTime`, `value`, `target`, `valueDisplayString`, `targetDisplayString`, `trend`, `forecast`, `status`, and `notes`, which `$expand=notes` always includes. This is a read-only call — it changes no tenant state.
 
 ## Who can call it and at what scope
 

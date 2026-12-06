@@ -21,7 +21,7 @@ All of these hold today.
 
 - `plane` and `spotultra_id` match the folder and the contract.
 - `members` lists the contract's top-level request members in contract order (path, query, header, body), each once, with three kinds left out:
-  - members with a `fixed_value` (138: 135 OneLake query and header members and the Graph `$select`);
+  - members with a `fixed_value` (139: 135 OneLake query and header members, the Graph `$select` and `power-bi/235` `$expand`);
   - body discriminator members the contract derives itself (`ownership: derived`; 9, such as `definition.format` and `…referenceType`);
   - the binary body root of 7 OneLake uploads (see Open questions).
 - Array elements are not listed separately: the directory names `body:principals` where the value-source file names `body:principals[].id`. So the member lists of the two files agree for 972 operations and differ for 239.
