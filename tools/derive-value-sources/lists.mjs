@@ -2,7 +2,7 @@ import { publishedLabel, recordKind, rulingBasis } from "./published-labels.mjs"
 import { fromRuling, namedIdentity } from "./classification.mjs";
 import { conditionPaths, inputsOf, isAdminPath, leafOf, leafPaths, recordMember, segmentsOf } from "./contract.mjs";
 import { copy } from "./files.mjs";
-import { conditionRuling, nameMemberFor, pagingOf, scopeOf, statedText, supplierPathParameters } from "./identity-sources.mjs";
+import { conditionRuling, pagingOf, scopeOf, statedText, supplierPathParameters } from "./identity-sources.mjs";
 import { valueNames } from "./member-details.mjs";
 import { nameRuling, resourceRuling } from "./rulings.mjs";
 import { ARRAY, CONFIG, DOT, IDENTITY_NAME, ORDERED, PARAMETERS, SWAGGER, TEXT_COMPARE } from "./settings.mjs";
@@ -65,6 +65,22 @@ function bindSiblingScope(resource, records, entry) {
     delete binding.fallback;
     binding.from_member = `${records.prefix}${sibling}`;
   }
+}
+
+// A list's show starts from its name (list-naming.mjs); without one, it is its id, members with allowed values and stated text outside arrays.
+export function showOf(records, conditions, name) {
+  if (name !== null) return [`${records.prefix}${name}`];
+  const outsideArrays = (role) => conditions.filter((c) => c.compare === publishedLabel("compare", role) && !c.member.slice(records.prefix.length).includes(ARRAY)).map((c) => c.member);
+  const show = [
+    ...(recordMember(records, CONFIG.identity.canonical_member) ? [`${records.prefix}${CONFIG.identity.canonical_member}`] : []),
+    ...outsideArrays("fixed_values"),
+    ...outsideArrays("value"),
+  ];
+  if (!show.length) {
+    const first = leafPaths(records.members).find((e) => !e.name.includes(DOT) && !["object", "array"].includes(e.member.type));
+    if (first) show.push(`${records.prefix}${first.name}`);
+  }
+  return show;
 }
 
 export function listEntry(corpus, indexes, rulings, supplier, records, specs) {
@@ -130,18 +146,6 @@ export function listEntry(corpus, indexes, rulings, supplier, records, specs) {
     condition.applied = publishedLabel("applied", condition.filter ? "filter" : "after-reading");
     conditions.push(condition);
   }
-  const name = nameMemberFor(records, CONFIG.identity.canonical_member);
-  const show = name !== null
-    ? [`${records.prefix}${name}`]
-    : [
-        ...(recordMember(records, CONFIG.identity.canonical_member) ? [`${records.prefix}${CONFIG.identity.canonical_member}`] : []),
-        ...conditions.filter((c) => c.compare === publishedLabel("compare", "fixed_values") && !c.member.slice(records.prefix.length).includes(ARRAY)).map((c) => c.member),
-        ...conditions.filter((c) => c.compare === publishedLabel("compare", "value") && !c.member.slice(records.prefix.length).includes(ARRAY)).map((c) => c.member),
-      ];
-  if (!show.length) {
-    const first = leafPaths(records.members).find((e) => !e.name.includes(DOT) && !["object", "array"].includes(e.member.type));
-    if (first) show.push(`${records.prefix}${first.name}`);
-  }
   const reach = [];
   for (const row of rulings.list_reach ?? []) {
     if (!row.query_inputs.every((q) => query.has(q))) continue;
@@ -152,7 +156,7 @@ export function listEntry(corpus, indexes, rulings, supplier, records, specs) {
       evidence: (own ?? row.evidence).replace(/\s+/g, " ").trim(), basis: rulingBasis(row.id),
     });
   }
-  const out = { records: records.records, scope: scopeOf(supplier.contract), paging: pagingOf(supplier.contract, records), show, conditions };
+  const out = { records: records.records, scope: scopeOf(supplier.contract), paging: pagingOf(supplier.contract, records), show: [], conditions };
   if (reach.length) out.reach = reach;
   return out;
 }

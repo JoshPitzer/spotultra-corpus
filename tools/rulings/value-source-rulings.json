@@ -1334,8 +1334,7 @@
       "kind": "identity",
       "collection_list": "api.fabric.microsoft.com|/v1/admin/capacities/{}/delegatedtenantsettingoverrides",
       "source": {
-        "identity": "settingName",
-        "name": "title"
+        "identity": "settingName"
       },
       "reason": "A tenant setting is addressed by its settingName; the capacity's overrides list returns it with its title."
     },
@@ -1346,8 +1345,7 @@
       "kind": "identity",
       "collection_list": "api.fabric.microsoft.com|/v1/admin/tenantsettings",
       "source": {
-        "identity": "settingName",
-        "name": "title"
+        "identity": "settingName"
       },
       "reason": "A tenant setting is addressed by its settingName; the tenant settings list returns it with its title."
     },
@@ -1358,8 +1356,7 @@
       "kind": "identity",
       "collection_list": "api.fabric.microsoft.com|/v1/workspaces/{}/mlmodels/{}/endpoint/versions",
       "source": {
-        "identity": "versionName",
-        "name": "versionName"
+        "identity": "versionName"
       },
       "reason": "An endpoint version is addressed by its version name; the endpoint versions list returns it as versionName."
     },
@@ -1807,7 +1804,6 @@
       "source": {
         "operation": "fabric/42",
         "identity": "itemId",
-        "name": "itemDisplayName",
         "context": [
           {
             "input": "path_parameters:deploymentPipelineId",
@@ -1829,7 +1825,6 @@
       "source": {
         "operation": "fabric/42",
         "identity": "itemId",
-        "name": "itemDisplayName",
         "context": [
           {
             "input": "path_parameters:deploymentPipelineId",
@@ -1852,7 +1847,6 @@
         "operation": "power-bi/262",
         "records": "datasets",
         "identity": "artifactId",
-        "name": "artifactDisplayName",
         "context": [
           {
             "input": "path_parameters:pipelineId",
@@ -1875,7 +1869,6 @@
         "operation": "power-bi/262",
         "records": "reports",
         "identity": "artifactId",
-        "name": "artifactDisplayName",
         "context": [
           {
             "input": "path_parameters:pipelineId",
@@ -1898,7 +1891,6 @@
         "operation": "power-bi/262",
         "records": "dashboards",
         "identity": "artifactId",
-        "name": "artifactDisplayName",
         "context": [
           {
             "input": "path_parameters:pipelineId",
@@ -1921,7 +1913,6 @@
         "operation": "power-bi/262",
         "records": "dataflows",
         "identity": "artifactId",
-        "name": "artifactDisplayName",
         "context": [
           {
             "input": "path_parameters:pipelineId",
@@ -1944,7 +1935,6 @@
         "operation": "power-bi/262",
         "records": "datamarts",
         "identity": "artifactId",
-        "name": "artifactDisplayName",
         "context": [
           {
             "input": "path_parameters:pipelineId",
@@ -2392,8 +2382,7 @@
       "kind": "identity",
       "collection_list": "api.fabric.microsoft.com|/v1/workspaces/{}/mlmodels/{}/endpoint/versions",
       "source": {
-        "identity": "versionName",
-        "name": "versionName"
+        "identity": "versionName"
       },
       "reason": "The default version must be an existing endpoint version of the model; the endpoint versions list returns each version name."
     },
@@ -2600,8 +2589,7 @@
       "reason": "The connection type must be one of the supported connection types; the supported connection types list returns each type.",
       "collection_list": "api.fabric.microsoft.com|/v1/connections/supportedconnectiontypes",
       "source": {
-        "identity": "type",
-        "name": "type"
+        "identity": "type"
       }
     },
     {
@@ -4061,7 +4049,7 @@
       "kind": "identity",
       "collection_list": "api.powerbi.com|/v1.0/myorg/admin/dataflows",
       "source": {
-        "identity": "id",
+        "identity": "objectId",
         "context": []
       },
       "operations": [
@@ -4407,7 +4395,7 @@
       "kind": "identity",
       "collection_list": "api.powerbi.com|/v1.0/myorg/admin/dataflows",
       "source": {
-        "identity": "id",
+        "identity": "objectId",
         "context": []
       },
       "operations": [
@@ -5050,6 +5038,845 @@
       "correction": "Send definition.parts and leave definition.format out.",
       "evidence": "fabric/679 evidence.md, Service behaviour: on 2026-11-27 (UTC) this operation was sent with definition.format PaginatedReportDefinition and one InlineBase64 RDL part, on two paginated reports. Both answered 400 with errorCode InvalidDefinitionFormat and the message \"Requested item definition format is invalid\". The same requests with only definition.format left out were refused for their RDL instead.",
       "reason": "The published schema gives PaginatedReportDefinition as the only value of definition.format, and the contract and enum 309 keep it as published, so no rule can derive that Fabric refuses it on this operation. The refusal was seen on this operation only: fabric/677 and every other user of enum 309 keep the value. An update with the member left out has not been seen to succeed, because no RDL known to be valid was sent."
+    }
+  ],
+  "list_names": [
+    {
+      "id": "L-FABRIC-144",
+      "operation": "fabric/144",
+      "records": "response:value[]",
+      "key": null,
+      "name": "filePath",
+      "reason": "A file of an Apache Airflow job. Unknown: filePath is required and the file operations create, replace and delete a file by its path without renaming it, but updating the job's definition (fabric/146) can rewrite its files, so a file may be renamed in place. Settles it: updating the job's definition with one file renamed and listing the files again, showing whether the platform treats it as the same file or as one deleted and one created."
+    },
+    {
+      "id": "L-PBI-123",
+      "operation": "power-bi/123",
+      "records": "response:value[]",
+      "key": [
+        "id"
+      ],
+      "name": "datasourceName",
+      "reason": "A gateway data source record is keyed by its id and carries datasourceName, which the specification describes as the name of the data source, and no displayName or name member, so datasourceName is what a person calls it."
+    },
+    {
+      "id": "L-PBI-214",
+      "operation": "power-bi/214",
+      "records": "response:value[]",
+      "key": null,
+      "name": "displayName",
+      "reason": "A page of a report. Unknown: name is optional in the list's schema, and a report's pages, names included, can be rewritten by updating the report's definition or content (fabric/573, power-bi/210, power-bi/282). Settles it: updating a report's definition with a page's name changed and reading the pages again."
+    },
+    {
+      "id": "L-PBI-286",
+      "operation": "power-bi/286",
+      "records": "response:value[]",
+      "key": null,
+      "name": "displayName",
+      "reason": "A page of a report. Unknown: name is optional in the list's schema, and a report's pages, names included, can be rewritten by updating the report's definition or content (fabric/573, power-bi/210, power-bi/282). Settles it: updating a report's definition with a page's name changed and reading the pages again."
+    },
+    {
+      "id": "L-FABRIC-243",
+      "operation": "fabric/243",
+      "records": "response:value[]",
+      "key": [
+        "id"
+      ],
+      "name": "displayName",
+      "reason": "An Environment is a Fabric item keyed by its item id; the one ruling that matches by displayName (M-SPARK-DEFAULT-ENVIRONMENT) is about what workspace Spark settings take, not the record's key."
+    },
+    {
+      "id": "L-FABRIC-316-CHANGES",
+      "operation": "fabric/316",
+      "records": "response:changes[]",
+      "key": null,
+      "name": "itemMetadata.displayName",
+      "reason": "A change between a Git-connected workspace and its branch. Unknown: the item's logicalId is missing for an item not yet committed and its objectId for an item deleted from the workspace, so neither is on every record, and the two are not one key. Settles it: a git status read of a workspace with one uncommitted new item and one item deleted from the workspace but still in the branch."
+    },
+    {
+      "id": "L-FABRIC-354",
+      "operation": "fabric/354",
+      "records": "response:value[]",
+      "key": null,
+      "name": "name",
+      "reason": "A data access role of an item. Unknown: each role carries an id the service assigns, but id is optional in the list's schema, and replacing the roles takes value[].id together with value[].name (fabric/356), so a role's name may be changed in place and its id is not shown to be on every record. Settles it: replacing the roles with the same id and a new name, then reading the list again, showing whether the id is present and unchanged and the name changed."
+    },
+    {
+      "id": "L-FABRIC-392",
+      "operation": "fabric/392",
+      "records": "response:value[]",
+      "key": [
+        "id"
+      ],
+      "name": "displayName",
+      "reason": "A KQL database is a Fabric item keyed by its item id; M-NL2KQL-DATABASE matches it by displayName only because that input takes a database name."
+    },
+    {
+      "id": "L-FABRIC-774",
+      "operation": "fabric/774",
+      "records": "response:value[]",
+      "key": [
+        "id"
+      ],
+      "name": "displayName",
+      "reason": "The list returns Fabric items keyed by their item id; logicalId (null until assigned) is what deployment and Git inputs take to match corresponding items across workspaces, not the record's own key."
+    },
+    {
+      "id": "L-PBI-21",
+      "operation": "power-bi/21",
+      "records": "response:value[]",
+      "key": [
+        "objectId"
+      ],
+      "name": "name",
+      "reason": "Admin dataflow records carry objectId (the dataflow ID) and no id member, so the two CR-ARRAY-UPSTREAM-DATAFLOW-ADMIN rulings that say id are the defect being fixed; name is the dataflow name."
+    },
+    {
+      "id": "L-ONELAKE-62-SCHEMAS",
+      "operation": "onelake/62",
+      "records": "response:schemas[]",
+      "key": null,
+      "name": "name",
+      "reason": "A schema of a lakehouse, read through the OneLake Delta catalog. Unknown: full_name contains the item's name, which renaming the lakehouse changes, and schema_id is not shown to be assigned by the service and kept across renames. Settles it: renaming a lakehouse and a schema and reading the list again, showing whether schema_id is present and unchanged."
+    },
+    {
+      "id": "L-FABRIC-250-LIBRARIES",
+      "operation": "fabric/250",
+      "records": "response:libraries[]",
+      "key": null,
+      "name": "name",
+      "reason": "A library of a Spark environment. Unknown: the records have no ID; one package can be listed both as a conda and as a pip dependency, so name may repeat, and external libraries are told apart by name and version together. Settles it: an environment that lists one package under both conda and pip and holds a custom library, read after publishing (and, for the staging list, before)."
+    },
+    {
+      "id": "L-FABRIC-51",
+      "operation": "fabric/51",
+      "records": "response:value[]",
+      "key": null,
+      "name": "principal.displayName",
+      "reason": "A principal's role in a Fabric domain. Unknown: the records have no ID; principal.id together with role is the candidate, since a principal could hold both the Admin and the Contributor role of one domain, but neither that pair's uniqueness nor its presence on every record has been shown. Settles it: a read of a test domain after assigning one user both the Admin and the Contributor role, showing two records that differ only in role."
+    },
+    {
+      "id": "L-FABRIC-595",
+      "operation": "fabric/595",
+      "records": "response:value[]",
+      "key": null,
+      "name": "livyName",
+      "reason": "A Livy session or batch of Spark work. Unknown: livyId is optional and a queued job may have no session yet, and retried attempts may repeat one session, so no member is proven present on every record and unique. Settles it: a read while a Spark job waits in the queue, and a read after a job definition with a retry policy fails and retries."
+    },
+    {
+      "id": "L-FABRIC-617",
+      "operation": "fabric/617",
+      "records": "response:value[]",
+      "key": null,
+      "name": "displayName",
+      "reason": "A SQL database that was deleted and can still be restored. Unknown: the records have no ID, and properties, which holds restorableDeletedDatabaseName, is optional. Settles it: deleting two SQL databases with the same display name in one workspace and reading the list, showing whether each record carries a distinct restorableDeletedDatabaseName."
+    },
+    {
+      "id": "L-FABRIC-767",
+      "operation": "fabric/767",
+      "records": "response:value[]",
+      "key": null,
+      "name": "fileName",
+      "reason": "A topic file of a published Data Agent data source. Unknown: fileName is required and the topic operations upload, format and delete a topic by its file name without renaming it, but updating the Data Agent's definition (fabric/189) can rewrite its files, so a topic may be renamed in place. Settles it: updating the Data Agent's definition with one topic file renamed and listing the topics again, showing whether it is the same topic or one deleted and one created."
+    },
+    {
+      "id": "L-FABRIC-771",
+      "operation": "fabric/771",
+      "records": "response:value[]",
+      "key": null,
+      "name": "fileName",
+      "reason": "A topic file of a staged Data Agent data source. Unknown: fileName is required and the topic operations upload (fabric/850), format (fabric/821) and delete (fabric/738) a topic by its file name without renaming it, but updating the Data Agent's definition (fabric/189) can rewrite its files, so a topic may be renamed in place. Settles it: updating the Data Agent's definition with one staged topic file renamed and listing the staged topics again, showing whether it is the same topic or one deleted and one created."
+    },
+    {
+      "id": "L-FABRIC-781",
+      "operation": "fabric/781",
+      "records": "response:value[]",
+      "key": null,
+      "name": "name",
+      "reason": "A table of a mirrored Azure Databricks catalog. Unknown: schemaName and name are required and together tell tables apart, but both are the names of the schema and table in Azure Databricks, where either can be renamed, and the record holds no ID. Settles it: renaming a schema or table in the mirrored Databricks catalog and reading the mirroring status again."
+    },
+    {
+      "id": "L-PBI-101",
+      "operation": "power-bi/101",
+      "records": "response:value[]",
+      "key": null,
+      "name": null,
+      "reason": "A data source of a semantic model or dataflow, read through its parent. Unknown: datasourceId is empty for a source not bound to a gateway, so it is not on every record, and every other member that tells two sources apart (type and connection details) is rewritten in place when the sources are updated. Settles it: a read of a model or dataflow with two sources not bound to a gateway, showing whether any member set is present on both and differs between them, and a read after updating one source's connection details, showing whether that set stays the same."
+    },
+    {
+      "id": "L-PBI-154",
+      "operation": "power-bi/154",
+      "records": "response:value[]",
+      "key": null,
+      "name": null,
+      "reason": "A data source of a semantic model or dataflow, read through its parent. Unknown: datasourceId is empty for a source not bound to a gateway, so it is not on every record, and every other member that tells two sources apart (type and connection details) is rewritten in place when the sources are updated. Settles it: a read of a model or dataflow with two sources not bound to a gateway, showing whether any member set is present on both and differs between them, and a read after updating one source's connection details, showing whether that set stays the same."
+    },
+    {
+      "id": "L-PBI-174",
+      "operation": "power-bi/174",
+      "records": "response:value[]",
+      "key": null,
+      "name": null,
+      "reason": "A data source of a semantic model or dataflow, read through its parent. Unknown: datasourceId is empty for a source not bound to a gateway, so it is not on every record, and every other member that tells two sources apart (type and connection details) is rewritten in place when the sources are updated. Settles it: a read of a model or dataflow with two sources not bound to a gateway, showing whether any member set is present on both and differs between them, and a read after updating one source's connection details, showing whether that set stays the same."
+    },
+    {
+      "id": "L-PBI-22",
+      "operation": "power-bi/22",
+      "records": "response:value[]",
+      "key": null,
+      "name": null,
+      "reason": "A data source of a semantic model or dataflow, read through its parent. Unknown: datasourceId is empty for a source not bound to a gateway, so it is not on every record, and every other member that tells two sources apart (type and connection details) is rewritten in place when the sources are updated. Settles it: a read of a model or dataflow with two sources not bound to a gateway, showing whether any member set is present on both and differs between them, and a read after updating one source's connection details, showing whether that set stays the same."
+    },
+    {
+      "id": "L-PBI-26",
+      "operation": "power-bi/26",
+      "records": "response:value[]",
+      "key": null,
+      "name": null,
+      "reason": "A data source of a semantic model or dataflow, read through its parent. Unknown: datasourceId is empty for a source not bound to a gateway, so it is not on every record, and every other member that tells two sources apart (type and connection details) is rewritten in place when the sources are updated. Settles it: a read of a model or dataflow with two sources not bound to a gateway, showing whether any member set is present on both and differs between them, and a read after updating one source's connection details, showing whether that set stays the same."
+    },
+    {
+      "id": "L-PBI-110",
+      "operation": "power-bi/110",
+      "records": "response:value[]",
+      "key": null,
+      "name": null,
+      "reason": "An entry of a semantic model's refresh history. Unknown: requestId is optional and no member is required, and entries come from scheduled, on-demand, API and XMLA refreshes alike. Settles it: a model refreshed by schedule, on demand, through the API and through XMLA, read to show whether every entry carries a distinct requestId."
+    },
+    {
+      "id": "L-PBI-183",
+      "operation": "power-bi/183",
+      "records": "response:value[]",
+      "key": null,
+      "name": null,
+      "reason": "An entry of a semantic model's refresh history. Unknown: requestId is optional and no member is required, and entries come from scheduled, on-demand, API and XMLA refreshes alike. Settles it: a model refreshed by schedule, on demand, through the API and through XMLA, read to show whether every entry carries a distinct requestId."
+    },
+    {
+      "id": "L-PBI-118",
+      "operation": "power-bi/118",
+      "records": "response:value[]",
+      "key": null,
+      "name": null,
+      "reason": "A principal's access right to a semantic model. Unknown: identifier is a user's sign-in name, which can be changed in Microsoft Entra without the person changing; the record holds no object ID for a user, so nothing in it is proven unchanging. Settles it: granting a test user access to a semantic model, renaming the user's sign-in name in Entra and reading the list again."
+    },
+    {
+      "id": "L-PBI-191",
+      "operation": "power-bi/191",
+      "records": "response:value[]",
+      "key": null,
+      "name": null,
+      "reason": "A principal's access right to a semantic model. Unknown: identifier is a user's sign-in name, which can be changed in Microsoft Entra without the person changing; the record holds no object ID for a user, so nothing in it is proven unchanging. Settles it: granting a test user access to a semantic model, renaming the user's sign-in name in Entra and reading the list again."
+    },
+    {
+      "id": "L-PBI-158",
+      "operation": "power-bi/158",
+      "records": "response:value[]",
+      "key": null,
+      "name": null,
+      "reason": "A link from a dataflow to a dataflow it reads from. Unknown: the schema requires no member, so targetDataflowId is not proven present on every record. Settles it: reading the upstream dataflows of dataflows that link to dataflows in their own and in other workspaces, showing whether every record carries targetDataflowId."
+    },
+    {
+      "id": "L-PBI-33",
+      "operation": "power-bi/33",
+      "records": "response:value[]",
+      "key": null,
+      "name": null,
+      "reason": "A link from a dataflow to a dataflow it reads from, read by a Fabric administrator. Unknown: the schema requires no member, so targetDataflowId is not proven present on every record. Settles it: reading the upstream dataflows of dataflows that link to dataflows in their own and in other workspaces, showing whether every record carries targetDataflowId."
+    },
+    {
+      "id": "L-PBI-16",
+      "operation": "power-bi/16",
+      "records": "response:value[]",
+      "key": null,
+      "name": "displayName",
+      "reason": "A principal's access right to a capacity, read by a Fabric administrator. Unknown: identifier is a user's sign-in name, which can be changed in Microsoft Entra without the person changing, and a service principal and each of its profiles carry the same identifier; graphId and profile.id are optional, so no member set is proven present, unique and unchanging. Settles it: an administrator read of a capacity that a service principal and two of its profiles can access, and a read after renaming a member user's sign-in name in Entra."
+    },
+    {
+      "id": "L-PBI-20",
+      "operation": "power-bi/20",
+      "records": "response:value[]",
+      "key": null,
+      "name": "displayName",
+      "reason": "A principal's access right to a dashboard, read by a Fabric administrator. Unknown: identifier is a user's sign-in name, which can be changed in Microsoft Entra without the person changing, and a service principal and each of its profiles carry the same identifier; graphId and profile.id are optional, so no member set is proven present, unique and unchanging. Settles it: an administrator read of a dashboard that a service principal and two of its profiles can access, and a read after renaming a member user's sign-in name in Entra."
+    },
+    {
+      "id": "L-PBI-24",
+      "operation": "power-bi/24",
+      "records": "response:value[]",
+      "key": null,
+      "name": "displayName",
+      "reason": "A principal's access right to a dataflow, read by a Fabric administrator. Unknown: identifier is a user's sign-in name, which can be changed in Microsoft Entra without the person changing, and a service principal and each of its profiles carry the same identifier; graphId and profile.id are optional, so no member set is proven present, unique and unchanging. Settles it: an administrator read of a dataflow that a service principal and two of its profiles can access, and a read after renaming a member user's sign-in name in Entra."
+    },
+    {
+      "id": "L-PBI-27",
+      "operation": "power-bi/27",
+      "records": "response:value[]",
+      "key": null,
+      "name": "displayName",
+      "reason": "A principal's access right to a semantic model, read by a Fabric administrator. Unknown: identifier is a user's sign-in name, which can be changed in Microsoft Entra without the person changing, and a service principal and each of its profiles carry the same identifier; graphId and profile.id are optional, so no member set is proven present, unique and unchanging. Settles it: an administrator read of a semantic model that a service principal and two of its profiles can access, and a read after renaming a member user's sign-in name in Entra."
+    },
+    {
+      "id": "L-PBI-53",
+      "operation": "power-bi/53",
+      "records": "response:value[]",
+      "key": null,
+      "name": "displayName",
+      "reason": "A principal's access right to a report, read by a Fabric administrator. Unknown: identifier is a user's sign-in name, which can be changed in Microsoft Entra without the person changing, and a service principal and each of its profiles carry the same identifier; graphId and profile.id are optional, so no member set is proven present, unique and unchanging. Settles it: an administrator read of a report that a service principal and two of its profiles can access, and a read after renaming a member user's sign-in name in Entra."
+    },
+    {
+      "id": "L-PBI-8",
+      "operation": "power-bi/8",
+      "records": "response:value[]",
+      "key": null,
+      "name": "displayName",
+      "reason": "A principal's access to an organizational app, read by a Fabric administrator. Unknown: identifier is optional here, a principal in two audiences of the app may appear twice, and a user's identifier is a sign-in name that Microsoft Entra can change. Settles it: an administrator read of an app published to two audiences that share a user, and to a group."
+    },
+    {
+      "id": "L-PBI-162",
+      "operation": "power-bi/162",
+      "records": "response:value[]",
+      "key": [
+        "datasetObjectId",
+        "dataflowObjectId"
+      ],
+      "name": null,
+      "reason": "A dataset-to-dataflow link is defined by the two IDs it joins, datasetObjectId and dataflowObjectId, both assigned by the service and never changed. One dataflow can feed several datasets and one dataset can read several dataflows, so neither alone is unique; live reads of the same link record through the administrator list observed both on every record and the pair unique. The link has no name."
+    },
+    {
+      "id": "L-PBI-35",
+      "operation": "power-bi/35",
+      "records": "response:value[]",
+      "key": [
+        "datasetObjectId",
+        "dataflowObjectId"
+      ],
+      "name": null,
+      "reason": "A dataset-to-dataflow link is defined by the two IDs it joins, datasetObjectId and dataflowObjectId, both assigned by the service and never changed. One dataflow can feed several datasets and one dataset can read several dataflows, so neither alone is unique; live administrator reads observed both on every record and the pair unique where one dataflow fed two datasets. The link has no name."
+    },
+    {
+      "id": "L-PBI-229",
+      "operation": "power-bi/229",
+      "records": "response:value[]",
+      "key": null,
+      "name": null,
+      "reason": "An entry of a scorecard goal's refresh history. Unknown: every member is optional, and one refresh of a goal whose value and target are both connected may write several entries with the same rootActivityId. Settles it: refreshing a goal whose current value and target are both connected to data and reading its refresh history."
+    },
+    {
+      "id": "L-PBI-38-UNUSED-ARTIFACT-ENTITIES",
+      "operation": "power-bi/38",
+      "records": "response:unusedArtifactEntities[]",
+      "key": [
+        "artifactId"
+      ],
+      "name": "displayName",
+      "reason": "An unused item entry is a Power BI item: artifactId is 'The ID of the Power BI item' and displayName its display name."
+    },
+    {
+      "id": "L-FABRIC-21",
+      "operation": "fabric/21",
+      "records": "response:value[]",
+      "key": [
+        "id"
+      ],
+      "name": "principal.displayName",
+      "reason": "A role assignment has no label of its own; people refer to it by who holds it, and principal.displayName is the principal's display name (userPrincipalName is user-only)."
+    },
+    {
+      "id": "L-FABRIC-35",
+      "operation": "fabric/35",
+      "records": "response:value[]",
+      "key": [
+        "id"
+      ],
+      "name": "principal.displayName",
+      "reason": "A role assignment has no label of its own; people refer to it by who holds it, and principal.displayName is the principal's display name (userPrincipalName is user-only)."
+    },
+    {
+      "id": "L-FABRIC-575",
+      "operation": "fabric/575",
+      "records": "response:value[]",
+      "key": [
+        "id"
+      ],
+      "name": "principal.displayName",
+      "reason": "A role assignment has no label of its own; people refer to it by who holds it, and principal.displayName is the principal's display name (userPrincipalName is user-only)."
+    },
+    {
+      "id": "L-FABRIC-747",
+      "operation": "fabric/747",
+      "records": "response:value[]",
+      "key": [
+        "id"
+      ],
+      "name": "principal.displayName",
+      "reason": "A role assignment has no label of its own; people refer to it by who holds it, and principal.displayName is the principal's display name (userPrincipalName is user-only)."
+    },
+    {
+      "id": "L-FABRIC-79",
+      "operation": "fabric/79",
+      "records": "response:value[]",
+      "key": [
+        "id"
+      ],
+      "name": "principal.displayName",
+      "reason": "A role assignment has no label of its own; people refer to it by who holds it, and principal.displayName is the principal's display name (userPrincipalName is user-only)."
+    },
+    {
+      "id": "L-FABRIC-421",
+      "operation": "fabric/421",
+      "records": "response:value[]",
+      "key": null,
+      "name": "livyName",
+      "reason": "A Livy session or batch of Spark work. Unknown: livyId is optional and a queued job may have no session yet, and retried attempts may repeat one session, so no member is proven present on every record and unique. Settles it: a read while a Spark job waits in the queue, and a read after a job definition with a retry policy fails and retries."
+    },
+    {
+      "id": "L-FABRIC-516",
+      "operation": "fabric/516",
+      "records": "response:value[]",
+      "key": null,
+      "name": "livyName",
+      "reason": "A Livy session or batch of Spark work. Unknown: livyId is optional and a queued job may have no session yet, and retried attempts may repeat one session, so no member is proven present on every record and unique. Settles it: a read while a Spark job waits in the queue, and a read after a job definition with a retry policy fails and retries."
+    },
+    {
+      "id": "L-FABRIC-611",
+      "operation": "fabric/611",
+      "records": "response:value[]",
+      "key": null,
+      "name": "livyName",
+      "reason": "A Livy session or batch of Spark work. Unknown: livyId is optional and a queued job may have no session yet, and retried attempts may repeat one session, so no member is proven present on every record and unique. Settles it: a read while a Spark job waits in the queue, and a read after a job definition with a retry policy fails and retries."
+    },
+    {
+      "id": "L-FABRIC-687",
+      "operation": "fabric/687",
+      "records": "response:value[]",
+      "key": [
+        "id"
+      ],
+      "name": "question",
+      "reason": "A Data Agent few-shot example is a question with its query answer; the natural-language question is how a person picks one out."
+    },
+    {
+      "id": "L-FABRIC-693",
+      "operation": "fabric/693",
+      "records": "response:value[]",
+      "key": [
+        "id"
+      ],
+      "name": "question",
+      "reason": "A Data Agent few-shot example is a question with its query answer; the natural-language question is how a person picks one out."
+    },
+    {
+      "id": "L-PBI-145",
+      "operation": "power-bi/145",
+      "records": "response:value[]",
+      "key": [
+        "id"
+      ],
+      "name": "title",
+      "reason": "A dashboard tile's title is described as 'The display name of the tile', so it is the name."
+    },
+    {
+      "id": "L-PBI-19",
+      "operation": "power-bi/19",
+      "records": "response:value[]",
+      "key": [
+        "id"
+      ],
+      "name": "title",
+      "reason": "A dashboard tile's title is described as 'The display name of the tile', so it is the name."
+    },
+    {
+      "id": "L-PBI-69",
+      "operation": "power-bi/69",
+      "records": "response:value[]",
+      "key": [
+        "id"
+      ],
+      "name": "title",
+      "reason": "A dashboard tile's title is described as 'The display name of the tile', so it is the name."
+    },
+    {
+      "id": "L-PBI-86",
+      "operation": "power-bi/86",
+      "records": "response:value[]",
+      "key": [
+        "id"
+      ],
+      "name": "title",
+      "reason": "A dashboard tile's title is described as 'The display name of the tile', so it is the name."
+    },
+    {
+      "id": "L-PBI-18",
+      "operation": "power-bi/18",
+      "records": "response:value[]",
+      "key": [
+        "id"
+      ],
+      "name": "title",
+      "reason": "An email subscription's title is its visible subject line (the spec text 'The app name' is a copy error); artifactDisplayName names the subscribed item, not the subscription."
+    },
+    {
+      "id": "L-PBI-52",
+      "operation": "power-bi/52",
+      "records": "response:value[]",
+      "key": [
+        "id"
+      ],
+      "name": "title",
+      "reason": "An email subscription's title is its visible subject line (the spec text 'The app name' is a copy error); artifactDisplayName names the subscribed item, not the subscription."
+    },
+    {
+      "id": "L-PBI-168",
+      "operation": "power-bi/168",
+      "records": "response:value[]",
+      "key": [
+        "id"
+      ],
+      "name": "datasourceName",
+      "reason": "Bound gateway data sources are the same gateway data source record as power-bi/123, whose datasourceName is 'The name of the data source'."
+    },
+    {
+      "id": "L-PBI-97",
+      "operation": "power-bi/97",
+      "records": "response:value[]",
+      "key": [
+        "id"
+      ],
+      "name": "datasourceName",
+      "reason": "Bound gateway data sources are the same gateway data source record as power-bi/123, whose datasourceName is 'The name of the data source'."
+    },
+    {
+      "id": "L-FABRIC-377",
+      "operation": "fabric/377",
+      "records": "response:value[]",
+      "key": [
+        "path",
+        "name"
+      ],
+      "name": "name",
+      "reason": "A shortcut's path is the folder that holds it, shared by every shortcut in that folder, and its name is unique within that folder; both are required, a single shortcut is addressed by the two together (/shortcuts/{shortcutPath}/{shortcutName}), and the corpus can only create and delete shortcuts, never rename or move one, so the pair is unique and stable."
+    },
+    {
+      "id": "L-FABRIC-353",
+      "operation": "fabric/353",
+      "records": "response:value[]",
+      "key": null,
+      "name": "displayName",
+      "reason": "A connection used by an item. Unknown: id is optional: a data source not bound to a connection, or one using single sign-on, has no connection object and so no id, and its type and path are rewritten in place when the item's data sources are updated. Settles it: a read of a semantic model with one unbound source and one single sign-on source, showing whether both records carry an id."
+    },
+    {
+      "id": "L-PBI-244",
+      "operation": "power-bi/244",
+      "records": "response:value[]",
+      "key": null,
+      "name": "displayName",
+      "reason": "A principal's access right to a workspace. Unknown: identifier is a user's sign-in name, which Microsoft Entra can change, and a service principal and each of its profiles carry the same identifier; profile.id is optional. Settles it: a read of a workspace that a service principal and two of its profiles belong to, and a read after renaming a member user's sign-in name in Entra."
+    },
+    {
+      "id": "L-PBI-39",
+      "operation": "power-bi/39",
+      "records": "response:value[]",
+      "key": null,
+      "name": "displayName",
+      "reason": "A principal's access right to a workspace, read by a Fabric administrator. Unknown: identifier is a user's sign-in name, which can be changed in Microsoft Entra without the person changing, and a service principal and each of its profiles carry the same identifier; graphId and profile.id are optional, so no member set is proven present, unique and unchanging. Settles it: an administrator read of a workspace that a service principal and two of its profiles can access, and a read after renaming a member user's sign-in name in Entra."
+    },
+    {
+      "id": "L-PBI-129",
+      "operation": "power-bi/129",
+      "records": "response:value[]",
+      "key": null,
+      "name": "displayName",
+      "reason": "A principal's access to a gateway data source. Unknown: emailAddress is missing for groups and applications and can change in Microsoft Entra, identifier is optional, and service principal profiles share their principal's identifier. Settles it: a read of a data source shared with a user, a security group and a service principal profile."
+    },
+    {
+      "id": "L-FABRIC-776",
+      "operation": "fabric/776",
+      "records": "response:value[]",
+      "key": null,
+      "name": "name",
+      "reason": "An activation of an environment's custom live pool. Unknown: every member is optional, and a scheduled activation that has not started may have no job instance yet. Settles it: a read of an environment with a recurring live pool before and after its first activation starts."
+    },
+    {
+      "id": "L-FABRIC-262-LIBRARIES",
+      "operation": "fabric/262",
+      "records": "response:libraries[]",
+      "key": null,
+      "name": "name",
+      "reason": "A library of a Spark environment. Unknown: the records have no ID; one package can be listed both as a conda and as a pip dependency, so name may repeat, and external libraries are told apart by name and version together. Settles it: an environment that lists one package under both conda and pip and holds a custom library, read after publishing (and, for the staging list, before)."
+    },
+    {
+      "id": "L-FABRIC-425-DATA",
+      "operation": "fabric/425",
+      "records": "response:data[]",
+      "key": null,
+      "name": "name",
+      "reason": "A table of a lakehouse. Unknown: the records have no ID; in a lakehouse with schemas one table name can occur in two schemas, and both name and location change when a table is renamed. Settles it: a read of a lakehouse with schemas that has one table name in two schemas, and a read after renaming a table."
+    },
+    {
+      "id": "L-PBI-211",
+      "operation": "power-bi/211",
+      "records": "response:value[]",
+      "key": null,
+      "name": "name",
+      "reason": "A data source of a paginated report. Unknown: name is optional and deprecated in the schema, and datasourceId is empty for a source not bound to a gateway. Settles it: a read of a paginated report with two data sources on one server, one of them unbound, showing which members each record carries."
+    },
+    {
+      "id": "L-PBI-283",
+      "operation": "power-bi/283",
+      "records": "response:value[]",
+      "key": null,
+      "name": "name",
+      "reason": "A data source of a paginated report. Unknown: name is optional and deprecated in the schema, and datasourceId is empty for a source not bound to a gateway. Settles it: a read of a paginated report with two data sources on one server, one of them unbound, showing which members each record carries."
+    },
+    {
+      "id": "L-PBI-265",
+      "operation": "power-bi/265",
+      "records": "response:value[]",
+      "key": null,
+      "name": null,
+      "reason": "A principal's access right to a deployment pipeline. Unknown: identifier is a user's sign-in name, which can be changed in Microsoft Entra without the person changing; the record holds no object ID for a user, so nothing in it is proven unchanging. Settles it: granting a test user access to a deployment pipeline, renaming the user's sign-in name in Entra and reading the list again."
+    },
+    {
+      "id": "L-PBI-46",
+      "operation": "power-bi/46",
+      "records": "response:value[]",
+      "key": null,
+      "name": null,
+      "reason": "A principal's access to a deployment pipeline, read by a Fabric administrator. Unknown: identifier is a user's sign-in name, which can be changed in Microsoft Entra without the person changing; the record holds no object ID for a user. Settles it: granting a test user access to a pipeline, renaming the user's sign-in name in Entra and reading the list again."
+    },
+    {
+      "id": "L-ONELAKE-64-TABLES",
+      "operation": "onelake/64",
+      "records": "response:tables[]",
+      "key": null,
+      "name": "name",
+      "reason": "A table of a lakehouse, read through the OneLake Delta catalog. Unknown: name changes when a table is renamed, and table_id may be null and is not shown to survive a rename. Settles it: renaming a lakehouse table and reading the list again, showing whether table_id is present and unchanged."
+    },
+    {
+      "id": "L-ONELAKE-68-IDENTIFIERS",
+      "operation": "onelake/68",
+      "records": "response:identifiers[]",
+      "key": null,
+      "name": "name",
+      "reason": "A table identifier in an Iceberg namespace. Unknown: the record holds only the namespace and the table name, and a table can be renamed. Settles it: renaming a table and reading the list again."
+    },
+    {
+      "id": "L-PBI-114",
+      "operation": "power-bi/114",
+      "records": "response:value[]",
+      "key": null,
+      "name": "name",
+      "reason": "A table of a push semantic model. Unknown: the records have no ID, and the table update takes a name in its body beside the table name in its path, so it may rename the table. Settles it: updating table A with the name B in the body and reading the tables again."
+    },
+    {
+      "id": "L-PBI-187",
+      "operation": "power-bi/187",
+      "records": "response:value[]",
+      "key": null,
+      "name": "name",
+      "reason": "A table of a push semantic model. Unknown: the records have no ID, and the table update takes a name in its body beside the table name in its path, so it may rename the table. Settles it: updating table A with the name B in the body and reading the tables again."
+    },
+    {
+      "id": "L-FABRIC-4",
+      "operation": "fabric/4",
+      "records": "response:value[]",
+      "key": [
+        "settingName"
+      ],
+      "name": "title",
+      "reason": "A delegated tenant setting override is identified by settingName: the schema requires it, Microsoft defines the setting names, and the update and delete operations take it in their paths without ever changing it. The title is what a person calls the setting."
+    },
+    {
+      "id": "L-FABRIC-98",
+      "operation": "fabric/98",
+      "records": "response:value[]",
+      "key": [
+        "settingName"
+      ],
+      "name": "title",
+      "reason": "A tenant setting is identified by settingName: the schema requires it, Microsoft defines the setting names, and the update operation takes it in its path without ever changing it. The title is what a person calls the setting."
+    },
+    {
+      "id": "L-FABRIC-17",
+      "operation": "fabric/17",
+      "records": "response:value[]",
+      "key": [
+        "type"
+      ],
+      "name": "type",
+      "reason": "A supported connection type is identified by its type: the schema requires it, the list is metadata the service defines, and no operation writes it. The type is also the word a person uses for it."
+    },
+    {
+      "id": "L-FABRIC-42",
+      "operation": "fabric/42",
+      "records": "response:value[]",
+      "key": [
+        "itemId"
+      ],
+      "name": "itemDisplayName",
+      "reason": "A deployment pipeline stage item is identified by itemId, the Fabric item ID: the schema requires it and the service assigns it. The item's display name is what a person calls it."
+    },
+    {
+      "id": "L-FABRIC-482",
+      "operation": "fabric/482",
+      "records": "response:value[]",
+      "key": [
+        "versionName"
+      ],
+      "name": "versionName",
+      "reason": "An ML model endpoint version is identified by versionName: the schema requires it and marks it read-only, the version operations take it in their paths, and the only update (fabric/485) changes its scale rule. The version name is also what a person states to pick a version."
+    },
+    {
+      "id": "L-PBI-262-DASHBOARDS",
+      "operation": "power-bi/262",
+      "records": "response:dashboards[]",
+      "key": [
+        "artifactId"
+      ],
+      "name": "artifactDisplayName",
+      "reason": "A deployment pipeline stage item is identified by artifactId, the Power BI item ID the service assigns, which the schema requires. The item's display name is what a person calls it."
+    },
+    {
+      "id": "L-PBI-262-DATAFLOWS",
+      "operation": "power-bi/262",
+      "records": "response:dataflows[]",
+      "key": [
+        "artifactId"
+      ],
+      "name": "artifactDisplayName",
+      "reason": "A deployment pipeline stage item is identified by artifactId, the Power BI item ID the service assigns, which the schema requires. The item's display name is what a person calls it."
+    },
+    {
+      "id": "L-PBI-262-DATAMARTS",
+      "operation": "power-bi/262",
+      "records": "response:datamarts[]",
+      "key": [
+        "artifactId"
+      ],
+      "name": "artifactDisplayName",
+      "reason": "A deployment pipeline stage item is identified by artifactId, the Power BI item ID the service assigns, which the schema requires. The item's display name is what a person calls it."
+    },
+    {
+      "id": "L-PBI-262-DATASETS",
+      "operation": "power-bi/262",
+      "records": "response:datasets[]",
+      "key": [
+        "artifactId"
+      ],
+      "name": "artifactDisplayName",
+      "reason": "A deployment pipeline stage item is identified by artifactId, the Power BI item ID the service assigns, which the schema requires. The item's display name is what a person calls it."
+    },
+    {
+      "id": "L-PBI-262-REPORTS",
+      "operation": "power-bi/262",
+      "records": "response:reports[]",
+      "key": [
+        "artifactId"
+      ],
+      "name": "artifactDisplayName",
+      "reason": "A deployment pipeline stage item is identified by artifactId, the Power BI item ID the service assigns, which the schema requires. The item's display name is what a person calls it."
+    },
+    {
+      "id": "L-FABRIC-155",
+      "operation": "fabric/155",
+      "records": "response:value[]",
+      "key": null,
+      "name": "name",
+      "reason": "A catalog of an Azure Databricks workspace. Unknown: name is required but is the catalog's name in Azure Databricks, where a catalog can be renamed, and the record holds no ID. Settles it: renaming a catalog in Azure Databricks and reading the list again."
+    },
+    {
+      "id": "L-FABRIC-156",
+      "operation": "fabric/156",
+      "records": "response:value[]",
+      "key": null,
+      "name": "name",
+      "reason": "A schema of an Azure Databricks catalog. Unknown: name is required but is the schema's name in Azure Databricks, where a schema can be renamed, and the record holds no ID. Settles it: renaming a schema in Azure Databricks and reading the list again."
+    },
+    {
+      "id": "L-FABRIC-225",
+      "operation": "fabric/225",
+      "records": "response:value[]",
+      "key": null,
+      "name": "name",
+      "reason": "A parameter of a dataflow. Unknown: the records have no ID, and a parameter's name is part of the dataflow's definition, which updating the definition can rewrite. Settles it: updating a dataflow's definition with a parameter renamed and reading the parameters again."
+    },
+    {
+      "id": "L-PBI-105",
+      "operation": "power-bi/105",
+      "records": "response:value[]",
+      "key": null,
+      "name": "name",
+      "reason": "A parameter of a semantic model. Unknown: the records have no ID, and a parameter's name is part of the model's definition, which updating the definition can rewrite. Settles it: updating a model's definition with a parameter renamed and reading the parameters again."
+    },
+    {
+      "id": "L-PBI-178",
+      "operation": "power-bi/178",
+      "records": "response:value[]",
+      "key": null,
+      "name": "name",
+      "reason": "A parameter of a semantic model. Unknown: the records have no ID, and a parameter's name is part of the model's definition, which updating the definition can rewrite. Settles it: updating a model's definition with a parameter renamed and reading the parameters again."
+    },
+    {
+      "id": "L-FABRIC-398",
+      "operation": "fabric/398",
+      "records": "response:value[]",
+      "key": null,
+      "name": "name",
+      "reason": "A table shortcut of a KQL database. Unknown: name is required and the shortcut operations only create and delete, but the KQL database's definition, which updating the definition can rewrite (fabric/402), is not shown to leave its shortcuts' names alone, and the record holds no ID. Settles it: updating a KQL database's definition with its schema script changed around a shortcut and reading the shortcuts again."
+    },
+    {
+      "id": "L-PBI-77",
+      "operation": "power-bi/77",
+      "records": "response:value[]",
+      "key": null,
+      "name": "name",
+      "reason": "A workload of a capacity. Unknown: name is optional in the list's schema, so it is not proven present on every record. Settles it: reading the workloads of capacities of several SKUs, showing whether every record carries a distinct name."
+    },
+    {
+      "id": "L-PBI-232",
+      "operation": "power-bi/232",
+      "records": "response:value[]",
+      "key": null,
+      "name": null,
+      "reason": "A check-in of a scorecard goal's value. Unknown: no member is required, so timestamp is not on every record by schema, and updating a goal value (power-bi/236) takes a timestamp in its body. Settles it: checking in two values for a goal and updating one, then reading the values again, showing whether every record carries the same, unchanged timestamp."
+    },
+    {
+      "id": "L-PBI-261",
+      "operation": "power-bi/261",
+      "records": "response:value[]",
+      "key": null,
+      "name": null,
+      "reason": "A stage of a deployment pipeline. Unknown: order is required and no operation in the corpus reorders stages, but it is not shown that a pipeline's stages cannot be added, removed or reordered by other means after it is created. Settles it: Microsoft documentation or a test showing that a pipeline's stage orders never change after creation."
+    },
+    {
+      "id": "L-PBI-32",
+      "operation": "power-bi/32",
+      "records": "response:value[]",
+      "key": [
+        "objectId"
+      ],
+      "name": "name",
+      "reason": "A dataflow is identified by objectId, the dataflow ID the service assigns, which the schema requires. The dataflow's name is what a person calls it."
+    },
+    {
+      "id": "L-PBI-149",
+      "operation": "power-bi/149",
+      "records": "response:value[]",
+      "key": [
+        "objectId"
+      ],
+      "name": "name",
+      "reason": "A dataflow is identified by objectId, the dataflow ID the service assigns, which the schema requires. The dataflow's name is what a person calls it."
+    },
+    {
+      "id": "L-PBI-73-FEATURES",
+      "operation": "power-bi/73",
+      "records": "response:features[]",
+      "key": [
+        "name"
+      ],
+      "name": "name",
+      "reason": "An available feature is identified by its name: the schema requires it, Microsoft defines the features, and no operation creates, renames or removes one. The feature name is also what a person states."
     }
   ]
 }

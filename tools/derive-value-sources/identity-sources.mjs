@@ -19,8 +19,7 @@ export function identityMemberFor(records, parameter) {
   return undefined;
 }
 
-export function nameMemberFor(records, identity) {
-  if (identityFields.display_order.includes(identity)) return identity;
+export function nameMemberFor(records) {
   for (const candidate of identityFields.display_order) {
     if (recordMember(records, candidate)?.type === "string") return candidate;
   }
@@ -66,18 +65,20 @@ export function statedText(rulings, entry) {
   return row.compare === undefined ? undefined : { compare: publishedLabel("compare", row.compare), basis: rulingBasis(row.id), reason: row.reason };
 }
 
-function namesRelatedObject(paths, entry) {
+// A nested object with an identity and a name of its own is a related object, unless it holds the record's own name.
+function namesRelatedObject(paths, entry, name) {
   const parts = entry.name.split(DOT);
   return parts.slice(0, -1).some((_, index) => {
     const prefix = `${parts.slice(0, index + 1).join(DOT)}${DOT}`;
+    if (name.startsWith(prefix)) return false;
     const members = paths
       .filter((other) => other.name.startsWith(prefix) && !other.name.slice(prefix.length).includes(DOT))
       .map((other) => ({ ...other.member, name: other.name.slice(prefix.length) }));
-    return members.some((m) => m.format === SWAGGER.uuidFormat || IDENTITY_NAME.test(m.name)) && nameMemberFor({ members }, undefined) !== null;
+    return members.some((m) => m.format === SWAGGER.uuidFormat || IDENTITY_NAME.test(m.name)) && nameMemberFor({ members }) !== null;
   });
 }
 
-function matchOn(derivation, supplier, records, name) {
+export function matchOn(derivation, supplier, records, name) {
   const { rulings } = derivation;
   const out = name === null ? [] : [`${records.prefix}${name}`];
   const paths = leafPaths(records.members);
@@ -89,7 +90,7 @@ function matchOn(derivation, supplier, records, name) {
       const ruled = conditionRuling(rulings, supplier, records, entry);
       if (ruled?.exclude) continue;
       if (ruled?.compare !== TEXT_COMPARE && statedText(rulings, entry)?.compare !== publishedLabel("compare", TEXT_COMPARE)) continue;
-      if (name !== null && namesRelatedObject(paths, entry)) continue;
+      if (name !== null && namesRelatedObject(paths, entry, name)) continue;
     }
     const full = `${records.prefix}${entry.name}`;
     if (!out.includes(full)) out.push(full);
@@ -131,15 +132,16 @@ export function pagingOf(contract, records) {
 
 export const scopeOf = (contract) => (isAdminPath(contract.path) || CONFIG.tenant_scope_hosts.includes(contract.host) ? publishedLabel("scope", "tenant") : publishedLabel("scope", "caller"));
 
-export function identitySource(derivation, supplier, records, identity, name, context) {
+// name and match_on are the list's own, set for every consumer once the list's naming is derived (list-naming.mjs).
+export function identitySource(derivation, supplier, records, identity, context) {
   const source = {
     operation: supplier.key,
     collection: supplier.contract.path,
     scope: scopeOf(supplier.contract),
     records: records.records,
     identity: `${records.prefix}${identity}`,
-    name: name === null ? null : `${records.prefix}${name}`,
-    match_on: matchOn(derivation, supplier, records, name),
+    name: null,
+    match_on: [],
     paging: pagingOf(supplier.contract, records),
   };
   const narrowing = selectBy(supplier.contract, records);
@@ -174,7 +176,7 @@ export function lookupOf(row, context, input, records) {
     if (!list) fail("ruling_collection_without_list", row.id);
     const identity = identityMemberFor(list.records, input.leaf);
     if (!identity) fail("ruling_identity_member_unknown", row.id);
-    sources[value] = identitySource(context, corpus.operations.get(list.key), list.records, identity, nameMemberFor(list.records, identity), []);
+    sources[value] = identitySource(context, corpus.operations.get(list.key), list.records, identity, []);
   }
   return { by, sources };
 }

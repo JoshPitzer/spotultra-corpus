@@ -19,9 +19,10 @@ export function check(corpus, rulings, documents, manifest) {
   const operationReferences = new Set(Object.values(manifest.objects).flatMap((definition) =>
     Object.entries(definition.keys ?? {}).filter(([, type]) => type === "~operation").map(([name]) => name.replace(/\?$/, ""))
   ));
-  const failures = [];
+  const failures = [...(documents.naming_failures ?? [])];
   const problem = (op, member, code, detail) =>
     failures.push({ op, member, code, ...(detail === undefined ? {} : { detail }) });
+  checkListNaming(corpus, documents, problem);
   const explicitGaps = new Set(allRulings(rulings).filter((row) => row.kind === recordKind("record_gap")).map((row) => rulingBasis(row.id)));
   const getPlaces = getPlacesOf(corpus);
   for (const [key, document] of documents) {
@@ -41,6 +42,11 @@ export function check(corpus, rulings, documents, manifest) {
       if (!records) { problem(key, list.records, "list_records_missing"); continue; }
       const within = (member) => member?.startsWith(records.prefix) && recordMember(records, member.slice(records.prefix.length));
       if (!list.show.length) problem(key, list.records, "list_show_empty");
+      for (const m of list.key ?? []) if (!within(m)) problem(key, list.records, "list_key_member_missing", m);
+      if (list.key && new Set(list.key).size !== list.key.length) problem(key, list.records, "list_key_member_repeated", list.key);
+      if (Array.isArray(list.key) && !list.key.length) problem(key, list.records, "list_key_empty");
+      if (list.name !== null && !within(list.name)) problem(key, list.records, "list_name_member_missing", list.name);
+      for (const m of list.match_on ?? []) if (!within(m)) problem(key, list.records, "list_match_on_member_missing", m);
       for (const m of list.show) if (!within(m)) problem(key, list.records, "list_show_member_missing", m);
       for (const c of list.conditions) {
         if (!(c.member.startsWith(records.prefix) && conditionPaths(records.members).some((entry) => entry.name === c.member.slice(records.prefix.length)))) problem(key, c.member, "condition_member_missing");
@@ -48,7 +54,16 @@ export function check(corpus, rulings, documents, manifest) {
         if (c.resource?.lookup) checkLookup(corpus, documents, key, c.member, c.resource.lookup, recordMember(records, c.resource.lookup.by.slice(records.prefix.length)), problem);
         if (c.resource?.operation) checkMatchFilter(corpus, key, c.member, c.resource, problem);
         if (c.resource?.operation && !corpus.operations.has(c.resource.operation)) problem(key, c.member, "condition_resource_operation_missing");
+        if (c.resource?.operation && corpus.operations.has(c.resource.operation) && !(documents.get(c.resource.operation)?.lists ?? []).some((l) => l.records === c.resource.records)) problem(key, c.member, "list_entry_missing", c.resource.operation);
         if (c.resource?.operation && corpus.operations.has(c.resource.operation)) {
+          const supplierRecords = recordsFromPath(corpus.operations.get(c.resource.operation).contract, c.resource.records);
+          const held = (member) => supplierRecords && member?.startsWith(supplierRecords.prefix) && recordMember(supplierRecords, member.slice(supplierRecords.prefix.length));
+          if (!supplierRecords) problem(key, c.member, "condition_resource_records_missing", c.resource.records);
+          else {
+            if (!held(c.resource.identity)) problem(key, c.member, "condition_resource_identity_missing", c.resource.identity);
+            if (c.resource.name !== null && !held(c.resource.name)) problem(key, c.member, "condition_resource_name_missing", c.resource.name);
+            for (const m of c.resource.match_on ?? []) if (!held(m)) problem(key, c.member, "condition_resource_match_on_missing", m);
+          }
           const resourceInputs = new Set(inputsOf(corpus.operations.get(c.resource.operation).contract).map((i) => i.member));
           for (const name of supplierPathParameters(corpus.operations.get(c.resource.operation))) {
             if (!(c.resource.context ?? []).some((b) => b.input === `${PARAMETERS.path}:${name}`)) problem(key, c.member, "condition_resource_input_unbound", name);
@@ -173,6 +188,29 @@ export function check(corpus, rulings, documents, manifest) {
   checkShapes(manifest, documents, problem);
   for (const row of allRulings(rulings)) if (row.used === 0) problem(null, null, "ruling_unused", row.id);
   return failures;
+}
+
+// Every consumer of a list names and matches its records as the list does; only its identity is its own.
+function checkListNaming(corpus, documents, problem) {
+  const lists = new Map();
+  for (const [key, document] of documents) for (const list of document.lists ?? []) lists.set(`${key} ${list.records}`, list);
+  for (const [key, document] of documents) {
+    const compare = (member, source) => {
+      const list = lists.get(`${source.operation} ${source.records}`);
+      if (!list) return;
+      if (source.name !== list.name || JSON.stringify(source.match_on) !== JSON.stringify(list.match_on)) {
+        problem(key, member, "list_naming_differs", { operation: source.operation, records: source.records, name: source.name, list_name: list.name });
+      }
+    };
+    for (const record of document.members) {
+      if (record.kind === recordKind("record_identity")) compare(record.member, record.source);
+      for (const source of Object.values(record.lookup?.sources ?? {})) compare(record.member, source);
+    }
+    for (const list of document.lists ?? []) for (const c of list.conditions) {
+      if (c.resource?.operation) compare(c.member, c.resource);
+      for (const source of Object.values(c.resource?.lookup?.sources ?? {})) compare(c.member, source);
+    }
+  }
 }
 
 function checkChoiceScopes(op, choices, problem) {

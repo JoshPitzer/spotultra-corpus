@@ -61,6 +61,15 @@ export function loadRulings(file, kinds) {
     if (typeof row.pattern !== "string" || row.pattern.length === 0) fail("stated_text_pattern_missing", row.id);
     if (row.compare !== undefined && !ORDERED.text_compare.includes(row.compare)) fail("stated_text_compare_invalid", { id: row.id, compare: publishedLabel("compare", row.compare), allowed: ORDERED.text_compare });
   }
+  const markers = CONFIG.list_keys.undecided_reason_markers;
+  for (const row of rulings.list_names ?? []) {
+    const texts = [row.operation, row.records];
+    const members = (list) => Array.isArray(list) && list.length > 0 && list.every((member) => typeof member === "string" && member.length > 0) && new Set(list).size === list.length;
+    const key = row.key === undefined || row.key === null || members(row.key);
+    const name = row.name === null || (typeof row.name === "string" && row.name.length > 0);
+    if (texts.some((text) => typeof text !== "string" || text.length === 0) || row.identity !== undefined || !key || !name) fail("list_name_ruling_invalid", row.id);
+    if (row.key === null && !markers.every((marker) => row.reason.includes(marker))) fail("list_key_undecided_reason_missing", { id: row.id, markers });
+  }
   for (const row of rulings.service_refusals ?? []) {
     const texts = [row.operation, row.member, row.error_code, row.correction, row.evidence];
     const values = Array.isArray(row.values) && row.values.length > 0 && row.values.every((value) => ["string", "number", "boolean"].includes(typeof value)) && new Set(row.values.map((value) => JSON.stringify(value))).size === row.values.length;

@@ -115,6 +115,7 @@ export function rulings() {
     sign_in_names: [],
     value_names: [],
     service_refusals: [],
+    list_names: [],
   };
 }
 

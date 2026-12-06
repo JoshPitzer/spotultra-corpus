@@ -2,7 +2,7 @@ import { publishedLabel, recordKind, rulingBasis } from "./published-labels.mjs"
 import { fill } from "../shared/template.mjs";
 import { collectionKey, isAdminPath, isParameter, leafPaths, parameterName, recordsAt, recordsOf, segmentsOf } from "./contract.mjs";
 import { copy, fail } from "./files.mjs";
-import { identityMemberFor, identitySource, lookupOf, nameContext, nameMemberFor, offsetPaging, prefixContext } from "./identity-sources.mjs";
+import { identityMemberFor, identitySource, lookupOf, nameContext, offsetPaging, prefixContext } from "./identity-sources.mjs";
 import { listOf } from "./indexes.mjs";
 import { collectionRuling, memberRuling, nameRuling, resourceRuling } from "./rulings.mjs";
 import { ARRAY, CONFIG, DOT, IDENTITY_NAME, PARAMETERS, RELEASE_SWITCHES, SWAGGER } from "./settings.mjs";
@@ -28,9 +28,8 @@ export function fromRuling(row, context, input, options = {}) {
     if (!records) fail("ruling_supplier_not_list", row.id);
     const wanted = row.source?.identity ?? identityMemberFor(records, singular(input.leaf, true));
     if (!wanted) fail("ruling_identity_member_unknown", row.id);
-    const name = row.source?.name !== undefined ? row.source.name : nameMemberFor(records, wanted);
     const bindings = copy(row.source?.context) ?? options.context ?? nameContext(inputs, supplier, input);
-    const source = identitySource(context, supplier, records, wanted, name, bindings);
+    const source = identitySource(context, supplier, records, wanted, bindings);
     if (row.source?.match) source.match = copy(row.source.match);
     if (row.scope_limitation) source.scope_limitation = row.scope_limitation;
     if (row.handed_over_by) source.handed_over_by = copy(row.handed_over_by);
@@ -168,7 +167,7 @@ function pathIdentity(context, input) {
   const supplier = corpus.operations.get(list.key);
   return {
     kind: recordKind("record_identity"),
-    source: identitySource(context, supplier, list.records, identity, nameMemberFor(list.records, identity), prefixContext(segments, supplier, index)),
+    source: identitySource(context, supplier, list.records, identity, prefixContext(segments, supplier, index)),
     basis: CONFIG.attribution.basis.path_collection_list,
   };
 }
@@ -209,7 +208,7 @@ export function namedIdentity(context, input) {
   const supplier = corpus.operations.get(list.key);
   return {
     kind: recordKind("record_identity"),
-    source: identitySource(context, supplier, list.records, identity, nameMemberFor(list.records, identity), nameContext(inputs, supplier, input)),
+    source: identitySource(context, supplier, list.records, identity, nameContext(inputs, supplier, input)),
     basis: CONFIG.attribution.basis.identity_name_owner,
   };
 }
