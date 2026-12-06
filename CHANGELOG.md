@@ -11,6 +11,11 @@ Changes outside the corpus content (tools, docs, repository files) are mentioned
 
 ## 2026-12-06
 
+Named a goal value's notes by their text (`power-bi/235`, list `notes[]`), so a person choosing a note to update or delete sees what it says instead of a bare id. 1 `list_names` ruling added, the name moved from 2 per-input rulings to it, and 4 value-source files changed, 0 contracts.
+
+- **Shape changes**: None.
+- **Value changes**: The `L-PBI-235-NOTES` ruling names the notes list by `body`, which the spec describes as "The note text" (`content` is the note in a special format, returned as encoded JSON). The text is neither unique nor unchanging, so `id` stays the key. The list's `name` changes from null to `body`, its `match_on` from none to `body`, and its `show` from `id` to `body`, `id`. Its consumers (`power-bi/236` `body:notes[].id`, `power-bi/238` and `power-bi/239` `noteId`) take that name and `match_on` and keep identity `id`. `C-GOAL-VALUE-NOTES` and `M-PBI-236-NOTES` no longer state `name: null`.
+
 Fixed `$expand=notes` on reading one goal value (`power-bi/235`, GoalValues GetByID). Power BI returns a goal value's `notes` only when `$expand=notes` is sent, and the corpus left `$expand` to the caller as an optional choice, so every read of the notes list came back empty without a warning: a read of the notes, the note lookups of `power-bi/238` (delete a note) and `power-bi/239` (update a note), the `body:notes[].id` input of `power-bi/236`, and the notes handed over from `power-bi/235` to `power-bi/236`. Live, the same goal value read 0 notes without it and 2 notes with it. 1 operation: its contract, value source, value directory and three cards, and 1 spec copy changed.
 
 - **Shape changes**: None.
