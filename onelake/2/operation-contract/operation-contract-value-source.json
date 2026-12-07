@@ -80,6 +80,22 @@
             "basis": "ruling:HC-ONELAKE-ITEM-GUID",
             "reason": "A OneLake path names the Fabric workspace and item by their Fabric identifiers, on another host than the Fabric API, so the paths share nothing. An item created by fabric/344 is in the workspace 344 was called on, so the OneLake path's workspaceGUID is that workspace's id."
           }
+        ],
+        "held_by": [
+          {
+            "operation": "fabric/199",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "context": [
+              {
+                "input": "path_parameters:workspaceGUID",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ],
+            "basis": "ruling:HR-DATAPIPELINE-BLOCK-LIST-ITEM",
+            "reason": "The data pipelines list (fabric/199) returns full item records of the workspace it is read in: the same id, displayName, type and workspaceId as the workspace's items list (fabric/343), whose records carry type with the same value list (enum 8); ruling R-ITEM states that type-specific collections list subsets of fabric/343. Where a plan already selected data pipelines from fabric/199 in a workspace, getting a block list (onelake/2) for an item in that same workspace takes those records instead of reading fabric/343 again, so the item read is the one the person saw."
+          }
         ]
       },
       "basis": "ruling:C-ONELAKE-ITEM",
