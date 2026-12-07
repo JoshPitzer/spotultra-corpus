@@ -9,6 +9,13 @@ Each entry is headed by its date (`## YYYY-MM-DD`), opens with one or two senten
 
 Changes outside the corpus content (tools, docs, repository files) are mentioned in the opening sentences only when they matter to someone reading the corpus.
 
+## 2026-12-07
+
+Reworded two sentences of the value-source rules so they no longer contradict what Spotultra MCP does when a person asks for it explicitly: a condition on a child list still never means the latest child record by itself, but the latest child record is selected when the person asks for it in a form of its own, and conditions on different members are alternatives only when the person states them as alternatives. `value-source-rules.json` (2 sentences in `sets`), its source and digest, and `docs/value-source-format.md` changed; 0 operations.
+
+- **Shape changes**: The rules text changes (`rules_sha256` updated); its keys, list positions and entry counts are unchanged. Spotultra MCP digests the rules text into every plan's `plan_sha256`, so a plan computed before this change is refused as changed and must be planned again.
+- **Value changes**: None.
+
 ## 2026-12-06
 
 Stored built semantic models and reports, and the payloads the SpotUltra CLI hands Spotultra MCP, as a flat folder of short numbered files with a `parts.json` manifest, so they stay under Windows' 260-character path limit without an administrator-only setting. The manifest maps each stored file (`0001.json`, `0002.tmdl`, …) to its published Power BI path and records the item's type and name; build folders become `build/SemanticModel` and `build/Report` instead of `build/<Name>.SemanticModel` and `build/<Name>.Report`. The profiling payload folder and new raw catalog documents get short names for the same reason: the profiling request folder becomes `request-<first 12 hex of sha256(run_id)>` instead of repeating the connection GUID (about 66 characters down to 20), and new raw requirement and data-source documents are stored as `raw/<first 16 hex of sha256>.<ext>`, or the full sha256 if that short name is taken, with the full sha256 kept in `raw/manifest.json`; catalogs with full-hash names keep working. 6 CLI files changed (`cli/exchange/layout.yaml`, `cli/formats/pbir.yaml`, `cli/messages/core/core.yaml`, `cli/profiling-kit/route.yaml`, `cli/scaffold/catalog.md`, `cli/help/commands/requirement.yaml`), 0 operations.
