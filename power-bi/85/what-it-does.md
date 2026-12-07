@@ -18,7 +18,7 @@ GET `/v1.0/myorg/dashboards/{dashboardId}` — PowerBI plane, `api.powerbi.com`.
 
 ## What it does
 
-This operation retrieves the details of one specific dashboard from the caller's own **My workspace**, identified by its `dashboardId`. Rather than returning the whole set of dashboards, it targets exactly one, given its ID.
+This operation retrieves the details of one specific dashboard from the caller's own **My workspace**, identified by its `dashboardId`. Rather than returning the whole set of dashboards, it targets exactly one, given its ID. Microsoft documents these fields as deprecated: `users` in the response (documented as empty and to be removed; use power-bi/20 (`Dashboards_GetDashboardUsersAsAdmin`) or power-bi/61 (`WorkspaceInfo_PostWorkspaceInfo`) instead); `subscriptions` in the response (documented as empty and to be removed; use power-bi/52 (`Reports_GetReportSubscriptionsAsAdmin`) instead); `subscriptions[].users` in the response (to be removed in an upcoming release; use power-bi/52 (`Reports_GetReportSubscriptionsAsAdmin`) or power-bi/18 (`Dashboards_GetDashboardSubscriptionsAsAdmin`) instead).
 
 To retrieve a dashboard that lives in a specific team or shared workspace instead, the corresponding in-group get operation is used.
 

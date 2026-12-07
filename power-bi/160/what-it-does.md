@@ -18,7 +18,7 @@ GET `/v1.0/myorg/groups/{groupId}/datasets` — PowerBI plane, `api.powerbi.com`
 
 ## What it does
 
-Returns every dataset (semantic model) that sits in a specific, named Power BI workspace — referred to in this classic API as a "group" and identified by the `groupId` path parameter. This is Power BI's classic REST API, not the Fabric workspace-item API; the resource shape, host, and permission model belong to that classic surface.
+Returns every dataset (semantic model) that sits in a specific, named Power BI workspace — referred to in this classic API as a "group" and identified by the `groupId` path parameter. This is Power BI's classic REST API, not the Fabric workspace-item API; the resource shape, host, and permission model belong to that classic surface. Microsoft documents these fields as deprecated: `value[].users` in the response (documented as empty and to be removed; use power-bi/27 (`Datasets_GetDatasetUsersAsAdmin`) or power-bi/61 (`WorkspaceInfo_PostWorkspaceInfo`) instead).
 
 Unlike the My-Workspace variant of this call, the response content a caller sees depends on their permission level on each dataset: a caller with Write permission on a dataset receives the full field set, while a caller with only Read permission receives a limited subset (in the documented example, only `id` and `name`).
 

@@ -49,11 +49,15 @@ function sameValues(left, right) {
   return JSON.stringify(sortValues(left)) === JSON.stringify(sortValues(right));
 }
 
+function knownValues(definition) {
+  return [...definition.values, ...(definition.deprecated_values ?? []).map((entry) => entry.value)];
+}
+
 export function resolveEnum(store, placeholder, memberName, hint) {
   const fits = (entry) => entry.definition.type === placeholder.type && entry.definition.closed === placeholder.closed;
-  const restricted = placeholder.restricted === true && hint !== undefined && !sameValues(store.enums.get(hint).definition.values, placeholder.values);
+  const restricted = placeholder.restricted === true && hint !== undefined && !sameValues(knownValues(store.enums.get(hint).definition), placeholder.values);
   if (hint !== undefined && !restricted) return fits(store.enums.get(hint)) ? extend(store.enums.get(hint), hint, placeholder.values, store.config.outcomes) : { id: hint, action: store.config.outcomes.matched };
-  const exact = [...store.enums.entries()].find(([, entry]) => fits(entry) && sameValues(entry.definition.values, placeholder.values) && (entry.mapping.usage.length || entry.allocated));
+  const exact = [...store.enums.entries()].find(([, entry]) => fits(entry) && sameValues(knownValues(entry.definition), placeholder.values) && (entry.mapping.usage.length || entry.allocated));
   if (exact) return { id: exact[0], action: store.config.outcomes.matched };
   if (placeholder.definition && store.byDefinition?.has(placeholder.definition)) {
     const id = store.byDefinition.get(placeholder.definition);
@@ -71,7 +75,8 @@ export function resolveEnum(store, placeholder, memberName, hint) {
 }
 
 function extend(entry, id, values, outcomes) {
-  const missing = values.filter((value) => !entry.definition.values.includes(value));
+  const known = knownValues(entry.definition);
+  const missing = values.filter((value) => !known.includes(value));
   if (!missing.length) return { id, action: outcomes.matched };
   const merged = [...entry.definition.values, ...missing];
   entry.definition = { ...entry.definition, values: isSorted(entry.definition.values) ? sortValues(merged) : merged };

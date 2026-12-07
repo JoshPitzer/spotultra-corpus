@@ -59,32 +59,30 @@
       "required": true,
       "kind": "identity",
       "source": {
-        "operation": "power-bi/90",
-        "collection": "/v1.0/myorg/datasets",
+        "operation": "fabric/580",
+        "collection": "/v1/workspaces/{workspaceId}/semanticModels",
         "scope": "caller",
         "records": "response:value[]",
         "identity": "response:value[].id",
-        "name": "response:value[].name",
+        "name": "response:value[].displayName",
         "match_on": [
-          "response:value[].name",
-          "response:value[].configuredBy",
-          "response:value[].ContentProviderType",
-          "response:value[].createReportEmbedURL",
-          "response:value[].qnaEmbedURL",
-          "response:value[].webUrl",
-          "response:value[].targetStorageMode"
+          "response:value[].displayName"
         ],
         "paging": {
-          "by": "none"
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
         },
         "handed_over_by": [
           {
-            "operation": "power-bi/91",
+            "operation": "fabric/581",
             "returns": "response:id"
           }
         ]
       },
-      "basis": "rule:path-collection-list"
+      "basis": "ruling:M-PBI-DATASET-BY-ID-SEMANTIC-MODELS",
+      "reason": "The dataset is named by its ID alone, and Microsoft's references for Update Datasources, Update Parameters, Get Datasources and Get Parameters say it may be in My workspace or in another workspace where the caller has the needed permissions (https://learn.microsoft.com/rest/api/power-bi/datasets/update-datasources, update-parameters, get-datasources, get-parameters), so the My workspace datasets list (power-bi/90) offers too few. The Fabric semantic models list of a workspace (fabric/580) returns them; its workspace is not an input here and resolves through that list's own source, the Fabric workspaces list (fabric/106), which includes My workspace as a workspace of type Personal (https://learn.microsoft.com/rest/api/fabric/core/workspaces/list-workspaces). In a development tenant on 2026-12-07 a semantic model's id equalled its Power BI dataset id for every model compared, in My workspace and in other workspaces, and all four operations accepted a model in another workspace named by its ID alone. Push datasets are listed too; they have no data sources or parameters, so the reads return none and the updates match none. Update Datasources and Update Parameters also require the caller to own the dataset; the list's records do not say who owns a model."
     }
   ]
 }

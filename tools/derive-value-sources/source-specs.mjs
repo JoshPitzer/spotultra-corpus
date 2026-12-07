@@ -191,7 +191,7 @@ export function onRequestMembers(corpus, contract, records, spec) {
     if (input.required) continue;
     const ref = input.enum_ref ?? input.items?.enum_ref;
     const named = ref !== undefined
-      ? corpus.enumValues.get(ref) ?? []
+      ? corpus.enumKnownValues.get(ref) ?? []
       : [...(SUPPORTS.exec(describeInput(spec, { section: PARAMETERS.query, name: input.name }) ?? "")?.[1] ?? "").matchAll(quotedMember)].map((m) => m[1]);
     for (const value of named) if (tops.has(String(value).toLowerCase())) out.add(String(value).toLowerCase());
   }

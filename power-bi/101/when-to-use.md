@@ -14,7 +14,7 @@ document: when-to-use
 
 ## Use this when
 
-- You need to see exactly which data sources a dataset in your own My workspace connects to before making any changes.
+- You need to see exactly which data sources a dataset, in My workspace or another workspace, connects to before making any changes.
 - You want to find the current server, database, URL, or other connection details of a personal dataset's data source, for example to confirm a migration completed correctly.
 - You need a data source's exact type and connection details to build the `datasourceSelector` required by an update-datasources call.
 - You want to check whether a dataset's data source is currently bound to a gateway, using the `gatewayId` and `datasourceId` fields.

@@ -18,7 +18,7 @@ GET `/v1.0/myorg/admin/users/{userId}/subscriptions` — PowerBI plane, `api.pow
 
 ## What it does
 
-This is a tenant-admin operation (its path contains `/admin/`): it returns the list of email subscriptions belonging to a specified user, tenant-wide, not limited to subscriptions the calling administrator owns themselves. A subscription is a scheduled email delivery of a Power BI report or dashboard. The target user is identified by graph ID or user principal name.
+This is a tenant-admin operation (its path contains `/admin/`): it returns the list of email subscriptions belonging to a specified user, tenant-wide, not limited to subscriptions the calling administrator owns themselves. A subscription is a scheduled email delivery of a Power BI report or dashboard. The target user is identified by graph ID or user principal name. Microsoft documents these fields as deprecated: `subscriptionEntities[].users` in the response (returned empty through this operation and to be removed; use power-bi/52 (`Reports_GetReportSubscriptionsAsAdmin`) or power-bi/18 (`Dashboards_GetDashboardSubscriptionsAsAdmin`) instead).
 
 The result set can be paged through with a `continuationToken` when the user has a large number of subscriptions.
 

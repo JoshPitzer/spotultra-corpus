@@ -18,7 +18,7 @@ POST `/v1.0/myorg/groups/{groupId}/dashboards` — PowerBI plane, `api.powerbi.c
 
 ## What it does
 
-This operation creates a brand-new, empty dashboard inside a specific named workspace (a "group"), identified by its `groupId`. The caller supplies only a name and the target workspace's ID; the dashboard is created with no tiles or content, which get pinned onto it afterward through separate operations.
+This operation creates a brand-new, empty dashboard inside a specific named workspace (a "group"), identified by its `groupId`. The caller supplies only a name and the target workspace's ID; the dashboard is created with no tiles or content, which get pinned onto it afterward through separate operations. Microsoft documents these fields as deprecated: `users` in the response (documented as empty and to be removed; use power-bi/20 (`Dashboards_GetDashboardUsersAsAdmin`) or power-bi/61 (`WorkspaceInfo_PostWorkspaceInfo`) instead); `subscriptions` in the response (documented as empty and to be removed; use power-bi/52 (`Reports_GetReportSubscriptionsAsAdmin`) instead); `subscriptions[].users` in the response (to be removed in an upcoming release; use power-bi/52 (`Reports_GetReportSubscriptionsAsAdmin`) or power-bi/18 (`Dashboards_GetDashboardSubscriptionsAsAdmin`) instead).
 
 Because the dashboard is created in a specific group workspace rather than My workspace, it becomes a shared team asset visible to others with access to that workspace. The documentation notes this call can be made by a service principal profile, relevant to multi-tenant Power BI Embedded solutions.
 

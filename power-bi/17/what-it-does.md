@@ -18,7 +18,7 @@ GET `/v1.0/myorg/admin/dashboards` — PowerBI plane, `api.powerbi.com`.
 
 ## What it does
 
-This is a tenant-admin operation under `/admin/` that returns a list of dashboards for the whole organization, not only the dashboards the caller personally owns or has been granted access to. It works across every workspace in the tenant in a single call.
+This is a tenant-admin operation under `/admin/` that returns a list of dashboards for the whole organization, not only the dashboards the caller personally owns or has been granted access to. It works across every workspace in the tenant in a single call. Microsoft documents these fields as deprecated: `value[].users` in the response (documented as empty and to be removed; use power-bi/20 (`Dashboards_GetDashboardUsersAsAdmin`) or power-bi/61 (`WorkspaceInfo_PostWorkspaceInfo`) instead); `value[].subscriptions` in the response (documented as empty and to be removed; use power-bi/52 (`Reports_GetReportSubscriptionsAsAdmin`) instead); `value[].subscriptions[].users` in the response (to be removed in an upcoming release; use power-bi/52 (`Reports_GetReportSubscriptionsAsAdmin`) or power-bi/18 (`Dashboards_GetDashboardSubscriptionsAsAdmin`) instead).
 
 The caller can narrow or shape the result with optional query parameters: `$filter` restricts the list to a subset using an OData filter condition, `$top` returns only the first n results, and `$skip` skips the first n results for paging through a large tenant. The `$expand` parameter accepts a comma-separated list of data types to inline in the response and supports `tiles`, so a single call can return each dashboard together with the tiles that belong to it.
 

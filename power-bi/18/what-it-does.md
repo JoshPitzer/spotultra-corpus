@@ -18,7 +18,7 @@ GET `/v1.0/myorg/admin/dashboards/{dashboardId}/subscriptions` — PowerBI plane
 
 ## What it does
 
-This is a tenant-admin operation under `/admin/` that returns the email subscriptions set up for one specific dashboard, identified by its dashboard ID in the path, together with the details of who is subscribed. It works for any dashboard in the tenant, not only dashboards the caller personally owns or has been granted access to. Microsoft documents this as a preview API call.
+This is a tenant-admin operation under `/admin/` that returns the email subscriptions set up for one specific dashboard, identified by its dashboard ID in the path, together with the details of who is subscribed. It works for any dashboard in the tenant, not only dashboards the caller personally owns or has been granted access to. Microsoft documents this as a preview API call. Microsoft documents these fields as deprecated: `value[].users` in the response (to be removed in an upcoming release, though this operation still returns it filled).
 
 ## What it returns or changes
 

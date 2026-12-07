@@ -18,7 +18,7 @@ POST `/v1.0/myorg/datasets/{datasetId}/Default.UpdateParameters` — PowerBI pla
 
 ## What it does
 
-This operation changes the values of the mashup (M-query) query parameters defined on a dataset that lives in the caller's own **My workspace**. Rather than editing a data source's connection details directly, this call changes named parameters the dataset's queries reference — for example a server name, an environment flag, or a date cutoff — which then flow through to whatever queries consume them.
+This operation changes the values of the mashup (M-query) query parameters defined on a dataset (semantic model) named by its ID alone. Microsoft's reference says that dataset may be in **My workspace** or in another workspace where the caller holds the needed permissions. Rather than editing a data source's connection details directly, this call changes named parameters the dataset's queries reference — for example a server name, an environment flag, or a date cutoff — which then flow through to whatever queries consume them.
 
 The documentation recommends using this call with enhanced dataset metadata; when the dataset uses it, refreshing the dataset applies the new values, and when it doesn't, the documentation states you should wait about 30 minutes after the call before refreshing. Each parameter update is a simple name/new-value pair; up to 100 parameters can be updated per request.
 
@@ -28,7 +28,7 @@ This is a write operation. It changes the current values of the named parameters
 
 ## Who can call it and at what scope
 
-The effect is scoped to a single dataset in the caller's own My workspace. The caller must be the dataset's owner. The required delegated scope is `Dataset.ReadWrite.All`.
+The effect is scoped to a single dataset, named by `datasetId`; Microsoft's reference says it may be in My workspace or in another workspace where the caller holds the needed permissions. The caller must be the dataset's owner. The required delegated scope is `Dataset.ReadWrite.All`.
 
 ## Limitations
 

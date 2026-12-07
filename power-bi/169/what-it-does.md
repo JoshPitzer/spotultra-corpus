@@ -18,7 +18,7 @@ POST `/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/Default.SetAllConnection
 
 ## What it does
 
-This operation replaces every connection on a dataset in a specific named group workspace, identified by `groupId`, with a single new connection string, in one call. It only supports SQL DirectQuery datasets. Unlike operations that repoint one named data source or one gateway binding, this call sets the entire dataset's connection at once.
+This operation replaces every connection on a dataset in a specific named group workspace, identified by `groupId`, with a single new connection string, in one call. It only supports SQL DirectQuery datasets. Unlike operations that repoint one named data source or one gateway binding, this call sets the entire dataset's connection at once. Deprecated: Microsoft marks this operation as deprecated and states no retirement date. Use power-bi/172 (`Datasets_UpdateParametersInGroup`) or power-bi/171 (`Datasets_UpdateDatasourcesInGroup`) instead.
 
 Both the spec record and the Microsoft documentation mark this operation as deprecated and no longer supported; the documentation states it isn't compatible with enhanced dataset metadata and directs callers to use Update Parameters In Group (for SQL, Azure Synapse, OData, and SharePoint data sources) or Update Datasources In Group (for other data source types) instead.
 

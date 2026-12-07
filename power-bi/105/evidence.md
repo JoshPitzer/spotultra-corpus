@@ -26,7 +26,12 @@ Limitations: datasets with SQL, Oracle, Teradata, and SAP HANA DirectQuery conne
 
 ### https://learn.microsoft.com/en-us/rest/api/power-bi/datasets/get-parameters
 
+Scope (page updated 2026-09-15): the semantic model may be in My workspace or in another workspace where the caller holds the needed permissions. The spec copy's summary above still names only My workspace.
 Interface: `GET https://api.powerbi.com/v1.0/myorg/datasets/{datasetId}/parameters`.
 Response `MashupParameters` (OData wrapper) contains `@odata.context` and `value` (array of `MashupParameter`).
 `MashupParameter` fields: `name`, `type`, `isRequired`, `currentValue`, `suggestedValues` (array of strings).
 Sample response shows parameters whose `type` is Text, DateTime, Logical, Number or Any, each with a `currentValue`; in the contract `name`, `type` (strings) and `isRequired` (boolean) are always present, while `currentValue` (string) and `suggestedValues` (array of strings) are optional.
+
+## Service behaviour
+
+On 2026-12-07 (UTC), in a development tenant, the `id` of each semantic model that Fabric 580 (`Items_ListSemanticModels`) returned equalled the `id` of the same dataset in the Power BI dataset lists (PowerBI 90 for My workspace, PowerBI 160 for other workspaces), for every model compared. Fabric 106 (`Workspaces_ListWorkspaces`) returned My workspace as a workspace with `type` `Personal`, and Fabric 580 listed its models. This operation, called with `datasetId` alone, answered `200` with the model's parameters for models in other workspaces and for one in My workspace. On a push dataset, which Fabric 580 also lists, it answered `200` with an empty `value`. The value source of `datasetId` is therefore the Fabric 580 list of a workspace that Fabric 106 supplies (ruling `M-PBI-DATASET-BY-ID-SEMANTIC-MODELS`).

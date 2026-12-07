@@ -18,7 +18,7 @@ GET `/v1.0/myorg/admin/groups/{groupId}/datasets` — PowerBI plane, `api.powerb
 
 ## What it does
 
-This operation returns the list of datasets (semantic models) configured inside one specific workspace, identified by its workspace (group) ID. It is a Power BI admin API: it is called by a tenant-level administrator (or a service principal acting in that capacity) to inspect a workspace's datasets without needing to be a member of that workspace.
+This operation returns the list of datasets (semantic models) configured inside one specific workspace, identified by its workspace (group) ID. It is a Power BI admin API: it is called by a tenant-level administrator (or a service principal acting in that capacity) to inspect a workspace's datasets without needing to be a member of that workspace. Microsoft documents these fields as deprecated: `value[].users` in the response (documented as empty and to be removed; use power-bi/27 (`Datasets_GetDatasetUsersAsAdmin`) or power-bi/61 (`WorkspaceInfo_PostWorkspaceInfo`) instead).
 
 The call accepts the target workspace ID as a required path parameter, plus optional OData query parameters — `$filter`, `$top`, `$skip`, and `$expand` — to narrow the returned set, limit the number of results, page through them, or expand related entities such as encryption information inline.
 

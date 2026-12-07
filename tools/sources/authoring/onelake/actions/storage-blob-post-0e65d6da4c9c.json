@@ -904,6 +904,40 @@
         "Type"
       ]
     },
+    "QueryOutputFormat": {
+      "type": "object",
+      "description": "The query output format settings.",
+      "properties": {
+        "Type": {
+          "$ref": "#/definitions/QueryOutputType",
+          "description": "The query type.",
+          "x-ms-client-name": "type"
+        },
+        "DelimitedTextConfiguration": {
+          "$ref": "#/definitions/DelimitedTextConfiguration",
+          "description": "The delimited text configuration.",
+          "x-ms-client-name": "delimitedTextConfiguration"
+        },
+        "JsonTextConfiguration": {
+          "$ref": "#/definitions/JsonTextConfiguration",
+          "description": "The JSON text configuration.",
+          "x-ms-client-name": "jsonTextConfiguration"
+        },
+        "ArrowConfiguration": {
+          "$ref": "#/definitions/ArrowConfiguration",
+          "description": "The Apache Arrow configuration.",
+          "x-ms-client-name": "arrowConfiguration"
+        },
+        "ParquetTextConfiguration": {
+          "$ref": "#/definitions/ParquetConfiguration",
+          "description": "The Parquet configuration.",
+          "x-ms-client-name": "parquetTextConfiguration"
+        }
+      },
+      "required": [
+        "Type"
+      ]
+    },
     "QueryRequest": {
       "type": "object",
       "description": "Groups the set of query request settings.",
@@ -924,7 +958,7 @@
           "x-ms-client-name": "inputSerialization"
         },
         "OutputSerialization": {
-          "$ref": "#/definitions/QuerySerialization",
+          "$ref": "#/definitions/QueryOutputSerialization",
           "description": "The output serialization settings.",
           "x-ms-client-name": "outputSerialization"
         }
@@ -966,17 +1000,69 @@
         "Format"
       ]
     },
+    "QueryOutputSerialization": {
+      "type": "object",
+      "description": "The query output serialization settings.",
+      "properties": {
+        "Format": {
+          "$ref": "#/definitions/QueryOutputFormat",
+          "description": "The query format.",
+          "x-ms-client-name": "format"
+        }
+      },
+      "required": [
+        "Format"
+      ]
+    },
     "QueryType": {
       "type": "string",
-      "description": "The query format type.",
+      "description": "The query input format type.",
+      "enum": [
+        "delimited",
+        "json",
+        "parquet",
+        "csv"
+      ],
+      "x-ms-enum": {
+        "name": "QueryType",
+        "modelAsString": false,
+        "values": [
+          {
+            "name": "Delimited",
+            "value": "delimited",
+            "description": "The query format type is delimited."
+          },
+          {
+            "name": "JSON",
+            "value": "json",
+            "description": "The query format type is JSON."
+          },
+          {
+            "name": "Parquet",
+            "value": "parquet",
+            "description": "The query format type is Parquet."
+          },
+          {
+            "name": "CSV",
+            "value": "csv"
+          }
+        ]
+      },
+      "xml": {
+        "name": "Type"
+      }
+    },
+    "QueryOutputType": {
+      "type": "string",
+      "description": "The query output format type.",
       "enum": [
         "delimited",
         "json",
         "arrow",
-        "parquet"
+        "csv"
       ],
       "x-ms-enum": {
-        "name": "QueryType",
+        "name": "QueryOutputType",
         "modelAsString": false,
         "values": [
           {
@@ -995,9 +1081,8 @@
             "description": "The query format type is Apache Arrow."
           },
           {
-            "name": "Parquet",
-            "value": "parquet",
-            "description": "The query format type is Parquet."
+            "name": "CSV",
+            "value": "csv"
           }
         ]
       },

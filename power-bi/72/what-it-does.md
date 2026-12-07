@@ -18,7 +18,7 @@ GET `/v1.0/myorg/apps/{appId}/reports/{reportId}` — PowerBI plane, `api.powerb
 
 ## What it does
 
-Returns the details for one specific report inside one specific installed Power BI app, identified by the app's id and the report's id together. It's a single-item lookup: both ids must already be known. It does not return a list of reports, and it does not return the app's own metadata.
+Returns the details for one specific report inside one specific installed Power BI app, identified by the app's id and the report's id together. It's a single-item lookup: both ids must already be known. It does not return a list of reports, and it does not return the app's own metadata. Microsoft documents these fields as deprecated: `users` in the response (documented as empty and to be removed; use power-bi/53 (`Reports_GetReportUsersAsAdmin`) or power-bi/61 (`WorkspaceInfo_PostWorkspaceInfo`) instead); `subscriptions` in the response (documented as empty and to be removed; use power-bi/52 (`Reports_GetReportSubscriptionsAsAdmin`) instead); `subscriptions[].users` in the response (to be removed in an upcoming release; use power-bi/52 (`Reports_GetReportSubscriptionsAsAdmin`) or power-bi/18 (`Dashboards_GetDashboardSubscriptionsAsAdmin`) instead).
 
 ## What it returns or changes
 

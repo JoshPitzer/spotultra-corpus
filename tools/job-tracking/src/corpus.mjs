@@ -20,5 +20,5 @@ export function loadCorpus(root = repositoryRoot) {
       operations.set(key, { key, directory, id, plane: planes.get(directory), spec: entry.path, found, contract });
     }
   }
-  return { root, config, operations, specs, rulings: readJson(path.join(root, settings.rulings)) };
+  return { root, config, operations, specs, enums: new Map(), rulings: readJson(path.join(root, settings.rulings)) };
 }

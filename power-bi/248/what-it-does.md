@@ -18,7 +18,7 @@ GET `/v1.0/myorg/imports` — PowerBI plane, `api.powerbi.com`.
 
 ## What it does
 
-This operation lists the import operations that have been submitted to the caller's own My Workspace. Each import represents a piece of content — a .pbix file, an Excel workbook, a JSON dataflow definition, or a Paginated Report — uploaded via the import API, along with its current processing status. It returns the set of such imports for the caller's personal workspace, not just those still in progress.
+This operation lists the import operations that have been submitted to the caller's own My Workspace. Each import represents a piece of content — a .pbix file, an Excel workbook, a JSON dataflow definition, or a Paginated Report — uploaded via the import API, along with its current processing status. It returns the set of such imports for the caller's personal workspace, not just those still in progress. Microsoft documents these fields as deprecated: `value[].reports[].users` in the response (documented as empty and to be removed; use power-bi/53 (`Reports_GetReportUsersAsAdmin`) or power-bi/61 (`WorkspaceInfo_PostWorkspaceInfo`) instead); `value[].reports[].subscriptions` in the response (documented as empty and to be removed; use power-bi/52 (`Reports_GetReportSubscriptionsAsAdmin`) instead); `value[].reports[].subscriptions[].users` in the response (to be removed in an upcoming release; use power-bi/52 (`Reports_GetReportSubscriptionsAsAdmin`) or power-bi/18 (`Dashboards_GetDashboardSubscriptionsAsAdmin`) instead); `value[].datasets[].users` in the response (documented as empty and to be removed; use power-bi/27 (`Datasets_GetDatasetUsersAsAdmin`) or power-bi/61 (`WorkspaceInfo_PostWorkspaceInfo`) instead).
 
 ## What it returns or changes
 

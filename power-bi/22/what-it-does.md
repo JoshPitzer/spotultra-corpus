@@ -18,7 +18,7 @@ GET `/v1.0/myorg/admin/dataflows/{dataflowId}/datasources` — PowerBI plane, `a
 
 ## What it does
 
-This is a tenant-admin operation under `/admin/` that returns the list of data sources used by one specific dataflow, identified by its dataflow ID in the path. It works for any dataflow in the tenant, not only dataflows the caller personally owns or has been granted access to. Deleted data sources still appear in the response, and the list may include both cloud sources and sources reached through an on-premises data gateway.
+This is a tenant-admin operation under `/admin/` that returns the list of data sources used by one specific dataflow, identified by its dataflow ID in the path. It works for any dataflow in the tenant, not only dataflows the caller personally owns or has been granted access to. Deleted data sources still appear in the response, and the list may include both cloud sources and sources reached through an on-premises data gateway. Microsoft documents these fields as deprecated: `value[].name`, `value[].connectionString` in the response (marked deprecated and available only for DirectQuery).
 
 ## What it returns or changes
 

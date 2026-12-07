@@ -18,7 +18,7 @@ GET `/v1.0/myorg/admin/groups/{groupId}/reports` — PowerBI plane, `api.powerbi
 
 ## What it does
 
-This operation returns the list of reports that exist inside one specific workspace, identified by its workspace (group) ID. It is a Power BI admin API: it is called by a tenant-level administrator (or a service principal acting in that capacity) to inspect a workspace's reports without needing to be a member of that workspace.
+This operation returns the list of reports that exist inside one specific workspace, identified by its workspace (group) ID. It is a Power BI admin API: it is called by a tenant-level administrator (or a service principal acting in that capacity) to inspect a workspace's reports without needing to be a member of that workspace. Microsoft documents these fields as deprecated: `value[].users` in the response (documented as empty and to be removed; use power-bi/53 (`Reports_GetReportUsersAsAdmin`) or power-bi/61 (`WorkspaceInfo_PostWorkspaceInfo`) instead); `value[].subscriptions` in the response (documented as empty and to be removed; use power-bi/52 (`Reports_GetReportSubscriptionsAsAdmin`) instead); `value[].subscriptions[].users` in the response (to be removed in an upcoming release; use power-bi/52 (`Reports_GetReportSubscriptionsAsAdmin`) or power-bi/18 (`Dashboards_GetDashboardSubscriptionsAsAdmin`) instead).
 
 The call accepts the target workspace ID as a required path parameter, plus optional OData query parameters — `$filter`, `$top`, and `$skip` — to narrow the returned set, limit the number of results, or page through them.
 

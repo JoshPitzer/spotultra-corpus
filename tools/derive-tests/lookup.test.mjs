@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { test } from "node:test";
 import { codes, HOST, fixture } from "./support/fixture.mjs";
 
@@ -97,6 +97,16 @@ test("refuses a lookup for a value the sibling member does not allow", (t) => {
   const result = corpus.run("build");
   assert.equal(result.status, 1);
   assert.ok(codes(result).includes("lookup_value_unknown"));
+});
+
+test("a lookup may name a deprecated value of its sibling member, which stays valid", (t) => {
+  const corpus = fixture({ change: withDirectory });
+  t.after(corpus.remove);
+  writeFileSync(corpus.file("enum", "1", "enum.json"), JSON.stringify({ id: 1, type: "string", closed: true, values: ["Small"], deprecated_values: [{ value: "Large", reason: "The fixture's directory no longer creates large principals.", replacement: "Small" }] }));
+  const build = corpus.run("build");
+  assert.equal(build.status, 0, build.stdout + build.stderr);
+  assert.deepEqual(Object.keys(derived(corpus, "22").members.find((member) => member.member === "body:principal.id").lookup.sources), ["Small", "Large"]);
+  assert.equal(corpus.run("check").status, 0);
 });
 
 test("refuses a match filter whose input the list does not take", (t) => {

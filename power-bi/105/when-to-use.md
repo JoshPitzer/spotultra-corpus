@@ -14,7 +14,7 @@ document: when-to-use
 
 ## Use this when
 
-- You need to see what named query parameters a dataset in your own My workspace exposes before changing any of them.
+- You need to see what named query parameters a dataset, in My workspace or another workspace, exposes before changing any of them.
 - You want to confirm the current value of a personal dataset's parameter, for example after a scheduled update ran.
 - You need a parameter's exact name, type, and whether it's required, to build a correct update-parameters request.
 - You're reviewing a dataset's suggested parameter values before choosing a new one to set.

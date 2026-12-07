@@ -20,7 +20,7 @@ Every statement about the MCP comes from reading its source; MCP files are cited
 | `operation-contract-value-source.json` | Whole file, against a closed shape. | `src/sources/store.ts`, `src/sources/shape.ts` |
 | `operation-contract.json` | Whole file, against a closed grammar; `document` must be `operation-contract`, checked each time the operation is loaded, never at install or update. | `src/contracts/loader/document.ts`, `config/shared/contract.json`, `config/contracts/grammar.json` |
 | `capability-gaps.json` (optional) | Whole file, against a closed shape, with `document` `capability-gaps`, checked when the corpus is validated at install and update and when the server starts; every `nearest` and `not` operation must be live, gap ids unique, and each gap needs a non-blank phrase. Absent means no gaps. | `src/sources/gaps.ts`, `config/sources/shape.json`, `config/sources/layout.json` |
-| `index.json` | Keys of `ids`, and each entry's `retired` record, against a closed shape. | `src/catalog/indexes.ts`, `src/catalog/retired.ts`, `config/catalog/retired.json` |
+| `index.json` | Keys of `ids`, and each entry's `retired` record, against a closed shape. Not `deprecated`. | `src/catalog/indexes.ts`, `config/catalog/indexes.json`, `src/catalog/retired.ts`, `config/catalog/retired.json` |
 | `routing-index.json` | `entries[].plane`, `flag`, `options[].id`/`value`, `selector_options[].id`/`conditions`. | `src/catalog/indexes.ts` |
 | `operation-contract-value-directory.json` | `plane`, `spotultra_id`, `members`. | `src/execution/form.ts` |
 | `execution-identity.json` | Nothing. | none |
@@ -42,6 +42,12 @@ The corpus guarantees for every retired operation that:
 - its contract is kept byte for byte, and its `execution-identity.json`, six cards and `routing-index.json` entry are kept; the cards are reduced to the retirement statement, whose first paragraph under `## What it does` names every replacement ([formats/cards.md](formats/cards.md));
 - it has no `operation-contract-value-directory.json` and no `operation-contract-value-source.json`;
 - no live operation's value source names it as a source, producer, hand-over or condition resource ([value-source-format.md](value-source-format.md)).
+
+## Deprecated operations
+
+A deprecated operation is one Microsoft still publishes but marks deprecated. It is live: its contract, value files and cards are complete. Its `index.json` entry carries `deprecated`: `retires_on`, `evidence`, and `replaced_by` (live operations only) or `no_replacement` ([formats/index.md](formats/index.md)); its `what-it-does.md` says so under `## Limitations`. 12 operations carry it.
+
+The MCP, as of commit `128447a`, does not read `deprecated`. `inventoryOf` (`src/catalog/indexes.ts`) takes only `retired` from an entry (`config/catalog/indexes.json`, `inventory`), and an entry's keys are not checked against a closed set, so the key is accepted at install and update and ignored: the operation is searched, planned and called as before, and nothing tells a client it is deprecated except the cards. For the MCP to stop offering these operations in search and planning, it must read the key; until it does, adding or changing a `deprecated` object changes nothing on an installed MCP. An MCP that does read it should check it against the same closed shape as `retired`, or a malformed object would fail as a malformed `retired` does.
 
 ## What a change here does to an installed MCP
 
@@ -83,7 +89,7 @@ The catalog still lists these operations; describing, composing, sending or call
 
 - `execution-identity.json`, `enum/{n}/mapping.json`, `enum/index-enum.md`, and the `when-to-use`, `use-cases`, `evidence` and `disambiguation` cards.
 - Card front matter other than `capability` and `path`.
-- `index.json` `generated_at`, `count`, `path` and `last_updated`.
+- `index.json` `generated_at`, `count`, `path`, `last_updated` and `deprecated` (until the MCP reads `deprecated`).
 - `routing-index.json` `document`, plain entries, and every `method` and `path`.
 - Value-directory `document`; `enum.json` `document`, `name` and any extra key.
 

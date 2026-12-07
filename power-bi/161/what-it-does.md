@@ -18,7 +18,7 @@ POST `/v1.0/myorg/groups/{groupId}/datasets` — PowerBI plane, `api.powerbi.com
 
 ## What it does
 
-Creates a new dataset in a specific, named Power BI workspace (a "group", identified by `groupId`), using Power BI's classic REST API. Like its My-Workspace counterpart, this call only supports **push datasets**: the schema — tables, columns, optional relationships and measures — is defined directly in the request body, and data rows are pushed into the dataset later, rather than the dataset being built from an uploaded semantic model definition.
+Creates a new dataset in a specific, named Power BI workspace (a "group", identified by `groupId`), using Power BI's classic REST API. Like its My-Workspace counterpart, this call only supports **push datasets**: the schema — tables, columns, optional relationships and measures — is defined directly in the request body, and data rows are pushed into the dataset later, rather than the dataset being built from an uploaded semantic model definition. Microsoft documents these fields as deprecated: `users` in the response (documented as empty and to be removed; use power-bi/27 (`Datasets_GetDatasetUsersAsAdmin`) or power-bi/61 (`WorkspaceInfo_PostWorkspaceInfo`) instead); `datasources[].name`, `datasources[].connectionString` in the request body (marked deprecated and available only for DirectQuery).
 
 An optional `defaultRetentionPolicy` query parameter controls how much pushed data is retained over time (`None` keeps everything; `basicFIFO` rolls off older data).
 

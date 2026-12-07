@@ -2,7 +2,7 @@ import diagnostics from "./diagnostics.json" with { type: "json" };
 import { fill } from "./template.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { retirementSettings } from "../../shared/retirement/settings.mjs";
+import { deprecationSettings, retirementSettings } from "../../shared/retirement/settings.mjs";
 import { loadConfig as loadRefreshConfig } from "../../upstream-refresh/lib/config.mjs";
 import { orderKeys } from "./order.mjs";
 import { readJson } from "./files.mjs";
@@ -37,6 +37,7 @@ export function loadConfig(file = path.join(toolRoot, "config.json")) {
     contract: { ...contractRules(config, swagger, operationKeys), longRunningFlags: swagger.longRunning },
     valueDirectory: { ...config.valueDirectory, swagger, parameterSections: config.contract.parameterSections, derivedOwnership: config.contract.vocabulary.responseOwnership },
     retirement: { ...config.retirement, marker: retirementSettings(path.join(repositoryRoot, config.checkConfig), readJson) },
+    deprecation: { marker: deprecationSettings(path.join(repositoryRoot, config.checkConfig), readJson) },
     refresh,
   };
 }

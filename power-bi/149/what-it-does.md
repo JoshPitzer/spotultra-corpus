@@ -18,7 +18,7 @@ GET `/v1.0/myorg/groups/{groupId}/dataflows` — PowerBI plane, `api.powerbi.com
 
 ## What it does
 
-This operation returns the full list of dataflows that exist in one specified Power BI workspace. The caller names the workspace by its `groupId` in the path, and the response comes back as a single array covering every dataflow in that workspace — there is no filtering or search parameter, only the workspace target.
+This operation returns the full list of dataflows that exist in one specified Power BI workspace. The caller names the workspace by its `groupId` in the path, and the response comes back as a single array covering every dataflow in that workspace — there is no filtering or search parameter, only the workspace target. Microsoft documents these fields as deprecated: `value[].users` in the response (documented as empty and to be removed; use power-bi/24 (`Dataflows_GetDataflowUsersAsAdmin`) or power-bi/61 (`WorkspaceInfo_PostWorkspaceInfo`) instead).
 
 Each entry in the returned list carries dataflow metadata such as its ID, name, description, and a URL to its definition file (`model.json`); the owner (`configuredBy`) may also be included. The exact subset of fields present on each entry depends on the API called, the caller's permissions, and what data is available in the Power BI database for that dataflow.
 

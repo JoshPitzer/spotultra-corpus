@@ -18,7 +18,7 @@ DELETE `/v1/workspaces/{workspaceId}/environments/{environmentId}/staging/librar
 
 ## What it does
 
-This is the beta version of deleting a library from a Fabric environment's staging area. Unlike its stable sibling, the library name is not part of the URL path: the path only names the workspace and environment, and the library to delete is identified by a required `libraryToDelete` query parameter, whose value must include the file's extension (for example `samplefile.jar`). It supports deleting one file at a time. The spec's own summary for this operation does not itemize supported file formats, while its stable sibling's summary explicitly lists .jar, .py, .whl, and .tar.gz.
+This is the beta version of deleting a library from a Fabric environment's staging area. Unlike its stable sibling, the library name is not part of the URL path: the path only names the workspace and environment, and the library to delete is identified by a required `libraryToDelete` query parameter, whose value must include the file's extension (for example `samplefile.jar`). It supports deleting one file at a time. The spec's own summary for this operation does not itemize supported file formats, while its stable sibling's summary explicitly lists .jar, .py, .whl, and .tar.gz. Deprecated: Microsoft marks this operation as deprecated, to be retired on March 31, 2027. Use fabric/260 (`Staging_DeleteCustomLibrary`) instead.
 
 The spec marks this as a Beta release provided for evaluation and development purposes only, not recommended for production use, and scheduled for deprecation on March 31, 2027 in favor of the stable version, which moves the library name from a query parameter into the URL path.
 

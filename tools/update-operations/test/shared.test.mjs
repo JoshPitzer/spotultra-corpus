@@ -71,3 +71,32 @@ test("reports an unnamed operation whose shared definition gains enum values", (
   assert.deepEqual(result.untouchedChanges.map((change) => [change.operation, change.differences ?? change.added]), [["fabric/228", [".response.variants[200].members[value].items.members[state].enum.values[+\"Deleted\"]"]], ["fabric/228", ["Deleted"]]]);
   assert.equal(scenario.apply(refreshBoth(scenario)).applied, true);
 });
+
+function deprecateInactive(scenario) {
+  const definition = scenario.json("enum/1/enum.json");
+  definition.values = definition.values.filter((value) => value !== "Inactive");
+  definition.deprecated_values = [{ value: "Inactive", reason: "Microsoft says this state will be deprecated.", replacement: "Active" }];
+  writeFileSync(scenario.file("enum/1/enum.json"), `${JSON.stringify(definition, null, 2)}\n`);
+  writeFileSync(scenario.file("enum/index-enum.md"), scenario.text("enum/index-enum.md").replace(/^(\| 1 \|[^|]*\|[^|]*\|[^|]*\|) 2 \|/m, "$1 1 |"));
+  scenario.commit();
+  return definition;
+}
+
+test("leaves a deprecated value the spec still lists out of the enum's values", (t) => {
+  const scenario = widgetScenario({ versions: [upstreamSwagger(), withState("Deleted")] });
+  t.after(scenario.remove);
+  const deprecated = deprecateInactive(scenario);
+  const unchanged = { source: SOURCE, commit: scenario.upstream.commits[0], operations: [{ action: "refresh", plane: "fabric", id: "229", upstream: GET }] };
+  const quiet = scenario.apply(unchanged);
+  assert.equal(quiet.applied, true);
+  assert.equal(quiet.untouchedChanges, undefined);
+  assert.deepEqual(quiet.operations[0].enumActions, []);
+  assert.equal(scenario.status(), "");
+  scenario.useCommit(1);
+  const first = scenario.apply(refreshBoth(scenario));
+  assert.equal(first.applied, true);
+  assert.deepEqual(scenario.json("enum/1/enum.json"), { ...deprecated, values: ["Active", "Deleted"] });
+  scenario.commit();
+  scenario.apply(refreshBoth(scenario));
+  assert.equal(scenario.status(), "");
+});

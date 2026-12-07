@@ -22,7 +22,7 @@ This operation retrieves the full public definition of one specific OrgAppAudien
 
 ## What it returns or changes
 
-When the retrieval completes within the request, the response is `200 OK` with an `OrgAppAudienceDefinitionResponse`: a `definition` object made up of one or more `parts`, each identified by a file `path`, carrying a base64-encoded `payload`, and tagged with a `payloadType`. If retrieval takes longer, the service instead returns `202 Accepted` with a `Location` header, an `x-ms-operation-id`, and a `Retry-After` value so the caller can poll for the finished result. The optional `format` query parameter selects the definition format to retrieve (currently `OrgAppAudienceV1`). This is a read of definition content — it does not change the OrgAppAudience itself, though the request is made via POST because of its long-running nature.
+When the retrieval completes within the request, the response is `200 OK` with an `OrgAppAudienceDefinitionResponse`: a `definition` object made up of one or more `parts`, each identified by a file `path`, carrying a base64-encoded `payload`, and tagged with a `payloadType`. If retrieval takes longer, the service instead returns `202 Accepted` with a `Location` header, an `x-ms-operation-id`, and a `Retry-After` value so the caller can poll for the finished result. The `definition` may also carry a `format` string; Microsoft documents it with no fixed set of values, and its OrgAppAudience definition article lists JSON as the one format these items support. This operation takes no `format` query parameter (see `evidence.md`). This is a read of definition content — it does not change the OrgAppAudience itself, though the request is made via POST because of its long-running nature.
 
 ## Who can call it and at what scope
 
@@ -30,4 +30,4 @@ Results are scoped to the single OrgAppAudience named in the request, not tenant
 
 ## Limitations
 
-The service enforces a rate limit; a `429 Too Many Requests` response carries a `Retry-After` header. If the item type doesn't support definition retrieval, the call fails with `OperationNotSupportedForItem`. The returned definition never includes the item's sensitivity label.
+The service enforces a rate limit; a `429 Too Many Requests` response carries a `Retry-After` header. If the item type doesn't support definition retrieval, the call fails with `OperationNotSupportedForItem`. The returned definition never includes the item's sensitivity label. When that label applies encryption, the definition is returned only to a caller whose usage rights, set in Microsoft Purview, are enough to remove the label.

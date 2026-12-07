@@ -18,7 +18,7 @@ POST `/v1.0/myorg/datasets/{datasetId}/Default.SetAllConnections` — PowerBI pl
 
 ## What it does
 
-This operation replaces every connection on a dataset in the caller's own **My workspace** with a single new connection string, in one call. It only supports SQL DirectQuery datasets. Unlike operations that repoint one named data source or one gateway binding, this call sets the entire dataset's connection at once.
+This operation replaces every connection on a dataset in the caller's own **My workspace** with a single new connection string, in one call. It only supports SQL DirectQuery datasets. Unlike operations that repoint one named data source or one gateway binding, this call sets the entire dataset's connection at once. Deprecated: Microsoft marks this operation as deprecated and states no retirement date. Use power-bi/100 (`Datasets_UpdateParameters`) or power-bi/99 (`Datasets_UpdateDatasources`) instead.
 
 Both the spec record and the Microsoft documentation mark this operation as deprecated and no longer supported; the documentation states it isn't compatible with enhanced dataset metadata and directs callers to use Update Parameters (for SQL, Azure Synapse, OData, and SharePoint data sources) or Update Datasources (for other data source types) instead.
 

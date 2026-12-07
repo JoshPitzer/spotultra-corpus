@@ -97,6 +97,16 @@ test("a credential choice nested in a branch carries the enclosing selector and 
   assert.ok(rules.choices.some((line) => /scope\.member/u.test(line) && /scope\.values/u.test(line) && /not offered/u.test(line) && /not sent/u.test(line)));
 });
 
+test("a deprecated value of a discriminator's enum that the contract lists no branch for is not offered as a branch", (t) => {
+  const corpus = scopedFixture(withCredentials);
+  t.after(corpus.remove);
+  writeFileSync(corpus.file("enum", "2", "enum.json"), JSON.stringify({ id: 2, type: "string", closed: true, values: ["Cloud", "Gateway", "Personal"], deprecated_values: [{ value: "Automatic", reason: "The fixture's service no longer picks a link type itself." }] }));
+  const build = corpus.run("build");
+  assert.equal(build.status, 0, build.stdout + build.stderr);
+  assert.deepEqual(derived(corpus, "40").choices[0].branches.map((b) => b.value), ["Personal", "Cloud", "Gateway"]);
+  assert.equal(corpus.run("check").status, 0);
+});
+
 test("a schedule's occurrence choice is scoped to the monthly schedule, and an array-level choice to the selector of its own element", (t) => {
   const corpus = scopedFixture((parts) => { withSchedule(parts); withRules(parts); });
   t.after(corpus.remove);

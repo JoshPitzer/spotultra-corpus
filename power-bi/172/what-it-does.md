@@ -18,7 +18,7 @@ POST `/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/Default.UpdateParameters
 
 ## What it does
 
-This operation changes the values of the mashup (M-query) query parameters defined on a dataset that lives in a specific named group workspace, identified by `groupId` — not the caller's personal My workspace. Rather than editing a data source's connection details directly, this call changes named parameters the dataset's queries reference, which then flow through to whatever queries consume them.
+This operation changes the values of the mashup (M-query) query parameters defined on a dataset that lives in the workspace identified by `groupId`; Microsoft's reference describes `groupId` only as the workspace ID and does not say whether My workspace can be named here. Rather than editing a data source's connection details directly, this call changes named parameters the dataset's queries reference, which then flow through to whatever queries consume them.
 
 The documentation recommends using this call with enhanced dataset metadata; when the dataset uses it, refreshing the dataset applies the new values, and when it doesn't, the documentation states you should wait about 30 minutes after the call before refreshing. Each parameter update is a simple name/new-value pair; up to 100 parameters can be updated per request.
 
@@ -28,7 +28,7 @@ This is a write operation. It changes the current values of the named parameters
 
 ## Who can call it and at what scope
 
-The effect is scoped to a single dataset within the specified group workspace (`groupId`), not the caller's My workspace. The caller must be the dataset's owner. The required delegated scope is `Dataset.ReadWrite.All`. Unlike the My-workspace-scoped variant, this call can also be made by a service principal profile.
+The effect is scoped to a single dataset within the workspace identified by `groupId`. The caller must be the dataset's owner. The required delegated scope is `Dataset.ReadWrite.All`. Microsoft's reference says a service principal profile can also call it. The reference for PowerBI 100 (`Datasets_UpdateParameters`), the variant that names the dataset by `datasetId` alone, does not mention service principal profiles.
 
 ## Limitations
 

@@ -15,12 +15,14 @@ const VALUE_DIRECTORY = "fabric/229/operation-contract/operation-contract-value-
 const evidence = "Microsoft no longer publishes Widgets_GetWidget; its spec was last seen at the fixture's first commit.";
 const entry = { action: "retire", plane: "fabric", id: "229", removed_on: null, evidence, replaced_by: [{ operation: "fabric/228" }] };
 
-test("a stored updater configuration resolves the same retirement rules through the checker settings", (t) => {
+test("a stored updater configuration resolves the same retirement and deprecation rules through the checker settings", (t) => {
   const scratch = temporary("retirement-config-");
   t.after(scratch.remove);
   const settings = readJson(path.join(repositoryRoot, "tools/update-operations/config.json"));
   write(scratch.directory, "config.json", { ...settings, checkConfig: "tools/check-corpus/config.json" });
-  assert.deepEqual(loadConfig(path.join(scratch.directory, "config.json")).retirement.marker, config.retirement.marker);
+  const loaded = loadConfig(path.join(scratch.directory, "config.json"));
+  assert.deepEqual(loaded.retirement.marker, config.retirement.marker);
+  assert.deepEqual(loaded.deprecation.marker, config.deprecation.marker);
 });
 
 function retiredScenario(t, options) {

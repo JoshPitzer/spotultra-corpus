@@ -12,7 +12,7 @@ Location: `{plane}/{id}/execution-identity.json`, one per operation (1,224), ret
 | `plane` | string | `Fabric`, `PowerBI`, `OneLake` or `Graph`. |
 | `spotultra_id` | string | The operation number; equals the folder name. |
 | `operation` | string | The contract's `operation` name. |
-| `execution_identity` | string | `either` (972), `delegated_only` (246: a signed-in user only) or `application_only` (6: a service principal or managed identity only). |
+| `execution_identity` | string | `either` (982), `delegated_only` (236: a signed-in user only) or `application_only` (6: a service principal or managed identity only). |
 | `authority` | array | Optional. The statements the value rests on; 1 or 2 entries. Present in 1,175 files. |
 | `authority[].source` | string | Where the statement comes from, normally the source spec path in this repository. |
 | `authority[].source_locator` | string | Where in the source: a JSON path into the spec plus the section, for example `paths["/v1.0/myorg/datasets/{datasetId}"]["delete"].description § "## Required Scope"`. |

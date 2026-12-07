@@ -8,6 +8,9 @@ export function problemList(file) {
     add(where, field, message) {
       problems.push(fill(field ? output.fieldProblem : output.entryProblem, { where, field, message }));
     },
+    count() {
+      return problems.length;
+    },
     raise() {
       if (problems.length) throw new Error(fill(diagnostics.invalidRequest, { file, problems: problems.map((problem) => fill(output.problemItem, { problem })).join("\n") }));
     },

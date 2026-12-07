@@ -5,7 +5,9 @@ import { cardWriteFlagCheck } from "./card-write-flag.mjs";
 import { cardsCheck } from "./cards.mjs";
 import { contractControlsCheck } from "./contract-controls.mjs";
 import { contractPathCheck } from "./contract-path.mjs";
+import { deprecationCheck } from "./deprecation.mjs";
 import { documentsCheck } from "./documents.mjs";
+import { enumDeprecatedValuesCheck } from "./enum-deprecated-values.mjs";
 import { enumRegisterCheck } from "./enum-register.mjs";
 import { executionIdentityCheck } from "./execution-identity.mjs";
 import { fileSetCheck } from "./file-set.mjs";
@@ -28,6 +30,7 @@ import { valueDirectoryCheck } from "./value-directory.mjs";
 export const checks = [
   indexCheck,
   retirementCheck,
+  deprecationCheck,
   sourceSpecsCheck,
   sourceRequirementsCheck,
   routingCheck,
@@ -41,6 +44,7 @@ export const checks = [
   enumUsageCheck,
   enumMappingCheck,
   enumRegisterCheck,
+  enumDeprecatedValuesCheck,
   citationsCheck,
   cardsCheck,
   cardAgreementCheck,

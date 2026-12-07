@@ -31,3 +31,7 @@ Interface: `GET https://api.powerbi.com/v1.0/myorg/admin/users/{userId}/artifact
 Response `ArtifactAccessResponse` object contains `@odata.context`, `artifactAccessEntities` (array of `ArtifactAccessEntry`), `continuationUri`, and `continuationToken`.
 `ArtifactAccessEntry` fields: `artifactId`, `displayName`, `artifactType` (Report, PaginatedReport, Dashboard, Dataset, Dataflow, PersonalGroup, Group, Workspace, Capacity, App), `accessRight`, `shareType` (only available for widely shared artifacts APIs), `sharer` (only available for widely shared artifacts APIs).
 Sample requests demonstrate filtering with the optional `artifactTypes` query parameter (a comma-separated string of artifact types), and supplying the required `userId` path parameter as a graph ID, a UPN, or a guest user's UPN.
+
+## Service behaviour
+
+Microsoft documents the list of items as `artifactAccessEntities`. The service writes it `ArtifactAccessEntities`, with a capital A, beside `@odata.context`; each entry carries `artifactId`, `displayName`, `artifactType` and `accessRight` as documented (observed in live calls for five of five users, recorded on 2026-12-06). The contract keeps the documented name and lists `ArtifactAccessEntities` in its `aliases`.

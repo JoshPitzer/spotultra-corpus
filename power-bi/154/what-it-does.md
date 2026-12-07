@@ -18,7 +18,7 @@ GET `/v1.0/myorg/groups/{groupId}/dataflows/{dataflowId}/datasources` — PowerB
 
 ## What it does
 
-This operation returns the list of data sources that a specific dataflow's queries reference. Given a workspace ID and a dataflow ID, it reports each distinct source the dataflow's Power Query logic connects to, such as a SQL database, an OData feed, or another connector type.
+This operation returns the list of data sources that a specific dataflow's queries reference. Given a workspace ID and a dataflow ID, it reports each distinct source the dataflow's Power Query logic connects to, such as a SQL database, an OData feed, or another connector type. Microsoft documents these fields as deprecated: `value[].name`, `value[].connectionString` in the response (marked deprecated and available only for DirectQuery).
 
 Each entry in the result identifies the kind of source (datasourceType), the connection details for that source (for example a server and database, or a URL), and — when the source is bound to a gateway — the gateway ID and the data source ID Power BI uses to track that binding. A source that is not bound to a gateway has an empty gatewayId and datasourceId.
 

@@ -18,7 +18,7 @@ GET `/v1/workspaces/{workspaceId}/environments/{environmentId}/staging/libraries
 
 ## What it does
 
-This operation returns the libraries currently staged into a Fabric environment, in the beta response shape. Given a workspace and an environment, it groups the staged custom library files by format — separate lists for .jar, .py, .whl (wheel), and .tar.gz (R) files — and separately returns the environment's external libraries as a raw `environmentYml` string, rather than the flat, per-item list the release version returns.
+This operation returns the libraries currently staged into a Fabric environment, in the beta response shape. Given a workspace and an environment, it groups the staged custom library files by format — separate lists for .jar, .py, .whl (wheel), and .tar.gz (R) files — and separately returns the environment's external libraries as a raw `environmentYml` string, rather than the flat, per-item list the release version returns. Deprecated: Microsoft marks this operation as deprecated, to be retired on March 31, 2027. Use fabric/262 (`Staging_ListLibraries`) instead.
 
 Calling it requires the `beta` query parameter to be set to `true` (the older `preview` parameter name is still accepted and behaves identically). It is explicitly a Beta release, provided for evaluation and development purposes only and not recommended for production use, and is scheduled for deprecation on March 31, 2027 in favor of the stable, non-beta version, which introduces a different response format, enhanced library properties, updated field names/data types, and improved error handling.
 

@@ -18,7 +18,7 @@ GET `/v1.0/myorg/groups/{groupId}/imports/{importId}` — PowerBI plane, `api.po
 
 ## What it does
 
-This operation retrieves the current status and details of one specific import, identified by its `importId`, within a specific named workspace identified by `groupId`. Unlike listing all imports for a workspace, this is a targeted lookup for a single import the caller already knows the ID of — useful for polling an in-progress import until it completes, or for inspecting the details of one particular past import.
+This operation retrieves the current status and details of one specific import, identified by its `importId`, within a specific named workspace identified by `groupId`. Unlike listing all imports for a workspace, this is a targeted lookup for a single import the caller already knows the ID of — useful for polling an in-progress import until it completes, or for inspecting the details of one particular past import. Microsoft documents these fields as deprecated: `reports[].users` in the response (documented as empty and to be removed; use power-bi/53 (`Reports_GetReportUsersAsAdmin`) or power-bi/61 (`WorkspaceInfo_PostWorkspaceInfo`) instead); `reports[].subscriptions` in the response (documented as empty and to be removed; use power-bi/52 (`Reports_GetReportSubscriptionsAsAdmin`) instead); `reports[].subscriptions[].users` in the response (to be removed in an upcoming release; use power-bi/52 (`Reports_GetReportSubscriptionsAsAdmin`) or power-bi/18 (`Dashboards_GetDashboardSubscriptionsAsAdmin`) instead); `datasets[].users` in the response (documented as empty and to be removed; use power-bi/27 (`Datasets_GetDatasetUsersAsAdmin`) or power-bi/61 (`WorkspaceInfo_PostWorkspaceInfo`) instead).
 
 ## What it returns or changes
 

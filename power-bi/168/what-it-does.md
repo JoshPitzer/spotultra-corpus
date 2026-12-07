@@ -18,7 +18,7 @@ GET `/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/Default.GetBoundGatewayDa
 
 ## What it does
 
-This operation lists the gateway data sources currently bound to a dataset in a specific named group workspace, identified by `groupId` — the data sources the dataset is already connected through, via an on-premises gateway, rather than candidates it could bind to. Each entry describes one bound data source, including which gateway it belongs to and how its credentials are configured.
+This operation lists the gateway data sources currently bound to a dataset in a specific named group workspace, identified by `groupId` — the data sources the dataset is already connected through, via an on-premises gateway, rather than candidates it could bind to. Each entry describes one bound data source, including which gateway it belongs to and how its credentials are configured. Deprecated: Microsoft marks this operation as deprecated and states no retirement date. Use power-bi/174 (`Datasets_GetDatasourcesInGroup`) instead.
 
 The Microsoft documentation marks this specific call as deprecated, directing callers to the Get Datasources In Group operation instead.
 

@@ -18,7 +18,7 @@ GET `/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/datasources` — PowerBI 
 
 ## What it does
 
-This operation lists the data sources of a dataset that lives in a specific named group workspace, identified by `groupId` — not the caller's personal My workspace. It reports every data source the dataset connects to, along with each one's type and connection details.
+This operation lists the data sources of a dataset that lives in the workspace identified by `groupId`; Microsoft's reference describes `groupId` only as the workspace ID and does not say whether My workspace can be named here. It reports every data source the dataset connects to, along with each one's type and connection details. Microsoft documents these fields as deprecated: `value[].name`, `value[].connectionString` in the response (marked deprecated and available only for DirectQuery).
 
 This is the read counterpart used to discover exactly which data sources a workspace-owned dataset has and how they're currently configured, before deciding whether and how to change them. It covers many data source types — Analysis Services, Azure Blobs, Excel/File, Extension, Microsoft Exchange, OData, Oracle, Salesforce, SAP HANA, SharePoint, and SQL among others — each surfacing type-appropriate connection fields such as `server`/`database`, `url`, `path`, or `account`/`domain`.
 
@@ -28,7 +28,7 @@ This is a read-only call; it changes no tenant state. The response is an OData-w
 
 ## Who can call it and at what scope
 
-The results are scoped to a single dataset within the specified group workspace (`groupId`), not the caller's My workspace. The required delegated scope is `Dataset.ReadWrite.All` or `Dataset.Read.All`. Unlike the My-workspace-scoped variant, this call can also be made by a service principal profile.
+The results are scoped to a single dataset within the workspace identified by `groupId`. The required delegated scope is `Dataset.ReadWrite.All` or `Dataset.Read.All`. Microsoft's reference says a service principal profile can also call it. The reference for PowerBI 101 (`Datasets_GetDatasources`), the variant that names the dataset by `datasetId` alone, does not mention service principal profiles.
 
 ## Limitations
 

@@ -67,6 +67,15 @@ describe("source-requirements check", () => {
     assert.deepEqual(codesOf(failures).sort(), ["source_requirement_missing", "source_subtype_widened"]);
   });
 
+  it("counts an enum's deprecated values in a tag's domain, which still holds them", () => {
+    const deprecated = (values, moved) => (root) => writeJson(root, "enum/3/enum.json", { document: "enum", id: 3, name: "Kind 03", type: "string", closed: true, values, deprecated_values: [{ value: moved, reason: "test" }] });
+    const widened = (body) => ({ ...body, members: body.members.map((member) => (member.name === "reference.kind" ? { ...member, enum_ref: 3 } : member)) });
+    const failures = check(widened, deprecated(["On"], "Off"));
+    assert.deepEqual(codesOf(failures).sort(), ["source_requirement_missing", "source_subtype_widened"]);
+    assert.match(messages(failures).find((line) => line.startsWith("source_subtype_widened")), /\["On","Off"\]/u);
+    assert.deepEqual(messages(check(widened, (root) => writeJson(root, "enum/3/enum.json", { document: "enum", id: 3, name: "Kind 03", type: "string", closed: true, values: ["On"] }))), []);
+  });
+
   it("reports a requirement of an object inside each array element", () => {
     const failures = check((body) => ({ ...body, required_wrappers: body.required_wrappers.filter((wrapper) => wrapper.path !== "links[].target.itemId") }));
     assert.deepEqual(messages(failures), ["source_requirement_missing power-bi/1: links[].target.itemId (links[])"]);

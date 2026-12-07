@@ -22,11 +22,16 @@ export function loadCorpus(root) {
     }
   }
   const enumDirectories = readdirSync(path.join(root, LAYOUT.paths.enumDirectory)).filter((entry) => NUMERIC_NAME.test(entry));
-  const enumValues = new Map(
-    enumDirectories.map((entry) => [Number(entry), readJson(path.join(root, LAYOUT.paths.enumDirectory, entry, LAYOUT.paths.enumFiles.definition)).values]),
-  );
+  const definitions = enumDirectories.map((entry) => [Number(entry), readJson(path.join(root, LAYOUT.paths.enumDirectory, entry, LAYOUT.paths.enumFiles.definition))]);
+  // enumValues holds the values a person is offered; enumKnownValues adds the deprecated values, which stay valid wherever the enum is used.
+  const enumValues = new Map(definitions.map(([id, definition]) => [id, definition.values]));
+  const enumKnownValues = new Map(definitions.map(([id, definition]) => [id, knownValues(definition)]));
   const live = new Map([...operations].filter(([key]) => !retired.has(key)));
-  return { operations, live, retired, enumIds: new Set(enumValues.keys()), enumValues, enumDirectories, specPaths, planes: Object.keys(index.ids) };
+  return { operations, live, retired, enumIds: new Set(enumValues.keys()), enumValues, enumKnownValues, enumDirectories, specPaths, planes: Object.keys(index.ids) };
+}
+
+function knownValues(definition) {
+  return definition.deprecated_values === undefined ? definition.values : [...definition.values, ...definition.deprecated_values.map((entry) => entry.value)];
 }
 
 function isRetired(entry, key) {

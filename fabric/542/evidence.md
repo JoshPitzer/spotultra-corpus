@@ -51,10 +51,15 @@ of an existing Org App, copied from a mapped earlier result, together with its
 `elementReferences`. It never invents the parent item, the element references, the Base64 content
 or a MIME type.
 
-**The format member is not dispatchable.** The spec's closed set for `body:definition.format`
-names exactly `OrgAppAudienceV1`, and Microsoft refuses it with `400 InvalidDefinitionFormat`; the
-identical parts with the member omitted return `200`. The member is absent from the request shape
-and is not replaced with an open or guessed format.
+**The format member is not dispatchable.** Microsoft's spec once gave `body:definition.format` a
+closed set naming exactly `OrgAppAudienceV1`, and Microsoft refused that value with
+`400 InvalidDefinitionFormat`; the identical parts with the member omitted returned `200`.
+Microsoft removed the value from `microsoft/fabric-rest-api-specs` in commit
+`ebb8a1d53e27c70f4a3603f771425bcbeca1b0d2` (2026-07-14). At commit
+`e2ebfafd2650b41017d85e5dbfa5cf15af96efd6`, `CreateOrgAppAudienceRequest.definition` refers to
+`OrgAppAudiencePublicDefinition`, whose `format` (`orgAppAudience/definitions.json`) is a plain
+string with no listed values. The member is absent from the request shape and is not replaced with
+an open or guessed format.
 
 First-party authority, retrieved 2026-08-26:
 https://learn.microsoft.com/en-us/rest/api/fabric/articles/item-management/definitions/orgappaudience-definition,

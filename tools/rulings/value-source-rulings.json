@@ -2240,6 +2240,23 @@
       "reason": "Power BI workspace subfolders are the workspace's Fabric folders; the Fabric folders list of the same workspace returns them."
     },
     {
+      "id": "M-PBI-DATASET-BY-ID-SEMANTIC-MODELS",
+      "operations": [
+        "power-bi/99",
+        "power-bi/100",
+        "power-bi/101",
+        "power-bi/105"
+      ],
+      "member": "path_parameters:datasetId",
+      "kind": "identity",
+      "collection_list": "api.fabric.microsoft.com|/v1/workspaces/{}/semanticmodels",
+      "source": {
+        "identity": "id",
+        "context": []
+      },
+      "reason": "The dataset is named by its ID alone, and Microsoft's references for Update Datasources, Update Parameters, Get Datasources and Get Parameters say it may be in My workspace or in another workspace where the caller has the needed permissions (https://learn.microsoft.com/rest/api/power-bi/datasets/update-datasources, update-parameters, get-datasources, get-parameters), so the My workspace datasets list (power-bi/90) offers too few. The Fabric semantic models list of a workspace (fabric/580) returns them; its workspace is not an input here and resolves through that list's own source, the Fabric workspaces list (fabric/106), which includes My workspace as a workspace of type Personal (https://learn.microsoft.com/rest/api/fabric/core/workspaces/list-workspaces). In a development tenant on 2026-12-07 a semantic model's id equalled its Power BI dataset id for every model compared, in My workspace and in other workspaces, and all four operations accepted a model in another workspace named by its ID alone. Push datasets are listed too; they have no data sources or parameters, so the reads return none and the updates match none. Update Datasources and Update Parameters also require the caller to own the dataset; the list's records do not say who owns a model."
+    },
+    {
       "id": "M-PBI-IMPORT-SUBFOLDER",
       "operation": "power-bi/249",
       "member": "query_parameters:subfolderObjectId",

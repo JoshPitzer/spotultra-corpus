@@ -24,7 +24,10 @@ function fixedConditions(contract, condition) {
 export function registerOperation({ workspace, plane, id, step, contract, flags, request }) {
   const { config } = workspace;
   const planes = config.corpus.planes.map((candidate) => candidate.directory);
-  workspace.index = setIndexEntry(workspace.index, plane.directory, id, { path: step.specPath, last_updated: step.provenance.committed }, planes);
+  const deprecation = config.deprecation.marker.key;
+  const marker = workspace.index.ids[plane.directory]?.[id]?.[deprecation];
+  const entry = { path: step.specPath, last_updated: step.provenance.committed, ...(marker === undefined ? {} : { [deprecation]: marker }) };
+  workspace.index = setIndexEntry(workspace.index, plane.directory, id, entry, planes);
   const selector = plane.directory === config.corpus.selectorPlane;
   workspace.routing = placeRoute(
     workspace.routing,

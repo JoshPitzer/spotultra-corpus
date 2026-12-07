@@ -18,7 +18,7 @@ POST `/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/Default.UpdateDatasource
 
 ## What it does
 
-This operation changes the underlying data source connection details of a dataset that lives in a specific named group workspace, identified by `groupId` — not the caller's personal My workspace. It repoints one or more of the dataset's existing data sources to a new server, database, URL, or other connection target, without touching the dataset's report or model definition.
+This operation changes the underlying data source connection details of a dataset that lives in the workspace identified by `groupId`; Microsoft's reference describes `groupId` only as the workspace ID and does not say whether My workspace can be named here. It repoints one or more of the dataset's existing data sources to a new server, database, URL, or other connection target, without touching the dataset's report or model definition. Microsoft documents these fields as deprecated: `updateDetails[].datasourceSelector.name`, `updateDetails[].datasourceSelector.connectionString` in the request body (marked deprecated and available only for DirectQuery; Microsoft's examples select the data source by `datasourceType` and `connectionDetails`).
 
 The original data source and the new data source must have exactly the same schema. It supports only these data source types: SQL Server, Azure SQL Server, Azure Analysis Services, Azure Synapse, OData, SharePoint, Teradata, and SAP HANA. Changing a data source's type is not supported. The documentation recommends pairing this call with enhanced dataset metadata; without it, the documentation states you should wait 30 minutes after calling this operation before refreshing the dataset.
 
@@ -30,7 +30,7 @@ This is a write operation. It changes the tenant's dataset connection metadata f
 
 ## Who can call it and at what scope
 
-The effect is scoped to a single dataset within the specified group workspace (`groupId`), not the caller's My workspace. The caller must be the dataset's owner. The required delegated scope is `Dataset.ReadWrite.All`. Unlike the My-workspace-scoped variant, this call can also be made by a service principal profile.
+The effect is scoped to a single dataset within the workspace identified by `groupId`. The caller must be the dataset's owner. The required delegated scope is `Dataset.ReadWrite.All`. Microsoft's reference says a service principal profile can also call it. The reference for PowerBI 99 (`Datasets_UpdateDatasources`), the variant that names the dataset by `datasetId` alone, does not mention service principal profiles.
 
 ## Limitations
 

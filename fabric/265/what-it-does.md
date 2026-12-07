@@ -18,7 +18,7 @@ POST `/v1/workspaces/{workspaceId}/environments/{environmentId}/staging/publish?
 
 ## What it does
 
-This operation triggers a publish of one specific environment's staged, pending changes (its staged Spark libraries and Spark settings) so they become the environment's live configuration. It is the beta version of the publish operation, called by setting the required `beta` query parameter to `true`. For backward compatibility, a legacy `preview` query parameter is also still accepted and behaves the same as `beta`.
+This operation triggers a publish of one specific environment's staged, pending changes (its staged Spark libraries and Spark settings) so they become the environment's live configuration. It is the beta version of the publish operation, called by setting the required `beta` query parameter to `true`. For backward compatibility, a legacy `preview` query parameter is also still accepted and behaves the same as `beta`. Deprecated: Microsoft marks this operation as deprecated, to be retired on March 31, 2027. Use fabric/264 (`Items_PublishEnvironment`) instead.
 
 This beta contract is part of a Beta release provided for evaluation and development purposes only, is not recommended for production use, and is scheduled to be deprecated on March 31, 2027, at which point it is replaced by a stable Release version with breaking, non-backward-compatible changes — notably, the Release version follows the long-running-operation pattern and may return `202 Accepted`, while this beta contract does not.
 

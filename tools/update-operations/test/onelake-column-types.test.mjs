@@ -44,7 +44,9 @@ for (const id of ["63", "64"]) {
     const members = tableMembers(read(`onelake/${id}/operation-contract/operation-contract.json`), id);
     assert.equal(members.find((member) => member.name === "data_source_format").enum_ref, 313);
     const table = members.find((member) => member.name === "table_type");
-    assert.equal(table.enum_ref, 315);
+    // Microsoft documents only null for table_type, so it is a nullable string with no enum.
+    assert.equal(table.type, "string");
+    assert.equal(table.enum_ref, undefined);
     assert.equal(table.nullable, true);
   });
 }

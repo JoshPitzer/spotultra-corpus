@@ -18,7 +18,7 @@ GET `/v1.0/myorg/groups/{groupId}/datasets/{datasetId}` — PowerBI plane, `api.
 
 ## What it does
 
-Returns the properties of one specific dataset in a named workspace (a "group"), identified by both `groupId` and `datasetId`, using Power BI's classic REST API. As with the group-scoped listing, the amount of detail returned depends on the caller's permission level on the dataset: full content requires Write permission, while Read-only permission returns a limited subset (in the documented example, just `id` and `name`).
+Returns the properties of one specific dataset in a named workspace (a "group"), identified by both `groupId` and `datasetId`, using Power BI's classic REST API. As with the group-scoped listing, the amount of detail returned depends on the caller's permission level on the dataset: full content requires Write permission, while Read-only permission returns a limited subset (in the documented example, just `id` and `name`). Microsoft documents these fields as deprecated: `users` in the response (documented as empty and to be removed; use power-bi/27 (`Datasets_GetDatasetUsersAsAdmin`) or power-bi/61 (`WorkspaceInfo_PostWorkspaceInfo`) instead).
 
 ## What it returns or changes
 

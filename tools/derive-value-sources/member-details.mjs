@@ -81,7 +81,7 @@ export function valueNames(corpus, rulings, enumRef) {
     const held = names[value] ?? [];
     if (!held.some((other) => compactText(other) === compactText(name))) names[value] = [...held, name];
   };
-  const values = corpus.enumValues.get(enumRef) ?? [];
+  const values = corpus.enumKnownValues.get(enumRef) ?? [];
   const described = corpus.describedValues.get(valueSetKey(values));
   for (const value of values) {
     const name = describedName(String(value), described?.get(String(value)));
@@ -108,7 +108,7 @@ export function completeEncoded(corpus, inputs, members) {
   for (const record of members) {
     if (record.kind !== recordKind("record_person") || inputByMember.get(record.member).descriptor.type !== "string") continue;
     const sibling = inputByMember.get(`${record.member}${CONFIG.encoded.sibling_suffix}`);
-    const allowed = sibling?.descriptor.enum_ref === undefined ? [] : corpus.enumValues.get(sibling.descriptor.enum_ref) ?? [];
+    const allowed = sibling?.descriptor.enum_ref === undefined ? [] : corpus.enumKnownValues.get(sibling.descriptor.enum_ref) ?? [];
     for (const encoding of CONFIG.encoded.encodings) {
       const stating = new RegExp(encoding.value_pattern, "i");
       const values = allowed.filter((value) => typeof value === "string" && stating.test(value));

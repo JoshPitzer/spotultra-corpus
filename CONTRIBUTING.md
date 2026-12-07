@@ -64,8 +64,8 @@ A change to how contracts are generated from spec copies (`tools/update-operatio
 
 A deprecated operation stays in the corpus until Microsoft stops publishing it; then it is retired (below).
 
-1. Add a `deprecate` entry to a request: `date` (the retirement date the source states, as a real calendar date `YYYY-MM-DD`, or `null`), `replacedBy` (the plane/ids to use instead; each must be in `index.json`, and none may be the operation itself), `basis` (in your own words: what the source says and where and when it was read) and `sources`. When there is no replacement, give `"replacedBy": []` with `"noReplacement": true`.
-2. Apply. The tool adds `Deprecated: …` to `## Limitations` in `what-it-does.md` and a `## Deprecation` section to `evidence.md`, replacing what an earlier run wrote. When the date changes, change the request and apply again.
+1. Add a `deprecate` entry to a request: `date` (the retirement date the source states, as a real calendar date `YYYY-MM-DD`, or `null`), `replacedBy` (the plane/ids to use instead; each must be a live operation in `index.json`, and none may be the operation itself; give `{"operation": "<plane>/<id>", "when": "…"}` where several apply in different cases), `basis` (plain sentences in your own words, shown to a client: what the source says and where and when it was read) and `sources`. When there is no replacement, give `"replacedBy": []` with `"noReplacement": true` and a `noReplacementReason`.
+2. Apply. The tool writes the `deprecated` marker on the operation's `index.json` entry ([docs/formats/index.md](docs/formats/index.md)), adds `Deprecated: …` to `## Limitations` in `what-it-does.md` and a `## Deprecation` section to `evidence.md`, replacing what an earlier run wrote. When the date changes, change the request and apply again.
 3. Correct any other card text that states an outdated date or status.
 
 ## Retire an operation

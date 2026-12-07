@@ -18,7 +18,7 @@ GET `/v1.0/myorg/reports` — PowerBI plane, `api.powerbi.com`.
 
 ## What it does
 
-This operation returns a list of the reports found in the caller's own My Workspace, using the classic Power BI REST API. Unlike the group-scoped listing, it takes no workspace identifier at all — the workspace is always the calling user's personal My Workspace.
+This operation returns a list of the reports found in the caller's own My Workspace, using the classic Power BI REST API. Unlike the group-scoped listing, it takes no workspace identifier at all — the workspace is always the calling user's personal My Workspace. Microsoft documents these fields as deprecated: `value[].users` in the response (documented as empty and to be removed; use power-bi/53 (`Reports_GetReportUsersAsAdmin`) or power-bi/61 (`WorkspaceInfo_PostWorkspaceInfo`) instead); `value[].subscriptions` in the response (documented as empty and to be removed; use power-bi/52 (`Reports_GetReportSubscriptionsAsAdmin`) instead); `value[].subscriptions[].users` in the response (to be removed in an upcoming release; use power-bi/52 (`Reports_GetReportSubscriptionsAsAdmin`) or power-bi/18 (`Dashboards_GetDashboardSubscriptionsAsAdmin`) instead).
 
 The listing also includes reports that have been shared with the caller and reports that come from apps shared with the caller, in addition to reports the caller owns directly in My Workspace. As with the group-scoped listing, paginated (RDL) reports do not carry a `datasetId` value in the response since they have no associated dataset. Reports that reside in workspaces shared with the caller (rather than My Workspace, shared reports, or shared apps) are not returned here; retrieving those requires the group-scoped listing operation instead.
 

@@ -18,7 +18,7 @@ GET `/v1.0/myorg/apps/{appId}/reports` — PowerBI plane, `api.powerbi.com`.
 
 ## What it does
 
-Returns the full list of reports contained inside one specific installed Power BI app, identified by its app id. Each entry describes one report belonging to that app — its id, name, dataset, and URLs for viewing or embedding it. The Microsoft documentation notes report names published through an app start with the prefix `[App]`. It does not return the app's own metadata, and it does not return the dashboards inside the app.
+Returns the full list of reports contained inside one specific installed Power BI app, identified by its app id. Each entry describes one report belonging to that app — its id, name, dataset, and URLs for viewing or embedding it. The Microsoft documentation notes report names published through an app start with the prefix `[App]`. It does not return the app's own metadata, and it does not return the dashboards inside the app. Microsoft documents these fields as deprecated: `value[].users` in the response (documented as empty and to be removed; use power-bi/53 (`Reports_GetReportUsersAsAdmin`) or power-bi/61 (`WorkspaceInfo_PostWorkspaceInfo`) instead); `value[].subscriptions` in the response (documented as empty and to be removed; use power-bi/52 (`Reports_GetReportSubscriptionsAsAdmin`) instead); `value[].subscriptions[].users` in the response (to be removed in an upcoming release; use power-bi/52 (`Reports_GetReportSubscriptionsAsAdmin`) or power-bi/18 (`Dashboards_GetDashboardSubscriptionsAsAdmin`) instead).
 
 ## What it returns or changes
 

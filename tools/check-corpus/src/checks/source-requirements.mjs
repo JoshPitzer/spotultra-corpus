@@ -12,6 +12,15 @@ import { failure } from "./failure.mjs";
 
 export const sourceRequirementsCheck = { name: checkNames.sourceRequirements, run };
 
+// Every value the enum accepts, current and deprecated: a discriminator's domain holds both.
+// Deprecated values (docs/formats/enums.md) are moved out of `values` and stay valid wherever the enum is used.
+function knownValues(definition, enumKeys, deprecatedSettings) {
+  const values = definition[enumKeys.values];
+  const deprecated = definition[deprecatedSettings.key];
+  if (!Array.isArray(values) || !Array.isArray(deprecated)) return values;
+  return [...values, ...deprecated.filter(isRecord).map((entry) => entry[deprecatedSettings.entry_keys.value])];
+}
+
 function bodySchema(operation, location) {
   const parameter = (Array.isArray(operation.parameters) ? operation.parameters : []).find((entry) => entry?.in === location);
   return parameter?.schema;
@@ -55,10 +64,11 @@ function run(corpus) {
     always: vocabulary.wrapperAlways,
   };
   const enumKeys = corpus.config.enum.definition_keys;
+  const deprecatedSettings = corpus.config.enum.deprecated_values;
   const enums = enumDefinitions(corpus);
   const enumValues = (id) => {
     const definition = enums.get(id);
-    return isRecord(definition) ? { values: definition[enumKeys.values], closed: definition[enumKeys.closed] } : undefined;
+    return isRecord(definition) ? { values: knownValues(definition, enumKeys, deprecatedSettings), closed: definition[enumKeys.closed] } : undefined;
   };
   const pattern = new RegExp(corpus.config.sources.definition_reference);
   const failures = [];

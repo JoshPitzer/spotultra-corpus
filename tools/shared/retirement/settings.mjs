@@ -17,3 +17,8 @@ export function retirementSettings(file, readJson, config = readJson(file), layo
     value_source: paths.valueSource,
   };
 }
+
+export function deprecationSettings(file, readJson, config = readJson(file)) {
+  if (config.retirement_config === undefined) return config.deprecation;
+  return readJson(path.resolve(path.dirname(file), config.retirement_config)).deprecation;
+}

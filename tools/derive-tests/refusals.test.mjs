@@ -122,6 +122,26 @@ test("refuses contract keys and member shapes the derivation does not read", (t)
   ]);
 });
 
+test("reads a request member marked deprecated, at any depth, and derives the same value sources as without the mark", (t) => {
+  const tags = { name: "tags", type: "array", required: false, items: { type: "object", members: [{ name: "label", type: "string", required: true }] } };
+  const plain = fixture({ change: (parts) => parts.contracts[4].body.members.push(structuredClone(tags)) });
+  t.after(plain.remove);
+  assert.equal(plain.run("build").status, 0);
+  const marked = fixture({ change: (parts) => {
+    const deprecated = { reason: "The fixture's service ignores this member.", replacements: [{ plane: "Fabric", spotultra_id: "2" }] };
+    const nested = structuredClone(tags);
+    nested.items.members[0].deprecated = deprecated;
+    parts.contracts[4].body.members[1].deprecated = deprecated;
+    parts.contracts[4].body.members.push(nested);
+  } });
+  t.after(marked.remove);
+  const build = marked.run("build");
+  assert.equal(build.status, 0, build.stdout + build.stderr);
+  const output = (corpus) => readFileSync(corpus.derived("4"), "utf8");
+  assert.equal(output(marked), output(plain));
+  assert.equal(marked.run("check").status, 0);
+});
+
 test("refuses repeated flags, --out outside dump and a dump into the corpus content", (t) => {
   const corpus = fixture();
   t.after(corpus.remove);

@@ -79,3 +79,49 @@ test("reports configured enum outcomes for each decision", () => {
   assert.equal(resolveEnum(enums, { ...sample, values: ["A", "B", "C"] }, "kind", 2).action, "append");
   assert.equal(resolveEnum(enums, { ...sample, closed: true }, "kind").action, "create");
 });
+
+function withDeprecated(enums, closed = false) {
+  const entry = enums.enums.get(2);
+  entry.definition = { ...entry.definition, closed, values: ["A", "B"], deprecated_values: [{ value: "Group", reason: "Microsoft says this type will be deprecated.", replacement: "B" }] };
+  return entry;
+}
+
+test("counts a deprecated value as known, so a spec that still lists it matches and changes nothing", () => {
+  const enums = store();
+  const entry = withDeprecated(enums);
+  const before = structuredClone(entry.definition);
+  const spec = { type: "string", closed: false, values: ["A", "B", "Group"] };
+  assert.deepEqual(resolveEnum(enums, spec, "type", 2), { id: 2, action: "matched" });
+  assert.deepEqual(resolveEnum(enums, spec, "type"), { id: 2, action: "matched" });
+  assert.deepEqual(resolveEnum(enums, { ...spec, restricted: true }, "type", 2), { id: 2, action: "matched" });
+  learnDefinitions(enums, [{ definition: "common.WorkspaceType", id: 2 }]);
+  assert.deepEqual(resolveEnum(enums, { ...spec, values: ["Group", "B", "A"], definition: "common.WorkspaceType" }, "type"), { id: 2, action: "matched" });
+  assert.deepEqual(entry.definition, before);
+  assert.equal(entry.changed, false);
+  assert.equal(enums.enums.size, 2);
+  const sink = registerSink(null);
+  saveEnums(enums, sink);
+  assert.deepEqual([...sink.written.keys()], ["/enum/index-enum.md"]);
+});
+
+test("adds a new value to an enum with deprecated values and keeps them out of values", () => {
+  const enums = store();
+  const entry = withDeprecated(enums);
+  assert.deepEqual(resolveEnum(enums, { type: "string", closed: false, values: ["A", "B", "C", "Group"] }, "type", 2), { id: 2, action: "extended", added: ["C"] });
+  assert.deepEqual(entry.definition.values, ["A", "B", "C"]);
+  assert.deepEqual(entry.definition.deprecated_values, [{ value: "Group", reason: "Microsoft says this type will be deprecated.", replacement: "B" }]);
+  assert.deepEqual(Object.keys(entry.definition), ["document", "id", "name", "type", "closed", "values", "deprecated_values"]);
+  const sink = registerSink(null);
+  saveEnums(enums, sink);
+  assert.deepEqual(sink.written.get("/enum/2/enum.json"), entry.definition);
+  assert.match(sink.written.get("/enum/index-enum.md"), /\n\| 2 \| Type 02 \| string \| false \| 3 \| 1 \| 1 \| active \|\n/);
+  assert.deepEqual(resolveEnum(enums, { type: "string", closed: false, values: ["A", "B", "C", "Group"] }, "type", 2), { id: 2, action: "matched" });
+});
+
+test("does not match an enum with deprecated values to a spec that lists other values", () => {
+  const enums = store();
+  withDeprecated(enums, true);
+  assert.deepEqual(resolveEnum(enums, { type: "string", closed: true, values: ["A", "B", "Other"] }, "type"), { id: 3, action: "allocated" });
+  assert.deepEqual(enums.enums.get(3).definition.values, ["A", "B", "Other"]);
+  assert.equal(Object.hasOwn(enums.enums.get(3).definition, "deprecated_values"), false);
+});

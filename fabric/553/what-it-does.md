@@ -32,4 +32,4 @@ The response is scoped to the single OrgApp named by `orgAppId` inside the works
 
 ## Limitations
 
-If the service rate limit is exceeded, the API returns 429 with a `Retry-After` header. The call fails with OperationNotSupportedForItem if retrieving a definition isn't supported for the requested item. Retrieval can complete asynchronously as a long-running operation, tracked via the `Location`/`x-ms-operation-id`/`Retry-After` headers on a 202 response. No other rate limit or preview/beta restriction is stated in the spec or documentation.
+If the service rate limit is exceeded, the API returns 429 with a `Retry-After` header. The call fails with OperationNotSupportedForItem if retrieving a definition isn't supported for the requested item. Retrieval can complete asynchronously as a long-running operation, tracked via the `Location`/`x-ms-operation-id`/`Retry-After` headers on a 202 response. When the OrgApp's sensitivity label applies encryption, the definition is returned only to a caller whose usage rights, set in Microsoft Purview, are enough to remove the label. No other rate limit or preview/beta restriction is stated in the spec or documentation.

@@ -18,7 +18,7 @@ GET `/v1/workspaces/{workspaceId}/environments/{environmentId}/libraries?beta=tr
 
 ## What it does
 
-This operation returns the libraries currently published to a specific Fabric environment item, using the beta (pre-release) response contract. Like the stable release version, it is scoped to one environment identified by `workspaceId` and `environmentId` and reflects the environment's published state, not what is staged. Callers reach this beta contract by setting the `beta` query parameter to `true`.
+This operation returns the libraries currently published to a specific Fabric environment item, using the beta (pre-release) response contract. Like the stable release version, it is scoped to one environment identified by `workspaceId` and `environmentId` and reflects the environment's published state, not what is staged. Callers reach this beta contract by setting the `beta` query parameter to `true`. Deprecated: Microsoft marks this operation as deprecated, to be retired on March 31, 2027. Use fabric/250 (`Published_ListLibraries`) instead.
 
 This beta API is explicitly provided "for evaluation and development purposes only" and "is not recommended for production use." It is scheduled for deprecation on March 31, 2027, at which point it is replaced by the stable release version with a different, incompatible response schema. The `beta` query parameter currently defaults to `true`, but that default will flip to `false` on the deprecation date, so callers relying on this beta shape must specify `beta=true` explicitly to keep receiving it while it remains available.
 

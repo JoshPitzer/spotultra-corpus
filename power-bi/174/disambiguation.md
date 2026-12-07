@@ -16,16 +16,16 @@ document: disambiguation
 
 ### PowerBI 101 — Datasets_GetDatasources
 
-This reads the identical kind of data source list, but for a dataset in the caller's own My workspace rather than a specific named group, and it cannot be called by a service principal profile.
+This reads the identical kind of data source list, but PowerBI 101 names the dataset by `datasetId` alone; Microsoft's reference says that dataset may be in My workspace or in another workspace where the caller holds the needed permissions. This operation's path names the workspace (`groupId`) as well as the dataset, Microsoft's reference says a service principal profile can call it, and its documented limitations note the caller must have Write permission on the dataset. The reference for PowerBI 101 does not mention service principal profiles.
 
-Choose PowerBI 101 when: the dataset lives in your own personal My workspace.
-Choose this operation when: the dataset lives in a specific team or shared workspace, identified by a group ID.
+Choose PowerBI 101 when: you have only the dataset ID, whether the dataset is in My workspace or another workspace.
+Choose this operation when: you have the dataset's workspace (group) ID, or the caller is a service principal profile.
 
 ### PowerBI 99 — Datasets_UpdateDatasources
 
-This writes new data source connection details for a My-workspace dataset rather than reading them.
+This writes new data source connection details for a dataset named by `datasetId` alone rather than reading them.
 
-Choose PowerBI 99 when: you're ready to change data source connection details for a dataset in your own My workspace.
+Choose PowerBI 99 when: you're ready to change data source connection details for a dataset you name by its ID alone.
 Choose this operation when: you only need to read a group-workspace dataset's current data sources.
 
 ### PowerBI 171 — Datasets_UpdateDatasourcesInGroup
@@ -37,9 +37,9 @@ Choose this operation when: you only need to see the dataset's current data sour
 
 ### PowerBI 100 — Datasets_UpdateParameters
 
-This writes the dataset's mashup parameters for a My-workspace dataset, a different resource from data sources.
+This writes the dataset's mashup parameters, a different resource from data sources, for a dataset named by `datasetId` alone.
 
-Choose PowerBI 100 when: you need to change a named query parameter's value for a My-workspace dataset.
+Choose PowerBI 100 when: you need to change a named query parameter's value for a dataset you name by its ID alone.
 Choose this operation when: you need to see a group-workspace dataset's actual data source connections and types.
 
 ### PowerBI 172 — Datasets_UpdateParametersInGroup
@@ -51,9 +51,9 @@ Choose this operation when: you need to see the dataset's actual data source con
 
 ### PowerBI 105 — Datasets_GetParameters
 
-This reads the dataset's named mashup parameters, not its data sources, and is scoped to My workspace rather than a group.
+This reads the dataset's named mashup parameters, not its data sources, and names the dataset by `datasetId` alone rather than by workspace (`groupId`) and dataset.
 
-Choose PowerBI 105 when: you need to see the current values of a My-workspace dataset's named parameters.
+Choose PowerBI 105 when: you need to see the current values of the named parameters of a dataset you name by its ID alone.
 Choose this operation when: you need to see a group-workspace dataset's actual data source connections and types.
 
 ### PowerBI 178 — Datasets_GetParametersInGroup

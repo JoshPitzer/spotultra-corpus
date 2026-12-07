@@ -18,7 +18,7 @@ GET `/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/parameters` — PowerBI p
 
 ## What it does
 
-This operation lists the mashup (M-query) parameters defined on a dataset that lives in a specific named group workspace, identified by `groupId` — not the caller's personal My workspace. It reports every named parameter the dataset's queries reference, its data type, whether it's required, and its current value.
+This operation lists the mashup (M-query) parameters defined on a dataset that lives in the workspace identified by `groupId`; Microsoft's reference describes `groupId` only as the workspace ID and does not say whether My workspace can be named here. It reports every named parameter the dataset's queries reference, its data type, whether it's required, and its current value.
 
 This is the read counterpart used to discover exactly what parameters a workspace-owned dataset exposes and what values they currently hold, before deciding whether and how to change them.
 
@@ -28,7 +28,7 @@ This is a read-only call; it changes no tenant state. The response is an OData-w
 
 ## Who can call it and at what scope
 
-The results are scoped to a single dataset within the specified group workspace (`groupId`), not the caller's My workspace. The required delegated scope is `Dataset.Read.All` or `Dataset.ReadWrite.All`. Unlike the My-workspace-scoped variant, this call can also be made by a service principal profile.
+The results are scoped to a single dataset within the workspace identified by `groupId`. The required delegated scope is `Dataset.Read.All` or `Dataset.ReadWrite.All`. Microsoft's reference says a service principal profile can also call it. The reference for PowerBI 105 (`Datasets_GetParameters`), the variant that names the dataset by `datasetId` alone, does not mention service principal profiles.
 
 ## Limitations
 

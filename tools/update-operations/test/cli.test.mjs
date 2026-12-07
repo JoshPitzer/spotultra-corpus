@@ -60,7 +60,7 @@ test("exits 1 when apply writes nothing, 2 on an error and 0 when it applies", (
   const deprecation = request(scenario.work, "deprecate.json", { operations: [{ action: "deprecate", plane: "fabric", id: "228", date: null, replacedBy: ["fabric/229"], basis: "Read in the spec.", sources: ["widget/swagger.json"] }] });
   const applied = run("apply", "--request", deprecation, "--corpus", scenario.root);
   assert.equal(applied.status, 0);
-  assert.deepEqual(applied.json.files, ["fabric/228/evidence.md", "fabric/228/what-it-does.md"]);
+  assert.deepEqual(applied.json.files, ["fabric/228/evidence.md", "fabric/228/what-it-does.md", "index.json"]);
 });
 
 test("prints the usage for an unknown command and refuses unknown options", () => {

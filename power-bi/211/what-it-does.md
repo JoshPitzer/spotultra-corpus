@@ -18,7 +18,7 @@ GET `/v1.0/myorg/groups/{groupId}/reports/{reportId}/datasources` — PowerBI pl
 
 ## What it does
 
-This operation returns the list of data sources connected to one specific paginated report (an RDL report), identified by workspace and report ID, in a named Power BI workspace (a "group"). It applies specifically to paginated reports, not to Power BI reports built on semantic models. Given a workspace ID and a report ID, it returns the data sources that report connects to, rather than the report's pages, its permissions, or its content. A paginated report is also an item of type `PaginatedReport`: this operation, not the generic list of an item's connections, returns the data sources and connections of such an item.
+This operation returns the list of data sources connected to one specific paginated report (an RDL report), identified by workspace and report ID, in a named Power BI workspace (a "group"). It applies specifically to paginated reports, not to Power BI reports built on semantic models. Given a workspace ID and a report ID, it returns the data sources that report connects to, rather than the report's pages, its permissions, or its content. A paginated report is also an item of type `PaginatedReport`: this operation, not the generic list of an item's connections, returns the data sources and connections of such an item. Microsoft documents these fields as deprecated: `value[].name`, `value[].connectionString` in the response (marked deprecated and available only for DirectQuery).
 
 Each data source entry identifies its type and connection details, and, when the data source is bound to a gateway, the gateway's ID and the data source's own ID within that gateway.
 

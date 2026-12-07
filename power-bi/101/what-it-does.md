@@ -18,7 +18,7 @@ GET `/v1.0/myorg/datasets/{datasetId}/datasources` — PowerBI plane, `api.power
 
 ## What it does
 
-This operation lists the data sources of a dataset that lives in the caller's own **My workspace** — the personal workspace, not a named group workspace. It reports every data source the dataset connects to, along with each one's type and connection details.
+This operation lists the data sources of a dataset (semantic model) named by its ID alone. Microsoft's reference says that dataset may be in **My workspace** or in another workspace where the caller holds the needed permissions. It reports every data source the dataset connects to, along with each one's type and connection details. Microsoft documents these fields as deprecated: `value[].name`, `value[].connectionString` in the response (marked deprecated and available only for DirectQuery).
 
 This is the read counterpart used to discover exactly which data sources a dataset has and how they're currently configured, before deciding whether and how to change them. It covers many data source types — Analysis Services, Azure Blobs, Excel/File, Extension, Microsoft Exchange, OData, Oracle, Salesforce, SAP HANA, SharePoint, and SQL among others — each surfacing type-appropriate connection fields such as `server`/`database`, `url`, `path`, or `account`/`domain`.
 
@@ -28,7 +28,7 @@ This is a read-only call; it changes no tenant state. The response is an OData-w
 
 ## Who can call it and at what scope
 
-The results are scoped to a single dataset in the caller's own My workspace. The required delegated scope is `Dataset.ReadWrite.All` or `Dataset.Read.All`.
+The results are scoped to a single dataset, named by `datasetId`; Microsoft's reference says it may be in My workspace or in another workspace where the caller holds the needed permissions. The required delegated scope is `Dataset.ReadWrite.All` or `Dataset.Read.All`.
 
 ## Limitations
 

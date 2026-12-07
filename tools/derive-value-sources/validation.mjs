@@ -98,7 +98,7 @@ export function check(corpus, rulings, documents, manifest) {
         if (c.filter && !supplierInputs.has(c.filter.input)) problem(key, c.member, "condition_filter_missing", c.filter.input);
         for (const w of c.filter?.with ?? []) if (!supplierInputs.has(w.input)) problem(key, c.member, "condition_filter_missing", w.input);
         if (c.compare === publishedLabel("compare", "fixed_values") && c.enum_ref !== undefined && !corpus.enumIds.has(c.enum_ref)) problem(key, c.member, "enum_missing", c.enum_ref);
-        if (c.compare === publishedLabel("compare", "fixed_values")) for (const value of Object.keys(c.meanings ?? {})) if (!(c.enum_ref !== undefined ? corpus.enumValues.get(c.enum_ref) ?? [] : c.values ?? []).some((allowed) => String(allowed) === value)) problem(key, c.member, "meaning_value_unknown", value);
+        if (c.compare === publishedLabel("compare", "fixed_values")) for (const value of Object.keys(c.meanings ?? {})) if (!(c.enum_ref !== undefined ? corpus.enumKnownValues.get(c.enum_ref) ?? [] : c.values ?? []).some((allowed) => String(allowed) === value)) problem(key, c.member, "meaning_value_unknown", value);
       }
       for (const r of list.reach ?? []) if (!supplierInputs.has(r.input)) problem(key, list.records, "reach_input_missing", r.input);
     }
@@ -161,7 +161,7 @@ export function check(corpus, rulings, documents, manifest) {
       }
       if (record.encoded !== undefined) {
         const sibling = document.members.find((other) => other.member === record.encoded.when.member);
-        const allowed = sibling?.kind === recordKind("record_fixed_values") && sibling.source?.enum_ref !== undefined ? corpus.enumValues.get(sibling.source.enum_ref) ?? [] : [];
+        const allowed = sibling?.kind === recordKind("record_fixed_values") && sibling.source?.enum_ref !== undefined ? corpus.enumKnownValues.get(sibling.source.enum_ref) ?? [] : [];
         if (record.kind !== recordKind("record_person") || !record.encoded.when.values.length || !record.encoded.when.values.every((value) => allowed.includes(value))) problem(key, record.member, "encoded_sibling_invalid", record.encoded.when);
       }
       if (record.kind === recordKind("record_same_record")) checkSameRecord(corpus, key, record, document, problem);
@@ -170,7 +170,7 @@ export function check(corpus, rulings, documents, manifest) {
         const forms = ["enum_ref", "values", "fixed_value"].filter((k) => s[k] !== undefined);
         if (forms.length !== 1) problem(key, record.member, "fixed_values_source_invalid");
         if (s.enum_ref !== undefined && !corpus.enumIds.has(s.enum_ref)) problem(key, record.member, "enum_missing", s.enum_ref);
-        if (s.enum_ref !== undefined) for (const value of Object.keys(record.meanings ?? {})) if (!(corpus.enumValues.get(s.enum_ref) ?? []).some((allowed) => String(allowed) === value)) problem(key, record.member, "meaning_value_unknown", value);
+        if (s.enum_ref !== undefined) for (const value of Object.keys(record.meanings ?? {})) if (!(corpus.enumKnownValues.get(s.enum_ref) ?? []).some((allowed) => String(allowed) === value)) problem(key, record.member, "meaning_value_unknown", value);
       }
       if (record.kind === recordKind("record_runtime") && !record.source?.handled_by) problem(key, record.member, "runtime_unexplained");
       if (record.kind === recordKind("record_runtime") && record.source?.produced_by) {
@@ -251,7 +251,7 @@ function checkMatchFilter(corpus, key, member, source, problem) {
 
 function checkLookup(corpus, documents, key, member, lookup, sibling, problem) {
   if (!sibling) return problem(key, member, "lookup_by_missing", lookup.by);
-  const allowed = sibling.enum_ref === undefined ? undefined : corpus.enumValues.get(sibling.enum_ref);
+  const allowed = sibling.enum_ref === undefined ? undefined : corpus.enumKnownValues.get(sibling.enum_ref);
   if (!allowed) return problem(key, member, "lookup_by_without_values", lookup.by);
   if (!Object.keys(lookup.sources).length) problem(key, member, "lookup_without_sources");
   for (const [value, source] of Object.entries(lookup.sources)) {

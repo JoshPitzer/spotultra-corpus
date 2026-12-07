@@ -18,7 +18,7 @@ GET `/v1.0/myorg/admin/reports/{reportId}/subscriptions` — PowerBI plane, `api
 
 ## What it does
 
-This operation returns the email subscriptions for one specific report, along with the details of each subscriber. It is a Power BI admin API: it is called by a tenant-level administrator (or a service principal acting in that capacity) to inspect who is subscribed to a given report and how those subscriptions are configured, without needing access to the workspace that holds the report.
+This operation returns the email subscriptions for one specific report, along with the details of each subscriber. It is a Power BI admin API: it is called by a tenant-level administrator (or a service principal acting in that capacity) to inspect who is subscribed to a given report and how those subscriptions are configured, without needing access to the workspace that holds the report. Microsoft documents these fields as deprecated: `value[].users` in the response (to be removed in an upcoming release, though this operation still returns it filled).
 
 The call requires the report ID as its only path parameter, identifying the exact report whose subscriptions are being retrieved. The documentation states this is a preview API call.
 

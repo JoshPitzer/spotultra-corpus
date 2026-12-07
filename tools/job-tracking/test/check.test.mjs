@@ -230,3 +230,21 @@ test("an answer settled as complete must be terminal", () => {
   variantOf(loaded.operations.get("onelake/17"), accepted(loaded)).lifecycle = { kind: "accepted_untrackable" };
   assert.equal(matching(check(loaded), /JX-COPY-SYNCHRONOUS: onelake\/17 202 is answered accepted_untrackable, which a complete exception does not settle/u).length, 1);
 });
+
+test("an enum's deprecated values are values of its member: a rule may name them, must classify them, and a pending one is still a signal", () => {
+  const status = { document: "enum", id: 150, type: "string", closed: false, values: ["Failed", "NotStarted", "Succeeded", "Undefined"] };
+  const deprecated = (...values) => values.map((value) => ({ value, reason: "test" }));
+  const current = corpus();
+  current.enums.set(150, status);
+  assert.ok(matching(check(current), /JT-EXPORT-GROUP: power-bi\/212 response:status has no value Running/u).length >= 1);
+  const moved = corpus();
+  moved.enums.set(150, { ...status, deprecated_values: deprecated("Running", "Paused") });
+  const outcome = check(moved);
+  assert.equal(matching(outcome, /JT-EXPORT-GROUP: .* value Running/u).length, 0);
+  assert.equal(matching(outcome, /JT-EXPORT-GROUP: power-bi\/212 response:status value Paused is neither pending, succeeded, failed nor named undecided/u).length, 1);
+  const signalled = corpus();
+  signalled.enums.set(110, { document: "enum", id: 110, type: "string", closed: false, values: ["Failed", "Succeeded"], deprecated_values: deprecated("Deleting", "Provisioning", "Updating") });
+  const pending = variantOf(signalled.operations.get("fabric/429"), 201).members.find((member) => member.name === "provisioningState");
+  variantOf(signalled.operations.get("fabric/107"), 201).members.push({ ...pending, name: "state" });
+  assert.match(check(signalled).review.find((line) => line.startsWith("fabric/107:")), /member state \(Deleting, Provisioning, Updating\)/u);
+});

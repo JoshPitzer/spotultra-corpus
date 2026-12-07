@@ -14,6 +14,7 @@ export function choicesOf(rulings, op, inputs, corpus) {
   for (const d of op.contract.body?.discriminators ?? []) {
     const selector = inputs.find((i) => i.member === `body:${d.path}`);
     const listed = new Set(d.branches.map((b) => b.value));
+    // Only the enum's current values become empty branches: a deprecated value stays valid but is not offered as a choice.
     const unlisted = (corpus.enumValues.get(selector?.descriptor.enum_ref) ?? []).filter((v) => !listed.has(v));
     choices.push({
       at: at(d.path),

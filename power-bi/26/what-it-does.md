@@ -18,7 +18,7 @@ GET `/v1.0/myorg/admin/datasets/{datasetId}/datasources` — PowerBI plane, `api
 
 ## What it does
 
-This is a tenant-admin operation under `/admin/` that returns the list of data sources used by one specific dataset, identified by its dataset ID in the path. It works for any dataset in the tenant, not only datasets the caller personally owns or has been granted access to.
+This is a tenant-admin operation under `/admin/` that returns the list of data sources used by one specific dataset, identified by its dataset ID in the path. It works for any dataset in the tenant, not only datasets the caller personally owns or has been granted access to. Microsoft documents these fields as deprecated: `value[].name`, `value[].connectionString` in the response (marked deprecated and available only for DirectQuery).
 
 ## What it returns or changes
 

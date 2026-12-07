@@ -44,6 +44,7 @@ describe("command line", () => {
       [
         "index",
         "retirement",
+        "deprecation",
         "source-specs",
         "source-requirements",
         "routing",
@@ -57,6 +58,7 @@ describe("command line", () => {
         "enum-usage",
         "enum-mapping",
         "enum-register",
+        "enum-deprecated-values",
         "citations",
         "cards",
         "card-agreement",

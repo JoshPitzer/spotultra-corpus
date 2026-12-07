@@ -9,7 +9,7 @@
 | 5 | Type 01 | string | false | 2 | 16 | 16 | active |
 | 6 | Category 01 | string | false | 1 | 1 | 1 | active |
 | 7 | Permissions 01 | string | false | 5 | 2 | 2 | active |
-| 8 | Type 02 | string | false | 56 | 240 | 240 | active |
+| 8 | Type 02 | string | false | 60 | 240 | 240 | active |
 | 9 | Assignment Status 01 | string | true | 3 | 1 | 1 | active |
 | 10 | Type 03 | string | false | 3 | 2 | 2 | active |
 | 11 | Include 01 | string | false | 1 | 0 | 0 | retired |
@@ -26,12 +26,12 @@
 | 22 | Format 01 | string | false | 1 | 1 | 1 | active |
 | 23 | Payload Type 01 | string | false | 1 | 51 | 51 | active |
 | 24 | Sensitivity Label Apply Strategy 01 | string | true | 2 | 50 | 50 | active |
-| 25 | State 03 | string | false | 2 | 28 | 34 | active |
+| 25 | State 03 | string | false | 2 | 28 | 33 | active |
 | 26 | Default Dataset Storage Format 01 | string | false | 2 | 10 | 10 | active |
 | 27 | Shutdown Policy 01 | string | false | 2 | 4 | 4 | active |
 | 28 | Library Type 01 | string | false | 2 | 1 | 1 | active |
 | 29 | Source 01 | string | false | 2 | 1 | 1 | active |
-| 30 | Catalog Entry Type 01 | string | false | 2 | 1 | 1 | active |
+| 30 | Catalog Entry Type 01 | string | false | 3 | 1 | 1 | active |
 | 31 | Status 01 | string | false | 7 | 1 | 1 | active |
 | 32 | Connectivity Type 01 | string | false | 8 | 7 | 7 | active |
 | 33 | Connection Encryption 01 | string | false | 3 | 7 | 7 | active |
@@ -67,7 +67,7 @@
 | 63 | Compatibility Level 01 | string | false | 1 | 1 | 1 | active |
 | 64 | Type 14 | string | false | 8 | 1 | 1 | active |
 | 65 | Type 15 | string | false | 2 | 1 | 1 | active |
-| 66 | Mode 01 | string | true | 3 | 3 | 3 | active |
+| 66 | Mode 01 | string | true | 3 | 2 | 2 | active |
 | 67 | Source 02 | string | false | 3 | 2 | 2 | active |
 | 68 | Git Connection State 01 | string | false | 3 | 1 | 1 | active |
 | 69 | Initialization Strategy 01 | string | true | 3 | 1 | 1 | active |
@@ -129,8 +129,8 @@
 | 125 | Scope 01 | string | false | 1 | 1 | 1 | active |
 | 126 | Default Tier 01 | string | false | 3 | 2 | 2 | active |
 | 127 | Format 06 | string | false | 1 | 1 | 1 | active |
-| 128 | Format 07 | string | false | 1 | 1 | 1 | active |
-| 129 | Format 08 | string | false | 1 | 1 | 1 | active |
+| 128 | Format 07 | string | false | 1 | 0 | 0 | retired |
+| 129 | Format 08 | string | false | 1 | 0 | 0 | retired |
 | 130 | Role 03 | string | true | 3 | 1 | 1 | active |
 | 131 | Role 04 | string | false | 4 | 5 | 5 | active |
 | 132 | Contributors Scope 01 | string | false | 3 | 4 | 4 | active |
@@ -172,7 +172,7 @@
 | 168 | Capacity User Access Right 01 | string | false | 3 | 9 | 9 | active |
 | 169 | State 07 | string | false | 10 | 8 | 8 | active |
 | 170 | Kind 02 | string | false | 1 | 6 | 6 | active |
-| 171 | Credential Type 02 | string | false | 6 | 5 | 5 | active |
+| 171 | Credential Type 02 | string | false | 7 | 5 | 5 | active |
 | 172 | Encrypted Connection 01 | string | true | 2 | 2 | 2 | active |
 | 173 | Encryption Algorithm 01 | string | true | 2 | 2 | 2 | active |
 | 174 | Datasource Access Right 01 | string | false | 3 | 1 | 1 | active |
@@ -183,7 +183,7 @@
 | 179 | Dataflow User Access Right 01 | string | false | 5 | 7 | 7 | active |
 | 180 | Status 19 | string | false | 4 | 1 | 1 | active |
 | 181 | Compute Engine Behavior 01 | string | true | 3 | 1 | 1 | active |
-| 182 | Process Type 01 | string | true | 2 | 1 | 1 | active |
+| 182 | Process Type 01 | string | false | 2 | 1 | 1 | active |
 | 183 | Provision State 01 | string | false | 12 | 1 | 1 | active |
 | 184 | Errors 01 | string | false | 3 | 1 | 1 | active |
 | 185 | Encryption Status 01 | string | false | 4 | 17 | 17 | active |
@@ -208,7 +208,7 @@
 | 204 | Group User Access Right 01 | string | false | 5 | 5 | 5 | active |
 | 205 | Status 21 | string | false | 4 | 4 | 8 | active |
 | 206 | Type 31 | string | false | 5 | 4 | 4 | active |
-| 207 | Type 32 | string | false | 5 | 2 | 2 | active |
+| 207 | Type 32 | string | false | 4 | 2 | 2 | active |
 | 208 | Xmla Permissions 01 | string | true | 2 | 1 | 1 | active |
 | 209 | Artifact Type 01 | string | false | 10 | 3 | 3 | active |
 | 210 | State 08 | string | false | 6 | 1 | 1 | active |
@@ -235,13 +235,13 @@
 | 231 | Type 231 | string | true | 2 | 3 | 3 | active |
 | 232 | Group User Access Right 232 | string | true | 5 | 4 | 4 | active |
 | 233 | Role 233 | string | true | 4 | 2 | 2 | active |
-| 234 | Type 234 | string | true | 5 | 1 | 1 | active |
+| 234 | Type 234 | string | true | 4 | 1 | 1 | active |
 | 235 | Contributors Scope 235 | string | true | 3 | 1 | 1 | active |
 | 236 | Default Action 236 | string | true | 2 | 5 | 7 | active |
 | 237 | Scale Rule 237 | string | true | 2 | 1 | 1 | active |
-| 238 | Item Type 238 | string | true | 56 | 5 | 5 | active |
+| 238 | Item Type 238 | string | true | 60 | 5 | 5 | active |
 | 239 | Format 239 | string | true | 1 | 3 | 3 | active |
-| 240 | Credential Type 240 | string | true | 6 | 2 | 2 | active |
+| 240 | Credential Type 240 | string | true | 7 | 2 | 2 | active |
 | 241 | Principal Type 241 | string | true | 4 | 11 | 17 | active |
 | 242 | Type 242 | string | true | 2 | 1 | 1 | active |
 | 243 | Type 243 | string | true | 6 | 2 | 2 | active |
@@ -290,7 +290,7 @@
 | 286 | Type 286 | string | true | 4 | 1 | 1 | active |
 | 287 | Format 287 | string | true | 1 | 3 | 3 | active |
 | 288 | Format 288 | string | true | 1 | 0 | 0 | retired |
-| 289 | Format 289 | string | true | 1 | 3 | 3 | active |
+| 289 | Format 289 | string | true | 1 | 0 | 0 | retired |
 | 290 | Sharing Link Type 290 | string | true | 1 | 2 | 2 | active |
 | 291 | Role 291 | string | true | 3 | 2 | 2 | active |
 | 292 | Report Type 292 | string | true | 2 | 1 | 1 | active |
@@ -314,19 +314,19 @@
 | 310 | Format 310 | string | true | 1 | 2 | 2 | active |
 | 311 | Source Encryption Algorithm 311 | string | true | 1 | 4 | 4 | active |
 | 312 | Type Name 312 | string | true | 22 | 0 | 0 | retired |
-| 313 | Data Source Format 313 | string | true | 8 | 2 | 2 | active |
+| 313 | Data Source Format 313 | string | true | 1 | 2 | 2 | active |
 | 314 | Copy Source Tag Option 314 | string | true | 2 | 2 | 2 | active |
-| 315 | Table Type 315 | string | true | 6 | 2 | 2 | active |
+| 315 | Table Type 315 | string | true | 6 | 0 | 0 | retired |
 | 316 | Query Type 316 | string | true | 1 | 1 | 1 | active |
 | 317 | Blocklisttype 317 | string | true | 3 | 1 | 1 | active |
-| 318 | Type 318 | string | true | 4 | 1 | 2 | active |
+| 318 | Type 318 | string | true | 5 | 0 | 0 | retired |
 | 319 | Resource 319 | string | true | 2 | 1 | 1 | active |
 | 320 | Action 320 | string | true | 2 | 1 | 1 | active |
 | 321 | Mode 321 | string | true | 2 | 3 | 3 | active |
 | 322 | Immutability Policy Mode 322 | string | true | 3 | 8 | 8 | active |
 | 323 | Mode 323 | string | true | 3 | 3 | 3 | active |
 | 324 | X Iceberg Access Delegation 324 | string | true | 1 | 1 | 1 | active |
-| 325 | Include 325 | string | true | 10 | 1 | 1 | active |
+| 325 | Include 325 | string | true | 11 | 1 | 1 | active |
 | 326 | Reference Type 326 | string | true | 2 | 3 | 3 | active |
 | 327 | Type 327 | string | false | 2 | 2 | 2 | active |
 | 328 | Sasl Mechanism 328 | string | false | 2 | 2 | 2 | active |
@@ -398,3 +398,6 @@
 | 394 | Operator 394 | string | false | 2 | 6 | 6 | active |
 | 395 | Operator 395 | string | true | 2 | 3 | 3 | active |
 | 396 | Reference Type 396 | string | false | 1 | 1 | 2 | active |
+| 397 | Mode 397 | string | true | 2 | 1 | 1 | active |
+| 398 | Type 398 | string | true | 4 | 1 | 1 | active |
+| 399 | Type 399 | string | true | 4 | 1 | 1 | active |

@@ -18,7 +18,7 @@ GET `/v1.0/myorg/groups/{groupId}/dashboards` — PowerBI plane, `api.powerbi.co
 
 ## What it does
 
-This operation returns the list of Power BI dashboards that live in a specific named workspace (a "group"), identified by its `groupId`. Unlike the My-workspace listing, this call is aimed at a shared team workspace rather than the caller's own personal workspace.
+This operation returns the list of Power BI dashboards that live in a specific named workspace (a "group"), identified by its `groupId`. Unlike the My-workspace listing, this call is aimed at a shared team workspace rather than the caller's own personal workspace. Microsoft documents these fields as deprecated: `value[].users` in the response (documented as empty and to be removed; use power-bi/20 (`Dashboards_GetDashboardUsersAsAdmin`) or power-bi/61 (`WorkspaceInfo_PostWorkspaceInfo`) instead); `value[].subscriptions` in the response (documented as empty and to be removed; use power-bi/52 (`Reports_GetReportSubscriptionsAsAdmin`) instead); `value[].subscriptions[].users` in the response (to be removed in an upcoming release; use power-bi/52 (`Reports_GetReportSubscriptionsAsAdmin`) or power-bi/18 (`Dashboards_GetDashboardSubscriptionsAsAdmin`) instead).
 
 The documentation notes this call can be made by a service principal profile, which matters for multi-tenant Power BI Embedded solutions where an app, rather than a signed-in user, needs to enumerate a specific workspace's dashboards.
 

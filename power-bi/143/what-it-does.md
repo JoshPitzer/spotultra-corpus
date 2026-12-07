@@ -18,7 +18,7 @@ GET `/v1.0/myorg/groups/{groupId}/dashboards/{dashboardId}` — PowerBI plane, `
 
 ## What it does
 
-This operation retrieves the details of one specific dashboard from a specific named workspace (a "group"), identified by both the workspace's `groupId` and the dashboard's `dashboardId`. Rather than returning a whole workspace's dashboard set, it targets exactly one dashboard within exactly one workspace.
+This operation retrieves the details of one specific dashboard from a specific named workspace (a "group"), identified by both the workspace's `groupId` and the dashboard's `dashboardId`. Rather than returning a whole workspace's dashboard set, it targets exactly one dashboard within exactly one workspace. Microsoft documents these fields as deprecated: `users` in the response (documented as empty and to be removed; use power-bi/20 (`Dashboards_GetDashboardUsersAsAdmin`) or power-bi/61 (`WorkspaceInfo_PostWorkspaceInfo`) instead); `subscriptions` in the response (documented as empty and to be removed; use power-bi/52 (`Reports_GetReportSubscriptionsAsAdmin`) instead); `subscriptions[].users` in the response (to be removed in an upcoming release; use power-bi/52 (`Reports_GetReportSubscriptionsAsAdmin`) or power-bi/18 (`Dashboards_GetDashboardSubscriptionsAsAdmin`) instead).
 
 The documentation notes this call can be made by a service principal profile, relevant to multi-tenant Power BI Embedded solutions where an app needs to read a dashboard's details from a specific customer's workspace.
 

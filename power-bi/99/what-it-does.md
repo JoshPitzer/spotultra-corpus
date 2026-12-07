@@ -18,7 +18,7 @@ POST `/v1.0/myorg/datasets/{datasetId}/Default.UpdateDatasources` — PowerBI pl
 
 ## What it does
 
-This operation changes the underlying data source connection details of a dataset that lives in the caller's own **My workspace** — the personal workspace, not a named group workspace. It repoints one or more of the dataset's existing data sources to a new server, database, URL, or other connection target, without touching the dataset's report or model definition.
+This operation changes the underlying data source connection details of a dataset (semantic model) named by its ID alone. Microsoft's reference says that dataset may be in **My workspace** or in another workspace where the caller holds the needed permissions. It repoints one or more of the dataset's existing data sources to a new server, database, URL, or other connection target, without touching the dataset's report or model definition. Microsoft documents these fields as deprecated: `updateDetails[].datasourceSelector.name`, `updateDetails[].datasourceSelector.connectionString` in the request body (marked deprecated and available only for DirectQuery; Microsoft's examples select the data source by `datasourceType` and `connectionDetails`).
 
 The original data source and the new data source must have exactly the same schema; this call swaps where the data comes from, not what shape the data has. It supports only these data source types: SQL Server, Azure SQL Server, Azure Analysis Services, Azure Synapse, OData, SharePoint, Teradata, and SAP HANA. Changing a data source's type is not supported. The Microsoft documentation recommends using this call together with enhanced dataset metadata; when a dataset doesn't use enhanced dataset metadata, the documentation states you should wait 30 minutes after calling this operation before refreshing the dataset, so the update has time to take effect.
 
@@ -30,7 +30,7 @@ This is a write operation. It changes the tenant's dataset connection metadata: 
 
 ## Who can call it and at what scope
 
-The effect is scoped to a single dataset in the caller's own My workspace. The caller must be the dataset's owner. The required delegated scope is `Dataset.ReadWrite.All`.
+The effect is scoped to a single dataset, named by `datasetId`; Microsoft's reference says it may be in My workspace or in another workspace where the caller holds the needed permissions. The caller must be the dataset's owner. The required delegated scope is `Dataset.ReadWrite.All`.
 
 ## Limitations
 

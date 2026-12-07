@@ -35,11 +35,17 @@ Other error codes: `OperationNotSupportedForItem` — operation not supported fo
 
 ## Request contract — the definition format is not dispatchable
 
-This operation's spec declares the same closed `body:definition.format` value set as fabric/542
-and fabric/546: `OrgAppAudienceV1` is the only permitted value. Microsoft refuses that value with
-`400 InvalidDefinitionFormat` on both of those operations, while the identical request with the
-member omitted succeeds on both. This operation shares their definition shape and is declared the
-same way.
+This operation's request `definition` has the same `OrgAppAudiencePublicDefinition` shape as
+fabric/542's create request. Microsoft's spec once gave that definition's `format` a closed set
+naming only `OrgAppAudienceV1`, and gave fabric/546's `query:format` the same single value.
+Microsoft refused that value with `400 InvalidDefinitionFormat` as `body:definition.format` on
+fabric/542 and as `query:format` on fabric/546, while the identical requests with the member
+omitted succeeded. Microsoft removed the value from `microsoft/fabric-rest-api-specs` in commit
+`ebb8a1d53e27c70f4a3603f771425bcbeca1b0d2` (2026-07-14). At commit
+`e2ebfafd2650b41017d85e5dbfa5cf15af96efd6`, `UpdateOrgAppAudienceDefinitionRequest.definition`
+refers to `OrgAppAudiencePublicDefinition`, whose `format` (`orgAppAudience/definitions.json`) is
+a plain string with no listed values. This operation's `body:definition.format` is declared the
+same way as fabric/542's.
 
 `body:definition.format` is absent from this operation's request shape, its contract and its value
 directory, and is not replaced with an open or guessed token. Microsoft's public OrgAppAudience

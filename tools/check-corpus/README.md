@@ -91,6 +91,28 @@ An index entry carrying `retirement.key` (`retired`) is a retired operation. Its
 | `retired_no_replacement_key_unknown` | `no_replacement` has a key other than `reason` |
 | `retired_no_replacement_reason_blank` | `no_replacement.reason` is not a non-blank string |
 
+### deprecation (`src/checks/deprecation.mjs`)
+
+An index entry carrying `deprecation.key` (`deprecated`) is a deprecated operation: Microsoft still publishes it but marks it deprecated. Its marker is checked by the same rules in `tools/shared/retirement/marker.mjs` as a retirement marker, with the `deprecation` section of the shared retirement configuration: the date field is `retires_on` (`deprecation.date_field`), the codes start with `deprecated_` (`deprecation.code_prefix`) and the messages are `deprecation.messages`. `tools/update-operations` applies the same rules to the marker a `deprecate` request writes. A replacement must be in the index, must not be retired and must not be the operation itself; it may itself be deprecated. Each failure is reported against `index.json`, naming the operation and the field.
+
+| code | when |
+| --- | --- |
+| `deprecated_retired` | the entry also carries `retired` (`deprecation.excludes`) |
+| `deprecated_malformed` | `deprecated` is not an object |
+| `deprecated_key_unknown` | `deprecated` has a key other than `retires_on`, `evidence`, `replaced_by` and `no_replacement` |
+| `deprecated_retires_on_missing` | `retires_on` is absent |
+| `deprecated_retires_on_invalid` | `retires_on` is neither `null` nor a real calendar date `YYYY-MM-DD` |
+| `deprecated_evidence_missing`, `deprecated_evidence_blank` | `evidence` is absent, or not a non-blank string |
+| `deprecated_replacement_unstated`, `deprecated_replacement_conflict` | there is neither `replaced_by` nor `no_replacement`, or there are both |
+| `deprecated_replaced_by_malformed`, `deprecated_replaced_by_empty` | `replaced_by` is not an array, or is empty |
+| `deprecated_replacement_malformed`, `deprecated_replacement_key_unknown` | an entry of `replaced_by` is not an object, or has a key other than `operation` and `when` |
+| `deprecated_replacement_operation_invalid` | an entry's `operation` is absent or not `<plane>/<id>` |
+| `deprecated_replacement_self`, `deprecated_replacement_unknown`, `deprecated_replacement_retired` | an entry names the deprecated operation itself, an operation the index does not hold, or a retired operation |
+| `deprecated_replacement_duplicate`, `deprecated_replacement_when_blank` | two entries name the same operation, or an entry's `when` is present and not a non-blank string |
+| `deprecated_no_replacement_malformed`, `deprecated_no_replacement_key_unknown`, `deprecated_no_replacement_reason_blank` | `no_replacement` is not an object, has a key other than `reason`, or has no non-blank `reason` |
+
+No check ties the marker to the cards: the `Deprecated:` paragraph that `tools/update-operations` writes under `## Limitations` in `what-it-does.md` is not compared with it.
+
 ### source-specs (`src/checks/source-specs.mjs`)
 
 Every `.json` file under `sources.prefix` is a spec copy. An operation in it is annotated with `sources.id_key` (`x-spotultra-spotultra-id`, the id as a string) and `sources.plane_key` (`x-spotultra-plane`, the in-file plane spelling). Each entry in [index.json](../../index.json) names the spec that must annotate its operation exactly once.
@@ -106,7 +128,7 @@ A contract's request and response shapes are generated from these definitions, s
 
 ### source-requirements (`src/checks/source-requirements.mjs`)
 
-The upstream body parameter location comes from `sources.body_parameter_location`. The source reader and generator select subtype values using `discriminatorValue` from the [shared Swagger configuration](../shared/swagger/config.json). Fresh output is read using `generated_contract_format` and the generator's vocabulary. The published reader inherits common field defaults from that format. Explicit `operation.contract_keys` settings take precedence over both those defaults and retired check-local copies. Enum domains use `enum.definition_keys`.
+The upstream body parameter location comes from `sources.body_parameter_location`. The source reader and generator select subtype values using `discriminatorValue` from the [shared Swagger configuration](../shared/swagger/config.json). Fresh output is read using `generated_contract_format` and the generator's vocabulary. The published reader inherits common field defaults from that format. Explicit `operation.contract_keys` settings take precedence over both those defaults and retired check-local copies. Enum domains use `enum.definition_keys`. An enum gives a tag a domain only when it is closed: its `values`, followed by the `value` of each object entry of its `deprecated_values`, since a deprecated value stays valid wherever the enum is used ([enum format](../../docs/formats/enums.md)). Every value of the domain counts both where every branch of a discriminator must list a requirement and where a tag may take no value outside the subtypes the source allows (`source_subtype_widened`). The names `deprecated_values` and `value` come from `enum.deprecated_values` (its `key` and `entry_keys.value`).
 
 
 Compares what the source schema requires of a request body with what the contract enforces, for every live operation whose spec copy has a body parameter and whose contract body is an object. It walks the body schema itself (`src/corpus/source-schema.mjs`, `src/corpus/obligations.mjs`), apart from the generator's code: each property a schema requires is an obligation in the object that holds it, inside the array element, discriminator branch and enclosing objects where it applies, and a property that names one concrete subtype of a discriminated base allows only that subtype's tag. Each obligation is then looked for in two contracts (`src/corpus/enforcement.mjs`): the published one, and one generated afresh from the spec copy with `tools/update-operations/lib/contract/generate.mjs`. That way a requirement lost in the generator and one lost in the merged, hand-edited contract both fail.
@@ -243,6 +265,21 @@ The opposite direction of `enum-usage`. Every `enum_ref` in a file named by `enu
 | `enum_register_source_invalid` | a derived column's source field is absent or of the wrong type in a file that parsed |
 | `enum_register_cell_mismatch` | a derived column's cell differs from the value derived from the enum's files |
 
+### enum-deprecated-values (`src/checks/enum-deprecated-values.mjs`)
+
+Reads `deprecated_values` (`enum.deprecated_values.key`) of every `enum/{n}/enum.json` that parses; an enum without the key is skipped. The rules are the ones Spotultra MCP applies when it reads an enum (`packages/server-core/src/requests/enums.ts`), where one broken entry makes the whole enum invalid and every operation that uses it refuses with `operation_enum_invalid`. The entry shape in `enum.deprecated_values.shapes` is closed: `value` and `reason` required, `replacement` optional. `value` must have the enum's `type` by `enum.deprecated_values.value_types` (`string` text, `integer` a safe integer, `number` a finite number, `boolean` a boolean). `reason` is counted in Unicode characters, as the MCP counts it, against `reason_max_characters` (200).
+
+| code | when |
+| --- | --- |
+| `enum_deprecated_values_malformed` | `deprecated_values` is present but not a non-empty list |
+| `enum_deprecated_value_shape` | an entry is not an object, has a key other than `value`, `reason` and `replacement`, lacks `value` or `reason`, or holds a `reason` that is not text or a `value` or `replacement` that is not a single value; when an entry reports this, its other rules are not checked |
+| `enum_deprecated_value_type` | an entry's `value` does not have the enum's `type` |
+| `enum_deprecated_value_current` | an entry's `value` is also in `values` |
+| `enum_deprecated_value_repeated` | an entry's `value` repeats the `value` of an earlier entry |
+| `enum_deprecated_reason_blank` | an entry's `reason` is empty or only whitespace |
+| `enum_deprecated_reason_long` | an entry's `reason` is longer than `reason_max_characters` Unicode characters |
+| `enum_deprecated_replacement_unknown` | an entry has a `replacement` that is not in `values` |
+
 ### citations (`src/checks/references/citations.mjs`)
 
 The scanner reads the visible label and the destination of an inline Markdown link separately, including when the label itself displays a URL or the next link is immediately adjacent. It treats an external destination as one reference. Angle brackets delimit the entire destination. An unbracketed destination ends at whitespace or its matching closing parenthesis. Local references match the longest configured prefix first. Quotes, backticks, angle brackets, and Markdown link destinations can delimit a local path containing spaces.
@@ -358,7 +395,7 @@ Checker settings name the layout roles for expected documents, headers and enum-
 
 [diagnostics.json](diagnostics.json) owns the checker’s CLI flag, report check names and diagnostic text. The contract-controls templates remain with their check settings. The checker reads its member-address tokens from `operation.contract_keys`, its shape descriptor names from `shape_types`, and its operation-reference boundaries from `operation_reference`.
 
-`config.json` and the retirement settings it names in `retirement_config` hold the expectations the modules compare against: the planes (folder and in-file name), the numeric-name pattern, the local-only names and folders, the root files, the optional root files and the routing index keys, the capability-gaps shape, non-empty lists, operation keys, word rule, stemming and source pattern, the service-refusals file, key, entry shape and address form, the principal-pointer rule (which inputs make each side, the path prefix, the segment names read as one, and the cards and phrase checked), the operation files and cards, the contract keys the checks read, the operation identity keys, the keys `execution-identity.json` shares with the contract, the path placeholder pattern, the release-flag rule, the card front matter keys, quoting, capability pattern and contract-derived keys, the enum layout and keys, the `document` expected of each document kind, the files searched for `enum_ref`, the rule that makes an operation a read for the cards' `is_write`, the register's columns, key, derived values and status words, the retirement marker's fields, date form, absent files, statement card and heading and the value-source keys that name an operation, the source spec prefix and annotation keys, the citation pattern, and the GUID pattern, hash lengths and allowlist. Change the configuration, not the modules, when an expectation changes. The tool reads nothing outside this repository.
+`config.json` and the retirement settings it names in `retirement_config` hold the expectations the modules compare against: the planes (folder and in-file name), the numeric-name pattern, the local-only names and folders, the root files, the optional root files and the routing index keys, the capability-gaps shape, non-empty lists, operation keys, word rule, stemming and source pattern, the service-refusals file, key, entry shape and address form, the principal-pointer rule (which inputs make each side, the path prefix, the segment names read as one, and the cards and phrase checked), the operation files and cards, the contract keys the checks read, the operation identity keys, the keys `execution-identity.json` shares with the contract, the path placeholder pattern, the release-flag rule, the card front matter keys, quoting, capability pattern and contract-derived keys, the enum layout and keys, the `document` expected of each document kind, the files searched for `enum_ref`, the rule that makes an operation a read for the cards' `is_write`, the register's columns, key, derived values and status words, the `deprecated_values` key, entry shape, reason limit and value types, the retirement marker's fields, date form, absent files, statement card and heading and the value-source keys that name an operation, the deprecation marker's key, fields, date field, date form, code prefix and messages and the marker it may not sit beside, the source spec prefix and annotation keys, the citation pattern, and the GUID pattern, hash lengths and allowlist. Change the configuration, not the modules, when an expectation changes. The tool reads nothing outside this repository.
 
 ## Layout
 

@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { releaseSwitches } from "../../upstream-refresh/lib/config/release.mjs";
 import { applyCorpusLayout } from "./corpus/layout-settings.mjs";
-import { retirementSettings } from "../../shared/retirement/settings.mjs";
+import { deprecationSettings, retirementSettings } from "../../shared/retirement/settings.mjs";
 import { readText } from "./corpus/file-system.mjs";
 
 const configFile = fileURLToPath(new URL("../config.json", import.meta.url));
@@ -23,5 +23,5 @@ export function loadConfig(file = configFile) {
   config.source_requirements.keys = { ...config.source_requirements.keys, ...contract };
   config.contract_controls.keys = { ...config.contract_controls.keys, ...contract };
   config.operation.release_flag.names = releaseSwitches();
-  return { ...config, retirement: retirementSettings(file, readJson, config, layout.paths) };
+  return { ...config, retirement: retirementSettings(file, readJson, config, layout.paths), deprecation: deprecationSettings(file, readJson, config) };
 }

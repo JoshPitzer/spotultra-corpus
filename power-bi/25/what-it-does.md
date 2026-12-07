@@ -18,7 +18,7 @@ GET `/v1.0/myorg/admin/datasets` — PowerBI plane, `api.powerbi.com`.
 
 ## What it does
 
-This is a tenant-admin operation under `/admin/` that returns a list of datasets for the whole organization, not only the datasets the caller personally owns or has been granted access to. It works across every workspace in the tenant in a single call.
+This is a tenant-admin operation under `/admin/` that returns a list of datasets for the whole organization, not only the datasets the caller personally owns or has been granted access to. It works across every workspace in the tenant in a single call. Microsoft documents these fields as deprecated: `value[].users` in the response (documented as empty and to be removed; use power-bi/27 (`Datasets_GetDatasetUsersAsAdmin`) or power-bi/61 (`WorkspaceInfo_PostWorkspaceInfo`) instead).
 
 The caller can narrow or page through the result with optional query parameters: `$filter` restricts the list to a subset using an OData filter condition, `$top` returns only the first n results, and `$skip` skips the first n results.
 

@@ -45,3 +45,5 @@ Contract members and keys that changed (+ added, - removed):
 - `response.variants[200].members[+lifecycle.accessTimeTracking]`
 - `response.variants[200].members[+fileSoftDelete.status]`
 - `response.variants[200].members[+fileSoftDelete.retentionPeriodInDays]`
+
+On 2026-12-06 the spec copy's `OneLakeLifecycleSettings.accessTimeTracking` was brought to `platform/definitions/platform.json` in https://github.com/microsoft/fabric-rest-api-specs.git at commit `e2ebfafd2650b41017d85e5dbfa5cf15af96efd6` (committed 2026-12-01), where it is a read-only boolean instead of a reference to the `AccessTimeTrackingStatus` enum it was at `3f8600f9`. The contract member `lifecycle.accessTimeTracking` changed with it from a string with enum 25 to a boolean.

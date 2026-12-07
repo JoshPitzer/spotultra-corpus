@@ -96,6 +96,33 @@ test("takes no name from a description that repeats the value, from one of anoth
   assert.equal(derived(corpus, "4").members.find((member) => member.member === "body:size").meanings, undefined);
 });
 
+function withDeprecatedSize(corpus) {
+  writeFileSync(corpus.file("enum", "1", "enum.json"), JSON.stringify({ id: 1, type: "string", closed: true, values: ["Small", "Large"], deprecated_values: [{ value: "Huge", reason: "The fixture's product no longer makes huge widgets.", replacement: "Large" }] }));
+}
+
+test("a deprecated value is a value of its enum: the specification that lists it with the current values names it, and a ruling may name it", (t) => {
+  const change = (parts, names = true) => {
+    parts.spec.definitions.Size = { type: "string", enum: ["Small", "Large", "Huge"], "x-ms-enum": { name: "Size", values: [{ value: "Small", description: "A compact widget." }, { value: "Huge", description: "An oversized widget." }] } };
+    if (names) withNames(parts, { Huge: ["Jumbo"] });
+  };
+  const corpus = fixture({ change });
+  t.after(corpus.remove);
+  withDeprecatedSize(corpus);
+  const build = corpus.run("build");
+  assert.equal(build.status, 0, build.stdout + build.stderr);
+  const meanings = { Small: ["compact widget"], Huge: ["oversized widget", "Jumbo"] };
+  assert.deepEqual(derived(corpus, "4").members.find((member) => member.member === "body:size").meanings, meanings);
+  assert.deepEqual(derived(corpus, "1").lists[0].conditions.find((condition) => condition.member === "response:value[].size").meanings, meanings);
+  assert.equal(corpus.run("check").status, 0);
+  const current = fixture({ change: (parts) => change(parts, false) });
+  t.after(current.remove);
+  assert.equal(current.run("build").status, 0);
+  assert.equal(derived(current, "4").members.find((member) => member.member === "body:size").meanings, undefined);
+  const unknown = fixture({ change });
+  t.after(unknown.remove);
+  assert.ok(codes(unknown.run("build")).includes("meaning_value_unknown"));
+});
+
 test("refuses a ruling whose names are not a list for each value", (t) => {
   const corpus = fixture({ change: (parts) => withNames(parts, { Small: "Compact" }) });
   t.after(corpus.remove);

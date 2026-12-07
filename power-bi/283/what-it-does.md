@@ -18,7 +18,7 @@ GET `/v1.0/myorg/reports/{reportId}/datasources` — PowerBI plane, `api.powerbi
 
 ## What it does
 
-This operation returns the list of data sources connected to one specific paginated report (an RDL report), identified by its report ID, in the caller's own My Workspace. It applies specifically to paginated reports, not to Power BI reports built on semantic models. Given a report ID, it returns the data sources that report connects to, rather than the report's pages, its permissions, or its content.
+This operation returns the list of data sources connected to one specific paginated report (an RDL report), identified by its report ID, in the caller's own My Workspace. It applies specifically to paginated reports, not to Power BI reports built on semantic models. Given a report ID, it returns the data sources that report connects to, rather than the report's pages, its permissions, or its content. Microsoft documents these fields as deprecated: `value[].name`, `value[].connectionString` in the response (marked deprecated and available only for DirectQuery).
 
 Each data source entry identifies its type and connection details, and, when the data source is bound to a gateway, the gateway's ID and the data source's own ID within that gateway.
 
