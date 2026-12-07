@@ -9,7 +9,7 @@ import { completePersons } from "./forms.mjs";
 import { completeHandles, completeHandoverContexts, completeIdentities } from "./handovers.mjs";
 import { buildIndexes } from "./indexes.mjs";
 import { nameLists } from "./list-naming.mjs";
-import { completeContexts, completeEncoded, completeMany, completeRecordRules, completeSameRecords, completeSignInNames, completeValueNames } from "./member-details.mjs";
+import { completeContexts, completeEncoded, completeHeldRecords, completeMany, completeRecordRules, completeSameRecords, completeSignInNames, completeValueNames } from "./member-details.mjs";
 import { serviceRefusals } from "./rulings.mjs";
 import { CONFIG } from "./settings.mjs";
 
@@ -70,6 +70,7 @@ export function derive(corpus, rulings, sourceSpecs, rulesName) {
     completeValueNames(corpus, rulings, members);
     completeEncoded(corpus, inputs, members);
     completeHandoverContexts(corpus, rulings, op, members);
+    completeHeldRecords(rulings, op.key, members);
     completeHandles(corpus, op, members);
     const content = contentPairings(corpus, getPlaces, op, members);
     const refusals = serviceRefusals(rulings, op.key);

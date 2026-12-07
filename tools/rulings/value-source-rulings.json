@@ -5915,5 +5915,27 @@
       "name": "name",
       "reason": "An available feature is identified by its name: the schema requires it, Microsoft defines the features, and no operation creates, renames or removes one. The feature name is also what a person states."
     }
+  ],
+  "held_records": [
+    {
+      "id": "HR-LAKEHOUSE-TAG-ITEM",
+      "operation": "fabric/352",
+      "member": "path_parameters:itemId",
+      "held_by": [
+        {
+          "operation": "fabric/410",
+          "records": "response:value[]",
+          "identity": "response:value[].id",
+          "name": "response:value[].displayName",
+          "context": [
+            {
+              "input": "path_parameters:workspaceId",
+              "from_producer": "path_parameters:workspaceId"
+            }
+          ]
+        }
+      ],
+      "reason": "The lakehouses list (fabric/410) returns full item records of the workspace it is read in: the same id, displayName, type and workspaceId as the workspace's items list (fabric/343), whose records carry type with the same value list (enum 8). Where a plan already selected lakehouses from fabric/410 in a workspace, applying tags (fabric/352) to items in that same workspace takes those records instead of reading fabric/343 again, so the tagged items are the ones the person saw."
+    }
   ]
 }

@@ -42,6 +42,10 @@ export function loadRulings(file, kinds) {
     const stated = [row.requires, row.excludes].filter((list) => list !== undefined);
     if (typeof row.operation !== "string" || typeof row.member !== "string" || !stated.length || !stated.every(requirements)) fail("record_rule_ruling_invalid", row.id);
   }
+  for (const row of rulings.held_records ?? []) {
+    const entries = Array.isArray(row.held_by) && row.held_by.length > 0 && row.held_by.every((entry) => entry !== null && typeof entry === "object" && !Array.isArray(entry));
+    if (typeof row.operation !== "string" || typeof row.member !== "string" || !entries) fail("held_records_ruling_invalid", row.id);
+  }
   for (const row of rulings.sign_in_names ?? []) {
     const named = Array.isArray(row.operations) && row.operations.length > 0 && row.operations.every((operation) => typeof operation === "string");
     if (typeof row.operation !== "string" || typeof row.member !== "string" || typeof row.for !== "string" || !named) fail("sign_in_name_ruling_invalid", row.id);

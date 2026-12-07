@@ -65,6 +65,22 @@ export function completeRecordRules(rulings, key, members) {
   }
 }
 
+// held_by names an earlier list whose records are this identity's own records under another
+// collection: a plan that already selected them there takes them from it instead of reading the
+// source list again. Each entry is ruled per operation and input, with the ruling as its basis.
+export function completeHeldRecords(rulings, key, members) {
+  for (const row of rulings.held_records ?? []) {
+    if (row.operation !== key) continue;
+    const record = members.find((candidate) => candidate.member === row.member && candidate.kind === recordKind("record_identity"));
+    if (!record) fail("held_records_member_not_identity", row.id);
+    record.source.held_by = [
+      ...(record.source.held_by ?? []),
+      ...row.held_by.map((entry) => ({ ...copy(entry), basis: rulingBasis(row.id), reason: row.reason })),
+    ];
+    row.used += 1;
+  }
+}
+
 export function completeSignInNames(rulings, key, members) {
   for (const row of rulings.sign_in_names ?? []) {
     if (row.operation !== key) continue;

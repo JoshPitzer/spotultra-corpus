@@ -158,6 +158,7 @@ export function check(corpus, rulings, documents, manifest) {
         if (record.records !== undefined && !record.records.requires?.length && !record.records.excludes?.length) problem(key, record.member, "record_rule_empty");
         const supplierDocument = documents.get(record.source.operation);
         if (!(supplierDocument?.lists ?? []).some((l) => l.records === record.source.records)) problem(key, record.member, "list_entry_missing");
+        for (const entry of record.source.held_by ?? []) checkHeld(corpus, documents, key, op, record, entry, manifest, problem);
       }
       if (record.encoded !== undefined) {
         const sibling = document.members.find((other) => other.member === record.encoded.when.member);
@@ -418,6 +419,36 @@ function producerReturnsElements(contract, returns) {
   return successVariants(contract).some((variant) => variant.members?.some((member) =>
     member.name === arrayName && member.type === "array" && member.items?.type === "object" &&
     member.items.members?.some((element) => element.name === memberName && element.type !== "array" && element.type !== "object")));
+}
+
+// A held_by entry names another live list whose records are this identity's records: the list
+// is the producer's only list, at the entry's records, and holds the identity and name members.
+function checkHeld(corpus, documents, key, op, record, entry, manifest, problem) {
+  const allowed = shapeKeys(manifest.objects.held_records);
+  for (const k of Object.keys(entry)) if (!allowed.has(k)) problem(key, record.member, "held_key_unknown", k);
+  const holder = corpus.live.get(entry.operation);
+  if (!holder || holder.contract.method !== CONFIG.operations.list_method || entry.operation === record.source.operation) {
+    return problem(key, record.member, "held_holder_invalid", entry.operation);
+  }
+  const lists = documents.get(entry.operation)?.lists ?? [];
+  if (lists.length !== 1 || lists[0].records !== entry.records) problem(key, record.member, "held_list_mismatch", { operation: entry.operation, records: entry.records });
+  const records = recordsFromPath(holder.contract, entry.records);
+  const within = (member) => records && member?.startsWith(records.prefix) && recordMember(records, member.slice(records.prefix.length));
+  if (!within(entry.identity)) problem(key, record.member, "held_identity_missing", { operation: entry.operation, identity: entry.identity });
+  if (entry.name !== undefined && entry.name !== null && !within(entry.name)) problem(key, record.member, "held_name_missing", { operation: entry.operation, name: entry.name });
+  const consumerInputs = new Set(inputsOf(op.contract).map((i) => i.member));
+  const holderInputs = new Set(inputsOf(holder.contract).map((i) => i.member));
+  const bound = new Set();
+  for (const binding of entry.context ?? []) {
+    if (!acceptsKeys(manifest.objects.producer_binding, binding)) problem(key, record.member, "held_binding_invalid", binding);
+    if (!consumerInputs.has(binding.input) || binding.input === record.member) problem(key, record.member, "held_binding_input_missing", { operation: entry.operation, ...binding });
+    if (!holderInputs.has(binding.from_producer)) problem(key, record.member, "held_binding_source_missing", { operation: entry.operation, ...binding });
+    if (bound.has(binding.input)) problem(key, record.member, "held_binding_duplicate", binding);
+    bound.add(binding.input);
+  }
+  if (entry.context?.length === 0) problem(key, record.member, "held_context_empty", entry.operation);
+  const ruling = rulingById(entry.basis);
+  if (!ruling || entry.reason !== ruling.reason) problem(key, record.member, "held_basis_invalid", entry.basis);
 }
 
 const consumerInputsOf = (document) => new Set(document.members.map((m) => m.member));
