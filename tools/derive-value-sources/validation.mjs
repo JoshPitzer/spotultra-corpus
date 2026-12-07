@@ -351,7 +351,10 @@ function checkProducerContext(producer, op, document, key, record, manifest, pro
 function checkHandover(corpus, key, op, record, entry, manifest, problem) {
   const producer = corpus.operations.get(entry.operation);
   if (!producer) return;
-  if (!producerReturns(producer.contract, entry.returns)) problem(key, record.member, "handover_returns_missing", { operation: entry.operation, returns: entry.returns });
+  if (isElementReturn(entry.returns)) {
+    if (!record.many) problem(key, record.member, "handover_elements_without_many", { operation: entry.operation, returns: entry.returns });
+    else if (!producerReturnsElements(producer.contract, entry.returns)) problem(key, record.member, "handover_returns_missing", { operation: entry.operation, returns: entry.returns });
+  } else if (!producerReturns(producer.contract, entry.returns)) problem(key, record.member, "handover_returns_missing", { operation: entry.operation, returns: entry.returns });
   const consumerInputs = new Set(inputsOf(op.contract).map((i) => i.member));
   const producerInputs = new Set(inputsOf(producer.contract).map((i) => i.member));
   const allowed = shapeKeys(manifest.objects.hand_over);
@@ -398,6 +401,23 @@ function producerReturns(contract, returns) {
       readsOf(contract).some((read) => typeof read.target?.header === "string" && read.target.header.toLowerCase() === name);
   }
   return false;
+}
+
+// A hand-over to an input that takes many identities may name a member of each element of a
+// top-level array of the producer's success response: response:<array>[].<member>. Handles never
+// take this form; producerReturns stays limited to top-level members and headers.
+const isElementReturn = (returns) => typeof returns === "string" && returns.startsWith(RESPONSE) && returns.includes(ARRAY);
+
+function producerReturnsElements(contract, returns) {
+  const rest = returns.slice(RESPONSE.length);
+  const at = rest.indexOf(`${ARRAY}${DOT}`);
+  if (at <= 0) return false;
+  const arrayName = rest.slice(0, at);
+  const memberName = rest.slice(at + ARRAY.length + DOT.length);
+  if (!memberName || memberName.includes(ARRAY)) return false;
+  return successVariants(contract).some((variant) => variant.members?.some((member) =>
+    member.name === arrayName && member.type === "array" && member.items?.type === "object" &&
+    member.items.members?.some((element) => element.name === memberName && element.type !== "array" && element.type !== "object")));
 }
 
 const consumerInputsOf = (document) => new Set(document.members.map((m) => m.member));
