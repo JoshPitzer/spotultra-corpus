@@ -33,13 +33,13 @@ data-sources/
     data-source.json     name, aliases, kind, what it is the system of record for; `spotultra data-source` lists them
     raw/                 what was received about it, never modified
       manifest.json      each raw item: sha256, file, kind (document or transcript), name, added_utc, from
-      <sha256>.<ext>     a document as handed over; <sha256>.transcript.md holds the user's own words
+      <hash>.<ext>       a document as handed over; <hash>.transcript.md holds the user's own words. <hash> is the start of the item's sha256, the whole of it only if that start is taken; manifest.json names each file
 requirements/
   <requirement-id>/      one folder per business requirement
     requirement.json     its name (what the deliverable is called; it names the project) and the data sources it draws on; `spotultra requirement set` changes them
     raw/                 what was received, never modified
       manifest.json      each raw item: sha256, file, kind (document or transcript), name, added_utc, from
-      <sha256>.<ext>     a document as handed over; <sha256>.transcript.md holds the user's own words
+      <hash>.<ext>       a document as handed over; <hash>.transcript.md holds the user's own words. <hash> is the start of the item's sha256, the whole of it only if that start is taken; manifest.json names each file
     projects.json        the semantic-model and interactive-report project guids built from this requirement
     feedback/            stakeholder review rounds, one file per round
 projects/
