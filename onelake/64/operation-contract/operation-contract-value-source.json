@@ -604,10 +604,13 @@
     {
       "member": "query_parameters:catalog_name",
       "required": true,
-      "kind": "gap",
-      "gap": "onelake-catalog-name-unlisted",
-      "basis": "ruling:N-Q-UNITY-CATALOG",
-      "reason": "The OneLake table endpoints take a catalog or warehouse name that no corpus operation returns as a record member; how it relates to the item's own name is not established by the contracts."
+      "kind": "same_record",
+      "source": {
+        "input": "path_parameters:item",
+        "record_member": "response:value[].id"
+      },
+      "basis": "ruling:M-DELTA-CATALOG-ITEM-ID",
+      "reason": "Microsoft's OneLake Delta metadata API page gives the list schemas and list tables calls as .../<ItemName or ItemID>/api/2.1/unity-catalog/...?catalog_name=<ItemName or ItemID> (https://learn.microsoft.com/fabric/onelake/table-apis/delta-table-apis-overview, read on 2026-12-07): the catalog name is the data item, named the same way as in the path. The item in the path is the record selected for path_parameters:item from the items list (fabric/343), so the catalog name is that record's id. The samples page shows the other form, the item's name with its type (testlh.Lakehouse, https://learn.microsoft.com/fabric/onelake/table-apis/delta-table-apis-get-started), which would have to be composed and is not used."
     },
     {
       "member": "query_parameters:schema_name",
