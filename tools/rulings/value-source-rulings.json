@@ -5660,6 +5660,70 @@
         }
       ],
       "reason": "Live testing of creating a file in an item (onelake/61) answered 404 ArtifactNotFound, \"Artifact '<id>' is not found in workspace\", for the Power BI types (Dashboard, PaginatedReport, Report, SemanticModel), and 400 OperationNotAllowedOnThePath, \"Request not allowed for the folder 'Files' under '<type>' artifact as per the policy\", for GraphQuerySet, Map, Notebook, UserDataFunction, Plan and DeploymentPlan. Their Tables folder is refused as well: 400 OperationNotAllowedOnThePath for the folder 'Tables' (GraphQuerySet, Map, Notebook, UserDataFunction, DeploymentPlan) and 400 \"PUT call is not allowed on Tables path\" (Plan) (see RR-ONELAKE-TABLES-64-ITEM-TYPES). No file can exist in items of these types, so they are not records this operation takes."
+    },
+    {
+      "id": "RR-ONELAKE-TABLES-63-ITEM-TYPES",
+      "operation": "onelake/63",
+      "member": "path_parameters:item",
+      "excludes": [
+        {
+          "member": "response:value[].type",
+          "values": [
+            "AnomalyDetector",
+            "AppBackend",
+            "AzureDatabricksStorage",
+            "Dashboard",
+            "DataPipeline",
+            "Dataflow",
+            "DigitalTwinBuilder",
+            "GraphModel",
+            "GraphQLApi",
+            "GraphQuerySet",
+            "Map",
+            "Notebook",
+            "PaginatedReport",
+            "Report",
+            "SemanticModel",
+            "UserDataFunction",
+            "Plan",
+            "CustomStreamConnector",
+            "DeploymentPlan"
+          ]
+        }
+      ],
+      "reason": "onelake/63 reads a table's metadata through the OneLake table API. Its table is selected from the tables list (onelake/64), whose lookup the service refuses for these item types (ruling RR-ONELAKE-TABLES-64-ITEM-TYPES), so no table can be selected in items of these types and they are not records this operation takes. Items of type AppBackend, AzureDatabricksStorage, DataPipeline, Dataflow, DigitalTwinBuilder, GraphModel, GraphQuerySet, Map, Notebook, UserDataFunction, CustomStreamConnector and DeploymentPlan may hold no tables: live testing answered 400 OperationNotAllowedOnThePath, \"Request not allowed for the folder 'Tables' under '<type>' artifact as per the policy\", on the table calls and on a write to their Tables folder. Items of type AnomalyDetector, GraphQLApi and Plan have no schema: the schemas list (onelake/62) returns none for them, and a write to their Tables folder answers 400, \"PUT call is not allowed on Tables path\". Power BI items (Dashboard, PaginatedReport, Report, SemanticModel) are not reachable through the OneLake table API: live testing answered 404 NotFound, \"Artifact '<id>' is not found in workspace\". No tenant data is recorded."
+    },
+    {
+      "id": "RR-ONELAKE-TABLES-66-ITEM-TYPES",
+      "operation": "onelake/66",
+      "member": "path_parameters:item",
+      "excludes": [
+        {
+          "member": "response:value[].type",
+          "values": [
+            "AnomalyDetector",
+            "AppBackend",
+            "AzureDatabricksStorage",
+            "Dashboard",
+            "DataPipeline",
+            "Dataflow",
+            "DigitalTwinBuilder",
+            "GraphModel",
+            "GraphQLApi",
+            "GraphQuerySet",
+            "Map",
+            "Notebook",
+            "PaginatedReport",
+            "Report",
+            "SemanticModel",
+            "UserDataFunction",
+            "Plan",
+            "CustomStreamConnector",
+            "DeploymentPlan"
+          ]
+        }
+      ],
+      "reason": "onelake/66 checks that a table exists through the OneLake table API. Its table is selected from the tables list (onelake/64), whose lookup the service refuses for these item types (ruling RR-ONELAKE-TABLES-64-ITEM-TYPES), so no table can be selected in items of these types and they are not records this operation takes. Items of type AppBackend, AzureDatabricksStorage, DataPipeline, Dataflow, DigitalTwinBuilder, GraphModel, GraphQuerySet, Map, Notebook, UserDataFunction, CustomStreamConnector and DeploymentPlan may hold no tables: live testing answered 400 OperationNotAllowedOnThePath, \"Request not allowed for the folder 'Tables' under '<type>' artifact as per the policy\", on the table calls and on a write to their Tables folder. Items of type AnomalyDetector, GraphQLApi and Plan have no schema: the schemas list (onelake/62) returns none for them, and a write to their Tables folder answers 400, \"PUT call is not allowed on Tables path\". Power BI items (Dashboard, PaginatedReport, Report, SemanticModel) are not reachable through the OneLake table API: live testing answered 404 NotFound, \"Artifact '<id>' is not found in workspace\". No tenant data is recorded."
     }
   ],
   "sign_in_names": [
@@ -43763,18 +43827,6 @@
       "member": "path_parameters:item",
       "held_by": [
         {
-          "operation": "fabric/115",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
           "operation": "fabric/122",
           "records": "response:value[]",
           "identity": "response:value[].id",
@@ -43787,115 +43839,7 @@
           ]
         },
         {
-          "operation": "fabric/147",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
-          "operation": "fabric/158",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
           "operation": "fabric/167",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
-          "operation": "fabric/182",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
-          "operation": "fabric/199",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
-          "operation": "fabric/214",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
-          "operation": "fabric/236",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
-          "operation": "fabric/319",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
-          "operation": "fabric/329",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
-          "operation": "fabric/336",
           "records": "response:value[]",
           "identity": "response:value[].id",
           "name": "response:value[].displayName",
@@ -43920,18 +43864,6 @@
         },
         {
           "operation": "fabric/403",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
-          "operation": "fabric/432",
           "records": "response:value[]",
           "identity": "response:value[].id",
           "name": "response:value[].displayName",
@@ -43979,55 +43911,7 @@
           ]
         },
         {
-          "operation": "fabric/508",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
-          "operation": "fabric/555",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
           "operation": "fabric/559",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
-          "operation": "fabric/567",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
-          "operation": "fabric/580",
           "records": "response:value[]",
           "identity": "response:value[].id",
           "name": "response:value[].displayName",
@@ -44049,57 +43933,9 @@
               "from_producer": "path_parameters:workspaceId"
             }
           ]
-        },
-        {
-          "operation": "fabric/637",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
-          "operation": "fabric/712",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
-          "operation": "fabric/765",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
-          "operation": "fabric/774",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
         }
       ],
-      "reason": "onelake/63 path_parameters:item takes a Fabric item of the workspace in path_parameters:workspace from the workspace's items list (fabric/343). Ruling R-ITEM states that the type-specific item collections list subsets of fabric/343. Each of these typed lists returns, for the workspace it is read in, records with exactly fabric/343's item members (the same id, displayName, type with the same value list, enum 8, and workspaceId): fabric/115 (Items_ListAnomalyDetectors), fabric/122 (Items_ListApacheAirflowJobs), fabric/147 (Items_ListAppBackends), fabric/158 (Items_ListAzureDatabricksStorages), fabric/167 (Items_ListCopyJobs), fabric/182 (Items_ListDashboards), fabric/199 (Items_ListDataPipelines), fabric/214 (Items_ListDataflows), fabric/236 (Items_ListDigitalTwinBuilders), fabric/319 (Items_ListGraphModels), fabric/329 (Items_ListGraphQLApis), fabric/336 (Items_ListGraphQuerySets), fabric/385 (Items_ListKQLDashboards), fabric/403 (Items_ListKQLQuerysets), fabric/432 (Items_ListMaps), fabric/468 (Items_ListMirroredWarehouses), fabric/474 (Items_ListMLModels), fabric/489 (Items_ListMountedDataFactories), fabric/508 (Items_ListNotebooks), fabric/555 (Items_ListPaginatedReports), fabric/559 (Items_ListReflexes), fabric/567 (Items_ListReports), fabric/580 (Items_ListSemanticModels), fabric/628 (Items_ListSQLEndpoints), fabric/637 (Items_ListUserDataFunctions), fabric/712 (Items_ListPlans), fabric/765 (Items_ListCustomStreamConnectors), fabric/774 (Items_ListDeploymentPlans). Where a plan already selected items of one type from one of these lists in the workspace that path_parameters:workspace names, onelake/63 takes those records instead of reading fabric/343 again, so the item used is the one the person saw. The datamarts list (fabric/705) is not a holder: it is retired, and datamarts are replaced by warehouses."
+      "reason": "onelake/63 path_parameters:item takes a Fabric item of the workspace in path_parameters:workspace from the workspace's items list (fabric/343). Ruling R-ITEM states that the type-specific item collections list subsets of fabric/343. Each of these typed lists returns, for the workspace it is read in, records with exactly fabric/343's item members (the same id, displayName, type with the same value list, enum 8, and workspaceId): fabric/122 (Items_ListApacheAirflowJobs), fabric/167 (Items_ListCopyJobs), fabric/385 (Items_ListKQLDashboards), fabric/403 (Items_ListKQLQuerysets), fabric/468 (Items_ListMirroredWarehouses), fabric/474 (Items_ListMLModels), fabric/489 (Items_ListMountedDataFactories), fabric/559 (Items_ListReflexes), fabric/628 (Items_ListSQLEndpoints). Where a plan already selected items of one type from one of these lists in the workspace that path_parameters:workspace names, onelake/63 takes those records instead of reading fabric/343 again, so the item used is the one the person saw. The datamarts list (fabric/705) is not a holder: it is retired, and datamarts are replaced by warehouses. The lists of fabric/115, fabric/147, fabric/158, fabric/182, fabric/199, fabric/214, fabric/236, fabric/319, fabric/329, fabric/336, fabric/432, fabric/508, fabric/555, fabric/567, fabric/580, fabric/637, fabric/712, fabric/765, fabric/774 are not holders: this input excludes their item types (AnomalyDetector, AppBackend, AzureDatabricksStorage, Dashboard, DataPipeline, Dataflow, DigitalTwinBuilder, GraphModel, GraphQLApi, GraphQuerySet, Map, Notebook, PaginatedReport, Report, SemanticModel, UserDataFunction, Plan, CustomStreamConnector, DeploymentPlan; ruling RR-ONELAKE-TABLES-63-ITEM-TYPES)."
     },
     {
       "id": "HR-TYPED-ITEMS-ONELAKE-64-ITEM",
@@ -44339,18 +44175,6 @@
       "member": "path_parameters:item",
       "held_by": [
         {
-          "operation": "fabric/115",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
           "operation": "fabric/122",
           "records": "response:value[]",
           "identity": "response:value[].id",
@@ -44363,115 +44187,7 @@
           ]
         },
         {
-          "operation": "fabric/147",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
-          "operation": "fabric/158",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
           "operation": "fabric/167",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
-          "operation": "fabric/182",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
-          "operation": "fabric/199",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
-          "operation": "fabric/214",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
-          "operation": "fabric/236",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
-          "operation": "fabric/319",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
-          "operation": "fabric/329",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
-          "operation": "fabric/336",
           "records": "response:value[]",
           "identity": "response:value[].id",
           "name": "response:value[].displayName",
@@ -44496,18 +44212,6 @@
         },
         {
           "operation": "fabric/403",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
-          "operation": "fabric/432",
           "records": "response:value[]",
           "identity": "response:value[].id",
           "name": "response:value[].displayName",
@@ -44555,55 +44259,7 @@
           ]
         },
         {
-          "operation": "fabric/508",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
-          "operation": "fabric/555",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
           "operation": "fabric/559",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
-          "operation": "fabric/567",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
-          "operation": "fabric/580",
           "records": "response:value[]",
           "identity": "response:value[].id",
           "name": "response:value[].displayName",
@@ -44625,57 +44281,9 @@
               "from_producer": "path_parameters:workspaceId"
             }
           ]
-        },
-        {
-          "operation": "fabric/637",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
-          "operation": "fabric/712",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
-          "operation": "fabric/765",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
-        },
-        {
-          "operation": "fabric/774",
-          "records": "response:value[]",
-          "identity": "response:value[].id",
-          "name": "response:value[].displayName",
-          "context": [
-            {
-              "input": "path_parameters:workspace",
-              "from_producer": "path_parameters:workspaceId"
-            }
-          ]
         }
       ],
-      "reason": "onelake/66 path_parameters:item takes a Fabric item of the workspace in path_parameters:workspace from the workspace's items list (fabric/343). Ruling R-ITEM states that the type-specific item collections list subsets of fabric/343. Each of these typed lists returns, for the workspace it is read in, records with exactly fabric/343's item members (the same id, displayName, type with the same value list, enum 8, and workspaceId): fabric/115 (Items_ListAnomalyDetectors), fabric/122 (Items_ListApacheAirflowJobs), fabric/147 (Items_ListAppBackends), fabric/158 (Items_ListAzureDatabricksStorages), fabric/167 (Items_ListCopyJobs), fabric/182 (Items_ListDashboards), fabric/199 (Items_ListDataPipelines), fabric/214 (Items_ListDataflows), fabric/236 (Items_ListDigitalTwinBuilders), fabric/319 (Items_ListGraphModels), fabric/329 (Items_ListGraphQLApis), fabric/336 (Items_ListGraphQuerySets), fabric/385 (Items_ListKQLDashboards), fabric/403 (Items_ListKQLQuerysets), fabric/432 (Items_ListMaps), fabric/468 (Items_ListMirroredWarehouses), fabric/474 (Items_ListMLModels), fabric/489 (Items_ListMountedDataFactories), fabric/508 (Items_ListNotebooks), fabric/555 (Items_ListPaginatedReports), fabric/559 (Items_ListReflexes), fabric/567 (Items_ListReports), fabric/580 (Items_ListSemanticModels), fabric/628 (Items_ListSQLEndpoints), fabric/637 (Items_ListUserDataFunctions), fabric/712 (Items_ListPlans), fabric/765 (Items_ListCustomStreamConnectors), fabric/774 (Items_ListDeploymentPlans). Where a plan already selected items of one type from one of these lists in the workspace that path_parameters:workspace names, onelake/66 takes those records instead of reading fabric/343 again, so the item used is the one the person saw. The datamarts list (fabric/705) is not a holder: it is retired, and datamarts are replaced by warehouses."
+      "reason": "onelake/66 path_parameters:item takes a Fabric item of the workspace in path_parameters:workspace from the workspace's items list (fabric/343). Ruling R-ITEM states that the type-specific item collections list subsets of fabric/343. Each of these typed lists returns, for the workspace it is read in, records with exactly fabric/343's item members (the same id, displayName, type with the same value list, enum 8, and workspaceId): fabric/122 (Items_ListApacheAirflowJobs), fabric/167 (Items_ListCopyJobs), fabric/385 (Items_ListKQLDashboards), fabric/403 (Items_ListKQLQuerysets), fabric/468 (Items_ListMirroredWarehouses), fabric/474 (Items_ListMLModels), fabric/489 (Items_ListMountedDataFactories), fabric/559 (Items_ListReflexes), fabric/628 (Items_ListSQLEndpoints). Where a plan already selected items of one type from one of these lists in the workspace that path_parameters:workspace names, onelake/66 takes those records instead of reading fabric/343 again, so the item used is the one the person saw. The datamarts list (fabric/705) is not a holder: it is retired, and datamarts are replaced by warehouses. The lists of fabric/115, fabric/147, fabric/158, fabric/182, fabric/199, fabric/214, fabric/236, fabric/319, fabric/329, fabric/336, fabric/432, fabric/508, fabric/555, fabric/567, fabric/580, fabric/637, fabric/712, fabric/765, fabric/774 are not holders: this input excludes their item types (AnomalyDetector, AppBackend, AzureDatabricksStorage, Dashboard, DataPipeline, Dataflow, DigitalTwinBuilder, GraphModel, GraphQLApi, GraphQuerySet, Map, Notebook, PaginatedReport, Report, SemanticModel, UserDataFunction, Plan, CustomStreamConnector, DeploymentPlan; ruling RR-ONELAKE-TABLES-66-ITEM-TYPES)."
     },
     {
       "id": "HR-TYPED-ITEMS-ONELAKE-80-ITEMID",
