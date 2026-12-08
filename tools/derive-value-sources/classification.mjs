@@ -33,6 +33,7 @@ export function fromRuling(row, context, input, options = {}) {
     if (row.source?.match) source.match = copy(row.source.match);
     if (row.scope_limitation) source.scope_limitation = row.scope_limitation;
     if (row.handed_over_by) source.handed_over_by = copy(row.handed_over_by);
+    if (row.source?.composed) source.composed = copy(row.source.composed);
     return { kind: recordKind("record_identity"), source, basis, reason };
   }
   if (row.kind === recordKind("record_same_record")) {

@@ -482,10 +482,49 @@
     {
       "member": "path_parameters:table",
       "required": true,
-      "kind": "gap",
-      "gap": "composed-identity",
+      "kind": "identity",
+      "source": {
+        "operation": "onelake/64",
+        "collection": "/delta/{workspace}/{item}/api/2.1/unity-catalog/tables",
+        "scope": "caller",
+        "records": "response:tables[]",
+        "identity": "response:tables[].name",
+        "name": "response:tables[].name",
+        "match_on": [
+          "response:tables[].name",
+          "response:tables[].catalog_name",
+          "response:tables[].schema_name",
+          "response:tables[].table_type",
+          "response:tables[].storage_location",
+          "response:tables[].owner",
+          "response:tables[].created_by",
+          "response:tables[].updated_by"
+        ],
+        "paging": {
+          "by": "first-page-only",
+          "next": "response:next_page_token"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspace",
+            "from": "path_parameters:workspace"
+          },
+          {
+            "input": "path_parameters:item",
+            "from": "path_parameters:item"
+          }
+        ],
+        "composed": {
+          "parts": [
+            "response:tables[].catalog_name",
+            "response:tables[].schema_name",
+            "response:tables[].name"
+          ],
+          "separator": "."
+        }
+      },
       "basis": "ruling:C-DELTA-TABLE",
-      "reason": "A Unity Catalog table is addressed by its full name (catalog.schema.table). The tables list returns the three parts separately and no single member holds the full name, so the value is composed rather than copied."
+      "reason": "A Unity Catalog table is addressed by its full name, catalog.schema.table. The tables list of the same workspace and item (onelake/64) returns the three parts separately as catalog_name, schema_name and name, so the value sent is composed from the selected table record's catalog_name, schema_name and name, joined by '.'. Live testing: the bare table name and schema.table are refused with HTTP 400 InvalidTableNameFormat, \"Expected 'dataItemName.schemaName.tableName'\"; <catalog_name>.<schema>.<table> is answered 200. Microsoft's samples page sends the same three-part form (https://learn.microsoft.com/fabric/onelake/table-apis/delta-table-apis-get-started)."
     }
   ]
 }

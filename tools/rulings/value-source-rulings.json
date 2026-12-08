@@ -720,9 +720,22 @@
       "id": "C-DELTA-TABLE",
       "collection": "onelake.table.fabric.microsoft.com|/delta/{}/{}/api/2.1/unity-catalog/tables",
       "parameter": "table",
-      "kind": "gap",
-      "gap": "composed-identity",
-      "reason": "A Unity Catalog table is addressed by its full name (catalog.schema.table). The tables list returns the three parts separately and no single member holds the full name, so the value is composed rather than copied."
+      "kind": "identity",
+      "source": {
+        "operation": "onelake/64",
+        "records": "tables",
+        "identity": "name",
+        "name": "name",
+        "composed": {
+          "parts": [
+            "response:tables[].catalog_name",
+            "response:tables[].schema_name",
+            "response:tables[].name"
+          ],
+          "separator": "."
+        }
+      },
+      "reason": "A Unity Catalog table is addressed by its full name, catalog.schema.table. The tables list of the same workspace and item (onelake/64) returns the three parts separately as catalog_name, schema_name and name, so the value sent is composed from the selected table record's catalog_name, schema_name and name, joined by '.'. Live testing: the bare table name and schema.table are refused with HTTP 400 InvalidTableNameFormat, \"Expected 'dataItemName.schemaName.tableName'\"; <catalog_name>.<schema>.<table> is answered 200. Microsoft's samples page sends the same three-part form (https://learn.microsoft.com/fabric/onelake/table-apis/delta-table-apis-get-started)."
     },
     {
       "id": "C-ICEBERG-PREFIX",

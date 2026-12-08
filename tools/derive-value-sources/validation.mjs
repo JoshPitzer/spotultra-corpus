@@ -159,6 +159,7 @@ export function check(corpus, rulings, documents, manifest) {
         const supplierDocument = documents.get(record.source.operation);
         if (!(supplierDocument?.lists ?? []).some((l) => l.records === record.source.records)) problem(key, record.member, "list_entry_missing");
         for (const entry of record.source.held_by ?? []) checkHeld(corpus, documents, key, op, record, entry, manifest, problem);
+        if (record.source.composed !== undefined) checkComposed(corpus, key, record, manifest, problem);
       }
       if (record.encoded !== undefined) {
         const sibling = document.members.find((other) => other.member === record.encoded.when.member);
@@ -449,6 +450,24 @@ function checkHeld(corpus, documents, key, op, record, entry, manifest, problem)
   if (entry.context?.length === 0) problem(key, record.member, "held_context_empty", entry.operation);
   const ruling = rulingById(entry.basis);
   if (!ruling || entry.reason !== ruling.reason) problem(key, record.member, "held_basis_invalid", entry.basis);
+}
+
+// composed names the members of the selected record whose values, joined by the separator, are
+// the value sent: at least two parts, each a member of the source's records, and a non-empty separator.
+function checkComposed(corpus, key, record, manifest, problem) {
+  const composed = record.source.composed;
+  const allowed = shapeKeys(manifest.objects.composed_identity);
+  for (const k of Object.keys(composed ?? {})) if (!allowed.has(k)) problem(key, record.member, "composed_key_unknown", k);
+  if (typeof composed?.separator !== "string" || composed.separator.length === 0) problem(key, record.member, "composed_separator_invalid", composed?.separator);
+  const parts = Array.isArray(composed?.parts) ? composed.parts : [];
+  if (parts.length < 2) problem(key, record.member, "composed_parts_too_few", parts.length);
+  const supplier = corpus.operations.get(record.source.operation);
+  const records = supplier && recordsFromPath(supplier.contract, record.source.records);
+  for (const part of parts) {
+    if (typeof part !== "string" || !records || !part.startsWith(records.prefix) || !recordMember(records, part.slice(records.prefix.length))) {
+      problem(key, record.member, "composed_part_missing", part);
+    }
+  }
 }
 
 const consumerInputsOf = (document) => new Set(document.members.map((m) => m.member));
