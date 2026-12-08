@@ -3,6 +3,34 @@
   "plane": "Fabric",
   "spotultra_id": "826",
   "rules": "value-source-rules.json",
+  "choices": [
+    {
+      "at": "body:",
+      "choose": "exactly_one",
+      "applies": "always",
+      "selected_by": {
+        "member": "body:mode",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "All",
+          "members": [],
+          "required": []
+        },
+        {
+          "value": "Selective",
+          "members": [
+            "body:items[].id"
+          ],
+          "required": [
+            "body:items[].id"
+          ]
+        }
+      ],
+      "basis": "contract:discriminators"
+    }
+  ],
   "members": [
     {
       "member": "path_parameters:workspaceId",
@@ -32,6 +60,15 @@
         ]
       },
       "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "body:mode",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 397
+      },
+      "basis": "rule:enum-ref"
     },
     {
       "member": "body:items[].id",
@@ -464,15 +501,6 @@
         "basis": "ruling:RR-BULK-EXPORT-UNSUPPORTED-TYPES",
         "reason": "The item list (fabric/343) returns dashboards (type Dashboard) and the SQL analytics endpoints of lakehouses (type SQLEndpoint) as items of the workspace. In online testing of a selective bulk export through this operation, the service refused an item of each of these types: it answered HTTP 400 with the error code OperationNotSupportedForItem, although the request carried that item's correct id. Their definitions are not exported through this operation, so they are not records this operation takes."
       }
-    },
-    {
-      "member": "body:mode",
-      "required": true,
-      "kind": "fixed_values",
-      "source": {
-        "enum_ref": 397
-      },
-      "basis": "rule:enum-ref"
     }
   ]
 }

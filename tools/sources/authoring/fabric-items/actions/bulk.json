@@ -450,6 +450,35 @@
       "required": [
         "mode"
       ],
+      "discriminator": "mode",
+      "properties": {
+        "mode": {
+          "description": "The mode for bulk export item definitions operation",
+          "$ref": "#/definitions/platform.BulkExportItemDefinitionsMode"
+        }
+      }
+    },
+    "platform.BulkExportAllItemDefinitionsRequest": {
+      "description": "Bulk export item definitions request payload for mode All: every supported item is exported, and no items are listed.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/platform.BulkExportItemDefinitionsRequest"
+        }
+      ],
+      "x-ms-discriminator-value": "All"
+    },
+    "platform.BulkExportSelectiveItemDefinitionsRequest": {
+      "description": "Bulk export item definitions request payload for mode Selective: the items to export must be listed. The service refuses a Selective request without items with HTTP 400 InvalidInput, \"Requested items must be specified on selective mode.\", as seen in online testing.",
+      "type": "object",
+      "required": [
+        "items"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/platform.BulkExportItemDefinitionsRequest"
+        }
+      ],
       "properties": {
         "items": {
           "type": "array",
@@ -457,12 +486,9 @@
           "items": {
             "$ref": "#/definitions/platform.ExportItemIdentifier"
           }
-        },
-        "mode": {
-          "description": "The mode for bulk export item definitions operation",
-          "$ref": "#/definitions/platform.BulkExportItemDefinitionsMode"
         }
-      }
+      },
+      "x-ms-discriminator-value": "Selective"
     },
     "platform.ExportItemIdentifier": {
       "description": "The item identifier.",
