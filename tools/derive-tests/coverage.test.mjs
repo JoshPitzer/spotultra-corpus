@@ -60,7 +60,7 @@ test("the declarations that rest on a ruling are counted, so one that covers a s
   const records = members.filter((entry) => entry.member.records !== undefined);
   const signIn = members.filter((entry) => entry.member.sign_in_name !== undefined);
   const lookups = members.filter((entry) => entry.member.lookup !== undefined);
-  assert.deepEqual(records.map((entry) => entry.id).sort(), ["fabric/348", "fabric/599", "fabric/87"]);
+  assert.deepEqual(records.map((entry) => entry.id).sort(), ["fabric/348", "fabric/599", "fabric/826", "fabric/87"]);
   assert.equal(signIn.length, 4);
   assert.ok(lookups.length >= 10 && signIn.length < lookups.length, `${signIn.length} of ${lookups.length} looked-up principals have a sign-in-name counterpart`);
   assert.ok(readdirSync(path.join(root, "enum")).length > 200);
