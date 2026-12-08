@@ -9,15 +9,9 @@ host: api.fabric.microsoft.com
 is_write: false
 document: use-cases
 ---
+
 # Fabric 705 — Items_ListDatamarts
 
-## 1. Inventorying a workspace's datamarts
+## 1. Moving to the operation that replaced it
 
-A workspace administrator lists all datamarts in a workspace to build an inventory of
-self-service data marts before a governance review.
-
-## 2. Finding a datamart's ID by name
-
-An automation script lists datamarts, filtered to a specific folder with `rootFolderId`, to
-resolve a datamart's ID from its display name before calling a downstream operation that
-requires the ID.
+Retired: Microsoft no longer supports datamarts. Since 2025-11-01 they cannot be reached from workspaces, and since 2025-06-01 creating one creates a Fabric Warehouse instead. Use fabric/657 (`Items_ListWarehouses`) instead.

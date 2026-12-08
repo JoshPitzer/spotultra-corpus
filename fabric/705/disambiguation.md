@@ -9,10 +9,14 @@ host: api.fabric.microsoft.com
 is_write: false
 document: disambiguation
 ---
+
 # Fabric 705 — Items_ListDatamarts
 
 ## Commonly confused with
 
-No sibling operation in the corpus is close enough to this one's exact method, path, and
-resource type to warrant a disambiguation entry beyond the datamart item family relationships
-already stated in what-it-does.md.
+### Fabric 657 — Items_ListWarehouses
+
+This operation is retired, and Fabric 657 replaces it.
+
+Choose Fabric 657 when: you need what this operation did.
+Choose this operation when: never; datamarts are no longer supported.
