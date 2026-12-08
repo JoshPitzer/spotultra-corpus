@@ -524,10 +524,26 @@
       "required": true,
       "kind": "runtime",
       "source": {
-        "handled_by": "lease"
+        "handled_by": "lease",
+        "produced_by": "onelake/27",
+        "returns": "header:x-ms-lease-id",
+        "context": [
+          {
+            "input": "path_parameters:workspaceGUID",
+            "from": "path_parameters:workspaceGUID"
+          },
+          {
+            "input": "path_parameters:itemGUID",
+            "from": "path_parameters:itemGUID"
+          },
+          {
+            "input": "path_parameters:itemRelativePath",
+            "from": "path_parameters:itemRelativePath"
+          }
+        ]
       },
-      "basis": "ruling:N-H-LEASE-ID",
-      "reason": "A lease id is an execution handle: proposed by the caller when acquiring a lease and returned by the lease operation, then presented on later calls. It is a newly produced execution value, not an identity of an existing resource."
+      "basis": "ruling:M-ONELAKE-LEASE-ID-ACQUIRED",
+      "reason": "Changing (onelake/29), releasing (onelake/30) and renewing (onelake/31) a blob's lease present the id of the active lease. That id is returned by the call that acquired the lease: onelake/27 Blob_AcquireLease declares the x-ms-lease-id header on its 201 answer (its operation-contract.json, response variant 201, headers), described in its spec copy as uniquely identifying the blob's lease. It is a newly produced execution value, as ruling N-H-LEASE-ID says for every lease id, taken here from the acquire call on the same blob."
     },
     {
       "member": "header_parameters:x-ms-proposed-lease-id",
