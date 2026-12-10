@@ -62,6 +62,30 @@ connection:
   discovery_deleted: "Discovery model {model} deleted from the workspace; its definition stays under the connection"
   next_added: "`spotultra connection` lists stored connections; {name} now has this connection in {mapping}"
   next_discovered: "`spotultra catalog` for the next step; the profile is the schema and values as this connection sees them; run this again to refresh it"
+  identity_missing: >-
+    connection {connection} ({name}) signs in with credential type {credential}, the identity of the workspace that uses it, and workspace {workspace}
+    ({id}) has no workspace identity, so nothing was deployed. Tell the human and ask which they want: another connection that reaches the data source
+    (`spotultra connections --tenant` lists each one's credential type; record it with `spotultra connection add <connection-guid> --data-source <data
+    source>`, and unrecord this one with `spotultra connection remove {connection}`), or a workspace identity for workspace {workspace}, which a workspace
+    admin creates in its Workspace settings, then run this command again
+  temporary_deleted: "{error}\nThe temporary {kind} model {model} this run deployed was deleted from workspace {workspace}; nothing of it is left in the tenant."
+  temporary_left: >-
+    {error}
+
+    The temporary {kind} model {model} this run deployed is still in workspace {workspace}: deleting it failed ({cause}). Running this command again once
+    the cause above is fixed deploys over that same model and deletes it when it is done; otherwise delete semantic model {model} from workspace
+    {workspace} in the Power BI service, or run `spotultra connection remove {connection}`, which deletes it and unrecords the connection
+  remove_unknown: "connection {connection} is neither stored in the catalog nor named in {mapping}, so nothing was changed; `spotultra connection` lists the stored connections"
+  removed_temporary: "temporary {kind} model {model} deleted from workspace {workspace}"
+  forgotten_temporary: "temporary {kind} model {model} was already gone from workspace {workspace}, so it is only forgotten"
+  pipeline_left: "the profiling pipeline {item} in workspace {workspace} was made for this connection and is left in place; delete it in the Fabric workspace when the human no longer needs it"
+  profile_left: "the profiling lakehouse {item} in workspace {workspace} keeps this connection's stored profile under {path} and is left in place; delete that folder in the lakehouse when the human no longer needs it"
+  shortcut_left: "the profiling lakehouse {item} in workspace {workspace} holds the shortcut {path}, which reaches this connection's storage, and is left in place; delete the shortcut in the lakehouse when the human no longer needs it"
+  next_removed: "`spotultra catalog` for the next step; {mapping}; {folder}"
+  removed_mapped: "{names} no longer list this connection in {mapping}"
+  removed_unmapped: "no data source listed this connection in {mapping}"
+  removed_folder: "its folder {folder} is deleted"
+  removed_no_folder: "it had no folder in the catalog, so only {mapping} changed"
 workspace:
   match: "{name} {id}"
   several: "several workspaces are named {name}; pass the GUID of one:\n{matches}"

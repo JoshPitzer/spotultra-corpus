@@ -15,16 +15,19 @@ labels:
 # Slicer modes: the words report.yaml may write after the column, each mapped to Power BI's mode, or to a mapping with
 # the mode and the slicer objects that word adds (written like styles.yaml objects, slots included), or to a mapping
 # with `visual`, a Power BI slicer visual of its own, its `objects` and its `container`; the default when no word is
-# written, and the default for a date or time column. `tiles` is Power BI's button slicer: one tile for each value,
-# filled, outlined and lettered from the theme's colours, the selected tile in the accent colour. A template made from
-# an example image keeps each slicer's reviewed mode and layout on its own layout slot, including multiple tile rows.
+# written, and the default for a date or time column. `dropdown` lets a plain click pick several values
+# (`singleSelect: false` turns off Power BI's "Multi-select with CTRL"); `list` is kept as a word for older report.yaml
+# files and writes the same multi-select dropdown; `between` is a date or number range without the slider.
+# `tiles` is Power BI's button slicer: one tile for each value, filled, outlined and lettered from the theme's colours,
+# the selected tile in the accent colour. A template made from an example image keeps each slicer's reviewed mode and
+# layout on its own layout slot, including multiple tile rows.
 slicers:
   default: dropdown
   date: between
   modes:
-    between: Between
-    dropdown: Dropdown
-    list: Basic
+    between: {mode: Between, objects: {slider: [{properties: {show: false}}]}}
+    dropdown: {mode: Dropdown, objects: {selection: [{properties: {singleSelect: false}}]}}
+    list: {mode: Dropdown, objects: {selection: [{properties: {singleSelect: false}}]}}
     tiles:
       visual: advancedSlicerVisual
       objects:

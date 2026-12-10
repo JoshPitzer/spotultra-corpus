@@ -9,6 +9,29 @@ Each entry is headed by its date (`## YYYY-MM-DD`), opens with one or two senten
 
 Changes outside the corpus content (tools, docs, repository files) are mentioned in the opening sentences only when they matter to someone reading the corpus.
 
+## 2026-12-10
+
+Changed the CLI data for slicer selections, multi-select dropdowns and connection choice, for the SpotUltra CLI branch `slicer-and-connection-fixes`. The default report template's `dropdown` and `list` slicers became plain-click multi-select dropdowns, and `between` slicers hide the slider. A slicer default is written as the slicer's own selection filter. When several tenant connections reach a data source, the CLI now asks the user which to add, showing each connection's credential type. `connection probe` and `connection discover` refuse a WorkspaceIdentity connection in a workspace that has no workspace identity, and a new `connection remove` unrecords a connection. 13 CLI files changed, 0 operations.
+
+- **Shape changes**:
+  - Slicer modes: `dropdown`, `list` and `between` change from a Power BI mode name to a mapping of `mode` and `objects`, in `cli/settings/report-templates/spotultra-default/rules.yaml` and in both mode tables of `cli/settings/preview/visual-catalog.yaml`. Templates could already map a mode this way, as `tiles` did.
+  - Slicer filter names: `cli/report/page.yaml` loses `ids.slicer_filter`, and `cli/report/visuals.yaml` loses `slicer.filter_name` and gains `filter_names.slicer` (`{prefix}_slicer`). `cli/formats/pbir.yaml` gains the property `filter`.
+  - `cli/exchange/layout.yaml` gains:
+    - `credential_types.workspace_identity`;
+    - the members `credential_details`, `credential_type` and `workspace_identity`;
+    - `credential` in `tenant_connections` and `catalog_report`;
+    - `result.left_items`;
+    - the action `remove`.
+  - A CLI that reads the removed keys, or that has no `connection remove`, needs the CLI branch, which must ship with this before it reaches installed copies.
+- **Value changes**:
+  - Slicer modes: `list` writes the same multi-select Dropdown as `dropdown` instead of Basic (`singleSelect: false`), and `between` writes `slider.show: false`. The preview catalog's three `list` slicers expect `native_mode` Dropdown.
+  - `cli/messages/core/report.yaml` gains two errors in its rules lists: `visuals.slicer_default`, for a default on a column or mode that cannot preselect values, and `visuals.slicer_default_sync`, for synced slicers that hold different defaults.
+  - Choosing a connection:
+    - `cli/catalog/next.yaml` `no_connection` no longer picks the ShareableCloud connection when several reach a source. It lists them with their name, connectivity and credential type and asks the user.
+    - `cli/exchange/instructions.yaml` `bind_several_match` tells the CLI to ask the user which connection to bind.
+  - Connection guidance and help: `cli/capabilities/sources/connect.yaml`, `cli/help/commands/connection.yaml` and `connections.yaml` describe the credential type, the WorkspaceIdentity refusal and `connection remove`. They also say that a failed probe or discover deletes its temporary model or says how to remove it.
+  - `cli/messages/sources.yaml` `connection` gains the messages for these: `identity_missing`, `temporary_deleted`, `temporary_left` and `remove_unknown`, plus the `remove` results `removed_temporary`, `forgotten_temporary`, `pipeline_left`, `profile_left`, `shortcut_left`, `next_removed`, `removed_mapped`, `removed_unmapped`, `removed_folder` and `removed_no_folder`.
+
 ## 2026-12-08
 
 Let a plan reuse records an earlier step already selected, and fixed inputs that stopped plans from running. Three new value-source forms carry this: a hand-over may return a member of every element of a returned array, an identity source may name the earlier lists that hold its records (`held_by`, 2,969 entries on 124 inputs), and an identity may be sent as several record members joined (`composed`). Live tests of every hold recorded which item types Microsoft refuses for an operation. 120 operations changed (57 Fabric, 63 OneLake), 1 retired; 149 files, among them `value-source-rules.json`, `index.json`, `fabric/826`'s contract and spec copy, the rulings and the generator.
