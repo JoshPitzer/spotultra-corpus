@@ -9,6 +9,17 @@ Each entry is headed by its date (`## YYYY-MM-DD`), opens with one or two senten
 
 Changes outside the corpus content (tools, docs, repository files) are mentioned in the opening sentences only when they matter to someone reading the corpus.
 
+## 2026-12-11
+
+Added `in-kind-lists.json` at the corpus root: 2 groups with 3 reads that join a list on one plane to the list on another plane returning the same records, across 4 operations and 1 new file. Spotultra MCP already reads this optional file, but no corpus commit had one, so `spotultra_status` reported `in_kind: absent`; it now reports `available`. `docs/compatibility.md` now describes the file.
+
+- **Shape changes**: None. The file follows the `kin` shapes the MCP already defines in `packages/server-core/config/sources/shape.json`.
+- **Value changes**:
+  - `capacities`: a read of power-bi/75 (Power BI Get Capacities) also reads fabric/1 (Fabric List Capacities) and merges by capacity `id`. It maps `displayName`, `sku` and `region`, and `state` only for `Active`. There is no join in the other direction, because Power BI also returns capacities where the user's access right is `None`.
+  - `deployment-pipelines`: fabric/27 and power-bi/252 each read the other and merge by pipeline `id`, mapping `displayName` and `description`.
+  - No join declares `writes`, so a write is withheld from any record found only through the other list.
+  - Left out because Microsoft Learn does not state that the IDs match, and a false match would duplicate every record: gateway connections (power-bi/123 and fabric/15) and semantic models (power-bi/160 and fabric/580). Also left out: workspaces, gateways, reports, dashboards, dataflows, the admin lists and the role lists.
+
 ## 2026-12-10
 
 Changed the CLI data for slicer selections, multi-select dropdowns and connection choice, for the SpotUltra CLI branch `slicer-and-connection-fixes`. The default report template's `dropdown` and `list` slicers became plain-click multi-select dropdowns, and `between` slicers hide the slider. A slicer default is written as the slicer's own selection filter. When several tenant connections reach a data source, the CLI now asks the user which to add, showing each connection's credential type. `connection probe` and `connection discover` refuse a WorkspaceIdentity connection in a workspace that has no workspace identity, and a new `connection remove` unrecords a connection. 13 CLI files changed, 0 operations.
