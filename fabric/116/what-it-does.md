@@ -37,3 +37,5 @@ This operation is scoped to one named workspace, not tenant-wide: it creates the
 ## Limitations
 
 The AnomalyDetector item type is currently in Preview. The workspace targeted by the create must be on a supported Fabric capacity, or the create fails. A 429 response (rate limit exceeded) includes a `Retry-After` header stating how long to wait before retrying. The operation can complete synchronously (201) or asynchronously as a long-running operation (202); no other rate-limit or pagination behavior is stated.
+
+Deprecated: Microsoft is retiring Fabric Anomaly Detection. It is deprecated from December 2026 and will be retired in January 2027; Microsoft gives no exact day. There is no replacement operation.

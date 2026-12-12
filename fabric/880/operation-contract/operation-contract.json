@@ -1,0 +1,143 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "880",
+  "operation": "Items_List_Assets_(beta)",
+  "method": "GET",
+  "path": "/v1/workspaces/{workspaceId}/shareSubscriptions/{shareSubscriptionId}/assets",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "shareSubscriptionId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "query_parameters": {
+    "members": [
+      {
+        "name": "beta",
+        "type": "boolean",
+        "required": true
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "value",
+            "type": "array",
+            "always_present": true,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "item.referenceType",
+                  "type": "string",
+                  "always_present": true,
+                  "enum_ref": 52
+                },
+                {
+                  "name": "displayName",
+                  "type": "string",
+                  "always_present": true
+                },
+                {
+                  "name": "itemType",
+                  "type": "string",
+                  "always_present": true,
+                  "enum_ref": 8
+                },
+                {
+                  "name": "addedDateTime",
+                  "type": "string",
+                  "always_present": true
+                },
+                {
+                  "name": "item.itemId",
+                  "type": "string",
+                  "always_present": false,
+                  "format": "uuid"
+                },
+                {
+                  "name": "item.workspaceId",
+                  "type": "string",
+                  "always_present": false,
+                  "format": "uuid"
+                },
+                {
+                  "name": "item.variableReference",
+                  "type": "string",
+                  "always_present": false
+                }
+              ]
+            }
+          },
+          {
+            "name": "continuationToken",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "continuationUri",
+            "type": "string",
+            "always_present": false
+          }
+        ],
+        "discriminators": [
+          {
+            "path": "value[].item.referenceType",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "ById",
+                "members": [
+                  "value[].item.itemId",
+                  "value[].item.workspaceId"
+                ],
+                "required": [
+                  "value[].item.itemId",
+                  "value[].item.workspaceId"
+                ]
+              },
+              {
+                "value": "ByVariable",
+                "members": [
+                  "value[].item.variableReference"
+                ],
+                "required": [
+                  "value[].item.variableReference"
+                ]
+              }
+            ]
+          }
+        ],
+        "pagination": {
+          "collection_path": "value",
+          "continuation_uri_path": "continuationUri",
+          "continuation_token_path": "continuationToken",
+          "token_query_parameter": "continuationToken"
+        }
+      }
+    ]
+  }
+}

@@ -1426,6 +1426,22 @@
       "kind": "gap",
       "gap": "no-list-in-corpus",
       "reason": "The source says to 'Use the id value from the Search Feedback (beta) results, exactly as returned'; that search (fabric/820) is a POST, and identities are taken only from GET lists, so no corpus list supplies the feedback id."
+    },
+    {
+      "id": "C-PLAYBOOK-SECTION-ROLE-ASSIGNMENTS",
+      "collection": "api.fabric.microsoft.com|/v1/workspaces/{}/playbooks/{}/sections/roleassignments",
+      "parameter": "sectionPath",
+      "kind": "person",
+      "existing": "playbook-section-path",
+      "reason": "The value names an existing section of the playbook by its path: 'The complete logical section path rooted at the Playbook display name. The value can contain slash-separated segments and matches to the end of the route' (the Playbook spec copy, SectionRoleAssignments operations). No corpus operation lists a playbook's sections: the playbooks list and read (fabric/866, fabric/867) return only item members, and the definition (fabric/899) returns definition parts, not section records. The person states the path exactly."
+    },
+    {
+      "id": "C-PLAYBOOK-SECTION-CONTEXT",
+      "collection": "api.fabric.microsoft.com|/v1/workspaces/{}/playbooks/{}/sections",
+      "parameter": "path",
+      "kind": "person",
+      "existing": "playbook-context-path",
+      "reason": "The value names an existing context of the playbook by its path: 'The complete logical path to the context, rooted at the Playbook display name. It includes the section, context root, group, and context name, is case-sensitive, and can contain slash-separated segments' (the Playbook spec copy, Contexts_UpdateContext). No corpus operation lists a playbook's sections or contexts: the playbooks list and read (fabric/866, fabric/867) return only item members, and the definition (fabric/899) returns definition parts, not context records. The person states the path exactly."
     }
   ],
   "members": [
@@ -3038,6 +3054,65 @@
         "record_member": "response:value[].id"
       },
       "reason": "Microsoft's OneLake Delta metadata API page gives the list schemas and list tables calls as .../<ItemName or ItemID>/api/2.1/unity-catalog/...?catalog_name=<ItemName or ItemID> (https://learn.microsoft.com/fabric/onelake/table-apis/delta-table-apis-overview, read on 2026-12-07): the catalog name is the data item, named the same way as in the path. The item in the path is the record selected for path_parameters:item from the items list (fabric/343), so the catalog name is that record's id. The samples page shows the other form, the item's name with its type (testlh.Lakehouse, https://learn.microsoft.com/fabric/onelake/table-apis/delta-table-apis-get-started), which would have to be composed and is not used."
+    },
+    {
+      "id": "M-SHARE-PREVIEW-PRODUCER",
+      "operations": [
+        "fabric/859"
+      ],
+      "member_pattern": "^path_parameters:producer(TenantId|WorkspaceId|ShareId)$",
+      "kind": "person",
+      "existing": "producer-share",
+      "reason": "The share preview is called by a recipient ('The caller must be a recipient to whom the share is offered', the Share spec copy, Items_Preview_Share_(beta)) and names the producer's tenant, workspace and share ('The producer tenant ID.', 'The producer workspace ID.', 'The producer share ID.'). They belong to the producer's tenant and reach the recipient with the share's invitation; no operation in the recipient's tenant lists them, as for R-PROVIDER-TENANT and C-INVITATION. The person states each value exactly."
+    },
+    {
+      "id": "M-SHARE-POLICY-UPDATE-ID",
+      "operation": "fabric/912",
+      "members": [
+        "path_parameters:sharePolicyId",
+        "body:id"
+      ],
+      "kind": "gap",
+      "gap": "unselectable-identity",
+      "reason": "A share policy is listed by fabric/879 only by its id, its type and, for ShareExpiration, its expiration time (share.SharePolicy, share.ShareExpirationPolicy in the Share spec copy): no name a person could match. The body id 'must match the policy ID in the request path' (share.UpdateSharePolicyRequest). The bulk add (fabric/910) returns the added policies as an array, which hands over only to a list of identities, so no earlier call hands over the one policy this operation takes."
+    },
+    {
+      "id": "M-PLAYBOOK-SECTION-ROLE-PRINCIPAL",
+      "operations": [
+        "fabric/854",
+        "fabric/887"
+      ],
+      "member": "query_parameters:principalId",
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/868",
+        "identity": "principal.id",
+        "name": "principal.displayName",
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          },
+          {
+            "input": "path_parameters:playbookId",
+            "from": "path_parameters:playbookId"
+          },
+          {
+            "input": "path_parameters:sectionPath",
+            "from": "path_parameters:sectionPath"
+          }
+        ]
+      },
+      "reason": "fabric/854 'Removes the direct role assignment for the specified principal' and fabric/887 'Changes the role held by a principal that already has a direct assignment on the section' (the Playbook spec copy); principalId is 'The principal identifier.'. The principal is one with a direct assignment on the same section, which the section's role assignments list (fabric/868, 'Lists role assignments made directly on the section') returns with principal.id for the same workspace, playbook and section path. The name rule alone would take it from the deployment pipeline role assignments (fabric/35), another collection. Its route ends in the section path, so it reads the assignments that exist only inside that one section.",
+      "enclosing_record": true
+    },
+    {
+      "id": "M-PRINCIPAL-ACCESS-RECORDS-PRINCIPAL",
+      "operation": "fabric/862",
+      "member": "query_parameters:principalId",
+      "kind": "gap",
+      "gap": "external:microsoft-entra",
+      "reason": "The value is 'The object ID of the principal whose effective access is evaluated' and defaults to the caller's own (the item data access roles spec copy, OneLakeDataAccessSecurity_GetPrincipalAccessRecords): a Microsoft Entra object ID, which no corpus operation lists, and no sibling states the principal's type for a directory lookup. The name rule alone would take it from the deployment pipeline role assignments (fabric/35), another collection."
     }
   ],
   "choices": [
@@ -3472,6 +3547,18 @@
         }
       ],
       "reason": "A goal value note is created by power-bi/237, whose response returns the note's id; notes are otherwise enumerated only inside their goal value."
+    },
+    {
+      "id": "H-SHARE-POLICIES",
+      "collection": "api.fabric.microsoft.com|/v1/workspaces/{}/shares/{}/sharepolicies",
+      "parameter": "sharePolicyIds",
+      "handed_over_by": [
+        {
+          "operation": "fabric/910",
+          "returns": "response:value[].id"
+        }
+      ],
+      "reason": "Share policies are added by fabric/910 ('Adds one or more policies to the specified share. The service assigns an identifier to each policy.'), whose 200 response, also the result of its 202, is share.SharePolicies ('A list of share policies'): value[], each policy with its required id. The share's policies list (fabric/879) returns the same policies, but its records carry no name a person could match, so a policy is taken from what fabric/910 returned. The bulk remove takes a list of policy ids ('Removes one or more policies from the specified share by policy identifier'), so each returned element's id is one of its elements."
     }
   ],
   "condition_resources": [
@@ -4644,6 +4731,23 @@
       "kind": "gap",
       "gap": "external:microsoft-entra",
       "reason": "A service principal's appId is the application (client) id of the app registration it stands for. No operation in this corpus lists app registrations, so the value is only the exact id as the person states it."
+    },
+    {
+      "id": "CR-CAPACITY-AZURE-RESOURCE",
+      "member": "azureResourceId",
+      "operations": [
+        "fabric/1"
+      ],
+      "kind": "gap",
+      "gap": "external:azure-resource-manager",
+      "reason": "A capacity's azureResourceId is 'The fully qualified Azure Resource Manager identifier of the Microsoft.Fabric/capacities resource corresponding to this capacity' (the Capacities spec copy); Azure Resource Manager is not part of this corpus."
+    },
+    {
+      "id": "CR-CREATED-BY",
+      "member": "createdBy.id",
+      "kind": "gap",
+      "gap": "external:microsoft-entra",
+      "reason": "createdBy is 'The identity that created the version' (ontology.ItemVersion in the Ontology spec copy), a common.Principal whose id is a Microsoft Entra principal's ID, which no corpus operation lists."
     }
   ],
   "stated_text": [
@@ -4944,6 +5048,28 @@
       ],
       "evidence": "workspace: \"The Fabric workspace, identified by GUID or by <name>.<itemtype> when the item type disambiguates it.\"; item: \"The Fabric item within the workspace, identified by GUID or by <name>.<itemtype>.\" (onelake/66).",
       "reason": "The OneLake table API names the Fabric item within its workspace; the workspace may be given by GUID. An item created by fabric/344 is in the workspace 344 was called on, so the path's workspace is that workspace's id."
+    },
+    {
+      "id": "HC-SHARE-POLICIES-SHARE",
+      "producer": "fabric/910",
+      "sections": [
+        "body"
+      ],
+      "members": [
+        "sharePolicyIds"
+      ],
+      "context": [
+        {
+          "input": "path_parameters:workspaceId",
+          "from_producer": "path_parameters:workspaceId"
+        },
+        {
+          "input": "path_parameters:shareId",
+          "from_producer": "path_parameters:shareId"
+        }
+      ],
+      "evidence": "fabric/910: 'Adds one or more policies to the specified share.'; fabric/911: 'Removes one or more policies from the specified share by policy identifier.'; both take the share as path_parameters:workspaceId and path_parameters:shareId (the Share spec copy, Policies_Bulk_Add_(beta) and Policies_Bulk_Remove_(beta)).",
+      "reason": "A share policy belongs to one share: a policy added by fabric/910 is a policy of the share in the workspace 910 was called on, so removing it with fabric/911 names that same workspace and share."
     }
   ],
   "match_filters": [
@@ -6845,6 +6971,32 @@
       ],
       "name": "name",
       "reason": "An available feature is identified by its name: the schema requires it, Microsoft defines the features, and no operation creates, renames or removes one. The feature name is also what a person states."
+    },
+    {
+      "id": "L-FABRIC-862",
+      "operation": "fabric/862",
+      "records": "response:value[]",
+      "key": null,
+      "name": "path",
+      "reason": "An effective access entry of a principal on a path of an item, 'computed at query time across all applicable roles' (the item data access roles spec copy, OneLakeDataAccessSecurity_GetPrincipalAccessRecords); path is 'The relative path the principal has access to'. Unknown: the records have no ID; path with type and effect is the candidate, but the source does not say whether one path can carry both a Permit and a Deny entry, or whether a Table entry and an ExpandedTable entry can share a path. Settles it: reading the records of a principal that one role permits and another denies on the same folder, with and without expandTables, showing whether any path repeats."
+    },
+    {
+      "id": "L-FABRIC-863",
+      "operation": "fabric/863",
+      "records": "response:value[]",
+      "key": null,
+      "name": "name",
+      "reason": "A semantic view authored inside a lakehouse; name is 'The name of the semantic view' and is what the publish operation (fabric/895) takes. Unknown: Microsoft's semantic views page says 'The view folder name becomes the view name' and that the folder can be renamed through the OneLake APIs, which this corpus includes, and that 'Renaming either can prevent subsequent publishes from updating the original model' (https://learn.microsoft.com/fabric/fundamentals/semantic-views-overview), so a view's name can change in place. Settles it: renaming a view folder through the OneLake API and reading the list and publishing again, showing whether the platform treats it as the same view or as a new one."
+    },
+    {
+      "id": "L-FABRIC-868",
+      "operation": "fabric/868",
+      "records": "response:value[]",
+      "key": [
+        "principal.id"
+      ],
+      "name": "principal.displayName",
+      "reason": "A principal's direct role on a playbook section. The records have no id; principal.id is required ('The principal's ID', common.Principal) and is the Microsoft Entra object ID, which does not change. The section's assignment of one principal is addressed by principalId alone: fabric/854 removes 'the direct role assignment for the specified principal' and fabric/887 changes 'the role held by a principal that already has a direct assignment on the section' in place, so a section holds at most one direct assignment per principal and its role is not part of the key. A role assignment has no label of its own; people refer to it by who holds it, principal.displayName."
     }
   ],
   "held_records": [

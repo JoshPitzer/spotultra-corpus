@@ -1,0 +1,257 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "859",
+  "operation": "Items_Preview_Share_(beta)",
+  "method": "GET",
+  "path": "/v1/tenants/{producerTenantId}/workspaces/{producerWorkspaceId}/shares/{producerShareId}/preview",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "producerTenantId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "producerWorkspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "producerShareId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "query_parameters": {
+    "members": [
+      {
+        "name": "beta",
+        "type": "boolean",
+        "required": true
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "shareId",
+            "type": "string",
+            "always_present": true,
+            "format": "uuid"
+          },
+          {
+            "name": "recipient.type",
+            "type": "string",
+            "always_present": true,
+            "enum_ref": 89
+          },
+          {
+            "name": "items",
+            "type": "array",
+            "always_present": true,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "item.referenceType",
+                  "type": "string",
+                  "always_present": true,
+                  "enum_ref": 52
+                },
+                {
+                  "name": "itemType",
+                  "type": "string",
+                  "always_present": true,
+                  "enum_ref": 8
+                },
+                {
+                  "name": "displayName",
+                  "type": "string",
+                  "always_present": true
+                },
+                {
+                  "name": "shareAs",
+                  "type": "string",
+                  "always_present": true,
+                  "enum_ref": 401
+                },
+                {
+                  "name": "item.itemId",
+                  "type": "string",
+                  "always_present": false,
+                  "format": "uuid"
+                },
+                {
+                  "name": "item.workspaceId",
+                  "type": "string",
+                  "always_present": false,
+                  "format": "uuid"
+                },
+                {
+                  "name": "item.variableReference",
+                  "type": "string",
+                  "always_present": false
+                }
+              ]
+            }
+          },
+          {
+            "name": "producerTenantDetails.tenantId",
+            "type": "string",
+            "always_present": true,
+            "format": "uuid"
+          },
+          {
+            "name": "producerTenantDetails.displayName",
+            "type": "string",
+            "always_present": true
+          },
+          {
+            "name": "producerTenantDetails.verifiedDomainName",
+            "type": "string",
+            "always_present": true
+          },
+          {
+            "name": "sharePolicies",
+            "type": "array",
+            "always_present": true,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "id",
+                  "type": "string",
+                  "always_present": true,
+                  "format": "uuid"
+                },
+                {
+                  "name": "type",
+                  "type": "string",
+                  "always_present": true,
+                  "enum_ref": 402
+                },
+                {
+                  "name": "properties.expirationDateTime",
+                  "type": "string",
+                  "always_present": false
+                }
+              ]
+            }
+          },
+          {
+            "name": "sharedDateTime",
+            "type": "string",
+            "always_present": true
+          },
+          {
+            "name": "recipient.principalId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "recipient.tenantId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "recipient.userPrincipalName",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "recipient.email",
+            "type": "string",
+            "always_present": false
+          }
+        ],
+        "discriminators": [
+          {
+            "path": "recipient.type",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "ServicePrincipal",
+                "members": [
+                  "recipient.principalId",
+                  "recipient.tenantId"
+                ],
+                "required": [
+                  "recipient.principalId",
+                  "recipient.tenantId"
+                ]
+              },
+              {
+                "value": "User",
+                "members": [
+                  "recipient.userPrincipalName",
+                  "recipient.email",
+                  "recipient.tenantId"
+                ],
+                "required": []
+              }
+            ]
+          },
+          {
+            "path": "items[].item.referenceType",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "ById",
+                "members": [
+                  "items[].item.itemId",
+                  "items[].item.workspaceId"
+                ],
+                "required": [
+                  "items[].item.itemId",
+                  "items[].item.workspaceId"
+                ]
+              },
+              {
+                "value": "ByVariable",
+                "members": [
+                  "items[].item.variableReference"
+                ],
+                "required": [
+                  "items[].item.variableReference"
+                ]
+              }
+            ]
+          },
+          {
+            "path": "sharePolicies[].type",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "ShareExpiration",
+                "members": [
+                  "sharePolicies[].properties.expirationDateTime"
+                ],
+                "required": [
+                  "sharePolicies[].properties.expirationDateTime"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

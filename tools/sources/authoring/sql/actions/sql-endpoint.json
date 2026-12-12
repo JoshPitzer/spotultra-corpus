@@ -264,7 +264,7 @@
             }
           },
           "default": {
-            "description": "Common error codes:\n\n* ItemNotFound - The requested item was not found.",
+            "description": "Common error codes:\n\n* ItemNotFound - The requested item was not found.\n\n* LockConflict - The SQL analytics endpoint is busy with another lock-holding operation.",
             "schema": {
               "$ref": "#/definitions/common.ErrorResponse"
             }
@@ -276,6 +276,236 @@
         "x-spotultra-host": "api.fabric.microsoft.com",
         "x-spotultra-base-path": "/v1",
         "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/sqlEndpoints/{sqlEndpointId}/refreshMetadata"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/sqlEndpoints/{itemId}/metadataSyncMigrationStatus": {
+      "get": {
+        "summary": "Gets the metadata sync migration status of the specified SQL analytics endpoint.",
+        "description": "> [!NOTE]\n> Metadata sync migration is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nReturns the current synchronization architecture version, the direction of any migration in progress, and the results of the most recent completed migration attempt.\n\n## Permissions\n\nThe caller must have *read* permissions for the SQL analytics endpoint item.\n\n## Required Delegated Scopes\n\nItem.Read.All or Item.ReadWrite.All or SQLEndpoint.Read.All or SQLEndpoint.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_GetSqlEndpointMetadataSyncMigrationStatus",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "itemId",
+            "description": "The SQL analytics endpoint ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/sqlEndpoint.MetadataSyncMigrationStatus"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - The requested item was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get-sql-endpoint-metadata-sync-migration-status",
+        "x-spotultra-spotultra-id": "883",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/sqlEndpoints/{itemId}/metadataSyncMigrationStatus"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/sqlEndpoints/{itemId}/preflightMetadataSyncUpgrade": {
+      "post": {
+        "summary": "Assesses the specified SQL analytics endpoint for a metadata sync upgrade.",
+        "description": "> [!NOTE]\n> Metadata sync migration is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nThis API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\nRuns a readiness assessment without converting any table and returns blocking issues and table eligibility counts.\n\n## Permissions\n\nThe caller must have *write* permission on the SQL analytics endpoint item.\n\n## Required Delegated Scopes\n\nItem.ReadWrite.All or SQLEndpoint.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_PreflightSqlEndpointMetadataSyncUpgrade",
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "itemId",
+            "description": "The SQL analytics endpoint ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/sqlEndpoint.MetadataSyncMigrationPreflightResult"
+            }
+          },
+          "202": {
+            "description": "Request accepted, metadata sync upgrade assessment in progress.\n\n---\n**Headers:**\n\n**Location** `string` - The URL of the operation status, which can be used to track the operation state.\n\n**x-ms-operation-id** `string (uuid)` - The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.\n\n**Retry-After** `integer` - The number of seconds to wait before retrying the request.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - The requested item was not found.\n\n* LockConflict - The SQL analytics endpoint is busy with another lock-holding operation.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "preflight-sql-endpoint-metadata-sync-upgrade",
+        "x-spotultra-spotultra-id": "915",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/sqlEndpoints/{itemId}/preflightMetadataSyncUpgrade"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/sqlEndpoints/{itemId}/upgradeMetadataSync": {
+      "post": {
+        "summary": "Upgrades metadata sync for the specified SQL analytics endpoint.",
+        "description": "> [!NOTE]\n> Metadata sync migration is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nThis API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\nMigrates the endpoint's tables from the v1 regular-table architecture to the v2 external-table architecture. Repeated invocations reattempt only tables that have not reached v2.\n\n## Permissions\n\nThe caller must have *write* permission on the SQL analytics endpoint item.\n\n## Required Delegated Scopes\n\nItem.ReadWrite.All or SQLEndpoint.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_UpgradeSqlEndpointMetadataSync",
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "itemId",
+            "description": "The SQL analytics endpoint ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/sqlEndpoint.MetadataSyncMigrationResult"
+            }
+          },
+          "202": {
+            "description": "Request accepted, metadata sync upgrade in progress.\n\n---\n**Headers:**\n\n**Location** `string` - The URL of the operation status, which can be used to track the operation state.\n\n**x-ms-operation-id** `string (uuid)` - The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.\n\n**Retry-After** `integer` - The number of seconds to wait before retrying the request.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - The requested item was not found.\n\n* LockConflict - The SQL analytics endpoint is busy with another lock-holding operation.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "upgrade-sql-endpoint-metadata-sync",
+        "x-spotultra-spotultra-id": "916",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/sqlEndpoints/{itemId}/upgradeMetadataSync"
       }
     }
   },
@@ -974,8 +1204,7 @@
           "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
           "readOnly": true
         }
-      },
-      "readOnly": true
+      }
     },
     "common.ErrorResponseDetails": {
       "description": "The error response details.",
@@ -996,7 +1225,9 @@
           "readOnly": true
         },
         "relatedResource": {
-          "$ref": "#/definitions/common.ErrorRelatedResource"
+          "description": "The error related resource details.",
+          "$ref": "#/definitions/common.ErrorRelatedResource",
+          "readOnly": true
         },
         "parameters": {
           "description": "Structured parameters providing additional machine-readable context about the error.",
@@ -1026,8 +1257,7 @@
           "description": "The type of the resource that's involved in the error.",
           "readOnly": true
         }
-      },
-      "readOnly": true
+      }
     },
     "warehouse.ConnectionStringResponse": {
       "description": "The SQL connection string for the workspace containing this warehouse.",
@@ -1123,7 +1353,8 @@
         "startDateTime",
         "endDateTime",
         "status",
-        "lastSuccessfulSyncDateTime"
+        "lastSuccessfulSyncDateTime",
+        "syncArchitectureVersion"
       ],
       "properties": {
         "tableName": {
@@ -1150,6 +1381,11 @@
           "description": "The date and time when the table synchronization was successful in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.",
           "type": "string",
           "format": "date-time"
+        },
+        "syncArchitectureVersion": {
+          "description": "> [!NOTE]\n> Metadata sync architecture version reporting is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nThe synchronization architecture version used to synchronize this table.",
+          "$ref": "#/definitions/sqlEndpoint.SyncArchitectureVersion",
+          "readOnly": true
         }
       }
     },
@@ -1224,6 +1460,292 @@
             "minLength": 1,
             "maxLength": 128
           }
+        }
+      }
+    },
+    "sqlEndpoint.SyncArchitectureVersion": {
+      "description": "The synchronization architecture version. Additional SyncArchitectureVersion types may be added over time.",
+      "type": "string",
+      "enum": [
+        "V1",
+        "V2"
+      ],
+      "x-ms-enum": {
+        "name": "SyncArchitectureVersion",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "V1",
+            "description": "The v1 regular-table synchronization architecture."
+          },
+          {
+            "value": "V2",
+            "description": "The v2 external-table synchronization architecture."
+          }
+        ]
+      }
+    },
+    "sqlEndpoint.MetadataSyncMigrationStatus": {
+      "description": "The metadata sync migration status of a SQL analytics endpoint.",
+      "type": "object",
+      "required": [
+        "syncArchitectureVersion",
+        "tableFailures"
+      ],
+      "properties": {
+        "syncArchitectureVersion": {
+          "description": "The current synchronization architecture version of the endpoint. While a migration is in progress, this property remains at the source version and changes to the target version only when the migration reaches a terminal state.",
+          "$ref": "#/definitions/sqlEndpoint.SyncArchitectureVersion",
+          "readOnly": true
+        },
+        "itemMigrationDirection": {
+          "description": "The direction in which the endpoint is currently migrating. This property is omitted when no migration is in progress.",
+          "$ref": "#/definitions/sqlEndpoint.ItemMigrationDirection",
+          "readOnly": true
+        },
+        "tableFailures": {
+          "description": "The tables that failed in the most recent completed migration attempt.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/sqlEndpoint.MetadataSyncTableFailure"
+          },
+          "readOnly": true
+        },
+        "lastMigrationAttempt": {
+          "description": "A summary of the most recent completed migration attempt. This property is omitted when no migration has been attempted.",
+          "$ref": "#/definitions/sqlEndpoint.MetadataSyncMigrationAttempt",
+          "readOnly": true
+        }
+      }
+    },
+    "sqlEndpoint.ItemMigrationDirection": {
+      "description": "The direction of an active metadata sync migration. Additional ItemMigrationDirection types may be added over time.",
+      "type": "string",
+      "enum": [
+        "MigratingToV2",
+        "MigratingToV1"
+      ],
+      "x-ms-enum": {
+        "name": "ItemMigrationDirection",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "MigratingToV2",
+            "description": "A migration from the v1 regular-table architecture to the v2 external-table architecture is in progress."
+          },
+          {
+            "value": "MigratingToV1",
+            "description": "A migration from the v2 external-table architecture to the v1 regular-table architecture is in progress."
+          }
+        ]
+      }
+    },
+    "sqlEndpoint.MetadataSyncTableFailure": {
+      "description": "A table that failed in a completed metadata sync migration attempt.",
+      "type": "object",
+      "required": [
+        "schema",
+        "tableName",
+        "error"
+      ],
+      "properties": {
+        "schema": {
+          "description": "The schema name of the failed table.",
+          "type": "string",
+          "readOnly": true
+        },
+        "tableName": {
+          "description": "The unqualified name of the failed table.",
+          "type": "string",
+          "readOnly": true
+        },
+        "error": {
+          "description": "The error that caused the table migration to fail.",
+          "$ref": "#/definitions/common.ErrorResponseDetails",
+          "readOnly": true
+        }
+      }
+    },
+    "sqlEndpoint.MetadataSyncMigrationAttempt": {
+      "description": "A summary of a completed metadata sync migration attempt.",
+      "type": "object",
+      "required": [
+        "sourceSyncArchitectureVersion",
+        "targetSyncArchitectureVersion",
+        "itemMigrationStatus",
+        "completedDateTime"
+      ],
+      "properties": {
+        "sourceSyncArchitectureVersion": {
+          "description": "The synchronization architecture version from which the attempt migrated.",
+          "$ref": "#/definitions/sqlEndpoint.SyncArchitectureVersion",
+          "readOnly": true
+        },
+        "targetSyncArchitectureVersion": {
+          "description": "The synchronization architecture version to which the attempt migrated.",
+          "$ref": "#/definitions/sqlEndpoint.SyncArchitectureVersion",
+          "readOnly": true
+        },
+        "itemMigrationStatus": {
+          "description": "The overall outcome of the migration attempt.",
+          "$ref": "#/definitions/sqlEndpoint.ItemMigrationStatus",
+          "readOnly": true
+        },
+        "completedDateTime": {
+          "description": "The date and time when the migration attempt completed in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.",
+          "type": "string",
+          "format": "date-time",
+          "readOnly": true
+        }
+      }
+    },
+    "sqlEndpoint.ItemMigrationStatus": {
+      "description": "The overall outcome of a metadata sync migration. Additional ItemMigrationStatus types may be added over time.",
+      "type": "string",
+      "enum": [
+        "Succeeded",
+        "PartiallySucceeded",
+        "Failed"
+      ],
+      "x-ms-enum": {
+        "name": "ItemMigrationStatus",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Succeeded",
+            "description": "The migration completed with no table failing to convert."
+          },
+          {
+            "value": "PartiallySucceeded",
+            "description": "At least one table reached the target architecture and at least one table failed to convert."
+          },
+          {
+            "value": "Failed",
+            "description": "Every table that needed conversion failed, and the endpoint remains on its prior architecture."
+          }
+        ]
+      }
+    },
+    "sqlEndpoint.MetadataSyncMigrationPreflightResult": {
+      "description": "The result of a metadata sync migration preflight assessment.",
+      "type": "object",
+      "required": [
+        "evaluatedTableCount",
+        "eligibleTableCount",
+        "blockers"
+      ],
+      "properties": {
+        "evaluatedTableCount": {
+          "description": "The number of tables evaluated.",
+          "type": "integer",
+          "format": "int32",
+          "readOnly": true
+        },
+        "eligibleTableCount": {
+          "description": "The number of tables eligible to migrate.",
+          "type": "integer",
+          "format": "int32",
+          "readOnly": true
+        },
+        "blockers": {
+          "description": "The blocking issues found during the assessment.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/sqlEndpoint.MetadataSyncMigrationBlocker"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "sqlEndpoint.MetadataSyncMigrationBlocker": {
+      "description": "An issue that prevents a table from migrating.",
+      "type": "object",
+      "required": [
+        "schema",
+        "tableName",
+        "correctiveAction"
+      ],
+      "properties": {
+        "schema": {
+          "description": "The schema name of the affected table.",
+          "type": "string",
+          "readOnly": true
+        },
+        "tableName": {
+          "description": "The name of the affected table.",
+          "type": "string",
+          "readOnly": true
+        },
+        "correctiveAction": {
+          "description": "The corrective action the caller can take to unblock the table.",
+          "type": "string",
+          "readOnly": true
+        }
+      }
+    },
+    "sqlEndpoint.MetadataSyncMigrationResult": {
+      "description": "The result of a completed metadata sync migration.",
+      "type": "object",
+      "required": [
+        "syncArchitectureVersion",
+        "itemMigrationStatus",
+        "tableStatuses"
+      ],
+      "properties": {
+        "syncArchitectureVersion": {
+          "description": "The synchronization architecture version of the endpoint after the migration.",
+          "$ref": "#/definitions/sqlEndpoint.SyncArchitectureVersion",
+          "readOnly": true
+        },
+        "itemMigrationStatus": {
+          "description": "The overall outcome of the migration.",
+          "$ref": "#/definitions/sqlEndpoint.ItemMigrationStatus",
+          "readOnly": true
+        },
+        "tableStatuses": {
+          "description": "The migration status of every table on the endpoint.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/sqlEndpoint.MetadataSyncTableMigrationStatus"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "sqlEndpoint.MetadataSyncTableMigrationStatus": {
+      "description": "The metadata sync migration status of a table.",
+      "type": "object",
+      "required": [
+        "schema",
+        "tableName",
+        "syncArchitectureVersion"
+      ],
+      "properties": {
+        "schema": {
+          "description": "The schema name of the table.",
+          "type": "string",
+          "readOnly": true
+        },
+        "tableName": {
+          "description": "The unqualified name of the table.",
+          "type": "string",
+          "readOnly": true
+        },
+        "syncArchitectureVersion": {
+          "description": "The synchronization architecture version that the table is currently using.",
+          "$ref": "#/definitions/sqlEndpoint.SyncArchitectureVersion",
+          "readOnly": true
+        },
+        "lastSuccessfulSyncDateTime": {
+          "description": "This property is omitted if the table has never synchronized successfully. The date and time when the table last synchronized successfully in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.",
+          "type": "string",
+          "format": "date-time",
+          "readOnly": true
+        },
+        "error": {
+          "description": "The error details for a stalled or failed table. This property is omitted when the table has no error.",
+          "$ref": "#/definitions/common.ErrorResponseDetails",
+          "readOnly": true
         }
       }
     }

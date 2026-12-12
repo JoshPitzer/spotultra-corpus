@@ -37,3 +37,15 @@ URI Parameters table matches the spec verbatim for `anomalyDetectorId`, `workspa
 Responses table matches the spec verbatim: `200 OK` for a successful request; `429 Too Many Requests` with `Retry-After` header; and a catch-all entry for other status codes listing the same seven error codes in the same order and wording (`ItemNotFound`, `InsufficientWorkspaceRole`, `FeatureNotAvailable`, `UnsupportedItemType`, `TenantSwitchDisabled`, `InvalidTargetItemStateForSoftDeletion`, `InvalidParentItemStateForSoftDeletion`).
 
 Two worked examples are given: a plain delete (`DELETE .../anomalyDetectors/{id}`, no query string) returning `200`, and a hard delete (`DELETE .../anomalyDetectors/{id}?hardDelete=True`) also returning `200`. Both confirm that omitting `hardDelete` performs the default (soft-delete-if-supported) path and that `hardDelete=True` is the way to request permanent deletion — no behavior beyond what the spec already states.
+
+## Upstream change
+
+The spec copy was brought to `anomalyDetector/swagger.json` paths["/workspaces/{workspaceId}/anomalyDetectors/{anomalyDetectorId}"].delete in https://github.com/microsoft/fabric-rest-api-specs.git at commit `f9be01fed991e2cb7d96f003dbd0ca09efaf870a`, committed 2026-12-08 by tools/update-operations.
+
+The contract did not change; only the spec text did.
+
+## Deprecation
+
+The operation description in the Fabric REST API specification (anomalyDetector/swagger.json, commit f9be01fe, 2026-12-08) carries a Deprecation Notice saying Microsoft Fabric Anomaly Detection is being retired: announced December 1, 2026, deprecated in December 2026 and retired in January 2027, with no day given for either date. After deprecation, creating detectors and reading or updating their definitions stop working; after retirement, existing detectors stop emitting events, remaining items are removed, and unsupported calls return HTTP 400 with error code OperationNotSupportedForItem. The 2026-12-12 upstream-refresh pass classed this as a notice rather than a deprecation; recorded as a deprecation by judgement.
+
+- https://github.com/microsoft/fabric-rest-api-specs/blob/f9be01fed991e2cb7d96f003dbd0ca09efaf870a/anomalyDetector/swagger.json

@@ -9,7 +9,7 @@
 | 5 | Type 01 | string | false | 2 | 16 | 16 | active |
 | 6 | Category 01 | string | false | 1 | 1 | 1 | active |
 | 7 | Permissions 01 | string | false | 5 | 2 | 2 | active |
-| 8 | Type 02 | string | false | 60 | 240 | 240 | active |
+| 8 | Type 02 | string | false | 60 | 254 | 254 | active |
 | 9 | Assignment Status 01 | string | true | 3 | 1 | 1 | active |
 | 10 | Type 03 | string | false | 3 | 2 | 2 | active |
 | 11 | Include 01 | string | false | 1 | 0 | 0 | retired |
@@ -22,10 +22,10 @@
 | 18 | Git Provider Type 01 | string | false | 2 | 2 | 2 | active |
 | 19 | Default Action 01 | string | false | 2 | 6 | 13 | active |
 | 20 | Capacity Assignment Progress 01 | string | false | 3 | 1 | 1 | active |
-| 21 | Type 07 | string | false | 5 | 294 | 307 | active |
+| 21 | Type 07 | string | false | 5 | 314 | 327 | active |
 | 22 | Format 01 | string | false | 1 | 1 | 1 | active |
-| 23 | Payload Type 01 | string | false | 1 | 51 | 51 | active |
-| 24 | Sensitivity Label Apply Strategy 01 | string | true | 2 | 50 | 50 | active |
+| 23 | Payload Type 01 | string | false | 1 | 53 | 53 | active |
+| 24 | Sensitivity Label Apply Strategy 01 | string | true | 2 | 51 | 51 | active |
 | 25 | State 03 | string | false | 2 | 28 | 33 | active |
 | 26 | Default Dataset Storage Format 01 | string | false | 2 | 10 | 10 | active |
 | 27 | Shutdown Policy 01 | string | false | 2 | 4 | 4 | active |
@@ -45,7 +45,7 @@
 | 41 | Data Type 01 | string | false | 8 | 1 | 1 | active |
 | 42 | Is Selectable 01 | string | false | 2 | 2 | 2 | active |
 | 43 | Format 03 | string | false | 1 | 1 | 1 | active |
-| 44 | Type 08 | string | false | 4 | 17 | 17 | active |
+| 44 | Type 08 | string | false | 4 | 21 | 21 | active |
 | 45 | Invoke Type 01 | string | false | 2 | 8 | 8 | active |
 | 46 | Status 02 | string | false | 6 | 8 | 8 | active |
 | 47 | Role 01 | string | false | 4 | 14 | 14 | active |
@@ -53,7 +53,7 @@
 | 49 | Execute Option 01 | string | true | 2 | 1 | 1 | active |
 | 50 | Type 09 | string | true | 1 | 1 | 1 | active |
 | 51 | Type 10 | string | false | 9 | 1 | 1 | active |
-| 52 | Reference Type 01 | string | false | 2 | 16 | 26 | active |
+| 52 | Reference Type 01 | string | false | 2 | 21 | 31 | active |
 | 53 | State 04 | string | false | 6 | 7 | 21 | active |
 | 54 | Library Type 02 | string | false | 2 | 2 | 2 | active |
 | 55 | Driver Cores 01 | integer | false | 5 | 0 | 0 | retired |
@@ -83,14 +83,14 @@
 | 79 | Operation Status 01 | string | false | 3 | 2 | 2 | active |
 | 80 | Operation Type 01 | string | false | 2 | 2 | 2 | active |
 | 81 | Access Right 01 | string | false | 1 | 5 | 5 | active |
-| 82 | Column Action 01 | string | false | 1 | 2 | 2 | active |
-| 83 | Column Effect 01 | string | false | 1 | 2 | 4 | active |
+| 82 | Column Action 01 | string | false | 1 | 3 | 4 | active |
+| 83 | Column Effect 01 | string | false | 1 | 3 | 6 | active |
 | 84 | Attribute Name 01 | string | false | 2 | 2 | 2 | active |
 | 85 | Kind 01 | string | false | 1 | 2 | 2 | active |
 | 86 | Item Access 01 | string | false | 6 | 2 | 2 | active |
 | 87 | Object Type 01 | string | false | 4 | 0 | 0 | retired |
 | 88 | Data Access Role Conflict Policy 01 | string | true | 2 | 1 | 1 | active |
-| 89 | Type 17 | string | false | 2 | 4 | 4 | active |
+| 89 | Type 17 | string | false | 2 | 7 | 7 | active |
 | 90 | Status 06 | string | false | 4 | 4 | 4 | active |
 | 91 | Assignment Type 01 | string | true | 1 | 1 | 1 | active |
 | 92 | Status 07 | string | false | 2 | 2 | 2 | active |
@@ -153,7 +153,7 @@
 | 149 | Assignment Method 01 | string | true | 2 | 2 | 2 | active |
 | 150 | Status 16 | string | false | 5 | 5 | 5 | active |
 | 151 | Type 26 | string | false | 2 | 4 | 4 | active |
-| 152 | Days 01 | string | false | 7 | 27 | 44 | active |
+| 152 | Days 01 | string | false | 7 | 31 | 52 | active |
 | 153 | Frequency 01 | integer | false | 5 | 0 | 0 | retired |
 | 154 | Scale Out Status 01 | string | false | 4 | 4 | 4 | active |
 | 155 | Trigger Reason 01 | string | false | 3 | 4 | 4 | active |
@@ -257,7 +257,7 @@
 | 253 | Type 253 | string | true | 5 | 2 | 2 | active |
 | 254 | Default Tier 254 | string | true | 3 | 1 | 1 | active |
 | 255 | Provisioning Status 255 | string | true | 5 | 1 | 1 | active |
-| 256 | Type 256 | string | true | 4 | 11 | 11 | active |
+| 256 | Type 256 | string | true | 4 | 13 | 13 | active |
 | 257 | Format 257 | string | true | 1 | 0 | 0 | retired |
 | 258 | Compute 258 | string | true | 3 | 1 | 1 | active |
 | 259 | Time Unit 259 | string | true | 4 | 1 | 1 | active |
@@ -265,15 +265,15 @@
 | 261 | Job Burst Support 261 | string | true | 2 | 12 | 14 | active |
 | 262 | State 262 | string | true | 3 | 1 | 1 | active |
 | 263 | Type 263 | string | true | 2 | 1 | 1 | active |
-| 264 | Type 264 | string | true | 5 | 10 | 10 | active |
+| 264 | Type 264 | string | true | 5 | 11 | 11 | active |
 | 265 | Operator 265 | string | true | 5 | 1 | 1 | active |
 | 266 | Item Access 266 | string | true | 6 | 2 | 2 | active |
-| 267 | Weekdays 267 | string | true | 7 | 16 | 27 | active |
+| 267 | Weekdays 267 | string | true | 7 | 18 | 31 | active |
 | 268 | Mirroring Mode 268 | string | true | 2 | 2 | 2 | active |
 | 269 | Git Connection Type 269 | string | false | 2 | 1 | 1 | active |
 | 270 | Object Type 270 | string | true | 4 | 0 | 0 | retired |
 | 271 | Encryption Status 271 | string | true | 4 | 1 | 1 | active |
-| 272 | Payload Type 272 | string | true | 1 | 100 | 100 | active |
+| 272 | Payload Type 272 | string | true | 1 | 104 | 104 | active |
 | 273 | Type 273 | string | true | 1 | 1 | 1 | active |
 | 274 | Node Size 274 | string | true | 5 | 4 | 4 | active |
 | 275 | Node Size 275 | string | true | 2 | 3 | 3 | active |
@@ -299,12 +299,12 @@
 | 295 | Kind 295 | string | true | 1 | 2 | 2 | active |
 | 296 | Column Action 296 | string | true | 1 | 2 | 2 | active |
 | 297 | Database Type 297 | string | true | 2 | 1 | 1 | active |
-| 298 | Type 298 | string | true | 2 | 1 | 1 | active |
+| 298 | Type 298 | string | true | 2 | 4 | 4 | active |
 | 299 | Format 299 | string | true | 2 | 3 | 3 | active |
 | 300 | Type 300 | string | true | 1 | 1 | 1 | active |
 | 301 | Format Type 301 | string | true | 1 | 2 | 2 | active |
 | 302 | Orientation 302 | string | true | 5 | 2 | 2 | active |
-| 303 | Reference Type 303 | string | true | 1 | 19 | 35 | active |
+| 303 | Reference Type 303 | string | true | 1 | 22 | 38 | active |
 | 304 | Gateway Create Type 304 | string | true | 2 | 1 | 1 | active |
 | 305 | Mode 305 | string | true | 2 | 2 | 4 | active |
 | 306 | Relation Type 306 | string | true | 3 | 1 | 1 | active |
@@ -344,7 +344,7 @@
 | 340 | Code 340 | string | false | 11 | 2 | 2 | active |
 | 341 | Additional Roles Authorized To Change Branch 341 | string | false | 2 | 2 | 2 | active |
 | 342 | Type 342 | string | false | 2 | 4 | 4 | active |
-| 343 | Share Status 343 | string | false | 2 | 4 | 4 | active |
+| 343 | Share Status 343 | string | false | 2 | 5 | 5 | active |
 | 344 | Status 344 | string | false | 4 | 4 | 4 | active |
 | 345 | Role 345 | string | true | 1 | 2 | 2 | active |
 | 346 | Type 346 | string | true | 2 | 2 | 2 | active |
@@ -380,14 +380,14 @@
 | 376 | Credential Type 376 | string | true | 10 | 2 | 2 | active |
 | 377 | Single Sign On Type 377 | string | true | 5 | 2 | 2 | active |
 | 378 | Connection Encryption 378 | string | true | 3 | 2 | 2 | active |
-| 379 | Group Type 379 | string | false | 3 | 290 | 303 | active |
-| 380 | Group Type 380 | string | true | 3 | 10 | 10 | active |
+| 379 | Group Type 379 | string | false | 3 | 310 | 323 | active |
+| 380 | Group Type 380 | string | true | 3 | 11 | 11 | active |
 | 381 | Load Balancing Setting 381 | string | false | 2 | 4 | 4 | active |
 | 382 | Load Balancing Setting 382 | string | true | 2 | 1 | 1 | active |
-| 383 | Occurrence Type 383 | string | true | 2 | 11 | 13 | active |
-| 384 | Week Index 384 | string | true | 5 | 11 | 11 | active |
-| 385 | Occurrence Type 385 | string | false | 2 | 15 | 15 | active |
-| 386 | Week Index 386 | string | false | 5 | 17 | 17 | active |
+| 383 | Occurrence Type 383 | string | true | 2 | 13 | 15 | active |
+| 384 | Week Index 384 | string | true | 5 | 13 | 13 | active |
+| 385 | Occurrence Type 385 | string | false | 2 | 19 | 19 | active |
+| 386 | Week Index 386 | string | false | 5 | 21 | 21 | active |
 | 387 | Type 387 | string | false | 3 | 2 | 2 | active |
 | 388 | Encoding 388 | string | false | 1 | 2 | 2 | active |
 | 389 | Format 389 | string | false | 2 | 2 | 2 | active |
@@ -401,3 +401,27 @@
 | 397 | Mode 397 | string | true | 2 | 1 | 1 | active |
 | 398 | Type 398 | string | true | 4 | 1 | 1 | active |
 | 399 | Type 399 | string | true | 4 | 1 | 1 | active |
+| 400 | Sync Architecture Version 400 | string | false | 2 | 3 | 6 | active |
+| 401 | Share As 401 | string | false | 2 | 3 | 3 | active |
+| 402 | Type 402 | string | false | 1 | 4 | 4 | active |
+| 403 | Type 403 | string | false | 3 | 1 | 1 | active |
+| 404 | Effect 404 | string | false | 2 | 1 | 1 | active |
+| 405 | Creation Source 405 | string | false | 2 | 4 | 4 | active |
+| 406 | Role 406 | string | false | 2 | 3 | 3 | active |
+| 407 | Lock State 407 | string | false | 2 | 2 | 2 | active |
+| 408 | Invitation Acceptance Status 408 | string | false | 2 | 2 | 2 | active |
+| 409 | Type 409 | string | false | 1 | 1 | 1 | active |
+| 410 | Item Migration Direction 410 | string | false | 2 | 1 | 1 | active |
+| 411 | Item Migration Status 411 | string | false | 3 | 2 | 2 | active |
+| 412 | Role 412 | string | true | 2 | 2 | 2 | active |
+| 413 | Resource 413 | string | true | 5 | 1 | 1 | active |
+| 414 | Source Type 414 | string | false | 5 | 1 | 1 | active |
+| 415 | Item Type 415 | string | false | 14 | 1 | 1 | active |
+| 416 | Type 416 | string | false | 3 | 1 | 1 | active |
+| 417 | Creation Source 417 | string | true | 2 | 1 | 1 | active |
+| 418 | Format 418 | string | true | 1 | 3 | 3 | active |
+| 419 | Format 419 | string | false | 1 | 1 | 1 | active |
+| 420 | Format 420 | string | true | 1 | 2 | 2 | active |
+| 421 | Format 421 | string | false | 1 | 1 | 1 | active |
+| 422 | Share As 422 | string | true | 2 | 2 | 2 | active |
+| 423 | Type 423 | string | true | 1 | 3 | 3 | active |

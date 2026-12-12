@@ -1,0 +1,160 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "912",
+  "operation": "Policies_Update_(beta)",
+  "method": "POST",
+  "path": "/v1/workspaces/{workspaceId}/shares/{shareId}/sharePolicies/{sharePolicyId}/update",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "shareId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "sharePolicyId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "query_parameters": {
+    "members": [
+      {
+        "name": "beta",
+        "type": "boolean",
+        "required": true
+      }
+    ]
+  },
+  "body": {
+    "required": true,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "id",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "type",
+        "type": "string",
+        "required": true,
+        "enum_ref": 423
+      },
+      {
+        "name": "properties.expirationDateTime",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "discriminators": [
+      {
+        "path": "type",
+        "ownership": "person_owned",
+        "branches": [
+          {
+            "value": "ShareExpiration",
+            "members": [
+              "properties.expirationDateTime"
+            ],
+            "required": [
+              "properties.expirationDateTime"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "id",
+            "type": "string",
+            "always_present": true,
+            "format": "uuid"
+          },
+          {
+            "name": "type",
+            "type": "string",
+            "always_present": true,
+            "enum_ref": 402
+          },
+          {
+            "name": "properties.expirationDateTime",
+            "type": "string",
+            "always_present": false
+          }
+        ],
+        "discriminators": [
+          {
+            "path": "type",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "ShareExpiration",
+                "members": [
+                  "properties.expirationDateTime"
+                ],
+                "required": [
+                  "properties.expirationDateTime"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "status": 202,
+        "lifecycle": {
+          "kind": "fabric_core_lro",
+          "result_status": 200
+        },
+        "headers": {
+          "members": [
+            {
+              "name": "location",
+              "type": "string",
+              "always_present": false
+            },
+            {
+              "name": "retry-after",
+              "type": "integer",
+              "always_present": false
+            },
+            {
+              "name": "x-ms-operation-id",
+              "type": "string",
+              "format": "uuid",
+              "always_present": false
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

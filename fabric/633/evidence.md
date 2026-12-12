@@ -37,8 +37,8 @@ Common error: `ItemNotFound` — the requested item was not found.
 
 ## Upstream change
 
-The spec copy was brought to `sqlEndpoint/swagger.json` paths["/workspaces/{workspaceId}/sqlEndpoints/{sqlEndpointId}/refreshMetadata"].post in https://github.com/microsoft/fabric-rest-api-specs.git at commit `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10 by tools/update-operations.
+The spec copy was brought to `sqlEndpoint/swagger.json` paths["/workspaces/{workspaceId}/sqlEndpoints/{sqlEndpointId}/refreshMetadata"].post in https://github.com/microsoft/fabric-rest-api-specs.git at commit `f9be01fed991e2cb7d96f003dbd0ca09efaf870a`, committed 2026-12-08 by tools/update-operations.
 
 Contract members and keys that changed (+ added, - removed):
 
-- `response.variants[200].members[value].items.members[+error.parameters]`
+- `response.variants[200].members[value].items.members[+syncArchitectureVersion]`

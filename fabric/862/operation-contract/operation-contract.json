@@ -1,0 +1,260 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "862",
+  "operation": "OneLakeDataAccessSecurity_GetPrincipalAccessRecords",
+  "method": "GET",
+  "path": "/v1/workspaces/{workspaceId}/items/{itemId}/principalDataAccessRecords",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "itemId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "query_parameters": {
+    "members": [
+      {
+        "name": "principalId",
+        "type": "string",
+        "required": false,
+        "format": "uuid"
+      },
+      {
+        "name": "rootPath",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "expandTables",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "pageSize",
+        "type": "integer",
+        "required": false
+      }
+    ]
+  },
+  "header_parameters": {
+    "members": [
+      {
+        "name": "If-Match",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "If-None-Match",
+        "type": "string",
+        "required": false
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "value",
+            "type": "array",
+            "always_present": true,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "type",
+                  "type": "string",
+                  "always_present": true,
+                  "enum_ref": 403
+                },
+                {
+                  "name": "path",
+                  "type": "string",
+                  "always_present": true
+                },
+                {
+                  "name": "access",
+                  "type": "array",
+                  "always_present": true,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "name": "effect",
+                  "type": "string",
+                  "always_present": true,
+                  "enum_ref": 404
+                },
+                {
+                  "name": "rowsConstraint",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "columnConstraints",
+                  "type": "array",
+                  "always_present": false,
+                  "items": {
+                    "type": "object",
+                    "members": [
+                      {
+                        "name": "name",
+                        "type": "string",
+                        "always_present": true
+                      },
+                      {
+                        "name": "columnEffect",
+                        "type": "string",
+                        "always_present": true,
+                        "enum_ref": 83
+                      },
+                      {
+                        "name": "columnAction",
+                        "type": "array",
+                        "always_present": true,
+                        "items": {
+                          "type": "string",
+                          "enum_ref": 82
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "rows",
+                  "type": "array",
+                  "always_present": false,
+                  "items": {
+                    "type": "object",
+                    "members": [
+                      {
+                        "name": "tablePath",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "rowsConstraint",
+                        "type": "string",
+                        "always_present": false
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "columns",
+                  "type": "array",
+                  "always_present": false,
+                  "items": {
+                    "type": "object",
+                    "members": [
+                      {
+                        "name": "tablePath",
+                        "type": "string",
+                        "always_present": false
+                      },
+                      {
+                        "name": "columnConstraints",
+                        "type": "array",
+                        "always_present": false,
+                        "items": {
+                          "type": "object",
+                          "members": [
+                            {
+                              "name": "name",
+                              "type": "string",
+                              "always_present": true
+                            },
+                            {
+                              "name": "columnEffect",
+                              "type": "string",
+                              "always_present": true,
+                              "enum_ref": 83
+                            },
+                            {
+                              "name": "columnAction",
+                              "type": "array",
+                              "always_present": true,
+                              "items": {
+                                "type": "string",
+                                "enum_ref": 82
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "continuationToken",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "continuationUri",
+            "type": "string",
+            "always_present": false
+          }
+        ],
+        "discriminators": [
+          {
+            "path": "value[].type",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "ExpandedTable",
+                "members": [
+                  "value[].rowsConstraint",
+                  "value[].columnConstraints"
+                ],
+                "required": []
+              },
+              {
+                "value": "Folder",
+                "members": [],
+                "required": []
+              },
+              {
+                "value": "Table",
+                "members": [
+                  "value[].rows",
+                  "value[].columns"
+                ],
+                "required": []
+              }
+            ]
+          }
+        ],
+        "pagination": {
+          "collection_path": "value",
+          "continuation_uri_path": "continuationUri",
+          "continuation_token_path": "continuationToken",
+          "token_query_parameter": "continuationToken"
+        }
+      }
+    ]
+  }
+}

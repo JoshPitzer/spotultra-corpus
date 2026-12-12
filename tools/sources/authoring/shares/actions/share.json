@@ -548,6 +548,1143 @@
         "x-spotultra-base-path": "/v1",
         "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/shares/{shareId}/updateDefinition"
       }
+    },
+    "/v1/tenants/{producerTenantId}/workspaces/{producerWorkspaceId}/shares/{producerShareId}/preview?beta=true": {
+      "get": {
+        "summary": "Previews the specified share.",
+        "description": "> [!NOTE]\n> This API is part of a Beta release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use.\n**When calling this API, callers must specify `true` as the value for the query parameter `beta`.**\n\n> [!NOTE]\n> Share item is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nPreviews a share offered to the calling recipient before the recipient accepts it.\n\n## Permissions\n\nThe caller must be a recipient to whom the share is offered.\n\n## Required Delegated Scopes\n\nItem.Read.All or Item.ReadWrite.All\n\n## Required Tenant Settings\n\nTo use this API, enable the *External data sharing* admin switch for the calling principal.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_Preview_Share_(beta)",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "producerTenantId",
+            "description": "The producer tenant ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "producerWorkspaceId",
+            "description": "The producer workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "producerShareId",
+            "description": "The producer share ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "name": "beta",
+            "in": "query",
+            "required": true,
+            "type": "boolean",
+            "description": "This required parameter must be set to `true` to access this API, which is currently in beta."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/share.SharePreview"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ShareNotFound - The requested share does not exist or is not offered to the caller.\n\n* RecipientAccessDenied - The caller is not a recipient of the share.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "preview-share",
+        "x-spotultra-spotultra-id": "859",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/tenants/{producerTenantId}/workspaces/{producerWorkspaceId}/shares/{producerShareId}/preview?beta=true"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/shares/{shareId}/assets?beta=true": {
+      "get": {
+        "summary": "Lists assets in the specified share.",
+        "description": "> [!NOTE]\n> This API is part of a Beta release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use.\n**When calling this API, callers must specify `true` as the value for the query parameter `beta`.**\n\n> [!NOTE]\n> Share item is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nThis API supports [pagination](/rest/api/fabric/articles/pagination).\n\nLists the assets currently included in the specified share.\n\n## Permissions\n\nThe caller must have *read* permissions for the share.\n\n## Required Delegated Scopes\n\nItem.Read.All or Item.ReadWrite.All\n\n## Required Tenant Settings\n\nTo use this API, enable the *External data sharing* admin switch for the calling principal.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Assets"
+        ],
+        "operationId": "Assets_List_(beta)",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "shareId",
+            "description": "The share ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "beta",
+            "in": "query",
+            "required": true,
+            "type": "boolean",
+            "description": "This required parameter must be set to `true` to access this API, which is currently in beta."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/share.ShareAssets"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidItemType - The requested item is not a share.\n\n* ItemNotFound - The requested share was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "877",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/shares/{shareId}/assets?beta=true"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/shares/{shareId}/recipients?beta=true": {
+      "get": {
+        "summary": "Lists recipients for the specified share.",
+        "description": "> [!NOTE]\n> This API is part of a Beta release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use.\n**When calling this API, callers must specify `true` as the value for the query parameter `beta`.**\n\n> [!NOTE]\n> Share item is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nThis API supports [pagination](/rest/api/fabric/articles/pagination).\n\nLists the recipients to whom the specified share is offered, including invitation acceptance status and timestamps.\n\n## Permissions\n\nThe caller must have *read* permissions for the share.\n\n## Required Delegated Scopes\n\nItem.Read.All or Item.ReadWrite.All\n\n## Required Tenant Settings\n\nTo use this API, enable the *External data sharing* admin switch for the calling principal.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Recipients"
+        ],
+        "operationId": "Recipients_List_(beta)",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "shareId",
+            "description": "The share ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "beta",
+            "in": "query",
+            "required": true,
+            "type": "boolean",
+            "description": "This required parameter must be set to `true` to access this API, which is currently in beta."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/share.ShareRecipients"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidItemType - The requested item is not a share.\n\n* ItemNotFound - The requested share was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "878",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/shares/{shareId}/recipients?beta=true"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/shares/{shareId}/sharePolicies?beta=true": {
+      "get": {
+        "summary": "Lists policies for the specified share.",
+        "description": "> [!NOTE]\n> This API is part of a Beta release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use.\n**When calling this API, callers must specify `true` as the value for the query parameter `beta`.**\n\n> [!NOTE]\n> Share item is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nThis API supports [pagination](/rest/api/fabric/articles/pagination).\n\nLists the policies governing the specified share.\n\n## Permissions\n\nThe caller must have *read* permissions for the share.\n\n## Required Delegated Scopes\n\nItem.Read.All or Item.ReadWrite.All\n\n## Required Tenant Settings\n\nTo use this API, enable the *External data sharing* admin switch for the calling principal.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Policies"
+        ],
+        "operationId": "Policies_List_(beta)",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "shareId",
+            "description": "The share ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "beta",
+            "in": "query",
+            "required": true,
+            "type": "boolean",
+            "description": "This required parameter must be set to `true` to access this API, which is currently in beta."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/share.SharePolicies"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidItemType - The requested item is not a share.\n\n* ItemNotFound - The requested share was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list",
+        "x-spotultra-spotultra-id": "879",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/shares/{shareId}/sharePolicies?beta=true"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/shares/{shareId}/assets/bulkAdd?beta=true": {
+      "post": {
+        "summary": "Adds assets to the specified share.",
+        "description": "> [!NOTE]\n> This API is part of a Beta release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use.\n**When calling this API, callers must specify `true` as the value for the query parameter `beta`.**\n\n> [!NOTE]\n> Share item is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nThis API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\nAdds one or more Fabric items from the share's workspace to the specified share.\n\n## Permissions\n\nThe caller must have *write* permissions for the share and *reshare* permissions for each affected asset.\n\n## Required Delegated Scopes\n\nItem.ReadWrite.All and Item.Reshare.All\n\n## Required Tenant Settings\n\nTo use this API, enable the *External data sharing* admin switch for the calling principal.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Assets"
+        ],
+        "operationId": "Assets_Bulk_Add_(beta)",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "shareId",
+            "description": "The share ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "addShareAssetsRequest",
+            "description": "The request payload for adding assets to a share.",
+            "schema": {
+              "$ref": "#/definitions/share.AddShareAssetsRequest"
+            },
+            "required": true
+          },
+          {
+            "name": "beta",
+            "in": "query",
+            "required": true,
+            "type": "boolean",
+            "description": "This required parameter must be set to `true` to access this API, which is currently in beta."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/share.ShareAssets"
+            }
+          },
+          "202": {
+            "description": "Request accepted. The operation is in progress.\n\n---\n**Headers:**\n\n**Location** `string` - The URL of the operation status, which can be used to track the operation state.\n\n**x-ms-operation-id** `string (uuid)` - The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.\n\n**Retry-After** `integer` - The number of seconds to wait before retrying the request.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ShareAssetItemNotFound - A referenced Fabric item was not found or is not accessible.\n\n* InvalidItemReference - An item reference is malformed or identifies an item outside the share's workspace.\n\n* ShareAssetAlreadyExists - A referenced item is already an asset of the share.\n\n* ItemNotFound - The requested share was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "bulk-add",
+        "x-spotultra-spotultra-id": "905",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/shares/{shareId}/assets/bulkAdd?beta=true"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/shares/{shareId}/assets/bulkRemove?beta=true": {
+      "post": {
+        "summary": "Removes assets from the specified share.",
+        "description": "> [!NOTE]\n> This API is part of a Beta release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use.\n**When calling this API, callers must specify `true` as the value for the query parameter `beta`.**\n\n> [!NOTE]\n> Share item is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nThis API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\nRemoves one or more assets from the specified share by item reference.\n\n## Permissions\n\nThe caller must have *write* permissions for the share and *reshare* permissions for each affected asset.\n\n## Required Delegated Scopes\n\nItem.ReadWrite.All and Item.Reshare.All\n\n## Required Tenant Settings\n\nTo use this API, enable the *External data sharing* admin switch for the calling principal.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Assets"
+        ],
+        "operationId": "Assets_Bulk_Remove_(beta)",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "shareId",
+            "description": "The share ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "removeShareAssetsRequest",
+            "description": "The request payload for removing assets from a share.",
+            "schema": {
+              "$ref": "#/definitions/share.RemoveShareAssetsRequest"
+            },
+            "required": true
+          },
+          {
+            "name": "beta",
+            "in": "query",
+            "required": true,
+            "type": "boolean",
+            "description": "This required parameter must be set to `true` to access this API, which is currently in beta."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "202": {
+            "description": "Request accepted. The operation is in progress.\n\n---\n**Headers:**\n\n**Location** `string` - The URL of the operation status, which can be used to track the operation state.\n\n**x-ms-operation-id** `string (uuid)` - The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.\n\n**Retry-After** `integer` - The number of seconds to wait before retrying the request.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ShareAssetNotFound - A referenced item is not an asset of the share.\n\n* InvalidItemReference - An item reference is malformed.\n\n* ItemNotFound - The requested share was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "bulk-remove",
+        "x-spotultra-spotultra-id": "906",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/shares/{shareId}/assets/bulkRemove?beta=true"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/shares/{shareId}/initializeShare?beta=true": {
+      "post": {
+        "summary": "Initializes the specified share.",
+        "description": "> [!NOTE]\n> This API is part of a Beta release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use.\n**When calling this API, callers must specify `true` as the value for the query parameter `beta`.**\n\n> [!NOTE]\n> Share item is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nThis API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\nInitializes an existing share by atomically adding assets, recipients, and optional policies. The share becomes initialized when this operation or any content bulk-add operation first succeeds.\n\n## Permissions\n\nThe caller must have *write* permissions for the share and *reshare* permissions for each affected asset.\n\n## Required Delegated Scopes\n\nItem.ReadWrite.All and Item.Reshare.All\n\n## Required Tenant Settings\n\nTo use this API, enable the *External data sharing* admin switch for the calling principal.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "Items_Initialize_Share_(beta)",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "shareId",
+            "description": "The share ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "initializeShareRequest",
+            "description": "The request payload for initializing a share.",
+            "schema": {
+              "$ref": "#/definitions/share.InitializeShareRequest"
+            },
+            "required": true
+          },
+          {
+            "name": "beta",
+            "in": "query",
+            "required": true,
+            "type": "boolean",
+            "description": "This required parameter must be set to `true` to access this API, which is currently in beta."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/share.Share"
+            }
+          },
+          "202": {
+            "description": "Request accepted. The operation is in progress.\n\n---\n**Headers:**\n\n**Location** `string` - The URL of the operation status, which can be used to track the operation state.\n\n**x-ms-operation-id** `string (uuid)` - The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.\n\n**Retry-After** `integer` - The number of seconds to wait before retrying the request.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidRequest - The request does not include at least one asset and one recipient.\n\n* ShareAlreadyInitialized - The share was already initialized.\n\n* InvalidRecipient - A recipient identity is invalid.\n\n* InvalidExpirationDateTime - A policy expiration date and time is not a future UTC value.\n\n* ItemNotFound - The requested share or an asset was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "initialize-share",
+        "x-spotultra-spotultra-id": "907",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/shares/{shareId}/initializeShare?beta=true"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/shares/{shareId}/recipients/bulkAdd?beta=true": {
+      "post": {
+        "summary": "Adds recipients to the specified share.",
+        "description": "> [!NOTE]\n> This API is part of a Beta release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use.\n**When calling this API, callers must specify `true` as the value for the query parameter `beta`.**\n\n> [!NOTE]\n> Share item is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nThis API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\nAdds one or more user or service principal recipients to the specified share.\n\n## Permissions\n\nThe caller must have *write* permissions for the share and *reshare* permissions for each affected asset.\n\n## Required Delegated Scopes\n\nItem.ReadWrite.All and Item.Reshare.All\n\n## Required Tenant Settings\n\nTo use this API, enable the *External data sharing* admin switch for the calling principal.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Recipients"
+        ],
+        "operationId": "Recipients_Bulk_Add_(beta)",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "shareId",
+            "description": "The share ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "addShareRecipientsRequest",
+            "description": "The request payload for adding recipients to a share.",
+            "schema": {
+              "$ref": "#/definitions/share.AddShareRecipientsRequest"
+            },
+            "required": true
+          },
+          {
+            "name": "beta",
+            "in": "query",
+            "required": true,
+            "type": "boolean",
+            "description": "This required parameter must be set to `true` to access this API, which is currently in beta."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/share.ShareRecipients"
+            }
+          },
+          "202": {
+            "description": "Request accepted. The operation is in progress.\n\n---\n**Headers:**\n\n**Location** `string` - The URL of the operation status, which can be used to track the operation state.\n\n**x-ms-operation-id** `string (uuid)` - The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.\n\n**Retry-After** `integer` - The number of seconds to wait before retrying the request.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidRecipient - A recipient identity is malformed.\n\n* ShareRecipientAlreadyExists - A recipient identity is already present on the share.\n\n* ItemNotFound - The requested share was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "bulk-add",
+        "x-spotultra-spotultra-id": "908",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/shares/{shareId}/recipients/bulkAdd?beta=true"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/shares/{shareId}/recipients/bulkRemove?beta=true": {
+      "post": {
+        "summary": "Removes recipients from the specified share.",
+        "description": "> [!NOTE]\n> This API is part of a Beta release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use.\n**When calling this API, callers must specify `true` as the value for the query parameter `beta`.**\n\n> [!NOTE]\n> Share item is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nThis API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\nWithdraws one or more recipients from the specified share by recipient identity.\n\n## Permissions\n\nThe caller must have *write* permissions for the share and *reshare* permissions for each affected asset.\n\n## Required Delegated Scopes\n\nItem.ReadWrite.All and Item.Reshare.All\n\n## Required Tenant Settings\n\nTo use this API, enable the *External data sharing* admin switch for the calling principal.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Recipients"
+        ],
+        "operationId": "Recipients_Bulk_Remove_(beta)",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "shareId",
+            "description": "The share ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "removeShareRecipientsRequest",
+            "description": "The request payload for removing recipients from a share.",
+            "schema": {
+              "$ref": "#/definitions/share.RemoveShareRecipientsRequest"
+            },
+            "required": true
+          },
+          {
+            "name": "beta",
+            "in": "query",
+            "required": true,
+            "type": "boolean",
+            "description": "This required parameter must be set to `true` to access this API, which is currently in beta."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "202": {
+            "description": "Request accepted. The operation is in progress.\n\n---\n**Headers:**\n\n**Location** `string` - The URL of the operation status, which can be used to track the operation state.\n\n**x-ms-operation-id** `string (uuid)` - The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.\n\n**Retry-After** `integer` - The number of seconds to wait before retrying the request.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidRecipient - A recipient identity is malformed.\n\n* ShareRecipientNotFound - A recipient identity is not present on the share.\n\n* ItemNotFound - The requested share was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "bulk-remove",
+        "x-spotultra-spotultra-id": "909",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/shares/{shareId}/recipients/bulkRemove?beta=true"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/shares/{shareId}/sharePolicies/bulkAdd?beta=true": {
+      "post": {
+        "summary": "Adds policies to the specified share.",
+        "description": "> [!NOTE]\n> This API is part of a Beta release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use.\n**When calling this API, callers must specify `true` as the value for the query parameter `beta`.**\n\n> [!NOTE]\n> Share item is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nThis API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\nAdds one or more policies to the specified share. The service assigns an identifier to each policy.\n\n## Permissions\n\nThe caller must have *write* permissions for the share.\n\n## Required Delegated Scopes\n\nItem.ReadWrite.All\n\n## Required Tenant Settings\n\nTo use this API, enable the *External data sharing* admin switch for the calling principal.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Policies"
+        ],
+        "operationId": "Policies_Bulk_Add_(beta)",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "shareId",
+            "description": "The share ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "addSharePoliciesRequest",
+            "description": "The request payload for adding policies to a share.",
+            "schema": {
+              "$ref": "#/definitions/share.AddSharePoliciesRequest"
+            },
+            "required": true
+          },
+          {
+            "name": "beta",
+            "in": "query",
+            "required": true,
+            "type": "boolean",
+            "description": "This required parameter must be set to `true` to access this API, which is currently in beta."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/share.SharePolicies"
+            }
+          },
+          "202": {
+            "description": "Request accepted. The operation is in progress.\n\n---\n**Headers:**\n\n**Location** `string` - The URL of the operation status, which can be used to track the operation state.\n\n**x-ms-operation-id** `string (uuid)` - The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.\n\n**Retry-After** `integer` - The number of seconds to wait before retrying the request.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidExpirationDateTime - The expiration date and time is not a future UTC value.\n\n* ShareInTerminalState - The share is expired and its expiration policy cannot be changed.\n\n* ItemNotFound - The requested share was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "bulk-add",
+        "x-spotultra-spotultra-id": "910",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/shares/{shareId}/sharePolicies/bulkAdd?beta=true"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/shares/{shareId}/sharePolicies/bulkRemove?beta=true": {
+      "post": {
+        "summary": "Removes policies from the specified share.",
+        "description": "> [!NOTE]\n> This API is part of a Beta release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use.\n**When calling this API, callers must specify `true` as the value for the query parameter `beta`.**\n\n> [!NOTE]\n> Share item is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nThis API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\nRemoves one or more policies from the specified share by policy identifier.\n\n## Permissions\n\nThe caller must have *write* permissions for the share.\n\n## Required Delegated Scopes\n\nItem.ReadWrite.All\n\n## Required Tenant Settings\n\nTo use this API, enable the *External data sharing* admin switch for the calling principal.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Policies"
+        ],
+        "operationId": "Policies_Bulk_Remove_(beta)",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "shareId",
+            "description": "The share ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "removeSharePoliciesRequest",
+            "description": "The request payload for removing policies from a share.",
+            "schema": {
+              "$ref": "#/definitions/share.RemoveSharePoliciesRequest"
+            },
+            "required": true
+          },
+          {
+            "name": "beta",
+            "in": "query",
+            "required": true,
+            "type": "boolean",
+            "description": "This required parameter must be set to `true` to access this API, which is currently in beta."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "202": {
+            "description": "Request accepted. The operation is in progress.\n\n---\n**Headers:**\n\n**Location** `string` - The URL of the operation status, which can be used to track the operation state.\n\n**x-ms-operation-id** `string (uuid)` - The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.\n\n**Retry-After** `integer` - The number of seconds to wait before retrying the request.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* SharePolicyNotFound - A policy identifier does not match a policy on the share.\n\n* ItemNotFound - The requested share was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "bulk-remove",
+        "x-spotultra-spotultra-id": "911",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/shares/{shareId}/sharePolicies/bulkRemove?beta=true"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/shares/{shareId}/sharePolicies/{sharePolicyId}/update?beta=true": {
+      "post": {
+        "summary": "Updates a policy for the specified share.",
+        "description": "> [!NOTE]\n> This API is part of a Beta release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use.\n**When calling this API, callers must specify `true` as the value for the query parameter `beta`.**\n\n> [!NOTE]\n> Share item is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nThis API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\nUpdates the settings of a policy on the specified share. The request is a full explicit payload for the mutable policy fields.\n\n## Permissions\n\nThe caller must have *write* permissions for the share.\n\n## Required Delegated Scopes\n\nItem.ReadWrite.All\n\n## Required Tenant Settings\n\nTo use this API, enable the *External data sharing* admin switch for the calling principal.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Policies"
+        ],
+        "operationId": "Policies_Update_(beta)",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "shareId",
+            "description": "The share ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "sharePolicyId",
+            "description": "The share policy ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "updateSharePolicyRequest",
+            "description": "The request payload for updating a share policy.",
+            "schema": {
+              "$ref": "#/definitions/share.UpdateSharePolicyRequest"
+            },
+            "required": true
+          },
+          {
+            "name": "beta",
+            "in": "query",
+            "required": true,
+            "type": "boolean",
+            "description": "This required parameter must be set to `true` to access this API, which is currently in beta."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/share.SharePolicy"
+            }
+          },
+          "202": {
+            "description": "Request accepted. The operation is in progress.\n\n---\n**Headers:**\n\n**Location** `string` - The URL of the operation status, which can be used to track the operation state.\n\n**x-ms-operation-id** `string (uuid)` - The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.\n\n**Retry-After** `integer` - The number of seconds to wait before retrying the request.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation ID which can be used with long running operations (LRO) APIs to track the operation state and get the result.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidExpirationDateTime - The expiration date and time is not a future UTC value.\n\n* ShareInTerminalState - The share is expired and its expiration policy cannot be changed.\n\n* SharePolicyTypeMismatch - The request type does not match the target policy type.\n\n* SharePolicyIdMismatch - The request identifier does not match the path identifier.\n\n* SharePolicyNotFound - The requested share policy was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "update",
+        "x-spotultra-spotultra-id": "912",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/shares/{shareId}/sharePolicies/{sharePolicyId}/update?beta=true"
+      }
     }
   },
   "definitions": {
@@ -1556,6 +2693,786 @@
           "readOnly": false
         }
       }
+    },
+    "share.SharePreview": {
+      "description": "A recipient's preview of a share.",
+      "type": "object",
+      "required": [
+        "shareId",
+        "recipient",
+        "items",
+        "producerTenantDetails",
+        "sharePolicies",
+        "sharedDateTime"
+      ],
+      "properties": {
+        "shareId": {
+          "description": "The producer share ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "recipient": {
+          "description": "The recipient identity matched to the caller.",
+          "$ref": "#/definitions/share.ShareRecipientIdentity",
+          "readOnly": true
+        },
+        "items": {
+          "description": "The items included in the share.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/share.SharePreviewItem"
+          },
+          "readOnly": true
+        },
+        "producerTenantDetails": {
+          "description": "The producer tenant details.",
+          "$ref": "#/definitions/share.ProducerTenantDetails",
+          "readOnly": true
+        },
+        "sharePolicies": {
+          "description": "The policies attached to the share.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/share.SharePolicy"
+          },
+          "readOnly": true
+        },
+        "sharedDateTime": {
+          "description": "The date and time when the share was shared with the recipient, in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.",
+          "type": "string",
+          "readOnly": true
+        }
+      }
+    },
+    "share.ShareRecipientIdentity": {
+      "description": "The identity of a share recipient.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "discriminator": "type",
+      "properties": {
+        "type": {
+          "description": "The share recipient type.",
+          "$ref": "#/definitions/share.ShareRecipientType",
+          "readOnly": false
+        }
+      }
+    },
+    "share.ShareRecipientType": {
+      "description": "The type of a share recipient. Additional ShareRecipientType values may be added over time.",
+      "type": "string",
+      "enum": [
+        "User",
+        "ServicePrincipal"
+      ],
+      "x-ms-enum": {
+        "name": "ShareRecipientType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "User",
+            "description": "The recipient is a Microsoft Entra user."
+          },
+          {
+            "value": "ServicePrincipal",
+            "description": "The recipient is a Microsoft Entra service principal."
+          }
+        ]
+      }
+    },
+    "share.ShareUserRecipient": {
+      "description": "A user recipient identified by either a user principal name or an email address.",
+      "type": "object",
+      "x-ms-discriminator-value": "User",
+      "allOf": [
+        {
+          "$ref": "#/definitions/share.ShareRecipientIdentity"
+        }
+      ],
+      "properties": {
+        "userPrincipalName": {
+          "description": "The recipient's Microsoft Entra user principal name. Supply either this property or `email`, but not both.",
+          "type": "string",
+          "readOnly": false
+        },
+        "email": {
+          "description": "The recipient's email address. Supply either this property or `userPrincipalName`, but not both.",
+          "type": "string",
+          "readOnly": false
+        },
+        "tenantId": {
+          "description": "The recipient's home tenant ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": false
+        }
+      }
+    },
+    "share.ShareServicePrincipalRecipient": {
+      "description": "A service principal recipient identified by principal ID and tenant ID.",
+      "type": "object",
+      "required": [
+        "principalId",
+        "tenantId"
+      ],
+      "x-ms-discriminator-value": "ServicePrincipal",
+      "allOf": [
+        {
+          "$ref": "#/definitions/share.ShareRecipientIdentity"
+        }
+      ],
+      "properties": {
+        "principalId": {
+          "description": "The object ID of the service principal.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": false
+        },
+        "tenantId": {
+          "description": "The service principal's home tenant ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": false
+        }
+      }
+    },
+    "share.SharePreviewItem": {
+      "description": "An item included in a share preview.",
+      "type": "object",
+      "required": [
+        "item",
+        "itemType",
+        "displayName",
+        "shareAs"
+      ],
+      "properties": {
+        "item": {
+          "description": "A reference to the shared Fabric item.",
+          "$ref": "#/definitions/common.ItemReference",
+          "readOnly": true
+        },
+        "itemType": {
+          "description": "The type of the shared Fabric item.",
+          "$ref": "#/definitions/common.ItemType",
+          "readOnly": true
+        },
+        "displayName": {
+          "description": "The display name of the shared Fabric item.",
+          "type": "string",
+          "readOnly": true
+        },
+        "shareAs": {
+          "description": "The representation in which the asset is shared.",
+          "$ref": "#/definitions/share.ShareAsType",
+          "readOnly": true
+        }
+      }
+    },
+    "common.ItemReference": {
+      "description": "An item reference object.",
+      "type": "object",
+      "required": [
+        "referenceType"
+      ],
+      "discriminator": "referenceType",
+      "properties": {
+        "referenceType": {
+          "description": "The item reference type.",
+          "$ref": "#/definitions/common.ItemReferenceType"
+        }
+      }
+    },
+    "common.ItemReferenceType": {
+      "type": "string",
+      "description": "The item reference type. Additional `ItemReferenceType` types may be added over time.",
+      "enum": [
+        "ById",
+        "ByVariable"
+      ],
+      "x-ms-enum": {
+        "name": "ItemReferenceType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "ById",
+            "description": "The item is referenced by its ID."
+          },
+          {
+            "value": "ByVariable",
+            "description": "The item is referenced by a variable."
+          }
+        ]
+      }
+    },
+    "common.ItemReferenceById": {
+      "description": "An item reference by ID object.",
+      "type": "object",
+      "required": [
+        "itemId",
+        "workspaceId"
+      ],
+      "properties": {
+        "itemId": {
+          "description": "The ID of the item.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "workspaceId": {
+          "description": "The workspace ID of the item.",
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ItemReference"
+        }
+      ],
+      "x-ms-discriminator-value": "ById"
+    },
+    "common.ItemReferenceByVariable": {
+      "description": "An item reference by variable.",
+      "type": "object",
+      "required": [
+        "variableReference"
+      ],
+      "properties": {
+        "variableReference": {
+          "$ref": "#/definitions/variableLibrary.VariableReference"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ItemReference"
+        }
+      ],
+      "x-ms-discriminator-value": "ByVariable"
+    },
+    "variableLibrary.VariableReference": {
+      "description": "A variable reference string that specifies the Variable Library and the variable name inside it. Format: `$(/**/_VarLibrary_/_VarName_)` for a Variable Library named VarLibrary and a variable named VarName.",
+      "type": "string"
+    },
+    "share.ShareAsType": {
+      "description": "The representation in which an asset is shared. Additional ShareAsType values may be added over time.",
+      "type": "string",
+      "enum": [
+        "MirroredOneLake",
+        "Self"
+      ],
+      "x-ms-enum": {
+        "name": "ShareAsType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "MirroredOneLake",
+            "description": "The asset is shared as a OneLake mirrored item."
+          },
+          {
+            "value": "Self",
+            "description": "The asset is shared as its own native Fabric item type."
+          }
+        ]
+      }
+    },
+    "share.ProducerTenantDetails": {
+      "description": "The producer tenant details for a share.",
+      "type": "object",
+      "required": [
+        "tenantId",
+        "displayName",
+        "verifiedDomainName"
+      ],
+      "properties": {
+        "tenantId": {
+          "description": "The producer tenant ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "displayName": {
+          "description": "The producer tenant display name.",
+          "type": "string",
+          "readOnly": true
+        },
+        "verifiedDomainName": {
+          "description": "The producer tenant verified domain name.",
+          "type": "string",
+          "readOnly": true
+        }
+      }
+    },
+    "share.SharePolicy": {
+      "description": "A policy governing a share.",
+      "type": "object",
+      "required": [
+        "id",
+        "type"
+      ],
+      "discriminator": "type",
+      "properties": {
+        "id": {
+          "description": "The system-assigned policy ID.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": true
+        },
+        "type": {
+          "description": "The policy type.",
+          "$ref": "#/definitions/share.SharePolicyType",
+          "readOnly": true
+        }
+      }
+    },
+    "share.SharePolicyType": {
+      "description": "The type of a share policy. Additional SharePolicyType values may be added over time.",
+      "type": "string",
+      "enum": [
+        "ShareExpiration"
+      ],
+      "x-ms-enum": {
+        "name": "SharePolicyType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "ShareExpiration",
+            "description": "The policy sets an expiration date and time for the share."
+          }
+        ]
+      }
+    },
+    "share.ShareExpirationPolicy": {
+      "description": "A share expiration policy.",
+      "type": "object",
+      "required": [
+        "properties"
+      ],
+      "properties": {
+        "properties": {
+          "description": "The expiration policy properties.",
+          "$ref": "#/definitions/share.ShareExpirationPolicyProperties",
+          "readOnly": true
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/share.SharePolicy"
+        }
+      ],
+      "x-ms-discriminator-value": "ShareExpiration"
+    },
+    "share.ShareExpirationPolicyProperties": {
+      "description": "The properties of a share expiration policy.",
+      "type": "object",
+      "required": [
+        "expirationDateTime"
+      ],
+      "properties": {
+        "expirationDateTime": {
+          "description": "The expiration date and time for the share, in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.",
+          "type": "string",
+          "readOnly": false
+        }
+      }
+    },
+    "share.ShareAssets": {
+      "description": "A list of share assets.",
+      "type": "object",
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "description": "A list of share assets.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/share.ShareAsset"
+          },
+          "readOnly": true
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "share.ShareAsset": {
+      "description": "An asset included in a share.",
+      "type": "object",
+      "required": [
+        "item",
+        "itemType",
+        "displayName",
+        "shareAs",
+        "addedDateTime"
+      ],
+      "properties": {
+        "item": {
+          "description": "A reference to the shared Fabric item.",
+          "$ref": "#/definitions/common.ItemReference",
+          "readOnly": true
+        },
+        "itemType": {
+          "description": "The resolved type of the shared Fabric item.",
+          "$ref": "#/definitions/common.ItemType",
+          "readOnly": true
+        },
+        "displayName": {
+          "description": "The resolved display name of the shared Fabric item.",
+          "type": "string",
+          "readOnly": true
+        },
+        "shareAs": {
+          "description": "The representation in which the asset is shared.",
+          "$ref": "#/definitions/share.ShareAsType",
+          "readOnly": true
+        },
+        "addedDateTime": {
+          "description": "The date and time when the asset was added, in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.",
+          "type": "string",
+          "readOnly": true
+        }
+      }
+    },
+    "share.ShareRecipients": {
+      "description": "A list of share recipients.",
+      "type": "object",
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "description": "A list of share recipients.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/share.ShareRecipient"
+          },
+          "readOnly": true
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "share.ShareRecipient": {
+      "description": "A recipient of a share.",
+      "type": "object",
+      "required": [
+        "recipient",
+        "invitationAcceptanceStatus",
+        "addedDateTime"
+      ],
+      "properties": {
+        "recipient": {
+          "description": "The recipient identity.",
+          "$ref": "#/definitions/share.ShareRecipientIdentity",
+          "readOnly": true
+        },
+        "invitationAcceptanceStatus": {
+          "description": "The recipient's invitation acceptance status.",
+          "$ref": "#/definitions/share.InvitationAcceptanceStatus",
+          "readOnly": true
+        },
+        "addedDateTime": {
+          "description": "The date and time when the recipient was added, in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.",
+          "type": "string",
+          "readOnly": true
+        },
+        "invitationAcceptedDateTime": {
+          "description": "The date and time when the recipient accepted the invitation, in UTC, using the YYYY-MM-DDTHH:mm:ssZ format. Omitted until the invitation is accepted.",
+          "type": "string",
+          "readOnly": true
+        }
+      }
+    },
+    "share.InvitationAcceptanceStatus": {
+      "description": "The invitation acceptance status of a share recipient. Additional InvitationAcceptanceStatus values may be added over time.",
+      "type": "string",
+      "enum": [
+        "Pending",
+        "Active"
+      ],
+      "x-ms-enum": {
+        "name": "InvitationAcceptanceStatus",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Pending",
+            "description": "The invitation is awaiting acceptance."
+          },
+          {
+            "value": "Active",
+            "description": "The recipient accepted the invitation."
+          }
+        ]
+      }
+    },
+    "share.SharePolicies": {
+      "description": "A list of share policies.",
+      "type": "object",
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "description": "A list of share policies.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/share.SharePolicy"
+          },
+          "readOnly": true
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "share.AddShareAssetsRequest": {
+      "description": "The request payload for adding assets to a share.",
+      "type": "object",
+      "required": [
+        "assets"
+      ],
+      "properties": {
+        "assets": {
+          "description": "The assets to add to the share.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/share.ShareAssetForCreation"
+          },
+          "readOnly": false
+        }
+      }
+    },
+    "share.ShareAssetForCreation": {
+      "description": "An asset to add to a share.",
+      "type": "object",
+      "required": [
+        "item"
+      ],
+      "properties": {
+        "item": {
+          "description": "A reference to the Fabric item to share. The item must be in the share's workspace.",
+          "$ref": "#/definitions/common.ItemReferenceById",
+          "readOnly": false
+        },
+        "shareAs": {
+          "description": "The representation in which to share the asset. The default is `Self`.",
+          "$ref": "#/definitions/share.ShareAsType",
+          "readOnly": false
+        }
+      }
+    },
+    "share.RemoveShareAssetsRequest": {
+      "description": "The request payload for removing assets from a share.",
+      "type": "object",
+      "required": [
+        "items"
+      ],
+      "properties": {
+        "items": {
+          "description": "The item references for the assets to remove.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/common.ItemReferenceById"
+          },
+          "readOnly": false
+        }
+      }
+    },
+    "share.InitializeShareRequest": {
+      "description": "The request payload for initializing a share.",
+      "type": "object",
+      "required": [
+        "assets",
+        "recipients"
+      ],
+      "properties": {
+        "assets": {
+          "description": "The assets with which to initialize the share.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/share.ShareAssetForCreation"
+          },
+          "readOnly": false
+        },
+        "recipients": {
+          "description": "The recipients with which to initialize the share.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/share.ShareRecipientIdentity"
+          },
+          "readOnly": false
+        },
+        "sharePolicies": {
+          "description": "The optional policies with which to initialize the share.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/share.SharePolicyForCreation"
+          },
+          "readOnly": false
+        }
+      }
+    },
+    "share.SharePolicyForCreation": {
+      "description": "A policy to add to a share.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "discriminator": "type",
+      "properties": {
+        "type": {
+          "description": "The policy type.",
+          "$ref": "#/definitions/share.SharePolicyType",
+          "readOnly": false
+        }
+      }
+    },
+    "share.ShareExpirationPolicyForCreation": {
+      "description": "A share expiration policy to add to a share.",
+      "type": "object",
+      "required": [
+        "properties"
+      ],
+      "properties": {
+        "properties": {
+          "description": "The expiration policy properties.",
+          "$ref": "#/definitions/share.ShareExpirationPolicyProperties",
+          "readOnly": false
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/share.SharePolicyForCreation"
+        }
+      ],
+      "x-ms-discriminator-value": "ShareExpiration"
+    },
+    "share.AddShareRecipientsRequest": {
+      "description": "The request payload for adding recipients to a share.",
+      "type": "object",
+      "required": [
+        "recipients"
+      ],
+      "properties": {
+        "recipients": {
+          "description": "The recipient identities to add.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/share.ShareRecipientIdentity"
+          },
+          "readOnly": false
+        }
+      }
+    },
+    "share.RemoveShareRecipientsRequest": {
+      "description": "The request payload for removing recipients from a share.",
+      "type": "object",
+      "required": [
+        "recipients"
+      ],
+      "properties": {
+        "recipients": {
+          "description": "The recipient identities to remove.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/share.ShareRecipientIdentity"
+          },
+          "readOnly": false
+        }
+      }
+    },
+    "share.AddSharePoliciesRequest": {
+      "description": "The request payload for adding policies to a share.",
+      "type": "object",
+      "required": [
+        "sharePolicies"
+      ],
+      "properties": {
+        "sharePolicies": {
+          "description": "The policies to add to the share.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/share.SharePolicyForCreation"
+          },
+          "readOnly": false
+        }
+      }
+    },
+    "share.RemoveSharePoliciesRequest": {
+      "description": "The request payload for removing policies from a share.",
+      "type": "object",
+      "required": [
+        "sharePolicyIds"
+      ],
+      "properties": {
+        "sharePolicyIds": {
+          "description": "The policy IDs to remove.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "readOnly": false
+        }
+      }
+    },
+    "share.UpdateSharePolicyRequest": {
+      "description": "The request payload for updating a share policy.",
+      "type": "object",
+      "required": [
+        "id",
+        "type"
+      ],
+      "discriminator": "type",
+      "properties": {
+        "id": {
+          "description": "The policy ID. This value must match the policy ID in the request path.",
+          "type": "string",
+          "format": "uuid",
+          "readOnly": false
+        },
+        "type": {
+          "description": "The policy type. This value must match the existing policy type.",
+          "$ref": "#/definitions/share.SharePolicyType",
+          "readOnly": false
+        }
+      }
+    },
+    "share.UpdateShareExpirationPolicyRequest": {
+      "description": "The request payload for updating a share expiration policy.",
+      "type": "object",
+      "required": [
+        "properties"
+      ],
+      "properties": {
+        "properties": {
+          "description": "The full explicit payload of the mutable expiration policy properties.",
+          "$ref": "#/definitions/share.ShareExpirationPolicyProperties",
+          "readOnly": false
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/share.UpdateSharePolicyRequest"
+        }
+      ],
+      "x-ms-discriminator-value": "ShareExpiration"
     }
   }
 }

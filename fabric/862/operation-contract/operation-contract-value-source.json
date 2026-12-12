@@ -1,0 +1,239 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "862",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "caller",
+      "paging": {
+        "by": "continuation",
+        "uri": "response:continuationUri",
+        "token": "response:continuationToken",
+        "token_query_parameter": "continuationToken"
+      },
+      "show": [
+        "response:value[].path",
+        "response:value[].type",
+        "response:value[].effect",
+        "response:value[].rowsConstraint"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].type",
+          "compare": "fixed_values",
+          "enum_ref": 403,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].path",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].access[]",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].effect",
+          "compare": "fixed_values",
+          "enum_ref": 404,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].rowsConstraint",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].columnConstraints[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].columnConstraints[].columnEffect",
+          "compare": "fixed_values",
+          "enum_ref": 83,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].columnConstraints[].columnAction[]",
+          "compare": "fixed_values",
+          "enum_ref": 82,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].rows[].tablePath",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].rows[].rowsConstraint",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].columns[].tablePath",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].columns[].columnConstraints[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].columns[].columnConstraints[].columnEffect",
+          "compare": "fixed_values",
+          "enum_ref": 83,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].columns[].columnConstraints[].columnAction[]",
+          "compare": "fixed_values",
+          "enum_ref": 82,
+          "applied": "after-reading"
+        }
+      ],
+      "key": null,
+      "name": "response:value[].path",
+      "match_on": [
+        "response:value[].path",
+        "response:value[].rowsConstraint"
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:itemId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/343",
+        "collection": "/v1/workspaces/{workspaceId}/items",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "select_by": [
+          {
+            "member": "response:value[].type",
+            "enum_ref": 8,
+            "filter": "query_parameters:type"
+          }
+        ],
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/344",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "query_parameters:principalId",
+      "required": false,
+      "kind": "gap",
+      "gap": "external:microsoft-entra",
+      "basis": "ruling:M-PRINCIPAL-ACCESS-RECORDS-PRINCIPAL",
+      "reason": "The value is 'The object ID of the principal whose effective access is evaluated' and defaults to the caller's own (the item data access roles spec copy, OneLakeDataAccessSecurity_GetPrincipalAccessRecords): a Microsoft Entra object ID, which no corpus operation lists, and no sibling states the principal's type for a directory lookup. The name rule alone would take it from the deployment pipeline role assignments (fabric/35), another collection."
+    },
+    {
+      "member": "query_parameters:rootPath",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "query_parameters:expandTables",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "query_parameters:pageSize",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "header_parameters:If-Match",
+      "required": false,
+      "kind": "runtime",
+      "source": {
+        "handled_by": "precondition"
+      },
+      "basis": "ruling:N-H-PRECONDITION",
+      "reason": "Conditional-request headers (ETag, time, tag and sequence-number preconditions) guard a write against concurrent change; their values are the current state the runtime reads just before the call, not a value any operation supplies as a discovery source."
+    },
+    {
+      "member": "header_parameters:If-None-Match",
+      "required": false,
+      "kind": "runtime",
+      "source": {
+        "handled_by": "precondition"
+      },
+      "basis": "ruling:N-H-PRECONDITION",
+      "reason": "Conditional-request headers (ETag, time, tag and sequence-number preconditions) guard a write against concurrent change; their values are the current state the runtime reads just before the call, not a value any operation supplies as a discovery source."
+    }
+  ]
+}

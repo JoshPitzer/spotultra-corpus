@@ -1,0 +1,187 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "865",
+  "operation": "Items_List_Ontology_Versions_(beta)",
+  "method": "GET",
+  "path": "/v1/workspaces/{workspaceId}/ontologies/{ontologyId}/versions",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "ontologyId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "query_parameters": {
+    "members": [
+      {
+        "name": "beta",
+        "type": "boolean",
+        "required": true
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "value",
+            "type": "array",
+            "always_present": true,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "id",
+                  "type": "string",
+                  "always_present": true,
+                  "format": "uuid"
+                },
+                {
+                  "name": "displayName",
+                  "type": "string",
+                  "always_present": true,
+                  "max_length": 100
+                },
+                {
+                  "name": "description",
+                  "type": "string",
+                  "always_present": false,
+                  "max_length": 500
+                },
+                {
+                  "name": "createdDateTime",
+                  "type": "string",
+                  "always_present": true,
+                  "format": "date-time"
+                },
+                {
+                  "name": "createdBy.id",
+                  "type": "string",
+                  "always_present": true,
+                  "format": "uuid"
+                },
+                {
+                  "name": "createdBy.displayName",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "createdBy.type",
+                  "type": "string",
+                  "always_present": true,
+                  "enum_ref": 21
+                },
+                {
+                  "name": "creationSource",
+                  "type": "string",
+                  "always_present": true,
+                  "enum_ref": 405
+                },
+                {
+                  "name": "createdBy.groupDetails.groupType",
+                  "type": "string",
+                  "always_present": false,
+                  "enum_ref": 379
+                },
+                {
+                  "name": "createdBy.servicePrincipalDetails.aadAppId",
+                  "type": "string",
+                  "always_present": false,
+                  "format": "uuid"
+                },
+                {
+                  "name": "createdBy.servicePrincipalProfileDetails.parentPrincipal",
+                  "type": "object",
+                  "always_present": false,
+                  "recursive": true
+                },
+                {
+                  "name": "createdBy.userDetails.userPrincipalName",
+                  "type": "string",
+                  "always_present": false
+                }
+              ]
+            }
+          },
+          {
+            "name": "continuationToken",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "continuationUri",
+            "type": "string",
+            "always_present": false
+          }
+        ],
+        "discriminators": [
+          {
+            "path": "value[].createdBy.type",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "EntireTenant",
+                "members": [],
+                "required": []
+              },
+              {
+                "value": "Group",
+                "members": [
+                  "value[].createdBy.groupDetails.groupType"
+                ],
+                "required": []
+              },
+              {
+                "value": "ServicePrincipal",
+                "members": [
+                  "value[].createdBy.servicePrincipalDetails.aadAppId"
+                ],
+                "required": []
+              },
+              {
+                "value": "ServicePrincipalProfile",
+                "members": [
+                  "value[].createdBy.servicePrincipalProfileDetails.parentPrincipal"
+                ],
+                "required": []
+              },
+              {
+                "value": "User",
+                "members": [
+                  "value[].createdBy.userDetails.userPrincipalName"
+                ],
+                "required": []
+              }
+            ]
+          }
+        ],
+        "pagination": {
+          "collection_path": "value",
+          "continuation_uri_path": "continuationUri",
+          "continuation_token_path": "continuationToken",
+          "token_query_parameter": "continuationToken"
+        }
+      }
+    ]
+  }
+}
