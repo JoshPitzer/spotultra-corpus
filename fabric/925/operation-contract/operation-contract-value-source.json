@@ -1,0 +1,517 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "925",
+  "rules": "value-source-rules.json",
+  "choices": [
+    {
+      "at": "body:reference",
+      "choose": "exactly_one",
+      "applies": "when-present",
+      "selected_by": {
+        "member": "body:reference.itemType",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "Channel",
+          "members": [
+            "body:reference.identifiers.teamId",
+            "body:reference.identifiers.channelId"
+          ],
+          "required": [
+            "body:reference.identifiers.teamId",
+            "body:reference.identifiers.channelId"
+          ]
+        },
+        {
+          "value": "Chat",
+          "members": [
+            "body:reference.identifiers.chatId"
+          ],
+          "required": [
+            "body:reference.identifiers.chatId"
+          ]
+        },
+        {
+          "value": "ConnectorItem",
+          "members": [
+            "body:reference.identifiers.pluginName"
+          ],
+          "required": [
+            "body:reference.identifiers.pluginName"
+          ]
+        },
+        {
+          "value": "DataAgent",
+          "members": [
+            "body:reference.identifiers.workspaceId",
+            "body:reference.identifiers.itemId"
+          ],
+          "required": [
+            "body:reference.identifiers.workspaceId",
+            "body:reference.identifiers.itemId"
+          ]
+        },
+        {
+          "value": "File",
+          "members": [
+            "body:reference.identifiers.itemId",
+            "body:reference.identifiers.fileExtension"
+          ],
+          "required": [
+            "body:reference.identifiers.itemId"
+          ]
+        },
+        {
+          "value": "KnowledgeBase",
+          "members": [
+            "body:reference.identifiers.foundryIQService",
+            "body:reference.identifiers.knowledgeBaseName",
+            "body:reference.identifiers.api-version"
+          ],
+          "required": [
+            "body:reference.identifiers.foundryIQService",
+            "body:reference.identifiers.knowledgeBaseName",
+            "body:reference.identifiers.api-version"
+          ]
+        },
+        {
+          "value": "Mail",
+          "members": [
+            "body:reference.identifiers.itemId"
+          ],
+          "required": [
+            "body:reference.identifiers.itemId"
+          ]
+        },
+        {
+          "value": "Meeting",
+          "members": [
+            "body:reference.identifiers.organizerAddress",
+            "body:reference.identifiers.iCalUId",
+            "body:reference.identifiers.isSeries"
+          ],
+          "required": [
+            "body:reference.identifiers.organizerAddress",
+            "body:reference.identifiers.iCalUId"
+          ]
+        },
+        {
+          "value": "Ontology",
+          "members": [
+            "body:reference.identifiers.workspaceId",
+            "body:reference.identifiers.itemId"
+          ],
+          "required": [
+            "body:reference.identifiers.workspaceId",
+            "body:reference.identifiers.itemId"
+          ]
+        },
+        {
+          "value": "Person",
+          "members": [
+            "body:reference.identifiers.personId"
+          ],
+          "required": [
+            "body:reference.identifiers.personId"
+          ]
+        },
+        {
+          "value": "Report",
+          "members": [
+            "body:reference.identifiers.workspaceId",
+            "body:reference.identifiers.itemId"
+          ],
+          "required": [
+            "body:reference.identifiers.workspaceId",
+            "body:reference.identifiers.itemId"
+          ]
+        },
+        {
+          "value": "SemanticModel",
+          "members": [
+            "body:reference.identifiers.workspaceId",
+            "body:reference.identifiers.itemId"
+          ],
+          "required": [
+            "body:reference.identifiers.workspaceId",
+            "body:reference.identifiers.itemId"
+          ]
+        },
+        {
+          "value": "Site",
+          "members": [
+            "body:reference.identifiers.siteId"
+          ],
+          "required": [
+            "body:reference.identifiers.siteId"
+          ]
+        },
+        {
+          "value": "WebIQItem",
+          "members": [
+            "body:reference.identifiers.url"
+          ],
+          "required": [
+            "body:reference.identifiers.url"
+          ]
+        }
+      ],
+      "basis": "contract:discriminators"
+    }
+  ],
+  "content": [
+    {
+      "input": "body:content",
+      "handed_over_by": [
+        {
+          "operation": "fabric/921",
+          "returns": "response:content"
+        }
+      ]
+    },
+    {
+      "input": "body:reference",
+      "handed_over_by": [
+        {
+          "operation": "fabric/921",
+          "returns": "response:reference"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:playbookId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/866",
+        "collection": "/v1/workspaces/{workspaceId}/playbooks",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/898",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:path",
+      "required": true,
+      "kind": "person",
+      "basis": "ruling:C-PLAYBOOK-SECTION-RESOURCE-WRITE-PATH",
+      "reason": "The create-or-replace operations take the path the written resource is to have: Contexts_CreateOrUpdateContext (fabric/925) 'Creates the context, or replaces an existing context entirely. The section and group must already exist.'; Groups_CreateOrUpdateGroup (fabric/926) and Sections_CreateOrUpdateSection (fabric/927) create or replace the group or section 'when x-ms-rename-source is omitted' and rename it when the header is supplied, path then being its new path (the Playbook spec copy). The path may name a resource that does not exist yet, so no list confirms it; the person states the path, rooted at the Playbook display name."
+    },
+    {
+      "member": "query_parameters:resource",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "fixed_value": "context"
+      },
+      "basis": "rule:fixed-value"
+    },
+    {
+      "member": "body:summary",
+      "required": true,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:content.type",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 451
+      },
+      "basis": "rule:enum-ref",
+      "meanings": {
+        "application/zip": [
+          "ZIP package"
+        ],
+        "text/markdown": [
+          "Markdown document"
+        ],
+        "text/plain": [
+          "plain-text document"
+        ]
+      }
+    },
+    {
+      "member": "body:content.data",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:reference.sourceType",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 452
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:reference.itemType",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 453
+      },
+      "basis": "rule:enum-ref",
+      "meanings": {
+        "Meeting": [
+          "Microsoft 365 calendar event"
+        ],
+        "WebIQItem": [
+          "public web page"
+        ]
+      }
+    },
+    {
+      "member": "body:reference.locator",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:reference.identifiers.teamId",
+      "required": false,
+      "kind": "gap",
+      "gap": "external:microsoft-365",
+      "basis": "ruling:M-PLAYBOOK-CONTEXT-REFERENCE-M365",
+      "reason": "A context reference to Microsoft 365 content names it by that service's own identifiers (the Playbook spec copy): teamId 'The Microsoft Graph team ID.' and channelId 'The Microsoft Graph channel ID.' (playbook.ChannelIdentifiers), chatId 'The Microsoft Graph chat ID.' (playbook.ChatIdentifiers), iCalUId 'The iCalendar UID, which survives across mailboxes and series edits.' (playbook.MeetingIdentifiers) and siteId 'The SharePoint site ID in its Work IQ form.' (playbook.SiteIdentifiers). Teams, chats, calendar events and SharePoint sites are not listed by any corpus operation (the Microsoft Graph plane lists only users, groups and service principals), so the person states each value exactly."
+    },
+    {
+      "member": "body:reference.identifiers.channelId",
+      "required": false,
+      "kind": "gap",
+      "gap": "external:microsoft-365",
+      "basis": "ruling:M-PLAYBOOK-CONTEXT-REFERENCE-M365",
+      "reason": "A context reference to Microsoft 365 content names it by that service's own identifiers (the Playbook spec copy): teamId 'The Microsoft Graph team ID.' and channelId 'The Microsoft Graph channel ID.' (playbook.ChannelIdentifiers), chatId 'The Microsoft Graph chat ID.' (playbook.ChatIdentifiers), iCalUId 'The iCalendar UID, which survives across mailboxes and series edits.' (playbook.MeetingIdentifiers) and siteId 'The SharePoint site ID in its Work IQ form.' (playbook.SiteIdentifiers). Teams, chats, calendar events and SharePoint sites are not listed by any corpus operation (the Microsoft Graph plane lists only users, groups and service principals), so the person states each value exactly."
+    },
+    {
+      "member": "body:reference.identifiers.chatId",
+      "required": false,
+      "kind": "gap",
+      "gap": "external:microsoft-365",
+      "basis": "ruling:M-PLAYBOOK-CONTEXT-REFERENCE-M365",
+      "reason": "A context reference to Microsoft 365 content names it by that service's own identifiers (the Playbook spec copy): teamId 'The Microsoft Graph team ID.' and channelId 'The Microsoft Graph channel ID.' (playbook.ChannelIdentifiers), chatId 'The Microsoft Graph chat ID.' (playbook.ChatIdentifiers), iCalUId 'The iCalendar UID, which survives across mailboxes and series edits.' (playbook.MeetingIdentifiers) and siteId 'The SharePoint site ID in its Work IQ form.' (playbook.SiteIdentifiers). Teams, chats, calendar events and SharePoint sites are not listed by any corpus operation (the Microsoft Graph plane lists only users, groups and service principals), so the person states each value exactly."
+    },
+    {
+      "member": "body:reference.identifiers.pluginName",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:reference.identifiers.workspaceId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:identity-name-owner"
+    },
+    {
+      "member": "body:reference.identifiers.itemId",
+      "required": false,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/343",
+        "collection": "/v1/workspaces/{workspaceId}/items",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "select_by": [
+          {
+            "member": "response:value[].type",
+            "enum_ref": 8,
+            "filter": "query_parameters:type"
+          }
+        ],
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "body:reference.identifiers.workspaceId",
+            "when_absent": "branch-required"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/344",
+            "returns": "response:id",
+            "unbound": [
+              {
+                "input": "path_parameters:workspaceId",
+                "why": "not-in-path"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "ruling:R-ITEM",
+      "reason": "A generic item id identifies a Fabric item of any type; the workspace's generic items collection lists every item. Type-specific collections (lakehouses, warehouses ...) list subsets and are not chosen for an untyped item id."
+    },
+    {
+      "member": "body:reference.identifiers.fileExtension",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:reference.identifiers.foundryIQService",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:reference.identifiers.knowledgeBaseName",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:reference.identifiers.api-version",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:reference.identifiers.organizerAddress",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:reference.identifiers.iCalUId",
+      "required": false,
+      "kind": "gap",
+      "gap": "external:microsoft-365",
+      "basis": "ruling:M-PLAYBOOK-CONTEXT-REFERENCE-M365",
+      "reason": "A context reference to Microsoft 365 content names it by that service's own identifiers (the Playbook spec copy): teamId 'The Microsoft Graph team ID.' and channelId 'The Microsoft Graph channel ID.' (playbook.ChannelIdentifiers), chatId 'The Microsoft Graph chat ID.' (playbook.ChatIdentifiers), iCalUId 'The iCalendar UID, which survives across mailboxes and series edits.' (playbook.MeetingIdentifiers) and siteId 'The SharePoint site ID in its Work IQ form.' (playbook.SiteIdentifiers). Teams, chats, calendar events and SharePoint sites are not listed by any corpus operation (the Microsoft Graph plane lists only users, groups and service principals), so the person states each value exactly."
+    },
+    {
+      "member": "body:reference.identifiers.isSeries",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:reference.identifiers.personId",
+      "required": false,
+      "kind": "gap",
+      "gap": "external:microsoft-entra",
+      "basis": "ruling:M-PLAYBOOK-CONTEXT-REFERENCE-PERSON",
+      "reason": "A Person reference names 'The person as `<objectId>@<tenantId>`, with each component a non-zero GUID.' (playbook.PersonIdentifiers in the Playbook spec copy): a Microsoft Entra object ID joined to a tenant ID, a value no corpus operation returns in that form, and no sibling states the principal's type for a directory lookup. The person states it exactly."
+    },
+    {
+      "member": "body:reference.identifiers.siteId",
+      "required": false,
+      "kind": "gap",
+      "gap": "external:microsoft-365",
+      "basis": "ruling:M-PLAYBOOK-CONTEXT-REFERENCE-M365",
+      "reason": "A context reference to Microsoft 365 content names it by that service's own identifiers (the Playbook spec copy): teamId 'The Microsoft Graph team ID.' and channelId 'The Microsoft Graph channel ID.' (playbook.ChannelIdentifiers), chatId 'The Microsoft Graph chat ID.' (playbook.ChatIdentifiers), iCalUId 'The iCalendar UID, which survives across mailboxes and series edits.' (playbook.MeetingIdentifiers) and siteId 'The SharePoint site ID in its Work IQ form.' (playbook.SiteIdentifiers). Teams, chats, calendar events and SharePoint sites are not listed by any corpus operation (the Microsoft Graph plane lists only users, groups and service principals), so the person states each value exactly."
+    },
+    {
+      "member": "body:reference.identifiers.url",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    }
+  ]
+}

@@ -37,3 +37,15 @@ Choose Fabric 898 when: the Playbook does not exist yet.
 fabric/383 is the generic update definition for any item type; this operation is the Playbook specific route.
 
 Choose Fabric 383 when: you are working with generic item IDs.
+
+### Fabric 927 — Sections_CreateOrUpdateSection
+
+fabric/927 creates, updates or renames one section and leaves the rest of the hierarchy as it is; this operation replaces the whole hierarchy.
+
+Choose Fabric 927 when: only one section should be added or changed.
+
+### Fabric 919 — Sections_DeleteSection
+
+fabric/919 deletes one named section; this operation removes every section the definition leaves out.
+
+Choose Fabric 919 when: only one section should go.

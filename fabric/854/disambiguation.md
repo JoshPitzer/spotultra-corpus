@@ -31,3 +31,9 @@ Choose Fabric 868 when: you need to find who is assigned before removing anyone.
 fabric/577 removes a workspace role assignment, by its assignment ID; this operation removes a section role inside one Playbook, by principal ID.
 
 Choose Fabric 577 when: the access to remove is a workspace role.
+
+### Fabric 919 — Sections_DeleteSection
+
+fabric/919 deletes the section itself; this operation removes one principal's role on the section and keeps the section.
+
+Choose Fabric 919 when: the section should go, not just someone's access to it.

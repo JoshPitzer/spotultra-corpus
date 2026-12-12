@@ -1433,15 +1433,90 @@
       "parameter": "sectionPath",
       "kind": "person",
       "existing": "playbook-section-path",
-      "reason": "The value names an existing section of the playbook by its path: 'The complete logical section path rooted at the Playbook display name. The value can contain slash-separated segments and matches to the end of the route' (the Playbook spec copy, SectionRoleAssignments operations). No corpus operation lists a playbook's sections: the playbooks list and read (fabric/866, fabric/867) return only item members, and the definition (fabric/899) returns definition parts, not section records. The person states the path exactly."
+      "reason": "The value names an existing section of the playbook by its path: 'The complete logical section path rooted at the Playbook display name. The value can contain slash-separated segments and matches to the end of the route' (the Playbook spec copy, SectionRoleAssignments operations). No corpus operation lists a playbook's top-level sections: the playbooks list and read (fabric/866, fabric/867) return only item members, and the definition (fabric/899) returns definition parts, not section records. The section read (fabric/924, Sections_GetSection) 'Gets the section description and its immediate children', child sections among them, but only for a section whose own path is already given, and the spec copy does not say that the playbook root can be read as a section. The person states the path exactly."
     },
     {
-      "id": "C-PLAYBOOK-SECTION-CONTEXT",
+      "id": "C-PLAYBOOK-SECTION-PATH",
       "collection": "api.fabric.microsoft.com|/v1/workspaces/{}/playbooks/{}/sections",
       "parameter": "path",
+      "operations": [
+        "fabric/919",
+        "fabric/922",
+        "fabric/924"
+      ],
       "kind": "person",
-      "existing": "playbook-context-path",
-      "reason": "The value names an existing context of the playbook by its path: 'The complete logical path to the context, rooted at the Playbook display name. It includes the section, context root, group, and context name, is case-sensitive, and can contain slash-separated segments' (the Playbook spec copy, Contexts_UpdateContext). No corpus operation lists a playbook's sections or contexts: the playbooks list and read (fabric/866, fabric/867) return only item members, and the definition (fabric/899) returns definition parts, not context records. The person states the path exactly."
+      "existing": "playbook-section-path",
+      "reason": "These operations take the path of an existing section: Sections_DeleteSection (fabric/919) and Sections_GetSection (fabric/924) address the section itself, and Groups_ListGroups (fabric/922) 'Lists every group in the section's group order', refusing a bad value with 'InvalidSectionPath - The section path is invalid' and 'SectionNotFound - The requested section was not found' (the Playbook spec copy). path is 'The complete logical path rooted at the Playbook display name. The value can contain slash-separated segments and matches to the end of the route'. No corpus operation lists a playbook's top-level sections: the playbooks list and read (fabric/866, fabric/867) return only item members, and the definition (fabric/899) returns definition parts, not section records. The section read (fabric/924, Sections_GetSection) 'Gets the section description and its immediate children', child sections among them, but only for a section whose own path is already given, and the spec copy does not say that the playbook root can be read as a section. The person states the path exactly."
+    },
+    {
+      "id": "C-PLAYBOOK-GROUP-PATH",
+      "collection": "api.fabric.microsoft.com|/v1/workspaces/{}/playbooks/{}/sections",
+      "parameter": "path",
+      "operations": [
+        "fabric/918",
+        "fabric/923"
+      ],
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/922",
+        "records": "children.value",
+        "identity": "path",
+        "name": "path",
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          },
+          {
+            "input": "path_parameters:playbookId",
+            "from": "path_parameters:playbookId"
+          }
+        ]
+      },
+      "reason": "Groups_DeleteGroup (fabric/918) and Groups_GetGroup (fabric/923) take the path of an existing group, 'The complete logical path rooted at the Playbook display name' (the Playbook spec copy). The section's group list (fabric/922, Groups_ListGroups) 'Lists every group in the section's group order': its children.value[] are 'The section's groups in the section's group order' (playbook.GetContextRootResponse), each with path, 'The complete unescaped logical path without a leading slash' (playbook.SectionResourceChild). Groups have no list of their own: they exist only inside the section whose path fabric/922's route ends in, which resolves through fabric/922's own value source (ruling C-PLAYBOOK-SECTION-PATH), in the same workspace and playbook. Groups_CreateOrUpdateGroup (fabric/926) answers 200 or 201 with no body, so no operation hands a group path over.",
+      "enclosing_record": true
+    },
+    {
+      "id": "C-PLAYBOOK-CONTEXT-PATH",
+      "collection": "api.fabric.microsoft.com|/v1/workspaces/{}/playbooks/{}/sections",
+      "parameter": "path",
+      "operations": [
+        "fabric/888",
+        "fabric/917",
+        "fabric/920",
+        "fabric/921"
+      ],
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/923",
+        "records": "children.value",
+        "identity": "path",
+        "name": "path",
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          },
+          {
+            "input": "path_parameters:playbookId",
+            "from": "path_parameters:playbookId"
+          }
+        ]
+      },
+      "reason": "Contexts_UpdateContext (fabric/888), Contexts_DeleteContext (fabric/917), Contexts_GetContextContent (fabric/920) and Contexts_GetContext (fabric/921) take the path of an existing context: 'The complete logical path to the context, rooted at the Playbook display name. It includes the section, context root, group, and context name, is case-sensitive, and can contain slash-separated segments' (the Playbook spec copy). The group read (fabric/923, Groups_GetGroup) 'Gets the group description and the contexts it holds': its children.value[] each carry path, 'The complete unescaped logical path without a leading slash', and type, whose value context is 'A context held by a group' (playbook.SectionResourceChild). Contexts have no list of their own: they exist only inside the group whose path fabric/923's route ends in, which resolves through fabric/923's own value source (ruling C-PLAYBOOK-GROUP-PATH), in the same workspace and playbook. Contexts_CreateOrUpdateContext (fabric/925) answers 200 or 201 with no body, so no operation hands a context path over.",
+      "enclosing_record": true
+    },
+    {
+      "id": "C-PLAYBOOK-SECTION-RESOURCE-WRITE-PATH",
+      "collection": "api.fabric.microsoft.com|/v1/workspaces/{}/playbooks/{}/sections",
+      "parameter": "path",
+      "operations": [
+        "fabric/925",
+        "fabric/926",
+        "fabric/927"
+      ],
+      "kind": "person",
+      "reason": "The create-or-replace operations take the path the written resource is to have: Contexts_CreateOrUpdateContext (fabric/925) 'Creates the context, or replaces an existing context entirely. The section and group must already exist.'; Groups_CreateOrUpdateGroup (fabric/926) and Sections_CreateOrUpdateSection (fabric/927) create or replace the group or section 'when x-ms-rename-source is omitted' and rename it when the header is supplied, path then being its new path (the Playbook spec copy). The path may name a resource that does not exist yet, so no list confirms it; the person states the path, rooted at the Playbook display name."
     }
   ],
   "members": [
@@ -3113,6 +3188,37 @@
       "kind": "gap",
       "gap": "external:microsoft-entra",
       "reason": "The value is 'The object ID of the principal whose effective access is evaluated' and defaults to the caller's own (the item data access roles spec copy, OneLakeDataAccessSecurity_GetPrincipalAccessRecords): a Microsoft Entra object ID, which no corpus operation lists, and no sibling states the principal's type for a directory lookup. The name rule alone would take it from the deployment pipeline role assignments (fabric/35), another collection."
+    },
+    {
+      "id": "M-PLAYBOOK-SECTION-RENAME-SOURCE",
+      "operation": "fabric/927",
+      "member": "header_parameters:x-ms-rename-source",
+      "kind": "person",
+      "existing": "playbook-section-path",
+      "reason": "The header is 'The current complete logical path in rename mode. The value is ASCII percent-encoded, includes the root, and uses literal / separators.' (the Playbook spec copy, Sections_CreateOrUpdateSection): the path of the existing section being renamed, not a OneLake path, so ruling N-H-SOURCE-PATH does not fit. No corpus operation lists a playbook's top-level sections: the playbooks list and read (fabric/866, fabric/867) return only item members, and the definition (fabric/899) returns definition parts, not section records. The section read (fabric/924, Sections_GetSection) 'Gets the section description and its immediate children', child sections among them, but only for a section whose own path is already given, and the spec copy does not say that the playbook root can be read as a section. The person states the path exactly."
+    },
+    {
+      "id": "M-PLAYBOOK-GROUP-RENAME-SOURCE",
+      "operation": "fabric/926",
+      "member": "header_parameters:x-ms-rename-source",
+      "kind": "person",
+      "reason": "The header is 'The current complete logical path in rename mode. The value is ASCII percent-encoded, includes the root, and uses literal / separators.' (the Playbook spec copy, Groups_CreateOrUpdateGroup): the path of the existing group being renamed, not a OneLake path, so ruling N-H-SOURCE-PATH does not fit. The section's group list (fabric/922) returns each group's path 'unescaped', while the header takes it percent-encoded, a form no rule builds from a record; the person states the path in the form the header takes."
+    },
+    {
+      "id": "M-PLAYBOOK-CONTEXT-REFERENCE-M365",
+      "operation": "fabric/925",
+      "member_pattern": "^body:reference\\.identifiers\\.(teamId|channelId|chatId|iCalUId|siteId)$",
+      "kind": "gap",
+      "gap": "external:microsoft-365",
+      "reason": "A context reference to Microsoft 365 content names it by that service's own identifiers (the Playbook spec copy): teamId 'The Microsoft Graph team ID.' and channelId 'The Microsoft Graph channel ID.' (playbook.ChannelIdentifiers), chatId 'The Microsoft Graph chat ID.' (playbook.ChatIdentifiers), iCalUId 'The iCalendar UID, which survives across mailboxes and series edits.' (playbook.MeetingIdentifiers) and siteId 'The SharePoint site ID in its Work IQ form.' (playbook.SiteIdentifiers). Teams, chats, calendar events and SharePoint sites are not listed by any corpus operation (the Microsoft Graph plane lists only users, groups and service principals), so the person states each value exactly."
+    },
+    {
+      "id": "M-PLAYBOOK-CONTEXT-REFERENCE-PERSON",
+      "operation": "fabric/925",
+      "member": "body:reference.identifiers.personId",
+      "kind": "gap",
+      "gap": "external:microsoft-entra",
+      "reason": "A Person reference names 'The person as `<objectId>@<tenantId>`, with each component a non-zero GUID.' (playbook.PersonIdentifiers in the Playbook spec copy): a Microsoft Entra object ID joined to a tenant ID, a value no corpus operation returns in that form, and no sibling states the principal's type for a directory lookup. The person states it exactly."
     }
   ],
   "choices": [
@@ -7065,6 +7171,22 @@
       ],
       "name": "principal.displayName",
       "reason": "A principal's direct role on a playbook section. The records have no id; principal.id is required ('The principal's ID', common.Principal) and is the Microsoft Entra object ID, which does not change. The section's assignment of one principal is addressed by principalId alone: fabric/854 removes 'the direct role assignment for the specified principal' and fabric/887 changes 'the role held by a principal that already has a direct assignment on the section' in place, so a section holds at most one direct assignment per principal and its role is not part of the key. A role assignment has no label of its own; people refer to it by who holds it, principal.displayName."
+    },
+    {
+      "id": "L-FABRIC-922",
+      "operation": "fabric/922",
+      "records": "response:children.value[]",
+      "key": null,
+      "name": "path",
+      "reason": "A group of a playbook section; path is 'The complete unescaped logical path without a leading slash' and is what the group operations take. Unknown: the records have no ID, and path is rewritten in place: a group is renamed by Groups_CreateOrUpdateGroup with x-ms-rename-source (fabric/926), and the playbook's display name 'is the root segment of every section and content-group path' (playbook.UpdatePlaybookRequest, fabric/886). Settles it: renaming a group and the playbook and reading the section's groups again, showing whether anything tells the renamed group from a deleted and re-created one."
+    },
+    {
+      "id": "L-FABRIC-923",
+      "operation": "fabric/923",
+      "records": "response:children.value[]",
+      "key": null,
+      "name": "path",
+      "reason": "A context held by a playbook group; path is 'The complete unescaped logical path without a leading slash' and is what the context operations take. Unknown: the records have no ID, and path is rewritten in place when its group or section is renamed (fabric/926, fabric/927 with x-ms-rename-source) or the playbook's display name changes, which 'is the root segment of every section and content-group path' (playbook.UpdatePlaybookRequest, fabric/886). Settles it: renaming the group and the playbook and reading the group's contexts again, showing whether anything tells the context from a deleted and re-created one."
     }
   ],
   "held_records": [

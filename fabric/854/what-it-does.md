@@ -30,4 +30,4 @@ The change is scoped to one section of one Playbook. The caller must have an eff
 
 ## Limitations
 
-The Playbook item is in Preview. One principal per call. The section path must be known; the Playbook's section hierarchy is returned by fabric/899. The service enforces a rate limit and returns 429 with a `Retry-After` header when it is exceeded.
+The Playbook item is in Preview. One principal per call. The section path must be known; the Playbook's section hierarchy is returned by fabric/899, or one level at a time by fabric/924. The service enforces a rate limit and returns 429 with a `Retry-After` header when it is exceeded.

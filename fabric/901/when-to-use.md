@@ -14,7 +14,7 @@ document: when-to-use
 
 ## Use this when
 
-- I want to add, rename or remove sections of a Playbook.
+- I want to add, rename or remove several sections of a Playbook in one change.
 - I keep a Playbook's definition in source control and want to deploy it.
 - I want a Playbook to match a definition exactly.
 - I want to update the item's metadata from a `.platform` part at the same time.

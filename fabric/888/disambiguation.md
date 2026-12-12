@@ -14,6 +14,18 @@ document: disambiguation
 
 ## Commonly confused with
 
+### Fabric 925 — Contexts_CreateOrUpdateContext
+
+fabric/925 creates a context or replaces all of it, content or reference included; this operation replaces only the summary and keeps the rest.
+
+Choose Fabric 925 when: the content or reference should change too.
+
+### Fabric 921 — Contexts_GetContext
+
+fabric/921 reads a context's summary and reference; this operation replaces the summary.
+
+Choose Fabric 921 when: you only want to read the context.
+
 ### Fabric 901 — Items_UpdatePlaybookDefinition
 
 fabric/901 reconciles the whole section hierarchy to a supplied definition and removes sections it leaves out; this operation changes one context's summary.

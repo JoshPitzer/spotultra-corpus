@@ -37,3 +37,9 @@ Choose Fabric 351 when: you are working with generic item IDs.
 fabric/714 updates a Plan item (item type `Plan`), a different item type with a similar name.
 
 Choose Fabric 714 when: the item is a Plan.
+
+### Fabric 927 — Sections_CreateOrUpdateSection
+
+fabric/927 renames or redescribes one section inside the Playbook; this operation renames or redescribes the Playbook item.
+
+Choose Fabric 927 when: the name or description belongs to a section.

@@ -77,19 +77,42 @@
     {
       "member": "path_parameters:path",
       "required": true,
-      "kind": "person",
-      "existing": "playbook-context-path",
-      "basis": "ruling:C-PLAYBOOK-SECTION-CONTEXT",
-      "reason": "The value names an existing context of the playbook by its path: 'The complete logical path to the context, rooted at the Playbook display name. It includes the section, context root, group, and context name, is case-sensitive, and can contain slash-separated segments' (the Playbook spec copy, Contexts_UpdateContext). No corpus operation lists a playbook's sections or contexts: the playbooks list and read (fabric/866, fabric/867) return only item members, and the definition (fabric/899) returns definition parts, not context records. The person states the path exactly."
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/923",
+        "collection": "/v1/workspaces/{workspaceId}/playbooks/{playbookId}/sections/{path}",
+        "scope": "caller",
+        "records": "response:children.value[]",
+        "identity": "response:children.value[].path",
+        "name": "response:children.value[].path",
+        "match_on": [
+          "response:children.value[].path"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          },
+          {
+            "input": "path_parameters:playbookId",
+            "from": "path_parameters:playbookId"
+          }
+        ]
+      },
+      "basis": "ruling:C-PLAYBOOK-CONTEXT-PATH",
+      "reason": "Contexts_UpdateContext (fabric/888), Contexts_DeleteContext (fabric/917), Contexts_GetContextContent (fabric/920) and Contexts_GetContext (fabric/921) take the path of an existing context: 'The complete logical path to the context, rooted at the Playbook display name. It includes the section, context root, group, and context name, is case-sensitive, and can contain slash-separated segments' (the Playbook spec copy). The group read (fabric/923, Groups_GetGroup) 'Gets the group description and the contexts it holds': its children.value[] each carry path, 'The complete unescaped logical path without a leading slash', and type, whose value context is 'A context held by a group' (playbook.SectionResourceChild). Contexts have no list of their own: they exist only inside the group whose path fabric/923's route ends in, which resolves through fabric/923's own value source (ruling C-PLAYBOOK-GROUP-PATH), in the same workspace and playbook. Contexts_CreateOrUpdateContext (fabric/925) answers 200 or 201 with no body, so no operation hands a context path over."
     },
     {
       "member": "query_parameters:resource",
       "required": true,
       "kind": "fixed_values",
       "source": {
-        "enum_ref": 413
+        "fixed_value": "context"
       },
-      "basis": "rule:enum-ref"
+      "basis": "rule:fixed-value"
     },
     {
       "member": "body:summary",

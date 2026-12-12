@@ -30,4 +30,4 @@ The change is scoped to one item in one workspace. The caller must have write pe
 
 ## Limitations
 
-The Playbook item is in Preview. The whole item is deleted; to remove only some sections, send a definition without them with fabric/901. The service enforces a rate limit and returns 429 with a `Retry-After` header when it is exceeded.
+The Playbook item is in Preview. The whole item is deleted; to remove only one section, use fabric/919, and to remove several, send a definition without them with fabric/901. The service enforces a rate limit and returns 429 with a `Retry-After` header when it is exceeded.

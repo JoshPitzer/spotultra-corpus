@@ -37,3 +37,9 @@ Choose Fabric 901 when: only some sections should go.
 fabric/886 renames or redescribes the Playbook and keeps it; this operation removes it.
 
 Choose Fabric 886 when: the Playbook should stay with a new name or description.
+
+### Fabric 919 — Sections_DeleteSection
+
+fabric/919 deletes one section of the Playbook, and with `recursive` everything beneath it, and keeps the item; this operation removes the whole Playbook.
+
+Choose Fabric 919 when: only one section should go.

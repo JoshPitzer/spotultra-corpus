@@ -31,3 +31,9 @@ Choose Fabric 576 when: the principal needs a workspace role.
 fabric/854 removes a direct section role assignment; this operation adds one.
 
 Choose Fabric 854 when: access should be taken away.
+
+### Fabric 927 — Sections_CreateOrUpdateSection
+
+fabric/927 creates or changes a section; this operation grants a principal a role on a section that exists.
+
+Choose Fabric 927 when: the section itself has to be created.

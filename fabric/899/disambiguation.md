@@ -31,3 +31,9 @@ Choose Fabric 365 when: you are working with generic item IDs.
 fabric/716 returns the definition of a Plan item (item type `Plan`), a different item type with a similar name.
 
 Choose Fabric 716 when: the item is a Plan.
+
+### Fabric 924 — Sections_GetSection
+
+fabric/924 returns one section's description and immediate children and needs only a section role; this operation returns the whole hierarchy and needs read and write permissions on the Playbook.
+
+Choose Fabric 924 when: you want one section, or have only a section role.

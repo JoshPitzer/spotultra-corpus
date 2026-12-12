@@ -31,3 +31,9 @@ Choose Fabric 384 when: you need item permissions, as an admin.
 fabric/891 tells the caller whether any Microsoft IQ context they can see exists, across all Playbooks; this operation lists who holds a role on one section.
 
 Choose Fabric 891 when: you only need to know whether the caller can see any context.
+
+### Fabric 924 — Sections_GetSection
+
+fabric/924 returns a section's description and immediate children, on the `sections/{path}` route with `resource=section`; this operation lists the role assignments on a section.
+
+Choose Fabric 924 when: you need the section's content structure, not its access.

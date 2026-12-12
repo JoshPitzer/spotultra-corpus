@@ -31,3 +31,9 @@ Choose Fabric 854 when: the principal should lose its direct role.
 fabric/579 changes a workspace role, by its assignment ID; this operation changes a section role inside one Playbook, by principal ID.
 
 Choose Fabric 579 when: the role to change is a workspace role.
+
+### Fabric 927 — Sections_CreateOrUpdateSection
+
+fabric/927 creates, updates or renames the section itself; this operation changes a principal's role on a section.
+
+Choose Fabric 927 when: the section's name or description should change.

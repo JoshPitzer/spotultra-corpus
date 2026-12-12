@@ -18,7 +18,7 @@ PATCH `/v1/workspaces/{workspaceId}/playbooks/{playbookId}/sections/{path}` — 
 
 ## What it does
 
-Replaces the summary of one context stored in a Playbook section. The context's uploaded content or external reference is unchanged. `path` is the complete, case-sensitive logical path to the context, starting with the Playbook's display name and naming the section, context root, group and context; the required `resource` query parameter must be `context`.
+Replaces the summary of one context stored in a Playbook section. The context's uploaded content or external reference is unchanged. `path` is the complete, case-sensitive logical path to the context, starting with the Playbook's display name and naming the section, context root, group and context. The required `resource` query parameter is fixed to `context`; this is the only PATCH operation on `sections/{path}`, while its context siblings on the same path are fabric/917 (DELETE), fabric/921 (GET) and fabric/925 (PUT).
 
 ## What it returns or changes
 
@@ -30,4 +30,4 @@ The change is scoped to one context in one Playbook. The caller must have an eff
 
 ## Limitations
 
-The Playbook item is in Preview. Only the summary changes. Adding or removing a context, or changing its content or reference, needs other Playbook section operations, which are not in this corpus. The service enforces a rate limit and returns 429 with a `Retry-After` header when it is exceeded.
+The Playbook item is in Preview. Only the summary changes. A context is created, or its content or reference replaced, with fabric/925, and removed with fabric/917. The service enforces a rate limit and returns 429 with a `Retry-After` header when it is exceeded.

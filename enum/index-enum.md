@@ -414,10 +414,10 @@
 | 410 | Item Migration Direction 410 | string | false | 2 | 1 | 1 | active |
 | 411 | Item Migration Status 411 | string | false | 3 | 2 | 2 | active |
 | 412 | Role 412 | string | true | 2 | 2 | 2 | active |
-| 413 | Resource 413 | string | true | 5 | 1 | 1 | active |
-| 414 | Source Type 414 | string | false | 5 | 1 | 1 | active |
-| 415 | Item Type 415 | string | false | 14 | 1 | 1 | active |
-| 416 | Type 416 | string | false | 3 | 1 | 1 | active |
+| 413 | Resource 413 | string | true | 5 | 0 | 0 | retired |
+| 414 | Source Type 414 | string | false | 5 | 2 | 2 | active |
+| 415 | Item Type 415 | string | false | 14 | 2 | 2 | active |
+| 416 | Type 416 | string | false | 3 | 2 | 2 | active |
 | 417 | Creation Source 417 | string | true | 2 | 1 | 1 | active |
 | 418 | Format 418 | string | true | 1 | 3 | 3 | active |
 | 419 | Format 419 | string | false | 1 | 1 | 1 | active |
@@ -450,3 +450,8 @@
 | 446 | Join Type 446 | string | false | 2 | 1 | 1 | active |
 | 447 | Type 447 | string | false | 3 | 1 | 1 | active |
 | 448 | Events Out Of Order Policy 448 | string | false | 2 | 1 | 1 | active |
+| 449 | Include 449 | string | true | 1 | 1 | 1 | active |
+| 450 | Type 450 | string | false | 4 | 3 | 3 | active |
+| 451 | Type 451 | string | true | 3 | 1 | 1 | active |
+| 452 | Source Type 452 | string | true | 5 | 1 | 1 | active |
+| 453 | Item Type 453 | string | true | 14 | 1 | 1 | active |

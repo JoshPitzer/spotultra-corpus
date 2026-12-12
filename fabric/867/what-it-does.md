@@ -30,4 +30,4 @@ The read is scoped to one item in one workspace. The caller must have read permi
 
 ## Limitations
 
-The Playbook item is in Preview. Only item properties are returned: the section hierarchy comes from fabric/899, section role assignments from fabric/868, and the caller's own preference from fabric/874. The service enforces a rate limit and returns 429 with a `Retry-After` header when it is exceeded.
+The Playbook item is in Preview. Only item properties are returned: the section hierarchy comes from fabric/899 (or one section at a time from fabric/924), section role assignments from fabric/868, and the caller's own preference from fabric/874. The service enforces a rate limit and returns 429 with a `Retry-After` header when it is exceeded.

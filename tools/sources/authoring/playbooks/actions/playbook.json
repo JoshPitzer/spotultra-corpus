@@ -865,40 +865,8 @@
             "name": "resource",
             "description": "The resource kind. This operation requires the value `context`. Additional resource kinds may be added over time.",
             "type": "string",
-            "enum": [
-              "section",
-              "contextRoot",
-              "group",
-              "context",
-              "content"
-            ],
-            "x-ms-enum": {
-              "name": "SectionResourceKind",
-              "modelAsString": true,
-              "values": [
-                {
-                  "value": "section",
-                  "description": "A section."
-                },
-                {
-                  "value": "contextRoot",
-                  "description": "The context root that holds a section's groups."
-                },
-                {
-                  "value": "group",
-                  "description": "A group within a section's context root."
-                },
-                {
-                  "value": "context",
-                  "description": "A context held by a group."
-                },
-                {
-                  "value": "content",
-                  "description": "A context's stored content package."
-                }
-              ]
-            },
-            "required": true
+            "required": true,
+            "x-spotultra-fixed-value": "context"
           },
           {
             "in": "body",
@@ -943,6 +911,273 @@
         ],
         "x-spotultra-operation": "update-context",
         "x-spotultra-spotultra-id": "888",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/playbooks/{playbookId}/sections/{path}?resource=context"
+      },
+      "delete": {
+        "summary": "Deletes a context.",
+        "description": "> [!NOTE]\n> Playbook item is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nDeletes the context. The section and group remain unchanged.\n\n## Permissions\n\nThe caller must have an effective *Curator* role on the owning section or an ancestor.\n\n## Required Delegated Scopes\n\nItem.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section. The resource is always scoped to the calling identity where applicable.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Contexts"
+        ],
+        "operationId": "Contexts_DeleteContext",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace identifier.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "playbookId",
+            "description": "The Playbook identifier.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "path",
+            "description": "The complete logical path to the context, rooted at the Playbook display name. It includes the section, context root, group, and context name, is case-sensitive, and can contain slash-separated segments.",
+            "type": "string",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "resource",
+            "description": "The resource kind. This operation requires the value `context`. Additional resource kinds may be added over time.",
+            "type": "string",
+            "required": true,
+            "x-spotultra-fixed-value": "context"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The context was deleted successfully."
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidRequest - The request is malformed or not permitted.\n\n* InvalidSectionPath - The context path is invalid.\n\n* SectionNotFound - The requested section was not found.\n\n* SectionGroupNotFound - The requested group was not found.\n\n* ContextNotFound - The requested context was not found.",
+            "x-ms-error-response": true,
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "delete-context",
+        "x-spotultra-spotultra-id": "917",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/playbooks/{playbookId}/sections/{path}?resource=context"
+      },
+      "get": {
+        "summary": "Gets a context.",
+        "description": "> [!NOTE]\n> Playbook item is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nReturns the context. `include=content` adds the stored ZIP package for an uploaded-content context. Reference and summary-only contexts omit content.\n\n## Permissions\n\nThe caller must have an effective *User* or *Curator* role on the owning section. Curator access inherits from an ancestor; User access does not.\n\n## Required Delegated Scopes\n\nItem.Read.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section. The resource is always scoped to the calling identity where applicable.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Contexts"
+        ],
+        "operationId": "Contexts_GetContext",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace identifier.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "playbookId",
+            "description": "The Playbook identifier.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "path",
+            "description": "The complete logical path to the context, rooted at the Playbook display name. It includes the section, context root, group, and context name, is case-sensitive, and can contain slash-separated segments.",
+            "type": "string",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "resource",
+            "description": "The resource kind. This operation requires the value `context`. Additional resource kinds may be added over time.",
+            "type": "string",
+            "required": true,
+            "x-spotultra-fixed-value": "context"
+          },
+          {
+            "in": "query",
+            "name": "include",
+            "description": "The optional context properties to include. The value `content` includes stored uploaded content. Additional values may be added over time.",
+            "type": "array",
+            "collectionFormat": "csv",
+            "items": {
+              "type": "string",
+              "enum": [
+                "content"
+              ],
+              "x-ms-enum": {
+                "name": "ContextIncludeOption",
+                "modelAsString": true,
+                "values": [
+                  {
+                    "value": "content",
+                    "description": "Includes the stored content package."
+                  }
+                ]
+              }
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/playbook.Context"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidRequest - The request is malformed or not permitted.\n\n* InvalidSectionPath - The context path is invalid.\n\n* SectionNotFound - The requested section was not found.\n\n* SectionGroupNotFound - The requested group was not found.\n\n* ContextNotFound - The requested context was not found.",
+            "x-ms-error-response": true,
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get-context",
+        "x-spotultra-spotultra-id": "921",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/playbooks/{playbookId}/sections/{path}?resource=context"
+      },
+      "put": {
+        "summary": "Creates or replaces a context.",
+        "description": "> [!NOTE]\n> Playbook item is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nCreates the context, or replaces an existing context entirely. The section and group must already exist. Uploaded Markdown and plain text are stored as ZIP packages, and every read returns the stored package.\n\n## Permissions\n\nThe caller must have an effective *Curator* role on the owning section or an ancestor.\n\n## Required Delegated Scopes\n\nItem.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section. The resource is always scoped to the calling identity where applicable.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Contexts"
+        ],
+        "operationId": "Contexts_CreateOrUpdateContext",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace identifier.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "playbookId",
+            "description": "The Playbook identifier.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "path",
+            "description": "The complete logical path to the context, rooted at the Playbook display name. It includes the section, context root, group, and context name, is case-sensitive, and can contain slash-separated segments.",
+            "type": "string",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "resource",
+            "description": "The resource kind. This operation requires the value `context`. Additional resource kinds may be added over time.",
+            "type": "string",
+            "required": true,
+            "x-spotultra-fixed-value": "context"
+          },
+          {
+            "in": "body",
+            "name": "createOrUpdateContextRequest",
+            "description": "The context to create or replace.",
+            "schema": {
+              "$ref": "#/definitions/playbook.CreateOrUpdateContextRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The existing context was replaced successfully."
+          },
+          "201": {
+            "description": "The context was created successfully."
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidRequest - The request is malformed or not permitted.\n\n* InvalidSectionPath - The context path is invalid.\n\n* InvalidContextSummary - The context summary is invalid.\n\n* InvalidContextPackage - The context package is invalid.\n\n* SectionNotFound - The requested section was not found.",
+            "x-ms-error-response": true,
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "consumes": [
+          "application/json"
+        ],
+        "x-spotultra-operation": "create-or-update-context",
+        "x-spotultra-spotultra-id": "925",
         "x-spotultra-plane": "Fabric",
         "x-spotultra-host": "api.fabric.microsoft.com",
         "x-spotultra-base-path": "/v1",
@@ -1149,6 +1384,680 @@
         "x-spotultra-host": "api.fabric.microsoft.com",
         "x-spotultra-base-path": "/v1",
         "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/playbooks/{playbookId}/updateDefinition"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/playbooks/{playbookId}/sections/{path}?resource=group": {
+      "delete": {
+        "summary": "Deletes a group.",
+        "description": "> [!NOTE]\n> Playbook item is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nDeletes the group. By default, the group must be empty. When `recursive` is `true`, the group and every context it holds are deleted.\n\n## Permissions\n\nThe caller must have an effective *Curator* role on the section.\n\n## Required Delegated Scopes\n\nItem.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Groups"
+        ],
+        "operationId": "Groups_DeleteGroup",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace identifier.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "playbookId",
+            "description": "The Playbook identifier.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "path",
+            "description": "The complete logical path rooted at the Playbook display name. The value can contain slash-separated segments and matches to the end of the route.",
+            "type": "string",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "resource",
+            "description": "The resource kind. This operation requires the value `group`. Additional resource kinds may be added over time.",
+            "type": "string",
+            "required": true,
+            "x-spotultra-fixed-value": "group"
+          },
+          {
+            "in": "query",
+            "name": "recursive",
+            "description": "Whether to delete the resource and everything beneath it. The default value is `false`.",
+            "type": "boolean",
+            "default": false,
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The group was deleted successfully."
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidSectionPath - The group path is invalid.\n\n* SectionNotFound - The containing section was not found.\n\n* SectionGroupNotFound - The requested group was not found.\n\n* SectionGroupNotEmpty - The group is not empty.\n\n* SectionOperationInProgress - A conflicting section operation is in progress.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "delete-group",
+        "x-spotultra-spotultra-id": "918",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/playbooks/{playbookId}/sections/{path}?resource=group"
+      },
+      "get": {
+        "summary": "Gets a group.",
+        "description": "> [!NOTE]\n> Playbook item is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nGets the group description and the contexts it holds. Pagination is not currently active, so the continuation properties are omitted.\n\n## Permissions\n\nThe caller must have an effective *User* or *Curator* role on the section.\n\n## Required Delegated Scopes\n\nItem.Read.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Groups"
+        ],
+        "operationId": "Groups_GetGroup",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace identifier.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "playbookId",
+            "description": "The Playbook identifier.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "path",
+            "description": "The complete logical path rooted at the Playbook display name. The value can contain slash-separated segments and matches to the end of the route.",
+            "type": "string",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "resource",
+            "description": "The resource kind. This operation requires the value `group`. Additional resource kinds may be added over time.",
+            "type": "string",
+            "required": true,
+            "x-spotultra-fixed-value": "group"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/playbook.GetSectionResourceResponse"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidSectionPath - The group path is invalid.\n\n* SectionNotFound - The containing section was not found.\n\n* SectionGroupNotFound - The requested group was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get-group",
+        "x-spotultra-spotultra-id": "923",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/playbooks/{playbookId}/sections/{path}?resource=group"
+      },
+      "put": {
+        "summary": "Creates, updates, or renames a group.",
+        "description": "> [!NOTE]\n> Playbook item is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nCreates or replaces a group when `x-ms-rename-source` is omitted. Renames a group when the header is supplied.\n\n## Permissions\n\nThe caller must have an effective *Curator* role on the section.\n\n## Required Delegated Scopes\n\nItem.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Groups"
+        ],
+        "operationId": "Groups_CreateOrUpdateGroup",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace identifier.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "playbookId",
+            "description": "The Playbook identifier.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "path",
+            "description": "The complete logical path rooted at the Playbook display name. The value can contain slash-separated segments and matches to the end of the route.",
+            "type": "string",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "resource",
+            "description": "The resource kind. This operation requires the value `group`. Additional resource kinds may be added over time.",
+            "type": "string",
+            "required": true,
+            "x-spotultra-fixed-value": "group"
+          },
+          {
+            "in": "header",
+            "name": "x-ms-rename-source",
+            "description": "The current complete logical path in rename mode. The value is ASCII percent-encoded, includes the root, and uses literal `/` separators.",
+            "type": "string",
+            "required": false
+          },
+          {
+            "in": "body",
+            "name": "putSectionResourceRequest",
+            "description": "The group request payload. Required for create or update mode and omitted for rename mode.",
+            "schema": {
+              "$ref": "#/definitions/playbook.PutSectionResourceRequest"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The existing group was updated successfully."
+          },
+          "201": {
+            "description": "The group was created or renamed successfully."
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidRequest - The request is invalid.\n\n* InvalidSectionPath - The group path is invalid.\n\n* SectionNotFound - The containing section was not found.\n\n* SectionGroupAlreadyExists - The target group already exists.\n\n* SectionOperationInProgress - A conflicting section operation is in progress.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "consumes": [
+          "application/json"
+        ],
+        "x-spotultra-operation": "create-or-update-group",
+        "x-spotultra-spotultra-id": "926",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/playbooks/{playbookId}/sections/{path}?resource=group"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/playbooks/{playbookId}/sections/{path}?resource=section": {
+      "delete": {
+        "summary": "Deletes a section.",
+        "description": "> [!NOTE]\n> Playbook item is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nDeletes the section. By default, the section must contain no child section or stored context. When `recursive` is `true`, the section and everything beneath it are deleted.\n\n## Permissions\n\nThe caller must have an effective *Curator* role on the section.\n\n## Required Delegated Scopes\n\nItem.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Sections"
+        ],
+        "operationId": "Sections_DeleteSection",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace identifier.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "playbookId",
+            "description": "The Playbook identifier.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "path",
+            "description": "The complete logical path rooted at the Playbook display name. The value can contain slash-separated segments and matches to the end of the route.",
+            "type": "string",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "resource",
+            "description": "The resource kind. This operation requires the value `section`. Additional resource kinds may be added over time.",
+            "type": "string",
+            "required": true,
+            "x-spotultra-fixed-value": "section"
+          },
+          {
+            "in": "query",
+            "name": "recursive",
+            "description": "Whether to delete the resource and everything beneath it. The default value is `false`.",
+            "type": "boolean",
+            "default": false,
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The section was deleted successfully."
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidRequest - The request is invalid.\n\n* InvalidSectionPath - The section path is invalid.\n\n* SectionNotFound - The requested section was not found.\n\n* SectionNotEmpty - The section is not empty.\n\n* SectionOperationInProgress - A conflicting section operation is in progress.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "delete-section",
+        "x-spotultra-spotultra-id": "919",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/playbooks/{playbookId}/sections/{path}?resource=section"
+      },
+      "get": {
+        "summary": "Gets a section.",
+        "description": "> [!NOTE]\n> Playbook item is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nGets the section description and its immediate children. The context root is always the first child.\n\n## Permissions\n\nThe caller must have an effective *Curator* role on the section or an ancestor, or an effective *User* or *Curator* role on the section or a descendant. Each child is filtered independently by the same rule.\n\n## Required Delegated Scopes\n\nItem.Read.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Sections"
+        ],
+        "operationId": "Sections_GetSection",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace identifier.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "playbookId",
+            "description": "The Playbook identifier.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "path",
+            "description": "The complete logical path rooted at the Playbook display name. The value can contain slash-separated segments and matches to the end of the route.",
+            "type": "string",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "resource",
+            "description": "The resource kind. This operation requires the value `section`. Additional resource kinds may be added over time.",
+            "type": "string",
+            "required": true,
+            "x-spotultra-fixed-value": "section"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/playbook.GetSectionResourceResponse"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidSectionPath - The section path is invalid.\n\n* SectionNotFound - The requested section was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get-section",
+        "x-spotultra-spotultra-id": "924",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/playbooks/{playbookId}/sections/{path}?resource=section"
+      },
+      "put": {
+        "summary": "Creates, updates, or renames a section.",
+        "description": "> [!NOTE]\n> Playbook item is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nCreates or replaces a section when `x-ms-rename-source` is omitted. Renames a section within its current parent when the header is supplied.\n\n## Permissions\n\nThe caller must have an effective *Curator* role on the section or an ancestor.\n\n## Required Delegated Scopes\n\nItem.ReadWrite.All\n\n## Limitations\n\n- A rename can change only the leaf name within the same parent.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Sections"
+        ],
+        "operationId": "Sections_CreateOrUpdateSection",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace identifier.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "playbookId",
+            "description": "The Playbook identifier.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "path",
+            "description": "The complete logical path rooted at the Playbook display name. The value can contain slash-separated segments and matches to the end of the route.",
+            "type": "string",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "resource",
+            "description": "The resource kind. This operation requires the value `section`. Additional resource kinds may be added over time.",
+            "type": "string",
+            "required": true,
+            "x-spotultra-fixed-value": "section"
+          },
+          {
+            "in": "header",
+            "name": "x-ms-rename-source",
+            "description": "The current complete logical path in rename mode. The value is ASCII percent-encoded, includes the root, and uses literal `/` separators.",
+            "type": "string",
+            "required": false
+          },
+          {
+            "in": "body",
+            "name": "putSectionResourceRequest",
+            "description": "The section request payload. Required for create or update mode and omitted for rename mode.",
+            "schema": {
+              "$ref": "#/definitions/playbook.PutSectionResourceRequest"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The existing section was updated successfully."
+          },
+          "201": {
+            "description": "The section was created or renamed successfully."
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidRequest - The request is invalid.\n\n* InvalidSectionPath - The section path is invalid.\n\n* SectionNotFound - The requested section was not found.\n\n* SectionLimitExceeded - A section resource limit was exceeded.\n\n* SectionOperationInProgress - A conflicting section operation is in progress.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "consumes": [
+          "application/json"
+        ],
+        "x-spotultra-operation": "create-or-update-section",
+        "x-spotultra-spotultra-id": "927",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/playbooks/{playbookId}/sections/{path}?resource=section"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/playbooks/{playbookId}/sections/{path}?resource=content": {
+      "get": {
+        "summary": "Downloads context content.",
+        "description": "> [!NOTE]\n> Playbook item is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nDownloads the stored ZIP package for an uploaded-content context. A reference or summary-only context has no downloadable content.\n\n## Permissions\n\nThe caller must have an effective *User* or *Curator* role on the owning section. Curator access inherits from an ancestor; User access does not.\n\n## Required Delegated Scopes\n\nItem.Read.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section. The resource is always scoped to the calling identity where applicable.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Contexts"
+        ],
+        "operationId": "Contexts_GetContextContent",
+        "produces": [
+          "application/zip"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace identifier.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "playbookId",
+            "description": "The Playbook identifier.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "path",
+            "description": "The complete logical path to the context, rooted at the Playbook display name. It includes the section, context root, group, and context name, is case-sensitive, and can contain slash-separated segments.",
+            "type": "string",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "resource",
+            "description": "The resource kind. This operation requires the value `content`. Additional resource kinds may be added over time.",
+            "type": "string",
+            "required": true,
+            "x-spotultra-fixed-value": "content"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully. The response body is the stored ZIP package.\n\n---\n**Headers:**\n\n**Content-Disposition** `string` - Marks the response as a file download and names the file `attachment; filename=\"<context-name-without-.md>.zip\"`.",
+            "schema": {
+              "type": "string",
+              "format": "binary"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidRequest - The request is malformed or not permitted.\n\n* InvalidSectionPath - The context path is invalid.\n\n* SectionNotFound - The requested section was not found.\n\n* ContextNotFound - The requested context was not found.\n\n* ContextContentNotFound - The requested context has no stored content.",
+            "x-ms-error-response": true,
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get-context-content",
+        "x-spotultra-spotultra-id": "920",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/playbooks/{playbookId}/sections/{path}?resource=content"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/playbooks/{playbookId}/sections/{path}?resource=contextRoot": {
+      "get": {
+        "summary": "Lists groups in a section.",
+        "description": "> [!NOTE]\n> Playbook item is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nThis API supports [pagination](/rest/api/fabric/articles/pagination).\n\nLists every group in the section's group order. Pagination is not currently active, so the continuation properties are omitted.\n\n## Permissions\n\nThe caller must have an effective *User* or *Curator* role on the section.\n\n## Required Delegated Scopes\n\nItem.Read.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "Groups"
+        ],
+        "operationId": "Groups_ListGroups",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace identifier.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "playbookId",
+            "description": "The Playbook identifier.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "path",
+            "description": "The complete logical path rooted at the Playbook display name. The value can contain slash-separated segments and matches to the end of the route.",
+            "type": "string",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "resource",
+            "description": "The resource kind. This operation requires the value `contextRoot`. Additional resource kinds may be added over time.",
+            "type": "string",
+            "required": true,
+            "x-spotultra-fixed-value": "contextRoot"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/playbook.GetContextRootResponse"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InvalidSectionPath - The section path is invalid.\n\n* SectionNotFound - The requested section was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list-groups",
+        "x-spotultra-spotultra-id": "922",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/playbooks/{playbookId}/sections/{path}?resource=contextRoot"
       }
     }
   },
@@ -3002,6 +3911,150 @@
         "definition": {
           "description": "The complete desired Playbook public definition.",
           "$ref": "#/definitions/playbook.PlaybookDefinition",
+          "readOnly": false
+        }
+      }
+    },
+    "playbook.GetContextRootResponse": {
+      "description": "The response payload for a section context root.",
+      "type": "object",
+      "required": [
+        "children"
+      ],
+      "properties": {
+        "children": {
+          "description": "The section's groups in the section's group order.",
+          "$ref": "#/definitions/playbook.SectionResourceChildren",
+          "readOnly": true
+        }
+      }
+    },
+    "playbook.SectionResourceChildren": {
+      "description": "A list of immediate section resources.",
+      "type": "object",
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "description": "The immediate section resources.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/playbook.SectionResourceChild"
+          },
+          "readOnly": true
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "playbook.SectionResourceChild": {
+      "description": "An immediate child of a section resource.",
+      "type": "object",
+      "required": [
+        "type",
+        "path"
+      ],
+      "properties": {
+        "type": {
+          "description": "The kind of section resource child.",
+          "$ref": "#/definitions/playbook.SectionResourceChildType",
+          "readOnly": true
+        },
+        "path": {
+          "description": "The complete unescaped logical path without a leading slash.",
+          "type": "string",
+          "readOnly": true
+        }
+      }
+    },
+    "playbook.SectionResourceChildType": {
+      "description": "The kind of section resource child. Additional kinds may be added over time.",
+      "type": "string",
+      "enum": [
+        "section",
+        "contextRoot",
+        "group",
+        "context"
+      ],
+      "x-ms-enum": {
+        "name": "SectionResourceChildType",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "section",
+            "description": "A child section."
+          },
+          {
+            "value": "contextRoot",
+            "description": "The context root that holds a section's groups."
+          },
+          {
+            "value": "group",
+            "description": "A group within a section's context root."
+          },
+          {
+            "value": "context",
+            "description": "A context held by a group."
+          }
+        ]
+      }
+    },
+    "playbook.GetSectionResourceResponse": {
+      "description": "The response payload for a section or group.",
+      "type": "object",
+      "required": [
+        "description",
+        "children"
+      ],
+      "properties": {
+        "description": {
+          "description": "The exact description of the addressed resource. An empty string indicates that no description was authored.",
+          "type": "string",
+          "readOnly": true
+        },
+        "children": {
+          "description": "The immediate children of the addressed resource.",
+          "$ref": "#/definitions/playbook.SectionResourceChildren",
+          "readOnly": true
+        }
+      }
+    },
+    "playbook.CreateOrUpdateContextRequest": {
+      "description": "The request payload for creating or replacing a context.",
+      "type": "object",
+      "required": [
+        "summary"
+      ],
+      "properties": {
+        "summary": {
+          "description": "What the context holds, in the caller's words. It must not be empty or whitespace only, and it can contain at most 2,048 bytes in UTF-8. It is stored and returned exactly as supplied.",
+          "type": "string",
+          "readOnly": false
+        },
+        "content": {
+          "description": "Uploaded content. Supplying both content and reference is invalid.",
+          "$ref": "#/definitions/playbook.ContextContent",
+          "readOnly": false
+        },
+        "reference": {
+          "description": "A reference to an external knowledge source. Supplying both content and reference is invalid.",
+          "$ref": "#/definitions/playbook.ContextReference",
+          "readOnly": false
+        }
+      }
+    },
+    "playbook.PutSectionResourceRequest": {
+      "description": "The request payload for creating or replacing a section or group.",
+      "type": "object",
+      "properties": {
+        "description": {
+          "description": "The description. Omitting this property resets the description to an empty string.",
+          "type": "string",
+          "maxLength": 4000,
           "readOnly": false
         }
       }
