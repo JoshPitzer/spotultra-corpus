@@ -420,20 +420,30 @@
           "description": "The display name of the connection.",
           "type": "string"
         },
+        "gatewayId": {
+          "description": "The gateway object ID through which the connection is made. For cloud connections, this is the virtual gateway ID.",
+          "type": "string",
+          "format": "uuid"
+        },
         "connectivityType": {
+          "description": "The connectivity type of the connection.",
           "$ref": "#/definitions/connections.ConnectivityType"
         },
         "connectionDetails": {
+          "description": "The connection details of the connection.",
           "$ref": "#/definitions/connections.ListConnectionDetails"
         },
         "privacyLevel": {
+          "description": "The privacy level of the connection.",
           "$ref": "#/definitions/connections.PrivacyLevel"
         },
         "credentialDetails": {
+          "description": "The credential details of the connection.",
           "$ref": "#/definitions/connections.ListCredentialDetails"
         },
         "connectionRecency": {
-          "$ref": "#/definitions/connections.ConnectionRecency"
+          "$ref": "#/definitions/connections.ConnectionRecency",
+          "description": "The recency details about the connection."
         },
         "myRole": {
           "description": "The calling principal's effective role on the connection. When the principal is part of multiple security groups with different roles, the highest role is returned. If the principal has no role on the connection, this property is not returned.",
@@ -1044,10 +1054,13 @@
         }
       ],
       "properties": {
-        "gatewayId": {
-          "description": "The gateway object ID through which the connection is made. For cloud connections, this is the virtual gateway ID.",
-          "type": "string",
-          "format": "uuid"
+        "allowConnectionUsageInGateway": {
+          "description": "Allow this connection to be utilized with either on-premises data gateways or VNet data gateways.",
+          "type": "boolean"
+        },
+        "allowUsageInUserControlledCode": {
+          "type": "boolean",
+          "description": "Allow this connection to be used with items that allow user-controlled code such as Notebook."
         }
       },
       "x-ms-discriminator-value": "ShareableCloud"
@@ -1061,10 +1074,9 @@
         }
       ],
       "properties": {
-        "gatewayId": {
-          "description": "The gateway object ID through which the connection is made. For cloud connections, this is the virtual gateway ID.",
-          "type": "string",
-          "format": "uuid"
+        "allowConnectionUsageInGateway": {
+          "description": "Allow this connection to be utilized with either on-premises data gateways or VNet data gateways.",
+          "type": "boolean"
         }
       },
       "x-ms-discriminator-value": "PersonalCloud"
@@ -1077,13 +1089,6 @@
           "$ref": "#/definitions/connections.Connection"
         }
       ],
-      "properties": {
-        "gatewayId": {
-          "description": "The gateway object ID through which the connection is made. For cloud connections, this is the virtual gateway ID.",
-          "type": "string",
-          "format": "uuid"
-        }
-      },
       "x-ms-discriminator-value": "OnPremisesGateway"
     },
     "connections.OnPremisesGatewayPersonalConnection": {
@@ -1094,13 +1099,6 @@
           "$ref": "#/definitions/connections.Connection"
         }
       ],
-      "properties": {
-        "gatewayId": {
-          "description": "The gateway object ID through which the connection is made. For cloud connections, this is the virtual gateway ID.",
-          "type": "string",
-          "format": "uuid"
-        }
-      },
       "x-ms-discriminator-value": "OnPremisesGatewayPersonal"
     },
     "connections.VirtualNetworkGatewayConnection": {
@@ -1111,13 +1109,6 @@
           "$ref": "#/definitions/connections.Connection"
         }
       ],
-      "properties": {
-        "gatewayId": {
-          "description": "The gateway object ID through which the connection is made. For cloud connections, this is the virtual gateway ID.",
-          "type": "string",
-          "format": "uuid"
-        }
-      },
       "x-ms-discriminator-value": "VirtualNetworkGateway"
     },
     "connections.StreamingVirtualNetworkGatewayConnection": {
@@ -1130,7 +1121,7 @@
       ],
       "properties": {
         "gatewayId": {
-          "description": "The gateway object ID through which the connection is made. For cloud connections, this is the virtual gateway ID.",
+          "description": "The gateway object ID of the connection.",
           "type": "string",
           "format": "uuid"
         }

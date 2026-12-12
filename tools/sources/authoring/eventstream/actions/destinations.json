@@ -786,201 +786,26 @@
         ]
       }
     },
-    "common.SerializationType": {
-      "type": "string",
-      "description": "The serialization type. Additional serialization types may be added over time.",
-      "enum": [
-        "Avro",
-        "Json",
-        "Csv"
-      ],
-      "x-ms-enum": {
-        "name": "SerializationType",
-        "modelAsString": true,
-        "values": [
-          {
-            "value": "Avro",
-            "description": "The serialization type is Avro."
-          },
-          {
-            "value": "Json",
-            "description": "The serialization type is JSON."
-          },
-          {
-            "value": "Csv",
-            "description": "The serialization type is CSV."
-          }
-        ]
-      }
-    },
-    "common.SerializationInfo": {
-      "type": "object",
-      "description": "Serialization information.",
-      "required": [
-        "type"
-      ],
-      "properties": {
-        "type": {
-          "$ref": "#/definitions/common.SerializationType"
-        }
-      },
-      "discriminator": "type"
-    },
-    "common.Encoding": {
-      "type": "string",
-      "description": "The encoding type.",
-      "enum": [
-        "UTF8"
-      ],
-      "x-ms-enum": {
-        "name": "Encoding",
-        "modelAsString": true,
-        "values": [
-          {
-            "value": "UTF8",
-            "description": "The encoding type is UTF8."
-          }
-        ]
-      }
-    },
-    "common.Format": {
-      "type": "string",
-      "description": "The format type.",
-      "enum": [
-        "WithHeaders",
-        "WithoutHeaders"
-      ],
-      "x-ms-enum": {
-        "name": "Format",
-        "modelAsString": true,
-        "values": [
-          {
-            "value": "WithHeaders",
-            "description": "The format includes headers."
-          },
-          {
-            "value": "WithoutHeaders",
-            "description": "The format does not include headers."
-          }
-        ]
-      }
-    },
-    "common.AvroSerializationProperties": {
-      "type": "object",
-      "description": "Avro serialization properties.",
-      "properties": {}
-    },
-    "common.AvroSerializationInfo": {
-      "type": "object",
-      "description": "Avro serialization information.",
-      "allOf": [
-        {
-          "$ref": "#/definitions/common.SerializationInfo"
-        }
-      ],
-      "properties": {
-        "type": {
-          "type": "string",
-          "enum": [
-            "Avro"
-          ],
-          "description": "The serialization type."
-        },
-        "properties": {
-          "$ref": "#/definitions/common.AvroSerializationProperties",
-          "description": "Avro serialization properties."
-        }
-      }
-    },
-    "common.CsvSerializationProperties": {
-      "type": "object",
-      "description": "CSV serialization properties.",
-      "properties": {
-        "encoding": {
-          "$ref": "#/definitions/common.Encoding",
-          "description": "The encoding type."
-        },
-        "fieldDelimiter": {
-          "type": "string",
-          "description": "The field delimiter."
-        },
-        "format": {
-          "$ref": "#/definitions/common.Format",
-          "description": "The format type."
-        }
-      }
-    },
-    "common.CsvSerializationInfo": {
-      "type": "object",
-      "description": "CSV serialization information.",
-      "allOf": [
-        {
-          "$ref": "#/definitions/common.SerializationInfo"
-        }
-      ],
-      "properties": {
-        "type": {
-          "type": "string",
-          "enum": [
-            "Csv"
-          ],
-          "description": "The serialization type."
-        },
-        "properties": {
-          "$ref": "#/definitions/common.CsvSerializationProperties",
-          "description": "CSV serialization properties."
-        }
-      }
-    },
-    "common.JsonSerializationProperties": {
-      "type": "object",
-      "description": "JSON serialization properties.",
-      "properties": {
-        "encoding": {
-          "$ref": "#/definitions/common.Encoding",
-          "description": "The encoding type."
-        }
-      }
-    },
-    "common.JsonSerializationInfo": {
-      "type": "object",
-      "description": "JSON serialization information.",
-      "allOf": [
-        {
-          "$ref": "#/definitions/common.SerializationInfo"
-        }
-      ],
-      "properties": {
-        "type": {
-          "type": "string",
-          "enum": [
-            "Json"
-          ],
-          "description": "The serialization type."
-        },
-        "properties": {
-          "$ref": "#/definitions/common.JsonSerializationProperties",
-          "description": "JSON serialization properties."
-        }
-      }
-    },
     "destination.ActivatorDestinationProperties": {
       "type": "object",
       "description": "Activator destination properties.",
+      "required": [
+        "workspaceId",
+        "itemId"
+      ],
       "properties": {
-        "inputSerialization": {
-          "$ref": "#/definitions/common.SerializationInfo",
-          "description": "Serialization information."
+        "workspaceId": {
+          "type": "string",
+          "description": "The Activator workspace identifier.",
+          "format": "uuid"
         },
         "itemId": {
           "type": "string",
-          "format": "uuid",
-          "description": "The Activator item identifier."
+          "description": "The Activator item identifier.",
+          "format": "uuid"
         },
-        "workspaceId": {
-          "type": "string",
-          "format": "uuid",
-          "description": "The Activator workspace identifier."
+        "inputSerialization": {
+          "$ref": "#/definitions/serialization.SerializationInfo"
         }
       }
     },
@@ -988,29 +813,20 @@
       "type": "object",
       "description": "Activator destination response.",
       "required": [
-        "type"
+        "properties"
       ],
       "properties": {
-        "type": {
-          "type": "string",
-          "enum": [
-            "Activator"
-          ],
-          "description": "The type of the destination."
-        },
         "properties": {
-          "$ref": "#/definitions/destination.ActivatorDestinationProperties",
-          "description": "The properties of the Activator destination."
+          "description": "The properties of the Activator destination.",
+          "$ref": "#/definitions/destination.ActivatorDestinationProperties"
         }
       },
       "allOf": [
         {
-          "$ref": "#/definitions/destination.BaseDestination"
-        },
-        {
-          "$ref": "#/definitions/common.RuntimeInformation"
+          "$ref": "#/definitions/destination.DestinationResponse"
         }
-      ]
+      ],
+      "x-ms-discriminator-value": "Activator"
     },
     "destination.CustomEndpointDestinationProperties": {
       "type": "object",
@@ -1021,61 +837,61 @@
       "type": "object",
       "description": "Custom endpoint events destination response.",
       "required": [
-        "type"
+        "properties"
       ],
       "properties": {
-        "type": {
-          "type": "string",
-          "enum": [
-            "CustomEndpoint"
-          ],
-          "description": "The type of the destination."
-        },
         "properties": {
-          "$ref": "#/definitions/destination.CustomEndpointDestinationProperties",
-          "description": "The properties of the custom endpoint destination."
+          "description": "The properties of the custom endpoint destination.",
+          "$ref": "#/definitions/destination.CustomEndpointDestinationProperties"
         }
       },
       "allOf": [
         {
-          "$ref": "#/definitions/destination.BaseDestination"
-        },
-        {
-          "$ref": "#/definitions/common.RuntimeInformation"
+          "$ref": "#/definitions/destination.DestinationResponse"
         }
-      ]
-    },
-    "destination.EventhouseDataIngestionMode": {
-      "type": "string",
-      "description": "The data ingestion mode.",
-      "enum": [
-        "DirectIngestion",
-        "ProcessedIngestion"
       ],
-      "x-ms-enum": {
-        "name": "EventhouseDataIngestionMode",
-        "modelAsString": true,
-        "values": [
-          {
-            "value": "DirectIngestion",
-            "description": "The data ingestion mode is DirectIngestion."
-          },
-          {
-            "value": "ProcessedIngestion",
-            "description": "The data ingestion mode is ProcessedIngestion."
-          }
-        ]
-      }
+      "x-ms-discriminator-value": "CustomEndpoint"
     },
     "destination.EventhouseDestinationProperties": {
       "type": "object",
       "description": "Eventhouse destination properties.",
       "required": [
-        "dataIngestionMode"
+        "dataIngestionMode",
+        "workspaceId",
+        "itemId"
       ],
       "properties": {
         "dataIngestionMode": {
-          "$ref": "#/definitions/destination.EventhouseDataIngestionMode"
+          "type": "string",
+          "description": "The data ingestion mode.",
+          "enum": [
+            "DirectIngestion",
+            "ProcessedIngestion"
+          ],
+          "x-ms-enum": {
+            "name": "DataIngestionMode",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "DirectIngestion",
+                "description": "Ingests your event data directly into the Eventhouse without any processing."
+              },
+              {
+                "value": "ProcessedIngestion",
+                "description": "Processes your event data before ingesting it into the Eventhouse."
+              }
+            ]
+          }
+        },
+        "workspaceId": {
+          "type": "string",
+          "description": "The Eventhouse workspace identifier.",
+          "format": "uuid"
+        },
+        "itemId": {
+          "type": "string",
+          "description": "The Eventhouse item identifier.",
+          "format": "uuid"
         }
       },
       "discriminator": "dataIngestionMode"
@@ -1083,146 +899,111 @@
     "destination.EventhouseDirectIngestionModeDestinationProperties": {
       "type": "object",
       "description": "Eventhouse DirectIngestion mode destination properties.",
-      "allOf": [
-        {
-          "$ref": "#/definitions/destination.EventhouseDestinationProperties"
-        }
-      ],
       "properties": {
-        "dataIngestionMode": {
+        "tableName": {
           "type": "string",
-          "enum": [
-            "DirectIngestion"
-          ],
-          "description": "The data ingestion mode."
+          "description": "The KQL table name."
         },
         "connectionName": {
           "type": "string",
           "description": "The connection name."
         },
-        "itemId": {
-          "type": "string",
-          "format": "uuid",
-          "description": "The Eventhouse item identifier."
-        },
         "mappingRuleName": {
           "type": "string",
           "description": "The mapping rule name."
-        },
-        "tableName": {
-          "type": "string",
-          "description": "The KQL table name."
-        },
-        "workspaceId": {
-          "type": "string",
-          "format": "uuid",
-          "description": "The Eventhouse workspace identifier."
         }
-      }
-    },
-    "destination.EventhouseProcessedIngestionModeDestinationProperties": {
-      "type": "object",
-      "description": "Eventhouse ProcessedIngestion mode destination properties.",
+      },
       "allOf": [
         {
           "$ref": "#/definitions/destination.EventhouseDestinationProperties"
         }
       ],
+      "x-ms-discriminator-value": "DirectIngestion"
+    },
+    "destination.EventhouseProcessedIngestionModeDestinationProperties": {
+      "type": "object",
+      "description": "Eventhouse ProcessedIngestion mode destination properties.",
+      "required": [
+        "databaseName",
+        "tableName"
+      ],
       "properties": {
-        "dataIngestionMode": {
-          "type": "string",
-          "enum": [
-            "ProcessedIngestion"
-          ],
-          "description": "The data ingestion mode."
-        },
         "databaseName": {
           "type": "string",
           "description": "The KQL database name."
-        },
-        "inputSerialization": {
-          "$ref": "#/definitions/common.SerializationInfo",
-          "description": "Serialization information."
-        },
-        "itemId": {
-          "type": "string",
-          "format": "uuid",
-          "description": "The Eventhouse item identifier."
         },
         "tableName": {
           "type": "string",
           "description": "The KQL table name."
         },
-        "workspaceId": {
-          "type": "string",
-          "format": "uuid",
-          "description": "The Eventhouse workspace identifier."
+        "inputSerialization": {
+          "$ref": "#/definitions/serialization.SerializationInfo"
         }
-      }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/destination.EventhouseDestinationProperties"
+        }
+      ],
+      "x-ms-discriminator-value": "ProcessedIngestion"
     },
     "destination.EventhouseDestinationResponse": {
       "type": "object",
       "description": "Eventhouse destination response.",
       "required": [
-        "type"
+        "properties"
       ],
       "properties": {
-        "type": {
-          "type": "string",
-          "enum": [
-            "Eventhouse"
-          ],
-          "description": "The type of the destination."
-        },
         "properties": {
-          "$ref": "#/definitions/destination.EventhouseDestinationProperties",
-          "description": "Eventhouse destination properties."
+          "$ref": "#/definitions/destination.EventhouseDestinationProperties"
         }
       },
       "allOf": [
         {
-          "$ref": "#/definitions/destination.BaseDestination"
-        },
-        {
-          "$ref": "#/definitions/common.RuntimeInformation"
+          "$ref": "#/definitions/destination.DestinationResponse"
         }
-      ]
+      ],
+      "x-ms-discriminator-value": "Eventhouse"
     },
     "destination.LakehouseDestinationProperties": {
       "type": "object",
       "description": "Lakehouse destination properties.",
+      "required": [
+        "workspaceId",
+        "itemId",
+        "deltaTable"
+      ],
       "properties": {
-        "deltaTable": {
+        "workspaceId": {
           "type": "string",
-          "description": "The delta table name."
-        },
-        "inputSerialization": {
-          "$ref": "#/definitions/common.SerializationInfo",
-          "description": "Serialization information."
+          "description": "The Lakehouse workspace identifier.",
+          "format": "uuid"
         },
         "itemId": {
           "type": "string",
-          "format": "uuid",
-          "description": "The Lakehouse item identifier."
-        },
-        "maximumDurationInSeconds": {
-          "type": "integer",
-          "default": 120,
-          "description": "The maximum duration in seconds for an output batch. Default is 120."
-        },
-        "minimumRows": {
-          "type": "integer",
-          "default": 100000,
-          "description": "The minimum number of rows for an output batch. Default is 100000."
+          "description": "The Lakehouse item identifier.",
+          "format": "uuid"
         },
         "schema": {
           "type": "string",
           "description": "The schema name."
         },
-        "workspaceId": {
+        "deltaTable": {
           "type": "string",
-          "format": "uuid",
-          "description": "The Lakehouse workspace identifier."
+          "description": "The delta table name."
+        },
+        "minimumRows": {
+          "type": "integer",
+          "description": "The minimum number of rows for an output batch. Default is 100000.",
+          "default": 100000
+        },
+        "maximumDurationInSeconds": {
+          "type": "integer",
+          "description": "The maximum duration in seconds for an output batch. Default is 120.",
+          "default": 120
+        },
+        "inputSerialization": {
+          "$ref": "#/definitions/serialization.SerializationInfo"
         }
       }
     },
@@ -1230,43 +1011,38 @@
       "type": "object",
       "description": "Lakehouse destination response.",
       "required": [
-        "type"
+        "properties"
       ],
       "properties": {
-        "type": {
-          "type": "string",
-          "enum": [
-            "Lakehouse"
-          ],
-          "description": "The type of the destination."
-        },
         "properties": {
-          "$ref": "#/definitions/destination.LakehouseDestinationProperties",
-          "description": "The properties of the Lakehouse destination."
+          "description": "The properties of the Lakehouse destination.",
+          "$ref": "#/definitions/destination.LakehouseDestinationProperties"
         }
       },
       "allOf": [
         {
-          "$ref": "#/definitions/destination.BaseDestination"
-        },
-        {
-          "$ref": "#/definitions/common.RuntimeInformation"
+          "$ref": "#/definitions/destination.DestinationResponse"
         }
-      ]
+      ],
+      "x-ms-discriminator-value": "Lakehouse"
     },
     "destination.NotebookDestinationProperties": {
       "type": "object",
       "description": "Notebook destination properties.",
+      "required": [
+        "workspaceId",
+        "itemId"
+      ],
       "properties": {
-        "itemId": {
-          "type": "string",
-          "format": "uuid",
-          "description": "The Notebook item identifier."
-        },
         "workspaceId": {
           "type": "string",
-          "format": "uuid",
-          "description": "The Notebook workspace identifier."
+          "description": "The Notebook workspace identifier.",
+          "format": "uuid"
+        },
+        "itemId": {
+          "type": "string",
+          "description": "The Notebook item identifier.",
+          "format": "uuid"
         }
       }
     },
@@ -1274,29 +1050,20 @@
       "type": "object",
       "description": "Represents a Notebook destination response.",
       "required": [
-        "type"
+        "properties"
       ],
       "properties": {
-        "type": {
-          "type": "string",
-          "enum": [
-            "Notebook"
-          ],
-          "description": "The type of the destination."
-        },
         "properties": {
-          "$ref": "#/definitions/destination.NotebookDestinationProperties",
-          "description": "The properties of the Notebook destination."
+          "description": "The properties of the Notebook destination.",
+          "$ref": "#/definitions/destination.NotebookDestinationProperties"
         }
       },
       "allOf": [
         {
-          "$ref": "#/definitions/destination.BaseDestination"
-        },
-        {
-          "$ref": "#/definitions/common.RuntimeInformation"
+          "$ref": "#/definitions/destination.DestinationResponse"
         }
-      ]
+      ],
+      "x-ms-discriminator-value": "Notebook"
     },
     "serialization.SerializationInfo": {
       "type": "object",
