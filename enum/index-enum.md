@@ -59,7 +59,7 @@
 | 55 | Driver Cores 01 | integer | false | 5 | 0 | 0 | retired |
 | 56 | Driver Memory 01 | string | false | 5 | 3 | 6 | active |
 | 57 | Status 03 | string | false | 2 | 3 | 3 | active |
-| 58 | Type 11 | string | false | 8 | 3 | 5 | active |
+| 58 | Type 11 | string | false | 8 | 3 | 7 | active |
 | 59 | Status 04 | string | false | 12 | 3 | 4 | active |
 | 60 | Type 12 | string | false | 6 | 2 | 2 | active |
 | 61 | Start Type 01 | string | true | 3 | 3 | 3 | active |
@@ -388,10 +388,10 @@
 | 384 | Week Index 384 | string | true | 5 | 13 | 13 | active |
 | 385 | Occurrence Type 385 | string | false | 2 | 19 | 19 | active |
 | 386 | Week Index 386 | string | false | 5 | 21 | 21 | active |
-| 387 | Type 387 | string | false | 3 | 2 | 2 | active |
-| 388 | Encoding 388 | string | false | 1 | 2 | 2 | active |
-| 389 | Format 389 | string | false | 2 | 2 | 2 | active |
-| 390 | Security Protocol 390 | string | false | 4 | 2 | 2 | active |
+| 387 | Type 387 | string | false | 3 | 3 | 5 | active |
+| 388 | Encoding 388 | string | false | 1 | 3 | 5 | active |
+| 389 | Format 389 | string | false | 2 | 3 | 5 | active |
+| 390 | Security Protocol 390 | string | false | 4 | 4 | 4 | active |
 | 391 | Event Scope 391 | string | false | 5 | 2 | 2 | active |
 | 392 | Session Source 392 | string | false | 2 | 1 | 1 | active |
 | 393 | Fabric Item Type 393 | string | false | 10 | 6 | 6 | active |
@@ -425,3 +425,28 @@
 | 421 | Format 421 | string | false | 1 | 1 | 1 | active |
 | 422 | Share As 422 | string | true | 2 | 2 | 2 | active |
 | 423 | Type 423 | string | true | 1 | 3 | 3 | active |
+| 424 | Data Ingestion Mode 424 | string | false | 2 | 2 | 2 | active |
+| 425 | Region 425 | string | false | 32 | 2 | 2 | active |
+| 426 | Sasl Mechanism 426 | string | false | 3 | 2 | 2 | active |
+| 427 | Auto Offset Reset 427 | string | false | 3 | 2 | 2 | active |
+| 428 | Type 428 | string | false | 1 | 2 | 4 | active |
+| 429 | Revocation Mode 429 | string | false | 4 | 2 | 2 | active |
+| 430 | Included Event Types 430 | string | false | 10 | 2 | 2 | active |
+| 431 | Offset Policy 431 | string | false | 2 | 2 | 2 | active |
+| 432 | Database Application Intent 432 | string | false | 2 | 2 | 2 | active |
+| 433 | Decimal Handling Mode 433 | string | false | 3 | 2 | 2 | active |
+| 434 | Snapshot Mode 434 | string | false | 3 | 2 | 2 | active |
+| 435 | Service Bus Type 435 | string | true | 2 | 2 | 2 | active |
+| 436 | Method 436 | string | false | 2 | 2 | 2 | active |
+| 437 | Type 437 | string | false | 2 | 2 | 2 | active |
+| 438 | Server Version 438 | string | false | 2 | 2 | 2 | active |
+| 439 | Publication Auto Create Mode 439 | string | false | 3 | 2 | 2 | active |
+| 440 | Type 440 | string | false | 6 | 2 | 2 | active |
+| 441 | Pub Sub Type 441 | string | false | 2 | 2 | 2 | active |
+| 442 | Unit 442 | string | false | 12 | 1 | 7 | active |
+| 443 | Aggregation Function 443 | string | false | 11 | 1 | 1 | active |
+| 444 | Operator Type 444 | string | false | 16 | 1 | 1 | active |
+| 445 | Type 445 | string | false | 5 | 1 | 1 | active |
+| 446 | Join Type 446 | string | false | 2 | 1 | 1 | active |
+| 447 | Type 447 | string | false | 3 | 1 | 1 | active |
+| 448 | Events Out Of Order Policy 448 | string | false | 2 | 1 | 1 | active |

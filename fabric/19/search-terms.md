@@ -21,6 +21,6 @@ document: search-terms
 5. check a connection's privacy level
 6. when was this connection created
 7. get details for a connection I already know the ID of
-8. view a single connection's settings
+8. can this cloud connection be used in a notebook or through a gateway
 9. check which gateway a connection uses
 10. see when a connection's credentials were last used

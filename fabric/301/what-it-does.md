@@ -20,11 +20,11 @@ GET `/v1/workspaces/{workspaceId}/eventstreams/{eventstreamId}/topology` — Fab
 
 This operation returns the full topology of one eventstream in a Fabric workspace, identified by `workspaceId` and `eventstreamId`. It is a read-only call that describes how the eventstream is built, not what it is doing at any given instant beyond the status recorded on each node — it reports the eventstream's configuration graph rather than changing anything.
 
-The topology includes every source feeding the eventstream, every destination it writes to, every stream (default and derived) that carries data between them, and every operator (such as Filter, Join, Aggregate, GroupBy, ManageFields, Expand, Union, or SQL) applied along the way. This makes it the way to see the complete shape of an eventstream's data pipeline in one call.
+The topology includes every source feeding the eventstream, every destination it writes to, every stream (default and derived) that carries data between them, and every operator applied along the way (the spec defines eight operator types: Filter, Join, Aggregate, GroupBy, ManageFields, Expand, Union, and SQL). This makes it the way to see the complete shape of an eventstream's data pipeline in one call.
 
 ## What it returns or changes
 
-The response is an `EventstreamTopologyResponse` containing a `compatibilityLevel` (the topology's version), a `sources` list, a `destinations` list, a `streams` list, and an `operators` list. Each source and destination entry carries an id, name, type (for example Azure Event Hub, Kafka, Lakehouse, or Eventhouse), and status; destinations and streams also list their input nodes. The operation returns the complete topology in one response and does not change any tenant state.
+The response is an `EventstreamTopologyResponse` containing a `compatibilityLevel` (the topology's version), a `sources` list, a `destinations` list, a `streams` list, and an `operators` list. Each source and destination entry carries an id, name, type, status, and a `properties` object shaped for its type. A source can be any of the 40 source types the spec lists (Azure Event Hub, Kafka services, CDC connectors, change feeds, Fabric event sources and more), and a destination any of six (Activator, BusinessEvents, CustomEndpoint, Eventhouse, Lakehouse, and Notebook); the spec says more types may be added over time. Streams are of type DefaultStream or DerivedStream, and streams and operators carry their own type-specific `properties` too. Destinations, streams, and operators list their input nodes. The operation returns the complete topology in one response and does not change any tenant state.
 
 ## Who can call it and at what scope
 

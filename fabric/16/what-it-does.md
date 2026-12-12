@@ -24,7 +24,7 @@ Gateway-connected requests (on-premises, virtual network, and streaming virtual 
 
 ## What it returns or changes
 
-This is a write operation: it creates a new connection in the tenant. On success (201 Created) it returns the newly created connection, including its generated `id`, `gatewayId` (for gateway-based connections), `displayName`, `connectivityType`, `connectionDetails`, `privacyLevel`, `credentialDetails`, and a `connectionRecency.createdDateTime` timestamp. The `privacyLevel` defaults to 'Organizational' when not supplied.
+This is a write operation: it creates a new connection in the tenant. On success (201 Created) it returns the newly created connection, including its generated `id`, `gatewayId` (the gateway the connection goes through; for a cloud connection it is the virtual gateway's ID), `displayName`, `connectivityType`, `connectionDetails`, `privacyLevel`, `credentialDetails`, `myRole`, and a `connectionRecency.createdDateTime` timestamp. A `ShareableCloud` connection also comes back with `allowConnectionUsageInGateway` and `allowUsageInUserControlledCode`, and a `PersonalCloud` connection with `allowConnectionUsageInGateway`, so the caller can confirm how those settings were stored. The `privacyLevel` defaults to 'Organizational' when not supplied.
 
 ## Who can call it and at what scope
 

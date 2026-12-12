@@ -22,6 +22,9 @@ document: evidence
 
 Permissions: the caller must have permission for the connection or admin permission for the gateway of the connection. (`paths["/v1/connections/{connectionId}"]["patch"].description`)
 Required Delegated Scopes: Connection.ReadWrite.All. (`paths["/v1/connections/{connectionId}"]["patch"].description`)
+"The gateway object ID through which the connection is made. For cloud connections, this is the virtual gateway ID." (`definitions["connections.Connection"].properties.gatewayId.description`)
+"Allow this connection to be utilized with either on-premises data gateways or VNet data gateways." (`definitions["connections.ShareableCloudConnection"].properties.allowConnectionUsageInGateway.description`, `definitions["connections.PersonalCloudConnection"].properties.allowConnectionUsageInGateway.description`)
+"Allow this connection to be used with items that allow user-controlled code such as Notebook." (`definitions["connections.ShareableCloudConnection"].properties.allowUsageInUserControlledCode.description`)
 
 ### https://learn.microsoft.com/en-us/rest/api/fabric/core/connections/update-connection
 
@@ -36,6 +39,10 @@ Common errors: EntityNotFound — the requested resource could not be found; Ins
 ## Service behaviour
 
 The `OAuth2` credentials take the boolean `useCallerIdentity`, which the spec copy declares in `connections.OAuth2Credentials` because Microsoft's spec defines no credentials for that type; `fabric/16` records why. On 2026-11-26, in a development tenant, the service accepted an update of a shareable cloud `PowerBI` connection whose `credentialDetails.credentials` held `credentialType` `OAuth2` and `useCallerIdentity` `true`, and its answer does not show the member. Not tried: an update without the member, `false`, and another connection type.
+
+## Response contract — gateway and cloud usage settings
+
+The spec copy declares `gatewayId` on the base `connections.Connection`, so the response contract declares `gatewayId` for every connectivity type; for a cloud connection it holds the virtual gateway's ID. The `ShareableCloud` branch adds `allowConnectionUsageInGateway` and `allowUsageInUserControlledCode`, and the `PersonalCloud` branch adds `allowConnectionUsageInGateway`, as `connections.ShareableCloudConnection` and `connections.PersonalCloudConnection` declare. None of the three is always present.
 
 ## Upstream change
 
