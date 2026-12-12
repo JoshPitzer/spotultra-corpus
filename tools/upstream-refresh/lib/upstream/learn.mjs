@@ -8,11 +8,32 @@ import { lifecycleOf } from "./lifecycle.mjs";
 
 const { columns, fields: metadata } = documentSyntax;
 
+function requestOf(body) {
+  const pattern = requestLine(documentSyntax.learnRequest);
+  return codeBlocks(body, documentSyntax.fence).map((block) => pattern(block.trim())).find(Boolean);
+}
+
+// Learn stopped sending page_kind in its Markdown front matter. Without it, a page
+// with a request line is an operation and a page listing operations is a group.
+function inferredKind(body, format) {
+  if (requestOf(body)) return format.pageKinds.operation;
+  if (sections(body, documentSyntax.sectionLevel).has(format.sections.operations)) return format.pageKinds.other[0];
+  return undefined;
+}
+
 export function learnPageKind(text, href, format) {
-  const kind = frontMatter(text.replace(/\r\n/g, "\n")).fields[metadata.kind];
+  const { fields, body } = frontMatter(text.replace(/\r\n/g, "\n"));
+  const kind = fields[metadata.kind] ?? inferredKind(body, format);
   if (kind === format.pageKinds.operation) return "operation";
   if (format.pageKinds.other.includes(kind)) return "other";
   throw new Error(message(messages.learn.unknownPageKind, href, kind ?? messages.display.none));
+}
+
+// Without a uid, the operation is named by its page title after the group name
+// ("Admin - Apps GetAppsAsAdmin" gives "Apps GetAppsAsAdmin").
+function titledId(title) {
+  const at = title.indexOf(documentSyntax.titleSeparator);
+  return at < 0 ? title : title.slice(at + documentSyntax.titleSeparator.length);
 }
 
 function definitionMembers(definitions, type) {
@@ -41,8 +62,7 @@ function pageResponses(table, definitions, href) {
 export function parseLearnPage(text, href, rules, format) {
   if (learnPageKind(text, href, format) !== "operation") return null;
   const { fields, body } = frontMatter(text.replace(/\r\n/g, "\n"));
-  const pattern = requestLine(documentSyntax.learnRequest);
-  const request = codeBlocks(body, documentSyntax.fence).map((block) => pattern(block.trim())).find(Boolean);
+  const request = requestOf(body);
   if (!request) throw new Error(message(messages.learn.noRequest, href));
   const names = format.sections;
   const level2 = sections(body, documentSyntax.sectionLevel);
@@ -54,7 +74,7 @@ export function parseLearnPage(text, href, rules, format) {
   const title = body.match(/^# (.+)$/m)?.[1] ?? href;
   const description = body.split("```")[0];
   return {
-    operationId: fields[metadata.id],
+    operationId: fields[metadata.id] ?? titledId(title),
     method: request[1],
     pathKey: request[2],
     signature: {

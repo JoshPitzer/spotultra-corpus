@@ -48,7 +48,7 @@ function generalProblems(config) {
     [isTextList(config.formats?.[formats.swagger]?.longRunning) && isText(config.formats?.[formats.swagger]?.discriminatorValue), messages.validate.swagger],
     [config.formats?.[formats.swagger] === undefined || (isTextList(config.formats[formats.swagger]?.methods) && isTextList(config.formats[formats.swagger]?.pathSections)), messages.validate.swaggerOperations],
     [isText(config.formats?.[formats.learn]?.pageKinds?.operation) && Array.isArray(config.formats?.[formats.learn]?.pageKinds?.other), messages.validate.learnKinds],
-    [["parameters", "headers", "body", "responses", "definitions"].every((name) => isText(config.formats?.[formats.learn]?.sections?.[name])), messages.validate.learnSections],
+    [["parameters", "headers", "body", "responses", "definitions", "operations"].every((name) => isText(config.formats?.[formats.learn]?.sections?.[name])), messages.validate.learnSections],
     [isWhole(config.fetch?.retries, 1) && isWhole(config.fetch?.backoffMs, 0) && isWhole(config.fetch?.requestTimeoutMs, 1) && isWhole(config.fetch?.gitTimeoutMs, 1), messages.validate.fetchLimits],
     [isWhole(config.comparison?.rulesVersion, 1), messages.validate.rulesVersion],
     [isWhole(config.comparison?.errorStatus, 100) && config.comparison.errorStatus <= 599, messages.validate.errorStatus],
