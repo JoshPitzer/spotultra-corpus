@@ -22,3 +22,7 @@ document: evidence
 - Commit: `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10
 - Location: `admin/swagger.json` paths["/connections"].get
 - https://github.com/microsoft/fabric-rest-api-specs/blob/3f8600f9cbe3105b91015db31a6cd96915eeebd4/admin/swagger.json
+
+## Observed response
+
+A successful Fabric admin response returned null for `value[].credentialDetails`. The contract accepts null here and validates the credential fields when an object is present.
