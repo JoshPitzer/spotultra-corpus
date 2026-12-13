@@ -32,6 +32,14 @@ export function loadRulings(file, kinds) {
     const escapes = Array.isArray(row.escape) && row.escape.every((entry) => typeof entry?.text === "string" && entry.text.length > 0 && typeof entry.as === "string" && entry.as.length > 0);
     if (!Array.isArray(row.collections) || !row.collections.length || texts.some((text) => typeof text !== "string" || text.length === 0) || !escapes) fail("match_filter_ruling_invalid", row.id);
   }
+  for (const group of RULING_GROUPS) {
+    for (const row of rulings[group]) {
+      if (row.lookup?.source === undefined) continue;
+      const spec = row.lookup.source;
+      const keys = Object.keys(row.lookup);
+      if (row.kind !== recordKind("record_person") || keys.length !== 1 || spec === null || typeof spec !== "object" || typeof spec.operation !== "string") fail("person_lookup_ruling_invalid", row.id);
+    }
+  }
   for (const row of rulings.resources ?? []) {
     if (row.lookup === undefined) continue;
     const lists = row.lookup.lists;

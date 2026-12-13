@@ -8,33 +8,11 @@ import { collectionRuling, memberRuling, nameRuling, resourceRuling } from "./ru
 import { ARRAY, CONFIG, DOT, IDENTITY_NAME, PARAMETERS, RELEASE_SWITCHES, SWAGGER } from "./settings.mjs";
 
 export function fromRuling(row, context, input, options = {}) {
-  const { corpus, indexes, inputs } = context;
   row.used += 1;
   const basis = rulingBasis(row.id);
   const reason = row.reason;
   if (row.kind === recordKind("record_identity") || (row.kind === undefined && (row.collection_list || row.source))) {
-    let supplier;
-    let records;
-    if (row.collection_list) {
-      const list = listOf(indexes, corpus, row.collection_list);
-      if (!list) fail("ruling_collection_without_list", row.id);
-      supplier = corpus.operations.get(list.key);
-      records = list.records;
-    } else {
-      supplier = corpus.operations.get(row.source?.operation);
-      if (!supplier) fail("ruling_supplier_missing", row.id);
-      records = row.source.records ? recordsAt(supplier.contract, row.source.records) : recordsOf(supplier.contract);
-    }
-    if (!records) fail("ruling_supplier_not_list", row.id);
-    const wanted = row.source?.identity ?? identityMemberFor(records, singular(input.leaf, true));
-    if (!wanted) fail("ruling_identity_member_unknown", row.id);
-    const bindings = copy(row.source?.context) ?? options.context ?? nameContext(inputs, supplier, input);
-    const source = identitySource(context, supplier, records, wanted, bindings);
-    if (row.source?.match) source.match = copy(row.source.match);
-    if (row.scope_limitation) source.scope_limitation = row.scope_limitation;
-    if (row.handed_over_by) source.handed_over_by = copy(row.handed_over_by);
-    if (row.source?.composed) source.composed = copy(row.source.composed);
-    return { kind: recordKind("record_identity"), source, basis, reason };
+    return { kind: recordKind("record_identity"), source: rulingSource(row, row.source, context, input, options), basis, reason };
   }
   if (row.kind === recordKind("record_same_record")) {
     const recordMember = row.source.record_prefix !== undefined
@@ -61,9 +39,38 @@ export function fromRuling(row, context, input, options = {}) {
       ...(row.accepts ? { accepts: copy(row.accepts) } : {}),
       ...(row.existing ? { existing: copy(row.existing) } : {}),
       ...(row.form ? { form: copy(row.form) } : {}),
+      ...(row.lookup?.source ? { lookup: { source: rulingSource(row, row.lookup.source, context, input, options) } } : {}),
     };
   }
   fail("ruling_outcome_invalid", row.id);
+}
+
+// The identity source a ruling names: an identity input's own source, or the optional lookup of a person input.
+function rulingSource(row, spec, context, input, options) {
+  const { corpus, indexes, inputs } = context;
+  let supplier;
+  let records;
+  if (row.collection_list && spec === row.source) {
+    const list = listOf(indexes, corpus, row.collection_list);
+    if (!list) fail("ruling_collection_without_list", row.id);
+    supplier = corpus.operations.get(list.key);
+    records = list.records;
+  } else {
+    supplier = corpus.operations.get(spec?.operation);
+    if (!supplier) fail("ruling_supplier_missing", row.id);
+    records = spec.records ? recordsAt(supplier.contract, spec.records) : recordsOf(supplier.contract);
+  }
+  if (!records) fail("ruling_supplier_not_list", row.id);
+  const wanted = spec?.identity ?? identityMemberFor(records, singular(input.leaf, true));
+  if (!wanted) fail("ruling_identity_member_unknown", row.id);
+  const bindings = copy(spec?.context) ?? options.context ?? nameContext(inputs, supplier, input);
+  const source = identitySource(context, supplier, records, wanted, bindings);
+  if (spec?.match) source.match = copy(spec.match);
+  if (row.scope_limitation) source.scope_limitation = row.scope_limitation;
+  if (row.handed_over_by && spec === row.source) source.handed_over_by = copy(row.handed_over_by);
+  if (spec?.composed) source.composed = copy(spec.composed);
+  if (spec?.identity_part) source.identity_part = copy(spec.identity_part);
+  return source;
 }
 
 const unreviewed = (gap, extra = {}) => ({ kind: recordKind("record_gap"), gap, basis: CONFIG.attribution.basis.unreviewed, ...extra });

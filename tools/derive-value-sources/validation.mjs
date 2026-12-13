@@ -160,6 +160,18 @@ export function check(corpus, rulings, documents, manifest) {
         if (!(supplierDocument?.lists ?? []).some((l) => l.records === record.source.records)) problem(key, record.member, "list_entry_missing");
         for (const entry of record.source.held_by ?? []) checkHeld(corpus, documents, key, op, record, entry, manifest, problem);
         if (record.source.composed !== undefined) checkComposed(corpus, key, record, manifest, problem);
+        if (record.source.identity_part !== undefined) checkIdentityPart(corpus, key, record.member, record.source, problem);
+      }
+      if (record.kind === recordKind("record_person") && record.lookup !== undefined) {
+        const source = record.lookup.source;
+        if (source === undefined) problem(key, record.member, "person_lookup_without_source");
+        else {
+          const looked = { member: record.member, basis: record.basis, source };
+          checkIdentity(corpus, key, looked, document, manifest, problem);
+          if (!(documents.get(source.operation)?.lists ?? []).some((l) => l.records === source.records)) problem(key, record.member, "list_entry_missing");
+          if (source.composed !== undefined) checkComposed(corpus, key, looked, manifest, problem);
+          if (source.identity_part !== undefined) checkIdentityPart(corpus, key, record.member, source, problem);
+        }
       }
       if (record.encoded !== undefined) {
         const sibling = document.members.find((other) => other.member === record.encoded.when.member);
@@ -207,6 +219,7 @@ function checkListNaming(corpus, documents, problem) {
     for (const record of document.members) {
       if (record.kind === recordKind("record_identity")) compare(record.member, record.source);
       for (const source of Object.values(record.lookup?.sources ?? {})) compare(record.member, source);
+      if (record.lookup?.source) compare(record.member, record.lookup.source);
     }
     for (const list of document.lists ?? []) for (const c of list.conditions) {
       if (c.resource?.operation) compare(c.member, c.resource);
@@ -468,6 +481,20 @@ function checkComposed(corpus, key, record, manifest, problem) {
       problem(key, record.member, "composed_part_missing", part);
     }
   }
+}
+
+// identity_part says the value sent is the path of a URL member of the selected record, from one
+// path segment on: a string member of the source's records, a segment index of at least 1 and a
+// URL scheme the value must have. It replaces composed, so a source carries at most one of them.
+function checkIdentityPart(corpus, key, member, source, problem) {
+  const part = source.identity_part;
+  const supplier = corpus.operations.get(source.operation);
+  const records = supplier && recordsFromPath(supplier.contract, source.records);
+  const named = typeof part?.member === "string" && records && part.member.startsWith(records.prefix) ? recordMember(records, part.member.slice(records.prefix.length)) : undefined;
+  if (named?.type !== "string") problem(key, member, "identity_part_member_missing", part?.member);
+  if (!Number.isSafeInteger(part?.url_path_from) || part.url_path_from < 1) problem(key, member, "identity_part_index_invalid", part?.url_path_from);
+  if (typeof part?.url_scheme !== "string" || !/^[a-z][a-z0-9+.-]*$/.test(part.url_scheme)) problem(key, member, "identity_part_scheme_invalid", part?.url_scheme);
+  if (source.composed !== undefined) problem(key, member, "identity_part_with_composed");
 }
 
 const consumerInputsOf = (document) => new Set(document.members.map((m) => m.member));

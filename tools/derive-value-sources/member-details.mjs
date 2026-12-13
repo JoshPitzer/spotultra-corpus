@@ -140,8 +140,9 @@ export function completeContexts(inputs, members, choices) {
   const branchRequired = (from, consumer) =>
     choices.some((choice) => choice.branches.some((b) => b.required.includes(from) && b.members.includes(consumer)));
   for (const record of members) {
-    if (record.kind !== recordKind("record_identity")) continue;
-    for (const binding of record.source.context ?? []) {
+    const source = record.kind === recordKind("record_identity") ? record.source : record.lookup?.source;
+    if (source === undefined) continue;
+    for (const binding of source.context ?? []) {
       if (binding.from === undefined || required.get(binding.from) !== false) continue;
       if (binding.when_absent !== undefined) continue;
       if (binding.fallback !== undefined) binding.when_absent = publishedLabel("when_absent", "fallback");
