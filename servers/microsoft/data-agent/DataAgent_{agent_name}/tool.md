@@ -9,11 +9,11 @@ The server serves one data agent at a time, chosen by `context`, and has one too
    {"server_id":"microsoft/fabric-core","tool":"search_catalog","arguments":{"search":"","filter":"Type eq 'DataAgent'"}}
    ```
    Each `value[]` entry gives `id` (the data agent) and `hierarchy.workspace.id`. Narrow with `"search":"<name words>"`. In one known workspace, `list_items` without `Type` also lists them (`type: "DataAgent"`; `Type` cannot be `DataAgent`).
-2. Get the tool name, and what the agent answers, by searching the server with that `context`:
+2. Get the tool name by calling the server with that `context` and any tool name:
    ```json
-   {"mode":"search","server":"data-agent","detail_level":"summary","context":{"workspaceId":"<workspace id>","itemId":"<data agent id>"}}
+   {"server_id":"microsoft/data-agent","tool":"<any name>","context":{"workspaceId":"<workspace id>","itemId":"<data agent id>"}}
    ```
-   `servers[0].tools[0].tool` is the name to call (e.g. `DataAgent_sales_agent`); copy it exactly, never build it from the display name. Its `description` (also in `instructions`) is the agent's published description: what it can answer.
+   It is refused with `tool_not_found`, and `details.tools` lists the agent's tools. `DataAgent_<agent name>` among them is the name to call (e.g. `DataAgent_sales_agent`); copy it exactly, never build it from the display name.
 3. Ask, with the same `context`:
    ```json
    {"server_id":"microsoft/data-agent","tool":"DataAgent_<agent name>","arguments":{"userQuestion":"What is the total amount for each region?"},"context":{"workspaceId":"<workspace id>","itemId":"<data agent id>"}}
@@ -23,7 +23,7 @@ To ask another data agent, repeat steps 2–3 with its `context`.
 
 ## Parameters
 
-Required: `userQuestion`; `context` with the data agent's `workspaceId` and `itemId` (on search too).
+Required: `userQuestion`; `context` with the data agent's `workspaceId` and `itemId` (in step 2 too).
 
 | Parameter | Use it when | Example |
 |---|---|---|
@@ -35,8 +35,8 @@ Required: `userQuestion`; `context` with the data agent's `workspaceId` and `ite
 |---|---|
 | `content[0].text` and a `resource` `file:///<name>.csv` | The answer; the result rows are in `resource.text`. `structuredContent.deepLinkUrl` opens the response in Fabric. |
 | Text only, e.g. "I can't determine … from the available data" | The agent's data sources do not hold the answer: ask another agent or query the data directly. |
-| `context_required` | Add `context` with the data agent's `workspaceId` and `itemId`, on search too. |
-| `tool_not_found` | The tool name is wrong: do step 2 and copy `servers[0].tools[0].tool`. |
+| `context_required` | Add `context` with the data agent's `workspaceId` and `itemId`, in step 2 too. |
+| `tool_not_found` | The tool name is wrong: copy the `DataAgent_` name from `details.tools`. |
 | `upstream_protocol_error` -32601 `Failed to get publish info` | The agent is not published: see below. |
 | `upstream_protocol_error` -32601 `EndpointNotFound` | Seen when the agent's capacity was paused: the capacity must be running. |
 
