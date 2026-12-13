@@ -168,3 +168,19 @@ test("carries a search-each from_match binding, and refuses search-each without 
   assert.equal(refused.status, 1, refused.stdout);
   assert.ok(failureOf(refused, "when_absent_search_each_invalid"), refused.stdout);
 });
+
+test("carries identity_part match_tail into the record and the rules, and refuses one that is not a boolean", (t) => {
+  const tail = { member: "response:value[].displayName", path_from: 1, match_tail: true };
+  const good = fixture({ change: (parts) => withLookup(parts, { source: { identity_part: tail } }) });
+  t.after(good.remove);
+  const build = good.run("build");
+  assert.equal(build.status, 0, build.stdout + build.stderr);
+  assert.deepEqual(displayName(good).lookup.source.identity_part, tail);
+  const rules = JSON.parse(readFileSync(good.file("value-source-rules.json"), "utf8"));
+  assert.ok(rules.hand_over.some((line) => line.includes("With identity_part.match_tail true")));
+  const bad = fixture({ change: (parts) => withLookup(parts, { source: { identity_part: { ...tail, match_tail: "yes" } } }) });
+  t.after(bad.remove);
+  const refused = bad.run("build");
+  assert.equal(refused.status, 1, refused.stdout);
+  assert.ok(failureOf(refused, "shape_value_invalid"), refused.stdout);
+});
