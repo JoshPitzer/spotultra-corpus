@@ -105,7 +105,7 @@
           "member": "response:value[].target.oneLake.path",
           "compare": "value",
           "basis": "ruling:CR-SHORTCUT-TARGET-TABLE-PATH",
-          "reason": "A shortcut's target.oneLake.path is compared as a value: the whole location the shortcut points to in its target item, under Files/ or Tables/. The person may state it exactly. Where the same set also names the target workspace and item, through the identity conditions on target.oneLake.workspaceId and target.oneLake.itemId, a table location may instead be named as a table of that item: the target item's tables list (onelake/64) gives it as storage_location's path after the workspace and item segments, as ruling M-EXISTING-ONELAKE-TABLE-PATH records from read-only live reads (Tables/<schema>/<table> with schemas, Tables/<table> without). The list is read with the item's id as catalog_name (ruling M-DELTA-CATALOG-ITEM-ID) and with the schema the person's match states, resolved through onelake/62 otherwise. Without those conditions the target item is unknown before the shortcuts are read, so no list can be named and the location is stated.",
+          "reason": "A shortcut's target.oneLake.path is compared as a value: the whole location the shortcut points to in its target item, under Files/ or Tables/. The person may state it exactly. Where the same set also names the target workspace and item, through the identity conditions on target.oneLake.workspaceId and target.oneLake.itemId, a table location may instead be named as a table of that item: the target item's tables list (onelake/64) gives it as storage_location's path after the workspace and item segments, as ruling M-EXISTING-ONELAKE-TABLE-PATH records from read-only live reads (Tables/<schema>/<table> with schemas, Tables/<table> without). The list is read with the item's id as catalog_name (ruling M-DELTA-CATALOG-ITEM-ID) and with the schema the person's match states. Where the match does not state schema_name, the item's schemas are searched (when_absent search-each), the dbo schema first (first_value dbo): Microsoft's lakehouse schemas page gives dbo as the default schema every lakehouse with schemas has and cannot rename or remove, and as the schema a table name without a schema resolves to (https://learn.microsoft.com/fabric/data-engineering/lakehouse-schemas, read on 2026-12-13), and onelake/62 and onelake/64 report dbo for a lakehouse without schemas as well. A table fitting the match in dbo is the value; only where none does are the other schemas read, and fits in several of them are candidates the person chooses between. Without those conditions the target item is unknown before the shortcuts are read, so no list can be named and the location is stated.",
           "lookup": {
             "source": {
               "operation": "onelake/64",
@@ -144,7 +144,8 @@
                 {
                   "input": "query_parameters:schema_name",
                   "from_match": "response:tables[].schema_name",
-                  "when_absent": "search-each"
+                  "when_absent": "search-each",
+                  "first_value": "dbo"
                 }
               ],
               "identity_part": {

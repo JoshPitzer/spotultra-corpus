@@ -184,3 +184,21 @@ test("carries identity_part match_tail into the record and the rules, and refuse
   assert.equal(refused.status, 1, refused.stdout);
   assert.ok(failureOf(refused, "shape_value_invalid"), refused.stdout);
 });
+
+test("carries a search-each first_value, and refuses one without search-each or empty", (t) => {
+  const first = { input: "path_parameters:workspaceId", from_match: "response:value[].displayName", when_absent: "search-each", first_value: "dbo" };
+  const good = fixture({ change: (parts) => withLookup(parts, { source: { context: [first] } }) });
+  t.after(good.remove);
+  const build = good.run("build");
+  assert.equal(build.status, 0, build.stdout + build.stderr);
+  assert.deepEqual(displayName(good).lookup.source.context, [first]);
+  const rules = JSON.parse(readFileSync(good.file("value-source-rules.json"), "utf8"));
+  assert.ok(rules.context.some((line) => line.includes("With first_value, the consumer reads the source with the input set to first_value first")));
+  for (const binding of [{ ...first, when_absent: "resolve-independently" }, { ...first, first_value: "" }]) {
+    const corpus = fixture({ change: (parts) => withLookup(parts, { source: { context: [binding] } }) });
+    t.after(corpus.remove);
+    const result = corpus.run("build");
+    assert.equal(result.status, 1, result.stdout);
+    assert.ok(failureOf(result, "search_each_first_invalid"), result.stdout);
+  }
+});

@@ -372,9 +372,11 @@ function checkIdentity(corpus, key, record, document, manifest, problem, conditi
 
 // search-each stands only on a from_match binding, and only where the supplier's input it binds has an
 // identity source of its own: that list is read and the source is read once for each of its records.
+// first_value, a non-empty text, stands only beside search-each: that value is read first.
 function checkSearchEach(documents, key, member, source, problem) {
   const label = publishedLabel("when_absent", "search-each");
   for (const binding of source?.context ?? []) {
+    if (binding.first_value !== undefined && (binding.when_absent !== label || binding.first_value.length === 0)) problem(key, member, "search_each_first_invalid", binding);
     if (binding.when_absent !== label) continue;
     const supplied = documents.get(source.operation)?.members.find((m) => m.member === binding.input);
     if (binding.from_match === undefined || supplied?.kind !== recordKind("record_identity")) problem(key, member, "when_absent_search_each_invalid", binding);
