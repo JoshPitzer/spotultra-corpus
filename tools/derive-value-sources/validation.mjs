@@ -6,6 +6,7 @@ import { contractInputProblems } from "./contract-inputs.mjs";
 import { unboundReason, handoverCandidates, otherKindHandover, readsOf, sharedPath } from "./handovers.mjs";
 import { pagingOf, scopeOf, supplierPathParameters } from "./identity-sources.mjs";
 import { acceptsKeys, checkShapes, shapeKeys } from "./manifest.mjs";
+import { personSources } from "./record-sources.mjs";
 import { allRulings } from "./rulings.mjs";
 import { ARRAY, CHILD, CONFIG, DOT, HEADER, PARAMETERS, RESPONSE } from "./settings.mjs";
 
@@ -184,6 +185,7 @@ export function check(corpus, rulings, documents, manifest) {
           if (source.identity_part !== undefined) checkIdentityPart(corpus, key, record.member, source, problem);
         }
       }
+      if (record.kind === recordKind("record_person") && record.default !== undefined) checkPersonDefault(corpus, documents, key, record, document, inputs, manifest, problem);
       if (record.encoded !== undefined) {
         const sibling = document.members.find((other) => other.member === record.encoded.when.member);
         const allowed = sibling?.kind === recordKind("record_fixed_values") && sibling.source?.enum_ref !== undefined ? corpus.enumKnownValues.get(sibling.source.enum_ref) ?? [] : [];
@@ -518,6 +520,49 @@ function checkIdentityPart(corpus, key, member, source, problem) {
   if (!Number.isSafeInteger(index) || index < 1) problem(key, member, "identity_part_index_invalid", index);
   if (!plain && (typeof part.url_scheme !== "string" || !/^[a-z][a-z0-9+.-]*$/.test(part.url_scheme))) problem(key, member, "identity_part_scheme_invalid", part.url_scheme);
   if (source.composed !== undefined) problem(key, member, "identity_part_with_composed");
+}
+
+// The array element a member sits in ("" outside any array): a member of a default's parts, when
+// or identity_from sits outside any array or in the defaulted member's own element.
+const elementOf = (member) => (member.includes(ARRAY) ? member.slice(0, member.lastIndexOf(ARRAY) + ARRAY.length) : "");
+const sameElement = (member, record) => elementOf(member) === "" || elementOf(member) === elementOf(record.member);
+
+// A person input's default reads one record of a list, the record whose identity is identity_from's
+// value, and joins its parts: required inputs of the request (as in from_inputs), literal texts and
+// string fields of that record, at least one of them a field. With when, it applies only once the
+// named sibling was resolved through a list of resolved_by.
+function checkPersonDefault(corpus, documents, key, record, document, inputs, manifest, problem) {
+  const d = record.default;
+  const source = d.record.source;
+  checkIdentity(corpus, key, { member: record.member, basis: record.basis, source }, document, manifest, problem);
+  if (!(documents.get(source.operation)?.lists ?? []).some((l) => l.records === source.records)) problem(key, record.member, "list_entry_missing");
+  if (source.composed !== undefined || source.identity_part !== undefined || source.match !== undefined) problem(key, record.member, "person_default_record_invalid");
+  const from = inputs.find((input) => input.member === d.record.identity_from);
+  if (!from?.required || from.member === record.member || !sameElement(from.member, record)) problem(key, record.member, "person_default_identity_from_invalid", d.record.identity_from);
+  if (d.when !== undefined) {
+    const sibling = document.members.find((other) => other.member === d.when.member);
+    const resolves = sibling !== undefined && sibling.member !== record.member && sibling.kind === recordKind("record_person")
+      && personSources({ lookup: sibling.lookup }).some((s) => s.operation === d.when.resolved_by);
+    if (!resolves || !sameElement(sibling.member, record)) problem(key, record.member, "person_default_when_invalid", d.when);
+  }
+  const supplier = corpus.operations.get(source.operation);
+  const records = supplier && recordsFromPath(supplier.contract, source.records);
+  if (d.parts.length < 2) problem(key, record.member, "person_default_parts_too_few", d.parts.length);
+  let fields = 0;
+  for (const part of d.parts) {
+    if (typeof part === "string") {
+      const input = inputs.find((candidate) => candidate.member === part);
+      if (!input?.required || part === record.member || !sameElement(part, record)) problem(key, record.member, "person_default_part_invalid", part);
+    } else if (part.literal !== undefined) {
+      if (part.literal.length === 0) problem(key, record.member, "person_default_part_invalid", part);
+    } else {
+      fields += 1;
+      const named = records && part.field.startsWith(records.prefix) ? recordMember(records, part.field.slice(records.prefix.length)) : undefined;
+      if (named?.type !== "string") problem(key, record.member, "person_default_part_invalid", part);
+    }
+  }
+  if (fields === 0) problem(key, record.member, "person_default_without_field");
+  if (d.separator.length === 0) problem(key, record.member, "person_default_separator_invalid");
 }
 
 // from_inputs joins other required inputs of the same request: at least two parts, none of them the

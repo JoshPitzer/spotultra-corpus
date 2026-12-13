@@ -42,9 +42,23 @@ export function fromRuling(row, context, input, options = {}) {
       ...(row.form ? { form: copy(row.form) } : {}),
       ...(row.lookup?.source ? { lookup: { source: rulingSource(row, row.lookup.source, context, input, options) } } : {}),
       ...(row.lookup?.any_of ? { lookup: { any_of: row.lookup.any_of.map((spec) => rulingSource(row, spec, context, input, options)) } } : {}),
+      ...(row.default ? { default: personDefault(row, context, input, options) } : {}),
     };
   }
   fail("ruling_outcome_invalid", row.id);
+}
+
+// A person input's default: the value built from parts (inputs, literals and fields of one record
+// of a list, the record whose identity is the value of identity_from), used only when the person
+// states none and, with when, only when the sibling member was resolved through the named list.
+function personDefault(row, context, input, options) {
+  const spec = row.default;
+  return {
+    ...(spec.when ? { when: copy(spec.when) } : {}),
+    record: { source: rulingSource(row, spec.record.source, context, input, options), identity_from: spec.record.identity_from },
+    parts: copy(spec.parts),
+    separator: spec.separator,
+  };
 }
 
 // The identity source a ruling names: an identity input's own source, or the optional lookup of a person input.

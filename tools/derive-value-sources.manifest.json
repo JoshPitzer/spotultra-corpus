@@ -1,5 +1,5 @@
 {
-  "rules_sha256": "9d21e26a35595b319c01b421c580668354582f0b32793fce9ec5f116823f19cb",
+  "rules_sha256": "46e05b6f6a3763f0b045dc65d47cb52510fe9c5598fb08558fc71d4c25ededc8",
   "patterns": {
     "request_member": "^(path_parameters|query_parameters|header_parameters|body):.+$",
     "response_member": "^response:.+$",
@@ -116,6 +116,7 @@
         "form?": "form",
         "encoded?": "encoded",
         "lookup?": "person_lookup|person_lookup_any",
+        "default?": "person_default",
         "basis": "~basis",
         "reason?": "text",
         "qualifies?": "[~request_member]"
@@ -211,6 +212,37 @@
     "person_lookup_any": {
       "keys": {
         "any_of": "[identity_source]"
+      }
+    },
+    "person_default": {
+      "keys": {
+        "when?": "default_when",
+        "record": "default_record",
+        "parts": "[~request_member|part_literal|part_field]",
+        "separator": "text"
+      }
+    },
+    "default_when": {
+      "keys": {
+        "member": "~request_member",
+        "resolved_by": "~operation"
+      }
+    },
+    "default_record": {
+      "keys": {
+        "source": "identity_source",
+        "identity_from": "~request_member"
+      }
+    },
+    "part_literal": {
+      "keys": {
+        "literal": "text"
+      }
+    },
+    "part_field": {
+      "keys": {
+        "field": "~response_member",
+        "optional?": "boolean"
       }
     },
     "match_filter": {

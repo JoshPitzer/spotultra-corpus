@@ -2,6 +2,7 @@ import { publishedLabel, recordKind, rulingBasis } from "./published-labels.mjs"
 import { fill } from "../shared/template.mjs";
 import { recordMember, recordsFromPath } from "./contract.mjs";
 import { copy, fail } from "./files.mjs";
+import { personSources } from "./record-sources.mjs";
 import { ARRAY, CONFIG, DOT } from "./settings.mjs";
 import { compactText, describeInput, describedName, valueSetKey } from "./source-specs.mjs";
 
@@ -140,7 +141,7 @@ export function completeContexts(inputs, members, choices) {
   const branchRequired = (from, consumer) =>
     choices.some((choice) => choice.branches.some((b) => b.required.includes(from) && b.members.includes(consumer)));
   for (const record of members) {
-    const sources = record.kind === recordKind("record_identity") ? [record.source] : [record.lookup?.source, ...(record.lookup?.any_of ?? [])].filter(Boolean);
+    const sources = record.kind === recordKind("record_identity") ? [record.source] : personSources(record);
     for (const binding of sources.flatMap((source) => source.context ?? [])) {
       if (binding.from === undefined || required.get(binding.from) !== false) continue;
       if (binding.when_absent !== undefined) continue;

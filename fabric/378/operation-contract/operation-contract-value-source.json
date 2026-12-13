@@ -609,8 +609,53 @@
       "member": "body:path",
       "required": true,
       "kind": "person",
+      "default": {
+        "when": {
+          "member": "body:target.oneLake.path",
+          "resolved_by": "onelake/64"
+        },
+        "record": {
+          "source": {
+            "operation": "fabric/410",
+            "collection": "/v1/workspaces/{workspaceId}/lakehouses",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName",
+              "response:value[].properties.oneLakeTablesPath",
+              "response:value[].properties.oneLakeFilesPath",
+              "response:value[].properties.defaultSchema"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          "identity_from": "path_parameters:itemId"
+        },
+        "parts": [
+          {
+            "literal": "Tables"
+          },
+          {
+            "field": "response:value[].properties.defaultSchema",
+            "optional": true
+          }
+        ],
+        "separator": "/"
+      },
       "basis": "ruling:M-SHORTCUT-CREATION-FOLDER",
-      "reason": "The value is the folder of the destination item in which the shortcut is created, written as a path from the item's root (the spec copy: \"the full path where the shortcut is created, including either \\\"Files\\\" or \\\"Tables\\\"\"). It is not an existing table, so the tables list (onelake/64) does not give it, and the schemas list (onelake/62) cannot tell the two table layouts apart: its records carry no location, and a lakehouse without schemas reports a fixed dbo schema (onelake/64 evidence). The read-only live reads recorded under M-EXISTING-ONELAKE-TABLE-PATH found a lakehouse's tables directly under Tables when it has no schemas and under Tables/<schema> when it has them, so a table shortcut placed beside the item's tables is created in Tables or in Tables/<schema>. The person tells the two apart from the destination lakehouse itself: its defaultSchema \"is returned only for schema enabled lakehouse\" (the Lakehouse spec copy, lakehouse.LakehouseProperties), so a lakehouse read that returns defaultSchema has schemas. Choosing between them is a condition on another read that no value-source shape expresses, so the person states the folder exactly.",
+      "reason": "The value is the folder of the destination item in which the shortcut is created, written as a path from the item's root (the spec copy: \"the full path where the shortcut is created, including either \\\"Files\\\" or \\\"Tables\\\"\"). The person may state any folder, under Files or Tables. It is not an existing table, so the tables list (onelake/64) does not give it, and the schemas list (onelake/62) cannot tell the two table layouts apart: its records carry no location, and read-only live reads on 2026-12-13 returned the schema dbo for a lakehouse without schemas as for one with them. The read-only live reads recorded under M-EXISTING-ONELAKE-TABLE-PATH found a lakehouse's tables directly under Tables when it has no schemas and under Tables/<schema> when it has them, so a table shortcut placed beside the item's tables is created in Tables or in Tables/<schema>. The destination lakehouse itself tells the two apart: its defaultSchema \"is returned only for schema enabled lakehouse\" (the Lakehouse spec copy, lakehouse.LakehouseProperties), and the lakehouses list of the destination workspace (fabric/410) carries it for each lakehouse. Read-only live reads of fabric/410 and fabric/413 on 2026-12-13 returned defaultSchema dbo for every lakehouse with schemas, and no defaultSchema key for the lakehouses without them. So where the shortcut's target was resolved as a table of the tables list, and the person states no folder, the default is Tables followed by the destination lakehouse's defaultSchema when it has one, and Tables alone when it has none; the destination is the record of fabric/410 whose id is the request's itemId. A destination that is not a lakehouse has no record there, so no default is filled and the person is asked. A shortcut into another schema, or under Files, is stated by the person.",
       "form": {
         "evidence": "A string representing the full path where the shortcut is created, including either \"Files\" or \"Tables\".",
         "named": "onelake-item-path"

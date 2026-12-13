@@ -43,6 +43,20 @@ export function loadRulings(file, kinds) {
       if ((row.kind !== recordKind("record_person") && !valueCondition) || keys.length !== 1 || !fits || !specs.every(named)) fail("person_lookup_ruling_invalid", row.id);
     }
   }
+  // A person default is an object on a person row; other groups' rows may carry a default of their own that is not one.
+  for (const group of RULING_GROUPS) {
+    for (const row of rulings[group]) {
+      const personRow = row.kind === recordKind("record_person");
+      if (row.default === undefined || (!personRow && (row.default === null || typeof row.default !== "object"))) continue;
+      const d = row.default;
+      const part = (p) => typeof p === "string" ? p.length > 0 : p !== null && typeof p === "object" && (typeof p.literal === "string" || typeof p.field === "string");
+      const fits = group === "members" && row.kind === recordKind("record_person") && d !== null && typeof d === "object"
+        && typeof d.record?.source?.operation === "string" && typeof d.record?.identity_from === "string"
+        && Array.isArray(d.parts) && d.parts.length > 0 && d.parts.every(part) && typeof d.separator === "string"
+        && (d.when === undefined || (typeof d.when?.member === "string" && typeof d.when?.resolved_by === "string"));
+      if (!fits) fail("person_default_ruling_invalid", row.id);
+    }
+  }
   for (const row of rulings.resources ?? []) {
     if (row.lookup === undefined) continue;
     const lists = row.lookup.lists;

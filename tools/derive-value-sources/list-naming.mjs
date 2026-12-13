@@ -2,6 +2,7 @@ import { recordKind, rulingBasis } from "./published-labels.mjs";
 import { recordMember, recordsFromPath } from "./contract.mjs";
 import { matchOn, nameMemberFor } from "./identity-sources.mjs";
 import { showOf } from "./lists.mjs";
+import { personSources } from "./record-sources.mjs";
 import { allRulings } from "./rulings.mjs";
 import { CONFIG } from "./settings.mjs";
 
@@ -16,8 +17,7 @@ export function consumingSources(documents) {
     for (const record of document.members) {
       if (record.kind === recordKind("record_identity")) add(record.source, record.basis);
       for (const source of Object.values(record.lookup?.sources ?? {})) add(source);
-      if (record.lookup?.source) add(record.lookup.source);
-      for (const source of record.lookup?.any_of ?? []) add(source);
+      for (const source of personSources(record)) add(source);
     }
     for (const list of document.lists ?? []) {
       for (const condition of list.conditions) {
