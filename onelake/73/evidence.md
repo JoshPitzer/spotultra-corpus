@@ -33,3 +33,13 @@ document: evidence
 The XML root is `EnumerationResults`; `ServiceEndpoint` and `ContainerName` are attributes of it (`definitions.ListBlobsHierarchicalResponse`, `xml.attribute`). `Blobs` holds `Blob` and `BlobPrefix` elements, each repeated directly (`definitions.BlobHierarchyList`, `xml.wrapped: false`). A blob's `Name` element carries the name as its text and `Encoded` as an attribute (`definitions.BlobName`); `Tags.TagSet` wraps `Tag` elements.
 
 The spec lists `Deleted` and `Snapshot` among the required members of a blob (`definitions.BlobItem.required`), and makes deleted blobs and snapshots "additional, optional information" that a request asks for with `include` (`parameters[include].description`, values `deleted` and `snapshots`). The contract therefore declares both as not always present: an entry of a listing that did not ask for them carries neither element.
+
+## Live verification
+
+Called on 2026-12-12 in a scratch Fabric workspace, with a user token for the Storage audience and `x-ms-version` `2026-06-06`:
+
+- With `delimiter=/` and no `prefix`, the listing answered `200` at the workspace root and returned the workspace's items as `BlobPrefix` entries named by item id, with `ArtifactId` and `ArtifactPortalUrl` in their metadata.
+- With `delimiter=/` and `prefix` set to a folder in an item, it answered `200` and listed that folder's files and subfolders.
+- The same request without `delimiter` and without `prefix` answered `400` `BadRequest` ("Either WorkspaceId or ArtifactId are missing in the request"). Without a delimiter it is a different operation, Container_ListBlobs, which the corpus admits as onelake/85 with `prefix` required; this operation's contract therefore requires `delimiter`.
+
+The request ids are kept with the audit records outside this repository; the corpus holds no GUIDs.

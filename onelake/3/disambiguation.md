@@ -22,7 +22,6 @@ Choose this operation when: the task calls for get blob metadata (get).
 
 ### OneLake 4 — PageBlob_GetPageRanges
 
-Both share the GET route `/{workspaceGUID}/{itemGUID}/{itemRelativePath}`. This operation is selected by its own captured query/header identity; OneLake 4 is selected by its own captured query/header identity instead.
+Retired: OneLake has no page blobs and rejects page-range reads with `404` `UnsupportedOperation`, so it is not an operation to call. It is listed only because it shares this operation's GET route `/{workspaceGUID}/{itemGUID}/{itemRelativePath}`.
 
-Choose OneLake 4 when: the task calls for get page ranges / get page ranges diff.
 Choose this operation when: the task calls for get blob metadata (get).

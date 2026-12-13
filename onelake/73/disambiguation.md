@@ -18,7 +18,20 @@ document: disambiguation
 
 The same workspace listing through the DFS interface: a JSON `paths` array, with `directory` and `recursive` instead of `prefix` and `delimiter`.
 
-Choose OneLake 72 when: your client speaks the ADLS Gen2 DFS API, or you want a recursive listing in one call.
+Choose OneLake 72 when: your client speaks the ADLS Gen2 DFS API, or you want a recursive listing in one call below an item path.
+
+### OneLake 85 — Container_ListBlobs
+
+The same Blob list request without a `delimiter`: a flat listing of every file and folder below the prefix, at all depths. OneLake requires its `prefix` to begin with an item id, so it cannot list the workspace root.
+
+Choose OneLake 85 when: you want every file below an item path in one listing.
+Choose this operation when: you want one folder level, or the items of a workspace.
+
+### OneLake 83 — Service_ListContainers
+
+Lists the workspaces themselves (one container per workspace, with the workspace id in its metadata), not the contents of one.
+
+Choose OneLake 83 when: you don't yet have the workspace id.
 
 ### OneLake 9 — OneLakeStorage_HeadContainerProperties
 

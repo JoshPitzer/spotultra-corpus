@@ -1,0 +1,129 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "OneLake",
+  "spotultra_id": "85",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:workspaceGUID",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "ruling:C-ONELAKE-WORKSPACE",
+      "reason": "The first OneLake path segment is a workspace id. OneLake's own account listings do not supply it: Service_ListFileSystems (onelake/84) names each workspace only by its display name, and Service_ListContainers (onelake/83) names it by display name and carries the id only in each container's metadata (WorkspaceObjectId), which the source schema and the contract declare as an open map (live audit, 2026-12-12). The approved designation for OneLake workspace discovery is fabric/106."
+    },
+    {
+      "member": "query_parameters:restype",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "fixed_value": "container"
+      },
+      "basis": "rule:fixed-value"
+    },
+    {
+      "member": "query_parameters:comp",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "fixed_value": "list"
+      },
+      "basis": "rule:fixed-value"
+    },
+    {
+      "member": "query_parameters:prefix",
+      "required": true,
+      "kind": "person",
+      "basis": "ruling:M-ONELAKE-85-PREFIX",
+      "reason": "The flat blob listing (Container_ListBlobs spec copy) requires prefix and says it 'must begin with an item identifier followed by a slash', optionally followed by a path within that item; the live audit (2026-12-12) answered 400 BadRequest, \"Either WorkspaceId or ArtifactId are missing in the request\", without it and listed recursively with prefix={itemId}/ and {itemId}/Files/<folder>/. The item part is the id of an item of the workspace in path_parameters:workspaceGUID that the items list (fabric/343) returns, but the rest is a path the person chooses, and a source composes a value only from members of one record, so no list supplies the whole prefix. The person states it, beginning with the item id; it is never guessed.",
+      "form": {
+        "evidence": "OneLake requires it, and it must begin with an item identifier followed by a slash (`{itemGUID}/`), optionally followed by a path within that item; without such a prefix OneLake rejects the request with 400 (\"Either WorkspaceId or ArtifactId are missing in the request\")."
+      }
+    },
+    {
+      "member": "query_parameters:marker",
+      "required": false,
+      "kind": "runtime",
+      "source": {
+        "handled_by": "paging"
+      },
+      "basis": "ruling:N-Q-PAGING",
+      "reason": "Continuation markers and page sizes drive paging; the runtime follows pages itself."
+    },
+    {
+      "member": "query_parameters:maxresults",
+      "required": false,
+      "kind": "runtime",
+      "source": {
+        "handled_by": "paging"
+      },
+      "basis": "ruling:N-Q-PAGING",
+      "reason": "Continuation markers and page sizes drive paging; the runtime follows pages itself."
+    },
+    {
+      "member": "query_parameters:include",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 325,
+        "applies_to": "items"
+      },
+      "basis": "rule:enum-ref",
+      "meanings": {
+        "copy": [
+          "Include copies"
+        ],
+        "immutabilitypolicy": [
+          "Include immutability policies"
+        ]
+      }
+    },
+    {
+      "member": "query_parameters:timeout",
+      "required": false,
+      "kind": "runtime",
+      "source": {
+        "handled_by": "server-timeout"
+      },
+      "basis": "ruling:N-Q-TIMEOUT",
+      "reason": "The server-side timeout is a transport setting of the runtime, not a value about the resource."
+    },
+    {
+      "member": "query_parameters:startFrom",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "header_parameters:x-ms-version",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "fixed_value": "2026-06-06"
+      },
+      "basis": "rule:fixed-value"
+    }
+  ]
+}

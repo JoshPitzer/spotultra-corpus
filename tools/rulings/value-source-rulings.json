@@ -617,7 +617,7 @@
         "identity": "id",
         "context": []
       },
-      "reason": "The first OneLake path segment is a workspace id. OneLake has no workspace list of its own; the approved designation for OneLake workspace discovery is fabric/106."
+      "reason": "The first OneLake path segment is a workspace id. OneLake's own account listings do not supply it: Service_ListFileSystems (onelake/84) names each workspace only by its display name, and Service_ListContainers (onelake/83) names it by display name and carries the id only in each container's metadata (WorkspaceObjectId), which the source schema and the contract declare as an open map (live audit, 2026-12-12). The approved designation for OneLake workspace discovery is fabric/106."
     },
     {
       "id": "C-ONELAKE-ITEM",
@@ -3115,6 +3115,13 @@
       "produced_by": "onelake/27",
       "returns": "header:x-ms-lease-id",
       "reason": "Changing (onelake/29), releasing (onelake/30) and renewing (onelake/31) a blob's lease present the id of the active lease. That id is returned by the call that acquired the lease: onelake/27 Blob_AcquireLease declares the x-ms-lease-id header on its 201 answer (its operation-contract.json, response variant 201, headers), described in its spec copy as uniquely identifying the blob's lease. It is a newly produced execution value, as ruling N-H-LEASE-ID says for every lease id, taken here from the acquire call on the same blob."
+    },
+    {
+      "id": "M-ONELAKE-85-PREFIX",
+      "operation": "onelake/85",
+      "member": "query_parameters:prefix",
+      "kind": "person",
+      "reason": "The flat blob listing (Container_ListBlobs spec copy) requires prefix and says it 'must begin with an item identifier followed by a slash', optionally followed by a path within that item; the live audit (2026-12-12) answered 400 BadRequest, \"Either WorkspaceId or ArtifactId are missing in the request\", without it and listed recursively with prefix={itemId}/ and {itemId}/Files/<folder>/. The item part is the id of an item of the workspace in path_parameters:workspaceGUID that the items list (fabric/343) returns, but the rest is a path the person chooses, and a source composes a value only from members of one record, so no list supplies the whole prefix. The person states it, beginning with the item id; it is never guessed."
     },
     {
       "id": "M-DELTA-CATALOG-ITEM-ID",

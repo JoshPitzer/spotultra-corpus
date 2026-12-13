@@ -20,6 +20,12 @@ The same workspace listing through the Blob interface: an XML response, with a `
 
 Choose OneLake 73 when: your client speaks the Blob API, or you want results grouped by a delimiter rather than a DFS path listing.
 
+### OneLake 84 — Service_ListFileSystems
+
+Lists the workspaces themselves as filesystems (names and last-modified times), not the contents of one.
+
+Choose OneLake 84 when: you want the names of the workspaces in OneLake rather than what one holds.
+
 ### OneLake 48 — FileSystem_GetProperties
 
 Same route and `resource=filesystem`, but HEAD: it returns the workspace's properties in headers and lists nothing.

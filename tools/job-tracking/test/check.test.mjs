@@ -129,11 +129,11 @@ test("hole d: a reviewed Fabric job read whose state value its read cannot give 
 test("hole d: an answer under an exception that gains a possible handle or a signal goes back to review", () => {
   const loaded = corpus();
   variantOf(loaded.operations.get("power-bi/230"), accepted(loaded)).members = [{ name: "id", type: "string", always_present: false }];
-  const deleted = variantOf(loaded.operations.get("onelake/41"), accepted(loaded));
+  const deleted = variantOf(loaded.operations.get("fabric/153"), accepted(loaded));
   deleted.headers = { members: [...(deleted.headers?.members ?? []), { name: "x-ms-continuation", type: "string", always_present: false }] };
   const outcome = check(loaded);
   assert.equal(matching(outcome, /JX-GOAL-REFRESH: power-bi\/230 202 now carries response:id, but its exception reviewed nothing; review it again/u).length, 1);
-  assert.equal(matching(outcome, /JX-STORAGE-PENDING-UNPROVEN: onelake\/41 202 now carries response_header:x-ms-continuation, but its exception reviewed nothing; review it again/u).length, 1);
+  assert.equal(matching(outcome, /JX-CAPACITY-ASSIGNMENT: fabric\/153 202 now carries response_header:x-ms-continuation, but its exception reviewed nothing; review it again/u).length, 1);
 });
 
 test("an answer that can say work remains, with neither a rule nor a reviewed exception, goes to review, naming a possible handle", () => {

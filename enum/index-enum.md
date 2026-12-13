@@ -255,7 +255,7 @@
 | 251 | Type 251 | string | true | 3 | 2 | 2 | active |
 | 252 | Type 252 | string | true | 2 | 4 | 4 | active |
 | 253 | Type 253 | string | true | 5 | 2 | 2 | active |
-| 254 | Default Tier 254 | string | true | 3 | 1 | 1 | active |
+| 254 | Default Tier 254 | string | true | 3 | 2 | 2 | active |
 | 255 | Provisioning Status 255 | string | true | 5 | 1 | 1 | active |
 | 256 | Type 256 | string | true | 4 | 13 | 13 | active |
 | 257 | Format 257 | string | true | 1 | 0 | 0 | retired |
@@ -323,10 +323,10 @@
 | 319 | Resource 319 | string | true | 2 | 1 | 1 | active |
 | 320 | Action 320 | string | true | 2 | 1 | 1 | active |
 | 321 | Mode 321 | string | true | 2 | 3 | 3 | active |
-| 322 | Immutability Policy Mode 322 | string | true | 3 | 8 | 8 | active |
+| 322 | Immutability Policy Mode 322 | string | true | 3 | 9 | 9 | active |
 | 323 | Mode 323 | string | true | 3 | 3 | 3 | active |
 | 324 | X Iceberg Access Delegation 324 | string | true | 1 | 1 | 1 | active |
-| 325 | Include 325 | string | true | 11 | 1 | 1 | active |
+| 325 | Include 325 | string | true | 11 | 2 | 2 | active |
 | 326 | Reference Type 326 | string | true | 2 | 3 | 3 | active |
 | 327 | Type 327 | string | false | 2 | 2 | 2 | active |
 | 328 | Sasl Mechanism 328 | string | false | 2 | 2 | 2 | active |
@@ -368,15 +368,15 @@
 | 364 | Type 364 | string | true | 1 | 2 | 2 | active |
 | 365 | Column Type 365 | string | false | 10 | 1 | 1 | active |
 | 366 | Format 366 | string | true | 2 | 1 | 1 | active |
-| 367 | Blob Type 367 | string | true | 3 | 1 | 1 | active |
-| 368 | Lease Status 368 | string | true | 2 | 1 | 1 | active |
-| 369 | Lease State 369 | string | true | 5 | 1 | 1 | active |
-| 370 | Lease Duration 370 | string | true | 2 | 1 | 1 | active |
-| 371 | Copy Status 371 | string | true | 4 | 1 | 1 | active |
-| 372 | Access Tier 372 | string | false | 17 | 1 | 1 | active |
-| 373 | Archive Status 373 | string | false | 4 | 1 | 1 | active |
-| 374 | Smart Access Tier 374 | string | false | 17 | 1 | 1 | active |
-| 375 | Rehydrate Priority 375 | string | false | 2 | 1 | 1 | active |
+| 367 | Blob Type 367 | string | true | 3 | 2 | 2 | active |
+| 368 | Lease Status 368 | string | true | 2 | 3 | 3 | active |
+| 369 | Lease State 369 | string | true | 5 | 3 | 3 | active |
+| 370 | Lease Duration 370 | string | true | 2 | 3 | 3 | active |
+| 371 | Copy Status 371 | string | true | 4 | 2 | 2 | active |
+| 372 | Access Tier 372 | string | false | 17 | 2 | 2 | active |
+| 373 | Archive Status 373 | string | false | 4 | 2 | 2 | active |
+| 374 | Smart Access Tier 374 | string | false | 17 | 2 | 2 | active |
+| 375 | Rehydrate Priority 375 | string | false | 2 | 2 | 2 | active |
 | 376 | Credential Type 376 | string | true | 10 | 2 | 2 | active |
 | 377 | Single Sign On Type 377 | string | true | 5 | 2 | 2 | active |
 | 378 | Connection Encryption 378 | string | true | 3 | 2 | 2 | active |
@@ -455,3 +455,5 @@
 | 451 | Type 451 | string | true | 3 | 1 | 1 | active |
 | 452 | Source Type 452 | string | true | 5 | 1 | 1 | active |
 | 453 | Item Type 453 | string | true | 14 | 1 | 1 | active |
+| 454 | Include 454 | string | true | 3 | 1 | 1 | active |
+| 455 | Public Access 455 | string | false | 2 | 1 | 1 | active |
