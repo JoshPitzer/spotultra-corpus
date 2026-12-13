@@ -53,6 +53,13 @@ test("lists every enum use of an operation once and places it in plane and id or
   assert.deepEqual(enums.enums.get(2).mapping.usage, []);
 });
 
+test("lists the enum uses inside an array root's elements", () => {
+  const contract = { response: { variants: [{ root: { type: "array", items: { type: "object", members: [{ name: "type", enum_ref: 2 }, { name: "identity.state", enum_ref: 1 }] } } }, { root: { type: "array", items: { type: "string", enum_ref: 1 } } }] } };
+  assert.deepEqual(usageOf(contract, config.contract.parameterSections), [{ id: 2, member: "response:[].type" }, { id: 1, member: "response:[].identity.state" }, { id: 1, member: "response:[]" }]);
+  const plain = { response: { variants: [{ root: { type: "object" }, members: [{ name: "state", enum_ref: 1 }] }] } };
+  assert.deepEqual(usageOf(plain, config.contract.parameterSections), [{ id: 1, member: "response:state" }]);
+});
+
 test("rewrites the register table and keeps the text before and after it", () => {
   const enums = store();
   enums.enums.get(2).changed = true;

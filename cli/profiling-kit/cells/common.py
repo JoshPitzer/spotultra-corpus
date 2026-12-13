@@ -19,7 +19,7 @@ def fill(template, values):
 
 
 def now_utc():
-    return datetime.datetime.now(datetime.timezone.utc).strftime(settings()["time_format"])
+    return datetime.datetime.now(datetime.UTC).strftime(settings()["time_format"])
 
 
 def as_text(value):

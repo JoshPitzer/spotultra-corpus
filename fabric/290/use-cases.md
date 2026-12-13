@@ -22,4 +22,4 @@ Someone notices data stopped showing up in a downstream Eventhouse table and sus
 
 ## 3. Reviewing a destination's configuration before making a change
 
-Before editing a destination elsewhere, an administrator wants to see exactly how it's currently configured — its input nodes, input schemas, and type-specific properties like the Activator item or Eventhouse database it targets — so they don't overwrite something unexpected.
+Before editing a destination elsewhere, an administrator wants to see exactly how it's currently configured — its input nodes, input schemas, and type-specific properties like the Activator item, Notebook item, or Eventhouse database it targets — so they don't overwrite something unexpected.

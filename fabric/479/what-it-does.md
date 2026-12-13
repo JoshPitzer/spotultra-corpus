@@ -22,7 +22,7 @@ This operation sends a batch of input data to an ML Model's default serving endp
 
 ## What it returns or changes
 
-The response is a `ScoreDataResponse` containing `formatType`, `orientation`, and `predictions` — an array of arrays holding the model's output values for each input row, matching the shape described by the endpoint's `outputSignature`. This is a computational, inference-only call: it returns a prediction result and does not create, modify, or delete any stored item, endpoint configuration, or other tenant resource. A 202 response returns `Location`, `x-ms-operation-id`, and `Retry-After` headers for tracking scoring that is still in progress.
+The response is a `ScoreDataResponse` containing `formatType`, `orientation`, and `predictions` — an array of arrays holding the model's output values for each input row, matching the shape described by the endpoint's `outputSignature`. The contract reads each output value as a number. This is a computational, inference-only call: it returns a prediction result and does not create, modify, or delete any stored item, endpoint configuration, or other tenant resource. A 202 response returns `Location`, `x-ms-operation-id`, and `Retry-After` headers for tracking scoring that is still in progress.
 
 ## Who can call it and at what scope
 
@@ -30,4 +30,4 @@ The call is scoped to the single ML Model identified by `modelId` within the giv
 
 ## Limitations
 
-A `NotFound` error is returned if the default version cannot be found. A `BadInput` error is returned if the submitted input data is invalid, such as not matching the endpoint's expected input signature. Rate-limited responses (429) include a `Retry-After` header. None stated beyond these.
+A `NotFound` error is returned if the default version cannot be found. A `BadInput` error is returned if the submitted input data is invalid, such as not matching the endpoint's expected input signature. Rate-limited responses (429) include a `Retry-After` header. The documentation says predictions can also be strings or booleans; the contract reads them as numbers only, so a response from a model that predicts text or boolean labels does not match it.

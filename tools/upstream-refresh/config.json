@@ -39,7 +39,8 @@
         "headers": "Request Header",
         "body": "Request Body",
         "responses": "Responses",
-        "definitions": "Definitions"
+        "definitions": "Definitions",
+        "operations": "Operations"
       }
     }
   },
@@ -50,7 +51,7 @@
     "gitTimeoutMs": 1800000
   },
   "comparison": {
-    "rulesVersion": 3,
+    "rulesVersion": 4,
     "errorStatus": 400,
     "maximumDropShare": 0.1
   },
@@ -123,6 +124,243 @@
         "OneLakeStorage_CreatePageBlob": "AppendBlob_Create",
         "OneLakeStorage_CheckAccess": "Path_GetProperties"
       },
+      "exclusions": [
+        {
+          "operationId": "Blob_Delete",
+          "basis": "covered-by",
+          "coveredBy": "onelake/42",
+          "date": "2026-12-12",
+          "evidence": "OneLake serves Blob and DFS calls on one host, where this is the same DELETE request as Path_Delete (onelake/42)."
+        },
+        {
+          "operationId": "Blob_Download",
+          "basis": "covered-by",
+          "coveredBy": "onelake/43",
+          "date": "2026-12-12",
+          "evidence": "OneLake serves Blob and DFS calls on one host, where this is the same GET request as Path_Read (onelake/43)."
+        },
+        {
+          "operationId": "Blob_SetExpiry",
+          "basis": "covered-by",
+          "coveredBy": "onelake/58",
+          "date": "2026-12-12",
+          "evidence": "OneLake serves Blob and DFS calls on one host, where this is the same PUT ?comp=expiry request as Path_SetExpiry (onelake/58)."
+        },
+        {
+          "operationId": "Blob_Undelete",
+          "basis": "covered-by",
+          "coveredBy": "onelake/59",
+          "date": "2026-12-12",
+          "evidence": "OneLake serves Blob and DFS calls on one host, where this is the same PUT ?comp=undelete request as Path_Undelete (onelake/59); the 2026-12-12 audit restored a file with this form."
+        },
+        {
+          "operationId": "Path_AppendData",
+          "basis": "covered-by",
+          "coveredBy": "onelake/49",
+          "date": "2026-12-12",
+          "evidence": "The same PATCH ?action=append request as Path_Update append (onelake/49)."
+        },
+        {
+          "operationId": "Path_FlushData",
+          "basis": "covered-by",
+          "coveredBy": "onelake/50",
+          "date": "2026-12-12",
+          "evidence": "The same PATCH ?action=flush request as Path_Update flush (onelake/50)."
+        },
+        {
+          "operationId": "Blob_GetAccountInfo",
+          "basis": "live-rejected",
+          "date": "2026-12-12",
+          "evidence": "GET /?restype=account&comp=properties answered 404 on the api, blob and dfs hosts in the 2026-12-12 audit; the HEAD form (onelake/10) answered 405 and was retired."
+        },
+        {
+          "operationId": "Container_CreateSession",
+          "basis": "live-rejected",
+          "date": "2026-12-12",
+          "evidence": "POST ?restype=container&comp=session with x-ms-version 2027-03-07 was rejected at workspace level in the 2026-12-12 audit."
+        },
+        {
+          "operationId": "Container_FindBlobsByTags",
+          "basis": "live-rejected",
+          "date": "2026-12-12",
+          "evidence": "Answered UnsupportedOperation at workspace level in the 2026-12-12 audit; OneLake has no blob index tags (Blob_GetTags and Blob_SetTags answer 404 UnsupportedOperation)."
+        },
+        {
+          "operationId": "FileSystem_ListBlobHierarchySegment",
+          "basis": "covered-by",
+          "coveredBy": "onelake/73",
+          "date": "2026-12-12",
+          "evidence": "On the single OneLake host the corpus calls, this listing is the same request as onelake/73 (GET /{workspace}?restype=container&comp=list with a delimiter), which OneLake answered 200 on 2026-12-12; only the dfs host rejects it, with 400 Operation not supported on the specified endpoint."
+        },
+        {
+          "operationId": "PageBlob_GetPageRangesDiff",
+          "basis": "live-rejected",
+          "date": "2026-12-12",
+          "evidence": "OneLake has no page blobs or snapshots: GET ?comp=pagelist (onelake/4), CreatePageBlob (onelake/16) and CreateSnapshot (onelake/39) answered 404 UnsupportedOperation in the 2026-12-12 audit."
+        },
+        {
+          "operationId": "PageBlob_Resize",
+          "basis": "live-rejected",
+          "date": "2026-12-12",
+          "evidence": "OneLake has no page blobs: CreatePageBlob (onelake/16) and every page blob operation tried answered 404 UnsupportedOperation in the 2026-12-12 audit."
+        },
+        {
+          "operationId": "PageBlob_SetSequenceNumber",
+          "basis": "live-rejected",
+          "date": "2026-12-12",
+          "evidence": "OneLake has no page blobs: CreatePageBlob (onelake/16) and every page blob operation tried answered 404 UnsupportedOperation in the 2026-12-12 audit."
+        },
+        {
+          "operationId": "Service_FindBlobsByTags",
+          "basis": "live-rejected",
+          "date": "2026-12-12",
+          "evidence": "GET /?comp=blobs answered 404 at account level in the 2026-12-12 audit."
+        },
+        {
+          "operationId": "Service_GetProperties",
+          "basis": "live-rejected",
+          "date": "2026-12-12",
+          "evidence": "GET /?restype=service&comp=properties answered 404 at account level in the 2026-12-12 audit."
+        },
+        {
+          "operationId": "Service_GetStatistics",
+          "basis": "live-rejected",
+          "date": "2026-12-12",
+          "evidence": "GET /?restype=service&comp=stats answered 404 at account level in the 2026-12-12 audit."
+        },
+        {
+          "operationId": "Blob_GetLayout",
+          "basis": "live-ignored",
+          "date": "2026-12-12",
+          "evidence": "GET ?comp=layout with x-ms-version 2027-03-07 is ignored: OneLake answered with the file's content, not its layout, in the 2026-12-12 audit."
+        },
+        {
+          "operationId": "Container_ListBlobFlatSegmentApacheArrow",
+          "basis": "live-rejected",
+          "date": "2026-12-12",
+          "evidence": "Asked for application/vnd.apache.arrow.stream with x-ms-version 2027-03-07 and an item prefix, OneLake answered 409 FeatureNotYetSupportedForHierarchicalNamespaceAccounts on 2026-12-12; when XML is also accepted it returns the plain listing, onelake/85."
+        },
+        {
+          "operationId": "Container_ListBlobHierarchySegmentApacheArrow",
+          "basis": "live-ignored",
+          "date": "2026-12-12",
+          "evidence": "Asked for application/vnd.apache.arrow.stream with x-ms-version 2027-03-07, OneLake answered with the plain XML listing (onelake/73) in the 2026-12-12 audit."
+        },
+        {
+          "operationId": "Container_AcquireLease",
+          "basis": "parity-page",
+          "date": "2026-12-12",
+          "evidence": "A lease on a workspace (container); the parity page allows only HEAD calls at workspace level and leaves workspace changes to Fabric."
+        },
+        {
+          "operationId": "Container_BreakLease",
+          "basis": "parity-page",
+          "date": "2026-12-12",
+          "evidence": "A lease on a workspace (container); the parity page allows only HEAD calls at workspace level and leaves workspace changes to Fabric."
+        },
+        {
+          "operationId": "Container_ChangeLease",
+          "basis": "parity-page",
+          "date": "2026-12-12",
+          "evidence": "A lease on a workspace (container); the parity page allows only HEAD calls at workspace level and leaves workspace changes to Fabric."
+        },
+        {
+          "operationId": "Container_Create",
+          "basis": "parity-page",
+          "date": "2026-12-12",
+          "evidence": "Creates a workspace (container); the parity page says OneLake does not create, update or delete workspaces through the Storage APIs."
+        },
+        {
+          "operationId": "Container_Delete",
+          "basis": "parity-page",
+          "date": "2026-12-12",
+          "evidence": "Deletes a workspace (container); the parity page says OneLake does not create, update or delete workspaces through the Storage APIs."
+        },
+        {
+          "operationId": "Container_ReleaseLease",
+          "basis": "parity-page",
+          "date": "2026-12-12",
+          "evidence": "A lease on a workspace (container); the parity page allows only HEAD calls at workspace level and leaves workspace changes to Fabric."
+        },
+        {
+          "operationId": "Container_Rename",
+          "basis": "parity-page",
+          "date": "2026-12-12",
+          "evidence": "Renames a workspace (container); the parity page says OneLake does not create, update or delete workspaces through the Storage APIs."
+        },
+        {
+          "operationId": "Container_RenewLease",
+          "basis": "parity-page",
+          "date": "2026-12-12",
+          "evidence": "A lease on a workspace (container); the parity page allows only HEAD calls at workspace level and leaves workspace changes to Fabric."
+        },
+        {
+          "operationId": "Container_Restore",
+          "basis": "parity-page",
+          "date": "2026-12-12",
+          "evidence": "Restores a deleted workspace (container); the parity page says OneLake does not create, update or delete workspaces through the Storage APIs."
+        },
+        {
+          "operationId": "Container_SetAccessPolicy",
+          "basis": "parity-page",
+          "date": "2026-12-12",
+          "evidence": "Sets a workspace's access policy; the parity page says OneLake does not create, update or delete workspaces through the Storage APIs."
+        },
+        {
+          "operationId": "Container_SetMetadata",
+          "basis": "parity-page",
+          "date": "2026-12-12",
+          "evidence": "Updates a workspace's metadata; the parity page says OneLake does not create, update or delete workspaces through the Storage APIs."
+        },
+        {
+          "operationId": "Container_SubmitBatch",
+          "basis": "parity-page",
+          "date": "2026-12-12",
+          "evidence": "A batch request posted at workspace level; the parity page allows only HEAD calls at workspace level."
+        },
+        {
+          "operationId": "FileSystem_Create",
+          "basis": "parity-page",
+          "date": "2026-12-12",
+          "evidence": "Creates a workspace (filesystem); the parity page says OneLake does not create, update or delete workspaces through the Storage APIs."
+        },
+        {
+          "operationId": "FileSystem_Delete",
+          "basis": "parity-page",
+          "date": "2026-12-12",
+          "evidence": "Deletes a workspace (filesystem); the parity page says OneLake does not create, update or delete workspaces through the Storage APIs."
+        },
+        {
+          "operationId": "FileSystem_SetProperties",
+          "basis": "parity-page",
+          "date": "2026-12-12",
+          "evidence": "Updates a workspace's (filesystem's) properties; the parity page says OneLake does not create, update or delete workspaces through the Storage APIs."
+        },
+        {
+          "operationId": "Path_SetAccessControl",
+          "basis": "parity-page",
+          "date": "2026-12-12",
+          "evidence": "The parity page lists action=setAccessControl as rejected: OneLake never sets access control through the Storage APIs."
+        },
+        {
+          "operationId": "Path_SetAccessControlRecursive",
+          "basis": "parity-page",
+          "date": "2026-12-12",
+          "evidence": "The parity page lists action=setAccessControlRecursive as rejected: OneLake never sets access control through the Storage APIs."
+        },
+        {
+          "operationId": "Service_SetProperties",
+          "basis": "parity-page",
+          "date": "2026-12-12",
+          "evidence": "Sets account (tenant) properties; the parity page allows only HEAD calls at tenant level and leaves tenant changes to the Fabric admin portal."
+        },
+        {
+          "operationId": "Service_SubmitBatch",
+          "basis": "parity-page",
+          "date": "2026-12-12",
+          "evidence": "A batch request posted at account (tenant) level; the parity page allows only HEAD calls at tenant level."
+        }
+      ],
       "location": "https://github.com/Azure/azure-rest-api-specs/blob/{commit}/{file}",
       "compare": [
         "method",
@@ -154,6 +392,32 @@
         "https://onelake.table.fabric.microsoft.com": "",
         "<TableReadBaseUrl>": "/{tableReadBaseUrl}"
       },
+      "exclusions": [
+        {
+          "method": "GET",
+          "path": "/common/v1/<WorkspaceID>/<ItemID>/schemas/dbo/tables/sales/additionalMetadata",
+          "basis": "covered-by",
+          "coveredBy": "onelake/81",
+          "date": "2026-12-12",
+          "evidence": "The docs' example, for the table sales, of GET .../tables/{table}/additionalMetadata, which is onelake/81."
+        },
+        {
+          "method": "GET",
+          "path": "/common/v1/<WorkspaceID>/<ItemID>/schemas/dbo/tables/sales_shortcut/additionalMetadata",
+          "basis": "covered-by",
+          "coveredBy": "onelake/81",
+          "date": "2026-12-12",
+          "evidence": "The docs' example, for the shortcut table sales_shortcut, of GET .../tables/{table}/additionalMetadata, which is onelake/81."
+        },
+        {
+          "method": "POST",
+          "path": "/common/v1/<WorkspaceID>/<ItemID>/schemas/dbo/tables/sales/additionalMetadata",
+          "basis": "covered-by",
+          "coveredBy": "onelake/82",
+          "date": "2026-12-12",
+          "evidence": "The docs' example, for the table sales, of POST .../tables/{table}/additionalMetadata, which is onelake/82."
+        }
+      ],
       "location": "https://github.com/MicrosoftDocs/fabric-docs/blob/{commit}/{file}",
       "compare": []
     }

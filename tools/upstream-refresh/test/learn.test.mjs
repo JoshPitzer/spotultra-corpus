@@ -49,3 +49,38 @@ test("the section headings come from the configuration", () => {
   const renamed = { ...format, sections: { ...format.sections, body: "Body" } };
   assert.deepEqual(parseLearnPage(page.replace("## Request Body", "## Body"), "widgets/get-widget", rules, renamed).signature.body, ["name!", "notes"]);
 });
+
+// Learn's Markdown since December 2026 carries no page_kind, uid or git_commit_id.
+const currentGroup = `---
+title: Widgets - REST API (Power BI Power BI REST APIs) | Microsoft Learn
+canonicalUrl: https://learn.microsoft.com/en-us/rest/api/power-bi/widgets
+updated_at: 2026-09-01T00:00:00.0000000Z
+---
+
+# Widgets
+
+## Operations
+
+| [Get Widget](widgets/get-widget) | Returns the widget. |
+| --- | --- |
+`;
+
+const currentOperation = page
+  .replace(/^uid: .*\n/m, "")
+  .replace(/^page_kind: .*\n/m, "")
+  .replace(/^git_commit_id: .*\n/m, "");
+
+test("a page without page_kind is classified from its content", () => {
+  assert.equal(learnPageKind(currentGroup, "widgets", format), "other");
+  assert.equal(learnPageKind(currentOperation, "widgets/get-widget", format), "operation");
+  assert.throws(() => learnPageKind("---\ntitle: Error\n---\n\n# Not found\n", "widgets/missing", format), /widgets\/missing/);
+});
+
+test("a page without uid is named by its title and keeps its signature", () => {
+  const before = parseLearnPage(page, "widgets/get-widget", rules, format);
+  const after = parseLearnPage(currentOperation, "widgets/get-widget", rules, format);
+  assert.equal(after.operationId, "Get Widget");
+  assert.deepEqual({ ...after, operationId: before.operationId, evidence: before.evidence }, before);
+  assert.deepEqual(after.evidence, { page: "widgets/get-widget", updated: "2026-09-01T00:00:00.0000000Z", docsCommit: null });
+  assert.equal(parseLearnPage(currentGroup, "widgets", rules, format), null);
+});

@@ -35,3 +35,5 @@ This call is scoped to one specific AnomalyDetector item inside one named worksp
 ## Limitations
 
 The AnomalyDetector item type is currently in Preview. The service enforces a rate limit; a 429 response includes a `Retry-After` header indicating how long to wait before retrying. This operation supports long running operations (LRO); large or slow updates may return 202 and require polling rather than completing synchronously.
+
+Deprecated: Microsoft is retiring Fabric Anomaly Detection. It is deprecated from December 2026 and will be retired in January 2027; Microsoft gives no exact day. There is no replacement operation.

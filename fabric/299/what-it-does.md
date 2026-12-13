@@ -32,4 +32,6 @@ The effect is scoped to the caller's targeted source within the eventstream the 
 
 ## Limitations
 
-None stated beyond the standard Fabric REST API rate limit: exceeding the service's rate limit returns a 429 response with a `Retry-After` header indicating how long to wait before retrying. This operation controls only the one source named in the request — it does not pause the eventstream's other sources, its destinations, or the eventstream as a whole.
+A source of type `BusinessEvents` cannot be paused this way: the spec says source-level pause/resume is not supported for it. Use Fabric 297 to check a source's `type` first if it is not known.
+
+Beyond that, only the standard Fabric REST API rate limit applies: exceeding the service's rate limit returns a 429 response with a `Retry-After` header indicating how long to wait before retrying. This operation controls only the one source named in the request — it does not pause the eventstream's other sources, its destinations, or the eventstream as a whole.

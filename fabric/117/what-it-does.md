@@ -33,3 +33,5 @@ This operation is scoped to one specific AnomalyDetector item inside one named w
 ## Limitations
 
 The AnomalyDetector item type is in Preview. The operation may be rejected with `InsufficientWorkspaceRole` if the caller lacks the necessary workspace role, or with `FeatureNotAvailable`, `UnsupportedItemType`, or `TenantSwitchDisabled` if soft deletion isn't available, isn't supported for this item type, or has been disabled by the tenant admin. It can also fail with `InvalidTargetItemStateForSoftDeletion` or `InvalidParentItemStateForSoftDeletion` if the item or its parent isn't in a state that allows soft deletion. A `429` response indicates the service rate limit was exceeded, with a `Retry-After` header indicating how long to wait before retrying.
+
+Deprecated: Microsoft is retiring Fabric Anomaly Detection. It is deprecated from December 2026 and will be retired in January 2027; Microsoft gives no exact day. There is no replacement operation.

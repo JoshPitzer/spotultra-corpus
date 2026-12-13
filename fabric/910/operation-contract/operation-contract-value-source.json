@@ -1,0 +1,133 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "910",
+  "rules": "value-source-rules.json",
+  "choices": [
+    {
+      "at": "body:sharePolicies[]",
+      "choose": "exactly_one",
+      "applies": "always",
+      "selected_by": {
+        "member": "body:sharePolicies[].type",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "ShareExpiration",
+          "members": [
+            "body:sharePolicies[].properties.expirationDateTime"
+          ],
+          "required": [
+            "body:sharePolicies[].properties.expirationDateTime"
+          ]
+        }
+      ],
+      "basis": "contract:discriminators"
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:shareId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/788",
+        "collection": "/v1/workspaces/{workspaceId}/shares",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].properties.invitationUrl",
+          "response:value[].properties.shareVersion"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/844",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "query_parameters:beta",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:sharePolicies[].type",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 423
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:sharePolicies[].properties.expirationDateTime",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "The expiration date and time for the share, in UTC, using the YYYY-MM-DDTHH:mm:ssZ format."
+      }
+    }
+  ]
+}

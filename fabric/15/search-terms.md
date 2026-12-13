@@ -18,7 +18,7 @@ document: search-terms
 2. show connections I have access to
 3. what connections do I have
 4. find a connection by name
-5. see all my data source connections
+5. which of my cloud connections can be used in notebooks or through a gateway
 6. list on-premises gateway connections
 7. list cloud connections I can use
 8. get the ID of a connection

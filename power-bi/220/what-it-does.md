@@ -24,7 +24,7 @@ This operation is for changing the scorecard's own descriptive and display prope
 
 ## What it returns or changes
 
-This is a write operation: it modifies the identified scorecard's properties in the target workspace. The response returns the full `Scorecard` object after patching: `id`, `name`, `createdTime`, `lastModifiedTime`, `provisioningStatus`, `groupId`, `datasetId`, `reportId`, `description`, `permissions`, `columnSettings`, and `goals`.
+This is a write operation: it modifies the identified scorecard's properties in the target workspace. The response returns the full `Scorecard` object after patching: `id`, `name`, `createdTime`, `lastModifiedTime`, `provisioningStatus`, `groupId`, `datasetId`, `reportId`, `description`, `permissions`, `columnSettings`, and `goals`. A patch provisions nothing: `provisioningStatus` is the state the scorecard's creation left it in, so a patch sent right after a create can answer `Initialized` while that creation finishes.
 
 ## Who can call it and at what scope
 

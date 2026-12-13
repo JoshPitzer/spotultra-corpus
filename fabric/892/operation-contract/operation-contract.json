@@ -1,0 +1,347 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "892",
+  "operation": "MicrosoftIQ_Retrieve",
+  "method": "POST",
+  "path": "/v1/microsoftIQ/retrieve",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "body": {
+    "required": true,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "query.text",
+        "type": "string",
+        "required": true,
+        "min_length": 1
+      },
+      {
+        "name": "tokenBudget",
+        "type": "integer",
+        "required": false,
+        "format": "int32",
+        "minimum": 1
+      }
+    ],
+    "required_wrappers": [
+      {
+        "path": "query",
+        "when": "always"
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "results",
+            "type": "array",
+            "always_present": true,
+            "max_items": 50,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "identifier",
+                  "type": "string",
+                  "always_present": true
+                },
+                {
+                  "name": "type",
+                  "type": "string",
+                  "always_present": true
+                },
+                {
+                  "name": "score",
+                  "type": "number",
+                  "always_present": true,
+                  "format": "double",
+                  "nullable": true
+                },
+                {
+                  "name": "tokenCount",
+                  "type": "integer",
+                  "always_present": true,
+                  "format": "int32"
+                },
+                {
+                  "name": "rank",
+                  "type": "integer",
+                  "always_present": true,
+                  "format": "int32",
+                  "minimum": 0
+                },
+                {
+                  "name": "lexicalMatch",
+                  "type": "boolean",
+                  "always_present": true,
+                  "nullable": true
+                },
+                {
+                  "name": "data.summary",
+                  "type": "string",
+                  "always_present": true
+                },
+                {
+                  "name": "data.uri.$type",
+                  "type": "string",
+                  "always_present": true
+                },
+                {
+                  "name": "data.uri.pluginName",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "data.uri.workspaceId",
+                  "type": "string",
+                  "always_present": false,
+                  "format": "uuid"
+                },
+                {
+                  "name": "data.uri.itemId",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "data.uri.foundryIQService",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "data.uri.knowledgeBaseName",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "data.uri.apiVersion",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "data.uri.url",
+                  "type": "string",
+                  "always_present": false,
+                  "format": "uri"
+                },
+                {
+                  "name": "data.uri.webUrl",
+                  "type": "string",
+                  "always_present": false,
+                  "format": "uri"
+                },
+                {
+                  "name": "data.uri.channelId",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "data.uri.chatId",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "data.uri.internetMessageId",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "data.uri.iCalUId",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "data.uri.isSeries",
+                  "type": "boolean",
+                  "always_present": false
+                },
+                {
+                  "name": "data.uri.personId",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "data.uri.siteId",
+                  "type": "string",
+                  "always_present": false
+                }
+              ]
+            }
+          }
+        ],
+        "nullable_containers": [
+          "results[].data.uri"
+        ],
+        "discriminators": [
+          {
+            "path": "results[].data.uri.$type",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "ConnectorIQReference",
+                "members": [
+                  "results[].data.uri.pluginName"
+                ],
+                "required": [
+                  "results[].data.uri.pluginName"
+                ]
+              },
+              {
+                "value": "FabricIQDataAgentReference",
+                "members": [
+                  "results[].data.uri.workspaceId",
+                  "results[].data.uri.itemId"
+                ],
+                "required": [
+                  "results[].data.uri.workspaceId",
+                  "results[].data.uri.itemId"
+                ]
+              },
+              {
+                "value": "FabricIQOntologyReference",
+                "members": [
+                  "results[].data.uri.workspaceId",
+                  "results[].data.uri.itemId"
+                ],
+                "required": [
+                  "results[].data.uri.workspaceId",
+                  "results[].data.uri.itemId"
+                ]
+              },
+              {
+                "value": "FabricIQReportReference",
+                "members": [
+                  "results[].data.uri.workspaceId",
+                  "results[].data.uri.itemId"
+                ],
+                "required": [
+                  "results[].data.uri.workspaceId",
+                  "results[].data.uri.itemId"
+                ]
+              },
+              {
+                "value": "FabricIQSemanticModelReference",
+                "members": [
+                  "results[].data.uri.workspaceId",
+                  "results[].data.uri.itemId"
+                ],
+                "required": [
+                  "results[].data.uri.workspaceId",
+                  "results[].data.uri.itemId"
+                ]
+              },
+              {
+                "value": "FoundryIQKnowledgeBaseReference",
+                "members": [
+                  "results[].data.uri.foundryIQService",
+                  "results[].data.uri.knowledgeBaseName",
+                  "results[].data.uri.apiVersion"
+                ],
+                "required": [
+                  "results[].data.uri.foundryIQService",
+                  "results[].data.uri.knowledgeBaseName",
+                  "results[].data.uri.apiVersion"
+                ]
+              },
+              {
+                "value": "MicrosoftIQSkillReference",
+                "members": [
+                  "results[].data.uri.url"
+                ],
+                "required": [
+                  "results[].data.uri.url"
+                ]
+              },
+              {
+                "value": "WebIQReference",
+                "members": [
+                  "results[].data.uri.webUrl"
+                ],
+                "required": [
+                  "results[].data.uri.webUrl"
+                ]
+              },
+              {
+                "value": "WorkIQChannelReference",
+                "members": [
+                  "results[].data.uri.channelId"
+                ],
+                "required": [
+                  "results[].data.uri.channelId"
+                ]
+              },
+              {
+                "value": "WorkIQChatReference",
+                "members": [
+                  "results[].data.uri.chatId"
+                ],
+                "required": [
+                  "results[].data.uri.chatId"
+                ]
+              },
+              {
+                "value": "WorkIQFileReference",
+                "members": [
+                  "results[].data.uri.itemId"
+                ],
+                "required": [
+                  "results[].data.uri.itemId"
+                ]
+              },
+              {
+                "value": "WorkIQMailReference",
+                "members": [
+                  "results[].data.uri.internetMessageId"
+                ],
+                "required": [
+                  "results[].data.uri.internetMessageId"
+                ]
+              },
+              {
+                "value": "WorkIQMeetingReference",
+                "members": [
+                  "results[].data.uri.iCalUId",
+                  "results[].data.uri.isSeries"
+                ],
+                "required": [
+                  "results[].data.uri.iCalUId"
+                ]
+              },
+              {
+                "value": "WorkIQPersonReference",
+                "members": [
+                  "results[].data.uri.personId"
+                ],
+                "required": [
+                  "results[].data.uri.personId"
+                ]
+              },
+              {
+                "value": "WorkIQSiteReference",
+                "members": [
+                  "results[].data.uri.siteId"
+                ],
+                "required": [
+                  "results[].data.uri.siteId"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

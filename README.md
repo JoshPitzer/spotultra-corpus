@@ -16,9 +16,9 @@ Part of the SpotUltra family: [MCP](https://github.com/JoshPitzer/spotultra-mcp)
 - **Inputs it can fill without guessing.** For every input, the corpus records where its value comes from, for example which list operation returns a workspace or item ID. That is what lets the MCP plan a multi-step job backward from its goal, look up what you named and carry values from step to step.
 - **Exact contracts.** Each operation's request and response contract is derived from Microsoft's published API specifications, with its enums and how to follow its long-running work. The MCP validates requests against the contract and reads every response against it.
 - **Who can call what.** Each operation records which kinds of identity Microsoft allows to call it.
-- **A record of what Microsoft retired.** When Microsoft withdraws an operation, it stays in the corpus, marked retired, with its replacement or the reason there is none. Your assistant is pointed to the replacement instead of calling a dead endpoint.
+- **A record of what Microsoft retired.** When Microsoft withdraws an operation, or the service turns out not to serve one Microsoft publishes, it stays in the corpus, marked retired, with its replacement or the reason there is none. Your assistant is pointed to the replacement instead of calling a dead endpoint.
 
-As of 2 December 2026, the corpus covers 849 Fabric, 290 Power BI and 82 OneLake operations, plus 3 Microsoft Graph lists that find a user, group or service principal by name. [index.json](index.json) has the current count.
+As of 12 December 2026, the corpus covers 918 Fabric, 290 Power BI and 85 OneLake operations, plus 3 Microsoft Graph lists that find a user, group or service principal by name. [index.json](index.json) has the current count.
 
 ## How it reaches you
 

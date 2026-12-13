@@ -22,4 +22,4 @@ An agent knows only the workspace and roughly where a CSV file sits. It lists on
 
 ## 3. Browse a workspace from a storage tool
 
-A team uses an ADLS Gen2 client to browse OneLake. The client first lists the caller's workspaces with fabric/106 to pick one, then calls onelake/72 at the workspace root to show its items as top-level folders.
+A team uses an ADLS Gen2 client to browse OneLake. The client first lists the caller's workspaces with fabric/106 (or, with only a Storage token, onelake/83, whose entries carry the workspace id) to pick one, then calls onelake/72 at the workspace root with `recursive=false` to show its items as top-level folders.

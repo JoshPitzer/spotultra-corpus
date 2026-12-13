@@ -1,0 +1,151 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "895",
+  "operation": "SemanticViews_Publish_(beta)",
+  "method": "POST",
+  "path": "/v1/workspaces/{workspaceId}/lakehouses/{lakehouseId}/semanticViews/{semanticViewName}/publish",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "lakehouseId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "semanticViewName",
+        "type": "string",
+        "required": true,
+        "min_length": 1
+      }
+    ]
+  },
+  "query_parameters": {
+    "members": [
+      {
+        "name": "beta",
+        "type": "boolean",
+        "required": true
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "semanticModel.referenceType",
+            "type": "string",
+            "always_present": true,
+            "enum_ref": 52
+          },
+          {
+            "name": "warnings",
+            "type": "array",
+            "always_present": true,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "code",
+                  "type": "string",
+                  "always_present": true
+                },
+                {
+                  "name": "message",
+                  "type": "string",
+                  "always_present": true
+                },
+                {
+                  "name": "sourcePath",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "line",
+                  "type": "integer",
+                  "always_present": false,
+                  "format": "int32"
+                },
+                {
+                  "name": "column",
+                  "type": "integer",
+                  "always_present": false,
+                  "format": "int32"
+                }
+              ]
+            }
+          },
+          {
+            "name": "semanticModel.itemId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "semanticModel.workspaceId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "semanticModel.variableReference",
+            "type": "string",
+            "always_present": false
+          }
+        ],
+        "discriminators": [
+          {
+            "path": "semanticModel.referenceType",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "ById",
+                "members": [
+                  "semanticModel.itemId",
+                  "semanticModel.workspaceId"
+                ],
+                "required": [
+                  "semanticModel.itemId",
+                  "semanticModel.workspaceId"
+                ]
+              },
+              {
+                "value": "ByVariable",
+                "members": [
+                  "semanticModel.variableReference"
+                ],
+                "required": [
+                  "semanticModel.variableReference"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "status": 202,
+        "lifecycle": {
+          "kind": "fabric_core_lro",
+          "result_status": 200
+        }
+      }
+    ]
+  }
+}

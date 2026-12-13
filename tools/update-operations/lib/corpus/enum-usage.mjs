@@ -35,20 +35,26 @@ export function usageOf(contract, sections) {
     seen.add(key);
     found.push({ id, member });
   };
+  const walkItems = (items, name, section) => {
+    if (!items) return;
+    if (items.enum_ref !== undefined) add(items.enum_ref, `${section}:${name}[]`);
+    walk(items.members, `${name}[].`, section);
+    if (items.items?.enum_ref !== undefined) add(items.items.enum_ref, `${section}:${name}[][]`);
+  };
   const walk = (members, prefix, section) => {
     for (const member of members ?? []) {
       const name = `${prefix}${member.name}`;
       if (member.enum_ref !== undefined) add(member.enum_ref, `${section}:${name}`);
-      if (member.items) {
-        if (member.items.enum_ref !== undefined) add(member.items.enum_ref, `${section}:${name}[]`);
-        walk(member.items.members, `${name}[].`, section);
-        if (member.items.items?.enum_ref !== undefined) add(member.items.items.enum_ref, `${section}:${name}[][]`);
-      }
+      walkItems(member.items, name, section);
       walk(member.members, `${name}.`, section);
     }
   };
   for (const [, section] of sections) walk(contract[section]?.members, "", section);
   walk(contract.body?.members, "", "body");
-  for (const variant of contract.response.variants) walk(variant.members, "", "response");
+  walkItems(contract.body?.root?.items, "", "body");
+  for (const variant of contract.response.variants) {
+    walk(variant.members, "", "response");
+    walkItems(variant.root?.items, "", "response");
+  }
   return found;
 }

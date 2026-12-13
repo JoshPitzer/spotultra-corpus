@@ -9,6 +9,25 @@ Each entry is headed by its date (`## YYYY-MM-DD`), opens with one or two senten
 
 Changes outside the corpus content (tools, docs, repository files) are mentioned in the opening sentences only when they matter to someone reading the corpus.
 
+## 2026-12-12
+
+Brought Fabric in line with `microsoft/fabric-rest-api-specs` `f9be01fe` (2026-12-08) and OneLake in line with the operations OneLake serves, as checked by live calls on 2026-12-12 and 2026-12-13. Added 72 operations (69 Fabric, 3 OneLake), retired 15 OneLake operations, deprecated 7 Fabric operations, and changed the contracts, cards or value sources of 138 others; 1,278 files, among them `index.json`, `routing-index.json`, 56 new enums and the value-source and job-tracking rulings. `index.json` `count` goes from 1224 to 1296. `update-operations` now routes Fabric operations that share a path by their fixed query values, and `upstream-refresh` reads Power BI Learn pages in Learn's current Markdown and reports reviewed exclusions apart from new operations.
+
+- **Shape changes**:
+  - `routing-index.json` has Fabric selector entries: the three Playbook section routes (`DELETE`, `GET` and `PUT` `/v1/workspaces/{workspaceId}/playbooks/{playbookId}/sections/{path}`) hold `selector_options` whose conditions are `equals` on `resource`. Until now only OneLake used the selector shape; Spotultra MCP reads selector entries on every plane.
+  - Fabric contracts carry `fixed_value` on a query member fixed by the route (`resource` on fabric/888 and 917–927), as OneLake contracts already did.
+  - `fabric/729`'s 200 response has an array root.
+- **Value changes**:
+  - Fabric, added: Playbook (fabric/853, 854, 866–868, 874, 886–889, 898–901) and its sections, groups and contexts (917–927); PostgreSQL Database (858, 875, 876, 890, 902–904); Share (859, 877–879, 905–912) and Share subscription (880, 881, 913), beta; ontology versions (852, 864, 865, 885, 896, 897), beta; environment custom live pool jobs and schedules (851, 860, 861, 884, 893, 894); SQL database compute settings (882, 914); SQL endpoint metadata sync (883, 915, 916); Lakehouse semantic views (863, 895), beta; MicrosoftIQ (891, 892); OneLake principal data access records (862).
+  - Fabric, refreshed from upstream: 26 operations, among them Capacities, Connections, Catalog search, Eventstream topology, the graph refresh job, bulk export and Anomaly Detector. The Connection responses carry `gatewayId` on every connection and `allowConnectionUsageInGateway` and `allowUsageInUserControlledCode` on cloud connections (fabric/15, 16, 19, 20), and the Eventstream responses carry all 40 source, 6 destination, 2 stream and 8 operator types (fabric/290, 297, 301).
+  - Fabric, deprecated: fabric/115–121, Anomaly Detection, deprecated in December 2026 and retired in January 2027, with no replacement.
+  - Fabric, matched to live responses: fabric/729's result is an array of items; fabric/822 reads `migrationEndTime` and `ownerUserName`; fabric/479 and 488 type predictions as numbers; fabric/633 accepts `tables` (at most 25); fabric/264's long-running answer has no result; fabric/893's run is followed through fabric/368.
+  - Fabric, job tracking: the environment beta publish (fabric/265) and scorecard creation (power-bi/217) are followed until their work finishes; fabric/32, 254, 264, 481 and power-bi/159, 220 are settled as complete or as reporting a resource's state.
+  - Fabric, value sources: 31 rulings added for the new inputs, among them the Playbook group and context paths from fabric/922 and 923; fabric/925 `reference.identifiers.itemId` is stated by the person.
+  - OneLake, retired: onelake/1, 4, 5, 7, 10, 16, 25, 26, 32, 34, 35, 36, 38, 39 and 40 (immutability policy and legal hold, blob tags, page blobs, snapshots, append blob seal, the workspace ACL and account information `HEAD`), which OneLake rejects although Azure Storage publishes them; 14 held-record rulings removed with them.
+  - OneLake, added: onelake/83 Service_ListContainers and 84 Service_ListFileSystems, which list workspaces, and 85, the flat Container_ListBlobs, whose `prefix` begins with an item id; onelake/73 is selected when a `delimiter` is sent.
+  - OneLake, changed: onelake/41 accepts the Hot, Cool and Cold tiers and answers 200; onelake/12, 18, 24, 69, 70, 72 and 73 state the behaviour observed live, and the cards of other OneLake operations name retired operations as retired.
+
 ## 2026-12-11
 
 Added `in-kind-lists.json` at the corpus root: 2 groups with 3 reads that join a list on one plane to the list on another plane returning the same records, across 4 operations and 1 new file. Spotultra MCP already reads this optional file, but no corpus commit had one, so `spotultra_status` reported `in_kind: absent`; it now reports `available`. `docs/compatibility.md` now describes the file.

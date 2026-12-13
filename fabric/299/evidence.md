@@ -26,6 +26,7 @@ document: evidence
 URI parameters: `eventstreamId`; `sourceId` — "The eventstream source ID." (`paths["/v1/workspaces/{workspaceId}/eventstreams/{eventstreamId}/sources/{sourceId}/pause"]["post"].parameters[2].description`); `workspaceId` (all path, required, uuid).
 200 OK: "Pause request completed successfully." (`paths["/v1/workspaces/{workspaceId}/eventstreams/{eventstreamId}/sources/{sourceId}/pause"]["post"].responses["200"].description`) (no response body).
 429 Too Many Requests returns an `ErrorResponse` with a `Retry-After` header; other status codes return common error codes including "ItemNotFound - The requested item was not found." (`paths["/v1/workspaces/{workspaceId}/eventstreams/{eventstreamId}/sources/{sourceId}/pause"]["post"].responses.default.description`)
+"A Business Events source response. Source-data preview and source-level pause/resume are not supported." (`definitions["source.BusinessEventsSourceResponse"].description`)
 
 ### https://learn.microsoft.com/en-us/rest/api/fabric/eventstream/topology/pause-eventstream-source
 

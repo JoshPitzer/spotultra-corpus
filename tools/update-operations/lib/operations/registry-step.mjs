@@ -1,8 +1,9 @@
 import diagnostics from "../diagnostics.json" with { type: "json" };
+import path from "node:path";
 import { fill } from "../template.mjs";
 import { setUsage, usageOf } from "../corpus/enum-usage.mjs";
 import { setIndexEntry } from "../corpus/index-file.mjs";
-import { placeRoute } from "../corpus/routing.mjs";
+import { assertRoutesTellApart, placeRoute } from "../corpus/routing.mjs";
 import { codeUnitCompare } from "../order.mjs";
 import { findOperation } from "../spec/authoring.mjs";
 import { flagsOfKey } from "../spec/flags.mjs";
@@ -21,7 +22,13 @@ function fixedConditions(contract, condition) {
     .sort((left, right) => codeUnitCompare(left.name, right.name));
 }
 
-export function registerOperation({ workspace, plane, id, step, contract, flags, request }) {
+function contractConditions(workspace, plane, id, written) {
+  const { config } = workspace;
+  const text = written.read(path.join(workspace.folder(plane.directory, id), config.corpus.contract));
+  return text === null ? [] : fixedConditions(JSON.parse(text), config.routing.condition);
+}
+
+export function registerOperation({ workspace, plane, id, step, contract, flags, request, written }) {
   const { config } = workspace;
   const planes = config.corpus.planes.map((candidate) => candidate.directory);
   const deprecation = config.deprecation.marker.key;
@@ -31,8 +38,25 @@ export function registerOperation({ workspace, plane, id, step, contract, flags,
   const selector = plane.directory === config.corpus.selectorPlane;
   workspace.routing = placeRoute(
     workspace.routing,
-    { id, plane: plane.name, method: contract.method, path: contract.path, flags, conditions: selector ? (request.conditions ?? fixedConditions(contract, config.routing.condition)) : undefined },
-    { flagValueOrder: config.routing.flagValueOrder, flagNames: config.authoring.flagParameters, selector, flagsOf: (other) => flagsOfKey(pathKeyOf(workspace, plane, other), config.authoring.flagParameters) },
+    { id, plane: plane.name, method: contract.method, path: contract.path, flags, conditions: (selector ? request.conditions : undefined) ?? fixedConditions(contract, config.routing.condition) },
+    {
+      flagValueOrder: config.routing.flagValueOrder,
+      flagNames: config.authoring.flagParameters,
+      selector,
+      flagsOf: (other) => flagsOfKey(pathKeyOf(workspace, plane, other), config.authoring.flagParameters),
+      conditionsOf: (other) => contractConditions(workspace, plane, other, written),
+    },
   );
   setUsage(workspace.enums, `${plane.directory}/${id}`, usageOf(contract, config.contract.parameterSections), planes);
+}
+
+export function assertRoutes(workspace, before) {
+  const { config } = workspace;
+  assertRoutesTellApart(workspace.routing, {
+    before,
+    selectorPlane: config.corpus.planes.find((plane) => plane.directory === config.corpus.selectorPlane)?.name,
+    operator: config.routing.condition.operator,
+    flagNames: config.authoring.flagParameters,
+    annotation: config.authoring.fixedQueryValues?.annotation,
+  });
 }

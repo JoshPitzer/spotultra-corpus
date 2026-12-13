@@ -25,6 +25,7 @@ Selected by exact method and operationId from the pinned generated Storage file.
 
 ## Restrictions
 
+- OneLake caps the key's lifetime at 60 minutes; see Live verification.
 - SAS built from this key is a user-delegation SAS only; OneLake does not support account SAS or Shared Key.
 - A OneLake SAS 'can grant access to files and folders within data items only,' not management operations such as creating/deleting workspaces or items.
 - sp=o (Ownership) and sp=p (Permissions) SAS permission letters are explicitly unsupported in OneLake.
@@ -39,3 +40,12 @@ Selected by exact method and operationId from the pinned generated Storage file.
 - Every parameter Microsoft's pinned OneLake API parity page states OneLake ignores (ownership, permission, and customer-provided-encryption controls, and access tier except onelake/41's fixed exception) is removed from this operation's captured request members.
 - `x-ms-version` carries a required source `x-spotultra-fixed-value` of `2026-06-06`; the application inserts and verifies this value and it is never an agent input.
 - Source and derived carry `effect: read`: this POST is a non-mutating read.
+
+## Live verification
+
+Called on 2026-12-12 with a user token for the Storage audience and `x-ms-version` `2026-06-06`, on `api.onelake.fabric.microsoft.com`:
+
+- With `Start` at the time of the request and `Expiry` 50 minutes ahead, `POST /?restype=service&comp=userdelegationkey` answered `200` with a key (`SignedOid` and `Value` present).
+- With the same `Start` and `Expiry` two days ahead, it answered `400`: the JSON body's error code was `BadRequest` with the message "User Delegation Key expiry can not be greater than 60 minutes", and the `x-ms-error-code` header was `InternalError`.
+
+Whether OneLake measures the 60 minutes from `Start` or from the time of the request was not tested. The request ids are kept with the audit records outside this repository; the corpus holds no GUIDs.

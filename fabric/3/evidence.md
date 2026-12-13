@@ -31,3 +31,11 @@ URI parameter: `capacityId` — path, required, string (uuid), "The capacity ID.
 Microsoft Entra supported identities: User — Yes; Service principal and Managed identities — Yes.
 Interface: `GET https://api.fabric.microsoft.com/v1/capacities/{capacityId}`.
 Response 200 returns a `Capacity` object (`id`, `displayName`, `sku`, `region`, `state`).
+
+## Upstream change
+
+The spec copy was brought to `platform/swagger.json` paths["/capacities/{capacityId}"].get in https://github.com/microsoft/fabric-rest-api-specs.git at commit `f9be01fed991e2cb7d96f003dbd0ca09efaf870a`, committed 2026-12-08 by tools/update-operations.
+
+Contract members and keys that changed (+ added, - removed):
+
+- `response.variants[200].members[+azureResourceId]`

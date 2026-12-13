@@ -30,3 +30,13 @@ Selected by exact method and operationId from the pinned generated Storage file.
 - Execution identity `either`: application-owned, grounded in the pinned `onelake-access-api.md` "Authorization" section (Microsoft Entra ID bearer-token authentication, not restricted to interactive user sign-in).
 - Every parameter Microsoft's pinned OneLake API parity page states OneLake ignores (ownership, permission, and customer-provided-encryption controls, and access tier except onelake/41's fixed exception) is removed from this operation's captured request members.
 - `x-ms-version` carries a required source `x-spotultra-fixed-value` of `2026-06-06`; the application inserts and verifies this value and it is never an agent input.
+
+## Live verification
+
+Called on 2026-12-12 in a scratch Fabric workspace, with a user token for the Storage audience and `x-ms-version` `2026-06-06`, on `api.onelake.fabric.microsoft.com`:
+
+- onelake/18 copied one OneLake file to another path in the same item. Its `202` answer already carried `x-ms-copy-status` `success`, and the destination could be read at once.
+- This operation, sent with that copy's `copyid`, answered `409` with `x-ms-error-code` `NoPendingCopyOperation`.
+- No pending copy could be produced: it would need a slow source outside OneLake, which the test did not use. An abort that succeeds therefore remains untested.
+
+The request ids are kept with the audit records outside this repository; the corpus holds no GUIDs.

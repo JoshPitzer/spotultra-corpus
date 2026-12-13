@@ -1,0 +1,149 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "923",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:children.value[]",
+      "scope": "caller",
+      "paging": {
+        "by": "none"
+      },
+      "show": [
+        "response:children.value[].path",
+        "response:children.value[].type"
+      ],
+      "conditions": [
+        {
+          "member": "response:children.value[].type",
+          "compare": "fixed_values",
+          "enum_ref": 450,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:children.value[].path",
+          "compare": "value",
+          "applied": "after-reading"
+        }
+      ],
+      "key": null,
+      "name": "response:children.value[].path",
+      "match_on": [
+        "response:children.value[].path"
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:playbookId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/866",
+        "collection": "/v1/workspaces/{workspaceId}/playbooks",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/898",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:path",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/922",
+        "collection": "/v1/workspaces/{workspaceId}/playbooks/{playbookId}/sections/{path}",
+        "scope": "caller",
+        "records": "response:children.value[]",
+        "identity": "response:children.value[].path",
+        "name": "response:children.value[].path",
+        "match_on": [
+          "response:children.value[].path"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          },
+          {
+            "input": "path_parameters:playbookId",
+            "from": "path_parameters:playbookId"
+          }
+        ]
+      },
+      "basis": "ruling:C-PLAYBOOK-GROUP-PATH",
+      "reason": "Groups_DeleteGroup (fabric/918) and Groups_GetGroup (fabric/923) take the path of an existing group, 'The complete logical path rooted at the Playbook display name' (the Playbook spec copy). The section's group list (fabric/922, Groups_ListGroups) 'Lists every group in the section's group order': its children.value[] are 'The section's groups in the section's group order' (playbook.GetContextRootResponse), each with path, 'The complete unescaped logical path without a leading slash' (playbook.SectionResourceChild). Groups have no list of their own: they exist only inside the section whose path fabric/922's route ends in, which resolves through fabric/922's own value source (ruling C-PLAYBOOK-SECTION-PATH), in the same workspace and playbook. Groups_CreateOrUpdateGroup (fabric/926) answers 200 or 201 with no body, so no operation hands a group path over."
+    },
+    {
+      "member": "query_parameters:resource",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "fixed_value": "group"
+      },
+      "basis": "rule:fixed-value"
+    }
+  ]
+}

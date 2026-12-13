@@ -24,7 +24,7 @@ The input is supplied as `inputs`, an array of dataset-style rows that can conta
 
 ## What it returns or changes
 
-On synchronous completion, returns a `ScoreDataResponse` with `formatType`, `orientation`, and `predictions` — an array of predicted values corresponding to the supplied inputs. When scoring runs asynchronously, a `202 Accepted` response is returned instead, with `Location`, `x-ms-operation-id`, and `Retry-After` headers for tracking the operation. This operation computes and returns a result from the data supplied in the request; nothing in its description or schema indicates that it changes any stored property of the model, the version, or any other tenant resource — the version's own status, scaling configuration, and signatures are unaffected by a scoring call.
+On synchronous completion, returns a `ScoreDataResponse` with `formatType`, `orientation`, and `predictions` — an array with one row per input row, each row an array of the model's output values, which the contract reads as numbers. When scoring runs asynchronously, a `202 Accepted` response is returned instead, with `Location`, `x-ms-operation-id`, and `Retry-After` headers for tracking the operation. This operation computes and returns a result from the data supplied in the request; nothing in its description or schema indicates that it changes any stored property of the model, the version, or any other tenant resource — the version's own status, scaling configuration, and signatures are unaffected by a scoring call.
 
 ## Who can call it and at what scope
 
@@ -32,4 +32,4 @@ The call is scoped to the single named version of the single model identified in
 
 ## Limitations
 
-Supports the long-running-operation pattern; a `202 Accepted` response must be polled via `Location`/`x-ms-operation-id` to retrieve the final predictions. A `429` response includes a `Retry-After` header. Common error `NotFound` is returned if the named version doesn't exist. The documentation does not state whether the targeted version must already be `Active`, though a version that has never been activated has no serving compute to score against.
+Supports the long-running-operation pattern; a `202 Accepted` response must be polled via `Location`/`x-ms-operation-id` to retrieve the final predictions. A `429` response includes a `Retry-After` header. Common error `NotFound` is returned if the named version doesn't exist. The documentation does not state whether the targeted version must already be `Active`, though a version that has never been activated has no serving compute to score against. The documentation says predictions can also be strings or booleans; the contract reads them as numbers only, so a response from a model that predicts text or boolean labels does not match it.

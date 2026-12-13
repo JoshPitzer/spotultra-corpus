@@ -39,3 +39,7 @@ Selected by exact method and operationId from the pinned generated Storage file.
 ## Service behaviour
 
 The contract follows a `pending` copy through OneLake 44 on the same path, compares that read's `x-ms-copy-id` with the id of the 202 answer, and reads `x-ms-copy-status`: `pending` is still running, `success` is success, `failed` and `aborted` are failure. A 202 that already says `success` is complete without a read. Azure Storage documents polling the destination's properties for `x-ms-copy-status`; comparing the copy id first is this contract's own safeguard, since the destination reports its last copy. OneLake's own pages do not say whether its properties read returns the copy headers, so where they are absent the outcome stays unknown rather than completed.
+
+## Live verification
+
+Called on 2026-12-12 on `api.onelake.fabric.microsoft.com` in a scratch Fabric workspace, with `x-ms-version` 2026-06-06 and a source that was another file in the same lakehouse: the request answered 202 with `x-ms-copy-status` `success`, and the destination was readable at once. The request ids are kept with the audit records.
