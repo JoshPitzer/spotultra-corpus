@@ -5,7 +5,7 @@ For the columns the levels use, see `column_operations`; for calendars (time int
 Writes are saved to the model in the service immediately: get the person's agreement first. It works through a connection from `connection_operations` `ConnectFabric` (last used if `connectionName` is omitted).
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"user_hierarchy_operations","arguments":{"request":{"operation":"Create","definitions":[{"tableName":"Date","name":"Calendar","levels":[{"name":"Year","columnName":"Year"},{"name":"Month","columnName":"Month"}]}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"user_hierarchy_operations","arguments":{"request":{"operation":"Create","definitions":[{"tableName":"Date","name":"Calendar","levels":[{"name":"Year","columnName":"Year"},{"name":"Month","columnName":"Month"}]}]}}}
 ```
 
 ## Parameters

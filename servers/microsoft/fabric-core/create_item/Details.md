@@ -1,9 +1,9 @@
 The new item: `displayName` and `type` (required), plus optional `description`, `folderId`, and one of `creationPayload` or `definition`.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"create_item","arguments":{"WorkspaceId":"<workspace id>","Details":{"displayName":"Sales Pipeline","type":"DataPipeline","description":"Loads sales"}}}
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"create_item","arguments":{"WorkspaceId":"<workspace id>","Details":{"displayName":"Sales","type":"Lakehouse","folderId":"<folder id>","creationPayload":{"enableSchemas":true}}}}
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"create_item","arguments":{"WorkspaceId":"<workspace id>","Details":{"displayName":"Loader","type":"Notebook","definition":{"format":"ipynb","parts":[{"path":"notebook-content.ipynb","payload":"<base64 of the .ipynb JSON>","payloadType":"InlineBase64"}]}}}}
+{"server_id":"microsoft/fabric-core","tool":"create_item","arguments":{"WorkspaceId":"<workspace id>","Details":{"displayName":"Sales Pipeline","type":"DataPipeline","description":"Loads sales"}}}
+{"server_id":"microsoft/fabric-core","tool":"create_item","arguments":{"WorkspaceId":"<workspace id>","Details":{"displayName":"Sales","type":"Lakehouse","folderId":"<folder id>","creationPayload":{"enableSchemas":true}}}}
+{"server_id":"microsoft/fabric-core","tool":"create_item","arguments":{"WorkspaceId":"<workspace id>","Details":{"displayName":"Loader","type":"Notebook","definition":{"format":"ipynb","parts":[{"path":"notebook-content.ipynb","payload":"<base64 of the .ipynb JSON>","payloadType":"InlineBase64"}]}}}}
 ```
 
 - `displayName`: unique among items of the same type in the workspace; items of different types may share a name. `/` is not allowed.

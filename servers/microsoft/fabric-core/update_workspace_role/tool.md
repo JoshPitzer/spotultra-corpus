@@ -3,7 +3,7 @@ Changes the role of an existing assignment; returns the assignment with the prin
 It changes access immediately: get the person's explicit agreement, naming the principal and new role, first.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"update_workspace_role","arguments":{"WorkspaceId":"<workspace id>","RoleAssignmentId":"<role assignment id>","Details":{"role":"Contributor"}}}
+{"server_id":"microsoft/fabric-core","tool":"update_workspace_role","arguments":{"WorkspaceId":"<workspace id>","RoleAssignmentId":"<role assignment id>","Details":{"role":"Contributor"}}}
 ```
 
 ## Parameters

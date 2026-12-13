@@ -1,8 +1,8 @@
 `items`: the item IDs to move (required). `targetFolderId`: the destination folder; omit to move to the workspace root.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"bulk_move_items","arguments":{"WorkspaceId":"<workspace id>","Details":{"items":["<item id>","<item id>"],"targetFolderId":"<folder id>"}}}
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"bulk_move_items","arguments":{"WorkspaceId":"<workspace id>","Details":{"items":["<item id>"]}}}
+{"server_id":"microsoft/fabric-core","tool":"bulk_move_items","arguments":{"WorkspaceId":"<workspace id>","Details":{"items":["<item id>","<item id>"],"targetFolderId":"<folder id>"}}}
+{"server_id":"microsoft/fabric-core","tool":"bulk_move_items","arguments":{"WorkspaceId":"<workspace id>","Details":{"items":["<item id>"]}}}
 ```
 
 - List parents only: their dependent children move with them.

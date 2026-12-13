@@ -3,7 +3,7 @@ Runs one T-SQL batch on a Warehouse or a Lakehouse SQL analytics endpoint and re
 Statements run at once, writes included: a Warehouse runs DDL and DML (CREATE, INSERT, UPDATE, DROP). Get the person's agreement before a write.
 
 ```json
-{"mode":"call","server_id":"microsoft/warehouse","tool":"execute_query","arguments":{"workspaceId":"<workspace id>","itemId":"<warehouse id>","query":"SELECT TOP 100 * FROM dbo.Sales"}}
+{"server_id":"microsoft/warehouse","tool":"execute_query","arguments":{"workspaceId":"<workspace id>","itemId":"<warehouse id>","query":"SELECT TOP 100 * FROM dbo.Sales"}}
 ```
 
 ## Parameters

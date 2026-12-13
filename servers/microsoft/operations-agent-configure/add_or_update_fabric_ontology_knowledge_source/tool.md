@@ -5,7 +5,7 @@ For a KQL database use `add_or_update_eventhouse_knowledge_source`. The agent ho
 Saved immediately and not checked: wrong IDs are accepted. Get the person's agreement first.
 
 ```json
-{"mode":"call","server_id":"microsoft/operations-agent-configure","tool":"add_or_update_fabric_ontology_knowledge_source","arguments":{"id":"<ontology id>","displayName":"Sales ontology","workspaceId":"<workspace id>"},"context":{"workspaceId":"<workspace id>","itemId":"<operations agent id>"}}
+{"server_id":"microsoft/operations-agent-configure","tool":"add_or_update_fabric_ontology_knowledge_source","arguments":{"id":"<ontology id>","displayName":"Sales ontology","workspaceId":"<workspace id>"},"context":{"workspaceId":"<workspace id>","itemId":"<operations agent id>"}}
 ```
 
 Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'OperationsAgent'"}`: `itemId` is the Operations Agent `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.

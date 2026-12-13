@@ -1,12 +1,12 @@
 The operation to run and its fields. Item fields are lists, even for one item.
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"function_operations","arguments":{"request":{"operation":"List"}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"function_operations","arguments":{"request":{"operation":"Get","references":[{"name":"Double"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"function_operations","arguments":{"request":{"operation":"Create","definitions":[{"name":"Double","expression":"(x : NUMERIC) => x * 2"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"function_operations","arguments":{"request":{"operation":"Update","definitions":[{"name":"Double","expression":"(x : NUMERIC) => x * 2.0"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"function_operations","arguments":{"request":{"operation":"Rename","renameDefinitions":[{"currentName":"Double","newName":"Twice"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"function_operations","arguments":{"request":{"operation":"Delete","references":[{"name":"Twice"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"function_operations","arguments":{"request":{"operation":"List"}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"function_operations","arguments":{"request":{"operation":"Get","references":[{"name":"Double"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"function_operations","arguments":{"request":{"operation":"Create","definitions":[{"name":"Double","expression":"(x : NUMERIC) => x * 2"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"function_operations","arguments":{"request":{"operation":"Update","definitions":[{"name":"Double","expression":"(x : NUMERIC) => x * 2.0"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"function_operations","arguments":{"request":{"operation":"Rename","renameDefinitions":[{"currentName":"Double","newName":"Twice"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"function_operations","arguments":{"request":{"operation":"Delete","references":[{"name":"Twice"}]}}}
 ```
 
 | `operation` | Required | Optional |

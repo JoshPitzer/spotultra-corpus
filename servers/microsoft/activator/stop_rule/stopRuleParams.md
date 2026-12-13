@@ -1,7 +1,7 @@
 Names the rule to stop.
 
 ```json
-{"mode":"call","server_id":"microsoft/activator","tool":"stop_rule","arguments":{"stopRuleParams":{"artifactId":"<activator id>","ruleId":"<rule id>"}},"context":{"workspaceId":"<workspace id>","itemId":"<activator id>"}}
+{"server_id":"microsoft/activator","tool":"stop_rule","arguments":{"stopRuleParams":{"artifactId":"<activator id>","ruleId":"<rule id>"}},"context":{"workspaceId":"<workspace id>","itemId":"<activator id>"}}
 ```
 
 - `artifactId`: required; the same id as `context` `itemId`.

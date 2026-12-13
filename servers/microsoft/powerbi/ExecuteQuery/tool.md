@@ -3,7 +3,7 @@ Runs 1–4 DAX queries against a semantic model and returns the rows. Read-only.
 Use it to answer data questions. Learn table, column and measure names first with `GetSemanticModelSchema`. To check DAX without running it, or to run it as a security role, use `microsoft/powerbi-authoring` `dax_query_operations`.
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi","tool":"ExecuteQuery","arguments":{"artifactId":"<semantic model id>","daxQueries":["EVALUATE SUMMARIZECOLUMNS(Sales[Region], \"Total\", [Total Amount])"]}}
+{"server_id":"microsoft/powerbi","tool":"ExecuteQuery","arguments":{"artifactId":"<semantic model id>","daxQueries":["EVALUATE SUMMARIZECOLUMNS(Sales[Region], \"Total\", [Total Amount])"]}}
 ```
 
 ## Parameters

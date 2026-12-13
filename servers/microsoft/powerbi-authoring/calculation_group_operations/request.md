@@ -1,13 +1,13 @@
 The operation to run and its fields. Item fields are lists, even for one item.
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"calculation_group_operations","arguments":{"request":{"operation":"ListGroups"}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"calculation_group_operations","arguments":{"request":{"operation":"GetGroup","groupReferences":[{"name":"Scale"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"calculation_group_operations","arguments":{"request":{"operation":"CreateGroup","groupDefinitions":[{"name":"Scale","precedence":1,"calculationItems":[{"name":"Current","expression":"SELECTEDMEASURE()"}]}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"calculation_group_operations","arguments":{"request":{"operation":"CreateItems","itemDefinitions":[{"calculationGroupName":"Scale","name":"Half","expression":"SELECTEDMEASURE() / 2","formatStringExpression":"\"0.0\""}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"calculation_group_operations","arguments":{"request":{"operation":"ListItems","itemFilter":{"calculationGroupName":"Scale"}}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"calculation_group_operations","arguments":{"request":{"operation":"ReorderItems","reorderDefinitions":[{"calculationGroupName":"Scale","itemNamesInOrder":["Half","Current"]}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"calculation_group_operations","arguments":{"request":{"operation":"ExportTMDL","groupReferences":[{"name":"Scale"}],"tmdlExportOptions":{"serializationOptions":{"includeChildren":true}}}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"calculation_group_operations","arguments":{"request":{"operation":"ListGroups"}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"calculation_group_operations","arguments":{"request":{"operation":"GetGroup","groupReferences":[{"name":"Scale"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"calculation_group_operations","arguments":{"request":{"operation":"CreateGroup","groupDefinitions":[{"name":"Scale","precedence":1,"calculationItems":[{"name":"Current","expression":"SELECTEDMEASURE()"}]}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"calculation_group_operations","arguments":{"request":{"operation":"CreateItems","itemDefinitions":[{"calculationGroupName":"Scale","name":"Half","expression":"SELECTEDMEASURE() / 2","formatStringExpression":"\"0.0\""}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"calculation_group_operations","arguments":{"request":{"operation":"ListItems","itemFilter":{"calculationGroupName":"Scale"}}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"calculation_group_operations","arguments":{"request":{"operation":"ReorderItems","reorderDefinitions":[{"calculationGroupName":"Scale","itemNamesInOrder":["Half","Current"]}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"calculation_group_operations","arguments":{"request":{"operation":"ExportTMDL","groupReferences":[{"name":"Scale"}],"tmdlExportOptions":{"serializationOptions":{"includeChildren":true}}}}}
 ```
 
 | `operation` | Required | Optional |

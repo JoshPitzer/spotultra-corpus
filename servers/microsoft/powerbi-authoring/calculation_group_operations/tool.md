@@ -5,7 +5,7 @@ Ordinary measures are `measure_operations`; a calculation group is a special tab
 Writes are saved to the model in the service immediately: get the person's agreement first. `CreateGroup` also sets the model's `discourageImplicitMeasures` to true (Power BI then stops offering implicit sums of columns); `model_operations` `Update` can set it back. It works through a connection from `connection_operations` `ConnectFabric` (last used if `connectionName` is omitted).
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"calculation_group_operations","arguments":{"request":{"operation":"CreateGroup","groupDefinitions":[{"name":"Scale","precedence":1,"calculationItems":[{"name":"Current","expression":"SELECTEDMEASURE()"},{"name":"Double","expression":"SELECTEDMEASURE() * 2"}]}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"calculation_group_operations","arguments":{"request":{"operation":"CreateGroup","groupDefinitions":[{"name":"Scale","precedence":1,"calculationItems":[{"name":"Current","expression":"SELECTEDMEASURE()"},{"name":"Double","expression":"SELECTEDMEASURE() * 2"}]}]}}}
 ```
 
 ## Parameters

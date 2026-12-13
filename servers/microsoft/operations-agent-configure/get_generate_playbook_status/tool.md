@@ -1,7 +1,7 @@
 Returns the state of a playbook generation as JSON. Read-only.
 
 ```json
-{"mode":"call","server_id":"microsoft/operations-agent-configure","tool":"get_generate_playbook_status","arguments":{"playbookId":"<playbook id>"},"context":{"workspaceId":"<workspace id>","itemId":"<operations agent id>"}}
+{"server_id":"microsoft/operations-agent-configure","tool":"get_generate_playbook_status","arguments":{"playbookId":"<playbook id>"},"context":{"workspaceId":"<workspace id>","itemId":"<operations agent id>"}}
 ```
 
 Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'OperationsAgent'"}`: `itemId` is the Operations Agent `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.

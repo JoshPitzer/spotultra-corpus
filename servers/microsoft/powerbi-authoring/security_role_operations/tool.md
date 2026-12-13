@@ -5,7 +5,7 @@ It cannot add or remove role members. To test a role's effect, run DAX as the ro
 Writes are saved to the model in the service immediately and change what role members can see: get the person's agreement first. It works through a connection from `connection_operations` `ConnectFabric` (last used if `connectionName` is omitted).
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"security_role_operations","arguments":{"request":{"operation":"Create","definitions":[{"name":"East only","modelPermission":"Read"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"security_role_operations","arguments":{"request":{"operation":"Create","definitions":[{"name":"East only","modelPermission":"Read"}]}}}
 ```
 
 ## Parameters

@@ -5,7 +5,7 @@ For plain data questions `microsoft/powerbi` `ExecuteQuery` needs no connection 
 It works through a connection from `connection_operations` `ConnectFabric` (last used if `connectionName` is omitted).
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"dax_query_operations","arguments":{"request":{"operation":"Execute","query":"EVALUATE Sales","maxRows":100}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"dax_query_operations","arguments":{"request":{"operation":"Execute","query":"EVALUATE Sales","maxRows":100}}}
 ```
 
 ## Parameters

@@ -1,14 +1,14 @@
 The operation to run and its fields. Item fields are lists, even for one item; each item names its `tableName` and hierarchy.
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"user_hierarchy_operations","arguments":{"request":{"operation":"List","filter":{"tableNames":["Date"]}}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"user_hierarchy_operations","arguments":{"request":{"operation":"Get","references":[{"tableName":"Date","hierarchyName":"Calendar"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"user_hierarchy_operations","arguments":{"request":{"operation":"Create","definitions":[{"tableName":"Date","name":"Calendar","levels":[{"name":"Year","columnName":"Year"},{"name":"Month","columnName":"Month"}]}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"user_hierarchy_operations","arguments":{"request":{"operation":"AddLevels","levelDefinitions":[{"tableName":"Date","hierarchyName":"Calendar","name":"Day","columnName":"Date","ordinal":2}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"user_hierarchy_operations","arguments":{"request":{"operation":"ReorderLevels","reorderLevelsDefinitions":[{"tableName":"Date","hierarchyName":"Calendar","levelNamesInOrder":["Year","Month","Day"]}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"user_hierarchy_operations","arguments":{"request":{"operation":"RenameLevels","levelRenameDefinitions":[{"tableName":"Date","hierarchyName":"Calendar","currentLevelName":"Day","newLevelName":"Date"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"user_hierarchy_operations","arguments":{"request":{"operation":"RemoveLevels","levelReferences":[{"tableName":"Date","hierarchyName":"Calendar","levelName":"Month"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"user_hierarchy_operations","arguments":{"request":{"operation":"ExportTMDL","references":[{"tableName":"Date","hierarchyName":"Calendar"}],"tmdlExportOptions":{"serializationOptions":{"includeChildren":true}}}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"user_hierarchy_operations","arguments":{"request":{"operation":"List","filter":{"tableNames":["Date"]}}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"user_hierarchy_operations","arguments":{"request":{"operation":"Get","references":[{"tableName":"Date","hierarchyName":"Calendar"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"user_hierarchy_operations","arguments":{"request":{"operation":"Create","definitions":[{"tableName":"Date","name":"Calendar","levels":[{"name":"Year","columnName":"Year"},{"name":"Month","columnName":"Month"}]}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"user_hierarchy_operations","arguments":{"request":{"operation":"AddLevels","levelDefinitions":[{"tableName":"Date","hierarchyName":"Calendar","name":"Day","columnName":"Date","ordinal":2}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"user_hierarchy_operations","arguments":{"request":{"operation":"ReorderLevels","reorderLevelsDefinitions":[{"tableName":"Date","hierarchyName":"Calendar","levelNamesInOrder":["Year","Month","Day"]}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"user_hierarchy_operations","arguments":{"request":{"operation":"RenameLevels","levelRenameDefinitions":[{"tableName":"Date","hierarchyName":"Calendar","currentLevelName":"Day","newLevelName":"Date"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"user_hierarchy_operations","arguments":{"request":{"operation":"RemoveLevels","levelReferences":[{"tableName":"Date","hierarchyName":"Calendar","levelName":"Month"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"user_hierarchy_operations","arguments":{"request":{"operation":"ExportTMDL","references":[{"tableName":"Date","hierarchyName":"Calendar"}],"tmdlExportOptions":{"serializationOptions":{"includeChildren":true}}}}}
 ```
 
 | `operation` | Required | Optional |

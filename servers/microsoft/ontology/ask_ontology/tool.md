@@ -1,7 +1,7 @@
 Answers a business question in plain language from the `context` Ontology's entities, rules and bound data, or writes a query for it. To see what the ontology models, use `list_ontology_entities` and `list_ontology_rules`.
 
 ```json
-{"mode":"call","server_id":"microsoft/ontology","tool":"ask_ontology","arguments":{"request":"What is the total revenue of stores in each region?"},"context":{"workspaceId":"<workspace id>","itemId":"<ontology id>"}}
+{"server_id":"microsoft/ontology","tool":"ask_ontology","arguments":{"request":"What is the total revenue of stores in each region?"},"context":{"workspaceId":"<workspace id>","itemId":"<ontology id>"}}
 ```
 
 Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Ontology'"}`: `itemId` is the ontology `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.

@@ -3,7 +3,7 @@ Sets a workspace's default OneLake storage tier: `Hot`, `Cool` or `Cold`. Read t
 Applies immediately to the whole workspace: Microsoft says files without their own tier move to the new tier. Get the person's agreement first.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"onelake_modify_default_tier","arguments":{"WorkspaceId":"<workspace id>","DefaultTier":"Cool"}}
+{"server_id":"microsoft/fabric-core","tool":"onelake_modify_default_tier","arguments":{"WorkspaceId":"<workspace id>","DefaultTier":"Cool"}}
 ```
 
 ## Parameters

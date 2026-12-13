@@ -3,7 +3,7 @@ Deletes one file of the `context` item through the Blob API; same result as `one
 The deletion is sent immediately and cannot be undone: get the person's agreement first.
 
 ```json
-{"mode":"call","server_id":"microsoft/onelake","tool":"onelake_blob_delete","arguments":{"path":"Files/raw/old.csv"},"context":{"workspaceId":"<workspace id>","itemId":"<item id>"}}
+{"server_id":"microsoft/onelake","tool":"onelake_blob_delete","arguments":{"path":"Files/raw/old.csv"},"context":{"workspaceId":"<workspace id>","itemId":"<item id>"}}
 ```
 
 Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Lakehouse' or Type eq 'Warehouse' or Type eq 'KQLDatabase'"}`: `itemId` is the item `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.

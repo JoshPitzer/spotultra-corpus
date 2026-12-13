@@ -1,8 +1,8 @@
 The ID (GUID) of the semantic model, or of a report: then the report's semantic model is returned.
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi","tool":"GetSemanticModelSchema","arguments":{"artifactId":"<semantic model id>"}}
-{"mode":"call","server_id":"microsoft/powerbi","tool":"GetSemanticModelSchema","arguments":{"artifactId":"<report id>"}}
+{"server_id":"microsoft/powerbi","tool":"GetSemanticModelSchema","arguments":{"artifactId":"<semantic model id>"}}
+{"server_id":"microsoft/powerbi","tool":"GetSemanticModelSchema","arguments":{"artifactId":"<report id>"}}
 ```
 
 - Find it: `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'SemanticModel'"}` gives the semantic model as `value[].id`; its workspace is `value[].hierarchy.workspace.id`.

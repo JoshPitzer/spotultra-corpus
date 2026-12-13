@@ -1,7 +1,7 @@
 Returns a file of the `context` item in the reply, text or binary. For text you only want to read, `onelake_read_file` is simpler; for files over 4 MB, `onelake_get_download_instructions`.
 
 ```json
-{"mode":"call","server_id":"microsoft/onelake","tool":"onelake_download_file","arguments":{"path":"Files/raw/sales.parquet"},"context":{"workspaceId":"<workspace id>","itemId":"<item id>"}}
+{"server_id":"microsoft/onelake","tool":"onelake_download_file","arguments":{"path":"Files/raw/sales.parquet"},"context":{"workspaceId":"<workspace id>","itemId":"<item id>"}}
 ```
 
 Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Lakehouse' or Type eq 'Warehouse' or Type eq 'KQLDatabase'"}`: `itemId` is the item `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.

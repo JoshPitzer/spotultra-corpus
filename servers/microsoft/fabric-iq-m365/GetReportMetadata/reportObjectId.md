@@ -1,7 +1,7 @@
 The report's GUID: in a report URL, the segment after `/reports/`.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-iq-m365","tool":"GetReportMetadata","arguments":{"reportObjectId":"<report id>"}}
+{"server_id":"microsoft/fabric-iq-m365","tool":"GetReportMetadata","arguments":{"reportObjectId":"<report id>"}}
 ```
 
 - Find it: `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Report'"}` gives the report as `value[].id`; its workspace is `value[].hierarchy.workspace.id`.

@@ -5,7 +5,7 @@ Put an expression into a group with `named_expression_operations` (`queryGroupNa
 Writes are saved to the model in the service immediately: get the person's agreement first. It works through a connection from `connection_operations` `ConnectFabric` (last used if `connectionName` is omitted).
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"query_group_operations","arguments":{"request":{"operation":"Create","definitions":[{"folder":"Parameters","description":"Report parameters"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"query_group_operations","arguments":{"request":{"operation":"Create","definitions":[{"folder":"Parameters","description":"Report parameters"}]}}}
 ```
 
 ## Parameters

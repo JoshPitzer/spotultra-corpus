@@ -1,8 +1,8 @@
 The query URI of a Kusto cluster to query instead of the `itemId` database's own. Give `databaseName` with it.
 
 ```json
-{"mode":"call","server_id":"microsoft/eventhouse","tool":"executeQuery","arguments":{"workspaceId":"<workspace id>","itemId":"<kql database id>","kqlQuery":"Sales | take 10","maxRecords":10,"clusterUrl":"https://<cluster>.kusto.fabric.microsoft.com","databaseName":"<database name>"}}
-{"mode":"call","server_id":"microsoft/eventhouse","tool":"executeQuery","arguments":{"workspaceId":"<workspace id>","itemId":"<kql database id>","kqlQuery":"StormEvents | take 10","maxRecords":10,"clusterUrl":"https://<cluster>.<region>.kusto.windows.net","databaseName":"<database name>"}}
+{"server_id":"microsoft/eventhouse","tool":"executeQuery","arguments":{"workspaceId":"<workspace id>","itemId":"<kql database id>","kqlQuery":"Sales | take 10","maxRecords":10,"clusterUrl":"https://<cluster>.kusto.fabric.microsoft.com","databaseName":"<database name>"}}
+{"server_id":"microsoft/eventhouse","tool":"executeQuery","arguments":{"workspaceId":"<workspace id>","itemId":"<kql database id>","kqlQuery":"StormEvents | take 10","maxRecords":10,"clusterUrl":"https://<cluster>.<region>.kusto.windows.net","databaseName":"<database name>"}}
 ```
 
 - Any reachable cluster works, Azure Data Explorer included; the query runs there.

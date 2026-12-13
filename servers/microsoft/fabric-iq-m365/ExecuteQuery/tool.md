@@ -1,7 +1,7 @@
 Runs up to 4 DAX queries against a semantic model and returns the rows. Use it to answer data questions, with names from `GetSemanticModelSchema` and filter values from `ValueSearch`. Same results as `microsoft/powerbi` `ExecuteQuery`; this one also returns `_meta.artifact_citation` (the model's name and link) and reports bad arguments as readable errors. Same tool and replies as `microsoft/fabric-iq` `ExecuteQuery`; use that server unless it is unavailable.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-iq-m365","tool":"ExecuteQuery","arguments":{"artifactId":"<semantic model id>","daxQueries":["EVALUATE SUMMARIZECOLUMNS('Sales'[Region], \"Total\", [Total Amount])"]}}
+{"server_id":"microsoft/fabric-iq-m365","tool":"ExecuteQuery","arguments":{"artifactId":"<semantic model id>","daxQueries":["EVALUATE SUMMARIZECOLUMNS('Sales'[Region], \"Total\", [Total Amount])"]}}
 ```
 
 ## Parameters

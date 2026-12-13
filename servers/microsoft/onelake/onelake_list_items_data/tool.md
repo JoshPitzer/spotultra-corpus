@@ -1,7 +1,7 @@
 Lists the top-level folders of the `context` item: the same reply as `onelake_list_files` without `path`. It lists no tables and no sizes; for tables use `onelake_get_namespace`.
 
 ```json
-{"mode":"call","server_id":"microsoft/onelake","tool":"onelake_list_items_data","arguments":{},"context":{"workspaceId":"<workspace id>","itemId":"<item id>"}}
+{"server_id":"microsoft/onelake","tool":"onelake_list_items_data","arguments":{},"context":{"workspaceId":"<workspace id>","itemId":"<item id>"}}
 ```
 
 Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Lakehouse' or Type eq 'Warehouse' or Type eq 'KQLDatabase'"}`: `itemId` is the item `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.

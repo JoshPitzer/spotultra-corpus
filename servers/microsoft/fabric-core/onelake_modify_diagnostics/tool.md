@@ -3,7 +3,7 @@ Turns OneLake diagnostic logging for a workspace on or off, and sets the lakehou
 Applies immediately; enabling writes logs into the destination lakehouse. Get the person's agreement first.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"onelake_modify_diagnostics","arguments":{"WorkspaceId":"<workspace id>","Details":{"status":"Enabled","destination":{"type":"Lakehouse","lakehouse":{"referenceType":"ById","workspaceId":"<workspace id>","itemId":"<lakehouse id>"}}}}}
+{"server_id":"microsoft/fabric-core","tool":"onelake_modify_diagnostics","arguments":{"WorkspaceId":"<workspace id>","Details":{"status":"Enabled","destination":{"type":"Lakehouse","lakehouse":{"referenceType":"ById","workspaceId":"<workspace id>","itemId":"<lakehouse id>"}}}}}
 ```
 
 ## Parameters

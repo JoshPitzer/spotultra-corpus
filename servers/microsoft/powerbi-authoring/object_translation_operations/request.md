@@ -1,12 +1,12 @@
 The operation to run and its fields. Item fields are lists, even for one item. Each item names the culture, the object and the property.
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"object_translation_operations","arguments":{"request":{"operation":"List","filter":{"cultureName":"de-DE"}}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"object_translation_operations","arguments":{"request":{"operation":"Create","definitions":[{"cultureName":"fr-FR","objectType":"Table","tableName":"Sales","property":"Caption","value":"Ventes"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"object_translation_operations","arguments":{"request":{"operation":"Create","definitions":[{"cultureName":"de-DE","createCultureIfNotExists":true,"objectType":"Measure","tableName":"Sales","measureName":"Total Amount","property":"Caption","value":"Gesamtbetrag"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"object_translation_operations","arguments":{"request":{"operation":"Update","definitions":[{"cultureName":"fr-FR","objectType":"Table","tableName":"Sales","property":"Description","value":"Table des ventes"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"object_translation_operations","arguments":{"request":{"operation":"Get","references":[{"cultureName":"fr-FR","objectType":"Table","tableName":"Sales","property":"Caption"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"object_translation_operations","arguments":{"request":{"operation":"Delete","references":[{"cultureName":"fr-FR","objectType":"Table","tableName":"Sales","property":"Caption"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"object_translation_operations","arguments":{"request":{"operation":"List","filter":{"cultureName":"de-DE"}}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"object_translation_operations","arguments":{"request":{"operation":"Create","definitions":[{"cultureName":"fr-FR","objectType":"Table","tableName":"Sales","property":"Caption","value":"Ventes"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"object_translation_operations","arguments":{"request":{"operation":"Create","definitions":[{"cultureName":"de-DE","createCultureIfNotExists":true,"objectType":"Measure","tableName":"Sales","measureName":"Total Amount","property":"Caption","value":"Gesamtbetrag"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"object_translation_operations","arguments":{"request":{"operation":"Update","definitions":[{"cultureName":"fr-FR","objectType":"Table","tableName":"Sales","property":"Description","value":"Table des ventes"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"object_translation_operations","arguments":{"request":{"operation":"Get","references":[{"cultureName":"fr-FR","objectType":"Table","tableName":"Sales","property":"Caption"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"object_translation_operations","arguments":{"request":{"operation":"Delete","references":[{"cultureName":"fr-FR","objectType":"Table","tableName":"Sales","property":"Caption"}]}}}
 ```
 
 | `operation` | Required | Optional |

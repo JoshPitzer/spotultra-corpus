@@ -3,7 +3,7 @@ Renames an item or changes its description; returns the updated record. To chang
 Writes are sent immediately: get the person's agreement first.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"update_item","arguments":{"WorkspaceId":"<workspace id>","ItemId":"<item id>","Details":{"displayName":"Sales v2"}}}
+{"server_id":"microsoft/fabric-core","tool":"update_item","arguments":{"WorkspaceId":"<workspace id>","ItemId":"<item id>","Details":{"displayName":"Sales v2"}}}
 ```
 
 ## Parameters

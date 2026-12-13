@@ -3,7 +3,7 @@ Deletes a workspace and everything in it.
 Irreversible through this server and destructive: get the person's explicit agreement, naming the workspace, first. Check the contents with `list_items` before asking.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"delete_workspace","arguments":{"WorkspaceId":"<workspace id>"}}
+{"server_id":"microsoft/fabric-core","tool":"delete_workspace","arguments":{"WorkspaceId":"<workspace id>"}}
 ```
 
 ## Parameters

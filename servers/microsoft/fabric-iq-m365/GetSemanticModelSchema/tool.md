@@ -1,7 +1,7 @@
 Returns a semantic model's tables, columns, measures (with descriptions, types, display folders and format strings) and active relationships. Use it before writing DAX for `ExecuteQuery`; to see which fields a report shows use `GetReportMetadata`. Unlike `microsoft/powerbi` `GetSemanticModelSchema`, which ignores `queries` and always returns the whole schema, it can return only the parts you ask for. Same tool and replies as `microsoft/fabric-iq` `GetSemanticModelSchema`; use that server unless it is unavailable.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-iq-m365","tool":"GetSemanticModelSchema","arguments":{"artifactId":"<semantic model id>"}}
+{"server_id":"microsoft/fabric-iq-m365","tool":"GetSemanticModelSchema","arguments":{"artifactId":"<semantic model id>"}}
 ```
 
 ## Parameters

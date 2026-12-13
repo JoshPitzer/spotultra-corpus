@@ -1,7 +1,7 @@
 Tells whether a GUID or Power BI URL is a semantic model or a report, gives its workspace and the tool to call next. Use it for an ID or link of unknown type; with a known report or model ID, call `GetReportMetadata` or `GetSemanticModelSchema` directly. `microsoft/fabric-iq-m365` offers the same tool with the same replies.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-iq","tool":"ResolveFabricItem","arguments":{"fabricItemId":"<item id>"}}
+{"server_id":"microsoft/fabric-iq","tool":"ResolveFabricItem","arguments":{"fabricItemId":"<item id>"}}
 ```
 
 ## Parameters

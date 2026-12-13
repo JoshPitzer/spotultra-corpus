@@ -3,7 +3,7 @@ Removes an action from the agent.
 Saved immediately: get the person's agreement first.
 
 ```json
-{"mode":"call","server_id":"microsoft/operations-agent-configure","tool":"remove_agent_action","arguments":{"actionId":"<action id>"},"context":{"workspaceId":"<workspace id>","itemId":"<operations agent id>"}}
+{"server_id":"microsoft/operations-agent-configure","tool":"remove_agent_action","arguments":{"actionId":"<action id>"},"context":{"workspaceId":"<workspace id>","itemId":"<operations agent id>"}}
 ```
 
 Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'OperationsAgent'"}`: `itemId` is the Operations Agent `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.

@@ -3,7 +3,7 @@ Writes a DAX query from a plain-language question using Copilot. It does not run
 Needs the model on a paid capacity (worked on F2); on a trial capacity every call is refused (see below), so write the DAX yourself from `GetSemanticModelSchema` and run it with `ExecuteQuery`.
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi","tool":"GenerateQuery","arguments":{"artifactId":"<semantic model id>","userInput":"Total amount by region","schemaSelection":{"tables":[{"name":"Sales","columns":["Region"],"measures":["Total Amount"]}]}}}
+{"server_id":"microsoft/powerbi","tool":"GenerateQuery","arguments":{"artifactId":"<semantic model id>","userInput":"Total amount by region","schemaSelection":{"tables":[{"name":"Sales","columns":["Region"],"measures":["Total Amount"]}]}}}
 ```
 
 ## Parameters

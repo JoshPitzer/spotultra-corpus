@@ -3,7 +3,7 @@ Creates a folder in a workspace, at the root or inside another folder; returns `
 Writes are sent immediately: get the person's agreement first.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"create_folder","arguments":{"WorkspaceId":"<workspace id>","Details":{"displayName":"Finance"}}}
+{"server_id":"microsoft/fabric-core","tool":"create_folder","arguments":{"WorkspaceId":"<workspace id>","Details":{"displayName":"Finance"}}}
 ```
 
 ## Parameters

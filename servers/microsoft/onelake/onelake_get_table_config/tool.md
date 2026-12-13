@@ -1,7 +1,7 @@
 Returns one Delta table's columns (name, type, position, nullable), storage location, table id, version and Delta configuration. To find table names first, use `onelake_get_namespace`.
 
 ```json
-{"mode":"call","server_id":"microsoft/onelake","tool":"onelake_get_table_config","arguments":{"tableName":"sales"},"context":{"workspaceId":"<workspace id>","itemId":"<item id>"}}
+{"server_id":"microsoft/onelake","tool":"onelake_get_table_config","arguments":{"tableName":"sales"},"context":{"workspaceId":"<workspace id>","itemId":"<item id>"}}
 ```
 
 Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Lakehouse' or Type eq 'Warehouse' or Type eq 'KQLDatabase'"}`: `itemId` is the item `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.

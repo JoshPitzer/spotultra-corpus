@@ -1,13 +1,13 @@
 The operation to run and its fields. Item fields are lists, even for one item.
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"named_expression_operations","arguments":{"request":{"operation":"List"}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"named_expression_operations","arguments":{"request":{"operation":"Get","references":[{"name":"Region"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"named_expression_operations","arguments":{"request":{"operation":"Create","definitions":[{"name":"Base","kind":"M","expression":"let Source = 1 in Source","queryGroupName":"Shared"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"named_expression_operations","arguments":{"request":{"operation":"CreateParameter","definitions":[{"name":"Region","kind":"M","expression":"East"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"named_expression_operations","arguments":{"request":{"operation":"UpdateParameter","definitions":[{"name":"Region","kind":"M","expression":"West"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"named_expression_operations","arguments":{"request":{"operation":"Rename","renameDefinitions":[{"currentName":"Base","newName":"Base Query"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"named_expression_operations","arguments":{"request":{"operation":"Delete","references":[{"name":"Base Query"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"named_expression_operations","arguments":{"request":{"operation":"List"}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"named_expression_operations","arguments":{"request":{"operation":"Get","references":[{"name":"Region"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"named_expression_operations","arguments":{"request":{"operation":"Create","definitions":[{"name":"Base","kind":"M","expression":"let Source = 1 in Source","queryGroupName":"Shared"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"named_expression_operations","arguments":{"request":{"operation":"CreateParameter","definitions":[{"name":"Region","kind":"M","expression":"East"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"named_expression_operations","arguments":{"request":{"operation":"UpdateParameter","definitions":[{"name":"Region","kind":"M","expression":"West"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"named_expression_operations","arguments":{"request":{"operation":"Rename","renameDefinitions":[{"currentName":"Base","newName":"Base Query"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"named_expression_operations","arguments":{"request":{"operation":"Delete","references":[{"name":"Base Query"}]}}}
 ```
 
 | `operation` | Required | Optional |

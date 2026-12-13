@@ -1,8 +1,8 @@
 Returns only rules that reference at least one of these entities. Omit for all rules.
 
 ```json
-{"mode":"call","server_id":"microsoft/ontology","tool":"list_ontology_rules","arguments":{"entityNames":["Store"]},"context":{"workspaceId":"<workspace id>","itemId":"<ontology id>"}}
-{"mode":"call","server_id":"microsoft/ontology","tool":"list_ontology_rules","arguments":{"entityNames":["Store","plant#Technician"]},"context":{"workspaceId":"<workspace id>","itemId":"<ontology id>"}}
+{"server_id":"microsoft/ontology","tool":"list_ontology_rules","arguments":{"entityNames":["Store"]},"context":{"workspaceId":"<workspace id>","itemId":"<ontology id>"}}
+{"server_id":"microsoft/ontology","tool":"list_ontology_rules","arguments":{"entityNames":["Store","plant#Technician"]},"context":{"workspaceId":"<workspace id>","itemId":"<ontology id>"}}
 ```
 
 - 1–100 non-empty names; matching ignores case.

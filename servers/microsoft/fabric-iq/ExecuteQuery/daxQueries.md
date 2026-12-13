@@ -1,9 +1,9 @@
 The DAX queries, 1–4. Each runs on its own and returns its own reply entry.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-iq","tool":"ExecuteQuery","arguments":{"artifactId":"<semantic model id>","daxQueries":["EVALUATE SUMMARIZECOLUMNS('Sales'[Region], \"Total\", [Total Amount])"]}}
-{"mode":"call","server_id":"microsoft/fabric-iq","tool":"ExecuteQuery","arguments":{"artifactId":"<semantic model id>","daxQueries":["DEFINE MEASURE 'Sales'[Double] = [Total Amount] * 2 EVALUATE ROW(\"Double\", [Double])"]}}
-{"mode":"call","server_id":"microsoft/fabric-iq","tool":"ExecuteQuery","arguments":{"artifactId":"<semantic model id>","daxQueries":["EVALUATE ROW(\"Total\", [Total Amount])","EVALUATE 'Sales'"]}}
+{"server_id":"microsoft/fabric-iq","tool":"ExecuteQuery","arguments":{"artifactId":"<semantic model id>","daxQueries":["EVALUATE SUMMARIZECOLUMNS('Sales'[Region], \"Total\", [Total Amount])"]}}
+{"server_id":"microsoft/fabric-iq","tool":"ExecuteQuery","arguments":{"artifactId":"<semantic model id>","daxQueries":["DEFINE MEASURE 'Sales'[Double] = [Total Amount] * 2 EVALUATE ROW(\"Double\", [Double])"]}}
+{"server_id":"microsoft/fabric-iq","tool":"ExecuteQuery","arguments":{"artifactId":"<semantic model id>","daxQueries":["EVALUATE ROW(\"Total\", [Total Amount])","EVALUATE 'Sales'"]}}
 ```
 
 - `DEFINE MEASURE` works for that query only; the model is not changed.

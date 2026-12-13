@@ -1,7 +1,7 @@
 The database to query on `clusterUrl`. Only together with `clusterUrl`.
 
 ```json
-{"mode":"call","server_id":"microsoft/eventhouse","tool":"executeQuery","arguments":{"workspaceId":"<workspace id>","itemId":"<kql database id>","kqlQuery":"Sales | take 10","maxRecords":10,"clusterUrl":"https://<cluster>.kusto.fabric.microsoft.com","databaseName":"<database name>"}}
+{"server_id":"microsoft/eventhouse","tool":"executeQuery","arguments":{"workspaceId":"<workspace id>","itemId":"<kql database id>","kqlQuery":"Sales | take 10","maxRecords":10,"clusterUrl":"https://<cluster>.kusto.fabric.microsoft.com","databaseName":"<database name>"}}
 ```
 
 - A Fabric KQL database's display name works.

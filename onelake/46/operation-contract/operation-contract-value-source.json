@@ -488,8 +488,54 @@
         "named": "onelake-item-path",
         "evidence": "The remaining relative path within that item; content is addressed beneath a Fabric-managed folder's subtree (e.g. .../Files/..., .../Tables/...) or within a user-created folder."
       },
+      "lookup": {
+        "source": {
+          "operation": "onelake/72",
+          "collection": "/{workspaceGUID}",
+          "scope": "caller",
+          "records": "response:paths[]",
+          "identity": "response:paths[].name",
+          "name": "response:paths[].name",
+          "match_on": [
+            "response:paths[].name",
+            "response:paths[].lastModified",
+            "response:paths[].owner",
+            "response:paths[].group",
+            "response:paths[].permissions",
+            "response:paths[].EncryptionScope",
+            "response:paths[].creationTime",
+            "response:paths[].expiryTime",
+            "response:paths[].EncryptionContext"
+          ],
+          "paging": {
+            "by": "continuation",
+            "token": "header:x-ms-continuation",
+            "token_query_parameter": "continuation"
+          },
+          "context": [
+            {
+              "input": "path_parameters:workspaceGUID",
+              "from": "path_parameters:workspaceGUID"
+            },
+            {
+              "input": "query_parameters:directory",
+              "from": "path_parameters:itemGUID",
+              "suffix": "/Files"
+            },
+            {
+              "input": "query_parameters:recursive",
+              "value": true
+            }
+          ],
+          "identity_part": {
+            "member": "response:paths[].name",
+            "path_from": 1,
+            "match_tail": true
+          }
+        }
+      },
       "basis": "ruling:C-ONELAKE-PATH",
-      "reason": "The path names an existing OneLake file or directory. No corpus operation lists OneLake paths, so no list can confirm it; the person states the path exactly, and it is never composed or guessed."
+      "reason": "The path names an existing OneLake file or directory, which the person may state exactly; it is never composed or guessed. Read-only live reads of onelake/72 (FileSystem_ListPaths) on 2026-12-13 returned, for directory <item-id>/Files, paths named <item-id>/Files/<path>: the item's id, then the path within the item, with no workspace and no item name; with recursive true every file and folder under Files was returned at any depth, in one page of 1297 paths. A directory naming the item by its name was refused with 400 FriendlyNameSupportDisabled, so the item is given by its id. Reading the item's root recursively also walks every table's _delta_log under Tables, so the read is scoped to Files. onelake/72's path ends in the workspace, its file system, which is the record the listed paths are read inside (resource filesystem), not one record read by its id. A file or folder under Files can therefore be looked up in that list and sent as its name from the second segment on (identity_part path_from 1), which is the path within the item; a location under Tables is not listed this way and stays stated."
     },
     {
       "member": "query_parameters:action",

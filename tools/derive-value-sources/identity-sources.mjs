@@ -123,6 +123,12 @@ export function pagingOf(contract, records) {
   }
   const paging = offsetPaging(contract);
   if (paging) return paging;
+  const query = new Set((contract[PARAMETERS.query]?.members ?? []).map((member) => member.name));
+  for (const variant of successVariants(contract)) {
+    const headers = new Set((variant.headers?.members ?? []).map((header) => header.name.toLowerCase()));
+    const pair = (CONFIG.pagination.header_continuation ?? []).find((row) => headers.has(row.header) && query.has(row.query));
+    if (pair) return { by: publishedLabel("paging", "continuation"), token: `header:${pair.header}`, token_query_parameter: pair.query };
+  }
   for (const variant of successVariants(contract)) {
     const next = (variant.members ?? []).find((m) => nextTokens.includes(m.name));
     if (next) return { by: publishedLabel("paging", "first-page-only"), next: `${RESPONSE}${next.name}` };

@@ -3,7 +3,7 @@ Creates several shortcuts in one item as a long-running operation, each with its
 Writes are sent immediately: get the person's agreement first.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"onelake_create_shortcuts_in_bulk","arguments":{"WorkspaceId":"<workspace id>","ItemId":"<lakehouse id>","Details":{"createShortcutRequests":[{"name":"Sales","path":"Files","target":{"oneLake":{"workspaceId":"<workspace id>","itemId":"<target item id>","path":"Tables"}}},{"name":"Orders","path":"Files","target":{"oneLake":{"workspaceId":"<workspace id>","itemId":"<target item id>","path":"Files/orders"}}}]}}}
+{"server_id":"microsoft/fabric-core","tool":"onelake_create_shortcuts_in_bulk","arguments":{"WorkspaceId":"<workspace id>","ItemId":"<lakehouse id>","Details":{"createShortcutRequests":[{"name":"Sales","path":"Files","target":{"oneLake":{"workspaceId":"<workspace id>","itemId":"<target item id>","path":"Tables"}}},{"name":"Orders","path":"Files","target":{"oneLake":{"workspaceId":"<workspace id>","itemId":"<target item id>","path":"Files/orders"}}}]}}}
 ```
 
 ## Parameters
@@ -27,6 +27,6 @@ Required: `WorkspaceId`, `ItemId`, `Details`.
 | `OneLakeBadWebRequest` naming `createShortcutRequests[<n>]` | Nothing created: fix that request. |
 
 ```json
-{"mode":"call","server_id":"spotultra/api-operations","tool":"operation_call","arguments":{"id":"fabric/91","input":{"path:operationId":"<x-ms-operation-id>"}}}
-{"mode":"call","server_id":"spotultra/api-operations","tool":"operation_call","arguments":{"id":"fabric/92","input":{"path:operationId":"<x-ms-operation-id>"}}}
+{"server_id":"spotultra/api-operations","tool":"operation_call","arguments":{"id":"fabric/91","input":{"path:operationId":"<x-ms-operation-id>"}}}
+{"server_id":"spotultra/api-operations","tool":"operation_call","arguments":{"id":"fabric/92","input":{"path:operationId":"<x-ms-operation-id>"}}}
 ```

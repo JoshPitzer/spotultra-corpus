@@ -1,7 +1,7 @@
 Returns a report's pages, its visuals with the columns, measures, filters and sorts each one uses, text boxes, and its workspace and semantic model. Use it to see how a report frames the data before writing DAX; for the model's full tables and measures use `GetSemanticModelSchema`. Unlike `microsoft/powerbi` `GetReportMetadata`, which ignores `queries` and always returns the whole report, it can return only the parts you ask for. `microsoft/fabric-iq-m365` offers the same tool with the same replies.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-iq","tool":"GetReportMetadata","arguments":{"reportObjectId":"<report id>"}}
+{"server_id":"microsoft/fabric-iq","tool":"GetReportMetadata","arguments":{"reportObjectId":"<report id>"}}
 ```
 
 ## Parameters

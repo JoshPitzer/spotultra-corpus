@@ -1,7 +1,7 @@
 Names the rule to start.
 
 ```json
-{"mode":"call","server_id":"microsoft/activator","tool":"start_rule","arguments":{"startRuleParams":{"artifactId":"<activator id>","ruleId":"<rule id>"}},"context":{"workspaceId":"<workspace id>","itemId":"<activator id>"}}
+{"server_id":"microsoft/activator","tool":"start_rule","arguments":{"startRuleParams":{"artifactId":"<activator id>","ruleId":"<rule id>"}},"context":{"workspaceId":"<workspace id>","itemId":"<activator id>"}}
 ```
 
 - `artifactId`: required; the same id as `context` `itemId`.

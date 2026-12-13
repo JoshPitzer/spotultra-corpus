@@ -3,7 +3,7 @@ Renames a workspace or changes its description; returns the updated record.
 Writes are sent immediately: get the person's agreement first.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"update_workspace","arguments":{"WorkspaceId":"<workspace id>","Details":{"displayName":"Sales Analytics v2"}}}
+{"server_id":"microsoft/fabric-core","tool":"update_workspace","arguments":{"WorkspaceId":"<workspace id>","Details":{"displayName":"Sales Analytics v2"}}}
 ```
 
 ## Parameters

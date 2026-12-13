@@ -3,7 +3,7 @@ Moves one or more items into a folder, or to the workspace root, in one call; re
 Writes are sent immediately: get the person's agreement first.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"bulk_move_items","arguments":{"WorkspaceId":"<workspace id>","Details":{"items":["<item id>","<item id>"],"targetFolderId":"<folder id>"}}}
+{"server_id":"microsoft/fabric-core","tool":"bulk_move_items","arguments":{"WorkspaceId":"<workspace id>","Details":{"items":["<item id>","<item id>"],"targetFolderId":"<folder id>"}}}
 ```
 
 ## Parameters

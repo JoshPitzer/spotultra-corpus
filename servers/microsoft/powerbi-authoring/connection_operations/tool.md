@@ -3,7 +3,7 @@ Opens, lists and closes connections to semantic models in Fabric workspaces. Eve
 Other tools take `connectionName`; without it they use the last connection used. The gateway can close its upstream session when idle or busy, which drops every connection: then connect again.
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"connection_operations","arguments":{"request":{"operation":"ConnectFabric","workspaceId":"<workspace id>","semanticModelId":"<semantic model id>"}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"connection_operations","arguments":{"request":{"operation":"ConnectFabric","workspaceId":"<workspace id>","semanticModelId":"<semantic model id>"}}}
 ```
 
 ## Parameters

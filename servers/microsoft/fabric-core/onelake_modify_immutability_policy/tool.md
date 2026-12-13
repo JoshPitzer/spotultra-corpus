@@ -3,7 +3,7 @@ Creates or updates a workspace's OneLake immutability policy: a retention lock t
 Treat it as irreversible: call it only with the person's explicit agreement to the scope and exact days.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"onelake_modify_immutability_policy","arguments":{"WorkspaceId":"<workspace id>","Details":{"scope":"DiagnosticLogs","retentionDays":30}}}
+{"server_id":"microsoft/fabric-core","tool":"onelake_modify_immutability_policy","arguments":{"WorkspaceId":"<workspace id>","Details":{"scope":"DiagnosticLogs","retentionDays":30}}}
 ```
 
 ## Parameters

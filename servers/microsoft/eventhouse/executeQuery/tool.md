@@ -3,7 +3,7 @@ Runs a KQL query on a KQL database and returns JSON tables; the rows are in the 
 Read-only: management commands other than `.show` are refused, so nothing can be created, ingested or changed here.
 
 ```json
-{"mode":"call","server_id":"microsoft/eventhouse","tool":"executeQuery","arguments":{"workspaceId":"<workspace id>","itemId":"<kql database id>","kqlQuery":"Sales | summarize Total=sum(Amount) by Region","maxRecords":25}}
+{"server_id":"microsoft/eventhouse","tool":"executeQuery","arguments":{"workspaceId":"<workspace id>","itemId":"<kql database id>","kqlQuery":"Sales | summarize Total=sum(Amount) by Region","maxRecords":25}}
 ```
 
 ## Parameters

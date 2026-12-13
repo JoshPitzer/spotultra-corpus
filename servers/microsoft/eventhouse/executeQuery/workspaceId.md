@@ -1,7 +1,7 @@
 The GUID of the workspace that holds the KQL database `itemId`.
 
 ```json
-{"mode":"call","server_id":"microsoft/eventhouse","tool":"executeQuery","arguments":{"workspaceId":"<workspace id>","itemId":"<kql database id>","kqlQuery":"Sales | take 10","maxRecords":10}}
+{"server_id":"microsoft/eventhouse","tool":"executeQuery","arguments":{"workspaceId":"<workspace id>","itemId":"<kql database id>","kqlQuery":"Sales | take 10","maxRecords":10}}
 ```
 
 - Find it: the item's `value[].hierarchy.workspace.id` in the `search_catalog` reply that gave `itemId` (see `itemId`), or `microsoft/fabric-core` `list_workspaces`.

@@ -594,7 +594,30 @@
           }
         ]
       },
-      "basis": "rule:path-collection-list"
+      "basis": "rule:path-collection-list",
+      "records": {
+        "excludes": [
+          {
+            "member": "response:value[].type",
+            "values": [
+              "Dashboard",
+              "PaginatedReport",
+              "Report",
+              "SemanticModel",
+              "Plan",
+              "CustomStreamConnector",
+              "GraphQuerySet",
+              "Map",
+              "Notebook",
+              "UserDataFunction",
+              "DeploymentPlan",
+              "SQLEndpoint"
+            ]
+          }
+        ],
+        "basis": "ruling:RR-FABRIC-379-SHORTCUT-ITEM-TYPES",
+        "reason": "A shortcut lives in an item's Files or Tables folder. Live testing of creating one (fabric/378) answered 404 EntityNotFound, \"Item '<id>' is not found in workspace\", for both folders on the Power BI types (Dashboard, PaginatedReport, Report, SemanticModel); 400 BadRequest, \"Request not allowed for the folder 'Files' under '<type>' item as per the policy\", on Files for Plan, GraphQuerySet, Map, Notebook, UserDataFunction and DeploymentPlan, and \"PUT call is not allowed on Files path\" for CustomStreamConnector. Their Tables folder is refused too: 400 for Plan's Tables (\"PUT call is not allowed on Tables path\") and CustomStreamConnector's Tables (\"Request not allowed for the folder 'Tables' under '<type>' item as per the policy\"), and 400 OperationNotAllowedOnThePath, \"Request not allowed for the folder 'Tables' under '<type>' artifact as per the policy\", on OneLake's Tables path for the other five (see RR-ONELAKE-TABLES-64-ITEM-TYPES). No shortcut can exist on items of these types, so they are not records this operation takes. The item list (fabric/343) also returns a lakehouse's SQL analytics endpoint as an item of its own, of type SQLEndpoint and with the lakehouse's name, so a destination named as the lakehouse fits both. Microsoft's OneLake shortcuts page gives lakehouses and KQL databases as the items shortcuts are created in (https://learn.microsoft.com/fabric/onelake/onelake-shortcuts#where-can-i-create-shortcuts, read on 2026-12-13), and the endpoint is neither, so it is not a record this operation takes either."
+      }
     },
     {
       "member": "query_parameters:shortcutConflictPolicy",
@@ -630,7 +653,53 @@
       "member": "body:createShortcutRequests[].path",
       "required": true,
       "kind": "person",
-      "basis": "rule:free-value",
+      "default": {
+        "when": {
+          "member": "body:createShortcutRequests[].target.oneLake.path",
+          "resolved_by": "onelake/64"
+        },
+        "record": {
+          "source": {
+            "operation": "fabric/410",
+            "collection": "/v1/workspaces/{workspaceId}/lakehouses",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName",
+              "response:value[].properties.oneLakeTablesPath",
+              "response:value[].properties.oneLakeFilesPath",
+              "response:value[].properties.defaultSchema"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          "identity_from": "path_parameters:itemId"
+        },
+        "parts": [
+          {
+            "literal": "Tables"
+          },
+          {
+            "field": "response:value[].properties.defaultSchema",
+            "optional": true
+          }
+        ],
+        "separator": "/"
+      },
+      "basis": "ruling:M-SHORTCUT-CREATION-FOLDER-BULK",
+      "reason": "The value is the folder of the destination item in which the shortcut is created, written as a path from the item's root (the spec copy: \"the full path where the shortcut is created, including either \\\"Files\\\" or \\\"Tables\\\"\"). The person may state any folder, under Files or Tables. It is not an existing table, so the tables list (onelake/64) does not give it, and the schemas list (onelake/62) cannot tell the two table layouts apart: its records carry no location, and read-only live reads on 2026-12-13 returned the schema dbo for a lakehouse without schemas as for one with them. The read-only live reads recorded under M-EXISTING-ONELAKE-TABLE-PATH found a lakehouse's tables directly under Tables when it has no schemas and under Tables/<schema> when it has them, so a table shortcut placed beside the item's tables is created in Tables or in Tables/<schema>. The destination lakehouse itself tells the two apart: its defaultSchema \"is returned only for schema enabled lakehouse\" (the Lakehouse spec copy, lakehouse.LakehouseProperties), and the lakehouses list of the destination workspace (fabric/410) carries it for each lakehouse. Read-only live reads of fabric/410 and fabric/413 on 2026-12-13 returned defaultSchema dbo for every lakehouse with schemas, and no defaultSchema key for the lakehouses without them. Each element of createShortcutRequests is one shortcut in the same destination item, so where an element's target was resolved as a table of the tables list, and the person states no folder, that element's default is Tables followed by the destination lakehouse's defaultSchema when it has one, and Tables alone when it has none; the destination is the record of fabric/410 whose id is the request's itemId. A destination that is not a lakehouse has no record there, so no default is filled and the person is asked. A shortcut into another schema, or under Files, is stated by the person.",
       "form": {
         "evidence": "A string representing the full path where the shortcut is created, including either \"Files\" or \"Tables\".",
         "named": "onelake-item-path"
@@ -1088,6 +1157,24 @@
       "many": {
         "element": "each createShortcutRequests[] element's target.oneLake.itemId",
         "fill": "either"
+      },
+      "records": {
+        "requires": [
+          {
+            "member": "response:value[].type",
+            "values": [
+              "KQLDatabase",
+              "Lakehouse",
+              "MirroredAzureDatabricksCatalog",
+              "MirroredDatabase",
+              "SemanticModel",
+              "SQLDatabase",
+              "Warehouse"
+            ]
+          }
+        ],
+        "basis": "ruling:RR-FABRIC-379-SHORTCUT-TARGET-TYPES",
+        "reason": "The value is the OneLake item a shortcut points to. The spec copy describes it: \"The ID of the target in OneLake. The target can be an item of Lakehouse, KQLDatabase, or Warehouse.\" Microsoft's OneLake shortcuts page lists the internal items a shortcut may reference as KQL databases, lakehouses, mirrored Azure Databricks catalogs, mirrored databases, semantic models, SQL databases and warehouses (https://learn.microsoft.com/fabric/onelake/onelake-shortcuts#types-of-shortcuts, read on 2026-12-13). The records this input takes are items of those types, the two sources together, so no documented target is left out. The item list (fabric/343) also returns other types, among them a lakehouse's SQL analytics endpoint (SQLEndpoint) under the lakehouse's own name, which neither source gives as a target."
       }
     },
     {
@@ -1128,8 +1215,108 @@
       "required": false,
       "kind": "person",
       "existing": "onelake-path",
-      "basis": "ruling:M-EXISTING-ONELAKE-PATH",
-      "reason": "The value names an existing OneLake file, folder or table location. No corpus operation lists OneLake paths, so no list can confirm it; the person states it exactly, and it is never composed or guessed.",
+      "lookup": {
+        "any_of": [
+          {
+            "operation": "onelake/64",
+            "collection": "/delta/{workspace}/{item}/api/2.1/unity-catalog/tables",
+            "scope": "caller",
+            "records": "response:tables[]",
+            "identity": "response:tables[].name",
+            "name": "response:tables[].name",
+            "match_on": [
+              "response:tables[].name",
+              "response:tables[].catalog_name",
+              "response:tables[].schema_name",
+              "response:tables[].table_type",
+              "response:tables[].storage_location",
+              "response:tables[].owner",
+              "response:tables[].created_by",
+              "response:tables[].updated_by"
+            ],
+            "paging": {
+              "by": "first-page-only",
+              "next": "response:next_page_token"
+            },
+            "context": [
+              {
+                "input": "path_parameters:workspace",
+                "from": "body:createShortcutRequests[].target.oneLake.workspaceId",
+                "when_absent": "branch-required"
+              },
+              {
+                "input": "path_parameters:item",
+                "from": "body:createShortcutRequests[].target.oneLake.itemId",
+                "when_absent": "branch-required"
+              },
+              {
+                "input": "query_parameters:catalog_name",
+                "from": "body:createShortcutRequests[].target.oneLake.itemId",
+                "when_absent": "branch-required"
+              },
+              {
+                "input": "query_parameters:schema_name",
+                "from_match": "response:tables[].schema_name",
+                "when_absent": "search-each",
+                "first_value": "dbo"
+              }
+            ],
+            "identity_part": {
+              "member": "response:tables[].storage_location",
+              "url_path_from": 2,
+              "url_scheme": "https"
+            }
+          },
+          {
+            "operation": "onelake/72",
+            "collection": "/{workspaceGUID}",
+            "scope": "caller",
+            "records": "response:paths[]",
+            "identity": "response:paths[].name",
+            "name": "response:paths[].name",
+            "match_on": [
+              "response:paths[].name",
+              "response:paths[].lastModified",
+              "response:paths[].owner",
+              "response:paths[].group",
+              "response:paths[].permissions",
+              "response:paths[].EncryptionScope",
+              "response:paths[].creationTime",
+              "response:paths[].expiryTime",
+              "response:paths[].EncryptionContext"
+            ],
+            "paging": {
+              "by": "continuation",
+              "token": "header:x-ms-continuation",
+              "token_query_parameter": "continuation"
+            },
+            "context": [
+              {
+                "input": "path_parameters:workspaceGUID",
+                "from": "body:createShortcutRequests[].target.oneLake.workspaceId",
+                "when_absent": "branch-required"
+              },
+              {
+                "input": "query_parameters:directory",
+                "from": "body:createShortcutRequests[].target.oneLake.itemId",
+                "suffix": "/Files",
+                "when_absent": "branch-required"
+              },
+              {
+                "input": "query_parameters:recursive",
+                "value": true
+              }
+            ],
+            "identity_part": {
+              "member": "response:paths[].name",
+              "path_from": 1,
+              "match_tail": true
+            }
+          }
+        ]
+      },
+      "basis": "ruling:M-EXISTING-ONELAKE-TABLE-PATH-BULK",
+      "reason": "The value names an existing OneLake location that a shortcut points to: a folder or file under Files/, or a table under Tables/ (the spec copy's example is \"Tables/myTablesFolder/someTableSubFolder\"). The person may state the value exactly; it is never composed or guessed. A location may instead be looked up in one of two lists. A table location: the tables list of the target workspace and item (onelake/64, OneLakeDelta_ListTables) returns each table's storage_location, the table's OneLake URL https://onelake.dfs.fabric.microsoft.com/<workspace-id>/<item-id>/<path>, whose path after the workspace and item segments is the table's location in the item. Read-only live reads of onelake/64 on 2026-12-12 returned Tables/dbo/<table> after the item segment for a lakehouse with schemas, and Tables/<table> for a lakehouse without schemas, although onelake/64 reported schema_name dbo for both; a location composed from schema_name and name would therefore be wrong for a lakehouse without schemas, so the value sent is storage_location's path from its third segment on (identity_part, url_path_from 2, scheme https). onelake/64 is read with the item's id as catalog_name, the form ruling M-DELTA-CATALOG-ITEM-ID uses, which the same live reads answered with the same tables as the item's name with its type. onelake/64 also requires schema_name; where the person's match states the table's schema_name, the list is read in that schema; the schemas list (onelake/62) holds the fixed dbo schema for an item without schemas too (onelake/64 evidence). Where the match does not state schema_name, the item's schemas are searched (when_absent search-each), the dbo schema first (first_value dbo): Microsoft's lakehouse schemas page gives dbo as the default schema every lakehouse with schemas has and cannot rename or remove, and as the schema a table name without a schema resolves to (https://learn.microsoft.com/fabric/data-engineering/lakehouse-schemas, read on 2026-12-13), and onelake/62 and onelake/64 report dbo for a lakehouse without schemas as well. A table fitting the match in dbo is the value; only where none does are the other schemas read, and fits in several of them are candidates the person chooses between. A folder or file under Files is looked up in the target item's OneLake file list (onelake/72), read recursively in <item-id>/Files; read-only live reads on 2026-12-13 named each path from the item's id (<item-id>/Files/<path>), so it is sent from the second segment on (identity_part path_from 1), as ruling C-ONELAKE-PATH records. The person's match says which of the two lists it names; where it fits both, as a bare name may, the consumer asks.",
       "form": {
         "evidence": "For example: \"Tables/myTablesFolder/someTableSubFolder\"."
       }

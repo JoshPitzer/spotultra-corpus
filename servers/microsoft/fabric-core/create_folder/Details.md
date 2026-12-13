@@ -1,8 +1,8 @@
 `displayName` (required) and `parentFolderId` (optional; omit for the workspace root).
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"create_folder","arguments":{"WorkspaceId":"<workspace id>","Details":{"displayName":"Finance"}}}
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"create_folder","arguments":{"WorkspaceId":"<workspace id>","Details":{"displayName":"Q1","parentFolderId":"<folder id>"}}}
+{"server_id":"microsoft/fabric-core","tool":"create_folder","arguments":{"WorkspaceId":"<workspace id>","Details":{"displayName":"Finance"}}}
+{"server_id":"microsoft/fabric-core","tool":"create_folder","arguments":{"WorkspaceId":"<workspace id>","Details":{"displayName":"Q1","parentFolderId":"<folder id>"}}}
 ```
 
 - `displayName` must be unique among its sibling folders; `/` is not allowed.

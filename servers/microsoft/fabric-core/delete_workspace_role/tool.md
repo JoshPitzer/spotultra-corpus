@@ -3,7 +3,7 @@ Removes a user's, group's or service principal's access to a workspace.
 It revokes access immediately: get the person's explicit agreement, naming the principal, first.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"delete_workspace_role","arguments":{"WorkspaceId":"<workspace id>","RoleAssignmentId":"<role assignment id>"}}
+{"server_id":"microsoft/fabric-core","tool":"delete_workspace_role","arguments":{"WorkspaceId":"<workspace id>","RoleAssignmentId":"<role assignment id>"}}
 ```
 
 ## Parameters

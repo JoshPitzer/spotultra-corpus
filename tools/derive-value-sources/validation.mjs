@@ -6,6 +6,7 @@ import { contractInputProblems } from "./contract-inputs.mjs";
 import { unboundReason, handoverCandidates, otherKindHandover, readsOf, sharedPath } from "./handovers.mjs";
 import { pagingOf, scopeOf, supplierPathParameters } from "./identity-sources.mjs";
 import { acceptsKeys, checkShapes, shapeKeys } from "./manifest.mjs";
+import { personSources } from "./record-sources.mjs";
 import { allRulings } from "./rulings.mjs";
 import { ARRAY, CHILD, CONFIG, DOT, HEADER, PARAMETERS, RESPONSE } from "./settings.mjs";
 
@@ -53,6 +54,16 @@ export function check(corpus, rulings, documents, manifest) {
         if (c.compare === publishedLabel("compare", "identity") && !c.resource?.operation && !c.resource?.gap) problem(key, c.member, "condition_resource_missing", c.resource);
         if (c.resource?.lookup) checkLookup(corpus, documents, key, c.member, c.resource.lookup, recordMember(records, c.resource.lookup.by.slice(records.prefix.length)), problem);
         if (c.resource?.operation) checkMatchFilter(corpus, key, c.member, c.resource, problem);
+        if (c.lookup !== undefined) {
+          const looked = { member: c.member, basis: c.basis, source: c.lookup.source };
+          if (c.compare !== publishedLabel("compare", "value") || !c.lookup.source) problem(key, c.member, "condition_lookup_invalid");
+          else {
+            checkIdentity(corpus, key, looked, { members: [] }, manifest, problem, list.conditions);
+            checkSearchEach(documents, key, c.member, c.lookup.source, problem);
+            if (!(documents.get(c.lookup.source.operation)?.lists ?? []).some((l) => l.records === c.lookup.source.records)) problem(key, c.member, "list_entry_missing", c.lookup.source.operation);
+            if (c.lookup.source.identity_part !== undefined) checkIdentityPart(corpus, key, c.member, c.lookup.source, problem);
+          }
+        }
         if (c.resource?.operation && !corpus.operations.has(c.resource.operation)) problem(key, c.member, "condition_resource_operation_missing");
         if (c.resource?.operation && corpus.operations.has(c.resource.operation) && !(documents.get(c.resource.operation)?.lists ?? []).some((l) => l.records === c.resource.records)) problem(key, c.member, "list_entry_missing", c.resource.operation);
         if (c.resource?.operation && corpus.operations.has(c.resource.operation)) {
@@ -144,6 +155,7 @@ export function check(corpus, rulings, documents, manifest) {
       }
       if (record.kind === recordKind("record_identity")) {
         checkIdentity(corpus, key, record, document, manifest, problem);
+        checkSearchEach(documents, key, record.member, record.source, problem);
         const input = inputs[index];
         if ((input?.descriptor.type === "array" || input?.array) && !(record.many?.element && record.many?.fill)) {
           problem(key, record.member, "many_without_element_source");
@@ -160,13 +172,30 @@ export function check(corpus, rulings, documents, manifest) {
         if (!(supplierDocument?.lists ?? []).some((l) => l.records === record.source.records)) problem(key, record.member, "list_entry_missing");
         for (const entry of record.source.held_by ?? []) checkHeld(corpus, documents, key, op, record, entry, manifest, problem);
         if (record.source.composed !== undefined) checkComposed(corpus, key, record, manifest, problem);
+        if (record.source.identity_part !== undefined) checkIdentityPart(corpus, key, record.member, record.source, problem);
       }
+      if (record.kind === recordKind("record_person") && record.lookup !== undefined) {
+        const anyOf = record.lookup.any_of;
+        const sources = anyOf ?? (record.lookup.source === undefined ? [] : [record.lookup.source]);
+        if ((record.lookup.source === undefined) === (anyOf === undefined)) problem(key, record.member, "person_lookup_without_source");
+        if (anyOf !== undefined && (anyOf.length < 2 || new Set(anyOf.map((s) => `${s.operation} ${s.records}`)).size !== anyOf.length)) problem(key, record.member, "lookup_any_of_invalid", anyOf.map((s) => s.operation));
+        for (const source of sources) {
+          const looked = { member: record.member, basis: record.basis, source };
+          checkIdentity(corpus, key, looked, document, manifest, problem);
+          checkSearchEach(documents, key, record.member, source, problem);
+          if (!(documents.get(source.operation)?.lists ?? []).some((l) => l.records === source.records)) problem(key, record.member, "list_entry_missing");
+          if (source.composed !== undefined) checkComposed(corpus, key, looked, manifest, problem);
+          if (source.identity_part !== undefined) checkIdentityPart(corpus, key, record.member, source, problem);
+        }
+      }
+      if (record.kind === recordKind("record_person") && record.default !== undefined) checkPersonDefault(corpus, documents, key, record, document, inputs, manifest, problem);
       if (record.encoded !== undefined) {
         const sibling = document.members.find((other) => other.member === record.encoded.when.member);
         const allowed = sibling?.kind === recordKind("record_fixed_values") && sibling.source?.enum_ref !== undefined ? corpus.enumKnownValues.get(sibling.source.enum_ref) ?? [] : [];
         if (record.kind !== recordKind("record_person") || !record.encoded.when.values.length || !record.encoded.when.values.every((value) => allowed.includes(value))) problem(key, record.member, "encoded_sibling_invalid", record.encoded.when);
       }
       if (record.kind === recordKind("record_same_record")) checkSameRecord(corpus, key, record, document, problem);
+      if (record.kind === recordKind("record_from_inputs")) checkFromInputs(key, record, inputs, problem);
       if (record.kind === recordKind("record_fixed_values")) {
         const s = record.source ?? {};
         const forms = ["enum_ref", "values", "fixed_value"].filter((k) => s[k] !== undefined);
@@ -207,10 +236,13 @@ function checkListNaming(corpus, documents, problem) {
     for (const record of document.members) {
       if (record.kind === recordKind("record_identity")) compare(record.member, record.source);
       for (const source of Object.values(record.lookup?.sources ?? {})) compare(record.member, source);
+      if (record.lookup?.source) compare(record.member, record.lookup.source);
+      for (const source of record.lookup?.any_of ?? []) compare(record.member, source);
     }
     for (const list of document.lists ?? []) for (const c of list.conditions) {
       if (c.resource?.operation) compare(c.member, c.resource);
       for (const source of Object.values(c.resource?.lookup?.sources ?? {})) compare(c.member, source);
+      if (c.lookup?.source) compare(c.member, c.lookup.source);
     }
   }
 }
@@ -271,7 +303,7 @@ function checkLookup(corpus, documents, key, member, lookup, sibling, problem) {
   }
 }
 
-function checkIdentity(corpus, key, record, document, manifest, problem) {
+function checkIdentity(corpus, key, record, document, manifest, problem, conditions) {
   const s = record.source;
   const supplier = s && corpus.operations.get(s.operation);
   if (!supplier) return problem(key, record.member, "identity_supplier_missing");
@@ -324,11 +356,30 @@ function checkIdentity(corpus, key, record, document, manifest, problem) {
     if (!supplierInputs.has(binding.input)) problem(key, record.member, "context_supplier_input_missing", binding);
     if (binding.from !== undefined && !consumerInputs.has(binding.from)) problem(key, record.member, "context_consumer_input_missing", binding);
     if (binding.fallback !== undefined && !consumerInputs.has(binding.fallback)) problem(key, record.member, "context_fallback_missing", binding);
-    if ((binding.from === undefined) === (binding.value === undefined)) problem(key, record.member, "context_binding_invalid", binding);
+    if (binding.suffix !== undefined && (binding.from === undefined || typeof binding.suffix !== "string" || binding.suffix.length === 0)) problem(key, record.member, "context_suffix_invalid", binding);
+    if ([binding.from, binding.value, binding.from_match, binding.from_condition].filter((given) => given !== undefined).length !== 1) problem(key, record.member, "context_binding_invalid", binding);
+    if (binding.from_condition !== undefined && !conditions?.some((c) => c.member === binding.from_condition && c.compare === publishedLabel("compare", "identity"))) problem(key, record.member, "context_from_condition_invalid", binding.from_condition);
+    if (binding.from_match !== undefined) {
+      if (!within(binding.from_match)) problem(key, record.member, "context_from_match_missing", binding.from_match);
+      else if (!(s.match_on ?? []).includes(binding.from_match)) problem(key, record.member, "context_from_match_not_matched", binding.from_match);
+    }
     const from = document.members.find((m) => m.member === binding.from);
     if (from && !from.required && !manifest.vocabularies.when_absent.includes(binding.when_absent)) {
       problem(key, record.member, "context_absence_unstated", binding);
     }
+  }
+}
+
+// search-each stands only on a from_match binding, and only where the supplier's input it binds has an
+// identity source of its own: that list is read and the source is read once for each of its records.
+// first_value, a non-empty text, stands only beside search-each: that value is read first.
+function checkSearchEach(documents, key, member, source, problem) {
+  const label = publishedLabel("when_absent", "search-each");
+  for (const binding of source?.context ?? []) {
+    if (binding.first_value !== undefined && (binding.when_absent !== label || binding.first_value.length === 0)) problem(key, member, "search_each_first_invalid", binding);
+    if (binding.when_absent !== label) continue;
+    const supplied = documents.get(source.operation)?.members.find((m) => m.member === binding.input);
+    if (binding.from_match === undefined || supplied?.kind !== recordKind("record_identity")) problem(key, member, "when_absent_search_each_invalid", binding);
   }
 }
 
@@ -468,6 +519,79 @@ function checkComposed(corpus, key, record, manifest, problem) {
       problem(key, record.member, "composed_part_missing", part);
     }
   }
+}
+
+// identity_part says the value sent is the path of a URL member of the selected record, from one
+// path segment on: a string member of the source's records, a segment index of at least 1 and a
+// URL scheme the value must have. It replaces composed, so a source carries at most one of them.
+function checkIdentityPart(corpus, key, member, source, problem) {
+  const part = source.identity_part;
+  const supplier = corpus.operations.get(source.operation);
+  const records = supplier && recordsFromPath(supplier.contract, source.records);
+  const named = typeof part?.member === "string" && records && part.member.startsWith(records.prefix) ? recordMember(records, part.member.slice(records.prefix.length)) : undefined;
+  if (named?.type !== "string") problem(key, member, "identity_part_member_missing", part?.member);
+  const plain = part?.path_from !== undefined;
+  if (plain === (part?.url_path_from !== undefined || part?.url_scheme !== undefined)) return problem(key, member, "identity_part_form_invalid", part);
+  const index = plain ? part.path_from : part.url_path_from;
+  if (!Number.isSafeInteger(index) || index < 1) problem(key, member, "identity_part_index_invalid", index);
+  if (!plain && (typeof part.url_scheme !== "string" || !/^[a-z][a-z0-9+.-]*$/.test(part.url_scheme))) problem(key, member, "identity_part_scheme_invalid", part.url_scheme);
+  if (source.composed !== undefined) problem(key, member, "identity_part_with_composed");
+}
+
+// The array element a member sits in ("" outside any array): a member of a default's parts, when
+// or identity_from sits outside any array or in the defaulted member's own element.
+const elementOf = (member) => (member.includes(ARRAY) ? member.slice(0, member.lastIndexOf(ARRAY) + ARRAY.length) : "");
+const sameElement = (member, record) => elementOf(member) === "" || elementOf(member) === elementOf(record.member);
+
+// A person input's default reads one record of a list, the record whose identity is identity_from's
+// value, and joins its parts: required inputs of the request (as in from_inputs), literal texts and
+// string fields of that record, at least one of them a field. With when, it applies only once the
+// named sibling was resolved through a list of resolved_by.
+function checkPersonDefault(corpus, documents, key, record, document, inputs, manifest, problem) {
+  const d = record.default;
+  const source = d.record.source;
+  checkIdentity(corpus, key, { member: record.member, basis: record.basis, source }, document, manifest, problem);
+  checkSearchEach(documents, key, record.member, source, problem);
+  if (!(documents.get(source.operation)?.lists ?? []).some((l) => l.records === source.records)) problem(key, record.member, "list_entry_missing");
+  if (source.composed !== undefined || source.identity_part !== undefined || source.match !== undefined) problem(key, record.member, "person_default_record_invalid");
+  const from = inputs.find((input) => input.member === d.record.identity_from);
+  if (!from?.required || from.member === record.member || !sameElement(from.member, record)) problem(key, record.member, "person_default_identity_from_invalid", d.record.identity_from);
+  if (d.when !== undefined) {
+    const sibling = document.members.find((other) => other.member === d.when.member);
+    const resolves = sibling !== undefined && sibling.member !== record.member && sibling.kind === recordKind("record_person")
+      && personSources({ lookup: sibling.lookup }).some((s) => s.operation === d.when.resolved_by);
+    if (!resolves || !sameElement(sibling.member, record)) problem(key, record.member, "person_default_when_invalid", d.when);
+  }
+  const supplier = corpus.operations.get(source.operation);
+  const records = supplier && recordsFromPath(supplier.contract, source.records);
+  if (d.parts.length < 2) problem(key, record.member, "person_default_parts_too_few", d.parts.length);
+  let fields = 0;
+  for (const part of d.parts) {
+    if (typeof part === "string") {
+      const input = inputs.find((candidate) => candidate.member === part);
+      if (!input?.required || part === record.member || !sameElement(part, record)) problem(key, record.member, "person_default_part_invalid", part);
+    } else if (part.literal !== undefined) {
+      if (part.literal.length === 0) problem(key, record.member, "person_default_part_invalid", part);
+    } else {
+      fields += 1;
+      const named = records && part.field.startsWith(records.prefix) ? recordMember(records, part.field.slice(records.prefix.length)) : undefined;
+      if (named?.type !== "string") problem(key, record.member, "person_default_part_invalid", part);
+    }
+  }
+  if (fields === 0) problem(key, record.member, "person_default_without_field");
+  if (d.separator.length === 0) problem(key, record.member, "person_default_separator_invalid");
+}
+
+// from_inputs joins other required inputs of the same request: at least two parts, none of them the
+// record's own member, each a required input of the operation, and a non-empty separator.
+function checkFromInputs(key, record, inputs, problem) {
+  const parts = Array.isArray(record.source?.parts) ? record.source.parts : [];
+  if (parts.length < 2) problem(key, record.member, "from_inputs_parts_too_few", parts.length);
+  for (const part of parts) {
+    const input = inputs.find((candidate) => candidate.member === part);
+    if (!input || part === record.member || !input.required) problem(key, record.member, "from_inputs_part_invalid", part);
+  }
+  if (typeof record.source?.separator !== "string" || record.source.separator.length === 0) problem(key, record.member, "from_inputs_separator_invalid", record.source?.separator);
 }
 
 const consumerInputsOf = (document) => new Set(document.members.map((m) => m.member));

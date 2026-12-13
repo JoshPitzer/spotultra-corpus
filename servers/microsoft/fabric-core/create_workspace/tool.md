@@ -3,7 +3,7 @@ Creates a workspace and returns its record (`id`, `displayName`, `capacityId`, `
 Writes are sent immediately: get the person's agreement first. Do not resend after an unclear reply: check with `list_workspaces` first.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"create_workspace","arguments":{"displayName":"Sales Analytics","capacityId":"<capacity id>"}}
+{"server_id":"microsoft/fabric-core","tool":"create_workspace","arguments":{"displayName":"Sales Analytics","capacityId":"<capacity id>"}}
 ```
 
 ## Parameters

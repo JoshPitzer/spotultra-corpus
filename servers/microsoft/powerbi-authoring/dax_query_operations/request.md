@@ -1,10 +1,10 @@
 The operation to run and its fields.
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"dax_query_operations","arguments":{"request":{"operation":"Execute","query":"EVALUATE Sales","maxRows":100}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"dax_query_operations","arguments":{"request":{"operation":"Validate","query":"EVALUATE Sales"}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"dax_query_operations","arguments":{"request":{"operation":"Execute","query":"EVALUATE ROW(\"Total\", [Total Amount])","impersonation":{"roles":["East only"]}}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"dax_query_operations","arguments":{"request":{"operation":"Execute","query":"EVALUATE ROW(\"Total\", [Total Amount])","impersonation":{"userPrincipalName":"<user@domain>"}}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"dax_query_operations","arguments":{"request":{"operation":"Execute","query":"EVALUATE Sales","maxRows":100}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"dax_query_operations","arguments":{"request":{"operation":"Validate","query":"EVALUATE Sales"}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"dax_query_operations","arguments":{"request":{"operation":"Execute","query":"EVALUATE ROW(\"Total\", [Total Amount])","impersonation":{"roles":["East only"]}}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"dax_query_operations","arguments":{"request":{"operation":"Execute","query":"EVALUATE ROW(\"Total\", [Total Amount])","impersonation":{"userPrincipalName":"<user@domain>"}}}}
 ```
 
 | `operation` | Required | Optional |

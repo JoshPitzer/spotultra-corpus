@@ -3,7 +3,7 @@ Deletes an item. Deleting a parent also removes its dependent children (e.g. a L
 Destructive: get the person's explicit agreement, naming the item, first.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"delete_item","arguments":{"WorkspaceId":"<workspace id>","ItemId":"<item id>"}}
+{"server_id":"microsoft/fabric-core","tool":"delete_item","arguments":{"WorkspaceId":"<workspace id>","ItemId":"<item id>"}}
 ```
 
 ## Parameters

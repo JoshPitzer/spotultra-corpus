@@ -5,7 +5,7 @@ For database-level properties (compatibility level) and new models use `database
 `Update`, `Rename` and `RefreshWithAPI` change the model in the service immediately: get the person's agreement first. It works through a connection from `connection_operations` `ConnectFabric` (last used if `connectionName` is omitted).
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"model_operations","arguments":{"request":{"operation":"GetStats"}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"model_operations","arguments":{"request":{"operation":"GetStats"}}}
 ```
 
 ## Parameters

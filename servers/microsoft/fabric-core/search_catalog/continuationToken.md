@@ -1,7 +1,7 @@
 Fetches the next page: the `continuationToken` of the previous reply. The token carries the original search, filter and page size.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"search_catalog","arguments":{"search":"","continuationToken":"<continuationToken>"}}
+{"server_id":"microsoft/fabric-core","tool":"search_catalog","arguments":{"search":"","continuationToken":"<continuationToken>"}}
 ```
 
 - Send `search: ""` and no `filter`.

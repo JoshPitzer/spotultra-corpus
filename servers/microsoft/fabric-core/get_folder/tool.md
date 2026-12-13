@@ -1,7 +1,7 @@
 Returns one folder: `id`, `displayName`, `parentFolderId` (absent at the root), `workspaceId`. To find a folder use `list_folders`.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"get_folder","arguments":{"WorkspaceId":"<workspace id>","FolderId":"<folder id>"}}
+{"server_id":"microsoft/fabric-core","tool":"get_folder","arguments":{"WorkspaceId":"<workspace id>","FolderId":"<folder id>"}}
 ```
 
 ## Parameters

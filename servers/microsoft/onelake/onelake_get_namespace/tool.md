@@ -1,7 +1,7 @@
 Lists the tables in one schema (namespace) of the `context` item, with their storage locations. For one table's columns use `onelake_get_table_config`.
 
 ```json
-{"mode":"call","server_id":"microsoft/onelake","tool":"onelake_get_namespace","arguments":{"namespace":"dbo"},"context":{"workspaceId":"<workspace id>","itemId":"<item id>"}}
+{"server_id":"microsoft/onelake","tool":"onelake_get_namespace","arguments":{"namespace":"dbo"},"context":{"workspaceId":"<workspace id>","itemId":"<item id>"}}
 ```
 
 Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Lakehouse' or Type eq 'Warehouse' or Type eq 'KQLDatabase'"}`: `itemId` is the item `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.

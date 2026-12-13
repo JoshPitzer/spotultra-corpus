@@ -1,7 +1,7 @@
 Lists the `context` Ontology's business rules: name, natural-language statement, referenced entities with their properties, and referenced entity relationships. For entity definitions use `list_ontology_entities`.
 
 ```json
-{"mode":"call","server_id":"microsoft/ontology","tool":"list_ontology_rules","arguments":{},"context":{"workspaceId":"<workspace id>","itemId":"<ontology id>"}}
+{"server_id":"microsoft/ontology","tool":"list_ontology_rules","arguments":{},"context":{"workspaceId":"<workspace id>","itemId":"<ontology id>"}}
 ```
 
 Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Ontology'"}`: `itemId` is the ontology `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.

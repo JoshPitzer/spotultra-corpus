@@ -3,7 +3,7 @@ Searches Microsoft Learn and other official Microsoft documentation and returns 
 Public documentation only: no tenant data.
 
 ```json
-{"mode":"call","server_id":"microsoft/learn","tool":"microsoft_docs_search","arguments":{"query":"Power BI execute queries REST API row limit"}}
+{"server_id":"microsoft/learn","tool":"microsoft_docs_search","arguments":{"query":"Power BI execute queries REST API row limit"}}
 ```
 
 ## Parameters

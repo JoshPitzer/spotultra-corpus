@@ -2,6 +2,7 @@ import { publishedLabel, recordKind } from "./published-labels.mjs";
 import { inputsOf, isParameter, recordsFromPath, recordsOf, segmentsOf, successVariants } from "./contract.mjs";
 import { supplierPathParameters } from "./identity-sources.mjs";
 import { listEntry } from "./lists.mjs";
+import { personSources } from "./record-sources.mjs";
 import { ARRAY, CHILD, CONFIG, DOT, PARAMETERS, RESPONSE } from "./settings.mjs";
 
 function listsWhole(contract, records) {
@@ -82,6 +83,7 @@ export function attachLists(corpus, indexes, rulings, documents, sourceSpecs) {
     for (const record of document.members) {
       if (record.kind === recordKind("record_identity")) want(record.source.operation, record.source.records);
       for (const source of Object.values(record.lookup?.sources ?? {})) want(source.operation, source.records);
+      for (const source of personSources(record)) want(source.operation, source.records);
     }
   }
   while (pending.length) {
@@ -96,6 +98,7 @@ export function attachLists(corpus, indexes, rulings, documents, sourceSpecs) {
     for (const c of entry.conditions) {
       if (c.resource?.operation) want(c.resource.operation, c.resource.records);
       for (const source of Object.values(c.resource?.lookup?.sources ?? {})) want(source.operation, source.records);
+      if (c.lookup?.source) want(c.lookup.source.operation, c.lookup.source.records);
       if (c.child) want(c.child.operation, c.child.records);
     }
     document.lists = [...(document.lists ?? []), entry].sort((a, b) => (a.records < b.records ? -1 : a.records > b.records ? 1 : 0));

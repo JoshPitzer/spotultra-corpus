@@ -3,7 +3,7 @@ Lists or counts the agent's operations (its runs), filtered by time, rule, statu
 For one operation in full use `get_operation_details`. Every parameter is a string, numbers and booleans included.
 
 ```json
-{"mode":"call","server_id":"microsoft/operations-agent-query","tool":"query_operations","arguments":{"startTime":"2026-12-01T00:00:00Z","top":"10"},"context":{"workspaceId":"<workspace id>","itemId":"<operations agent id>"}}
+{"server_id":"microsoft/operations-agent-query","tool":"query_operations","arguments":{"startTime":"2026-12-01T00:00:00Z","top":"10"},"context":{"workspaceId":"<workspace id>","itemId":"<operations agent id>"}}
 ```
 
 Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'OperationsAgent'"}`: `itemId` is the Operations Agent `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.

@@ -3,7 +3,7 @@ Returns the agent's instructions as plain text. Read-only.
 For instructions, sources, actions, rules and state in one reply use `operations-agent-query` `get_agent_summary`.
 
 ```json
-{"mode":"call","server_id":"microsoft/operations-agent-configure","tool":"get_agent_instructions","arguments":{},"context":{"workspaceId":"<workspace id>","itemId":"<operations agent id>"}}
+{"server_id":"microsoft/operations-agent-configure","tool":"get_agent_instructions","arguments":{},"context":{"workspaceId":"<workspace id>","itemId":"<operations agent id>"}}
 ```
 
 Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'OperationsAgent'"}`: `itemId` is the Operations Agent `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.

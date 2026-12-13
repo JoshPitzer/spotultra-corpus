@@ -1,7 +1,7 @@
 Deletes the files a workspace cached while reading shortcuts to external storage; the next reads fetch them again. Works only where the workspace's shortcut cache is turned on.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"onelake_reset_shortcut_cache","arguments":{"WorkspaceId":"<workspace id>"}}
+{"server_id":"microsoft/fabric-core","tool":"onelake_reset_shortcut_cache","arguments":{"WorkspaceId":"<workspace id>"}}
 ```
 
 ## Parameters

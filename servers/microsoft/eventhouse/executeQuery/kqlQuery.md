@@ -1,9 +1,9 @@
 The KQL to run: a query, or a `.show` management command.
 
 ```json
-{"mode":"call","server_id":"microsoft/eventhouse","tool":"executeQuery","arguments":{"workspaceId":"<workspace id>","itemId":"<kql database id>","kqlQuery":"Sales | where Timestamp > ago(7d) | summarize Total=sum(Amount) by Region","maxRecords":25}}
-{"mode":"call","server_id":"microsoft/eventhouse","tool":"executeQuery","arguments":{"workspaceId":"<workspace id>","itemId":"<kql database id>","kqlQuery":"Sales | getschema | project ColumnName, ColumnType","maxRecords":50}}
-{"mode":"call","server_id":"microsoft/eventhouse","tool":"executeQuery","arguments":{"workspaceId":"<workspace id>","itemId":"<kql database id>","kqlQuery":".show tables","maxRecords":100}}
+{"server_id":"microsoft/eventhouse","tool":"executeQuery","arguments":{"workspaceId":"<workspace id>","itemId":"<kql database id>","kqlQuery":"Sales | where Timestamp > ago(7d) | summarize Total=sum(Amount) by Region","maxRecords":25}}
+{"server_id":"microsoft/eventhouse","tool":"executeQuery","arguments":{"workspaceId":"<workspace id>","itemId":"<kql database id>","kqlQuery":"Sales | getschema | project ColumnName, ColumnType","maxRecords":50}}
+{"server_id":"microsoft/eventhouse","tool":"executeQuery","arguments":{"workspaceId":"<workspace id>","itemId":"<kql database id>","kqlQuery":".show tables","maxRecords":100}}
 ```
 
 - `.show` replies have one table `Table_0` and no `PrimaryResult`.

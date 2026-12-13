@@ -3,7 +3,7 @@ Returns a whole Microsoft documentation page as markdown. Use it after `microsof
 Pages can be long (tens of KB): fetch only the pages you need.
 
 ```json
-{"mode":"call","server_id":"microsoft/learn","tool":"microsoft_docs_fetch","arguments":{"url":"https://learn.microsoft.com/dax/dax-queries"}}
+{"server_id":"microsoft/learn","tool":"microsoft_docs_fetch","arguments":{"url":"https://learn.microsoft.com/dax/dax-queries"}}
 ```
 
 ## Parameters

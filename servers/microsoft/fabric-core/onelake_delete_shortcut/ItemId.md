@@ -1,9 +1,9 @@
 The item (GUID) holding the shortcut.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"onelake_delete_shortcut","arguments":{"WorkspaceId":"<workspace id>","ItemId":"<lakehouse id>","ShortcutPath":"Files","ShortcutName":"Sales"}}
+{"server_id":"microsoft/fabric-core","tool":"onelake_delete_shortcut","arguments":{"WorkspaceId":"<workspace id>","ItemId":"<lakehouse id>","ShortcutPath":"Files","ShortcutName":"Sales"}}
 ```
 
-- Find it: `list_items` with the same `WorkspaceId` gives `value[].id`; `search_catalog` finds an item by name across workspaces.
+- Find it: by name, `spotultra/api-operations` `operation_plan` resolves it when the job goes on to a REST operation; otherwise, `list_items` with the same `WorkspaceId` gives `value[].id`; `search_catalog` finds an item by name across workspaces.
 
 Error `EntityNotFound`, `NotFound`, `Item '<id>' is not found in workspace '<id>'`.

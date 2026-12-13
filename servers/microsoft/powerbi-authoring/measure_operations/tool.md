@@ -5,7 +5,7 @@ To run DAX use `dax_query_operations`; for columns use `column_operations`. To m
 Writes are saved to the model in the service immediately: get the person's agreement first. It works through a connection from `connection_operations` `ConnectFabric` (last used if `connectionName` is omitted).
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"measure_operations","arguments":{"request":{"operation":"Create","definitions":[{"name":"Sales Double","tableName":"Sales","expression":"[Total Amount] * 2","formatString":"#,0"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"measure_operations","arguments":{"request":{"operation":"Create","definitions":[{"name":"Sales Double","tableName":"Sales","expression":"[Total Amount] * 2","formatString":"#,0"}]}}}
 ```
 
 ## Parameters

@@ -1,5 +1,5 @@
 {
-  "rules_sha256": "663f722b0bee3edd1d882695650b7c6135c0ea24d0eb483080cb03d2d9e7fdba",
+  "rules_sha256": "730af29dceeaaf4e87864762d79978aabcd32b74e1182c96275c24db59cbd386",
   "patterns": {
     "request_member": "^(path_parameters|query_parameters|header_parameters|body):.+$",
     "response_member": "^response:.+$",
@@ -13,12 +13,12 @@
     "document": ["operation-contract-value-source"],
     "rules_document": ["operation-contract-value-source-rules"],
     "rules_file": ["value-source-rules.json"],
-    "kind": ["identity", "fixed_values", "person", "same_record", "option", "runtime", "gap"],
+    "kind": ["identity", "fixed_values", "person", "same_record", "from_inputs", "option", "runtime", "gap"],
     "scope": ["tenant", "caller"],
     "paging": ["continuation", "offset", "none", "first-page-only"],
     "compare": ["identity", "fixed_values", "value", "date", "number", "child_list"],
     "applied": ["filter", "after-reading"],
-    "when_absent": ["fallback", "branch-required", "my-workspace", "resolve-independently"],
+    "when_absent": ["fallback", "branch-required", "my-workspace", "resolve-independently", "search-each"],
     "choose": ["exactly_one", "at_least_one", "at_most_one"],
     "applies": ["always", "when-present"],
     "selected_by": ["presence"],
@@ -76,6 +76,7 @@
         "fixed_values": "record_fixed_values",
         "person": "record_person",
         "same_record": "record_same_record",
+        "from_inputs": "record_from_inputs",
         "option": "record_option",
         "runtime": "record_runtime",
         "gap": "record_gap"
@@ -114,6 +115,8 @@
         "existing?": "text",
         "form?": "form",
         "encoded?": "encoded",
+        "lookup?": "person_lookup|person_lookup_any",
+        "default?": "person_default",
         "basis": "~basis",
         "reason?": "text",
         "qualifies?": "[~request_member]"
@@ -137,6 +140,16 @@
         "required": "boolean",
         "kind": "@kind",
         "source": "same_record_source",
+        "basis": "~basis",
+        "reason?": "text"
+      }
+    },
+    "record_from_inputs": {
+      "keys": {
+        "member": "~request_member",
+        "required": "boolean",
+        "kind": "@kind",
+        "source": "from_inputs_source",
         "basis": "~basis",
         "reason?": "text"
       }
@@ -191,6 +204,47 @@
         "sources": "{identity_source}"
       }
     },
+    "person_lookup": {
+      "keys": {
+        "source": "identity_source"
+      }
+    },
+    "person_lookup_any": {
+      "keys": {
+        "any_of": "[identity_source]"
+      }
+    },
+    "person_default": {
+      "keys": {
+        "when?": "default_when",
+        "record": "default_record",
+        "parts": "[~request_member|part_literal|part_field]",
+        "separator": "text"
+      }
+    },
+    "default_when": {
+      "keys": {
+        "member": "~request_member",
+        "resolved_by": "~operation"
+      }
+    },
+    "default_record": {
+      "keys": {
+        "source": "identity_source",
+        "identity_from": "~request_member"
+      }
+    },
+    "part_literal": {
+      "keys": {
+        "literal": "text"
+      }
+    },
+    "part_field": {
+      "keys": {
+        "field": "~response_member",
+        "optional?": "boolean"
+      }
+    },
     "match_filter": {
       "keys": {
         "input": "~request_member",
@@ -221,7 +275,8 @@
         "handed_over_by?": "[hand_over]",
         "held_by?": "[held_records]",
         "composed?": "composed_identity",
-        "context?": "[binding_from|binding_value]",
+        "identity_part?": "identity_part|identity_part_path",
+        "context?": "[binding_from|binding_value|binding_match|binding_condition]",
         "match?": "[record_match]",
         "scope_limitation?": "text",
         "match_filter?": "match_filter"
@@ -232,6 +287,7 @@
         "input": "~request_member",
         "from": "~request_member",
         "fallback?": "~request_member",
+        "suffix?": "text",
         "when_absent?": "@when_absent"
       }
     },
@@ -239,6 +295,20 @@
       "keys": {
         "input": "~request_member",
         "value": "json"
+      }
+    },
+    "binding_condition": {
+      "keys": {
+        "input": "~request_member",
+        "from_condition": "~response_member"
+      }
+    },
+    "binding_match": {
+      "keys": {
+        "input": "~request_member",
+        "from_match": "~response_member",
+        "when_absent": "@when_absent",
+        "first_value?": "text"
       }
     },
     "binding_member": {
@@ -277,6 +347,12 @@
         "when_absent?": "@when_absent"
       }
     },
+    "from_inputs_source": {
+      "keys": {
+        "parts": "[~request_member]",
+        "separator": "text"
+      }
+    },
     "same_record_source": {
       "keys": {
         "input": "~request_member",
@@ -308,7 +384,7 @@
       "keys": {
         "by": "@paging",
         "uri?": "~response_member",
-        "token?": "~response_member",
+        "token?": "~returned",
         "token_query_parameter?": "text",
         "token_body_member?": "text"
       }
@@ -359,6 +435,21 @@
       "keys": {
         "parts": "[~response_member]",
         "separator": "text"
+      }
+    },
+    "identity_part": {
+      "keys": {
+        "member": "~response_member",
+        "url_path_from": "integer",
+        "url_scheme": "text",
+        "match_tail?": "boolean"
+      }
+    },
+    "identity_part_path": {
+      "keys": {
+        "member": "~response_member",
+        "path_from": "integer",
+        "match_tail?": "boolean"
       }
     },
     "held_records": {
@@ -493,6 +584,7 @@
         "compare": "@compare",
         "filter?": "filter",
         "applied": "@applied",
+        "lookup?": "person_lookup",
         "basis?": "~basis",
         "reason?": "text"
       }
@@ -612,6 +704,7 @@
         "fixed_values": "text",
         "person": "text",
         "same_record": "text",
+        "from_inputs": "text",
         "option": "text",
         "runtime": "text",
         "gap": "text"

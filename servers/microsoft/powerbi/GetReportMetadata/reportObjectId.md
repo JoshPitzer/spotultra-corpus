@@ -1,7 +1,7 @@
 The report's ID (GUID).
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi","tool":"GetReportMetadata","arguments":{"reportObjectId":"<report id>"}}
+{"server_id":"microsoft/powerbi","tool":"GetReportMetadata","arguments":{"reportObjectId":"<report id>"}}
 ```
 
 - Find it: `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Report'"}` gives the report as `value[].id`; its workspace is `value[].hierarchy.workspace.id`.

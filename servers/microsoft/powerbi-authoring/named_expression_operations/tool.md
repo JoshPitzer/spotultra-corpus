@@ -5,7 +5,7 @@ Query folders for them are `query_group_operations`; tables built on them are `t
 Writes are saved to the model in the service immediately: get the person's agreement first. It works through a connection from `connection_operations` `ConnectFabric` (last used if `connectionName` is omitted).
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"named_expression_operations","arguments":{"request":{"operation":"CreateParameter","definitions":[{"name":"Region","kind":"M","expression":"East"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"named_expression_operations","arguments":{"request":{"operation":"CreateParameter","definitions":[{"name":"Region","kind":"M","expression":"East"}]}}}
 ```
 
 ## Parameters

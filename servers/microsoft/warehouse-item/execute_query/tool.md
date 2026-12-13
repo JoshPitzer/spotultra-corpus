@@ -5,7 +5,7 @@ Statements run at once, writes included: a Warehouse runs DDL and DML (CREATE, I
 `context` is required, but the query runs on `arguments.itemId`, not on `context.itemId`. `context.itemId` must be an existing item you can open, of any type: give the same ids in both.
 
 ```json
-{"mode":"call","server_id":"microsoft/warehouse-item","tool":"execute_query","context":{"workspaceId":"<workspace id>","itemId":"<warehouse id>"},"arguments":{"workspaceId":"<workspace id>","itemId":"<warehouse id>","query":"SELECT TOP 100 * FROM dbo.Sales"}}
+{"server_id":"microsoft/warehouse-item","tool":"execute_query","context":{"workspaceId":"<workspace id>","itemId":"<warehouse id>"},"arguments":{"workspaceId":"<workspace id>","itemId":"<warehouse id>","query":"SELECT TOP 100 * FROM dbo.Sales"}}
 ```
 
 ## Parameters

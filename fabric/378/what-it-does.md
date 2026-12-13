@@ -28,7 +28,7 @@ Because this single-shortcut create can also update an existing shortcut under t
 
 On success, the operation changes tenant state by adding (or overwriting) exactly one shortcut in the named item, and returns the resulting `Shortcut` object — its `name`, `path`, `target`, and, where applicable, `transform` — along with a `Location` header pointing at the created or updated shortcut's URL. A `201 Created` response means a new shortcut was made; a `200 OK` response means an existing shortcut was updated.
 
-The optional `shortcutConflictPolicy` query parameter governs what happens on a name/path collision: `Abort` (the default) cancels the creation; `GenerateUniqueName` creates the shortcut anyway under a new, unique name; `CreateOrOverwrite` overwrites the existing shortcut, or creates it if none exists; `OverwriteOnly` overwrites only if an existing shortcut is present.
+The optional `shortcutConflictPolicy` query parameter governs what happens on a name/path collision: `Abort` (the default) cancels the creation; `GenerateUniqueName` creates the shortcut anyway under a new, unique name; `CreateOrOverwrite` overwrites the existing shortcut, or creates it if none exists; `OverwriteOnly` overwrites only if an existing shortcut is present. Nothing checks for an existing shortcut before the request is sent: left unset, the policy is `Abort`, so creating a shortcut whose name and path already exist is cancelled at the write. To replace it or keep both, the caller sets `CreateOrOverwrite`, `OverwriteOnly` or `GenerateUniqueName`.
 
 ## Who can call it and at what scope
 

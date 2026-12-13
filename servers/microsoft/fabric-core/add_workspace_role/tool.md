@@ -3,7 +3,7 @@ Grants a user, group or service principal a role in a workspace; returns the new
 It grants access immediately: get the person's explicit agreement, naming the principal and role, first.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"add_workspace_role","arguments":{"WorkspaceId":"<workspace id>","Details":{"principal":{"id":"<principal id>","type":"User"},"role":"Viewer"}}}
+{"server_id":"microsoft/fabric-core","tool":"add_workspace_role","arguments":{"WorkspaceId":"<workspace id>","Details":{"principal":{"id":"<principal id>","type":"User"},"role":"Viewer"}}}
 ```
 
 ## Parameters

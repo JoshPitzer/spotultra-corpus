@@ -3,7 +3,7 @@ Moves a folder, with its contents, under another folder of the same workspace or
 Writes are sent immediately: get the person's agreement first.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"move_folder","arguments":{"WorkspaceId":"<workspace id>","FolderId":"<folder id>","Details":{"targetFolderId":"<folder id>"}}}
+{"server_id":"microsoft/fabric-core","tool":"move_folder","arguments":{"WorkspaceId":"<workspace id>","FolderId":"<folder id>","Details":{"targetFolderId":"<folder id>"}}}
 ```
 
 ## Parameters

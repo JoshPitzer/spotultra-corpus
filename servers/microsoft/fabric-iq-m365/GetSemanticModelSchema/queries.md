@@ -1,8 +1,8 @@
 JMESPath expressions, up to 5, over the full model schema. The reply has one section per expression instead of the whole schema.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-iq-m365","tool":"GetSemanticModelSchema","arguments":{"artifactId":"<semantic model id>","queries":["schema.Tables[].Name"]}}
-{"mode":"call","server_id":"microsoft/fabric-iq-m365","tool":"GetSemanticModelSchema","arguments":{"artifactId":"<semantic model id>","queries":["schema.Tables[?Name=='Sales'].Measures[] | [0]","schema.Tables[?Name=='Sales'].Columns[].Name"]}}
+{"server_id":"microsoft/fabric-iq-m365","tool":"GetSemanticModelSchema","arguments":{"artifactId":"<semantic model id>","queries":["schema.Tables[].Name"]}}
+{"server_id":"microsoft/fabric-iq-m365","tool":"GetSemanticModelSchema","arguments":{"artifactId":"<semantic model id>","queries":["schema.Tables[?Name=='Sales'].Measures[] | [0]","schema.Tables[?Name=='Sales'].Columns[].Name"]}}
 ```
 
 - Top-level keys: `schema` (`Tables`, `ActiveRelationships`) and `semanticModel`.

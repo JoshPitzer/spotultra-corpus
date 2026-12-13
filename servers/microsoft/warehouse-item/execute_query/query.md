@@ -1,9 +1,9 @@
 The T-SQL to run: one statement, or several separated by `;` that run in order as one batch.
 
 ```json
-{"mode":"call","server_id":"microsoft/warehouse-item","tool":"execute_query","context":{"workspaceId":"<workspace id>","itemId":"<warehouse id>"},"arguments":{"workspaceId":"<workspace id>","itemId":"<warehouse id>","query":"SELECT Region, SUM(Amount) AS Total FROM dbo.Sales GROUP BY Region"}}
-{"mode":"call","server_id":"microsoft/warehouse-item","tool":"execute_query","context":{"workspaceId":"<workspace id>","itemId":"<warehouse id>"},"arguments":{"workspaceId":"<workspace id>","itemId":"<warehouse id>","query":"CREATE TABLE dbo.Targets (Region varchar(20), Target int); INSERT INTO dbo.Targets VALUES ('East',120)"}}
-{"mode":"call","server_id":"microsoft/warehouse-item","tool":"execute_query","context":{"workspaceId":"<workspace id>","itemId":"<warehouse id>"},"arguments":{"workspaceId":"<workspace id>","itemId":"<warehouse id>","query":"UPDATE dbo.Targets SET Target = 130 WHERE Region = 'East'; SELECT * FROM dbo.Targets"}}
+{"server_id":"microsoft/warehouse-item","tool":"execute_query","context":{"workspaceId":"<workspace id>","itemId":"<warehouse id>"},"arguments":{"workspaceId":"<workspace id>","itemId":"<warehouse id>","query":"SELECT Region, SUM(Amount) AS Total FROM dbo.Sales GROUP BY Region"}}
+{"server_id":"microsoft/warehouse-item","tool":"execute_query","context":{"workspaceId":"<workspace id>","itemId":"<warehouse id>"},"arguments":{"workspaceId":"<workspace id>","itemId":"<warehouse id>","query":"CREATE TABLE dbo.Targets (Region varchar(20), Target int); INSERT INTO dbo.Targets VALUES ('East',120)"}}
+{"server_id":"microsoft/warehouse-item","tool":"execute_query","context":{"workspaceId":"<workspace id>","itemId":"<warehouse id>"},"arguments":{"workspaceId":"<workspace id>","itemId":"<warehouse id>","query":"UPDATE dbo.Targets SET Target = 130 WHERE Region = 'East'; SELECT * FROM dbo.Targets"}}
 ```
 
 - Only the first result set comes back: `SELECT 1; SELECT 2` returns only `1`. Statements without results (writes) do not count, so a write followed by a SELECT returns the SELECT.
