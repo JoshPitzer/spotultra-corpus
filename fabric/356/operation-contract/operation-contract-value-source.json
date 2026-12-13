@@ -608,10 +608,16 @@
     {
       "member": "body:value[].members.fabricItemMembers[].sourcePath",
       "required": false,
-      "kind": "person",
-      "existing": "onelake-path",
-      "basis": "ruling:M-EXISTING-ONELAKE-PATH",
-      "reason": "The value names an existing OneLake file, folder or table location. No corpus operation lists OneLake files or folders; where one of these inputs takes a table location (fabric/355, fabric/356, fabric/360), the form it needs has not been shown to match what the tables list (onelake/64) gives. No list can confirm the value; the person states it exactly, and it is never composed or guessed."
+      "kind": "from_inputs",
+      "source": {
+        "parts": [
+          "path_parameters:workspaceId",
+          "path_parameters:itemId"
+        ],
+        "separator": "/"
+      },
+      "basis": "ruling:M-ROLE-ITEM-MEMBER-PATH",
+      "reason": "A Fabric item member of a data access role names the item that grants the access by its path, <workspace id>/<item id> (the spec copy: \"The path to Fabric item having the specified item access\", with a pattern of two GUIDs joined by a slash). fabric/355's evidence records that the service refuses a member path naming any other item than the request's own, with 400 RequestBodyValidationFailed, \"invalid fabricItemPermission sourcePath\" \"different from the artifact in the request\". The only value accepted is therefore the request's own workspaceId and itemId joined by '/'. fabric/356 writes the roles of the same item through the same path and the same member schema; its own evidence records no separate behaviour, and the same value is taken."
     },
     {
       "member": "body:value[].members.microsoftEntraMembers[].tenantId",

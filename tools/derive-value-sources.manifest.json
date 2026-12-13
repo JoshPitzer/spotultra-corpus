@@ -1,5 +1,5 @@
 {
-  "rules_sha256": "a54e8d3ced47b355da6e1050a48b898522d3051723310671d1df1ed1b208a1b0",
+  "rules_sha256": "eea98990ac5faa8cf817a95de37a0317ba4cd9d4c0d9e82b6a550e9fb43d7c7f",
   "patterns": {
     "request_member": "^(path_parameters|query_parameters|header_parameters|body):.+$",
     "response_member": "^response:.+$",
@@ -13,7 +13,7 @@
     "document": ["operation-contract-value-source"],
     "rules_document": ["operation-contract-value-source-rules"],
     "rules_file": ["value-source-rules.json"],
-    "kind": ["identity", "fixed_values", "person", "same_record", "option", "runtime", "gap"],
+    "kind": ["identity", "fixed_values", "person", "same_record", "from_inputs", "option", "runtime", "gap"],
     "scope": ["tenant", "caller"],
     "paging": ["continuation", "offset", "none", "first-page-only"],
     "compare": ["identity", "fixed_values", "value", "date", "number", "child_list"],
@@ -76,6 +76,7 @@
         "fixed_values": "record_fixed_values",
         "person": "record_person",
         "same_record": "record_same_record",
+        "from_inputs": "record_from_inputs",
         "option": "record_option",
         "runtime": "record_runtime",
         "gap": "record_gap"
@@ -138,6 +139,16 @@
         "required": "boolean",
         "kind": "@kind",
         "source": "same_record_source",
+        "basis": "~basis",
+        "reason?": "text"
+      }
+    },
+    "record_from_inputs": {
+      "keys": {
+        "member": "~request_member",
+        "required": "boolean",
+        "kind": "@kind",
+        "source": "from_inputs_source",
         "basis": "~basis",
         "reason?": "text"
       }
@@ -289,6 +300,12 @@
         "input": "~request_member",
         "from": "~request_member",
         "when_absent?": "@when_absent"
+      }
+    },
+    "from_inputs_source": {
+      "keys": {
+        "parts": "[~request_member]",
+        "separator": "text"
       }
     },
     "same_record_source": {
@@ -633,6 +650,7 @@
         "fixed_values": "text",
         "person": "text",
         "same_record": "text",
+        "from_inputs": "text",
         "option": "text",
         "runtime": "text",
         "gap": "text"

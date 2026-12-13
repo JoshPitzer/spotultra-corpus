@@ -22,6 +22,7 @@ export function fromRuling(row, context, input, options = {}) {
     if (row.source.when_anchor_absent !== undefined) source.when_anchor_absent = copy(row.source.when_anchor_absent);
     return { kind: recordKind("record_same_record"), source, basis, reason };
   }
+  if (row.kind === recordKind("record_from_inputs")) return { kind: recordKind("record_from_inputs"), source: copy(row.source), basis, reason };
   if (row.kind === recordKind("record_fixed_values")) return { kind: recordKind("record_fixed_values"), source: copy(row.source), basis, reason };
   if (row.kind === recordKind("record_runtime")) {
     const source = { handled_by: row.handled_by };

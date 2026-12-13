@@ -179,6 +179,7 @@ export function check(corpus, rulings, documents, manifest) {
         if (record.kind !== recordKind("record_person") || !record.encoded.when.values.length || !record.encoded.when.values.every((value) => allowed.includes(value))) problem(key, record.member, "encoded_sibling_invalid", record.encoded.when);
       }
       if (record.kind === recordKind("record_same_record")) checkSameRecord(corpus, key, record, document, problem);
+      if (record.kind === recordKind("record_from_inputs")) checkFromInputs(key, record, inputs, problem);
       if (record.kind === recordKind("record_fixed_values")) {
         const s = record.source ?? {};
         const forms = ["enum_ref", "values", "fixed_value"].filter((k) => s[k] !== undefined);
@@ -499,6 +500,18 @@ function checkIdentityPart(corpus, key, member, source, problem) {
   if (!Number.isSafeInteger(part?.url_path_from) || part.url_path_from < 1) problem(key, member, "identity_part_index_invalid", part?.url_path_from);
   if (typeof part?.url_scheme !== "string" || !/^[a-z][a-z0-9+.-]*$/.test(part.url_scheme)) problem(key, member, "identity_part_scheme_invalid", part?.url_scheme);
   if (source.composed !== undefined) problem(key, member, "identity_part_with_composed");
+}
+
+// from_inputs joins other required inputs of the same request: at least two parts, none of them the
+// record's own member, each a required input of the operation, and a non-empty separator.
+function checkFromInputs(key, record, inputs, problem) {
+  const parts = Array.isArray(record.source?.parts) ? record.source.parts : [];
+  if (parts.length < 2) problem(key, record.member, "from_inputs_parts_too_few", parts.length);
+  for (const part of parts) {
+    const input = inputs.find((candidate) => candidate.member === part);
+    if (!input || part === record.member || !input.required) problem(key, record.member, "from_inputs_part_invalid", part);
+  }
+  if (typeof record.source?.separator !== "string" || record.source.separator.length === 0) problem(key, record.member, "from_inputs_separator_invalid", record.source?.separator);
 }
 
 const consumerInputsOf = (document) => new Set(document.members.map((m) => m.member));
