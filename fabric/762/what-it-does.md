@@ -22,6 +22,8 @@ Gets one execute job instance of a copy job, meaning the current state and detai
 
 ## What it returns or changes
 
+A completed run can return null for `failureReason`.
+
 Returns 200 with the job instance: `id`, `itemId`, `jobType`, `invokeType`, `status`, `rootActivityId`, `startTimeUtc`, `endTimeUtc`, and a `failureReason` object (`errorCode`, `message`, `requestId`, `isRetriable`, related resource and more details) when the run failed. A `Retry-After` header gives the number of seconds to wait before checking the status again.
 
 When polling a run, `NotStarted` and `InProgress` mean it is still pending, `Completed` and `Deduped` mean it succeeded, and `Failed` and `Cancelled` mean it did not.

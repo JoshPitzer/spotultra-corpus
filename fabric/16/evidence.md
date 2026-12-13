@@ -40,6 +40,10 @@ Common errors: DuplicateConnectionName — the connection name is already in use
 
 Microsoft's spec lists `OAuth2` as a credential type but defines no credentials for it, so the spec copy declares them as `connections.OAuth2Credentials`, with the boolean `useCallerIdentity` required. This was tried on 2026-11-26 in a development tenant, with a shareable cloud connection of type `PowerBI` and creation method `PowerBI.Dataflows`, `credentialType` `OAuth2` and no secret in the body. Without the member the service refuses the request with 400 `InvalidInput`, whose `moreDetails` entry is `InvalidParameter` with the message `The UseCallerIdentity field is required.` With `credentialDetails.credentials.useCallerIdentity` `true` it creates the connection and answers with it. The created connection's `credentialDetails` does not show `useCallerIdentity`. Not tried: `false`, the member at another place or in another casing, another connection type, and binding or refreshing a model through the connection.
 
+## Cloud creation
+
+Fabric rejected an anonymous Web connection with `PersonalCloud` as invalid input (HTTP 400). Changing only the connectivity type to `ShareableCloud` succeeded. The create request schema declares the shareable cloud branch.
+
 ## Response contract — gateway and cloud usage settings
 
 The spec copy declares `gatewayId` on the base `connections.Connection`, so the response contract declares `gatewayId` for every connectivity type; for a cloud connection it holds the virtual gateway's ID. Both cloud branches allow the optional Boolean fields `allowConnectionUsageInGateway` and `allowUsageInUserControlledCode`. The live shareable cloud response included both fields. Personal cloud support follows the shared connection schema and the observed list response.

@@ -16,7 +16,7 @@ document: when-to-use
 
 - You need to set up a brand-new connection to a data source that no existing connection already covers.
 - You're onboarding a new database, web endpoint, or other data source and want to store its credentials once so items can reuse them.
-- You want to create a cloud connection that can be shared with others, or a personal cloud connection that can't.
+- You want to create a shareable cloud connection.
 - You're wiring up a connection that routes through an on-premises data gateway, a virtual network gateway, or a streaming virtual network gateway, and need to register it under that gateway.
 - You want to set the privacy level (private, organizational, or public) for a new connection at the time it's created.
 - You're automating environment setup and need to provision connections programmatically rather than through the portal.

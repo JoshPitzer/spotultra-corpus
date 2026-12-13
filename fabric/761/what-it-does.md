@@ -22,6 +22,8 @@ Lists the execute job instances of one copy job, that is, its past and current r
 
 ## What it returns or changes
 
+A completed run can return null for `failureReason`.
+
 Returns 200 with a `value` array of job instances for the copy job. Each instance carries the same fields fabric/762 returns for one run, such as `id`, `jobType`, `invokeType`, `status`, `startTimeUtc`, `endTimeUtc` and, for failed runs, `failureReason`. The list is paginated: when more results exist the response includes `continuationToken` and `continuationUri`, and the token is passed back as the `continuationToken` query parameter to get the next page.
 
 ## Who can call it and at what scope

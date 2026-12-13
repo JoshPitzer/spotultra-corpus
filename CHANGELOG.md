@@ -11,7 +11,7 @@ Changes outside the corpus content (tools, docs, repository files) are mentioned
 
 ## 2026-12-13
 
-Corrected six Fabric connection operations and one warehouse restore point operation across 25 files, including seven contracts, three source definitions, fourteen cards and the index.
+Corrected six Fabric connection operations, two copy job operations and one warehouse restore point operation across 33 files, including nine contracts, four source definitions, nineteen cards and the index.
 
 Let a plan name OneLake tables, files and folders, and the lakehouses that hold them, by name, for shortcuts, data access roles, data shares, table loads, Direct Lake models and the OneLake file operations. A table named without its schema is found in `dbo` first and then in the item's other schemas. A file or folder may be named by its plain name. A shortcut's destination folder defaults from the destination lakehouse's `defaultSchema`. A lakehouse's SQL analytics endpoint no longer competes with the lakehouse for its name. 46 operations changed (14 Fabric, 32 OneLake) in 494 files: 48 operation files, `value-source-rules.json` and 445 server notes. The server notes under `servers/microsoft/` now send names that feed a REST operation to `spotultra/api-operations` `operation_plan`, and their 678 `spotultra_call` examples no longer carry `"mode":"call"`, which the gateway refuses. The new value-source forms need the Spotultra MCP release from `worktree-main-1212` (`88d6bae` or later): an earlier MCP checks value-source files against closed shapes and refuses these keys. [docs/value-source-format.md](docs/value-source-format.md) describes the new forms.
 
@@ -29,6 +29,8 @@ Let a plan name OneLake tables, files and folders, and the lakehouses that hold 
   - Paging `token` may be a response header, `header:x-ms-continuation`, sent back in the `continuation` query as `onelake/72`'s paths list does, in the 38 value-source files that read it.
   - The rules text changes (`rules_sha256` updated) to describe all of the above. Plans computed before this change are refused as changed and must be planned again.
 - **Value changes**:
+  - Fabric 761 and 762 accept null `failureReason` on completed copy job runs. Failure objects still undergo field validation.
+  - Fabric 16 now describes `ShareableCloud` as the supported cloud creation type. The service rejected `PersonalCloud` in a live create request.
   - Fabric 669 accepts a completed restore point creation result containing only the ID and description. The ID remains required. The event initiator can be null. Read the restore point by ID for the full properties.
   - Fabric 16 and 20 validate the two optional cloud usage flags according to the returned connection type, matching Fabric 19.
   - Fabric operations 16 and 20 now accept null `credentialDetails` in create and update responses, matching the shared connection schema. Request credential requirements are unchanged.

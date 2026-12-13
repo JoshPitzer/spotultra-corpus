@@ -32,4 +32,4 @@ The created connection is caller-scoped in the sense that it is created by and u
 
 ## Limitations
 
-None stated beyond standard rate limiting: a 429 response includes a `Retry-After` header. Creation fails with DuplicateConnectionName if the display name is already in use, InvalidConnectionDetails or InvalidCredentialDetails if those inputs are malformed, IncorrectCredentials if the supplied credentials cannot establish the connection, or CreateGatewayConnectionFailed if the gateway connection itself fails to be created.
+For cloud creation, use `ShareableCloud`. The create request does not support `PersonalCloud`, even though the shared response schema describes it. A 429 response includes a `Retry-After` header. Creation fails with DuplicateConnectionName if the display name is already in use, InvalidConnectionDetails or InvalidCredentialDetails if those inputs are malformed, IncorrectCredentials if the supplied credentials cannot establish the connection, or CreateGatewayConnectionFailed if the gateway connection itself fails to be created.

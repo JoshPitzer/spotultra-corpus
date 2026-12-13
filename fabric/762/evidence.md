@@ -22,3 +22,7 @@ document: evidence
 - Commit: `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10
 - Location: `copyJob/swagger.json` paths["/workspaces/{workspaceId}/copyJobs/{copyJobId}/jobs/execute/instances/{jobInstanceId}"].get
 - https://github.com/microsoft/fabric-rest-api-specs/blob/3f8600f9cbe3105b91015db31a6cd96915eeebd4/copyJob/swagger.json
+
+## Observed response
+
+Fabric returned null for `failureReason` on a completed copy job. When a failure object is present, its fields still follow the error response schema.
