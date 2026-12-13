@@ -1,13 +1,17 @@
 import { effectiveConfig } from "./effective.mjs";
 import { releaseSwitchesProblem, validReleaseSwitches } from "./release.mjs";
-import { argumentRules, aspects, formats, matching, sourceKinds } from "./policy.mjs";
+import { argumentRules, aspects, documentSyntax, exclusion, formats, matching, sourceKinds } from "./policy.mjs";
 import { messages, format } from "./text.mjs";
+import { exclusionKey } from "../compare/keys.mjs";
 import { refProblem } from "../git.mjs";
 
 const KINDS = { [sourceKinds.git]: [formats.swagger, formats.endpoint], [sourceKinds.learn]: [formats.learn] };
 const MATCHES = new Set(Object.values(matching.modes));
 const ASPECTS = new Set(Object.values(aspects));
 const ID = new RegExp(argumentRules.sourceId);
+const DATE = new RegExp(argumentRules.date);
+const CORPUS_ID = new RegExp(exclusion.corpusId);
+const FIELDS = new Set(exclusion.fields);
 
 function isObject(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -31,6 +35,11 @@ function isUrl(value) {
   } catch {
     return false;
   }
+}
+
+function isDate(value) {
+  const match = typeof value === "string" ? DATE.exec(value) : null;
+  return Boolean(match) && new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))).toISOString().slice(0, 10) === value;
 }
 
 function requireAll(problems, checks) {
@@ -91,6 +100,62 @@ function learnProblems(source) {
   return problems;
 }
 
+function exclusionLabel(entry) {
+  if (isText(entry.operationId)) return entry.operationId;
+  if (isText(entry.method) || isText(entry.path)) return `${entry.method ?? ""} ${entry.path ?? ""}`.trim();
+  return messages.display.missingId;
+}
+
+function identifies(source, entry) {
+  if (source.match === matching.modes.operation) return isText(entry.operationId) && entry.method === undefined && entry.path === undefined;
+  return documentSyntax.methods.includes(entry.method) && isText(entry.path) && entry.path.startsWith("/") && entry.operationId === undefined;
+}
+
+function coveredByProblem(entry, config, index, label) {
+  const covered = entry.basis === exclusion.covered;
+  if (!covered) return entry.coveredBy === undefined ? null : format(messages.validate.exclusionUncovered, index, label, exclusion.covered);
+  const match = typeof entry.coveredBy === "string" ? CORPUS_ID.exec(entry.coveredBy) : null;
+  return match && isObject(config.planes) && config.planes[match[1]] ? null : format(messages.validate.exclusionCoveredBy, index, label, exclusion.covered);
+}
+
+function exclusionEntryProblems(source, config, entry, index) {
+  const label = exclusionLabel(entry);
+  const unknown = Object.keys(entry).filter((key) => !FIELDS.has(key));
+  const identity = source.match === matching.modes.operation
+    ? format(messages.validate.exclusionOperation, index, label)
+    : format(messages.validate.exclusionRoute, index, label, documentSyntax.methods.join(", "), source.match);
+  const problems = [];
+  requireAll(problems, [
+    [!unknown.length, format(messages.validate.exclusionKeys, index, label, unknown.join(", "), exclusion.fields.join(", "))],
+    [identifies(source, entry), identity],
+    [exclusion.bases.includes(entry.basis), format(messages.validate.exclusionBasis, index, label, entry.basis, exclusion.bases.join(", "))],
+    [isDate(entry.date), format(messages.validate.exclusionDate, index, label)],
+    [isText(entry.evidence) && entry.evidence.trim().length > 0, format(messages.validate.exclusionEvidence, index, label)],
+  ]);
+  const covered = coveredByProblem(entry, config, index, label);
+  if (covered) problems.push(covered);
+  return problems;
+}
+
+function exclusionProblems(source, config) {
+  if (source.exclusions === undefined) return [];
+  if (!Array.isArray(source.exclusions)) return [messages.validate.exclusionList];
+  const problems = [];
+  const seen = new Map();
+  for (const [index, entry] of source.exclusions.entries()) {
+    if (!isObject(entry)) {
+      problems.push(format(messages.validate.exclusionObject, index));
+      continue;
+    }
+    problems.push(...exclusionEntryProblems(source, config, entry, index));
+    if (!MATCHES.has(source.match) || !identifies(source, entry)) continue;
+    const key = exclusionKey(source.match, entry);
+    if (seen.has(key)) problems.push(format(messages.validate.exclusionDuplicate, index, exclusionLabel(entry), seen.get(key), key));
+    else seen.set(key, index);
+  }
+  return problems;
+}
+
 function sourceProblems(source, config, seen) {
   const problems = [];
   requireAll(problems, [
@@ -105,6 +170,7 @@ function sourceProblems(source, config, seen) {
   ]);
   if (source.kind === sourceKinds.git) problems.push(...gitProblems(source));
   if (source.kind === sourceKinds.learn) problems.push(...learnProblems(source));
+  problems.push(...exclusionProblems(source, config));
   return problems;
 }
 
