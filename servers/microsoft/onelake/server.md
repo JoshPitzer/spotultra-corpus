@@ -1,6 +1,6 @@
 Browses and manages the files and folders of one Fabric item's OneLake storage, set in `context`, and reads its Delta table metadata. Works on a Lakehouse, Warehouse, KQL database, Eventhouse or Ontology. It cannot upload content: it returns commands to run yourself.
 
-Use instead: `microsoft/warehouse` or `microsoft/eventhouse` to query table data; `microsoft/fabric-core` for shortcuts, OneLake settings and data access roles; `spotultra/api-operations` to upload through the gateway.
+Use instead: `microsoft/warehouse` or `microsoft/eventhouse` to query table data; `spotultra/api-operations` `operation_plan` for a shortcut, OneLake setting or data access role whose workspaces, items or tables are named, which it resolves, and to upload through the gateway; `microsoft/fabric-core` for those when you already have every ID.
 
 ## Tools
 
