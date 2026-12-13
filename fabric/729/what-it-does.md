@@ -24,8 +24,12 @@ soft-deleted while unaffected items are still recovered. It supports long-runnin
 
 ## What it returns or changes
 
-On synchronous success (200) the response body reflects the recovery outcome. On an accepted
-asynchronous request (202) the recovery completes in the background.
+The call is accepted with 202 (`Location`, `x-ms-operation-id`, `Retry-After`) and the recovery
+completes in the background; the outcome is then read through the long-running operation APIs
+(fabric/91 for the state, fabric/92 for the result). The result is a JSON array with one entry
+per recovered item: the item itself and each child item recovered with it, each with `id`,
+`type`, `displayName`, `description` and `workspaceId`. The contract reads a synchronous 200,
+which was not seen live, as the same array.
 
 ## Who can call it and at what scope
 

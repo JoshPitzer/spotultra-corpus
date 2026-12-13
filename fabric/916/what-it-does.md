@@ -22,7 +22,7 @@ Migrates a SQL analytics endpoint's tables from the V1 regular-table metadata sy
 
 ## What it returns or changes
 
-Returns 200 with `syncArchitectureVersion` (the endpoint's version after the migration), `itemMigrationStatus` (`Succeeded`: no table failed; `PartiallySucceeded`: some tables reached the target and some failed; `Failed`: every table needing conversion failed and the endpoint stays on its previous architecture) and `tableStatuses` (per table: `schema`, `tableName`, `syncArchitectureVersion`, `lastSuccessfulSyncDateTime` and any `error`), or 202 with `Location`, `x-ms-operation-id` and `Retry-After` headers while the work is in progress, to be followed with fabric/91 and, for the result, fabric/92. Documented errors are `ItemNotFound` and `LockConflict`.
+Returns 200 with `syncArchitectureVersion` (the endpoint's version after the migration), `itemMigrationStatus` (`Succeeded`: no table failed; `PartiallySucceeded`: some tables reached the target and some failed; `Failed`: every table needing conversion failed and the endpoint stays on its previous architecture) and `tableStatuses` (per table: `schema`, `tableName`, `syncArchitectureVersion`, `lastSuccessfulSyncDateTime` and any `error`), or 202 with `Location`, `x-ms-operation-id` and `Retry-After` headers while the work is in progress, to be followed with fabric/91 and, for the result, fabric/92. Documented errors are `ItemNotFound` and `LockConflict`. Fabric writes `itemMigrationStatus` in lower case (`succeeded`, where the documentation says `Succeeded`), so compare its value without regard to case.
 
 ## Who can call it and at what scope
 

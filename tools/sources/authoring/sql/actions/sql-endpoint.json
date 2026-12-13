@@ -1280,6 +1280,14 @@
         "recreateTables": {
           "description": "When set to true, this property instructs the system to drop and recreate all tables on SQL analytics endpoint during the refresh process. Use this option if you need to fully rebuild tables from their source definitions, for example to resolve inconsistencies or ensure a clean refresh. The default value is false.",
           "type": "boolean"
+        },
+        "tables": {
+          "description": "The tables to refresh, as entries of a schema and the table names under it. Only the listed tables are refreshed; when the list is left out or empty, every table is. At most 25 table names may be given in one request. The upstream spec does not list this property; the spec copy adds it from the Fabric documentation and a live verification.",
+          "type": "array",
+          "maxItems": 25,
+          "items": {
+            "$ref": "#/definitions/sqlEndpoint.TableDefinition"
+          }
         }
       }
     },
@@ -1346,15 +1354,13 @@
       }
     },
     "sqlEndpoint.TableSyncStatus": {
-      "description": "A table synchronization status object.",
+      "description": "A table synchronization status object. The upstream spec also requires lastSuccessfulSyncDateTime and syncArchitectureVersion; the spec copy does not, because Fabric leaves both out of the Failure entry of a table that is not found, as a live verification showed.",
       "type": "object",
       "required": [
         "tableName",
         "startDateTime",
         "endDateTime",
-        "status",
-        "lastSuccessfulSyncDateTime",
-        "syncArchitectureVersion"
+        "status"
       ],
       "properties": {
         "tableName": {
@@ -1455,6 +1461,7 @@
           "description": "One or more table names to refresh under the specified schema.",
           "type": "array",
           "minItems": 1,
+          "maxItems": 25,
           "items": {
             "type": "string",
             "minLength": 1,

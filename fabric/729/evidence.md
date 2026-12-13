@@ -53,3 +53,13 @@ The spec copy was brought to `platform/swagger.json` paths["/workspaces/{workspa
 Contract members and keys that changed (+ added, - removed):
 
 - `response.variants[200].members[value].items.members[+logicalId]`
+
+## Live verification
+
+Called on 2026-12-13 in scratch Fabric workspaces, with a user token:
+
+- Recovering a soft-deleted notebook answered `202` with `Location`, `x-ms-operation-id` and `Retry-After`. The operation reached `Succeeded`, and its result was a JSON array holding one entry with `id`, `type`, `displayName`, `description` and `workspaceId`.
+- Recovering a soft-deleted lakehouse answered the same way. The recoverable items list showed its SQL analytics endpoint as its child, and the result array held two entries, the lakehouse and the endpoint.
+- All four recoveries answered `202`; none returned the result synchronously.
+
+The spec gives the `200` body as `platform.Items`, an object with a `value` list, and no object came back. The spec copy now gives the `200` body as an array of `common.Item`, and the contract's `200` has an array root whose entries carry the members of `common.Item`, all optional except `type`. The contract has no discriminator on `defaultIdentity.type`: Spotultra MCP accepts discriminators only below an object root, so the identity members are plain optional members. The request ids are kept with the audit records outside this repository; the corpus holds no GUIDs.
