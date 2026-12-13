@@ -44,7 +44,7 @@ export function updateOperation({ workspace, upstream, base, request, plane, wri
   if (!built.contract) return { id, plane: plane.directory, conflicts: built.conflicts };
   const flags = cardFlags({ workspace, plane, id, step, contract: built.contract, written });
   const cards = writeOperationFiles({ workspace, plane, id, step, contract: built.contract, derivedIdentity: built.derivedIdentity, flags, capability: request.capability, written });
-  registerOperation({ workspace, plane, id, step, contract: built.contract, flags, request });
+  registerOperation({ workspace, plane, id, step, contract: built.contract, flags, request, written });
   recordChange({ workspace, plane, id, step, existing, contract: built.contract, written });
   return {
     id,

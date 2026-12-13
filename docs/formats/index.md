@@ -8,14 +8,14 @@ Location: `index.json` at the repository root. Maintained by `tools/update-opera
 
 | Key | Type | Meaning |
 | --- | --- | --- |
-| `generated_at` | string, ISO 8601 UTC | When the file was last generated. `2026-11-13T00:42:35Z`. |
-| `count` | integer | Number of operations in `ids`, across all planes. `1224`. |
+| `generated_at` | string, ISO 8601 UTC | When the file was last generated. `2026-12-11T22:13:19Z`. |
+| `count` | integer | Number of operations in `ids`, across all planes. `1296`. |
 | `ids` | object | Plane directory name (`fabric`, `microsoft-graph`, `onelake`, `power-bi`) → object of operations. |
 | `ids.{plane}.{id}` | object | One operation. The key is the operation number as a string. |
-| `ids.{plane}.{id}.path` | string | The source spec the operation was written from, as a path in this repository (`tools/sources/authoring/{family}/actions/{file}.json`). 288 distinct specs. |
+| `ids.{plane}.{id}.path` | string | The source spec the operation was written from, as a path in this repository (`tools/sources/authoring/{family}/actions/{file}.json`). 295 distinct specs. |
 | `ids.{plane}.{id}.last_updated` | string, ISO 8601 UTC | A last-updated time for the operation's source. See Open questions. |
-| `ids.{plane}.{id}.deprecated` | object | Present only on a deprecated operation: one Microsoft still publishes but marks deprecated, with the retirement date it states and what replaces it. 12 entries. Absent on every other operation, and never beside `retired`. See "The deprecated object". |
-| `ids.{plane}.{id}.retired` | object | Present only on a retired operation: one Microsoft no longer publishes, kept as a stub that says so and names what replaces it. 13 entries. Absent on a live operation. See "The retired object". |
+| `ids.{plane}.{id}.deprecated` | object | Present only on a deprecated operation: one Microsoft still publishes but marks deprecated, with the retirement date it states and what replaces it. 19 entries. Absent on every other operation, and never beside `retired`. See "The deprecated object". |
+| `ids.{plane}.{id}.retired` | object | Present only on a retired operation: one Microsoft no longer publishes, or one the service does not serve although Microsoft publishes it, kept as a stub that says so and names what replaces it or why nothing does. 29 entries. Absent on a live operation. See "The retired object". |
 
 ## The retired object
 
@@ -23,8 +23,8 @@ A closed object: no other key is allowed, at any level.
 
 | Key | Type | Meaning |
 | --- | --- | --- |
-| `removed_on` | string `YYYY-MM-DD`, or `null` | Required. The day Microsoft removed the operation, when the recorded evidence states one; otherwise `null`. A day on which the removal was observed is not a removal date and belongs in `evidence`. `null` in all 13 entries. |
-| `evidence` | string | Required, non-blank. Plain sentences shown to a client as they are: what Microsoft removed, where and when this was seen. |
+| `removed_on` | string `YYYY-MM-DD`, or `null` | Required. The day Microsoft removed the operation, when the recorded evidence states one; otherwise `null`. A day on which the removal was observed is not a removal date and belongs in `evidence`. `null` in all 29 entries. |
+| `evidence` | string | Required, non-blank. Plain sentences shown to a client as they are: what Microsoft removed, or what the service does not serve, where and when this was seen. |
 | `replaced_by` | array | The operations to use instead, each `{operation, when?}`. Non-empty, no operation twice. |
 | `replaced_by[].operation` | string | Required. `<plane>/<id>` of an operation in `ids` that is not retired and is not this operation. |
 | `replaced_by[].when` | string | Optional, non-blank. When this replacement applies, where there are several. |
@@ -40,16 +40,16 @@ A closed object with the shape of `retired`, for an operation that is still live
 
 | Key | Type | Meaning |
 | --- | --- | --- |
-| `retires_on` | string `YYYY-MM-DD`, or `null` | Required. The date Microsoft's documentation gives for the end of the operation, when it gives one; otherwise `null`. `2027-03-31` in the 8 Fabric entries, the day their descriptions say the beta API "will be deprecated" and replaced by its released version, which the cards call its retirement; `null` in the 4 Power BI ones. |
+| `retires_on` | string `YYYY-MM-DD`, or `null` | Required. The date Microsoft's documentation gives for the end of the operation, when it gives one; otherwise `null`. `2027-03-31` in the 8 Fabric entries, the day their descriptions say the beta API "will be deprecated" and replaced by its released version, which the cards call its retirement; `null` in the 7 Fabric Anomaly Detection entries, whose notice gives a month but no day, and in the 4 Power BI ones. |
 | `evidence` | string | Required, non-blank. Plain sentences shown to a client as they are: what Microsoft says, where and when it was read. |
 | `replaced_by` | array | The operations to use instead, each `{operation, when?}`. Non-empty, no operation twice. |
 | `replaced_by[].operation` | string | Required. `<plane>/<id>` of an operation in `ids` that is not retired, not deprecated and not this operation (Spotultra MCP refuses the corpus otherwise; check `deprecation`). |
 | `replaced_by[].when` | string | Optional, non-blank. When this replacement applies, where there are several. |
-| `no_replacement` | object | `{reason}`: a non-blank `reason` why no operation replaces it. Used by none of the 12. |
+| `no_replacement` | object | `{reason}`: a non-blank `reason` why no operation replaces it. Used by the 7 Anomaly Detection entries. |
 
 Exactly one of `replaced_by` and `no_replacement` is present. Keys are written in the order above, and `deprecated` follows `path` and `last_updated`. `tools/update-operations` writes it from a `deprecate` request, replaces it on the next one, keeps it when it rewrites the entry on a refresh and removes it when it retires the operation. The `Deprecated:` paragraph under `## Limitations` in `what-it-does.md` and the `## Deprecation` section of `evidence.md` are written from the same request; no check compares them with the object.
 
-The 12 are `fabric/251`, `253`, `255`, `256`, `263`, `265`, `268` and `269`, beta Environment operations whose descriptions in fabric-rest-api-specs say they will be deprecated on March 31, 2027 and replaced by their released versions, and `power-bi/97`, `98`, `168` and `169`, whose Learn reference pages mark them deprecated (98 and 169 "deprecated and no longer supported") and name the operations to use instead. Microsoft still publishes all 12, so none is retired.
+The 19 are `fabric/115` to `121`, Anomaly Detection operations whose descriptions in fabric-rest-api-specs carry a notice that Microsoft Fabric Anomaly Detection is deprecated in December 2026 and retired in January 2027 and name no successor; `fabric/251`, `253`, `255`, `256`, `263`, `265`, `268` and `269`, beta Environment operations whose descriptions in fabric-rest-api-specs say they will be deprecated on March 31, 2027 and replaced by their released versions, and `power-bi/97`, `98`, `168` and `169`, whose Learn reference pages mark them deprecated (98 and 169 "deprecated and no longer supported") and name the operations to use instead. Microsoft still publishes all 19, so none is retired.
 
 Trimmed to one entry:
 
@@ -73,8 +73,8 @@ Trimmed to one entry:
 All of these hold today.
 
 - The keys of `ids` are exactly the plane folders at the root, in the order `fabric`, `microsoft-graph`, `onelake`, `power-bi`.
-- The id keys of each plane are exactly the numbered folders of that plane, in ascending numeric order: `fabric` 849 ids (1 to 850, with no 227), `power-bi` 290 (1 to 290), `onelake` 82 (1 to 82), `microsoft-graph` 3 (1 to 3).
-- `count` equals the total number of ids (849 + 290 + 82 + 3 = 1224), retired ones included: 1,211 are live and 13 retired, all Fabric (`fabric/60`, `61`, `64`, `65`, `165`, `166`, `345`, `346`, `453`, `454`, `455`, `659`, `660`).
+- The id keys of each plane are exactly the numbered folders of that plane, in ascending numeric order: `fabric` 918 ids (1 to 927, with no 227, 855 to 857 or 869 to 873), `power-bi` 290 (1 to 290), `onelake` 85 (1 to 85), `microsoft-graph` 3 (1 to 3).
+- `count` equals the total number of ids (918 + 290 + 85 + 3 = 1296), retired ones included: 1,267 are live and 29 retired, 14 Fabric (`fabric/60`, `61`, `64`, `65`, `165`, `166`, `345`, `346`, `453`, `454`, `455`, `659`, `660`, `705`) and 15 OneLake (`onelake/1`, `4`, `5`, `7`, `10`, `16`, `25`, `26`, `32`, `34`, `35`, `36`, `38`, `39`, `40`).
 - Every entry has `path` and `last_updated`, and a deprecated one also `deprecated` or a retired one also `retired`, in that order. No entry has both.
 - Every `deprecated` object follows the rules above. `tools/check-corpus` enforces this (check `deprecation`).
 - Every `retired` object follows the rules above, its first paragraph under `## What it does` names every `replaced_by` operation, and its folder holds exactly the files above. `tools/check-corpus` enforces this (checks `retirement`, `retired-statement`, `file-set` and `retired-references`).
@@ -97,8 +97,8 @@ Trimmed to a live operation and the retired one it replaces:
 
 ```json
 {
-  "generated_at": "2026-11-13T00:42:35Z",
-  "count": 1224,
+  "generated_at": "2026-12-11T22:13:19Z",
+  "count": 1296,
   "ids": {
     "fabric": {
       "58": {
@@ -126,6 +126,6 @@ Trimmed to a live operation and the retired one it replaces:
 ## Open questions
 
 - `fabric/227` does not exist: no folder, no index entry, and nothing in the corpus refers to it. `tools/update-operations` lists it as reserved (`corpus.reservedIds` in its `config.json`) and never allocates it, but why the number was withdrawn is not recorded. It is not a retired operation in the sense of the `retired` marker: that marks an operation that is still in the index.
-- `generated_at` (2026-11-13T00:42:35Z) equals the latest `last_updated`: `tools/update-operations` moves it forward to the latest `last_updated` when it writes an entry. So it records the latest source change rather than when the file was last generated, and nothing checks it.
+- `generated_at` (2026-12-11T22:13:19Z) equals the latest `last_updated`: `tools/update-operations` moves it forward to the latest `last_updated` when it writes an entry. So it records the latest source change rather than when the file was last generated, and nothing checks it.
 - A retired operation's `last_updated` is the time of its source as last refreshed, not of its retirement; the retirement is dated, where it can be, by `removed_on`.
-- What `last_updated` measures is not stated. It is the same for every operation of a spec except in 90 specs, where operations of one spec carry different values; it may be per operation or per spec.
+- What `last_updated` measures is not stated. It is the same for every operation of a spec except in 99 specs, where operations of one spec carry different values; it may be per operation or per spec.

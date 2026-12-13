@@ -2,7 +2,7 @@
 
 How to find out which corpus operations Microsoft has retired, changed or deprecated, and which new operations it publishes, and how to record each pass so the next one can start from it.
 
-The corpus's contracts, indexes and cards were first written from a snapshot of Microsoft's published API surface taken in late August 2026, and on 2026-11-14 brought in line with the surface as compared on 2026-11-13. This process compares the corpus against what Microsoft publishes now. It **finds and classifies** differences. It does not edit the corpus: the changes a pass leads to are made with `tools/update-operations`, by the procedure in [CONTRIBUTING.md](../CONTRIBUTING.md).
+The corpus's contracts, indexes and cards were first written from a snapshot of Microsoft's published API surface taken in late August 2026, and on 2026-11-14 brought in line with the surface as compared on 2026-11-13; Fabric was brought in line again on 2026-12-12, with `fabric-rest-api-specs` `f9be01fe`. This process compares the corpus against what Microsoft publishes now. It **finds and classifies** differences. It does not edit the corpus: the changes a pass leads to are made with `tools/update-operations`, by the procedure in [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 The tooling is in `tools/upstream-refresh/`. It reads the corpus and never writes into the repository: its comparisons and baselines are records of a run, written to a records folder outside the repository (`<records>` below). Its [README](../tools/upstream-refresh/README.md) describes the tool itself: its commands and options, the cache and how it is verified, the configuration and the code layout. This page describes the process.
 
@@ -19,9 +19,9 @@ Microsoft Graph (`microsoft-graph`) has no upstream source: its 3 operations are
 
 Why these:
 
-- When the corpus was built, its 729 Fabric operations were written from source specs under `tools/sources/authoring/` that matched `fabric-rest-api-specs` commit `6bc50a0b` (2026-08-25). The first upstream-refresh pass recorded 728 of them as matching it operation for operation; that pass is not kept in this repository, so the tally cannot be reproduced from it. The one that did not match, fabric/674, has no published operation of its own: it was authored from the documented 202 `Location` tracking template of `fabric/196` (its `evidence.md`, "Unresolved"). The update of 2026-11-14 brought the spec copies of 307 operations to `3f8600f9` (2026-11-10) and added 120 operations (fabric/731 to 850), for 849 in all, 13 of them retired stubs.
+- When the corpus was built, its 729 Fabric operations were written from source specs under `tools/sources/authoring/` that matched `fabric-rest-api-specs` commit `6bc50a0b` (2026-08-25). The first upstream-refresh pass recorded 728 of them as matching it operation for operation; that pass is not kept in this repository, so the tally cannot be reproduced from it. The one that did not match, fabric/674, has no published operation of its own: it was authored from the documented 202 `Location` tracking template of `fabric/196` (its `evidence.md`, "Unresolved"). The update of 2026-11-14 brought the spec copies of 307 operations to `3f8600f9` (2026-11-10) and added 120 operations (fabric/731 to 850), for 849 in all, 13 of them retired stubs. The update of 2026-12-12 brought Fabric to `f9be01fe` (2026-12-08) and added 69 operations (fabric/851 to 927), for 918 in all, 14 of them retired stubs.
 - `github.com/microsoft/PowerBI-CSharp` (`sdk/swaggers/swagger.json`) holds 287 of the 290 Power BI operations, but it was last released in March 2026 and lacks operations that Learn publishes, such as `executeDaxQueries`. Learn is the only current, complete published surface for Power BI. Its pages are generated from a private repository (`MicrosoftDocs/powerbi-rest-api-docs-pr`), so Learn cannot be read at a past date.
-- The OneLake evidence cards name the commits they were authored from: `azure-rest-api-specs` `df78633c` with Storage service version `2026-06-06`, and `fabric-docs` `11756225` (the cards of `onelake/72` to `82` cite `fabric-docs` `3ae7afc7` instead, and those of `onelake/67` to `70` also cite it for a later change). `docs/onelake/onelake-api-parity.md` in fabric-docs says which Storage behaviours OneLake supports. Applying it is a judgement step (see below).
+- The OneLake evidence cards name the commits they were authored from: `azure-rest-api-specs` `df78633c` with Storage service version `2026-06-06`, and `fabric-docs` `11756225` (the cards of `onelake/72` to `82` cite `fabric-docs` `3ae7afc7` instead, and those of `onelake/67` to `70` also cite it for a later change; those of `onelake/83` to `85` cite `azure-rest-api-specs` `99aa1b09`, and those of `onelake/69` and `70` also cite `fabric-docs` `ac13761e`). The cards of the 15 retired OneLake operations cite `99aa1b09` as where Azure Storage still publishes them. `docs/onelake/onelake-api-parity.md` in fabric-docs says which Storage behaviours OneLake supports. Applying it is a judgement step (see below).
 
 ## What you need
 
@@ -124,7 +124,7 @@ Every difference below is between upstream and the corpus side described above: 
 
 | class | meaning |
 | --- | --- |
-| `new` | published upstream, no corpus operation matches. `previouslyPublished` says whether it was already in the previous baseline (an earlier omission, not a new API) |
+| `new` | published upstream, no corpus operation matches, and the source's `exclusions` do not list it. `previouslyPublished` says whether it was already in the previous baseline (an earlier omission, not a new API) |
 | `removed` | the corpus operation matches nothing upstream now, but matched the previous baseline (`previousMatchedBy` says how) |
 | `retired` | the corpus operation is a retired stub: its `index.json` entry carries `retired`. It is reported with `replacedBy` and is not a difference: it is never `removed` or `unresolved` again, and takes no part in replacement candidates. `republished` is `true` when upstream publishes it again, which needs judgement |
 | `unresolved` | the corpus operation matches nothing upstream now **and** matched nothing in the previous baseline: corpus-authored, or not machine-matchable. Needs judgement |
@@ -148,13 +148,15 @@ Every difference below is between upstream and the corpus side described above: 
 - `asOf`;
 - `inputs`: `corpus` (operations per plane), `sources` (commit or retrieval date and page digest per source), `previous` (the previous baseline's file name and its sources) and, when a drop was accepted, `acceptedDrops` (source, previous and current operation counts);
 - `configuration`: for each source, the digest of its classification-relevant configuration, the previous baseline's digest for it (`previous`) and `matchesPrevious` (`null` when the previous baseline records none). When it is not `true`, a difference may come from the tool rather than from upstream;
-- `summary`: counts per plane and class;
+- `summary`: counts per plane and class, plus `excluded`;
 - `operations`: one record per corpus operation, in plane and id order: `class`, `source`, `key`, `matchedBy`, `releaseSwitch` (released-route matches only), `derivedFrom` (OneLake derived operations), `upstream` (operation id, method, path key, evidence and any `duplicates`), `differences`, `errorDifferences`, `upstreamChanges` (previous upstream against current upstream), `deprecation`, and, for unmatched records, `previouslyPublished`, `previousMatchedBy` and `previousEvidence`, and, for retired records, `replacedBy` and `republished`;
 - `new`: unmatched upstream operations, with evidence, `preview`, `deprecated`, `previouslyPublished`, `onlyInVersion` (a Storage operation that exists only in a newer service version than the pinned one) and any `duplicates`;
+- `excluded`: unmatched upstream operations that the source's `exclusions` list, with the same fields as `new` and the entry (`exclusion`: `basis`, `coveredBy`, `date`, `evidence`);
+- `exclusionReview`: exclusions that may no longer apply: `missing` (upstream no longer publishes it), `matched` (a live corpus operation now matches it, listed in `corpus`) or `cover-not-live` (its `coveredBy` is not a live corpus operation);
 - `replacements`: for every removed, deprecated or unresolved operation, machine candidates with reasons: a released twin at the same method and path, an operation named by the deprecation notice (Learn links only), or the same operation name without its beta or preview suffix at nearly the same path; plus `upstream` candidates that are published but not in the corpus;
 - `notes`: for Storage, the pinned version and the newer stable versions available.
 
-`comparison.md` presents the same content for reading: the inputs, with a line saying whether the tool configuration matches the previous baseline's and any accepted drop; the summary; one table per class except `unchanged`; the duplicate upstream keys, with the record compared and the others published at the same key; and the replacement candidates.
+`comparison.md` presents the same content for reading: the inputs, with a line saying whether the tool configuration matches the previous baseline's and any accepted drop; the summary; one table per class except `unchanged`, with the exclusions to review and the excluded operations after `new`; the duplicate upstream keys, with the record compared and the others published at the same key; and the replacement candidates.
 
 ## What is automated and what needs judgement
 
@@ -164,7 +166,7 @@ Judgement, recorded in the pass's `decisions.json`:
 
 - **Replacements.** Confirm or correct each candidate. For every removed or deprecated operation, record the replacing corpus `plane/id`s in `replacedBy`, or an empty list with the reason. When the successor is published but not yet in the corpus, list it under `successorsNotInCorpus`. The corpus stub that points an agent to the replacement can only name a corpus id, so the successor must be added first.
 - **Unresolved operations.** Read their evidence cards. Decide whether they are retired, or are corpus-authored routes that were never published (fabric/674, power-bi/288).
-- **OneLake applicability.** Every Storage operation the corpus never admitted appears as `new` with `previouslyPublished: true`. Whether OneLake supports it is decided by `onelake-api-parity.md` and by testing, not by this tool. Container and account writes are excluded there. Operations only in a newer Storage version (`onlyInVersion`) need a decision on whether OneLake accepts that `x-ms-version`.
+- **OneLake applicability.** A Storage operation the corpus never admitted appears as `new` with `previouslyPublished: true`, unless `config.json` lists it under the source's `exclusions`. Whether OneLake supports it is decided by `onelake-api-parity.md` and by testing, not by this tool. Container and account writes are excluded there. Operations only in a newer Storage version (`onlyInVersion`) need a decision on whether OneLake accepts that `x-ms-version`. Once decided, an operation that needs no action is added to `exclusions` with its basis, date and evidence, so later passes list it under `excluded` instead of `new`; the report's "Exclusions to review" section lists any entry that no longer applies.
 - **OneLake table endpoints.** The docs give endpoints in prose. Some use concrete example values (`.../tables/sales/additionalMetadata`) where a placeholder is meant, and one uses a host returned at run time (`<TableReadBaseUrl>`, mapped to the `{tableReadBaseUrl}` segment). Treat each as a candidate and read the page.
 - **Whether a change matters.** A new optional response member is additive; a member that became required, a changed body, or a preview that went GA changes how the corpus describes the operation. A `notice` says what it concerns; read it.
 - **"Still served".** Being published is taken as being served. Only a live call proves either.
@@ -221,6 +223,7 @@ The main configuration includes these sections.
   - for git sources: `repository`, `ref`, `sparse`, `files` (a `glob`, or a `list` with a pinned `{version}`), `location` (evidence URL template);
   - for Learn: `toc`, `pageBase`, `requestIntervalMs`;
   - `derived` (OneLake donor operations) and `bases` (OneLake table doc base URLs);
+  - `exclusions`: reviewed upstream operations that need no action, each with `basis`, `date` and `evidence` (see the tool's README);
 - `lifecycle`: the deprecation, notice, preview, date and link patterns, and how much of a statement to keep.
 
 When an upstream moves, change the configuration, not the modules. When the Storage service version is moved, change `files.version`. When a code change alters what the tool reports, bump `comparison.rulesVersion`, so that a comparison against an older baseline says its configuration differs.

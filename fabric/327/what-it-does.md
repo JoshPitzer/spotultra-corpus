@@ -26,7 +26,7 @@ The request takes no body — a caller only supplies the workspace ID and the gr
 
 ## What it returns or changes
 
-On success the service either completes the request synchronously (`200 OK`, "Request completed successfully") or accepts it and runs the job in the background (`202 Accepted`, "Request accepted, job execution is in progress"). A `202` response carries a `Location` header pointing to the URL of the new job instance resource, and a `Retry-After` header stating how many seconds to wait before the first status poll. The operation changes tenant state: it creates and runs a new RefreshGraph job instance against the specified GraphModel item; it takes no optional parameters to alter that behavior.
+On success the service accepts the request and runs the job in the background (`202 Accepted`, "Request accepted, job execution is in progress"); the specification no longer lists a synchronous `200` response. A `202` response carries a `Location` header pointing to the URL of the new job instance resource, and a `Retry-After` header stating how many seconds to wait before the first status poll. The operation changes tenant state: it creates and runs a new RefreshGraph job instance against the specified GraphModel item; it takes no optional parameters to alter that behavior.
 
 ## Who can call it and at what scope
 

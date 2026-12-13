@@ -25,12 +25,12 @@ Choose this operation when: the person wants the source's configuration, input s
 
 This operation only reads data; the sibling pauses data flow through that specific source, an action that changes tenant state (POST).
 
-Choose Fabric 299 when: the person wants to stop a specific source from ingesting events.
+Choose Fabric 299 when: the person wants to stop a specific source from ingesting events. A `BusinessEvents` source does not support source-level pause, so Fabric 299 does not apply to it.
 Choose this operation when: the person wants to check a source's details or status without changing anything.
 
 ### Fabric 300 — Topology_ResumeEventstreamSource
 
 This operation only reads data; the sibling resumes previously-paused data flow through that specific source, an action that changes tenant state (POST).
 
-Choose Fabric 300 when: the person wants to restart data flow through a source that was previously paused.
+Choose Fabric 300 when: the person wants to restart data flow through a source that was previously paused. A `BusinessEvents` source does not support source-level resume, so Fabric 300 does not apply to it.
 Choose this operation when: the person wants to check a source's details or status without changing anything.

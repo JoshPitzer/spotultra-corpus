@@ -1,0 +1,239 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "905",
+  "operation": "Assets_Bulk_Add_(beta)",
+  "method": "POST",
+  "path": "/v1/workspaces/{workspaceId}/shares/{shareId}/assets/bulkAdd",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "shareId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      }
+    ]
+  },
+  "query_parameters": {
+    "members": [
+      {
+        "name": "beta",
+        "type": "boolean",
+        "required": true
+      }
+    ]
+  },
+  "body": {
+    "required": true,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "assets",
+        "type": "array",
+        "required": true,
+        "min_items": 1,
+        "items": {
+          "type": "object",
+          "members": [
+            {
+              "name": "item.itemId",
+              "type": "string",
+              "required": true,
+              "format": "uuid"
+            },
+            {
+              "name": "item.workspaceId",
+              "type": "string",
+              "required": true,
+              "format": "uuid"
+            },
+            {
+              "name": "item.referenceType",
+              "type": "string",
+              "required": true,
+              "enum_ref": 303
+            },
+            {
+              "name": "shareAs",
+              "type": "string",
+              "required": false,
+              "enum_ref": 422
+            }
+          ]
+        }
+      }
+    ],
+    "discriminators": [
+      {
+        "path": "assets[].item.referenceType",
+        "ownership": "person_owned",
+        "branches": [
+          {
+            "value": "ById",
+            "members": [
+              "assets[].item.itemId",
+              "assets[].item.workspaceId"
+            ],
+            "required": [
+              "assets[].item.itemId",
+              "assets[].item.workspaceId"
+            ]
+          }
+        ]
+      }
+    ],
+    "required_wrappers": [
+      {
+        "path": "assets[].item",
+        "when": "parent_present"
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "value",
+            "type": "array",
+            "always_present": true,
+            "items": {
+              "type": "object",
+              "members": [
+                {
+                  "name": "item.referenceType",
+                  "type": "string",
+                  "always_present": true,
+                  "enum_ref": 52
+                },
+                {
+                  "name": "itemType",
+                  "type": "string",
+                  "always_present": true,
+                  "enum_ref": 8
+                },
+                {
+                  "name": "displayName",
+                  "type": "string",
+                  "always_present": true
+                },
+                {
+                  "name": "shareAs",
+                  "type": "string",
+                  "always_present": true,
+                  "enum_ref": 401
+                },
+                {
+                  "name": "addedDateTime",
+                  "type": "string",
+                  "always_present": true
+                },
+                {
+                  "name": "item.itemId",
+                  "type": "string",
+                  "always_present": false,
+                  "format": "uuid"
+                },
+                {
+                  "name": "item.workspaceId",
+                  "type": "string",
+                  "always_present": false,
+                  "format": "uuid"
+                },
+                {
+                  "name": "item.variableReference",
+                  "type": "string",
+                  "always_present": false
+                }
+              ]
+            }
+          },
+          {
+            "name": "continuationToken",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "continuationUri",
+            "type": "string",
+            "always_present": false
+          }
+        ],
+        "discriminators": [
+          {
+            "path": "value[].item.referenceType",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "ById",
+                "members": [
+                  "value[].item.itemId",
+                  "value[].item.workspaceId"
+                ],
+                "required": [
+                  "value[].item.itemId",
+                  "value[].item.workspaceId"
+                ]
+              },
+              {
+                "value": "ByVariable",
+                "members": [
+                  "value[].item.variableReference"
+                ],
+                "required": [
+                  "value[].item.variableReference"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "status": 202,
+        "lifecycle": {
+          "kind": "fabric_core_lro",
+          "result_status": 200
+        },
+        "headers": {
+          "members": [
+            {
+              "name": "location",
+              "type": "string",
+              "always_present": false
+            },
+            {
+              "name": "retry-after",
+              "type": "integer",
+              "always_present": false
+            },
+            {
+              "name": "x-ms-operation-id",
+              "type": "string",
+              "format": "uuid",
+              "always_present": false
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

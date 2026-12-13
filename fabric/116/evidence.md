@@ -21,9 +21,9 @@ document: evidence
 ### `tools/sources/authoring/anomaly-detectors/actions/anomaly-detector.json` (spec record)
 
 "Creates a AnomalyDetector in the specified workspace." (`paths["/v1/workspaces/{workspaceId}/anomalyDetectors"]["post"].summary`) — matches the spec summary verbatim.
-"AnomalyDetector item is currently in Preview." (`paths["/v1/workspaces/{workspaceId}/anomalyDetectors"]["post"].description`) "This API supports long running operations (LRO)." (`paths["/v1/workspaces/{workspaceId}/anomalyDetectors"]["post"].description`) "To create AnomalyDetector with a definition, refer to [AnomalyDetector] article." (`paths["/v1/workspaces/{workspaceId}/anomalyDetectors"]["post"].description`)
+"AnomalyDetector item is currently in Preview." (`paths["/v1/workspaces/{workspaceId}/anomalyDetectors"]["post"].description`) "This API supports long running operations (LRO)." (`paths["/v1/workspaces/{workspaceId}/anomalyDetectors"]["post"].description`) "To create an AnomalyDetector with a definition, refer to the [AnomalyDetector] article." (`paths["/v1/workspaces/{workspaceId}/anomalyDetectors"]["post"].description`)
 Permissions: "The caller must have a *contributor* workspace role." (`paths["/v1/workspaces/{workspaceId}/anomalyDetectors"]["post"].description`) Required Delegated Scopes: "Item.ReadWrite.All."
-Limitations: "To create a AnomalyDetector the workspace must be on a supported Fabric capacity." (`paths["/v1/workspaces/{workspaceId}/anomalyDetectors"]["post"].description`)
+Limitations: "To create an AnomalyDetector, the workspace must be on a supported Fabric capacity." (`paths["/v1/workspaces/{workspaceId}/anomalyDetectors"]["post"].description`)
 
 ### https://learn.microsoft.com/en-us/rest/api/fabric/anomalydetector/items/create-anomaly-detector?tabs=HTTP
 
@@ -44,13 +44,12 @@ The spec file and the Microsoft documentation agree for this operation.
 
 ## Upstream change
 
-The spec copy was brought to `anomalyDetector/swagger.json` paths["/workspaces/{workspaceId}/anomalyDetectors"].post in https://github.com/microsoft/fabric-rest-api-specs.git at commit `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10 by tools/update-operations.
+The spec copy was brought to `anomalyDetector/swagger.json` paths["/workspaces/{workspaceId}/anomalyDetectors"].post in https://github.com/microsoft/fabric-rest-api-specs.git at commit `f9be01fed991e2cb7d96f003dbd0ca09efaf870a`, committed 2026-12-08 by tools/update-operations.
 
-Contract members and keys that changed (+ added, - removed):
+The contract did not change; only the spec text did.
 
-- `response.variants[201].members[+logicalId]`
-- `response.variants[201].members[+defaultIdentity.groupDetails.groupType]`
-- `response.variants[201].members[+defaultIdentity.servicePrincipalDetails.aadAppId]`
-- `response.variants[201].members[+defaultIdentity.servicePrincipalProfileDetails.parentPrincipal]`
-- `response.variants[201].members[+defaultIdentity.userDetails.userPrincipalName]`
-- `response.variants[201].discriminators`
+## Deprecation
+
+The operation description in the Fabric REST API specification (anomalyDetector/swagger.json, commit f9be01fe, 2026-12-08) carries a Deprecation Notice saying Microsoft Fabric Anomaly Detection is being retired: announced December 1, 2026, deprecated in December 2026 and retired in January 2027, with no day given for either date. After deprecation, creating detectors and reading or updating their definitions stop working; after retirement, existing detectors stop emitting events, remaining items are removed, and unsupported calls return HTTP 400 with error code OperationNotSupportedForItem. The 2026-12-12 upstream-refresh pass classed this as a notice rather than a deprecation; recorded as a deprecation by judgement.
+
+- https://github.com/microsoft/fabric-rest-api-specs/blob/f9be01fed991e2cb7d96f003dbd0ca09efaf870a/anomalyDetector/swagger.json

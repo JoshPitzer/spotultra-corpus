@@ -43,7 +43,7 @@ test("every corpus operation and every unmatched upstream operation is classifie
   const output = standard();
   assert.deepEqual(classes(output.operations), { 1: "unchanged", 2: "removed", 3: "changed", 4: "divergent", 5: "deprecated", 6: "unresolved", 7: "changed", 8: "unchanged" });
   assert.deepEqual(output.new.map((record) => [record.key, record.previouslyPublished]), [["GET /v1/old", true], ["GET /v1/sprockets", false]]);
-  assert.deepEqual(output.summary.fabric, { new: 2, removed: 1, retired: 0, deprecated: 1, changed: 2, divergent: 1, unresolved: 1, unchanged: 2 });
+  assert.deepEqual(output.summary.fabric, { new: 2, removed: 1, retired: 0, deprecated: 1, changed: 2, divergent: 1, unresolved: 1, unchanged: 2, excluded: 0 });
 });
 
 test("details explain each class", () => {

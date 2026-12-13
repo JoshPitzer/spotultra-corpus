@@ -175,7 +175,7 @@ The ids an entry names are its `id`, every `options[].id` and every `selector_op
 | `content_missing` | a root file, `enum/` or a plane folder is missing or of the wrong kind (a symbolic link is neither a file nor a folder) |
 | `plane_entry_unexpected` | a plane folder holds anything other than numeric folders |
 | `operation_file_missing` | an operation folder lacks one of its ten files, or a retired operation one of its eight (all but `retirement.absent_files`) |
-| `operation_entry_unexpected` | an operation folder holds any other file, folder or symbolic link |
+| `operation_entry_unexpected` | an operation folder holds any other file, folder or symbolic link. Search labels are allowed (`operation.search_labels` in `config.json`): a `dimensions/` folder holding only numbered label files such as `01.json`, and an `index-dimensions.json` file. |
 | `retired_file_present` | a retired operation's folder holds one of `retirement.absent_files`: its value directory or value source |
 | `enum_entry_unexpected` | `enum/` holds anything other than numeric folders and `index-enum.md`, or an enum folder holds anything other than `enum.json` and `mapping.json` |
 | `enum_file_missing` | `enum/index-enum.md`, or an enum folder's `enum.json` or `mapping.json`, is missing |

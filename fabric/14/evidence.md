@@ -37,11 +37,18 @@ Error responses: 429 Too Many Requests (with `Retry-After` header); other error 
 
 ## Upstream change
 
-The spec copy was brought to `platform/swagger.json` paths["/catalog/search"].post in https://github.com/microsoft/fabric-rest-api-specs.git at commit `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10 by tools/update-operations.
+The spec copy was brought to `platform/swagger.json` paths["/catalog/search"].post in https://github.com/microsoft/fabric-rest-api-specs.git at commit `f9be01fed991e2cb7d96f003dbd0ca09efaf870a`, committed 2026-12-08 by tools/update-operations.
 
 Contract members and keys that changed (+ added, - removed):
 
-- `response.variants[200].members[value].items.members[+type]`
-- `response.variants[200].members[value].items.members[+hierarchy.workspace.displayName]`
-- `response.variants[200].members[value].items.members[+hierarchy.workspace.id]`
-- `response.variants[200].discriminators`
+- `response.variants[200].members[value].items.members[id].always_present`
+- `response.variants[200].members[value].items.members[+hierarchy.item.id]`
+- `response.variants[200].members[value].items.members[+hierarchy.item.type]`
+- `response.variants[200].members[value].items.members[+hierarchy.object.displayName]`
+- `response.variants[200].members[value].items.members[+hierarchy.object.id]`
+- `response.variants[200].members[value].items.members[+hierarchy.object.type]`
+- `response.variants[200].discriminators[value[].catalogEntryType].branches[FabricItem].members[+"value[].id"]`
+- `response.variants[200].discriminators[value[].catalogEntryType].branches[FabricItem].required[+"value[].id"]`
+- `response.variants[200].discriminators[value[].catalogEntryType].branches[Workspace].members[+"value[].id"]`
+- `response.variants[200].discriminators[value[].catalogEntryType].branches[Workspace].required[+"value[].id"]`
+- `response.variants[200].discriminators[value[].catalogEntryType].branches[+Object]`

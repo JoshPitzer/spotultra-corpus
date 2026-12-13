@@ -713,6 +713,159 @@
         "x-spotultra-base-path": "/v1",
         "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/sqlDatabases/{sqlDatabaseId}/revalidateCMK"
       }
+    },
+    "/v1/workspaces/{workspaceId}/sqlDatabases/{sqlDatabaseId}/settings/compute": {
+      "get": {
+        "tags": [
+          "ComputeSettings"
+        ],
+        "operationId": "ComputeSettings_GetComputeSettings",
+        "summary": "Gets the compute settings for the specified SQL database.",
+        "description": "> [!NOTE]\n> SQL Database compute resizing is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nGets the current maximum vCore ceiling and the supported maximum vCore targets for the specified SQL database. The maximum vCore value is an upper compute limit, not a guaranteed constant allocation.\n\n## Permissions\n\nThe caller must have *reader* or higher item permission on the SQL database.\n\n## Required Delegated Scopes\n\nSQLDatabase.Read.All or SQLDatabase.ReadWrite.All or Item.Read.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace identifier.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "sqlDatabaseId",
+            "description": "The SQL database identifier.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/sqlDatabase.SQLDatabaseComputeSettings"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - The specified SQL database was not found or the caller does not have access to it.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get-compute-settings",
+        "x-spotultra-spotultra-id": "882",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/sqlDatabases/{sqlDatabaseId}/settings/compute"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/sqlDatabases/{sqlDatabaseId}/settings/compute/resize": {
+      "post": {
+        "tags": [
+          "ComputeSettings"
+        ],
+        "operationId": "ComputeSettings_ResizeCompute",
+        "summary": "Resizes the compute for the specified SQL database.",
+        "description": "> [!NOTE]\n> SQL Database compute resizing is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nThis API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\nChanges the maximum vCore ceiling for the specified SQL database to a supported target. The operation is idempotent by target and always runs asynchronously, including when the target is already fully in effect.\n\n## Permissions\n\nThe caller must have *read and write* item permissions on the SQL database.\n\n## Required Delegated Scopes\n\nSQLDatabase.ReadWrite.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-fabric-sdk-long-running-operation": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace identifier.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "sqlDatabaseId",
+            "description": "The SQL database identifier.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "resizeSQLDatabaseComputeRequest",
+            "description": "The request payload for resizing SQL database compute.",
+            "schema": {
+              "$ref": "#/definitions/sqlDatabase.ResizeSQLDatabaseComputeRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Request accepted, SQL database compute resizing is in progress.\n\n---\n**Headers:**\n\n**Location** `string` - The URL of the operation status, which can be used to track the operation state.\n\n**x-ms-operation-id** `string (uuid)` - The operation identifier which can be used with long running operations (LRO) APIs to track the operation state.\n\n**Retry-After** `integer` - The number of seconds to wait before polling the operation status.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the operation status, which can be used to track the operation state.",
+                "type": "string"
+              },
+              "x-ms-operation-id": {
+                "description": "The operation identifier which can be used with long running operations (LRO) APIs to track the operation state.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "Retry-After": {
+                "description": "The number of seconds to wait before polling the operation status.",
+                "type": "integer"
+              }
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* UnsupportedMaxVCores - The requested maximum vCore ceiling is not supported for this SQL database.\n\n* StorageExceedsTargetMaxVCores - The database's consumed storage exceeds the capacity supported by the requested maximum vCore ceiling.\n\n* ItemNotFound - The specified SQL database was not found or the caller does not have access to it.\n\n* ComputeResizeInProgress - A resize to a different target is already in progress for this SQL database.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "resize-compute",
+        "x-spotultra-spotultra-id": "914",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/sqlDatabases/{sqlDatabaseId}/settings/compute/resize"
+      }
     }
   },
   "definitions": {
@@ -1457,8 +1610,7 @@
           "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
           "readOnly": true
         }
-      },
-      "readOnly": true
+      }
     },
     "common.ErrorResponseDetails": {
       "description": "The error response details.",
@@ -1479,7 +1631,9 @@
           "readOnly": true
         },
         "relatedResource": {
-          "$ref": "#/definitions/common.ErrorRelatedResource"
+          "description": "The error related resource details.",
+          "$ref": "#/definitions/common.ErrorRelatedResource",
+          "readOnly": true
         },
         "parameters": {
           "description": "Structured parameters providing additional machine-readable context about the error.",
@@ -1509,8 +1663,7 @@
           "description": "The type of the resource that's involved in the error.",
           "readOnly": true
         }
-      },
-      "readOnly": true
+      }
     },
     "sqlDatabase.CreateSQLDatabaseRequest": {
       "description": "Create SQL database request payload.",
@@ -1949,6 +2102,46 @@
         }
       ],
       "x-ms-discriminator-value": "RestoreDeletedDatabase"
+    },
+    "sqlDatabase.SQLDatabaseComputeSettings": {
+      "description": "The compute settings for a SQL database.",
+      "type": "object",
+      "required": [
+        "maxVCores",
+        "supportedMaxVCores"
+      ],
+      "properties": {
+        "maxVCores": {
+          "description": "The current maximum vCore ceiling that is fully enforced across the SQL database compute components.",
+          "type": "integer",
+          "format": "int32",
+          "readOnly": true
+        },
+        "supportedMaxVCores": {
+          "description": "The non-empty list of maximum vCore target values supported by this SQL database.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "sqlDatabase.ResizeSQLDatabaseComputeRequest": {
+      "description": "The request payload for resizing SQL database compute.",
+      "type": "object",
+      "required": [
+        "maxVCores"
+      ],
+      "properties": {
+        "maxVCores": {
+          "description": "The target maximum vCore ceiling, which must be one of the values returned in `supportedMaxVCores` for the SQL database.",
+          "type": "integer",
+          "format": "int32",
+          "readOnly": false
+        }
+      }
     }
   }
 }

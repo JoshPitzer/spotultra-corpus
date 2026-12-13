@@ -9,8 +9,9 @@ host: api.onelake.fabric.microsoft.com
 is_write: false
 document: disambiguation
 ---
+
 # OneLake 10 — OneLakeStorage_HeadAccountInformation
 
 ## Commonly confused with
 
-No other admitted OneLake operation shares this operation's method and route; the query and header identity members captured on this operation's own contract are what select it at dispatch.
+This operation is retired, and no operation replaces it, so none is confused with it. OneLake offers no operation that does this; the behaviour is not available on OneLake.

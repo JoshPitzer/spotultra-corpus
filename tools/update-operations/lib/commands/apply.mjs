@@ -8,6 +8,7 @@ import { deprecateOperation } from "../operations/deprecate.mjs";
 import { learnEnumDefinitions } from "../operations/learn-enums.mjs";
 import { pinOperations } from "../operations/pins.mjs";
 import { refusals } from "../operations/refusals.mjs";
+import { assertRoutes } from "../operations/registry-step.mjs";
 import { retireOperation } from "../operations/retire.mjs";
 import { saveWorkspace } from "../operations/save.mjs";
 import { updateOperation } from "../operations/update-operation.mjs";
@@ -29,6 +30,7 @@ export function applyRequest({ root, cache, baseCache, requestFile, config }) {
   const workspace = openWorkspace(root, config);
   learnEnumDefinitions(workspace, [...new Set(request[config.request.sections.operations].map((operation) => operation.plane))].map((directory) => planeOf(config, directory)));
   const sink = createSink(root);
+  const routing = workspace.routing;
   const steps = {
     [stepOf(config.request, "deprecate")]: (operation, plane) => deprecateOperation({ workspace, request: operation, plane, written: sink }),
     [stepOf(config.request, "retire")]: (operation, plane) => retireOperation({ workspace, request: operation, plane, written: sink }),
@@ -42,6 +44,7 @@ export function applyRequest({ root, cache, baseCache, requestFile, config }) {
   for (const [specPath, document] of workspace.specs) workspace.specs.set(specPath, pruneDefinitions(workspace.original.get(specPath), document));
   const refused = refusals(workspace, request, results);
   if (refused) return { applied: false, ...refused };
+  assertRoutes(workspace, routing);
   saveWorkspace(workspace, sink);
   const files = sink.flush().map((file) => path.relative(root, file).split(path.sep).join("/"));
   return { applied: true, operations: results, files };

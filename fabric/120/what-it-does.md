@@ -35,3 +35,5 @@ This call is scoped to a single named AnomalyDetector item in a single named wor
 ## Limitations
 
 The AnomalyDetector item type is currently in Preview. This API supports long-running operations: a request may return 202 Accepted while the definition is being retrieved, with `Retry-After` guidance for polling. A 429 response indicates the service rate limit was exceeded, with a `Retry-After` header. Retrieving a definition never includes the item's sensitivity label. Only the `AnomalyDetectorV1` definition format is currently available, though additional formats may be added over time.
+
+Deprecated: Microsoft is retiring Fabric Anomaly Detection. It is deprecated from December 2026 and will be retired in January 2027; Microsoft gives no exact day. There is no replacement operation.

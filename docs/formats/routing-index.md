@@ -9,7 +9,7 @@ Location: `routing-index.json` at the repository root. Maintained by `tools/upda
 | Key | Type | Meaning |
 | --- | --- | --- |
 | `document` | string | `"routing-index"`. |
-| `entries` | array | One entry per distinct method and path. 1,148 entries. |
+| `entries` | array | One entry per distinct method and path. 1,210 entries. |
 
 Every entry has these three keys and then one of three shapes:
 
@@ -19,7 +19,7 @@ Every entry has these three keys and then one of three shapes:
 | `path` | string | The path template, equal to the contract `path` of every operation the entry names. No query string. |
 | `plane` | string | `Fabric`, `PowerBI`, `OneLake` or `Graph` (in-file spelling). |
 
-### Plain entry (1,096 entries: 803 Fabric, 290 Power BI, 3 Graph)
+### Plain entry (1,154 entries: 861 Fabric, 290 Power BI, 3 Graph)
 
 | Key | Type | Meaning |
 | --- | --- | --- |
@@ -38,28 +38,30 @@ Two operations share the method and path and differ by a boolean query flag.
 
 In 6 entries the options are `"false"` and `"true"`; in the other 17 they are `null` and `"true"`: the 4 `livySessions` entries (`fabric/421`/`423`, `516`/`518`, `595`/`596`, `611`/`613`), the 4 admin domain entries (`fabric/58`/`60`, `59`/`61`, `62`/`64`, `63`/`65`), and 9 entries whose released twin is a successor of the beta (`fabric/759`/`165`, `760`/`166`, `780`/`453`, `781`/`455`, `792`/`659`, `808`/`660`, `826`/`345`, `827`/`346`, `828`/`454`).
 
-### Selector entry (29 entries, all OneLake)
+### Selector entry (33 entries: 30 OneLake, 3 Fabric)
+
+The 3 Fabric entries are the `DELETE`, `GET` and `PUT` of the Playbook section path `/v1/workspaces/{workspaceId}/playbooks/{playbookId}/sections/{path}`, whose operations differ by their fixed `resource` query value (`fabric/917` to `927`).
 
 | Key | Type | Meaning |
 | --- | --- | --- |
-| `selector_options` | array | The operations on this method and path, in ascending id order. 82 options in all. |
+| `selector_options` | array | The operations on this method and path, in ascending id order. 96 options in all: 85 OneLake, 11 Fabric. |
 | `selector_options[].id` | string | The operation. |
 | `selector_options[].conditions` | array | What the request must look like for this operation, sorted by `name`. Empty means any request. |
 | `conditions[].location` | string | `query` or `header`. |
 | `conditions[].name` | string | The query parameter or header name. |
-| `conditions[].operator` | string | `equals` (72), `present` (20) or `absent` (383). |
+| `conditions[].operator` | string | `equals` (87: 76 OneLake, 11 Fabric), `present` (21) or `absent` (375). |
 | `conditions[].value` | string | Only with `equals`: the required value. |
 
 ## Invariants
 
 All of these hold today.
 
-- Every operation in `index.json` appears exactly once (as `id`, an option or a selector option), and every id named exists. 1,096 + 46 + 82 = 1,224 (the three Graph lists use the plain shape). A retired operation keeps its entry: the 13 retired operations are all the beta or preview option of a flag entry whose released option replaces them.
+- Every operation in `index.json` appears exactly once (as `id`, an option or a selector option), and every id named exists. 1,154 + 46 + 96 = 1,296 (the three Graph lists use the plain shape). A retired operation keeps its entry: of the 29 retired operations, 13 are the beta or preview option of a flag entry whose released option replaces them, `fabric/705` has a plain entry, and the 15 OneLake ones are selector options (`onelake/10` the only option of `HEAD /`).
 - Each method and path pair appears once. Entries are sorted by `method`, then `path`.
 - `method` and `path` equal the contract's `method` and `path` for every operation named; `plane` equals the contract's `plane`.
 - In a flag entry, a twin with a string `value` has a required boolean query member named `flag` in its contract, and its `what-it-does.md` front matter `path` ends in `?{flag}={value}`. A twin with `null` has no query in its front matter path and no such member, except `fabric/827`, whose contract has an optional `beta` query member that the caller sets.
 - In a selector entry, every `equals` condition matches a `fixed_value` the operation's contract gives that member, and every `present` condition names a required member of the contract. No condition says `absent` for a required member. An `absent` condition names a member the contract does not accept, or an optional member that sends the request to a sibling whenever it is sent: `action` on `onelake/44` (its values select `46` and `47`), `resource` on `onelake/57` (its values select `60` and `61`), and `x-ms-rename-source` on `onelake/60` and `61` (it selects `57`). No two options of one entry have the same conditions.
-- Power BI, Fabric and Graph single operations use the plain shape. OneLake uses the selector shape for every entry, including the 21 entries with one option.
+- Power BI, Fabric and Graph single operations use the plain shape. OneLake uses the selector shape for every entry, including the 21 entries with one option. Fabric uses it only for the 3 Playbook section entries.
 
 ## What the MCP does with it
 

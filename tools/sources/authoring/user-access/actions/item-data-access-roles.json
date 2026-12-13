@@ -486,6 +486,123 @@
         "x-spotultra-base-path": "/v1",
         "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/items/{itemId}/dataAccessRoles/{roleName}?preview=true"
       }
+    },
+    "/v1/workspaces/{workspaceId}/items/{itemId}/principalDataAccessRecords": {
+      "get": {
+        "summary": "Gets the principal access records for a principal on an item.",
+        "description": "> [!NOTE]\n> Principal access records is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nReturns the consolidated effective access of the specified principal on a given item: the permitted and denied paths, the level of access, and the column-level (CLS) and row-level (RLS) security constraints, computed at query time across all applicable roles.\n\nThis API supports [pagination](/rest/api/fabric/articles/pagination).\n\n## Permissions\n\nA workspace *admin* or *member* can query the effective access of any principal. A workspace *viewer* or *contributor* can query only their own effective access, in which case `principalId` must match the caller's own object identifier.\n\n## Required Delegated Scopes\n\nOneLake.Read.All or OneLake.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "OneLakeDataAccessSecurity"
+        ],
+        "operationId": "OneLakeDataAccessSecurity_GetPrincipalAccessRecords",
+        "produces": [
+          "application/json"
+        ],
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "itemId",
+            "description": "The ID of the Fabric item to evaluate access on.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "principalId",
+            "description": "The object ID of the principal whose effective access is evaluated. A workspace viewer or contributor may only specify their own object ID. If omitted, default value is the caller's id",
+            "type": "string",
+            "format": "uuid",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "rootPath",
+            "description": "Scopes results to entries under a known customer-facing root path (Right now, only `Tables` or `Files` are accepted). When omitted, results cover the entire item. Wildcards aren't supported, and unrecognized paths are rejected.",
+            "type": "string",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "expandTables",
+            "description": "When `true`, resolves high-level table grants into individual expanded table entries. Only valid when `rootPath` scopes to tables.",
+            "type": "boolean",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "description": "The requested number of entries to return per page. The default is 500 and the server-enforced maximum is 1000. Larger values are clamped to the maximum.",
+            "type": "integer",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "description": "An ETag value. The ETag must be specified in quotes. If provided, the call will succeed only if the resource's ETag matches the provided ETag.",
+            "type": "string",
+            "required": false
+          },
+          {
+            "in": "header",
+            "name": "If-None-Match",
+            "description": "An ETag value. The ETag must be specified in quotes. If provided, the call will succeed only if the resource's ETag doesn't match the provided ETag.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.\n\n---\n**Headers:**\n\n**ETag** `string` - The entity tag representing the computed access state, used for change detection and concurrency control.",
+            "schema": {
+              "$ref": "#/definitions/platform.DataAccessRolePrincipalAccess"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* ItemNotFound - The server can't find the requested item.\n\n* FolderPathNotFound - The specified root path was not found.\n\n* InputPathInvalid - The specified root path was malformed or contained a wildcard.\n\n* PreconditionFailed - The current resource ETag doesn't match the value specified in the If-Match header.\n\n* InsufficientPermissions - The caller doesn't have sufficient permissions to query the requested principal's access.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get-principal-access-records",
+        "x-spotultra-spotultra-id": "862",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/items/{itemId}/principalDataAccessRecords"
+      }
     }
   },
   "definitions": {
@@ -923,8 +1040,7 @@
           "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
           "readOnly": true
         }
-      },
-      "readOnly": true
+      }
     },
     "common.ErrorResponseDetails": {
       "description": "The error response details.",
@@ -945,7 +1061,9 @@
           "readOnly": true
         },
         "relatedResource": {
-          "$ref": "#/definitions/common.ErrorRelatedResource"
+          "description": "The error related resource details.",
+          "$ref": "#/definitions/common.ErrorRelatedResource",
+          "readOnly": true
         },
         "parameters": {
           "description": "Structured parameters providing additional machine-readable context about the error.",
@@ -975,8 +1093,7 @@
           "description": "The type of the resource that's involved in the error.",
           "readOnly": true
         }
-      },
-      "readOnly": true
+      }
     },
     "platform.CreateOrUpdateDataAccessRolesRequest": {
       "description": "Contains definition of Roles that are used to manage data access security and ensure that only authorized users can view, edit, or delete certain data. Calling this API updates role definitions and creates, updates, or deletes roles to match the provided payload.",
@@ -1008,6 +1125,258 @@
         "message": {
           "type": "string",
           "description": "A human-readable description of the parameter's meaning.",
+          "readOnly": true
+        }
+      }
+    },
+    "platform.DataAccessRolePrincipalAccess": {
+      "description": "A paginated list of a principal's metadata records on an item, each with the level of access and any column-level and row-level constraints. The effective access state is exposed through the response ETag for change detection and concurrency control.",
+      "required": [
+        "value"
+      ],
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "The list of effective access entries. Each entry is a polymorphic object (`Folder` or `Table` or `ExpandedTable`) keyed by the `type` discriminator.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/platform.OneLakePrincipalAccessBaseMetadata"
+          },
+          "readOnly": true
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ]
+    },
+    "platform.OneLakePrincipalAccessBaseMetadata": {
+      "description": "Base object describing a path that a principal has access to, with the level of access. The concrete subtype is determined by the `type` discriminator: `Folder` or `Table` or `ExpandedTable`. Additional subtypes may be added over time.",
+      "type": "object",
+      "discriminator": "type",
+      "required": [
+        "type",
+        "path",
+        "access",
+        "effect"
+      ],
+      "properties": {
+        "type": {
+          "description": "The kind of path entry. Additional kinds may be added over time.",
+          "type": "string",
+          "enum": [
+            "Folder",
+            "Table",
+            "ExpandedTable"
+          ],
+          "x-ms-enum": {
+            "name": "OneLakePrincipalAccessObjectType",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "Folder",
+                "description": "A folder path entry."
+              },
+              {
+                "value": "Table",
+                "description": "A table path entry (possibly covering multiple tables), which may carry column and row constraints grouped by table path."
+              },
+              {
+                "value": "ExpandedTable",
+                "description": "An individual table path entry that may carry row or column constraints."
+              }
+            ]
+          },
+          "readOnly": true
+        },
+        "path": {
+          "description": "The relative path the principal has access to (for example `/Files/MyFolder` or `/Tables/MyTable`).",
+          "type": "string",
+          "readOnly": true
+        },
+        "access": {
+          "description": "The set of actions the principal is permitted to perform on this path (for example `Read`).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "readOnly": true
+        },
+        "effect": {
+          "description": "The effect given to the item. Allowed values are `Permit` and `Deny`. Additional OneLake principal access effect types may be added over time.",
+          "type": "string",
+          "enum": [
+            "Permit",
+            "Deny"
+          ],
+          "x-ms-enum": {
+            "name": "OneLakePrincipalAccessEffect",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "Permit",
+                "description": "The effect type is Permit."
+              },
+              {
+                "value": "Deny",
+                "description": "The effect type is Deny."
+              }
+            ]
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "platform.OneLakePrincipalAccessFolderMetadata": {
+      "description": "A folder path entry that a principal has access to.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/platform.OneLakePrincipalAccessBaseMetadata"
+        }
+      ],
+      "x-ms-discriminator-value": "Folder"
+    },
+    "platform.OneLakePrincipalAccessTableMetadata": {
+      "description": "A table path, which may scope to an individual table, a schema, or a root level.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/platform.OneLakePrincipalAccessBaseMetadata"
+        }
+      ],
+      "x-ms-discriminator-value": "Table",
+      "properties": {
+        "rows": {
+          "description": "The row constraints applied under this path for this principal, keyed by table path.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/platform.OneLakePrincipalAccessRow"
+          },
+          "readOnly": true
+        },
+        "columns": {
+          "description": "The column constraints applied under this path for this principal, grouped by table path.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/platform.OneLakePrincipalAccessTableColumns"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "platform.OneLakePrincipalAccessRow": {
+      "description": "A single row-level constraint: a filter expression that applies to a specific table path.",
+      "type": "object",
+      "properties": {
+        "tablePath": {
+          "description": "Path of the table the row-level filter applies to.",
+          "type": "string",
+          "readOnly": true
+        },
+        "rowsConstraint": {
+          "description": "Row-level constraint expression (e.g., a SQL predicate).",
+          "type": "string",
+          "readOnly": true
+        }
+      }
+    },
+    "platform.OneLakePrincipalAccessTableColumns": {
+      "description": "Column-level constraints grouped by the table path they apply to.",
+      "type": "object",
+      "properties": {
+        "tablePath": {
+          "description": "Path of the table the column constraints apply to.",
+          "type": "string",
+          "readOnly": true
+        },
+        "columnConstraints": {
+          "description": "Per-column constraint entries for this table path.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/platform.OneLakePrincipalRolesMetadataColumn"
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "platform.OneLakePrincipalRolesMetadataColumn": {
+      "description": "A single column-level constraint entry returned in principal access metadata.",
+      "required": [
+        "name",
+        "columnEffect",
+        "columnAction"
+      ],
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The case sensitive name of the column from the associated table. Use `*` to indicate all columns in the table.",
+          "type": "string",
+          "readOnly": true
+        },
+        "columnEffect": {
+          "description": "The effect given to the column. The only allowed value is *Permit*. Additional columnEffect types may be added over time.",
+          "type": "string",
+          "enum": [
+            "Permit"
+          ],
+          "x-ms-enum": {
+            "name": "ColumnEffect",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "Permit",
+                "description": "The ColumnEffect type Permit"
+              }
+            ]
+          },
+          "readOnly": true
+        },
+        "columnAction": {
+          "description": "The array of actions applied to the column. This determines which actions a principal will be able to perform on the column. The allowed values are: *Read*. Additional columnAction types may be added over time.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "Read"
+            ],
+            "x-ms-enum": {
+              "name": "ColumnAction",
+              "modelAsString": true,
+              "values": [
+                {
+                  "value": "Read",
+                  "description": "The ColumnAction value Read"
+                }
+              ]
+            }
+          },
+          "readOnly": true
+        }
+      }
+    },
+    "platform.OneLakePrincipalAccessExpandedTableMetadata": {
+      "description": "An individual table path entry that may carry row or column constraints.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/platform.OneLakePrincipalAccessBaseMetadata"
+        }
+      ],
+      "x-ms-discriminator-value": "ExpandedTable",
+      "properties": {
+        "rowsConstraint": {
+          "description": "The row constraints applied to this table for this principal.",
+          "type": "string",
+          "readOnly": true
+        },
+        "columnConstraints": {
+          "description": "The column constraints applied to this table for this principal.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/platform.OneLakePrincipalRolesMetadataColumn"
+          },
           "readOnly": true
         }
       }

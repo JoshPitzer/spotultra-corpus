@@ -24,7 +24,7 @@ The caller supplies the new scorecard's name (required), an optional description
 
 ## What it returns or changes
 
-This is a write operation: it adds a new scorecard to the target workspace and, per the underlying `Scorecard` model, provisions an associated dataset for it. The response returns the created scorecard's full properties: `id`, `name`, `createdTime`, `lastModifiedTime`, `provisioningStatus` (starting at Initialized and progressing toward Completed, Failed, Deprovisioning, or Deleted), `groupId`, `datasetId`, `reportId`, `description`, `permissions`, `columnSettings`, and `goals` (empty on creation).
+This is a write operation: it adds a new scorecard to the target workspace and, per the underlying `Scorecard` model, provisions an associated dataset for it. The response returns the created scorecard's full properties: `id`, `name`, `createdTime`, `lastModifiedTime`, `provisioningStatus` (starting at Initialized and progressing toward Completed, Failed, Deprovisioning, or Deleted), `groupId`, `datasetId`, `reportId`, `description`, `permissions`, `columnSettings`, and `goals` (empty on creation). The answer usually says `Initialized` and has no `datasetId` or `reportId` yet: the scorecard's dataset and report are provisioned after the answer, and readiness is read from `provisioningStatus` through the scorecard get by the returned `id` (power-bi/219) until it says `Completed` or `Failed`.
 
 ## Who can call it and at what scope
 

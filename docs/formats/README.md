@@ -12,6 +12,7 @@ One page per file type in the corpus. Each page gives the file's purpose, locati
 | [enums.md](enums.md) | `enum/{n}/enum.json`, `enum/{n}/mapping.json`, `enum/index-enum.md` |
 | [capability-gaps.md](capability-gaps.md) | `capability-gaps.json`, optional |
 | [cards.md](cards.md) | `{plane}/{id}/{what-it-does,when-to-use,use-cases,search-terms,evidence,disambiguation}.md` |
+| [search-labels.md](search-labels.md) | `{plane}/{id}/dimensions/{nn}.json`, `{plane}/{id}/index-dimensions.json`, `synonyms/{plane}/resources.json` |
 
 A retired operation (an `index.json` entry carrying `retired`) keeps its contract, execution identity and six cards, and has no value directory and no value-source file; [index.md](index.md) describes the marker and [cards.md](cards.md) its cards. A deprecated operation (an entry carrying `deprecated`) is live and keeps every file; [index.md](index.md) describes its marker.
 
@@ -43,7 +44,7 @@ The **in-file spelling** (`Fabric`, `PowerBI`, `OneLake`, `Graph`) is used by:
 - `routing-index.json`: `entries[].plane`;
 - the front matter `plane` of all six prose cards;
 - the H1 of every card (`# PowerBI 92 — Datasets_DeleteDataset`);
-- all 6,204 disambiguation `###` headings (`### Fabric 109 — …`).
+- all 6,471 disambiguation `###` headings (`### Fabric 109 — …`).
 
 Card prose uses the product name `Power BI`, with a space, throughout.
 
@@ -52,6 +53,6 @@ The MCP maps one spelling to the other with its own provider table, `packages/se
 ## Conventions shared by every file
 
 - UTF-8, LF line endings, exactly one trailing newline.
-- Every JSON file is serialized as `JSON.stringify(value, null, 2)` plus one newline. This holds for all 5,672 JSON files of the corpus content (root files, `enum/` and the plane folders) today; it is not true of every JSON file under `cli/` or `tools/`.
+- Every JSON file is serialized as `JSON.stringify(value, null, 2)` plus one newline. This holds for all 11,488 JSON files of the corpus content (root files, `enum/` and the plane folders) today; it is not true of every JSON file under `cli/` or `tools/`.
 - An operation is identified by `<plane-directory>/<id>`, for example `power-bi/92`. `spotultra_id` inside files is the same number as a string.
 - `index.json`, `execution-identity.json` and the cards cite source specs by their path in this repository, `tools/sources/authoring/{family}/actions/{file}.json`. The MCP does not install `tools/`, so on a user's machine those citations do not resolve.

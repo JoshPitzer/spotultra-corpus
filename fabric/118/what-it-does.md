@@ -33,3 +33,5 @@ This call is scoped to one specific item in one named workspace, not tenant-wide
 ## Limitations
 
 AnomalyDetector is currently a Preview item type. Rate limiting applies: a `429` response includes a `Retry-After` header. If the AnomalyDetector ID does not resolve to an existing item, the call returns an `ItemNotFound` error. No pagination applies, since this call returns a single item, not a collection.
+
+Deprecated: Microsoft is retiring Fabric Anomaly Detection. It is deprecated from December 2026 and will be retired in January 2027; Microsoft gives no exact day. There is no replacement operation.

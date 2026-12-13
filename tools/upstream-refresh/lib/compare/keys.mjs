@@ -33,3 +33,7 @@ export function matchKey(mode, { method, pathKey, operationId }) {
   if (mode === matching.modes.path) return routeKey(method, pathKey);
   return queryKey(method, pathKey, discriminators(pathKey));
 }
+
+export function exclusionKey(mode, entry) {
+  return matchKey(mode, { method: entry.method, pathKey: entry.path ?? "", operationId: entry.operationId });
+}

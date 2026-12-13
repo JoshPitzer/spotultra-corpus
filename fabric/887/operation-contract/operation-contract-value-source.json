@@ -1,0 +1,131 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "887",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:playbookId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/866",
+        "collection": "/v1/workspaces/{workspaceId}/playbooks",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/898",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:sectionPath",
+      "required": true,
+      "kind": "person",
+      "existing": "playbook-section-path",
+      "basis": "ruling:C-PLAYBOOK-SECTION-ROLE-ASSIGNMENTS",
+      "reason": "The value names an existing section of the playbook by its path: 'The complete logical section path rooted at the Playbook display name. The value can contain slash-separated segments and matches to the end of the route' (the Playbook spec copy, SectionRoleAssignments operations). No corpus operation lists a playbook's top-level sections: the playbooks list and read (fabric/866, fabric/867) return only item members, and the definition (fabric/899) returns definition parts, not section records. The section read (fabric/924, Sections_GetSection) 'Gets the section description and its immediate children', child sections among them, but only for a section whose own path is already given, and the spec copy does not say that the playbook root can be read as a section. The person states the path exactly."
+    },
+    {
+      "member": "query_parameters:principalId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/868",
+        "collection": "/v1/workspaces/{workspaceId}/playbooks/{playbookId}/sections/roleAssignments/{sectionPath}",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].principal.id",
+        "name": "response:value[].principal.displayName",
+        "match_on": [
+          "response:value[].principal.displayName",
+          "response:value[].principal.userDetails.userPrincipalName"
+        ],
+        "paging": {
+          "by": "none"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          },
+          {
+            "input": "path_parameters:playbookId",
+            "from": "path_parameters:playbookId"
+          },
+          {
+            "input": "path_parameters:sectionPath",
+            "from": "path_parameters:sectionPath"
+          }
+        ]
+      },
+      "basis": "ruling:M-PLAYBOOK-SECTION-ROLE-PRINCIPAL",
+      "reason": "fabric/854 'Removes the direct role assignment for the specified principal' and fabric/887 'Changes the role held by a principal that already has a direct assignment on the section' (the Playbook spec copy); principalId is 'The principal identifier.'. The principal is one with a direct assignment on the same section, which the section's role assignments list (fabric/868, 'Lists role assignments made directly on the section') returns with principal.id for the same workspace, playbook and section path. The name rule alone would take it from the deployment pipeline role assignments (fabric/35), another collection. Its route ends in the section path, so it reads the assignments that exist only inside that one section."
+    },
+    {
+      "member": "body:role",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 412
+      },
+      "basis": "rule:enum-ref"
+    }
+  ]
+}

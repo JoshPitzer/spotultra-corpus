@@ -1,5 +1,6 @@
 import { codeUnitCompare } from "../order.mjs";
 import { annotationsOf, pointerText, reapply } from "./annotations.mjs";
+import { fixQueryValues } from "./fixed-values.mjs";
 import { reachableDefinitions } from "./references.mjs";
 import { mergeDocuments } from "../merge.mjs";
 
@@ -81,6 +82,7 @@ export function placeOperation(document, { current, imported, base, identity, ba
     : transferred(current, imported, rules);
   const values = { ...identity, [keys.basePath]: basePath, [keys.fullPath]: imported.pathKey };
   for (const key of Object.values(keys)) operation[key] = values[key];
+  fixQueryValues(operation, imported.pathKey, rules);
   const merged = mergedDefinitions(document.definitions ?? {}, imported, base, outcome, rules);
   const paths = replacePath(document.paths, current, imported.pathKey, imported.method, operation);
   const next = { ...document, paths };

@@ -16,7 +16,7 @@ test("a retired operation Microsoft no longer publishes is retired, not removed 
   assert.deepEqual(classes(output.operations), { 1: "unchanged", 2: "retired" });
   assert.deepEqual(output.operations[1], { ...output.operations[1], class: "retired", replacedBy: ["fabric/1"], republished: false });
   assert.equal(output.operations[1].differences, undefined);
-  assert.deepEqual(output.summary.fabric, { new: 0, removed: 0, retired: 1, deprecated: 0, changed: 0, divergent: 0, unresolved: 0, unchanged: 1 });
+  assert.deepEqual(output.summary.fabric, { new: 0, removed: 0, retired: 1, deprecated: 0, changed: 0, divergent: 0, unresolved: 0, unchanged: 1, excluded: 0 });
   assert.deepEqual(output.replacements, []);
   assert.match(renderMarkdown(output), /## retired \(1\)\n\n\| operation \| operationId \| request \| detail \| evidence \|\n\| --- \| --- \| --- \| --- \| --- \|\n\| fabric\/2 \| Op_2_\(beta\) \| GET \/v1\/widgets \| replaced by fabric\/1 \|  \|\n/);
 });

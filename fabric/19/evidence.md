@@ -23,6 +23,9 @@ document: evidence
 Get connection by ID. (`paths["/v1/connections/{connectionId}"]["get"].summary`)
 Permissions: the caller must have permission for the connection or admin permission for the gateway of the connection. (`paths["/v1/connections/{connectionId}"]["get"].description`)
 Required Delegated Scopes: Connection.Read.All or Connection.ReadWrite.All. (`paths["/v1/connections/{connectionId}"]["get"].description`)
+"The gateway object ID through which the connection is made. For cloud connections, this is the virtual gateway ID." (`definitions["connections.Connection"].properties.gatewayId.description`)
+"Allow this connection to be utilized with either on-premises data gateways or VNet data gateways." (`definitions["connections.ShareableCloudConnection"].properties.allowConnectionUsageInGateway.description`, `definitions["connections.PersonalCloudConnection"].properties.allowConnectionUsageInGateway.description`)
+"Allow this connection to be used with items that allow user-controlled code such as Notebook." (`definitions["connections.ShareableCloudConnection"].properties.allowUsageInUserControlledCode.description`)
 
 ### https://learn.microsoft.com/en-us/rest/api/fabric/core/connections/get-connection
 
@@ -41,6 +44,10 @@ The contract therefore declares `credentialDetails` a nullable container, the sa
 declares at `value[].credentialDetails`. A null or absent optional container deactivates its
 selected descendants; a present container still validates its declared members. `privacyLevel` is
 not required and no credential value is synthesized.
+
+## Response contract — gateway and cloud usage settings
+
+The spec copy declares `gatewayId` on the base `connections.Connection`, so the response contract declares `gatewayId` for every connectivity type rather than only in the gateway branches; for a cloud connection it holds the virtual gateway's ID. The `ShareableCloud` branch adds `allowConnectionUsageInGateway` and `allowUsageInUserControlledCode`, and the `PersonalCloud` branch adds `allowConnectionUsageInGateway`, as `connections.ShareableCloudConnection` and `connections.PersonalCloudConnection` declare. None of the three is always present.
 
 ## Upstream change
 

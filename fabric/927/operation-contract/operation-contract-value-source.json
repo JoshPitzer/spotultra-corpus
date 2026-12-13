@@ -1,0 +1,108 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "927",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:playbookId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/866",
+        "collection": "/v1/workspaces/{workspaceId}/playbooks",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/898",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:path",
+      "required": true,
+      "kind": "person",
+      "basis": "ruling:C-PLAYBOOK-SECTION-RESOURCE-WRITE-PATH",
+      "reason": "The create-or-replace operations take the path the written resource is to have: Contexts_CreateOrUpdateContext (fabric/925) 'Creates the context, or replaces an existing context entirely. The section and group must already exist.'; Groups_CreateOrUpdateGroup (fabric/926) and Sections_CreateOrUpdateSection (fabric/927) create or replace the group or section 'when x-ms-rename-source is omitted' and rename it when the header is supplied, path then being its new path (the Playbook spec copy). The path may name a resource that does not exist yet, so no list confirms it; the person states the path, rooted at the Playbook display name."
+    },
+    {
+      "member": "query_parameters:resource",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "fixed_value": "section"
+      },
+      "basis": "rule:fixed-value"
+    },
+    {
+      "member": "header_parameters:x-ms-rename-source",
+      "required": false,
+      "kind": "person",
+      "existing": "playbook-section-path",
+      "basis": "ruling:M-PLAYBOOK-SECTION-RENAME-SOURCE",
+      "reason": "The header is 'The current complete logical path in rename mode. The value is ASCII percent-encoded, includes the root, and uses literal / separators.' (the Playbook spec copy, Sections_CreateOrUpdateSection): the path of the existing section being renamed, not a OneLake path, so ruling N-H-SOURCE-PATH does not fit. No corpus operation lists a playbook's top-level sections: the playbooks list and read (fabric/866, fabric/867) return only item members, and the definition (fabric/899) returns definition parts, not section records. The section read (fabric/924, Sections_GetSection) 'Gets the section description and its immediate children', child sections among them, but only for a section whose own path is already given, and the spec copy does not say that the playbook root can be read as a section. The person states the path exactly."
+    },
+    {
+      "member": "body:description",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value"
+    }
+  ]
+}

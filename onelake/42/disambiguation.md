@@ -15,7 +15,6 @@ document: disambiguation
 
 ### OneLake 1 — Blob_DeleteImmutabilityPolicy
 
-Both share the DELETE route `/{workspaceGUID}/{itemGUID}/{itemRelativePath}`. This operation is selected by its own captured query/header identity; OneLake 1 is selected by its own captured query/header identity instead.
+Retired: OneLake has no immutability policies and rejects this call with `404` `UnsupportedOperation`, so it is not an operation to call. It is listed only because it shares this operation's DELETE route `/{workspaceGUID}/{itemGUID}/{itemRelativePath}`.
 
-Choose OneLake 1 when: the task calls for delete blob immutability policy.
 Choose this operation when: the task calls for delete.

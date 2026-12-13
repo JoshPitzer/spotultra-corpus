@@ -23,6 +23,9 @@ document: evidence
 "Returns the topology of the specified eventstream." (`paths["/v1/workspaces/{workspaceId}/eventstreams/{eventstreamId}/topology"]["get"].summary`)
 Permissions: "The caller must have read permissions for the eventstream." (`paths["/v1/workspaces/{workspaceId}/eventstreams/{eventstreamId}/topology"]["get"].description`)
 Errors: `429 Too Many Requests` returns an `ErrorResponse` with a `Retry-After` header; other status codes return `ErrorResponse` with common error code ItemNotFound ("The requested item was not found." (`paths["/v1/workspaces/{workspaceId}/eventstreams/{eventstreamId}/topology"]["get"].responses.default.description`)).
+Node types: `source.SourceType` lists 40 source types, from AmazonKinesis to SolacePubSub, including BusinessEvents, Cribl, CustomStreamConnector, FabricCapacityOperationEvents, LakehouseChangeFeed, MirroredDatabaseChangeFeed, OracleDBCDC, ReferenceLakehouse and SAPDatasphere; `destination.DestinationType` lists Activator, CustomEndpoint, Eventhouse, Lakehouse, Notebook and BusinessEvents; `stream.StreamType` lists DefaultStream and DerivedStream; and `operator.Operator` lists the operator types Filter, Join, ManageFields, Aggregate, GroupBy, Union, Expand and SQL. Each source, destination, stream and operator response requires its own type-specific `properties`.
+"Additional SourceType types may be added over time." (`definitions["source.SourceType"].description`)
+"Additional destination types may be added over time." (`definitions["destination.DestinationType"].description`)
 
 ### https://learn.microsoft.com/en-us/rest/api/fabric/eventstream/topology/get-eventstream-topology
 
@@ -31,7 +34,7 @@ Microsoft Entra supported identities: User — Yes; Service Principal — Yes; M
 Interface: `GET https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/eventstreams/{eventstreamId}/topology`, no request body.
 URI parameters: `workspaceId` (path, required, uuid) — the workspace ID; `eventstreamId` (path, required, uuid) — the eventstream ID.
 Response (200 OK, `EventstreamTopologyResponse`): `compatibilityLevel` (the version of the eventstream topology), `sources` (list of configured sources), `destinations` (list of configured destinations), `streams` (list of default and derived streams), `operators` (list of operators such as Filter, Join, Aggregate, GroupBy, ManageFields, Expand, Union, SQL).
-Each source and destination entry includes an id, name, type, status, and — for destinations — input nodes; supported source types include Azure Event Hub, Event Grid Namespace, Kafka variants (Apache, Amazon MSK, Confluent Cloud), CDC sources, HTTP, MQTT, and Fabric-specific sources (OneLake, Job Events, Anomaly Detection, and others); supported destination types include Lakehouse, Eventhouse, Custom Endpoint, and Activator.
+Each source and destination entry includes an id, name, type, status, and — for destinations — input nodes; the source and destination types are listed under the spec record above.
 Complete topology is returned in a single response; the documentation's sample response does not show pagination fields for this operation.
 
 ## Upstream change

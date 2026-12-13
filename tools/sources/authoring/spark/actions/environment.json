@@ -733,7 +733,46 @@
         "x-spotultra-plane": "Fabric",
         "x-spotultra-host": "api.fabric.microsoft.com",
         "x-spotultra-base-path": "/v1",
-        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/environments/{environmentId}/staging/publish?beta=true"
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/environments/{environmentId}/staging/publish?beta=true",
+        "x-spotultra-tracking": {
+          "200": {
+            "kind": "accepted_with_reconciliation_read",
+            "read": {
+              "plane": "Fabric",
+              "spotultra_id": "246",
+              "bindings": [
+                {
+                  "from": "path:workspaceId",
+                  "to": "path:workspaceId"
+                },
+                {
+                  "from": "path:environmentId",
+                  "to": "path:environmentId"
+                }
+              ],
+              "completion": {
+                "path": "response:properties.publishDetails.state",
+                "pending_values": [
+                  "Waiting",
+                  "Running",
+                  "Cancelling"
+                ],
+                "succeeded_values": [
+                  "Success"
+                ],
+                "failed_values": [
+                  "Failed",
+                  "Cancelled"
+                ]
+              },
+              "initial": "response:publishDetails.state",
+              "match": {
+                "from": "response:publishDetails.targetVersion",
+                "to": "response:properties.publishDetails.targetVersion"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/workspaces/{workspaceId}/environments/{environmentId}/staging/cancelPublish": {
@@ -1023,6 +1062,472 @@
         "x-spotultra-host": "api.fabric.microsoft.com",
         "x-spotultra-base-path": "/v1",
         "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/environments/{environmentId}/staging/publish/log"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/environments/{environmentId}/jobs/runCustomLivePool/schedules/{scheduleId}": {
+      "delete": {
+        "summary": "Deletes the specified custom live pool schedule.",
+        "description": "## Permissions\n\nThe caller must have *execute* and *write* permissions for the environment item.\n\n## Required Delegated Scopes\n\n(Environment.Execute.All or Item.Execute.All) and (Environment.ReadWrite.All or Item.ReadWrite.All)\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "BackgroundJobs"
+        ],
+        "operationId": "BackgroundJobs_DeleteCustomLivePoolSchedule",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "environmentId",
+            "description": "The environment item ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "scheduleId",
+            "description": "The environment schedule ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InsufficientPrivileges - The caller does not have sufficient permissions to access the item.\n\n* ItemNotFound - The requested item was not found.\n\n* ScheduleNotFound - The requested schedule was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "delete-custom-live-pool-schedule",
+        "x-spotultra-spotultra-id": "851",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/environments/{environmentId}/jobs/runCustomLivePool/schedules/{scheduleId}"
+      },
+      "get": {
+        "summary": "Gets the specified custom live pool schedule.",
+        "description": "## Permissions\n\nThe caller must have *read* permission for the environment item.\n\n## Required Delegated Scopes\n\nEnvironment.Read.All or Environment.ReadWrite.All or Item.Read.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "BackgroundJobs"
+        ],
+        "operationId": "BackgroundJobs_GetCustomLivePoolSchedule",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "environmentId",
+            "description": "The environment item ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "scheduleId",
+            "description": "The environment schedule ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/environment.EnvironmentCustomLivePoolSchedule"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InsufficientPrivileges - The caller does not have sufficient permissions to access the item.\n\n* ItemNotFound - The requested item was not found.\n\n* ScheduleNotFound - The requested schedule was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get-custom-live-pool-schedule",
+        "x-spotultra-spotultra-id": "861",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/environments/{environmentId}/jobs/runCustomLivePool/schedules/{scheduleId}"
+      },
+      "patch": {
+        "summary": "Updates the specified custom live pool schedule.",
+        "description": "Updates whether the schedule is enabled or changes its recurrence. Repeating the same request produces the same resulting state.\n\n## Permissions\n\nThe caller must have *execute* and *write* permissions for the environment item.\n\n## Required Delegated Scopes\n\n(Environment.Execute.All or Item.Execute.All) and (Environment.ReadWrite.All or Item.ReadWrite.All)\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "BackgroundJobs"
+        ],
+        "operationId": "BackgroundJobs_UpdateCustomLivePoolSchedule",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "environmentId",
+            "description": "The environment item ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "scheduleId",
+            "description": "The environment schedule ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "updateScheduleRequest",
+            "description": "The custom live pool schedule update request.",
+            "schema": {
+              "$ref": "#/definitions/environment.UpdateEnvironmentCustomLivePoolScheduleRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/environment.EnvironmentCustomLivePoolSchedule"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InsufficientPrivileges - The caller does not have sufficient permissions to access the item.\n\n* ItemNotFound - The requested item was not found.\n\n* ScheduleNotFound - The requested schedule was not found.\n\n* ConflictingSchedule - The schedule conflicts with the current item state.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "update-custom-live-pool-schedule",
+        "x-spotultra-spotultra-id": "884",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/environments/{environmentId}/jobs/runCustomLivePool/schedules/{scheduleId}"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/environments/{environmentId}/jobs/runCustomLivePool/schedules": {
+      "get": {
+        "summary": "Lists custom live pool schedules for the specified environment.",
+        "description": "This API supports [pagination](/rest/api/fabric/articles/pagination).\n\n## Permissions\n\nThe caller must have *read* permission for the environment item.\n\n## Required Delegated Scopes\n\nEnvironment.Read.All or Environment.ReadWrite.All or Item.Read.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "BackgroundJobs"
+        ],
+        "operationId": "BackgroundJobs_ListCustomLivePoolSchedules",
+        "x-ms-pageable": {
+          "nextLinkName": "continuationUri"
+        },
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "environmentId",
+            "description": "The environment item ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "continuationToken",
+            "description": "A token for retrieving the next page of results.",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/environment.EnvironmentCustomLivePoolSchedules"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InsufficientPrivileges - The caller does not have sufficient permissions to access the item.\n\n* ItemNotFound - The requested item was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "list-custom-live-pool-schedules",
+        "x-spotultra-spotultra-id": "860",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/environments/{environmentId}/jobs/runCustomLivePool/schedules"
+      },
+      "post": {
+        "summary": "Creates a custom live pool schedule for the specified environment.",
+        "description": "Creates a recurring schedule that warms the environment's custom Spark live pool.\n\n## Permissions\n\nThe caller must have *execute* and *write* permissions for the environment item.\n\n## Required Delegated Scopes\n\n(Environment.Execute.All or Item.Execute.All) and (Environment.ReadWrite.All or Item.ReadWrite.All)\n\n## Limitations\n\n- An environment can have a maximum of 20 schedules.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "BackgroundJobs"
+        ],
+        "operationId": "BackgroundJobs_CreateCustomLivePoolSchedule",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "environmentId",
+            "description": "The environment item ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "createScheduleRequest",
+            "description": "The custom live pool schedule create request.",
+            "schema": {
+              "$ref": "#/definitions/environment.CreateEnvironmentCustomLivePoolScheduleRequest"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successfully created the schedule.\n\n---\n**Headers:**\n\n**Location** `string` - The URL of the newly created schedule.",
+            "schema": {
+              "$ref": "#/definitions/environment.EnvironmentCustomLivePoolSchedule"
+            }
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* InsufficientPrivileges - The caller does not have sufficient permissions to access the item.\n\n* ItemNotFound - The requested item was not found.\n\n* ScheduleExceedsLimit - The number of schedules created for the item exceeds the limit.\n\n* ConflictingSchedule - The schedule conflicts with the current item state.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "create-custom-live-pool-schedule",
+        "x-spotultra-spotultra-id": "894",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/environments/{environmentId}/jobs/runCustomLivePool/schedules"
+      }
+    },
+    "/v1/workspaces/{workspaceId}/environments/{environmentId}/jobs/runCustomLivePool/instances": {
+      "post": {
+        "summary": "Runs an on-demand custom live pool job instance.",
+        "description": "Provisions and warms the environment's custom Spark live pool from its currently published Spark settings and libraries.\n\n## Permissions\n\nThe caller must have *execute* permission for the environment item.\n\n## Required Delegated Scopes\n\nEnvironment.Execute.All or Item.Execute.All\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "tags": [
+          "BackgroundJobs"
+        ],
+        "operationId": "BackgroundJobs_RunOnDemandCustomLivePool",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "environmentId",
+            "description": "The environment item ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Request accepted, job execution is in progress.\n\n---\n**Headers:**\n\n**Location** `string` - The URL to the job instance resource.\n\n**Retry-After** `integer` - The number of seconds the client should wait before polling the job status for the first time. Clients must wait at least this many seconds before the first status poll.",
+            "x-spotultra-reconciliation-reads": [
+              {
+                "location_host": "api.fabric.microsoft.com",
+                "location_template": "/v1/workspaces/{workspaceId}/items/{environmentId}/jobs/instances/{jobInstanceId}",
+                "location_query": [],
+                "target_plane": "Fabric",
+                "target_method": "GET",
+                "target_path": "/v1/workspaces/{workspaceId}/items/{itemId}/jobs/instances/{jobInstanceId}",
+                "bindings": [
+                  {
+                    "from": "path:workspaceId",
+                    "to": "path:workspaceId"
+                  },
+                  {
+                    "from": "path:environmentId",
+                    "to": "path:itemId"
+                  }
+                ],
+                "disposition": "poll",
+                "completion": {
+                  "path": "response:status",
+                  "pending_values": [
+                    "NotStarted",
+                    "InProgress"
+                  ],
+                  "succeeded_values": [
+                    "Completed",
+                    "Deduped"
+                  ],
+                  "failed_values": [
+                    "Failed",
+                    "Cancelled"
+                  ]
+                }
+              }
+            ]
+          },
+          "429": {
+            "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
+            "x-ms-error-response": true,
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "The number of seconds to wait before retrying the request."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* MissingMinimalPermissions - The caller does not have sufficient permissions to run the job instance.\n\n* InvalidJobType - The requested job type is invalid.\n\n* TooManyRequestsForJobs - The caller is making too many run on-demand job requests.\n\n* ItemNotFound - The requested item was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "run-on-demand-custom-live-pool",
+        "x-spotultra-spotultra-id": "893",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/environments/{environmentId}/jobs/runCustomLivePool/instances"
       }
     }
   },
@@ -1491,7 +1996,9 @@
           "readOnly": true
         },
         "type": {
-          "$ref": "#/definitions/common.PrincipalType"
+          "description": "The type of the principal. Additional principal types may be added over time.",
+          "$ref": "#/definitions/common.PrincipalType",
+          "readOnly": false
         }
       }
     },
@@ -1530,22 +2037,22 @@
             "description": "Principal represents all tenant users."
           }
         ]
-      },
-      "readOnly": false
+      }
     },
     "common.EntireTenantPrincipal": {
       "description": "Represents a tenant principal",
       "type": "object",
+      "x-ms-discriminator-value": "EntireTenant",
       "allOf": [
         {
           "$ref": "#/definitions/common.Principal"
         }
-      ],
-      "x-ms-discriminator-value": "EntireTenant"
+      ]
     },
     "common.GroupPrincipal": {
       "description": "Represents a security group.",
       "type": "object",
+      "x-ms-discriminator-value": "Group",
       "allOf": [
         {
           "$ref": "#/definitions/common.Principal"
@@ -1553,50 +2060,46 @@
       ],
       "properties": {
         "groupDetails": {
-          "$ref": "#/definitions/common.GroupDetails"
-        }
-      },
-      "x-ms-discriminator-value": "Group"
-    },
-    "common.GroupDetails": {
-      "description": "Group specific details. Applicable when the principal type is `Group`.",
-      "type": "object",
-      "properties": {
-        "groupType": {
-          "$ref": "#/definitions/common.GroupType"
-        }
-      }
-    },
-    "common.GroupType": {
-      "description": "The type of the group. Additional group types may be added over time.",
-      "type": "string",
-      "enum": [
-        "Unknown",
-        "SecurityGroup",
-        "DistributionList"
-      ],
-      "x-ms-enum": {
-        "name": "GroupType",
-        "modelAsString": true,
-        "values": [
-          {
-            "value": "Unknown",
-            "description": "Principal group type is unknown."
+          "description": "Group specific details. Applicable when the principal type is `Group`.",
+          "type": "object",
+          "properties": {
+            "groupType": {
+              "description": "The type of the group. Additional group types may be added over time.",
+              "type": "string",
+              "enum": [
+                "Unknown",
+                "SecurityGroup",
+                "DistributionList"
+              ],
+              "x-ms-enum": {
+                "name": "GroupType",
+                "modelAsString": true,
+                "values": [
+                  {
+                    "value": "Unknown",
+                    "description": "Principal group type is unknown."
+                  },
+                  {
+                    "value": "SecurityGroup",
+                    "description": "Principal is a security group."
+                  },
+                  {
+                    "value": "DistributionList",
+                    "description": "Principal is a distribution list."
+                  }
+                ]
+              },
+              "readOnly": false
+            }
           },
-          {
-            "value": "SecurityGroup",
-            "description": "Principal is a security group."
-          },
-          {
-            "value": "DistributionList",
-            "description": "Principal is a distribution list."
-          }
-        ]
+          "readOnly": false
+        }
       }
     },
     "common.ServicePrincipalPrincipal": {
       "description": "Represents a Microsoft Entra service principal.",
       "type": "object",
+      "x-ms-discriminator-value": "ServicePrincipal",
       "allOf": [
         {
           "$ref": "#/definitions/common.Principal"
@@ -1604,25 +2107,24 @@
       ],
       "properties": {
         "servicePrincipalDetails": {
-          "$ref": "#/definitions/common.ServicePrincipalDetails"
-        }
-      },
-      "x-ms-discriminator-value": "ServicePrincipal"
-    },
-    "common.ServicePrincipalDetails": {
-      "description": "Service principal specific details. Applicable when the principal type is `ServicePrincipal`.",
-      "type": "object",
-      "properties": {
-        "aadAppId": {
-          "description": "The service principal's Microsoft Entra AppId.",
-          "type": "string",
-          "format": "uuid"
+          "description": "Service principal specific details. Applicable when the principal type is `ServicePrincipal`.",
+          "type": "object",
+          "properties": {
+            "aadAppId": {
+              "description": "The service principal's Microsoft Entra AppId.",
+              "type": "string",
+              "format": "uuid",
+              "readOnly": true
+            }
+          },
+          "readOnly": true
         }
       }
     },
     "common.ServicePrincipalProfilePrincipal": {
       "description": "Represents a service principal profile.",
       "type": "object",
+      "x-ms-discriminator-value": "ServicePrincipalProfile",
       "allOf": [
         {
           "$ref": "#/definitions/common.Principal"
@@ -1630,23 +2132,24 @@
       ],
       "properties": {
         "servicePrincipalProfileDetails": {
-          "$ref": "#/definitions/common.ServicePrincipalProfileDetails"
-        }
-      },
-      "x-ms-discriminator-value": "ServicePrincipalProfile"
-    },
-    "common.ServicePrincipalProfileDetails": {
-      "description": "Service principal profile details. Applicable when the principal type is `ServicePrincipalProfile`.",
-      "type": "object",
-      "properties": {
-        "parentPrincipal": {
-          "$ref": "#/definitions/common.Principal"
+          "description": "Service principal profile details. Applicable when the principal type is `ServicePrincipalProfile`.",
+          "type": "object",
+          "properties": {
+            "parentPrincipal": {
+              "description": "The service principal profile's parent principal.",
+              "$ref": "#/definitions/common.Principal",
+              "readOnly": false,
+              "type": "object"
+            }
+          },
+          "readOnly": false
         }
       }
     },
     "common.UserPrincipal": {
       "description": "Represents a Microsoft Entra user principal.",
       "type": "object",
+      "x-ms-discriminator-value": "User",
       "allOf": [
         {
           "$ref": "#/definitions/common.Principal"
@@ -1654,18 +2157,16 @@
       ],
       "properties": {
         "userDetails": {
-          "$ref": "#/definitions/common.UserDetails"
-        }
-      },
-      "x-ms-discriminator-value": "User"
-    },
-    "common.UserDetails": {
-      "description": "User principal specific details. Applicable when the principal type is `User`.",
-      "type": "object",
-      "properties": {
-        "userPrincipalName": {
-          "description": "The user principal name.",
-          "type": "string"
+          "description": "User principal specific details. Applicable when the principal type is `User`.",
+          "type": "object",
+          "properties": {
+            "userPrincipalName": {
+              "description": "The user principal name.",
+              "type": "string",
+              "readOnly": true
+            }
+          },
+          "readOnly": true
         }
       }
     },
@@ -2414,6 +2915,457 @@
           "format": "int32"
         }
       }
+    },
+    "environment.EnvironmentCustomLivePoolSchedules": {
+      "description": "A list of custom live pool schedules for an environment.",
+      "type": "object",
+      "required": [
+        "value"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.PaginatedResponse"
+        }
+      ],
+      "properties": {
+        "value": {
+          "description": "A list of custom live pool schedules for an environment.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/environment.EnvironmentCustomLivePoolSchedule"
+          }
+        }
+      }
+    },
+    "environment.EnvironmentCustomLivePoolSchedule": {
+      "description": "A custom live pool schedule for an environment.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/job_scheduling.BaseItemSchedule"
+        }
+      ]
+    },
+    "job_scheduling.BaseItemSchedule": {
+      "description": "Item schedule.",
+      "type": "object",
+      "required": [
+        "id",
+        "enabled"
+      ],
+      "properties": {
+        "id": {
+          "description": "The schedule ID.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "enabled": {
+          "description": "Whether this schedule is enabled. True - Enabled, False - Disabled.",
+          "type": "boolean"
+        },
+        "createdDateTime": {
+          "description": "The created time stamp of this schedule in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "configuration": {
+          "description": "The actual data contains the time/weekdays of this schedule.",
+          "$ref": "#/definitions/job_scheduling.ScheduleConfig"
+        },
+        "owner": {
+          "description": "The user identity that created this schedule or last modified it.",
+          "$ref": "#/definitions/common.Principal"
+        }
+      }
+    },
+    "job_scheduling.ScheduleConfig": {
+      "description": "Item schedule plan detail settings.",
+      "type": "object",
+      "discriminator": "type",
+      "required": [
+        "type",
+        "startDateTime",
+        "endDateTime",
+        "localTimeZoneId"
+      ],
+      "properties": {
+        "type": {
+          "description": "The type of schedule configuration. Additional types may be added over time.",
+          "type": "string",
+          "enum": [
+            "Cron",
+            "Daily",
+            "Weekly",
+            "Monthly"
+          ],
+          "x-ms-enum": {
+            "name": "ScheduleType",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "Cron",
+                "description": "Triggers a job periodically."
+              },
+              {
+                "value": "Daily",
+                "description": "Triggers a job daily."
+              },
+              {
+                "value": "Weekly",
+                "description": "Triggers a job weekly."
+              },
+              {
+                "value": "Monthly",
+                "description": "Triggers a job monthly."
+              }
+            ]
+          }
+        },
+        "startDateTime": {
+          "description": "The schedule's start date and time in `localTimeZoneId`. Use `YYYY-MM-DDTHH:mm:ss` format without converting to UTC. A `Z` suffix does not override the specified time zone. Avoid nonzero UTC offsets, which can shift the clock time before the time zone is applied. A past start time triggers a job immediately.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "endDateTime": {
+          "description": "The schedule's end date and time in `localTimeZoneId`. Use `YYYY-MM-DDTHH:mm:ss` format without converting to UTC. A `Z` suffix does not override the specified time zone. Avoid nonzero UTC offsets, which can shift the clock time before the time zone is applied. This value must be later than `startDateTime`.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "localTimeZoneId": {
+          "description": "The time zone identifier registry on local computer for windows, see [Default Time Zones](/windows-hardware/manufacture/desktop/default-time-zones)",
+          "type": "string"
+        }
+      }
+    },
+    "job_scheduling.CronScheduleConfig": {
+      "type": "object",
+      "x-ms-discriminator-value": "Cron",
+      "allOf": [
+        {
+          "$ref": "#/definitions/job_scheduling.ScheduleConfig"
+        }
+      ],
+      "required": [
+        "interval"
+      ],
+      "properties": {
+        "interval": {
+          "description": "The time interval in minutes. A number between 1 and 5270400 (10 years).",
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 5270400
+        }
+      }
+    },
+    "job_scheduling.DailyScheduleConfig": {
+      "type": "object",
+      "x-ms-discriminator-value": "Daily",
+      "allOf": [
+        {
+          "$ref": "#/definitions/job_scheduling.ScheduleConfig"
+        }
+      ],
+      "required": [
+        "times"
+      ],
+      "properties": {
+        "times": {
+          "description": "A list of time slots in the hh:mm format. The maximum time slots you can use is 100.",
+          "type": "array",
+          "items": {
+            "description": "Time slots in the hh:mm format.",
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        }
+      }
+    },
+    "job_scheduling.WeeklyScheduleConfig": {
+      "type": "object",
+      "x-ms-discriminator-value": "Weekly",
+      "allOf": [
+        {
+          "$ref": "#/definitions/job_scheduling.ScheduleConfig"
+        }
+      ],
+      "required": [
+        "times",
+        "weekdays"
+      ],
+      "properties": {
+        "times": {
+          "description": "A list of time slots in the hh:mm format. The maximum time slots you can use is 100.",
+          "type": "array",
+          "items": {
+            "description": "Time slots in the hh:mm format.",
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "weekdays": {
+          "description": "A list of weekdays, at most seven elements are allowed.",
+          "type": "array",
+          "items": {
+            "description": "Days of the week",
+            "type": "string",
+            "$ref": "#/definitions/job_scheduling.DayOfWeek"
+          },
+          "minItems": 1,
+          "maxItems": 7
+        }
+      }
+    },
+    "job_scheduling.DayOfWeek": {
+      "description": "Days of the week",
+      "type": "string",
+      "enum": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ],
+      "x-ms-enum": {
+        "name": "DayOfWeek",
+        "modelAsString": true,
+        "values": [
+          {
+            "value": "Monday",
+            "description": "Monday"
+          },
+          {
+            "value": "Tuesday",
+            "description": "Tuesday"
+          },
+          {
+            "value": "Wednesday",
+            "description": "Wednesday"
+          },
+          {
+            "value": "Thursday",
+            "description": "Thursday"
+          },
+          {
+            "value": "Friday",
+            "description": "Friday"
+          },
+          {
+            "value": "Saturday",
+            "description": "Saturday"
+          },
+          {
+            "value": "Sunday",
+            "description": "Sunday"
+          }
+        ]
+      }
+    },
+    "job_scheduling.MonthlyScheduleConfig": {
+      "type": "object",
+      "x-ms-discriminator-value": "Monthly",
+      "allOf": [
+        {
+          "$ref": "#/definitions/job_scheduling.ScheduleConfig"
+        }
+      ],
+      "required": [
+        "recurrence",
+        "occurrence",
+        "times"
+      ],
+      "properties": {
+        "recurrence": {
+          "description": "Specifies the monthly job repeat interval. For example, when set to 1 the job is triggered every month.",
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "occurrence": {
+          "description": "A date for triggering the job.",
+          "type": "object",
+          "$ref": "#/definitions/job_scheduling.MonthlyOccurrence"
+        },
+        "times": {
+          "description": "A list of time slots in the hh:mm format. The maximum time slots you can use is 100.",
+          "type": "array",
+          "items": {
+            "description": "Time slots in the hh:mm format.",
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        }
+      }
+    },
+    "job_scheduling.MonthlyOccurrence": {
+      "type": "object",
+      "description": "Specifies the day for triggering jobs",
+      "discriminator": "occurrenceType",
+      "required": [
+        "occurrenceType"
+      ],
+      "properties": {
+        "occurrenceType": {
+          "description": "An enumerator that lists the day for triggering jobs. Additional types may be added over time.",
+          "type": "string",
+          "enum": [
+            "DayOfMonth",
+            "OrdinalWeekday"
+          ],
+          "x-ms-enum": {
+            "name": "OccurrenceType",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "DayOfMonth",
+                "description": "A date."
+              },
+              {
+                "value": "OrdinalWeekday",
+                "description": "A day."
+              }
+            ]
+          }
+        }
+      }
+    },
+    "job_scheduling.DayOfMonth": {
+      "description": "Specifies a date to trigger the job. The value must be a valid date. Otherwise, it will be skipped.",
+      "type": "object",
+      "x-ms-discriminator-value": "DayOfMonth",
+      "allOf": [
+        {
+          "$ref": "#/definitions/job_scheduling.MonthlyOccurrence"
+        }
+      ],
+      "required": [
+        "dayOfMonth"
+      ],
+      "properties": {
+        "dayOfMonth": {
+          "description": "Specifies a date to trigger the job, using a value between 1 and 31. For example, 2 means the second day of the month. The date must be valid. If an invalid date is provided, such as February 31st, it will automatically skip to the month that includes the 31st day.",
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 31
+        }
+      }
+    },
+    "job_scheduling.OrdinalWeekday": {
+      "description": "Specifies the ordinal week and weekday to trigger the job. The value must be a valid date. Otherwise, it will be skipped.",
+      "type": "object",
+      "x-ms-discriminator-value": "OrdinalWeekday",
+      "allOf": [
+        {
+          "$ref": "#/definitions/job_scheduling.MonthlyOccurrence"
+        }
+      ],
+      "required": [
+        "weekIndex",
+        "weekday"
+      ],
+      "properties": {
+        "weekIndex": {
+          "description": "The week of the month.",
+          "type": "string",
+          "enum": [
+            "First",
+            "Second",
+            "Third",
+            "Fourth",
+            "Fifth"
+          ],
+          "x-ms-enum": {
+            "name": "WeekIndex",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "First",
+                "description": "First."
+              },
+              {
+                "value": "Second",
+                "description": "Second."
+              },
+              {
+                "value": "Third",
+                "description": "Third."
+              },
+              {
+                "value": "Fourth",
+                "description": "Fourth."
+              },
+              {
+                "value": "Fifth",
+                "description": "Fifth."
+              }
+            ]
+          }
+        },
+        "weekday": {
+          "description": "Week day for triggering jobs.",
+          "type": "string",
+          "$ref": "#/definitions/job_scheduling.DayOfWeek"
+        }
+      }
+    },
+    "environment.UpdateEnvironmentCustomLivePoolScheduleRequest": {
+      "description": "The request payload for updating a custom live pool schedule for an environment.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/job_scheduling.BaseUpdateScheduleRequest"
+        }
+      ]
+    },
+    "job_scheduling.BaseUpdateScheduleRequest": {
+      "description": "Base update schedule request payload with common fields for all item types.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/job_scheduling.BaseScheduleRequest"
+        }
+      ]
+    },
+    "job_scheduling.BaseScheduleRequest": {
+      "description": "Base schedule request payload with common fields for all item types.",
+      "type": "object",
+      "required": [
+        "enabled",
+        "configuration"
+      ],
+      "properties": {
+        "enabled": {
+          "description": "Whether this schedule is enabled. True - Enabled, False - Disabled.",
+          "type": "boolean"
+        },
+        "configuration": {
+          "description": "The actual data contains the time/weekdays of this schedule.",
+          "$ref": "#/definitions/job_scheduling.ScheduleConfig"
+        }
+      }
+    },
+    "environment.CreateEnvironmentCustomLivePoolScheduleRequest": {
+      "description": "The request payload for creating a custom live pool schedule for an environment.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/job_scheduling.BaseCreateScheduleRequest"
+        }
+      ]
+    },
+    "job_scheduling.BaseCreateScheduleRequest": {
+      "description": "Base create schedule request payload with common fields for all item types.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/job_scheduling.BaseScheduleRequest"
+        }
+      ]
     }
   }
 }

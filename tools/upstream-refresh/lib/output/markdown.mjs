@@ -1,6 +1,6 @@
 import { report, format } from "../config/text.mjs";
 import { classes, display, sourceKinds } from "../config/policy.mjs";
-import { CLASSES } from "../vocabulary.mjs";
+import { CLASSES, EXCLUDED } from "../vocabulary.mjs";
 
 function cell(value) {
   return String(value ?? "").replace(/\|/g, "\\|").replace(/\n/g, " ");
@@ -53,8 +53,8 @@ function configurationLine(result) {
 }
 
 function summarySection(result) {
-  const rows = Object.entries(result.summary).map(([plane, values]) => [plane, ...CLASSES.map((name) => values[name])]);
-  return format(report.summary, table([...report.summaryColumns, ...CLASSES], rows));
+  const rows = Object.entries(result.summary).map(([plane, values]) => [plane, ...CLASSES.map((name) => values[name]), values[EXCLUDED] ?? 0]);
+  return format(report.summary, table([...report.summaryColumns, ...CLASSES, EXCLUDED], rows));
 }
 
 function retiredDetail(record) {
@@ -93,6 +93,22 @@ function newSection(result) {
   return format(report.newSection, classes.new, result.new.length, table(report.newColumns, rows));
 }
 
+function basisOf(exclusion) {
+  return exclusion.coveredBy === undefined ? format(report.basis, exclusion.basis, exclusion.date) : format(report.coveredBasis, exclusion.basis, exclusion.coveredBy, exclusion.date);
+}
+
+function excludedSection(result) {
+  const records = result.excluded ?? [];
+  const rows = records.map((record) => [record.plane, record.source, record.key, basisOf(record.exclusion), record.exclusion.evidence]);
+  return format(report.excludedSection, EXCLUDED, records.length, table(report.excludedColumns, rows));
+}
+
+function exclusionReviewSection(result) {
+  const records = result.exclusionReview ?? [];
+  const rows = records.map((record) => [record.plane, record.source, record.key, format(report.reviewReasons[record.reason], (record.corpus ?? []).join(", ")), basisOf(record.exclusion)]);
+  return format(report.exclusionReview, records.length, table(report.exclusionReviewColumns, rows));
+}
+
 function duplicatesSection(result) {
   const records = [...result.operations.filter((record) => record.upstream?.duplicates).map((record) => ({ ...record.upstream, source: record.source, key: record.key })), ...result.new.filter((record) => record.duplicates)];
   const unique = [...new Map(records.map((record) => [`${record.source} ${record.key}`, record])).values()];
@@ -116,6 +132,8 @@ export function renderMarkdown(result) {
     inputsSection(result),
     summarySection(result),
     newSection(result),
+    exclusionReviewSection(result),
+    excludedSection(result),
     ...CLASSES.filter((name) => name !== classes.new && name !== classes.unchanged).map((name) => operationsSection(result, name)),
     duplicatesSection(result),
     replacementsSection(result),

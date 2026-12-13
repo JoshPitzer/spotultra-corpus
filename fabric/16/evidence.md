@@ -21,6 +21,9 @@ document: evidence
 ### `tools/sources/authoring/connections/actions/connections.json` (spec record)
 
 Required Delegated Scopes: Connection.ReadWrite.All. (`paths["/v1/connections"]["post"].description`)
+"The gateway object ID through which the connection is made. For cloud connections, this is the virtual gateway ID." (`definitions["connections.Connection"].properties.gatewayId.description`)
+"Allow this connection to be utilized with either on-premises data gateways or VNet data gateways." (`definitions["connections.ShareableCloudConnection"].properties.allowConnectionUsageInGateway.description`, `definitions["connections.PersonalCloudConnection"].properties.allowConnectionUsageInGateway.description`)
+"Allow this connection to be used with items that allow user-controlled code such as Notebook." (`definitions["connections.ShareableCloudConnection"].properties.allowUsageInUserControlledCode.description`)
 
 ### https://learn.microsoft.com/en-us/rest/api/fabric/core/connections/create-connection
 
@@ -36,6 +39,10 @@ Common errors: DuplicateConnectionName — the connection name is already in use
 ## Service behaviour
 
 Microsoft's spec lists `OAuth2` as a credential type but defines no credentials for it, so the spec copy declares them as `connections.OAuth2Credentials`, with the boolean `useCallerIdentity` required. This was tried on 2026-11-26 in a development tenant, with a shareable cloud connection of type `PowerBI` and creation method `PowerBI.Dataflows`, `credentialType` `OAuth2` and no secret in the body. Without the member the service refuses the request with 400 `InvalidInput`, whose `moreDetails` entry is `InvalidParameter` with the message `The UseCallerIdentity field is required.` With `credentialDetails.credentials.useCallerIdentity` `true` it creates the connection and answers with it. The created connection's `credentialDetails` does not show `useCallerIdentity`. Not tried: `false`, the member at another place or in another casing, another connection type, and binding or refreshing a model through the connection.
+
+## Response contract — gateway and cloud usage settings
+
+The spec copy declares `gatewayId` on the base `connections.Connection`, so the response contract declares `gatewayId` for every connectivity type; for a cloud connection it holds the virtual gateway's ID. The `ShareableCloud` branch adds `allowConnectionUsageInGateway` and `allowUsageInUserControlledCode`, and the `PersonalCloud` branch adds `allowConnectionUsageInGateway`, as `connections.ShareableCloudConnection` and `connections.PersonalCloudConnection` declare. None of the three is always present.
 
 ## Upstream change
 

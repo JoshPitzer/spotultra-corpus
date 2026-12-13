@@ -1,0 +1,149 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "912",
+  "rules": "value-source-rules.json",
+  "choices": [
+    {
+      "at": "body:",
+      "choose": "exactly_one",
+      "applies": "always",
+      "selected_by": {
+        "member": "body:type",
+        "ownership": "person_owned"
+      },
+      "branches": [
+        {
+          "value": "ShareExpiration",
+          "members": [
+            "body:properties.expirationDateTime"
+          ],
+          "required": [
+            "body:properties.expirationDateTime"
+          ]
+        }
+      ],
+      "basis": "contract:discriminators"
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:shareId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/788",
+        "collection": "/v1/workspaces/{workspaceId}/shares",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName",
+          "response:value[].properties.invitationUrl",
+          "response:value[].properties.shareVersion"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ],
+        "handed_over_by": [
+          {
+            "operation": "fabric/844",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:sharePolicyId",
+      "required": true,
+      "kind": "gap",
+      "gap": "unselectable-identity",
+      "basis": "ruling:M-SHARE-POLICY-UPDATE-ID",
+      "reason": "A share policy is listed by fabric/879 only by its id, its type and, for ShareExpiration, its expiration time (share.SharePolicy, share.ShareExpirationPolicy in the Share spec copy): no name a person could match. The body id 'must match the policy ID in the request path' (share.UpdateSharePolicyRequest). The bulk add (fabric/910) returns the added policies as an array, which hands over only to a list of identities, so no earlier call hands over the one policy this operation takes."
+    },
+    {
+      "member": "query_parameters:beta",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "basis": "rule:boolean"
+    },
+    {
+      "member": "body:id",
+      "required": true,
+      "kind": "gap",
+      "gap": "unselectable-identity",
+      "basis": "ruling:M-SHARE-POLICY-UPDATE-ID",
+      "reason": "A share policy is listed by fabric/879 only by its id, its type and, for ShareExpiration, its expiration time (share.SharePolicy, share.ShareExpirationPolicy in the Share spec copy): no name a person could match. The body id 'must match the policy ID in the request path' (share.UpdateSharePolicyRequest). The bulk add (fabric/910) returns the added policies as an array, which hands over only to a list of identities, so no earlier call hands over the one policy this operation takes."
+    },
+    {
+      "member": "body:type",
+      "required": true,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 423
+      },
+      "basis": "rule:enum-ref"
+    },
+    {
+      "member": "body:properties.expirationDateTime",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "The expiration date and time for the share, in UTC, using the YYYY-MM-DDTHH:mm:ssZ format."
+      }
+    }
+  ]
+}

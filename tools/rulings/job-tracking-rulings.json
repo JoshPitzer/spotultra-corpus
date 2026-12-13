@@ -349,6 +349,69 @@
       },
       "evidence": "The spec copy of onelake/57 declares x-ms-continuation on its 201 answer and the continuation query input; its descriptions of both are the shared ones that speak of deleting and listing. Microsoft's Path - Create reference (https://learn.microsoft.com/en-us/rest/api/storageservices/datalakestoragegen2/path/create) states, for the continuation parameter, that a directory rename moves a limited number of paths per request and that a token it returns is sent with the next rename request to carry on.",
       "reason": "A rename that returns a continuation token has moved only part of the directory. Continuing is another write, so it is named as the next request and never sent while following or resuming."
+    },
+    {
+      "id": "JT-ENV-PUBLISH-BETA",
+      "producer": "fabric/265",
+      "statuses": [
+        200
+      ],
+      "read": "fabric/246",
+      "completion": {
+        "path": "response:properties.publishDetails.state",
+        "pending_values": [
+          "Waiting",
+          "Running",
+          "Cancelling"
+        ],
+        "succeeded_values": [
+          "Success"
+        ],
+        "failed_values": [
+          "Failed",
+          "Cancelled"
+        ]
+      },
+      "initial": "response:publishDetails.state",
+      "match": {
+        "from": "response:publishDetails.targetVersion",
+        "to": "response:properties.publishDetails.targetVersion"
+      },
+      "result": null,
+      "evidence": "The spec copy of fabric/265 answers only 200, described as the publish request having been submitted, with EnvironmentProperties whose publishDetails carries the publish state (Waiting, Running, Cancelling, Cancelled, Failed, Success) and the targetVersion being published; fabric/246 returns the same publishDetails under properties for the environment the request names. Microsoft's beta publish reference (https://learn.microsoft.com/en-us/rest/api/fabric/environment/items/publish-environment(beta)) shows its 200 example with the publish still Running and no end time, and says the beta contract has no 202 because only the release version follows the long-running pattern. Live check on 2026-12-13 in a scratch workspace: the beta publish (request ae143b57-c169-47d5-ad60-cebc275e52ae) answered 200 with state Running and targetVersion 965d139a-a486-4b60-ae44-22ad52d3dda9; the environment get reported that same targetVersion Running for about four and a half minutes and then Failed with an end time. An earlier release publish of the same environment showed the get moving from Running to Success the same way.",
+      "reason": "The 200 is the accepted request, not the published environment: the publish keeps running after it. The environment get reports the latest publish of the environment the request names, so it is interpreted only while its targetVersion repeats the one this answer gave; a different targetVersion means a later publish replaced it and leaves the outcome unknown. Success is success; Failed and Cancelled end the publish without applying the staged changes; Waiting, Running and Cancelling mean it has not ended. The get itself is the outcome, so there is no separate result."
+    },
+    {
+      "id": "JT-SCORECARD-PROVISION",
+      "producer": "power-bi/217",
+      "statuses": [
+        200
+      ],
+      "read": "power-bi/219",
+      "handle": {
+        "from": "response:id",
+        "to": "path:scorecardId"
+      },
+      "completion": {
+        "path": "response:provisioningStatus",
+        "pending_values": [
+          "Initialized"
+        ],
+        "succeeded_values": [
+          "Completed"
+        ],
+        "failed_values": [
+          "Failed"
+        ]
+      },
+      "undecided": [
+        "Deprovisioning",
+        "Deleted"
+      ],
+      "initial": "response:provisioningStatus",
+      "result": null,
+      "evidence": "The spec copy of power-bi/217 answers 200 with the created Scorecard, whose id is the scorecard ID and whose provisioningStatus (default Initialized) is one of Initialized, Completed, Failed, Deprovisioning and Deleted; power-bi/219 returns the same Scorecard by scorecardId. Live check on 2026-12-13 in a scratch workspace: create request a25f8a96-5c4e-4d63-9644-2f70a098bb45 answered 200 Initialized with no datasetId or reportId, and the get by the returned id reported Completed with both about 12 seconds later; create request 76332eb7-29f2-45af-89f9-7190731905ae answered Initialized, the get still said Initialized after its datasetId appeared, and said Completed about 13 seconds after the create.",
+      "reason": "The 200 means the scorecard exists, not that it is ready: its dataset and report are provisioned after the answer, and readiness is read from provisioningStatus of the same scorecard through power-bi/219 by the id the answer gives. Deprovisioning and Deleted describe the scorecard being removed and decide nothing about this create. The get itself is the outcome, so there is no separate result."
     }
   ],
   "exceptions": [
@@ -420,25 +483,6 @@
       ],
       "disposition": "complete",
       "reason": "Blob_CopyFromUrl fixes x-ms-requires-sync to true, which makes the copy synchronous, and success is the only x-ms-copy-status its answer documents; the 202 is the finished copy."
-    },
-    {
-      "id": "JX-STORAGE-PENDING-UNPROVEN",
-      "answers": [
-        {
-          "operation": "onelake/26",
-          "status": 202,
-          "signals": [
-            "response_header:x-ms-copy-status"
-          ]
-        },
-        {
-          "operation": "onelake/41",
-          "status": 202,
-          "signals": []
-        }
-      ],
-      "disposition": "review",
-      "reason": "Azure Storage documents a pending incremental copy (x-ms-copy-status) and a pending tier change (202). Nothing OneLake publishes says it supports either, and its parity page says the access tier header is ignored, so no follow is declared until OneLake evidence exists."
     },
     {
       "id": "JX-LEASE-TIME",
@@ -700,7 +744,7 @@
       "reason": "status is the lifecycle of the share or subscription (Pending until the other party accepts, then Active, Revoked or expired). It changes by another party action, not by this request finishing."
     },
     {
-      "id": "JX-STATE-UNREVIEWED",
+      "id": "JX-LRO-SYNCHRONOUS-RESULT",
       "answers": [
         {
           "operation": "fabric/32",
@@ -711,15 +755,6 @@
           ]
         },
         {
-          "operation": "fabric/254",
-          "status": 200,
-          "signals": [
-            "response:publishDetails.componentPublishInfo.sparkLibraries.state",
-            "response:publishDetails.componentPublishInfo.sparkSettings.state",
-            "response:publishDetails.state"
-          ]
-        },
-        {
           "operation": "fabric/264",
           "status": 200,
           "signals": [
@@ -727,39 +762,44 @@
             "response:publishDetails.componentPublishInfo.sparkSettings.state",
             "response:publishDetails.state"
           ]
-        },
+        }
+      ],
+      "disposition": "complete",
+      "reason": "Both operations are marked long-running upstream and answer 202 while the work runs, followed through the Fabric operation (their fabric_core_lro lifecycle). Microsoft's long-running operation article (https://learn.microsoft.com/en-us/rest/api/fabric/articles/long-running-operation) says such an API answers 200 or 201 only with the result of an operation that has finished, and 202 with an empty body otherwise, so a 200 is the finished deploy or publish and its status or publishDetails state is the outcome. Live check on 2026-12-13 for fabric/264: a four-minute library publish (request 74906836-6bc3-40b9-8ba1-312a5317993d) and a settings-only publish that ended within two seconds (request 11f11101-3bc4-49e2-a08d-614c3851c6f6) both answered 202, and the operation reached Succeeded when the environment's publish state reached Success. Live check on 2026-12-13 for fabric/32, with a scratch pipeline and two scratch stage workspaces: a full deploy of one notebook (request 611b5c47-142d-4b3d-8b82-8728c32457c3) and a selective redeploy with no difference (request 4c54397a-5b8c-489e-8f74-d67b7aa1841d) both answered 202 with a deployment-id; each operation reached Succeeded within ten seconds, its result was the 200 shape with that deployment-id as id and status Succeeded, and the deployment pipeline operation read by the same id still said Succeeded with the same last update time afterwards. Neither operation answered 200 directly."
+    },
+    {
+      "id": "JX-ENV-CANCEL-PUBLISH",
+      "answers": [
         {
-          "operation": "fabric/265",
+          "operation": "fabric/254",
           "status": 200,
           "signals": [
             "response:publishDetails.componentPublishInfo.sparkLibraries.state",
             "response:publishDetails.componentPublishInfo.sparkSettings.state",
             "response:publishDetails.state"
           ]
-        },
+        }
+      ],
+      "disposition": "complete",
+      "reason": "The cancel answers with the cancelled publish. Microsoft's cancel reference (https://learn.microsoft.com/en-us/rest/api/fabric/environment/items/cancel-publish-environment) shows the 200 with the publish and both components already Cancelled and an end time. Live check on 2026-12-13 in a scratch workspace: a release publish (request df618f1a-4f04-41cc-97fc-da32f3f201ba, operation a968afdb-2329-49a4-b6a8-f109e71639f1) was cancelled 11 seconds in; the cancel (request 2e819960-b7e2-482e-b4ac-5be734a7bae3) answered 200 Cancelled with an end time, the environment get kept Cancelled (its end time moved nine seconds later), and the publish's own operation then ended Failed with EnvironmentPublishCancelled. Nothing remains for the cancel; the publish's end is followed by the publish's own tracking."
+    },
+    {
+      "id": "JX-DATAFLOW-SAVE-AS",
+      "answers": [
         {
           "operation": "power-bi/159",
           "status": 200,
           "signals": [
             "response:artifactMetadata.provisionState"
           ]
-        },
-        {
-          "operation": "power-bi/217",
-          "status": 200,
-          "signals": [
-            "response:id",
-            "response:provisioningStatus"
-          ]
-        },
-        {
-          "operation": "power-bi/220",
-          "status": 200,
-          "signals": [
-            "response:id",
-            "response:provisioningStatus"
-          ]
-        },
+        }
+      ],
+      "disposition": "complete",
+      "reason": "The spec copy of power-bi/159 lists the conversion steps (validate, convert the definition, update connections, create the Gen2 artifact, optionally copy the schedule) as the work of this call and reports partial failures in its errors array, and it answers only 200 with the new artifact's metadata. Live check on 2026-12-13 in a scratch workspace: request 4803f8f3-86ab-47cd-878c-8289bbb9cb3a answered 200 within three seconds with provisionState Active and an empty errors array, and the Fabric dataflow get returned the new item by its objectId at once. provisionState is the new artifact's provisioning state; no read reports it for a job."
+    },
+    {
+      "id": "JX-ML-DEFAULT-VERSION",
+      "answers": [
         {
           "operation": "fabric/481",
           "status": 200,
@@ -768,8 +808,23 @@
           ]
         }
       ],
-      "disposition": "review",
-      "reason": "The 200 answer carries a state that can say work is still running: the deployment operation status, the environment publish state, a dataflow provisionState, a scorecard provisioningStatus and the activation status of the version an ML model endpoint now serves by default. Which read reports that same work by a verified identifier has not been reviewed, so the answer stays terminal and is listed as unresolved."
+      "disposition": "resource",
+      "reason": "The answer is the model endpoint itself. This update only names the default version and its assignment behaviour; it does not activate or deactivate any version, so defaultVersionInfo.status is the activation state that version already has, a property fabric/480 and fabric/484 return. Live check on 2026-12-13 in a scratch workspace: making a deactivated version the default (request 63abe0e0-c186-4810-8191-4c4b181944ef) answered Deactivated and the version stayed Deactivated; making a version the default three seconds after its activation was requested (request 40e7cd99-d1de-4c7c-8cf9-ef1220ef09f0) answered Activating, which the activation's own operation 339e4bd5-2741-4d55-9ca8-904e5e3a91f4 tracked to Active; switching the default back (request ced4b7b1-5f59-4ddf-8a85-682a030cc943) left the previous version Active."
+    },
+    {
+      "id": "JX-SCORECARD-PATCH",
+      "answers": [
+        {
+          "operation": "power-bi/220",
+          "status": 200,
+          "signals": [
+            "response:id",
+            "response:provisioningStatus"
+          ]
+        }
+      ],
+      "disposition": "resource",
+      "reason": "The answer is the patched scorecard. A patch changes its properties and does not provision anything, so provisioningStatus is the state the scorecard's own creation left it in, followed from the create (JT-SCORECARD-PROVISION). Live check on 2026-12-13 in a scratch workspace: patching a provisioned scorecard (request 9a1afd0e-c587-4139-8358-d2dca37ea413) answered Completed and stayed Completed; patching a scorecard one second after its create answered Initialized, which moved to Completed on the create's schedule."
     }
   ]
 }

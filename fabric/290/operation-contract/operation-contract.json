@@ -157,11 +157,6 @@
             "format": "uuid"
           },
           {
-            "name": "properties.businessEventTypeId",
-            "type": "string",
-            "always_present": false
-          },
-          {
             "name": "properties.inputSerialization.type",
             "type": "string",
             "always_present": false,
@@ -183,6 +178,57 @@
             "type": "string",
             "always_present": false,
             "enum_ref": 389
+          },
+          {
+            "name": "properties.businessEventTypeId",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "properties.dataIngestionMode",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 424
+          },
+          {
+            "name": "properties.tableName",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "properties.connectionName",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "properties.mappingRuleName",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "properties.databaseName",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "properties.schema",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "properties.deltaTable",
+            "type": "string",
+            "always_present": false
+          },
+          {
+            "name": "properties.minimumRows",
+            "type": "integer",
+            "always_present": false
+          },
+          {
+            "name": "properties.maximumDurationInSeconds",
+            "type": "integer",
+            "always_present": false
           }
         ],
         "nullable_containers": [
@@ -193,6 +239,18 @@
             "path": "type",
             "ownership": "derived",
             "branches": [
+              {
+                "value": "Activator",
+                "members": [
+                  "properties.workspaceId",
+                  "properties.itemId",
+                  "properties.inputSerialization.type"
+                ],
+                "required": [
+                  "properties.workspaceId",
+                  "properties.itemId"
+                ]
+              },
               {
                 "value": "BusinessEvents",
                 "members": [
@@ -206,6 +264,52 @@
                   "properties.itemId",
                   "properties.businessEventTypeId"
                 ]
+              },
+              {
+                "value": "CustomEndpoint",
+                "members": [],
+                "required": []
+              },
+              {
+                "value": "Eventhouse",
+                "members": [
+                  "properties.dataIngestionMode",
+                  "properties.workspaceId",
+                  "properties.itemId"
+                ],
+                "required": [
+                  "properties.dataIngestionMode",
+                  "properties.workspaceId",
+                  "properties.itemId"
+                ]
+              },
+              {
+                "value": "Lakehouse",
+                "members": [
+                  "properties.workspaceId",
+                  "properties.itemId",
+                  "properties.schema",
+                  "properties.deltaTable",
+                  "properties.minimumRows",
+                  "properties.maximumDurationInSeconds",
+                  "properties.inputSerialization.type"
+                ],
+                "required": [
+                  "properties.workspaceId",
+                  "properties.itemId",
+                  "properties.deltaTable"
+                ]
+              },
+              {
+                "value": "Notebook",
+                "members": [
+                  "properties.workspaceId",
+                  "properties.itemId"
+                ],
+                "required": [
+                  "properties.workspaceId",
+                  "properties.itemId"
+                ]
               }
             ]
           },
@@ -215,7 +319,77 @@
             "scope": {
               "path": "type",
               "values": [
-                "BusinessEvents"
+                "BusinessEvents",
+                "Activator",
+                "Lakehouse"
+              ]
+            },
+            "branches": [
+              {
+                "value": "Avro",
+                "members": [],
+                "required": []
+              },
+              {
+                "value": "Csv",
+                "members": [
+                  "properties.inputSerialization.properties.encoding",
+                  "properties.inputSerialization.properties.fieldDelimiter",
+                  "properties.inputSerialization.properties.format"
+                ],
+                "required": [
+                  "properties.inputSerialization.properties.fieldDelimiter"
+                ]
+              },
+              {
+                "value": "Json",
+                "members": [
+                  "properties.inputSerialization.properties.encoding"
+                ],
+                "required": []
+              }
+            ]
+          },
+          {
+            "path": "properties.dataIngestionMode",
+            "ownership": "derived",
+            "scope": {
+              "path": "type",
+              "values": [
+                "Eventhouse"
+              ]
+            },
+            "branches": [
+              {
+                "value": "DirectIngestion",
+                "members": [
+                  "properties.tableName",
+                  "properties.connectionName",
+                  "properties.mappingRuleName"
+                ],
+                "required": []
+              },
+              {
+                "value": "ProcessedIngestion",
+                "members": [
+                  "properties.databaseName",
+                  "properties.tableName",
+                  "properties.inputSerialization.type"
+                ],
+                "required": [
+                  "properties.databaseName",
+                  "properties.tableName"
+                ]
+              }
+            ]
+          },
+          {
+            "path": "properties.inputSerialization.type",
+            "ownership": "derived",
+            "scope": {
+              "path": "properties.dataIngestionMode",
+              "values": [
+                "ProcessedIngestion"
               ]
             },
             "branches": [

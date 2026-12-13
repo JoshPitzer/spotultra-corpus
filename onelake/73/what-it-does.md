@@ -30,7 +30,8 @@ Call it with a Microsoft Entra bearer token for the Azure Storage audience (`htt
 
 ## Limitations
 
-- `delimiter` is required; `/` lists one folder level at a time.
+- `delimiter` is required; `/` lists one folder level at a time. The same request without a delimiter is the flat, recursive listing, onelake/85, which OneLake serves only when `prefix` begins with an item id.
+- At the workspace root (no `prefix`) the listing returns the workspace's items as folders named by their item ids, each with the item id (`ArtifactId`) in its metadata.
 - Workspaces and items are created, renamed and deleted through Fabric, not through this API; at workspace level OneLake accepts only reads.
 - The OneLake documentation does not describe how OneLake pages this listing, nor which `include` options (snapshots, versions, deleted blobs and others from Azure Blob Storage) OneLake honours.
 - The corpus sends the call to `api.onelake.fabric.microsoft.com`, which OneLake documents as working the same way as the `onelake.blob.fabric.microsoft.com` host used in its example.

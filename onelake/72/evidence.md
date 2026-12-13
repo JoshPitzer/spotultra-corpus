@@ -32,3 +32,14 @@ document: evidence
 ## Response shape
 
 `paths` holds one record for each file or folder (`definitions.PathItem`): `name`, `isDirectory`, `lastModified`, `eTag`, `contentLength`, `owner`, `group`, `permissions`, `creationTime`, `expiryTime`, `EncryptionScope` and `EncryptionContext`, none of them always present. The spec types `isDirectory` as a boolean and `contentLength` as an int64 integer; the contract also accepts each written as a string (`"true"` or `"false"`, and a base-10 integer). The spec names the entity tag `eTag` and the Path - List reference names it `etag`; the contract reads the member under either name.
+
+## Live verification
+
+Called on 2026-12-12 in a scratch Fabric workspace, with a user token for the Storage audience and `x-ms-version` `2026-06-06`:
+
+- `recursive=false` at the workspace root answered `200` and listed the workspace's items as directories named by item id.
+- `recursive=true` at the workspace root, with no `directory`, answered `400` `BadRequest` ("Either WorkspaceId or ArtifactId are missing in the request").
+- `recursive=true` with `directory` set to a folder in an item answered `200` and listed every path below it.
+- `showonly=deleted` with `directory` set to a folder in an item answered `200` with the current paths, not deleted ones, so OneLake ignores it. `showonly` is not a member of this operation's contract.
+
+The OneLake parity page's ADLS example lists a workspace with `recursive=false`, which matches what OneLake serves. The request ids are kept with the audit records outside this repository; the corpus holds no GUIDs.

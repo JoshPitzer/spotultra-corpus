@@ -1,0 +1,356 @@
+{
+  "document": "operation-contract",
+  "plane": "Fabric",
+  "spotultra_id": "888",
+  "operation": "Contexts_UpdateContext",
+  "method": "PATCH",
+  "path": "/v1/workspaces/{workspaceId}/playbooks/{playbookId}/sections/{path}",
+  "host": "api.fabric.microsoft.com",
+  "execution_identity": "either",
+  "path_parameters": {
+    "members": [
+      {
+        "name": "workspaceId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "playbookId",
+        "type": "string",
+        "required": true,
+        "format": "uuid"
+      },
+      {
+        "name": "path",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  "query_parameters": {
+    "members": [
+      {
+        "name": "resource",
+        "type": "string",
+        "required": true,
+        "fixed_value": "context"
+      }
+    ]
+  },
+  "body": {
+    "required": true,
+    "root": {
+      "type": "object"
+    },
+    "additional_properties_allowed": false,
+    "members": [
+      {
+        "name": "summary",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  "response": {
+    "variants": [
+      {
+        "status": 200,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "object"
+        },
+        "members": [
+          {
+            "name": "summary",
+            "type": "string",
+            "always_present": true
+          },
+          {
+            "name": "reference.sourceType",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 414
+          },
+          {
+            "name": "reference.itemType",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 415
+          },
+          {
+            "name": "reference.locator",
+            "type": "string",
+            "always_present": false,
+            "format": "uri",
+            "max_length": 2048
+          },
+          {
+            "name": "content.type",
+            "type": "string",
+            "always_present": false,
+            "enum_ref": 416
+          },
+          {
+            "name": "content.data",
+            "type": "string",
+            "always_present": false,
+            "format": "byte"
+          },
+          {
+            "name": "reference.identifiers.teamId",
+            "type": "string",
+            "always_present": false,
+            "max_length": 256
+          },
+          {
+            "name": "reference.identifiers.channelId",
+            "type": "string",
+            "always_present": false,
+            "max_length": 256
+          },
+          {
+            "name": "reference.identifiers.chatId",
+            "type": "string",
+            "always_present": false,
+            "max_length": 256
+          },
+          {
+            "name": "reference.identifiers.pluginName",
+            "type": "string",
+            "always_present": false,
+            "max_length": 256
+          },
+          {
+            "name": "reference.identifiers.workspaceId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "reference.identifiers.itemId",
+            "type": "string",
+            "always_present": false,
+            "format": "uuid"
+          },
+          {
+            "name": "reference.identifiers.fileExtension",
+            "type": "string",
+            "always_present": false,
+            "max_length": 10,
+            "min_length": 1,
+            "pattern": "^[A-Za-z0-9]{1,10}$"
+          },
+          {
+            "name": "reference.identifiers.foundryIQService",
+            "type": "string",
+            "always_present": false,
+            "max_length": 64
+          },
+          {
+            "name": "reference.identifiers.knowledgeBaseName",
+            "type": "string",
+            "always_present": false,
+            "max_length": 90
+          },
+          {
+            "name": "reference.identifiers.api-version",
+            "type": "string",
+            "always_present": false,
+            "max_length": 32
+          },
+          {
+            "name": "reference.identifiers.organizerAddress",
+            "type": "string",
+            "always_present": false,
+            "max_length": 320
+          },
+          {
+            "name": "reference.identifiers.iCalUId",
+            "type": "string",
+            "always_present": false,
+            "max_length": 256
+          },
+          {
+            "name": "reference.identifiers.isSeries",
+            "type": "boolean",
+            "always_present": false
+          },
+          {
+            "name": "reference.identifiers.personId",
+            "type": "string",
+            "always_present": false,
+            "max_length": 256
+          },
+          {
+            "name": "reference.identifiers.siteId",
+            "type": "string",
+            "always_present": false,
+            "max_length": 512
+          },
+          {
+            "name": "reference.identifiers.url",
+            "type": "string",
+            "always_present": false,
+            "format": "uri",
+            "max_length": 2048
+          }
+        ],
+        "discriminators": [
+          {
+            "path": "reference.itemType",
+            "ownership": "derived",
+            "branches": [
+              {
+                "value": "Channel",
+                "members": [
+                  "reference.identifiers.teamId",
+                  "reference.identifiers.channelId"
+                ],
+                "required": [
+                  "reference.identifiers.teamId",
+                  "reference.identifiers.channelId"
+                ]
+              },
+              {
+                "value": "Chat",
+                "members": [
+                  "reference.identifiers.chatId"
+                ],
+                "required": [
+                  "reference.identifiers.chatId"
+                ]
+              },
+              {
+                "value": "ConnectorItem",
+                "members": [
+                  "reference.identifiers.pluginName"
+                ],
+                "required": [
+                  "reference.identifiers.pluginName"
+                ]
+              },
+              {
+                "value": "DataAgent",
+                "members": [
+                  "reference.identifiers.workspaceId",
+                  "reference.identifiers.itemId"
+                ],
+                "required": [
+                  "reference.identifiers.workspaceId",
+                  "reference.identifiers.itemId"
+                ]
+              },
+              {
+                "value": "File",
+                "members": [
+                  "reference.identifiers.itemId",
+                  "reference.identifiers.fileExtension"
+                ],
+                "required": [
+                  "reference.identifiers.itemId"
+                ]
+              },
+              {
+                "value": "KnowledgeBase",
+                "members": [
+                  "reference.identifiers.foundryIQService",
+                  "reference.identifiers.knowledgeBaseName",
+                  "reference.identifiers.api-version"
+                ],
+                "required": [
+                  "reference.identifiers.foundryIQService",
+                  "reference.identifiers.knowledgeBaseName",
+                  "reference.identifiers.api-version"
+                ]
+              },
+              {
+                "value": "Mail",
+                "members": [
+                  "reference.identifiers.itemId"
+                ],
+                "required": [
+                  "reference.identifiers.itemId"
+                ]
+              },
+              {
+                "value": "Meeting",
+                "members": [
+                  "reference.identifiers.organizerAddress",
+                  "reference.identifiers.iCalUId",
+                  "reference.identifiers.isSeries"
+                ],
+                "required": [
+                  "reference.identifiers.organizerAddress",
+                  "reference.identifiers.iCalUId"
+                ]
+              },
+              {
+                "value": "Ontology",
+                "members": [
+                  "reference.identifiers.workspaceId",
+                  "reference.identifiers.itemId"
+                ],
+                "required": [
+                  "reference.identifiers.workspaceId",
+                  "reference.identifiers.itemId"
+                ]
+              },
+              {
+                "value": "Person",
+                "members": [
+                  "reference.identifiers.personId"
+                ],
+                "required": [
+                  "reference.identifiers.personId"
+                ]
+              },
+              {
+                "value": "Report",
+                "members": [
+                  "reference.identifiers.workspaceId",
+                  "reference.identifiers.itemId"
+                ],
+                "required": [
+                  "reference.identifiers.workspaceId",
+                  "reference.identifiers.itemId"
+                ]
+              },
+              {
+                "value": "SemanticModel",
+                "members": [
+                  "reference.identifiers.workspaceId",
+                  "reference.identifiers.itemId"
+                ],
+                "required": [
+                  "reference.identifiers.workspaceId",
+                  "reference.identifiers.itemId"
+                ]
+              },
+              {
+                "value": "Site",
+                "members": [
+                  "reference.identifiers.siteId"
+                ],
+                "required": [
+                  "reference.identifiers.siteId"
+                ]
+              },
+              {
+                "value": "WebIQItem",
+                "members": [
+                  "reference.identifiers.url"
+                ],
+                "required": [
+                  "reference.identifiers.url"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

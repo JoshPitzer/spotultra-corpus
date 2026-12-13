@@ -31,6 +31,7 @@ Call it with a Microsoft Entra bearer token for the Azure Storage audience (`htt
 ## Limitations
 
 - `recursive` is required. A listing from the workspace root starts with the workspace's items, whose top-level folders Fabric manages.
+- At the workspace root only `recursive=false` works: `recursive=true` without a `directory` answers `400` ("Either WorkspaceId or ArtifactId are missing in the request"). A recursive listing needs `directory` set to an item path, such as `{itemId}/Files`.
 - Workspaces and items are created, renamed and deleted through Fabric, not through this API; at workspace level OneLake accepts only reads.
 - The OneLake documentation does not describe how OneLake pages this listing or how large a page can be.
 - The corpus sends the call to `api.onelake.fabric.microsoft.com`, which OneLake documents as working the same way as the `onelake.dfs.fabric.microsoft.com` host used in its example.

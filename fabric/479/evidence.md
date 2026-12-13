@@ -69,3 +69,13 @@ descriptor, and it is admitted only as a bounded array leaf and never as a root.
 `orientation`, the response members, the lifecycle and the endpoint prerequisites are as
 captured. The response-only `dynamic_scalar_record` is a different construct. A model that
 carries no serving endpoint answers `404 EndpointOrResourceNotFound`.
+
+## Live verification
+
+Called on 2026-12-13 in a scratch Fabric workspace, with a user token, against a scikit-learn linear regression with two numeric inputs, logged with MLflow and scored through the model's default endpoint version:
+
+- The call answered `200` at once, with `formatType` `dataframe`, `orientation` `values` and `predictions` holding one row per input row, each row an array holding one number.
+- The spec gives each prediction value the type `object` (`definitions["mlModel.ScoreDataResponse"].properties.predictions.items.items`), so no prediction could be read through the contract. The spec copy and the contract now give it the type `number`; the rest of the response is as captured.
+- The spec's own description says predictions can include strings, numbers, integers and booleans. Spotultra MCP's response grammar has no type for any scalar (the request-only `dynamic_scalar` that `inputs` uses), so a model that predicts text or boolean labels is not covered.
+
+The request ids are kept with the audit records outside this repository; the corpus holds no GUIDs.

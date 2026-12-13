@@ -1,11 +1,12 @@
 import { documents } from "../config/policy.mjs";
-import { CLASSES } from "../vocabulary.mjs";
+import { CLASSES, EXCLUDED } from "../vocabulary.mjs";
 import { stateSummary } from "./inputs.mjs";
 
-function counts(planes, classified, fresh) {
+function counts(planes, classified, fresh, excluded) {
   const summary = {};
-  for (const plane of planes) summary[plane] = Object.fromEntries(CLASSES.map((name) => [name, 0]));
+  for (const plane of planes) summary[plane] = { ...Object.fromEntries(CLASSES.map((name) => [name, 0])), [EXCLUDED]: 0 };
   for (const record of [...classified, ...fresh]) summary[record.plane][record.class] += 1;
+  for (const record of excluded) summary[record.plane][EXCLUDED] += 1;
   return summary;
 }
 
@@ -28,7 +29,7 @@ function previousSummary(previous, previousFile) {
 }
 
 export function buildResult({ planes, states, digests, previous, previousFile, asOf, acceptedDrops, comparison, notes }) {
-  const { classified, fresh, replacements } = comparison;
+  const { classified, fresh, excluded, exclusionReview, replacements } = comparison;
   return {
     document: documents.comparison,
     asOf,
@@ -39,9 +40,11 @@ export function buildResult({ planes, states, digests, previous, previousFile, a
       acceptedDrops: acceptedDrops.length ? acceptedDrops : undefined,
     },
     configuration: configurationSummary(states, digests, previous),
-    summary: counts(planes, classified, fresh),
+    summary: counts(planes, classified, fresh, excluded),
     operations: classified,
     new: fresh,
+    excluded,
+    exclusionReview,
     replacements,
     notes,
   };
