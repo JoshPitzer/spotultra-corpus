@@ -17,6 +17,7 @@ export function consumingSources(documents) {
       if (record.kind === recordKind("record_identity")) add(record.source, record.basis);
       for (const source of Object.values(record.lookup?.sources ?? {})) add(source);
       if (record.lookup?.source) add(record.lookup.source);
+      for (const source of record.lookup?.any_of ?? []) add(source);
     }
     for (const list of document.lists ?? []) {
       for (const condition of list.conditions) {

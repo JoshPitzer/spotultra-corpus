@@ -41,6 +41,7 @@ export function fromRuling(row, context, input, options = {}) {
       ...(row.existing ? { existing: copy(row.existing) } : {}),
       ...(row.form ? { form: copy(row.form) } : {}),
       ...(row.lookup?.source ? { lookup: { source: rulingSource(row, row.lookup.source, context, input, options) } } : {}),
+      ...(row.lookup?.any_of ? { lookup: { any_of: row.lookup.any_of.map((spec) => rulingSource(row, spec, context, input, options)) } } : {}),
     };
   }
   fail("ruling_outcome_invalid", row.id);

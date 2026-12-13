@@ -83,6 +83,7 @@ export function attachLists(corpus, indexes, rulings, documents, sourceSpecs) {
       if (record.kind === recordKind("record_identity")) want(record.source.operation, record.source.records);
       for (const source of Object.values(record.lookup?.sources ?? {})) want(source.operation, source.records);
       if (record.lookup?.source) want(record.lookup.source.operation, record.lookup.source.records);
+      for (const source of record.lookup?.any_of ?? []) want(source.operation, source.records);
     }
   }
   while (pending.length) {

@@ -172,9 +172,11 @@ export function check(corpus, rulings, documents, manifest) {
         if (record.source.identity_part !== undefined) checkIdentityPart(corpus, key, record.member, record.source, problem);
       }
       if (record.kind === recordKind("record_person") && record.lookup !== undefined) {
-        const source = record.lookup.source;
-        if (source === undefined) problem(key, record.member, "person_lookup_without_source");
-        else {
+        const anyOf = record.lookup.any_of;
+        const sources = anyOf ?? (record.lookup.source === undefined ? [] : [record.lookup.source]);
+        if ((record.lookup.source === undefined) === (anyOf === undefined)) problem(key, record.member, "person_lookup_without_source");
+        if (anyOf !== undefined && (anyOf.length < 2 || new Set(anyOf.map((s) => `${s.operation} ${s.records}`)).size !== anyOf.length)) problem(key, record.member, "lookup_any_of_invalid", anyOf.map((s) => s.operation));
+        for (const source of sources) {
           const looked = { member: record.member, basis: record.basis, source };
           checkIdentity(corpus, key, looked, document, manifest, problem);
           if (!(documents.get(source.operation)?.lists ?? []).some((l) => l.records === source.records)) problem(key, record.member, "list_entry_missing");
@@ -230,6 +232,7 @@ function checkListNaming(corpus, documents, problem) {
       if (record.kind === recordKind("record_identity")) compare(record.member, record.source);
       for (const source of Object.values(record.lookup?.sources ?? {})) compare(record.member, source);
       if (record.lookup?.source) compare(record.member, record.lookup.source);
+      for (const source of record.lookup?.any_of ?? []) compare(record.member, source);
     }
     for (const list of document.lists ?? []) for (const c of list.conditions) {
       if (c.resource?.operation) compare(c.member, c.resource);

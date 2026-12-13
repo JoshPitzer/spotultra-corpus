@@ -34,11 +34,13 @@ export function loadRulings(file, kinds) {
   }
   for (const group of RULING_GROUPS) {
     for (const row of rulings[group]) {
-      if (row.lookup?.source === undefined) continue;
-      const spec = row.lookup.source;
+      if (row.lookup?.source === undefined && row.lookup?.any_of === undefined) continue;
       const keys = Object.keys(row.lookup);
       const valueCondition = group === "condition_resources" && row.compare === "value";
-      if ((row.kind !== recordKind("record_person") && !valueCondition) || keys.length !== 1 || spec === null || typeof spec !== "object" || typeof spec.operation !== "string") fail("person_lookup_ruling_invalid", row.id);
+      const specs = row.lookup.any_of ?? [row.lookup.source];
+      const named = (spec) => spec !== null && typeof spec === "object" && typeof spec.operation === "string";
+      const fits = row.lookup.any_of === undefined ? true : Array.isArray(row.lookup.any_of) && row.lookup.any_of.length >= 2 && row.kind === recordKind("record_person");
+      if ((row.kind !== recordKind("record_person") && !valueCondition) || keys.length !== 1 || !fits || !specs.every(named)) fail("person_lookup_ruling_invalid", row.id);
     }
   }
   for (const row of rulings.resources ?? []) {

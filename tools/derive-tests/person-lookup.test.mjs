@@ -128,3 +128,25 @@ test("carries a plain-path identity_part and a context suffix, and refuses mixed
     assert.ok(failureOf(result, code), `${code}: ${result.stdout}`);
   }
 });
+
+test("carries an any_of lookup, and refuses one with a single source or two of the same list", (t) => {
+  const widgets = { operation: "fabric/1", identity: "displayName", context: [{ input: "path_parameters:workspaceId", from: "path_parameters:workspaceId" }] };
+  const workspaces = { operation: "fabric/3", identity: "displayName" };
+  const good = fixture({ change: (parts) => withLookup(parts, { lookup: { any_of: [widgets, workspaces] } }) });
+  t.after(good.remove);
+  const build = good.run("build");
+  assert.equal(build.status, 0, build.stdout + build.stderr);
+  const lookup = displayName(good).lookup;
+  assert.deepEqual(Object.keys(lookup), ["any_of"]);
+  assert.deepEqual(lookup.any_of.map((s) => s.operation), ["fabric/1", "fabric/3"]);
+  const check = good.run("check");
+  assert.equal(check.status, 0, check.stdout + check.stderr);
+  const single = fixture({ change: (parts) => withLookup(parts, { lookup: { any_of: [widgets] } }) });
+  t.after(single.remove);
+  assert.equal(single.run("build").status, 2);
+  const same = fixture({ change: (parts) => withLookup(parts, { lookup: { any_of: [widgets, { ...widgets }] } }) });
+  t.after(same.remove);
+  const refused = same.run("build");
+  assert.equal(refused.status, 1, refused.stdout);
+  assert.ok(failureOf(refused, "lookup_any_of_invalid"), refused.stdout);
+});
