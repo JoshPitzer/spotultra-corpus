@@ -61,3 +61,7 @@ Contract members and keys that changed (+ added, - removed):
 - `body.members[+allowUsageInUserControlledCode]`
 - `body.discriminators`
 - `response.variants[201].members[+myRole]`
+
+## Shared response schema
+
+The success response uses the same `connections.Connection` schema as Fabric 19. Fabric reads have returned null for `credentialDetails`, so this contract accepts null in the response. Request credential requirements are unchanged.
