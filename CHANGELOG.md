@@ -28,6 +28,13 @@ Brought Fabric in line with `microsoft/fabric-rest-api-specs` `f9be01fe` (2026-1
   - OneLake, added: onelake/83 Service_ListContainers and 84 Service_ListFileSystems, which list workspaces, and 85, the flat Container_ListBlobs, whose `prefix` begins with an item id; onelake/73 is selected when a `delimiter` is sent.
   - OneLake, changed: onelake/41 accepts the Hot, Cool and Cold tiers and answers 200; onelake/12, 18, 24, 69, 70, 72 and 73 state the behaviour observed live, and the cards of other OneLake operations name retired operations as retired.
 
+Also added search labels to every Fabric, Power BI and OneLake operation (1,293 operations): each carries the labels its labellers gave in `dimensions/{nn}.json` (4,154 files) and the index search reads in `index-dimensions.json` (1,293 files). Resource synonyms are kept in `synonyms/{plane}/resources.json` (3 files), which the index includes. `check-corpus` allows the new files in an operation folder, and [docs/formats/search-labels.md](docs/formats/search-labels.md) describes them.
+
+- **Shape changes**:
+  - Operation folders hold a `dimensions/` folder and `index-dimensions.json`. Spotultra MCP reads `index-dimensions.json` for search, as configured in `packages/server-core/config/catalog/search.json`.
+  - New root folder `synonyms/`, an input to the index, not installed by the MCP.
+- **Value changes**: None to existing files.
+
 ## 2026-12-11
 
 Added `in-kind-lists.json` at the corpus root: 2 groups with 3 reads that join a list on one plane to the list on another plane returning the same records, across 4 operations and 1 new file. Spotultra MCP already reads this optional file, but no corpus commit had one, so `spotultra_status` reported `in_kind: absent`; it now reports `available`. `docs/compatibility.md` now describes the file.
