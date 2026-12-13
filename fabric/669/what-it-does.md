@@ -28,7 +28,7 @@ Only one restore point creation can be in progress for a warehouse at a time, an
 
 ## What it returns or changes
 
-On synchronous completion (201 Created), the response is the new restore point's properties: its id, display name, description, creation mode (UserDefined), and creation details (the UTC timestamp of the event and the identity of the principal who initiated it). On asynchronous acceptance (202 Accepted), the response carries a Location header and an operation ID for tracking the long-running operation instead of the restore point body.
+The completed operation returns a restore point ID. The result can omit the display name, creation mode and creation details. Use Get Restore Point with the ID to read the full properties. On asynchronous acceptance (202 Accepted), the response carries a Location header and an operation ID for tracking the long-running operation instead of the restore point body.
 
 The optional `displayName` (up to 128 characters) and `description` (up to 512 characters) request fields set the restore point's name and description; if provided, they change nothing about the warehouse's data — only the label attached to this new restore point.
 

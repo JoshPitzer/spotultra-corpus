@@ -22,7 +22,7 @@ This operation updates an existing connection, identified by its `connectionId`,
 
 ## What it returns or changes
 
-This is a write operation: it modifies the specified connection's stored properties. On success (200 OK) it returns the updated connection object, including its `id`, `displayName`, `gatewayId` (the gateway the connection goes through; for a cloud connection it is the virtual gateway's ID), `connectivityType`, `connectionDetails`, `privacyLevel`, `credentialDetails`, `connectionRecency`, and `myRole`. A `ShareableCloud` connection also returns `allowConnectionUsageInGateway` and `allowUsageInUserControlledCode`, and a `PersonalCloud` connection returns `allowConnectionUsageInGateway`, so the caller can confirm a change to the gateway setting took effect. `allowUsageInUserControlledCode` is only reported here: the update request has no member to change it.
+This is a write operation: it modifies the specified connection's stored properties. On success (200 OK) it returns the updated connection object, including its `id`, `displayName`, `gatewayId` (the gateway the connection goes through; for a cloud connection it is the virtual gateway's ID), `connectivityType`, `connectionDetails`, `privacyLevel`, `credentialDetails`, `connectionRecency`, and `myRole`. Both `ShareableCloud` and `PersonalCloud` responses can include the optional flags `allowConnectionUsageInGateway` and `allowUsageInUserControlledCode`. `allowUsageInUserControlledCode` is only reported here: the update request has no member to change it.
 
 ## Who can call it and at what scope
 

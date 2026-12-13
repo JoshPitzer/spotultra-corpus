@@ -124,7 +124,54 @@
           "201": {
             "description": "Successfully created",
             "schema": {
-              "$ref": "#/definitions/warehouse.RestorePoint"
+              "type": "object",
+              "description": "The create result can contain only the restore point ID and description. Read the restore point by ID for the full properties.",
+              "required": [
+                "id"
+              ],
+              "properties": {
+                "id": {
+                  "description": "The restore point ID.",
+                  "type": "string",
+                  "readOnly": true
+                },
+                "displayName": {
+                  "description": "The restore point name.",
+                  "type": "string",
+                  "readOnly": false
+                },
+                "description": {
+                  "description": "The restore point description.",
+                  "type": "string",
+                  "readOnly": false
+                },
+                "creationMode": {
+                  "description": "The creation mode of the restore point. Additional creation mode types may be added over time.",
+                  "type": "string",
+                  "readOnly": true,
+                  "enum": [
+                    "UserDefined",
+                    "SystemCreated"
+                  ],
+                  "x-ms-enum": {
+                    "name": "CreationModeType",
+                    "modelAsString": true,
+                    "values": [
+                      {
+                        "value": "UserDefined",
+                        "description": "User defined restore point."
+                      },
+                      {
+                        "value": "SystemCreated",
+                        "description": "System created restore point."
+                      }
+                    ]
+                  }
+                },
+                "creationDetails": {
+                  "$ref": "#/definitions/warehouse.RestorePointEventDetails"
+                }
+              }
             }
           },
           "202": {

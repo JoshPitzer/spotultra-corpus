@@ -42,7 +42,7 @@ The `OAuth2` credentials take the boolean `useCallerIdentity`, which the spec co
 
 ## Response contract — gateway and cloud usage settings
 
-The spec copy declares `gatewayId` on the base `connections.Connection`, so the response contract declares `gatewayId` for every connectivity type; for a cloud connection it holds the virtual gateway's ID. The `ShareableCloud` branch adds `allowConnectionUsageInGateway` and `allowUsageInUserControlledCode`, and the `PersonalCloud` branch adds `allowConnectionUsageInGateway`, as `connections.ShareableCloudConnection` and `connections.PersonalCloudConnection` declare. None of the three is always present.
+The spec copy declares `gatewayId` on the base `connections.Connection`, so the response contract declares `gatewayId` for every connectivity type; for a cloud connection it holds the virtual gateway's ID. Both cloud branches allow the optional Boolean fields `allowConnectionUsageInGateway` and `allowUsageInUserControlledCode`. The live shareable cloud response included both fields. Personal cloud support follows the shared connection schema and the observed list response.
 
 ## Upstream change
 
