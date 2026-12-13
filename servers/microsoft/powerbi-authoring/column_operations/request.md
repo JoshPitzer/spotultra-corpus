@@ -1,14 +1,14 @@
 The operation to run and its fields. Item fields are lists, even for one item; each item names its `tableName`.
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"column_operations","arguments":{"request":{"operation":"List","filter":{"tableNames":["Sales"]}}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"column_operations","arguments":{"request":{"operation":"Get","references":[{"tableName":"Sales","name":"Region"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"column_operations","arguments":{"request":{"operation":"Create","definitions":[{"tableName":"Sales","name":"Amount x10","expression":"Sales[Amount] * 10","dataType":"Int64"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"column_operations","arguments":{"request":{"operation":"Create","definitions":[{"tableName":"Numbers","name":"B","sourceColumn":"B","dataType":"String"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"column_operations","arguments":{"request":{"operation":"Update","definitions":[{"tableName":"Sales","name":"Amount x10","formatString":"#,0","summarizeBy":"None","displayFolder":"Calc"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"column_operations","arguments":{"request":{"operation":"Rename","renameDefinitions":[{"tableName":"Sales","currentName":"Amount x10","newName":"Amount Ten"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"column_operations","arguments":{"request":{"operation":"Delete","references":[{"tableName":"Sales","name":"Amount Ten"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"column_operations","arguments":{"request":{"operation":"ExportTMDL","references":[{"tableName":"Sales","name":"Region"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"column_operations","arguments":{"request":{"operation":"List","filter":{"tableNames":["Sales"]}}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"column_operations","arguments":{"request":{"operation":"Get","references":[{"tableName":"Sales","name":"Region"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"column_operations","arguments":{"request":{"operation":"Create","definitions":[{"tableName":"Sales","name":"Amount x10","expression":"Sales[Amount] * 10","dataType":"Int64"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"column_operations","arguments":{"request":{"operation":"Create","definitions":[{"tableName":"Numbers","name":"B","sourceColumn":"B","dataType":"String"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"column_operations","arguments":{"request":{"operation":"Update","definitions":[{"tableName":"Sales","name":"Amount x10","formatString":"#,0","summarizeBy":"None","displayFolder":"Calc"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"column_operations","arguments":{"request":{"operation":"Rename","renameDefinitions":[{"tableName":"Sales","currentName":"Amount x10","newName":"Amount Ten"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"column_operations","arguments":{"request":{"operation":"Delete","references":[{"tableName":"Sales","name":"Amount Ten"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"column_operations","arguments":{"request":{"operation":"ExportTMDL","references":[{"tableName":"Sales","name":"Region"}]}}}
 ```
 
 | `operation` | Required | Optional |

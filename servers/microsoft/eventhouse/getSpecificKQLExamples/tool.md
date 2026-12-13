@@ -3,7 +3,7 @@ Returns KQL examples curated or learned from this database's usage, ranked by `r
 Needs a paid Fabric capacity (F2 or more) with Copilot, and a database with tables. Otherwise Microsoft refuses with `isError: true` (see the reply table). Then use `executeQuery`.
 
 ```json
-{"mode":"call","server_id":"microsoft/eventhouse","tool":"getSpecificKQLExamples","arguments":{"workspaceId":"<workspace id>","itemId":"<kql database id>","referenceText":"sales by region"}}
+{"server_id":"microsoft/eventhouse","tool":"getSpecificKQLExamples","arguments":{"workspaceId":"<workspace id>","itemId":"<kql database id>","referenceText":"sales by region"}}
 ```
 
 ## Parameters

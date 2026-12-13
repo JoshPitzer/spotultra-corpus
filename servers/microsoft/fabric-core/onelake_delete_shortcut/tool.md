@@ -3,7 +3,7 @@ Deletes one shortcut. The target's data stays; folders created for the shortcut 
 Deletes immediately and cannot be undone: get the person's agreement first.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"onelake_delete_shortcut","arguments":{"WorkspaceId":"<workspace id>","ItemId":"<lakehouse id>","ShortcutPath":"Files","ShortcutName":"Sales"}}
+{"server_id":"microsoft/fabric-core","tool":"onelake_delete_shortcut","arguments":{"WorkspaceId":"<workspace id>","ItemId":"<lakehouse id>","ShortcutPath":"Files","ShortcutName":"Sales"}}
 ```
 
 ## Parameters

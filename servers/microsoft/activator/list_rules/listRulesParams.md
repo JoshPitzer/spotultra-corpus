@@ -1,7 +1,7 @@
 Names the Activator item whose rules to list.
 
 ```json
-{"mode":"call","server_id":"microsoft/activator","tool":"list_rules","arguments":{"listRulesParams":{"artifactId":"<activator id>"}},"context":{"workspaceId":"<workspace id>","itemId":"<activator id>"}}
+{"server_id":"microsoft/activator","tool":"list_rules","arguments":{"listRulesParams":{"artifactId":"<activator id>"}},"context":{"workspaceId":"<workspace id>","itemId":"<activator id>"}}
 ```
 
 - `artifactId`: required; the same id as `context` `itemId`.

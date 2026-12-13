@@ -1,7 +1,7 @@
 Returns one role assignment: `id`, `role`, `principal.id`, `principal.type`. It does not include the principal's name: use `list_workspace_roles` for names.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"get_workspace_role","arguments":{"WorkspaceId":"<workspace id>","RoleAssignmentId":"<role assignment id>"}}
+{"server_id":"microsoft/fabric-core","tool":"get_workspace_role","arguments":{"WorkspaceId":"<workspace id>","RoleAssignmentId":"<role assignment id>"}}
 ```
 
 ## Parameters

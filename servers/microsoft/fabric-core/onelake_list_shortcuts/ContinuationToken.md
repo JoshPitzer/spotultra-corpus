@@ -1,7 +1,7 @@
 The token from the previous reply, to get the next page.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"onelake_list_shortcuts","arguments":{"WorkspaceId":"<workspace id>","ItemId":"<lakehouse id>","ContinuationToken":"<continuationToken>"}}
+{"server_id":"microsoft/fabric-core","tool":"onelake_list_shortcuts","arguments":{"WorkspaceId":"<workspace id>","ItemId":"<lakehouse id>","ContinuationToken":"<continuationToken>"}}
 ```
 
 - Send the other arguments unchanged.

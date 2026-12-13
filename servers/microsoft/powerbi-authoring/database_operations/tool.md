@@ -5,7 +5,7 @@ Use `Create` to make a new model (`model_operations` `Create` is not implemented
 `Create` and `Update` change the service immediately: get the person's agreement first. Except `Create`, it works through a connection from `connection_operations` `ConnectFabric` (last used if `connectionName` is omitted).
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"database_operations","arguments":{"request":{"operation":"List"}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"database_operations","arguments":{"request":{"operation":"List"}}}
 ```
 
 ## Parameters

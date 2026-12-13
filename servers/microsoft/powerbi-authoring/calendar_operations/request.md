@@ -1,14 +1,14 @@
 The operation to run and its fields. Item fields are lists, even for one item.
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"calendar_operations","arguments":{"request":{"operation":"List"}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"calendar_operations","arguments":{"request":{"operation":"Get","references":[{"name":"Fiscal","tableName":"Date"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"calendar_operations","arguments":{"request":{"operation":"Create","definitions":[{"name":"Fiscal","tableName":"Date","initialColumnGroups":[{"groupType":"TimeUnitAssociation","timeUnitAssociation":{"timeUnit":"Date","primaryColumnName":"Date"}}]}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"calendar_operations","arguments":{"request":{"operation":"CreateColumnGroups","columnGroupDefinitions":[{"calendarName":"Fiscal","groupType":"TimeUnitAssociation","timeUnit":"MonthOfYear","timeUnitAssociation":{"timeUnit":"MonthOfYear","primaryColumnName":"Month"}}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"calendar_operations","arguments":{"request":{"operation":"CreateColumnGroups","columnGroupDefinitions":[{"calendarName":"Fiscal","groupType":"TimeRelated","timeRelatedGroup":{"columns":["Holiday"]}}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"calendar_operations","arguments":{"request":{"operation":"ListColumnGroups","columnGroupFilter":{"calendarName":"Fiscal"}}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"calendar_operations","arguments":{"request":{"operation":"DeleteColumnGroups","columnGroupDefinitions":[{"calendarName":"Fiscal","groupType":"TimeUnitAssociation","timeUnit":"MonthOfYear"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"calendar_operations","arguments":{"request":{"operation":"Delete","references":[{"name":"Fiscal","tableName":"Date"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"calendar_operations","arguments":{"request":{"operation":"List"}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"calendar_operations","arguments":{"request":{"operation":"Get","references":[{"name":"Fiscal","tableName":"Date"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"calendar_operations","arguments":{"request":{"operation":"Create","definitions":[{"name":"Fiscal","tableName":"Date","initialColumnGroups":[{"groupType":"TimeUnitAssociation","timeUnitAssociation":{"timeUnit":"Date","primaryColumnName":"Date"}}]}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"calendar_operations","arguments":{"request":{"operation":"CreateColumnGroups","columnGroupDefinitions":[{"calendarName":"Fiscal","groupType":"TimeUnitAssociation","timeUnit":"MonthOfYear","timeUnitAssociation":{"timeUnit":"MonthOfYear","primaryColumnName":"Month"}}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"calendar_operations","arguments":{"request":{"operation":"CreateColumnGroups","columnGroupDefinitions":[{"calendarName":"Fiscal","groupType":"TimeRelated","timeRelatedGroup":{"columns":["Holiday"]}}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"calendar_operations","arguments":{"request":{"operation":"ListColumnGroups","columnGroupFilter":{"calendarName":"Fiscal"}}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"calendar_operations","arguments":{"request":{"operation":"DeleteColumnGroups","columnGroupDefinitions":[{"calendarName":"Fiscal","groupType":"TimeUnitAssociation","timeUnit":"MonthOfYear"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"calendar_operations","arguments":{"request":{"operation":"Delete","references":[{"name":"Fiscal","tableName":"Date"}]}}}
 ```
 
 | `operation` | Required | Optional |

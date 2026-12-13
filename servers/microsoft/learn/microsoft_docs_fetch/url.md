@@ -1,8 +1,8 @@
 The full URL of a Microsoft documentation page, usually a `contentUrl` from `microsoft_docs_search`.
 
 ```json
-{"mode":"call","server_id":"microsoft/learn","tool":"microsoft_docs_fetch","arguments":{"url":"https://learn.microsoft.com/dax/dax-queries"}}
-{"mode":"call","server_id":"microsoft/learn","tool":"microsoft_docs_fetch","arguments":{"url":"https://learn.microsoft.com/power-bi/transform-model/dax-query-view#considerations-and-limitations"}}
+{"server_id":"microsoft/learn","tool":"microsoft_docs_fetch","arguments":{"url":"https://learn.microsoft.com/dax/dax-queries"}}
+{"server_id":"microsoft/learn","tool":"microsoft_docs_fetch","arguments":{"url":"https://learn.microsoft.com/power-bi/transform-model/dax-query-view#considerations-and-limitations"}}
 ```
 
 - A `#section` anchor is ignored: the whole page comes back.

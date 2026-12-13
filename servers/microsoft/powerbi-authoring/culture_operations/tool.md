@@ -5,7 +5,7 @@ The translated captions and descriptions inside a culture are `object_translatio
 Writes are saved to the model in the service immediately: get the person's agreement first. It works through a connection from `connection_operations` `ConnectFabric` (last used if `connectionName` is omitted).
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"culture_operations","arguments":{"request":{"operation":"Create","definitions":[{"name":"fr-FR"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"culture_operations","arguments":{"request":{"operation":"Create","definitions":[{"name":"fr-FR"}]}}}
 ```
 
 ## Parameters

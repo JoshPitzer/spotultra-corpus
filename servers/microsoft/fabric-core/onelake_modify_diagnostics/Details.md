@@ -1,9 +1,9 @@
 `status` (`Enabled` or `Disabled`, required) and `destination`, the lakehouse that receives the logs.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"onelake_modify_diagnostics","arguments":{"WorkspaceId":"<workspace id>","Details":{"status":"Enabled","destination":{"type":"Lakehouse","lakehouse":{"referenceType":"ById","workspaceId":"<workspace id>","itemId":"<lakehouse id>"}}}}}
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"onelake_modify_diagnostics","arguments":{"WorkspaceId":"<workspace id>","Details":{"status":"Enabled"}}}
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"onelake_modify_diagnostics","arguments":{"WorkspaceId":"<workspace id>","Details":{"status":"Disabled"}}}
+{"server_id":"microsoft/fabric-core","tool":"onelake_modify_diagnostics","arguments":{"WorkspaceId":"<workspace id>","Details":{"status":"Enabled","destination":{"type":"Lakehouse","lakehouse":{"referenceType":"ById","workspaceId":"<workspace id>","itemId":"<lakehouse id>"}}}}}
+{"server_id":"microsoft/fabric-core","tool":"onelake_modify_diagnostics","arguments":{"WorkspaceId":"<workspace id>","Details":{"status":"Enabled"}}}
+{"server_id":"microsoft/fabric-core","tool":"onelake_modify_diagnostics","arguments":{"WorkspaceId":"<workspace id>","Details":{"status":"Disabled"}}}
 ```
 
 - `destination`: `{"type":"Lakehouse","lakehouse":{"referenceType":"ById","workspaceId":"<id>","itemId":"<id>"}}`. The lakehouse can be in the same workspace.

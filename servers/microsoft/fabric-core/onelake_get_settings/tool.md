@@ -1,7 +1,7 @@
 Returns a workspace's OneLake settings: diagnostics, default storage tier and lifecycle, file soft delete. Read it before `onelake_modify_default_tier` or `onelake_modify_diagnostics` to know the value to restore.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"onelake_get_settings","arguments":{"WorkspaceId":"<workspace id>"}}
+{"server_id":"microsoft/fabric-core","tool":"onelake_get_settings","arguments":{"WorkspaceId":"<workspace id>"}}
 ```
 
 ## Parameters

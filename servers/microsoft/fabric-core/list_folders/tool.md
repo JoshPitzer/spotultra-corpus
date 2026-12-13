@@ -1,7 +1,7 @@
 Lists folders in a workspace: `id`, `displayName`, `parentFolderId` (absent at the root). Use it to find a folder ID; for one known folder use `get_folder`; for the items in a folder use `list_items` `RootFolderId`.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"list_folders","arguments":{"WorkspaceId":"<workspace id>"}}
+{"server_id":"microsoft/fabric-core","tool":"list_folders","arguments":{"WorkspaceId":"<workspace id>"}}
 ```
 
 ## Parameters

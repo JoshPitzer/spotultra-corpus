@@ -5,7 +5,7 @@ Creates, reads, changes, renames, activates, deactivates and deletes relationshi
 Writes are saved to the model in the service immediately and change query results: get the person's agreement first. It works through a connection from `connection_operations` `ConnectFabric` (last used if `connectionName` is omitted).
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"relationship_operations","arguments":{"request":{"operation":"Create","definitions":[{"name":"Sales to Region","fromTable":"Sales","fromColumn":"Region","toTable":"Region","toColumn":"Key"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"relationship_operations","arguments":{"request":{"operation":"Create","definitions":[{"name":"Sales to Region","fromTable":"Sales","fromColumn":"Region","toTable":"Region","toColumn":"Key"}]}}}
 ```
 
 ## Parameters

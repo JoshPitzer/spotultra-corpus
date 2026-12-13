@@ -3,7 +3,7 @@ Returns public KQL examples ranked by `referenceText`, as markdown: `## EXAMPLES
 Needs a paid Fabric capacity (F2 or more) with Copilot, and a database with tables. Otherwise Microsoft refuses with `isError: true` (see the reply table). Then use `executeQuery`.
 
 ```json
-{"mode":"call","server_id":"microsoft/eventhouse","tool":"getGeneralKQLExamples","arguments":{"workspaceId":"<workspace id>","itemId":"<kql database id>","referenceText":"summarize by bin"}}
+{"server_id":"microsoft/eventhouse","tool":"getGeneralKQLExamples","arguments":{"workspaceId":"<workspace id>","itemId":"<kql database id>","referenceText":"summarize by bin"}}
 ```
 
 ## Parameters

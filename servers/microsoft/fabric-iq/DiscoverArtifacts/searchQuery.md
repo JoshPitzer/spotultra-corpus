@@ -1,8 +1,8 @@
 Words to find in item names and descriptions.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-iq","tool":"DiscoverArtifacts","arguments":{"searchQuery":"sales"}}
-{"mode":"call","server_id":"microsoft/fabric-iq","tool":"DiscoverArtifacts","arguments":{"searchQuery":"customer margin","artifactTypes":["Report"]}}
+{"server_id":"microsoft/fabric-iq","tool":"DiscoverArtifacts","arguments":{"searchQuery":"sales"}}
+{"server_id":"microsoft/fabric-iq","tool":"DiscoverArtifacts","arguments":{"searchQuery":"customer margin","artifactTypes":["Report"]}}
 ```
 
 - Must not be empty: ask the person what to look for.

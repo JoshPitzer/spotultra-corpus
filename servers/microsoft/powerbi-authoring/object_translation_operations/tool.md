@@ -5,7 +5,7 @@ Cultures themselves are `culture_operations`; `createCultureIfNotExists` here ad
 Writes are saved to the model in the service immediately: get the person's agreement first. It works through a connection from `connection_operations` `ConnectFabric` (last used if `connectionName` is omitted).
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"object_translation_operations","arguments":{"request":{"operation":"Create","definitions":[{"cultureName":"de-DE","createCultureIfNotExists":true,"objectType":"Column","tableName":"Sales","columnName":"Region","property":"Caption","value":"Region (DE)"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"object_translation_operations","arguments":{"request":{"operation":"Create","definitions":[{"cultureName":"de-DE","createCultureIfNotExists":true,"objectType":"Column","tableName":"Sales","columnName":"Region","property":"Caption","value":"Region (DE)"}]}}}
 ```
 
 ## Parameters

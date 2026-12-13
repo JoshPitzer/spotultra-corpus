@@ -1,7 +1,7 @@
 Lists the folders and files under one folder of the `context` item, with size, owner, permissions and ETag. For a flat listing of everything under a prefix, with content types, use `onelake_blob_list`.
 
 ```json
-{"mode":"call","server_id":"microsoft/onelake","tool":"onelake_list_files","arguments":{"path":"Files"},"context":{"workspaceId":"<workspace id>","itemId":"<item id>"}}
+{"server_id":"microsoft/onelake","tool":"onelake_list_files","arguments":{"path":"Files"},"context":{"workspaceId":"<workspace id>","itemId":"<item id>"}}
 ```
 
 Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Lakehouse' or Type eq 'Warehouse' or Type eq 'KQLDatabase'"}`: `itemId` is the item `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.

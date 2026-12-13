@@ -5,7 +5,7 @@ For whole tables use `table_operations`; for measures `measure_operations`.
 Writes are saved to the model in the service immediately: get the person's agreement first. It works through a connection from `connection_operations` `ConnectFabric` (last used if `connectionName` is omitted).
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"column_operations","arguments":{"request":{"operation":"List","filter":{"tableNames":["Sales"]}}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"column_operations","arguments":{"request":{"operation":"List","filter":{"tableNames":["Sales"]}}}}
 ```
 
 ## Parameters

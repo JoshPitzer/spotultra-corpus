@@ -1,14 +1,14 @@
 The operation to run and its fields. Item fields are lists, even for one item.
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"measure_operations","arguments":{"request":{"operation":"List","filter":{"tableNames":["Sales"],"maxResults":200}}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"measure_operations","arguments":{"request":{"operation":"Get","references":[{"name":"Total Amount"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"measure_operations","arguments":{"request":{"operation":"Create","definitions":[{"name":"Row Count","tableName":"Sales","expression":"COUNTROWS(Sales)","displayFolder":"Counts"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"measure_operations","arguments":{"request":{"operation":"Update","definitions":[{"name":"Row Count","tableName":"Sales","expression":"COUNTROWS(Sales) + 0","description":"Rows"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"measure_operations","arguments":{"request":{"operation":"Rename","renameDefinitions":[{"currentName":"Row Count","newName":"Rows"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"measure_operations","arguments":{"request":{"operation":"Move","moveDefinitions":[{"name":"Rows","destinationTableName":"Metrics"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"measure_operations","arguments":{"request":{"operation":"Delete","references":[{"name":"Rows","tableName":"Metrics"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"measure_operations","arguments":{"request":{"operation":"ExportTMDL","references":[{"name":"Total Amount"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"measure_operations","arguments":{"request":{"operation":"List","filter":{"tableNames":["Sales"],"maxResults":200}}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"measure_operations","arguments":{"request":{"operation":"Get","references":[{"name":"Total Amount"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"measure_operations","arguments":{"request":{"operation":"Create","definitions":[{"name":"Row Count","tableName":"Sales","expression":"COUNTROWS(Sales)","displayFolder":"Counts"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"measure_operations","arguments":{"request":{"operation":"Update","definitions":[{"name":"Row Count","tableName":"Sales","expression":"COUNTROWS(Sales) + 0","description":"Rows"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"measure_operations","arguments":{"request":{"operation":"Rename","renameDefinitions":[{"currentName":"Row Count","newName":"Rows"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"measure_operations","arguments":{"request":{"operation":"Move","moveDefinitions":[{"name":"Rows","destinationTableName":"Metrics"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"measure_operations","arguments":{"request":{"operation":"Delete","references":[{"name":"Rows","tableName":"Metrics"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"measure_operations","arguments":{"request":{"operation":"ExportTMDL","references":[{"name":"Total Amount"}]}}}
 ```
 
 | `operation` | Required | Optional |

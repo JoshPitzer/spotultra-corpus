@@ -1,9 +1,9 @@
 The item to identify: its GUID (preferred), or its Power BI or Fabric URL.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-iq","tool":"ResolveFabricItem","arguments":{"fabricItemId":"<item id>"}}
-{"mode":"call","server_id":"microsoft/fabric-iq","tool":"ResolveFabricItem","arguments":{"fabricItemId":"https://app.powerbi.com/groups/<workspace id>/reports/<report id>"}}
-{"mode":"call","server_id":"microsoft/fabric-iq","tool":"ResolveFabricItem","arguments":{"fabricItemId":"https://app.fabric.microsoft.com/groups/<workspace id>/semanticmodels/<semantic model id>"}}
+{"server_id":"microsoft/fabric-iq","tool":"ResolveFabricItem","arguments":{"fabricItemId":"<item id>"}}
+{"server_id":"microsoft/fabric-iq","tool":"ResolveFabricItem","arguments":{"fabricItemId":"https://app.powerbi.com/groups/<workspace id>/reports/<report id>"}}
+{"server_id":"microsoft/fabric-iq","tool":"ResolveFabricItem","arguments":{"fabricItemId":"https://app.fabric.microsoft.com/groups/<workspace id>/semanticmodels/<semantic model id>"}}
 ```
 
 - Resolves semantic models and reports only: a Lakehouse or Ontology GUID gives `ArtifactNotFound`.

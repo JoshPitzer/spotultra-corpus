@@ -3,7 +3,7 @@ Returns a semantic model's tables with their columns and measures (name and type
 Call it before writing DAX for `ExecuteQuery` or `GenerateQuery`. For how a report uses the model (pages, visuals, filters) use `GetReportMetadata`. For DAX expressions and other definitions use `microsoft/powerbi-authoring`.
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi","tool":"GetSemanticModelSchema","arguments":{"artifactId":"<semantic model id>"}}
+{"server_id":"microsoft/powerbi","tool":"GetSemanticModelSchema","arguments":{"artifactId":"<semantic model id>"}}
 ```
 
 ## Parameters

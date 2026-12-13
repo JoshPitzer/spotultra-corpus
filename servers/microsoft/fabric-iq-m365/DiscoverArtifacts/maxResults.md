@@ -1,7 +1,7 @@
 Most results to return: 1–50, default 5.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-iq-m365","tool":"DiscoverArtifacts","arguments":{"searchQuery":"sales","maxResults":20}}
+{"server_id":"microsoft/fabric-iq-m365","tool":"DiscoverArtifacts","arguments":{"searchQuery":"sales","maxResults":20}}
 ```
 
 - An integer: a string is refused by the gateway with `arguments_invalid` "must be integer,null".

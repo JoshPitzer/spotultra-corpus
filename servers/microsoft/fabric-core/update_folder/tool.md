@@ -3,7 +3,7 @@ Renames a folder; returns the updated record. To change its parent use `move_fol
 Writes are sent immediately: get the person's agreement first.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"update_folder","arguments":{"WorkspaceId":"<workspace id>","FolderId":"<folder id>","Details":{"displayName":"Finance 2026"}}}
+{"server_id":"microsoft/fabric-core","tool":"update_folder","arguments":{"WorkspaceId":"<workspace id>","FolderId":"<folder id>","Details":{"displayName":"Finance 2026"}}}
 ```
 
 ## Parameters

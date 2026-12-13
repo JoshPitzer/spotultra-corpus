@@ -3,7 +3,7 @@ Adds an action the agent may take, or updates one with the same `id`.
 Every call failed with HTTP 500 and saved nothing (see below). An action may send messages or change systems when the agent runs: get the person's agreement first.
 
 ```json
-{"mode":"call","server_id":"microsoft/operations-agent-configure","tool":"add_or_update_agent_action","arguments":{"id":"<action id>","displayName":"Restart pipeline","description":"Restarts the load pipeline.","parameters":"[{\"name\":\"region\",\"description\":\"Region to reload\"}]"},"context":{"workspaceId":"<workspace id>","itemId":"<operations agent id>"}}
+{"server_id":"microsoft/operations-agent-configure","tool":"add_or_update_agent_action","arguments":{"id":"<action id>","displayName":"Restart pipeline","description":"Restarts the load pipeline.","parameters":"[{\"name\":\"region\",\"description\":\"Region to reload\"}]"},"context":{"workspaceId":"<workspace id>","itemId":"<operations agent id>"}}
 ```
 
 Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'OperationsAgent'"}`: `itemId` is the Operations Agent `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.

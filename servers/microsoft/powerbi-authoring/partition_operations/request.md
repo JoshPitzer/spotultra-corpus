@@ -1,15 +1,15 @@
 The operation to run and its fields. Item fields are lists, even for one item; each names `tableName` and the partition `name`.
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"partition_operations","arguments":{"request":{"operation":"List","filter":{"tableName":"Sales"}}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"partition_operations","arguments":{"request":{"operation":"Get","references":[{"tableName":"Sales","name":"Sales 2026"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"partition_operations","arguments":{"request":{"operation":"Create","definitions":[{"tableName":"Sales","name":"Sales 2026","sourceType":"M","expression":"let Source = ... in Source"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"partition_operations","arguments":{"request":{"operation":"Update","definitions":[{"tableName":"Sales","name":"Sales 2026","sourceType":"M","expression":"let Source = ... in Source"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"partition_operations","arguments":{"request":{"operation":"RefreshWithAPI","tableName":"Sales","partitionName":"Sales 2026","refreshType":"Full"}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"partition_operations","arguments":{"request":{"operation":"CheckStatusOfRefreshWithAPI","requestId":"<request id>"}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"partition_operations","arguments":{"request":{"operation":"Rename","renameDefinitions":[{"tableName":"Sales","currentName":"Sales 2026","newName":"Sales current"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"partition_operations","arguments":{"request":{"operation":"ExportTMSL","references":[{"tableName":"Sales","name":"Sales current"}],"tmslExportOptions":{"tmslOperationType":"Refresh","refreshType":"DataOnly"}}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"partition_operations","arguments":{"request":{"operation":"Delete","references":[{"tableName":"Sales","name":"Sales current"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"partition_operations","arguments":{"request":{"operation":"List","filter":{"tableName":"Sales"}}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"partition_operations","arguments":{"request":{"operation":"Get","references":[{"tableName":"Sales","name":"Sales 2026"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"partition_operations","arguments":{"request":{"operation":"Create","definitions":[{"tableName":"Sales","name":"Sales 2026","sourceType":"M","expression":"let Source = ... in Source"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"partition_operations","arguments":{"request":{"operation":"Update","definitions":[{"tableName":"Sales","name":"Sales 2026","sourceType":"M","expression":"let Source = ... in Source"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"partition_operations","arguments":{"request":{"operation":"RefreshWithAPI","tableName":"Sales","partitionName":"Sales 2026","refreshType":"Full"}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"partition_operations","arguments":{"request":{"operation":"CheckStatusOfRefreshWithAPI","requestId":"<request id>"}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"partition_operations","arguments":{"request":{"operation":"Rename","renameDefinitions":[{"tableName":"Sales","currentName":"Sales 2026","newName":"Sales current"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"partition_operations","arguments":{"request":{"operation":"ExportTMSL","references":[{"tableName":"Sales","name":"Sales current"}],"tmslExportOptions":{"tmslOperationType":"Refresh","refreshType":"DataOnly"}}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"partition_operations","arguments":{"request":{"operation":"Delete","references":[{"tableName":"Sales","name":"Sales current"}]}}}
 ```
 
 | `operation` | Required | Optional |

@@ -1,7 +1,7 @@
 Returns a rule's past activations (times its condition fired) in a time window, per Microsoft. Live it returned only `NotFound`, even for a rule that had fired: use `poll_for_new_events` with `startFrom` instead.
 
 ```json
-{"mode":"call","server_id":"microsoft/activator","tool":"get_activations_for_rule","arguments":{"getActivationsParams":{"artifactId":"<activator id>","ruleId":"<rule id>"}},"context":{"workspaceId":"<workspace id>","itemId":"<activator id>"}}
+{"server_id":"microsoft/activator","tool":"get_activations_for_rule","arguments":{"getActivationsParams":{"artifactId":"<activator id>","ruleId":"<rule id>"}},"context":{"workspaceId":"<workspace id>","itemId":"<activator id>"}}
 ```
 
 Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Reflex'"}`: `itemId` is the Activator `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.

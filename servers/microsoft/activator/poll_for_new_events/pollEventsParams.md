@@ -1,9 +1,9 @@
 Names the rule and where to read from: a saved cursor, or a start for the first poll.
 
 ```json
-{"mode":"call","server_id":"microsoft/activator","tool":"poll_for_new_events","arguments":{"pollEventsParams":{"workspaceId":"<workspace id>","artifactId":"<activator id>","ruleId":"<rule id>","cursor":null}},"context":{"workspaceId":"<workspace id>","itemId":"<activator id>"}}
-{"mode":"call","server_id":"microsoft/activator","tool":"poll_for_new_events","arguments":{"pollEventsParams":{"workspaceId":"<workspace id>","artifactId":"<activator id>","ruleId":"<rule id>","cursor":null,"startFrom":"2026-12-10T00:00:00Z"}},"context":{"workspaceId":"<workspace id>","itemId":"<activator id>"}}
-{"mode":"call","server_id":"microsoft/activator","tool":"poll_for_new_events","arguments":{"pollEventsParams":{"workspaceId":"<workspace id>","artifactId":"<activator id>","ruleId":"<rule id>","cursor":"<cursor>","maxEvents":100}},"context":{"workspaceId":"<workspace id>","itemId":"<activator id>"}}
+{"server_id":"microsoft/activator","tool":"poll_for_new_events","arguments":{"pollEventsParams":{"workspaceId":"<workspace id>","artifactId":"<activator id>","ruleId":"<rule id>","cursor":null}},"context":{"workspaceId":"<workspace id>","itemId":"<activator id>"}}
+{"server_id":"microsoft/activator","tool":"poll_for_new_events","arguments":{"pollEventsParams":{"workspaceId":"<workspace id>","artifactId":"<activator id>","ruleId":"<rule id>","cursor":null,"startFrom":"2026-12-10T00:00:00Z"}},"context":{"workspaceId":"<workspace id>","itemId":"<activator id>"}}
+{"server_id":"microsoft/activator","tool":"poll_for_new_events","arguments":{"pollEventsParams":{"workspaceId":"<workspace id>","artifactId":"<activator id>","ruleId":"<rule id>","cursor":"<cursor>","maxEvents":100}},"context":{"workspaceId":"<workspace id>","itemId":"<activator id>"}}
 ```
 
 - `workspaceId`, `artifactId`, `ruleId`, `cursor`: all required. `artifactId` is the `context` `itemId`; `workspaceId` must be present but its value is not checked.

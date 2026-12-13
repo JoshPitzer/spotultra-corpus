@@ -3,7 +3,7 @@ Starts a stopped rule: it then runs its query on schedule and sends its email or
 Starting sends real messages to the rule's recipients: get the person's agreement first.
 
 ```json
-{"mode":"call","server_id":"microsoft/activator","tool":"start_rule","arguments":{"startRuleParams":{"artifactId":"<activator id>","ruleId":"<rule id>"}},"context":{"workspaceId":"<workspace id>","itemId":"<activator id>"}}
+{"server_id":"microsoft/activator","tool":"start_rule","arguments":{"startRuleParams":{"artifactId":"<activator id>","ruleId":"<rule id>"}},"context":{"workspaceId":"<workspace id>","itemId":"<activator id>"}}
 ```
 
 Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Reflex'"}`: `itemId` is the Activator `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.

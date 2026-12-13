@@ -1,9 +1,9 @@
-Searches items and workspaces you can access, across all workspaces, by name, description and workspace name. Each result has `id`, `type`, `displayName`, `description`, `catalogEntryType` (`FabricItem` or `Workspace`) and, for items, `hierarchy.workspace` (`id`, `displayName`). Use it to find an item when you do not know its workspace; within one known workspace `list_items` is exact.
+Searches items and workspaces you can access, across all workspaces, by name, description and workspace name. Each result has `id`, `type`, `displayName`, `description`, `catalogEntryType` (`FabricItem` or `Workspace`) and, for items, `hierarchy.workspace` (`id`, `displayName`). Use it when the items found are the answer, and you do not know their workspace; when a named item feeds a further call, `spotultra/api-operations` `operation_plan` resolves the name; within one known workspace `list_items` is exact.
 
 Matching is ranked and loose: best matches come first, followed by weaker ones. Check `displayName` and `hierarchy.workspace` before using a result.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"search_catalog","arguments":{"search":"Sales","filter":"Type eq 'SemanticModel'","pageSize":10}}
+{"server_id":"microsoft/fabric-core","tool":"search_catalog","arguments":{"search":"Sales","filter":"Type eq 'SemanticModel'","pageSize":10}}
 ```
 
 ## Parameters

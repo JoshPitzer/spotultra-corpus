@@ -3,7 +3,7 @@ Deletes an empty folder. Move or delete its items (`bulk_move_items`, `delete_it
 Get the person's agreement first.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"delete_folder","arguments":{"WorkspaceId":"<workspace id>","FolderId":"<folder id>"}}
+{"server_id":"microsoft/fabric-core","tool":"delete_folder","arguments":{"WorkspaceId":"<workspace id>","FolderId":"<folder id>"}}
 ```
 
 ## Parameters

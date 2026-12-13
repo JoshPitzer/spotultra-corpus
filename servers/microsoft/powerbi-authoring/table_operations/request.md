@@ -1,17 +1,17 @@
 The operation to run and its fields. Item fields are lists, even for one item.
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"table_operations","arguments":{"request":{"operation":"List"}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"table_operations","arguments":{"request":{"operation":"GetSchema","references":[{"name":"Sales"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"table_operations","arguments":{"request":{"operation":"Create","definitions":[{"name":"Dates","daxExpression":"CALENDAR(DATE(2026,1,1),DATE(2026,12,31))"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"table_operations","arguments":{"request":{"operation":"Create","definitions":[{"name":"Numbers","mode":"Import","mExpression":"let Source = #table(type table [A = Int64.Type], {{1},{2}}) in Source","columns":[{"name":"A","dataType":"Int64"}]}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"table_operations","arguments":{"request":{"operation":"Update","definitions":[{"name":"Dates","description":"Calendar","isHidden":false}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"table_operations","arguments":{"request":{"operation":"MarkAsDateTable","markAsDateTableDefinitions":[{"tableName":"Dates","dateColumnName":"Date"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"table_operations","arguments":{"request":{"operation":"CreateFieldParameter","fieldParameterDefinitions":[{"name":"Slice by","fields":[{"tableName":"Sales","name":"Region","objectType":"Column"},{"name":"Total Amount","objectType":"Measure","displayName":"Amount"}]}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"table_operations","arguments":{"request":{"operation":"RefreshWithAPI","references":[{"name":"Dates"}],"refreshType":"Calculate"}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"table_operations","arguments":{"request":{"operation":"CheckStatusOfRefreshWithAPI","requestId":"<request id>"}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"table_operations","arguments":{"request":{"operation":"Rename","renameDefinitions":[{"currentName":"Dates","newName":"Calendar"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"table_operations","arguments":{"request":{"operation":"Delete","references":[{"name":"Calendar"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"table_operations","arguments":{"request":{"operation":"List"}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"table_operations","arguments":{"request":{"operation":"GetSchema","references":[{"name":"Sales"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"table_operations","arguments":{"request":{"operation":"Create","definitions":[{"name":"Dates","daxExpression":"CALENDAR(DATE(2026,1,1),DATE(2026,12,31))"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"table_operations","arguments":{"request":{"operation":"Create","definitions":[{"name":"Numbers","mode":"Import","mExpression":"let Source = #table(type table [A = Int64.Type], {{1},{2}}) in Source","columns":[{"name":"A","dataType":"Int64"}]}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"table_operations","arguments":{"request":{"operation":"Update","definitions":[{"name":"Dates","description":"Calendar","isHidden":false}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"table_operations","arguments":{"request":{"operation":"MarkAsDateTable","markAsDateTableDefinitions":[{"tableName":"Dates","dateColumnName":"Date"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"table_operations","arguments":{"request":{"operation":"CreateFieldParameter","fieldParameterDefinitions":[{"name":"Slice by","fields":[{"tableName":"Sales","name":"Region","objectType":"Column"},{"name":"Total Amount","objectType":"Measure","displayName":"Amount"}]}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"table_operations","arguments":{"request":{"operation":"RefreshWithAPI","references":[{"name":"Dates"}],"refreshType":"Calculate"}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"table_operations","arguments":{"request":{"operation":"CheckStatusOfRefreshWithAPI","requestId":"<request id>"}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"table_operations","arguments":{"request":{"operation":"Rename","renameDefinitions":[{"currentName":"Dates","newName":"Calendar"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"table_operations","arguments":{"request":{"operation":"Delete","references":[{"name":"Calendar"}]}}}
 ```
 
 | `operation` | Required | Optional |

@@ -3,7 +3,7 @@ Returns a report's workspace, semantic model (ID and name), pages, and each visu
 Use it to see which fields and filters a report uses before writing DAX; query its model with `ExecuteQuery`. For the model's full table, column and measure list use `GetSemanticModelSchema`.
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi","tool":"GetReportMetadata","arguments":{"reportObjectId":"<report id>"}}
+{"server_id":"microsoft/powerbi","tool":"GetReportMetadata","arguments":{"reportObjectId":"<report id>"}}
 ```
 
 ## Parameters

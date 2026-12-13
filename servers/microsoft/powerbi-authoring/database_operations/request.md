@@ -1,11 +1,11 @@
 The operation to run and its fields.
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"database_operations","arguments":{"request":{"operation":"List"}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"database_operations","arguments":{"request":{"operation":"Create","createDefinition":{"workspaceName":"<workspace name>","databaseName":"Sales","description":"Sales model"}}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"database_operations","arguments":{"request":{"operation":"Update","connectionName":"<connection name>","updateDefinition":{"compatibilityLevel":1701,"description":"Sales model"}}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"database_operations","arguments":{"request":{"operation":"ExportTMDL","tmdlExportOptions":{"serializationOptions":{"includeChildren":true},"maxReturnCharacters":-1}}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"database_operations","arguments":{"request":{"operation":"ExportTMSL","tmslExportOptions":{"tmslOperationType":"CreateOrReplace"}}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"database_operations","arguments":{"request":{"operation":"List"}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"database_operations","arguments":{"request":{"operation":"Create","createDefinition":{"workspaceName":"<workspace name>","databaseName":"Sales","description":"Sales model"}}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"database_operations","arguments":{"request":{"operation":"Update","connectionName":"<connection name>","updateDefinition":{"compatibilityLevel":1701,"description":"Sales model"}}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"database_operations","arguments":{"request":{"operation":"ExportTMDL","tmdlExportOptions":{"serializationOptions":{"includeChildren":true},"maxReturnCharacters":-1}}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"database_operations","arguments":{"request":{"operation":"ExportTMSL","tmslExportOptions":{"tmslOperationType":"CreateOrReplace"}}}}
 ```
 
 | `operation` | Required | Optional |

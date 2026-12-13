@@ -1,7 +1,7 @@
 The GUID of the KQL database to query (item type `KQLDatabase`), not of its Eventhouse.
 
 ```json
-{"mode":"call","server_id":"microsoft/eventhouse","tool":"executeQuery","arguments":{"workspaceId":"<workspace id>","itemId":"<kql database id>","kqlQuery":"Sales | take 10","maxRecords":10}}
+{"server_id":"microsoft/eventhouse","tool":"executeQuery","arguments":{"workspaceId":"<workspace id>","itemId":"<kql database id>","kqlQuery":"Sales | take 10","maxRecords":10}}
 ```
 
 - Find it: `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'KQLDatabase'"}` gives the KQL database as `value[].id`; its workspace is `value[].hierarchy.workspace.id`.

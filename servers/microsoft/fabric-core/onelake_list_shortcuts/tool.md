@@ -1,7 +1,7 @@
 Lists an item's shortcuts in every folder, with each one's folder and target. Use it to find a shortcut's `path` for `onelake_get_shortcut` or `onelake_delete_shortcut`.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"onelake_list_shortcuts","arguments":{"WorkspaceId":"<workspace id>","ItemId":"<lakehouse id>"}}
+{"server_id":"microsoft/fabric-core","tool":"onelake_list_shortcuts","arguments":{"WorkspaceId":"<workspace id>","ItemId":"<lakehouse id>"}}
 ```
 
 ## Parameters

@@ -1,13 +1,13 @@
 The operation to run and its fields. Item fields are lists, even for one item; cultures are named like `fr-FR`.
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"culture_operations","arguments":{"request":{"operation":"List"}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"culture_operations","arguments":{"request":{"operation":"Create","definitions":[{"name":"fr-FR"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"culture_operations","arguments":{"request":{"operation":"GetDetailsByName","references":[{"name":"de-DE"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"culture_operations","arguments":{"request":{"operation":"GetDetailsByLCID","lcid":1031}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"culture_operations","arguments":{"request":{"operation":"ExportTMDL","references":[{"name":"de-DE"}],"tmdlExportOptions":{"serializationOptions":{"includeChildren":true}}}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"culture_operations","arguments":{"request":{"operation":"Rename","renameDefinitions":[{"currentName":"fr-FR","newName":"fr-CA"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"culture_operations","arguments":{"request":{"operation":"Delete","references":[{"name":"fr-CA"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"culture_operations","arguments":{"request":{"operation":"List"}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"culture_operations","arguments":{"request":{"operation":"Create","definitions":[{"name":"fr-FR"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"culture_operations","arguments":{"request":{"operation":"GetDetailsByName","references":[{"name":"de-DE"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"culture_operations","arguments":{"request":{"operation":"GetDetailsByLCID","lcid":1031}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"culture_operations","arguments":{"request":{"operation":"ExportTMDL","references":[{"name":"de-DE"}],"tmdlExportOptions":{"serializationOptions":{"includeChildren":true}}}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"culture_operations","arguments":{"request":{"operation":"Rename","renameDefinitions":[{"currentName":"fr-FR","newName":"fr-CA"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"culture_operations","arguments":{"request":{"operation":"Delete","references":[{"name":"fr-CA"}]}}}
 ```
 
 | `operation` | Required | Optional |

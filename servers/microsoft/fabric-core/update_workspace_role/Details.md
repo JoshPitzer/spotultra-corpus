@@ -1,7 +1,7 @@
 The new role: `{"role":"<role>"}`.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"update_workspace_role","arguments":{"WorkspaceId":"<workspace id>","RoleAssignmentId":"<role assignment id>","Details":{"role":"Member"}}}
+{"server_id":"microsoft/fabric-core","tool":"update_workspace_role","arguments":{"WorkspaceId":"<workspace id>","RoleAssignmentId":"<role assignment id>","Details":{"role":"Member"}}}
 ```
 
 - `role` (required): `Admin`, `Member`, `Contributor` or `Viewer`.

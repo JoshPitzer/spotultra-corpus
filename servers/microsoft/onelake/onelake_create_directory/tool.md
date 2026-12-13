@@ -3,7 +3,7 @@ Creates a folder in the `context` item, with any missing parent folders. This se
 Sent immediately: get the person's agreement first.
 
 ```json
-{"mode":"call","server_id":"microsoft/onelake","tool":"onelake_create_directory","arguments":{"path":"Files/raw/2026"},"context":{"workspaceId":"<workspace id>","itemId":"<item id>"}}
+{"server_id":"microsoft/onelake","tool":"onelake_create_directory","arguments":{"path":"Files/raw/2026"},"context":{"workspaceId":"<workspace id>","itemId":"<item id>"}}
 ```
 
 Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Lakehouse' or Type eq 'Warehouse' or Type eq 'KQLDatabase'"}`: `itemId` is the item `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.

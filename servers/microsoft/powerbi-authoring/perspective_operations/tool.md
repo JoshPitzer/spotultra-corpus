@@ -5,7 +5,7 @@ The objects themselves are managed with `table_operations`, `column_operations`,
 Writes are saved to the model in the service immediately: get the person's agreement first. It works through a connection from `connection_operations` `ConnectFabric` (last used if `connectionName` is omitted).
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"perspective_operations","arguments":{"request":{"operation":"Create","definitions":[{"name":"Sales view","description":"For sales users"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"perspective_operations","arguments":{"request":{"operation":"Create","definitions":[{"name":"Sales view","description":"For sales users"}]}}}
 ```
 
 ## Parameters

@@ -1,11 +1,11 @@
 The operation to run and its fields.
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"connection_operations","arguments":{"request":{"operation":"ConnectFabric","workspaceId":"<workspace id>","semanticModelId":"<semantic model id>"}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"connection_operations","arguments":{"request":{"operation":"ConnectFabric","workspaceName":"<workspace name>","semanticModelName":"<model name>"}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"connection_operations","arguments":{"request":{"operation":"ListConnections"}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"connection_operations","arguments":{"request":{"operation":"GetConnection","connectionName":"<connection name>"}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"connection_operations","arguments":{"request":{"operation":"Disconnect","connectionName":"<connection name>"}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"connection_operations","arguments":{"request":{"operation":"ConnectFabric","workspaceId":"<workspace id>","semanticModelId":"<semantic model id>"}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"connection_operations","arguments":{"request":{"operation":"ConnectFabric","workspaceName":"<workspace name>","semanticModelName":"<model name>"}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"connection_operations","arguments":{"request":{"operation":"ListConnections"}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"connection_operations","arguments":{"request":{"operation":"GetConnection","connectionName":"<connection name>"}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"connection_operations","arguments":{"request":{"operation":"Disconnect","connectionName":"<connection name>"}}}
 ```
 
 | `operation` | Required | Optional |

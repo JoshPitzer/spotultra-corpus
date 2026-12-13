@@ -3,7 +3,7 @@ Searches the tenant for semantic models and reports by words in their names and 
 It returned no matches for every query tested, including exact names of existing models and reports. When it finds nothing, list the workspace's items with `microsoft/fabric-core` or ask the person for the link.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-iq-m365","tool":"DiscoverArtifacts","arguments":{"searchQuery":"sales"}}
+{"server_id":"microsoft/fabric-iq-m365","tool":"DiscoverArtifacts","arguments":{"searchQuery":"sales"}}
 ```
 
 ## Parameters

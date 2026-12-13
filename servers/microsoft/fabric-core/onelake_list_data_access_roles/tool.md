@@ -1,7 +1,7 @@
 Lists a lakehouse's OneLake data access roles with their rules and members. Read it before changing roles: `onelake_create_or_update_data_access_roles` needs every role to keep.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"onelake_list_data_access_roles","arguments":{"WorkspaceId":"<workspace id>","ItemId":"<lakehouse id>"}}
+{"server_id":"microsoft/fabric-core","tool":"onelake_list_data_access_roles","arguments":{"WorkspaceId":"<workspace id>","ItemId":"<lakehouse id>"}}
 ```
 
 ## Parameters

@@ -1,9 +1,9 @@
 Limits results to item types: `SemanticModel`, `Report`, `Ontology`.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-iq-m365","tool":"DiscoverArtifacts","arguments":{"searchQuery":"sales","artifactTypes":["SemanticModel"]}}
-{"mode":"call","server_id":"microsoft/fabric-iq-m365","tool":"DiscoverArtifacts","arguments":{"searchQuery":"sales","artifactTypes":["SemanticModel","Report"]}}
-{"mode":"call","server_id":"microsoft/fabric-iq-m365","tool":"DiscoverArtifacts","arguments":{"searchQuery":"sales","artifactTypes":[]}}
+{"server_id":"microsoft/fabric-iq-m365","tool":"DiscoverArtifacts","arguments":{"searchQuery":"sales","artifactTypes":["SemanticModel"]}}
+{"server_id":"microsoft/fabric-iq-m365","tool":"DiscoverArtifacts","arguments":{"searchQuery":"sales","artifactTypes":["SemanticModel","Report"]}}
+{"server_id":"microsoft/fabric-iq-m365","tool":"DiscoverArtifacts","arguments":{"searchQuery":"sales","artifactTypes":[]}}
 ```
 
 - Omitted or `[]`: every type.

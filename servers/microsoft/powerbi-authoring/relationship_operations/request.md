@@ -1,13 +1,13 @@
 The operation to run and its fields. Item fields are lists, even for one item; relationships are named by `name`.
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"relationship_operations","arguments":{"request":{"operation":"List"}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"relationship_operations","arguments":{"request":{"operation":"Find","references":[{"name":"Sales"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"relationship_operations","arguments":{"request":{"operation":"Create","definitions":[{"name":"Sales to Region","fromTable":"Sales","fromColumn":"Region","toTable":"Region","toColumn":"Key"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"relationship_operations","arguments":{"request":{"operation":"Update","definitions":[{"name":"Sales to Region","crossFilteringBehavior":"BothDirections"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"relationship_operations","arguments":{"request":{"operation":"Deactivate","references":[{"name":"Sales to Region"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"relationship_operations","arguments":{"request":{"operation":"Rename","renameDefinitions":[{"currentName":"Sales to Region","newName":"Sales-Region"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"relationship_operations","arguments":{"request":{"operation":"Delete","references":[{"name":"Sales-Region"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"relationship_operations","arguments":{"request":{"operation":"List"}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"relationship_operations","arguments":{"request":{"operation":"Find","references":[{"name":"Sales"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"relationship_operations","arguments":{"request":{"operation":"Create","definitions":[{"name":"Sales to Region","fromTable":"Sales","fromColumn":"Region","toTable":"Region","toColumn":"Key"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"relationship_operations","arguments":{"request":{"operation":"Update","definitions":[{"name":"Sales to Region","crossFilteringBehavior":"BothDirections"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"relationship_operations","arguments":{"request":{"operation":"Deactivate","references":[{"name":"Sales to Region"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"relationship_operations","arguments":{"request":{"operation":"Rename","renameDefinitions":[{"currentName":"Sales to Region","newName":"Sales-Region"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"relationship_operations","arguments":{"request":{"operation":"Delete","references":[{"name":"Sales-Region"}]}}}
 ```
 
 | `operation` | Required | Optional |

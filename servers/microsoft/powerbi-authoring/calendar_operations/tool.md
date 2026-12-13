@@ -5,7 +5,7 @@ For drill paths use `user_hierarchy_operations`; to mark a classic date table us
 Needs compatibility level 1701 or higher (`database_operations` `Update`). Writes are saved to the model in the service immediately: get the person's agreement first. It works through a connection from `connection_operations` `ConnectFabric` (last used if `connectionName` is omitted).
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"calendar_operations","arguments":{"request":{"operation":"Create","definitions":[{"name":"Fiscal","tableName":"Date","initialColumnGroups":[{"groupType":"TimeUnitAssociation","timeUnitAssociation":{"timeUnit":"Year","primaryColumnName":"Year"}},{"groupType":"TimeUnitAssociation","timeUnitAssociation":{"timeUnit":"Date","primaryColumnName":"Date"}}]}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"calendar_operations","arguments":{"request":{"operation":"Create","definitions":[{"name":"Fiscal","tableName":"Date","initialColumnGroups":[{"groupType":"TimeUnitAssociation","timeUnitAssociation":{"timeUnit":"Year","primaryColumnName":"Year"}},{"groupType":"TimeUnitAssociation","timeUnitAssociation":{"timeUnit":"Date","primaryColumnName":"Date"}}]}]}}}
 ```
 
 ## Parameters

@@ -1,7 +1,7 @@
 Returns only the entity with this name (more than one if the name repeats across namespaces). Omit for all entities.
 
 ```json
-{"mode":"call","server_id":"microsoft/ontology","tool":"list_ontology_entities","arguments":{"entityName":"Store"},"context":{"workspaceId":"<workspace id>","itemId":"<ontology id>"}}
+{"server_id":"microsoft/ontology","tool":"list_ontology_entities","arguments":{"entityName":"Store"},"context":{"workspaceId":"<workspace id>","itemId":"<ontology id>"}}
 ```
 
 - Matching ignores case.

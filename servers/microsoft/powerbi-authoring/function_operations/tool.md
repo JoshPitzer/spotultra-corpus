@@ -5,7 +5,7 @@ Measures are `measure_operations`; to call a function, use it in DAX (`dax_query
 Needs compatibility level 1702 or higher (`database_operations` `Update`) and at least one table in the model. Writes are saved to the model in the service immediately: get the person's agreement first. It works through a connection from `connection_operations` `ConnectFabric` (last used if `connectionName` is omitted).
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"function_operations","arguments":{"request":{"operation":"Create","definitions":[{"name":"Double","expression":"(x : NUMERIC) => x * 2","description":"Doubles a number"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"function_operations","arguments":{"request":{"operation":"Create","definitions":[{"name":"Double","expression":"(x : NUMERIC) => x * 2","description":"Doubles a number"}]}}}
 ```
 
 ## Parameters

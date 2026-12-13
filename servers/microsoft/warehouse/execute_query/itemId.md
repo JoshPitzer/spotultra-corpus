@@ -1,9 +1,9 @@
 The GUID of the item to query: a Warehouse, a Lakehouse, or a Lakehouse's SQL analytics endpoint.
 
 ```json
-{"mode":"call","server_id":"microsoft/warehouse","tool":"execute_query","arguments":{"workspaceId":"<workspace id>","itemId":"<warehouse id>","query":"SELECT name FROM sys.tables"}}
-{"mode":"call","server_id":"microsoft/warehouse","tool":"execute_query","arguments":{"workspaceId":"<workspace id>","itemId":"<lakehouse id>","query":"SELECT name FROM sys.tables"}}
-{"mode":"call","server_id":"microsoft/warehouse","tool":"execute_query","arguments":{"workspaceId":"<workspace id>","itemId":"<sql analytics endpoint id>","query":"SELECT name FROM sys.tables"}}
+{"server_id":"microsoft/warehouse","tool":"execute_query","arguments":{"workspaceId":"<workspace id>","itemId":"<warehouse id>","query":"SELECT name FROM sys.tables"}}
+{"server_id":"microsoft/warehouse","tool":"execute_query","arguments":{"workspaceId":"<workspace id>","itemId":"<lakehouse id>","query":"SELECT name FROM sys.tables"}}
+{"server_id":"microsoft/warehouse","tool":"execute_query","arguments":{"workspaceId":"<workspace id>","itemId":"<sql analytics endpoint id>","query":"SELECT name FROM sys.tables"}}
 ```
 
 - Find it: `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Warehouse' or Type eq 'Lakehouse'"}` gives the Warehouse or Lakehouse as `value[].id`; its workspace is `value[].hierarchy.workspace.id`.

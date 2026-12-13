@@ -5,7 +5,7 @@ Use it for multi-partition tables and partition-level source edits; `table_opera
 Writes and refreshes are applied in the service immediately: get the person's agreement first. It works through a connection from `connection_operations` `ConnectFabric` (last used if `connectionName` is omitted).
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"partition_operations","arguments":{"request":{"operation":"List","filter":{"tableName":"Sales"}}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"partition_operations","arguments":{"request":{"operation":"List","filter":{"tableName":"Sales"}}}}
 ```
 
 ## Parameters

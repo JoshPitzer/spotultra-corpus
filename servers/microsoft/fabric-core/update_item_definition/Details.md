@@ -1,8 +1,8 @@
 The full new definition: `{"definition":{"format":"<format>","parts":[...]}}`. It replaces the whole definition, not a patch.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"update_item_definition","arguments":{"WorkspaceId":"<workspace id>","ItemId":"<pipeline id>","Details":{"definition":{"parts":[{"path":"pipeline-content.json","payload":"<base64>","payloadType":"InlineBase64"}]}}}}
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"update_item_definition","arguments":{"WorkspaceId":"<workspace id>","ItemId":"<notebook id>","Details":{"definition":{"format":"ipynb","parts":[{"path":"notebook-content.ipynb","payload":"<base64 .ipynb>","payloadType":"InlineBase64"}]}}}}
+{"server_id":"microsoft/fabric-core","tool":"update_item_definition","arguments":{"WorkspaceId":"<workspace id>","ItemId":"<pipeline id>","Details":{"definition":{"parts":[{"path":"pipeline-content.json","payload":"<base64>","payloadType":"InlineBase64"}]}}}}
+{"server_id":"microsoft/fabric-core","tool":"update_item_definition","arguments":{"WorkspaceId":"<workspace id>","ItemId":"<notebook id>","Details":{"definition":{"format":"ipynb","parts":[{"path":"notebook-content.ipynb","payload":"<base64 .ipynb>","payloadType":"InlineBase64"}]}}}}
 ```
 
 - `definition.parts[]` (required, non-empty): `path`, `payload` (base64 of the file), `payloadType` `InlineBase64`.

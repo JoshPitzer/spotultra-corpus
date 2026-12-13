@@ -3,7 +3,7 @@ Finds the table, column and exact stored value for words the person used (names,
 Always pass `scope`: searches without it returned no matches on every model tested.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-iq-m365","tool":"ValueSearch","arguments":{"artifactId":"<semantic model id>","searchTerms":["east"],"scope":[{"tableName":"Sales"}]}}
+{"server_id":"microsoft/fabric-iq-m365","tool":"ValueSearch","arguments":{"artifactId":"<semantic model id>","searchTerms":["east"],"scope":[{"tableName":"Sales"}]}}
 ```
 
 ## Parameters

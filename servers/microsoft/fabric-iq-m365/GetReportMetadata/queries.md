@@ -1,8 +1,8 @@
 JMESPath expressions, up to 5, over the full report metadata. The reply has one section per expression instead of the whole report.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-iq-m365","tool":"GetReportMetadata","arguments":{"reportObjectId":"<report id>","queries":["ReportMetadata.Pages[].Title","SemanticModel"]}}
-{"mode":"call","server_id":"microsoft/fabric-iq-m365","tool":"GetReportMetadata","arguments":{"reportObjectId":"<report id>","queries":["ReportMetadata.Pages[?Name=='<page name>'].Visuals[].Title | []"]}}
+{"server_id":"microsoft/fabric-iq-m365","tool":"GetReportMetadata","arguments":{"reportObjectId":"<report id>","queries":["ReportMetadata.Pages[].Title","SemanticModel"]}}
+{"server_id":"microsoft/fabric-iq-m365","tool":"GetReportMetadata","arguments":{"reportObjectId":"<report id>","queries":["ReportMetadata.Pages[?Name=='<page name>'].Visuals[].Title | []"]}}
 ```
 
 - Top-level keys: `Workspace`, `SemanticModel`, `ReportMetadata` (`Pages[]` with `Title`, `Name`, `Visuals[]`, `TextboxContents`; `ActivePageName`), `PromptInstructions`.

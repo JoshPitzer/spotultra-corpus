@@ -1,7 +1,7 @@
 Returns a text file's content (CSV, JSON, logs) in the reply. For binary files (Parquet, images) use `onelake_download_file`, which returns them base64.
 
 ```json
-{"mode":"call","server_id":"microsoft/onelake","tool":"onelake_read_file","arguments":{"path":"Files/raw/regions.csv"},"context":{"workspaceId":"<workspace id>","itemId":"<item id>"}}
+{"server_id":"microsoft/onelake","tool":"onelake_read_file","arguments":{"path":"Files/raw/regions.csv"},"context":{"workspaceId":"<workspace id>","itemId":"<item id>"}}
 ```
 
 Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Lakehouse' or Type eq 'Warehouse' or Type eq 'KQLDatabase'"}`: `itemId` is the item `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.

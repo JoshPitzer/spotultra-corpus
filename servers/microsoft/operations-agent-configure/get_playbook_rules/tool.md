@@ -3,7 +3,7 @@ Returns the playbook's rules with name, description and condition summary, as a 
 For one rule's condition and action use `get_rule_details`; for the rules the agent monitors use `operations-agent-query` `get_monitored_rules`.
 
 ```json
-{"mode":"call","server_id":"microsoft/operations-agent-configure","tool":"get_playbook_rules","arguments":{},"context":{"workspaceId":"<workspace id>","itemId":"<operations agent id>"}}
+{"server_id":"microsoft/operations-agent-configure","tool":"get_playbook_rules","arguments":{},"context":{"workspaceId":"<workspace id>","itemId":"<operations agent id>"}}
 ```
 
 Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'OperationsAgent'"}`: `itemId` is the Operations Agent `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.

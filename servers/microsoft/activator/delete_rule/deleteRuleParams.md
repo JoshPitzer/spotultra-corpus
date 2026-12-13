@@ -1,7 +1,7 @@
 Names the rule to delete.
 
 ```json
-{"mode":"call","server_id":"microsoft/activator","tool":"delete_rule","arguments":{"deleteRuleParams":{"artifactId":"<activator id>","ruleId":"<rule id>"}},"context":{"workspaceId":"<workspace id>","itemId":"<activator id>"}}
+{"server_id":"microsoft/activator","tool":"delete_rule","arguments":{"deleteRuleParams":{"artifactId":"<activator id>","ruleId":"<rule id>"}},"context":{"workspaceId":"<workspace id>","itemId":"<activator id>"}}
 ```
 
 - `artifactId`: required; the same id as `context` `itemId`.

@@ -1,8 +1,8 @@
 Names the rule and narrows which activations to return.
 
 ```json
-{"mode":"call","server_id":"microsoft/activator","tool":"get_activations_for_rule","arguments":{"getActivationsParams":{"artifactId":"<activator id>","ruleId":"<rule id>"}},"context":{"workspaceId":"<workspace id>","itemId":"<activator id>"}}
-{"mode":"call","server_id":"microsoft/activator","tool":"get_activations_for_rule","arguments":{"getActivationsParams":{"artifactId":"<activator id>","ruleId":"<rule id>","startTime":"2026-12-01T00:00:00Z","endTime":"2026-12-02T00:00:00Z","maxResults":50,"objectIds":["East"]}},"context":{"workspaceId":"<workspace id>","itemId":"<activator id>"}}
+{"server_id":"microsoft/activator","tool":"get_activations_for_rule","arguments":{"getActivationsParams":{"artifactId":"<activator id>","ruleId":"<rule id>"}},"context":{"workspaceId":"<workspace id>","itemId":"<activator id>"}}
+{"server_id":"microsoft/activator","tool":"get_activations_for_rule","arguments":{"getActivationsParams":{"artifactId":"<activator id>","ruleId":"<rule id>","startTime":"2026-12-01T00:00:00Z","endTime":"2026-12-02T00:00:00Z","maxResults":50,"objectIds":["East"]}},"context":{"workspaceId":"<workspace id>","itemId":"<activator id>"}}
 ```
 
 - `artifactId`: required; the same id as `context` `itemId`.

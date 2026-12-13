@@ -1,7 +1,7 @@
 Returns the Blob URL and az, azcopy and Python commands to upload a local file yourself; it accepts no content and writes nothing. This server has no upload tool. To upload through the gateway instead, use `spotultra/api-operations` `operation_call` `onelake/15` with the base64 file in `body:$root`.
 
 ```json
-{"mode":"call","server_id":"microsoft/onelake","tool":"onelake_get_upload_instructions","arguments":{"path":"Files/raw/sales.csv"},"context":{"workspaceId":"<workspace id>","itemId":"<item id>"}}
+{"server_id":"microsoft/onelake","tool":"onelake_get_upload_instructions","arguments":{"path":"Files/raw/sales.csv"},"context":{"workspaceId":"<workspace id>","itemId":"<item id>"}}
 ```
 
 Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Lakehouse' or Type eq 'Warehouse' or Type eq 'KQLDatabase'"}`: `itemId` is the item `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.

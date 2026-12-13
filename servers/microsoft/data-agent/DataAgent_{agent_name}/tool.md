@@ -6,7 +6,7 @@ The server serves one data agent at a time, chosen by `context`, and has one too
 
 1. Find the data agent's `id` and its workspace `id` with `microsoft/fabric-core` `search_catalog`:
    ```json
-   {"mode":"call","server_id":"microsoft/fabric-core","tool":"search_catalog","arguments":{"search":"","filter":"Type eq 'DataAgent'"}}
+   {"server_id":"microsoft/fabric-core","tool":"search_catalog","arguments":{"search":"","filter":"Type eq 'DataAgent'"}}
    ```
    Each `value[]` entry gives `id` (the data agent) and `hierarchy.workspace.id`. Narrow with `"search":"<name words>"`. In one known workspace, `list_items` without `Type` also lists them (`type: "DataAgent"`; `Type` cannot be `DataAgent`).
 2. Get the tool name, and what the agent answers, by searching the server with that `context`:
@@ -16,7 +16,7 @@ The server serves one data agent at a time, chosen by `context`, and has one too
    `servers[0].tools[0].tool` is the name to call (e.g. `DataAgent_sales_agent`); copy it exactly, never build it from the display name. Its `description` (also in `instructions`) is the agent's published description: what it can answer.
 3. Ask, with the same `context`:
    ```json
-   {"mode":"call","server_id":"microsoft/data-agent","tool":"DataAgent_<agent name>","arguments":{"userQuestion":"What is the total amount for each region?"},"context":{"workspaceId":"<workspace id>","itemId":"<data agent id>"}}
+   {"server_id":"microsoft/data-agent","tool":"DataAgent_<agent name>","arguments":{"userQuestion":"What is the total amount for each region?"},"context":{"workspaceId":"<workspace id>","itemId":"<data agent id>"}}
    ```
 
 To ask another data agent, repeat steps 2–3 with its `context`.

@@ -3,7 +3,7 @@ Returns the database's tables that fit `referenceText` as markdown: `## TABLES` 
 Needs a paid Fabric capacity (F2 or more) with Copilot, and a database with tables. Otherwise Microsoft refuses with `isError: true` (see the reply table). Then use `executeQuery`.
 
 ```json
-{"mode":"call","server_id":"microsoft/eventhouse-item","tool":"getSchema","context":{"workspaceId":"<workspace id>","itemId":"<kql database id>"},"arguments":{"referenceText":"total sales amount by region"}}
+{"server_id":"microsoft/eventhouse-item","tool":"getSchema","context":{"workspaceId":"<workspace id>","itemId":"<kql database id>"},"arguments":{"referenceText":"total sales amount by region"}}
 ```
 
 Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'KQLDatabase'"}`: `itemId` is the KQL database `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.

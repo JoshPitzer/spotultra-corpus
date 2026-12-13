@@ -1,7 +1,7 @@
 Returns only items of this type.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"list_items","arguments":{"WorkspaceId":"<workspace id>","Type":"SemanticModel"}}
+{"server_id":"microsoft/fabric-core","tool":"list_items","arguments":{"WorkspaceId":"<workspace id>","Type":"SemanticModel"}}
 ```
 
 - One type per call, exact case, from the schema's list (e.g. `Report`, `SemanticModel`, `Lakehouse`, `Warehouse`, `Notebook`, `DataPipeline`, `SQLEndpoint`, `KQLDatabase`, `Eventhouse`, `Reflex`, `OperationsAgent`, `GraphModel`).

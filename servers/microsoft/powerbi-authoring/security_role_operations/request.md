@@ -1,14 +1,14 @@
 The operation to run and its fields. Item fields are lists, even for one item.
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"security_role_operations","arguments":{"request":{"operation":"List"}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"security_role_operations","arguments":{"request":{"operation":"Get","references":[{"name":"East only"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"security_role_operations","arguments":{"request":{"operation":"Create","definitions":[{"name":"East only","modelPermission":"Read","description":"East region"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"security_role_operations","arguments":{"request":{"operation":"CreatePermissions","permissionDefinitions":[{"roleName":"East only","tableName":"Sales","filterExpression":"Sales[Region] = \"East\""}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"security_role_operations","arguments":{"request":{"operation":"ListPermissions","permissionFilter":{"roleName":"East only"}}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"security_role_operations","arguments":{"request":{"operation":"GetEffectivePermissions","references":[{"name":"East only"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"security_role_operations","arguments":{"request":{"operation":"DeletePermissions","permissionReferences":[{"roleName":"East only","tableName":"Sales"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"security_role_operations","arguments":{"request":{"operation":"ExportTMDL","references":[{"name":"East only"}],"tmdlExportOptions":{"serializationOptions":{"includeChildren":true}}}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"security_role_operations","arguments":{"request":{"operation":"List"}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"security_role_operations","arguments":{"request":{"operation":"Get","references":[{"name":"East only"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"security_role_operations","arguments":{"request":{"operation":"Create","definitions":[{"name":"East only","modelPermission":"Read","description":"East region"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"security_role_operations","arguments":{"request":{"operation":"CreatePermissions","permissionDefinitions":[{"roleName":"East only","tableName":"Sales","filterExpression":"Sales[Region] = \"East\""}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"security_role_operations","arguments":{"request":{"operation":"ListPermissions","permissionFilter":{"roleName":"East only"}}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"security_role_operations","arguments":{"request":{"operation":"GetEffectivePermissions","references":[{"name":"East only"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"security_role_operations","arguments":{"request":{"operation":"DeletePermissions","permissionReferences":[{"roleName":"East only","tableName":"Sales"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"security_role_operations","arguments":{"request":{"operation":"ExportTMDL","references":[{"name":"East only"}],"tmdlExportOptions":{"serializationOptions":{"includeChildren":true}}}}}
 ```
 
 | `operation` | Required | Optional |

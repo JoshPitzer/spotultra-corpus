@@ -1,7 +1,7 @@
-Returns one workspace: `displayName`, `description`, `type`, `capacityId`, `capacityRegion`, `capacityAssignmentProgress`, `licensingInfo`, and `oneLakeEndpoints` (`blobEndpoint`, `dfsEndpoint`). Use it when you have the ID; to find an ID use `list_workspaces`.
+Returns one workspace: `displayName`, `description`, `type`, `capacityId`, `capacityRegion`, `capacityAssignmentProgress`, `licensingInfo`, and `oneLakeEndpoints` (`blobEndpoint`, `dfsEndpoint`). Use it when you have the ID; a name that feeds a further call goes to `spotultra/api-operations` `operation_plan`, which resolves it.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"get_workspace","arguments":{"WorkspaceId":"<workspace id>"}}
+{"server_id":"microsoft/fabric-core","tool":"get_workspace","arguments":{"WorkspaceId":"<workspace id>"}}
 ```
 
 ## Parameters

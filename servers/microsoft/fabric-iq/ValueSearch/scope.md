@@ -1,9 +1,9 @@
 The tables and columns to search. Pass it on every call.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-iq","tool":"ValueSearch","arguments":{"artifactId":"<semantic model id>","searchTerms":["east"],"scope":[{"tableName":"Sales"}]}}
-{"mode":"call","server_id":"microsoft/fabric-iq","tool":"ValueSearch","arguments":{"artifactId":"<semantic model id>","searchTerms":["east"],"scope":[{"columnNames":["Region"]}]}}
-{"mode":"call","server_id":"microsoft/fabric-iq","tool":"ValueSearch","arguments":{"artifactId":"<semantic model id>","searchTerms":["east"],"scope":[{"tableName":"Sales","columnNames":["Region"]},{"tableName":"Customer"}]}}
+{"server_id":"microsoft/fabric-iq","tool":"ValueSearch","arguments":{"artifactId":"<semantic model id>","searchTerms":["east"],"scope":[{"tableName":"Sales"}]}}
+{"server_id":"microsoft/fabric-iq","tool":"ValueSearch","arguments":{"artifactId":"<semantic model id>","searchTerms":["east"],"scope":[{"columnNames":["Region"]}]}}
+{"server_id":"microsoft/fabric-iq","tool":"ValueSearch","arguments":{"artifactId":"<semantic model id>","searchTerms":["east"],"scope":[{"tableName":"Sales","columnNames":["Region"]},{"tableName":"Customer"}]}}
 ```
 
 - Each entry: `tableName` alone searches all its columns; `columnNames` alone searches those columns in every table; both search those columns in that table.

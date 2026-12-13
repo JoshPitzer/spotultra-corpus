@@ -1,10 +1,10 @@
 The operation to run and its fields. Item fields are lists, even for one item.
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"query_group_operations","arguments":{"request":{"operation":"List"}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"query_group_operations","arguments":{"request":{"operation":"Create","definitions":[{"folder":"Parameters","description":"Report parameters"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"query_group_operations","arguments":{"request":{"operation":"Update","definitions":[{"name":"Parameters","description":"Inputs"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"query_group_operations","arguments":{"request":{"operation":"Delete","references":[{"name":"Parameters"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"query_group_operations","arguments":{"request":{"operation":"List"}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"query_group_operations","arguments":{"request":{"operation":"Create","definitions":[{"folder":"Parameters","description":"Report parameters"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"query_group_operations","arguments":{"request":{"operation":"Update","definitions":[{"name":"Parameters","description":"Inputs"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"query_group_operations","arguments":{"request":{"operation":"Delete","references":[{"name":"Parameters"}]}}}
 ```
 
 | `operation` | Required | Optional |

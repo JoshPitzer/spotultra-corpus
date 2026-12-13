@@ -1,7 +1,7 @@
 Returns one shortcut's name, folder and target, by folder and name. To find shortcuts or their folders, use `onelake_list_shortcuts`.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-core","tool":"onelake_get_shortcut","arguments":{"WorkspaceId":"<workspace id>","ItemId":"<lakehouse id>","ShortcutPath":"Files","ShortcutName":"Sales"}}
+{"server_id":"microsoft/fabric-core","tool":"onelake_get_shortcut","arguments":{"WorkspaceId":"<workspace id>","ItemId":"<lakehouse id>","ShortcutPath":"Files","ShortcutName":"Sales"}}
 ```
 
 ## Parameters

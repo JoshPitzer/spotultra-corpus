@@ -1,15 +1,15 @@
 The operation to run and its fields. Item fields are lists, even for one item.
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"perspective_operations","arguments":{"request":{"operation":"List"}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"perspective_operations","arguments":{"request":{"operation":"Get","references":[{"name":"Sales view"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"perspective_operations","arguments":{"request":{"operation":"Create","definitions":[{"name":"Sales view","description":"For sales users"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"perspective_operations","arguments":{"request":{"operation":"AddTables","perspectiveName":"Sales view","tables":[{"tableName":"Sales"},{"tableName":"Date","includeAll":true}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"perspective_operations","arguments":{"request":{"operation":"AddColumns","perspectiveName":"Sales view","columns":[{"tableName":"Sales","columnName":"Region"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"perspective_operations","arguments":{"request":{"operation":"AddMeasures","perspectiveName":"Sales view","measures":[{"tableName":"Sales","measureName":"Total Amount"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"perspective_operations","arguments":{"request":{"operation":"AddHierarchies","perspectiveName":"Sales view","hierarchies":[{"tableName":"Date","hierarchyName":"Calendar"}]}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"perspective_operations","arguments":{"request":{"operation":"ListMeasures","filter":{"perspectiveName":"Sales view","tableName":"Sales"}}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"perspective_operations","arguments":{"request":{"operation":"ExportTMDL","references":[{"name":"Sales view"}],"tmdlExportOptions":{"serializationOptions":{"includeChildren":true}}}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"perspective_operations","arguments":{"request":{"operation":"List"}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"perspective_operations","arguments":{"request":{"operation":"Get","references":[{"name":"Sales view"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"perspective_operations","arguments":{"request":{"operation":"Create","definitions":[{"name":"Sales view","description":"For sales users"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"perspective_operations","arguments":{"request":{"operation":"AddTables","perspectiveName":"Sales view","tables":[{"tableName":"Sales"},{"tableName":"Date","includeAll":true}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"perspective_operations","arguments":{"request":{"operation":"AddColumns","perspectiveName":"Sales view","columns":[{"tableName":"Sales","columnName":"Region"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"perspective_operations","arguments":{"request":{"operation":"AddMeasures","perspectiveName":"Sales view","measures":[{"tableName":"Sales","measureName":"Total Amount"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"perspective_operations","arguments":{"request":{"operation":"AddHierarchies","perspectiveName":"Sales view","hierarchies":[{"tableName":"Date","hierarchyName":"Calendar"}]}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"perspective_operations","arguments":{"request":{"operation":"ListMeasures","filter":{"perspectiveName":"Sales view","tableName":"Sales"}}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"perspective_operations","arguments":{"request":{"operation":"ExportTMDL","references":[{"name":"Sales view"}],"tmdlExportOptions":{"serializationOptions":{"includeChildren":true}}}}}
 ```
 
 | `operation` | Required | Optional |

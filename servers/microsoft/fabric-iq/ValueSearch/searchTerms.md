@@ -1,8 +1,8 @@
 The values to look up, 1–20, as the person wrote them.
 
 ```json
-{"mode":"call","server_id":"microsoft/fabric-iq","tool":"ValueSearch","arguments":{"artifactId":"<semantic model id>","searchTerms":["east"],"scope":[{"tableName":"Sales"}]}}
-{"mode":"call","server_id":"microsoft/fabric-iq","tool":"ValueSearch","arguments":{"artifactId":"<semantic model id>","searchTerms":["WEST","Nort"],"scope":[{"columnNames":["Region"]}]}}
+{"server_id":"microsoft/fabric-iq","tool":"ValueSearch","arguments":{"artifactId":"<semantic model id>","searchTerms":["east"],"scope":[{"tableName":"Sales"}]}}
+{"server_id":"microsoft/fabric-iq","tool":"ValueSearch","arguments":{"artifactId":"<semantic model id>","searchTerms":["WEST","Nort"],"scope":[{"columnNames":["Region"]}]}}
 ```
 
 - Case does not matter; partial words match with a lower `Score` (`Nort` → `North` 0.95).

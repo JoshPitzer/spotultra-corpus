@@ -1,8 +1,8 @@
 The question, in plain language, as one self-contained request.
 
 ```json
-{"mode":"call","server_id":"microsoft/data-agent","tool":"DataAgent_<agent name>","arguments":{"userQuestion":"What is the total amount for each region?"},"context":{"workspaceId":"<workspace id>","itemId":"<data agent id>"}}
-{"mode":"call","server_id":"microsoft/data-agent","tool":"DataAgent_<agent name>","arguments":{"userQuestion":"Which region has the lowest total amount?"},"context":{"workspaceId":"<workspace id>","itemId":"<data agent id>"}}
+{"server_id":"microsoft/data-agent","tool":"DataAgent_<agent name>","arguments":{"userQuestion":"What is the total amount for each region?"},"context":{"workspaceId":"<workspace id>","itemId":"<data agent id>"}}
+{"server_id":"microsoft/data-agent","tool":"DataAgent_<agent name>","arguments":{"userQuestion":"Which region has the lowest total amount?"},"context":{"workspaceId":"<workspace id>","itemId":"<data agent id>"}}
 ```
 
 - `tool` is the exact name from the server search with the same `context` (see the tool's steps).

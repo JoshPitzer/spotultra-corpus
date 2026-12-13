@@ -1,12 +1,12 @@
 The operation to run and its fields.
 
 ```json
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"model_operations","arguments":{"request":{"operation":"Get"}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"model_operations","arguments":{"request":{"operation":"Update","connectionName":"<connection name>","definition":{"description":"Sales model","discourageImplicitMeasures":true}}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"model_operations","arguments":{"request":{"operation":"RefreshWithAPI","refreshType":"Full","tableName":"Sales"}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"model_operations","arguments":{"request":{"operation":"CheckStatusOfRefreshWithAPI","requestId":"<request id>"}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"model_operations","arguments":{"request":{"operation":"ExportTMDL","tmdlExportOptions":{"serializationOptions":{"includeChildren":true},"maxReturnCharacters":-1}}}}
-{"mode":"call","server_id":"microsoft/powerbi-authoring","tool":"model_operations","arguments":{"request":{"operation":"ExportVerifiedAnswers","exportVerifiedAnswersOptions":{"workspaceId":"<workspace id>","modelObjectId":"<semantic model id>"}}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"model_operations","arguments":{"request":{"operation":"Get"}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"model_operations","arguments":{"request":{"operation":"Update","connectionName":"<connection name>","definition":{"description":"Sales model","discourageImplicitMeasures":true}}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"model_operations","arguments":{"request":{"operation":"RefreshWithAPI","refreshType":"Full","tableName":"Sales"}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"model_operations","arguments":{"request":{"operation":"CheckStatusOfRefreshWithAPI","requestId":"<request id>"}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"model_operations","arguments":{"request":{"operation":"ExportTMDL","tmdlExportOptions":{"serializationOptions":{"includeChildren":true},"maxReturnCharacters":-1}}}}
+{"server_id":"microsoft/powerbi-authoring","tool":"model_operations","arguments":{"request":{"operation":"ExportVerifiedAnswers","exportVerifiedAnswersOptions":{"workspaceId":"<workspace id>","modelObjectId":"<semantic model id>"}}}}
 ```
 
 | `operation` | Required | Optional |

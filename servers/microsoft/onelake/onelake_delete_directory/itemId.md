@@ -1,7 +1,7 @@
 Ignored: the request always goes to `context.itemId`. Leave it out.
 
 ```json
-{"mode":"call","server_id":"microsoft/onelake","tool":"onelake_delete_directory","arguments":{"path":"Files/raw/2025","recursive":true},"context":{"workspaceId":"<workspace id>","itemId":"<item id>"}}
+{"server_id":"microsoft/onelake","tool":"onelake_delete_directory","arguments":{"path":"Files/raw/2025","recursive":true},"context":{"workspaceId":"<workspace id>","itemId":"<item id>"}}
 ```
 
 - Ignored as a GUID and as an `itemName.itemType` name; the reply is still for `context.itemId`.
