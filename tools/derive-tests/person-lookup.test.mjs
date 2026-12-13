@@ -83,3 +83,23 @@ test("refuses a lookup source on a ruling that is not of kind person, or beside 
     assert.match(result.stdout + result.stderr, /person_lookup_ruling_invalid/);
   }
 });
+
+test("carries a from_match binding, and refuses one outside the records or match_on, or beside from", (t) => {
+  const matched = { input: "path_parameters:workspaceId", from_match: "response:value[].displayName", when_absent: "resolve-independently" };
+  const good = fixture({ change: (parts) => withLookup(parts, { source: { context: [matched] } }) });
+  t.after(good.remove);
+  const build = good.run("build");
+  assert.equal(build.status, 0, build.stdout + build.stderr);
+  assert.deepEqual(displayName(good).lookup.source.context, [matched]);
+  for (const [binding, code] of [
+    [{ ...matched, from_match: "response:value[].widgetKey" }, "context_from_match_missing"],
+    [{ ...matched, from_match: "response:value[].size" }, "context_from_match_not_matched"],
+    [{ ...matched, from: "path_parameters:workspaceId" }, "context_binding_invalid"],
+  ]) {
+    const corpus = fixture({ change: (parts) => withLookup(parts, { source: { context: [binding] } }) });
+    t.after(corpus.remove);
+    const result = corpus.run("build");
+    assert.equal(result.status, 1, `${code}: ${result.stdout}`);
+    assert.ok(failureOf(result, code), `${code}: ${result.stdout}`);
+  }
+});

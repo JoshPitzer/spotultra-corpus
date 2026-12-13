@@ -1137,6 +1137,11 @@
               "input": "query_parameters:catalog_name",
               "from": "body:target.oneLake.itemId",
               "when_absent": "branch-required"
+            },
+            {
+              "input": "query_parameters:schema_name",
+              "from_match": "response:tables[].schema_name",
+              "when_absent": "resolve-independently"
             }
           ],
           "identity_part": {
@@ -1147,7 +1152,7 @@
         }
       },
       "basis": "ruling:M-EXISTING-ONELAKE-TABLE-PATH",
-      "reason": "The value names an existing OneLake location that a shortcut points to: a folder or file under Files/, or a table under Tables/ (the spec copy's example is \"Tables/myTablesFolder/someTableSubFolder\"). No corpus operation lists Files locations, so the person states the value exactly and it is never composed or guessed. A table location can instead be looked up: the tables list of the target workspace and item (onelake/64, OneLakeDelta_ListTables) returns each table's storage_location, the table's OneLake URL https://onelake.dfs.fabric.microsoft.com/<workspace-id>/<item-id>/<path>, whose path after the workspace and item segments is the table's location in the item. Read-only live reads of onelake/64 on 2026-12-12 returned Tables/dbo/<table> after the item segment for a lakehouse with schemas, and Tables/<table> for a lakehouse without schemas, although onelake/64 reported schema_name dbo for both; a location composed from schema_name and name would therefore be wrong for a lakehouse without schemas, so the value sent is storage_location's path from its third segment on (identity_part, url_path_from 2, scheme https). onelake/64 is read with the item's id as catalog_name, the form ruling M-DELTA-CATALOG-ITEM-ID uses, which the same live reads answered with the same tables as the item's name with its type.",
+      "reason": "The value names an existing OneLake location that a shortcut points to: a folder or file under Files/, or a table under Tables/ (the spec copy's example is \"Tables/myTablesFolder/someTableSubFolder\"). No corpus operation lists Files locations, so the person states the value exactly and it is never composed or guessed. A table location can instead be looked up: the tables list of the target workspace and item (onelake/64, OneLakeDelta_ListTables) returns each table's storage_location, the table's OneLake URL https://onelake.dfs.fabric.microsoft.com/<workspace-id>/<item-id>/<path>, whose path after the workspace and item segments is the table's location in the item. Read-only live reads of onelake/64 on 2026-12-12 returned Tables/dbo/<table> after the item segment for a lakehouse with schemas, and Tables/<table> for a lakehouse without schemas, although onelake/64 reported schema_name dbo for both; a location composed from schema_name and name would therefore be wrong for a lakehouse without schemas, so the value sent is storage_location's path from its third segment on (identity_part, url_path_from 2, scheme https). onelake/64 is read with the item's id as catalog_name, the form ruling M-DELTA-CATALOG-ITEM-ID uses, which the same live reads answered with the same tables as the item's name with its type. onelake/64 also requires schema_name; where the person's match states the table's schema_name, the list is read in that schema, and otherwise schema_name is resolved on its own through the schemas list (onelake/62), which for an item without schemas holds the fixed dbo schema (onelake/64 evidence). No schema is assumed: a lakehouse with schemas may name its default schema otherwise.",
       "form": {
         "evidence": "For example: \"Tables/myTablesFolder/someTableSubFolder\"."
       }

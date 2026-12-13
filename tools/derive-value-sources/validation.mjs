@@ -337,7 +337,11 @@ function checkIdentity(corpus, key, record, document, manifest, problem) {
     if (!supplierInputs.has(binding.input)) problem(key, record.member, "context_supplier_input_missing", binding);
     if (binding.from !== undefined && !consumerInputs.has(binding.from)) problem(key, record.member, "context_consumer_input_missing", binding);
     if (binding.fallback !== undefined && !consumerInputs.has(binding.fallback)) problem(key, record.member, "context_fallback_missing", binding);
-    if ((binding.from === undefined) === (binding.value === undefined)) problem(key, record.member, "context_binding_invalid", binding);
+    if ([binding.from, binding.value, binding.from_match].filter((given) => given !== undefined).length !== 1) problem(key, record.member, "context_binding_invalid", binding);
+    if (binding.from_match !== undefined) {
+      if (!within(binding.from_match)) problem(key, record.member, "context_from_match_missing", binding.from_match);
+      else if (!(s.match_on ?? []).includes(binding.from_match)) problem(key, record.member, "context_from_match_not_matched", binding.from_match);
+    }
     const from = document.members.find((m) => m.member === binding.from);
     if (from && !from.required && !manifest.vocabularies.when_absent.includes(binding.when_absent)) {
       problem(key, record.member, "context_absence_unstated", binding);
