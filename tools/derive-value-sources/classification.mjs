@@ -47,7 +47,7 @@ export function fromRuling(row, context, input, options = {}) {
 }
 
 // The identity source a ruling names: an identity input's own source, or the optional lookup of a person input.
-function rulingSource(row, spec, context, input, options) {
+export function rulingSource(row, spec, context, input, options = {}) {
   const { corpus, indexes, inputs } = context;
   let supplier;
   let records;

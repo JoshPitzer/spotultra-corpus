@@ -22,6 +22,7 @@ export function consumingSources(documents) {
       for (const condition of list.conditions) {
         if (condition.resource?.operation) add(condition.resource, condition.resource.basis);
         for (const source of Object.values(condition.resource?.lookup?.sources ?? {})) add(source);
+        if (condition.lookup?.source) add(condition.lookup.source);
       }
     }
   }

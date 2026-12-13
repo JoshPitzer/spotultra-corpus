@@ -1,4 +1,5 @@
 import { publishedLabel, recordKind, rulingBasis } from "./published-labels.mjs";
+import { rulingSource } from "./classification.mjs";
 import { fromRuling, namedIdentity } from "./classification.mjs";
 import { conditionPaths, inputsOf, isAdminPath, leafOf, leafPaths, recordMember, segmentsOf } from "./contract.mjs";
 import { copy } from "./files.mjs";
@@ -115,6 +116,7 @@ export function listEntry(corpus, indexes, rulings, supplier, records, specs) {
     } else if (special?.compare === "value") {
       special.used += 1;
       condition = { member, compare: publishedLabel("compare", "value"), basis: rulingBasis(special.id), reason: special.reason };
+      if (special.lookup?.source) condition.lookup = { source: rulingSource(special, special.lookup.source, context, { member, leaf, name: entry.name, section: null }) };
     } else if (m.format === SWAGGER.uuidFormat || IDENTITY_NAME.test(leaf)) {
       if (entry.name === CONFIG.identity.canonical_member) continue;
       condition = { member, compare: publishedLabel("compare", "identity"), resource: conditionResource(context, records, entry) };

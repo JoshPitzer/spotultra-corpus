@@ -97,6 +97,7 @@ export function attachLists(corpus, indexes, rulings, documents, sourceSpecs) {
     for (const c of entry.conditions) {
       if (c.resource?.operation) want(c.resource.operation, c.resource.records);
       for (const source of Object.values(c.resource?.lookup?.sources ?? {})) want(source.operation, source.records);
+      if (c.lookup?.source) want(c.lookup.source.operation, c.lookup.source.records);
       if (c.child) want(c.child.operation, c.child.records);
     }
     document.lists = [...(document.lists ?? []), entry].sort((a, b) => (a.records < b.records ? -1 : a.records > b.records ? 1 : 0));

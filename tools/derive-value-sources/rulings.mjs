@@ -37,7 +37,8 @@ export function loadRulings(file, kinds) {
       if (row.lookup?.source === undefined) continue;
       const spec = row.lookup.source;
       const keys = Object.keys(row.lookup);
-      if (row.kind !== recordKind("record_person") || keys.length !== 1 || spec === null || typeof spec !== "object" || typeof spec.operation !== "string") fail("person_lookup_ruling_invalid", row.id);
+      const valueCondition = group === "condition_resources" && row.compare === "value";
+      if ((row.kind !== recordKind("record_person") && !valueCondition) || keys.length !== 1 || spec === null || typeof spec !== "object" || typeof spec.operation !== "string") fail("person_lookup_ruling_invalid", row.id);
     }
   }
   for (const row of rulings.resources ?? []) {

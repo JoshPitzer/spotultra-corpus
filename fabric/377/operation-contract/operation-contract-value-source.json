@@ -104,6 +104,56 @@
         {
           "member": "response:value[].target.oneLake.path",
           "compare": "value",
+          "basis": "ruling:CR-SHORTCUT-TARGET-TABLE-PATH",
+          "reason": "A shortcut's target.oneLake.path is compared as a value: the whole location the shortcut points to in its target item, under Files/ or Tables/. The person may state it exactly. Where the same set also names the target workspace and item, through the identity conditions on target.oneLake.workspaceId and target.oneLake.itemId, a table location may instead be named as a table of that item: the target item's tables list (onelake/64) gives it as storage_location's path after the workspace and item segments, as ruling M-EXISTING-ONELAKE-TABLE-PATH records from read-only live reads (Tables/<schema>/<table> with schemas, Tables/<table> without). The list is read with the item's id as catalog_name (ruling M-DELTA-CATALOG-ITEM-ID) and with the schema the person's match states, resolved through onelake/62 otherwise. Without those conditions the target item is unknown before the shortcuts are read, so no list can be named and the location is stated.",
+          "lookup": {
+            "source": {
+              "operation": "onelake/64",
+              "collection": "/delta/{workspace}/{item}/api/2.1/unity-catalog/tables",
+              "scope": "caller",
+              "records": "response:tables[]",
+              "identity": "response:tables[].name",
+              "name": "response:tables[].name",
+              "match_on": [
+                "response:tables[].name",
+                "response:tables[].catalog_name",
+                "response:tables[].schema_name",
+                "response:tables[].table_type",
+                "response:tables[].storage_location",
+                "response:tables[].owner",
+                "response:tables[].created_by",
+                "response:tables[].updated_by"
+              ],
+              "paging": {
+                "by": "first-page-only",
+                "next": "response:next_page_token"
+              },
+              "context": [
+                {
+                  "input": "path_parameters:workspace",
+                  "from_condition": "response:value[].target.oneLake.workspaceId"
+                },
+                {
+                  "input": "path_parameters:item",
+                  "from_condition": "response:value[].target.oneLake.itemId"
+                },
+                {
+                  "input": "query_parameters:catalog_name",
+                  "from_condition": "response:value[].target.oneLake.itemId"
+                },
+                {
+                  "input": "query_parameters:schema_name",
+                  "from_match": "response:tables[].schema_name",
+                  "when_absent": "resolve-independently"
+                }
+              ],
+              "identity_part": {
+                "member": "response:tables[].storage_location",
+                "url_path_from": 2,
+                "url_scheme": "https"
+              }
+            }
+          },
           "applied": "after-reading"
         },
         {

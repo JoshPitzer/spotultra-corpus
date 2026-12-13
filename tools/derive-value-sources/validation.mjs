@@ -53,6 +53,15 @@ export function check(corpus, rulings, documents, manifest) {
         if (c.compare === publishedLabel("compare", "identity") && !c.resource?.operation && !c.resource?.gap) problem(key, c.member, "condition_resource_missing", c.resource);
         if (c.resource?.lookup) checkLookup(corpus, documents, key, c.member, c.resource.lookup, recordMember(records, c.resource.lookup.by.slice(records.prefix.length)), problem);
         if (c.resource?.operation) checkMatchFilter(corpus, key, c.member, c.resource, problem);
+        if (c.lookup !== undefined) {
+          const looked = { member: c.member, basis: c.basis, source: c.lookup.source };
+          if (c.compare !== publishedLabel("compare", "value") || !c.lookup.source) problem(key, c.member, "condition_lookup_invalid");
+          else {
+            checkIdentity(corpus, key, looked, { members: [] }, manifest, problem, list.conditions);
+            if (!(documents.get(c.lookup.source.operation)?.lists ?? []).some((l) => l.records === c.lookup.source.records)) problem(key, c.member, "list_entry_missing", c.lookup.source.operation);
+            if (c.lookup.source.identity_part !== undefined) checkIdentityPart(corpus, key, c.member, c.lookup.source, problem);
+          }
+        }
         if (c.resource?.operation && !corpus.operations.has(c.resource.operation)) problem(key, c.member, "condition_resource_operation_missing");
         if (c.resource?.operation && corpus.operations.has(c.resource.operation) && !(documents.get(c.resource.operation)?.lists ?? []).some((l) => l.records === c.resource.records)) problem(key, c.member, "list_entry_missing", c.resource.operation);
         if (c.resource?.operation && corpus.operations.has(c.resource.operation)) {
@@ -225,6 +234,7 @@ function checkListNaming(corpus, documents, problem) {
     for (const list of document.lists ?? []) for (const c of list.conditions) {
       if (c.resource?.operation) compare(c.member, c.resource);
       for (const source of Object.values(c.resource?.lookup?.sources ?? {})) compare(c.member, source);
+      if (c.lookup?.source) compare(c.member, c.lookup.source);
     }
   }
 }
@@ -285,7 +295,7 @@ function checkLookup(corpus, documents, key, member, lookup, sibling, problem) {
   }
 }
 
-function checkIdentity(corpus, key, record, document, manifest, problem) {
+function checkIdentity(corpus, key, record, document, manifest, problem, conditions) {
   const s = record.source;
   const supplier = s && corpus.operations.get(s.operation);
   if (!supplier) return problem(key, record.member, "identity_supplier_missing");
@@ -339,7 +349,8 @@ function checkIdentity(corpus, key, record, document, manifest, problem) {
     if (binding.from !== undefined && !consumerInputs.has(binding.from)) problem(key, record.member, "context_consumer_input_missing", binding);
     if (binding.fallback !== undefined && !consumerInputs.has(binding.fallback)) problem(key, record.member, "context_fallback_missing", binding);
     if (binding.suffix !== undefined && (binding.from === undefined || typeof binding.suffix !== "string" || binding.suffix.length === 0)) problem(key, record.member, "context_suffix_invalid", binding);
-    if ([binding.from, binding.value, binding.from_match].filter((given) => given !== undefined).length !== 1) problem(key, record.member, "context_binding_invalid", binding);
+    if ([binding.from, binding.value, binding.from_match, binding.from_condition].filter((given) => given !== undefined).length !== 1) problem(key, record.member, "context_binding_invalid", binding);
+    if (binding.from_condition !== undefined && !conditions?.some((c) => c.member === binding.from_condition && c.compare === publishedLabel("compare", "identity"))) problem(key, record.member, "context_from_condition_invalid", binding.from_condition);
     if (binding.from_match !== undefined) {
       if (!within(binding.from_match)) problem(key, record.member, "context_from_match_missing", binding.from_match);
       else if (!(s.match_on ?? []).includes(binding.from_match)) problem(key, record.member, "context_from_match_not_matched", binding.from_match);
