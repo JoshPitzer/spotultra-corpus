@@ -18,6 +18,6 @@ Required: none, but send `query`.
 
 | Reply shows | Do |
 |---|---|
-| `structuredContent.results[]`: `title`, `content`, `contentUrl` | Answer from `content`; cite `contentUrl`. |
+| `results[]`: `title`, `content`, `contentUrl` | Answer from `content`; cite `contentUrl`. |
 | An excerpt that stops short of what you need | `microsoft_docs_fetch` with its `contentUrl`. |
 | `results: []` | Rephrase with product names and exact terms. |

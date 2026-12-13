@@ -33,7 +33,7 @@ Required: `userQuestion`; `context` with the data agent's `workspaceId` and `ite
 
 | Reply shows | Do |
 |---|---|
-| `content[0].text` and a `resource` `file:///<name>.csv` | The answer; the result rows are in `resource.text`. `structuredContent.deepLinkUrl` opens the response in Fabric. |
+| `content[0].text` and a `resource` `file:///<name>.csv` | The answer; the result rows are in `resource.text`. `deepLinkUrl` opens the response in Fabric. |
 | Text only, e.g. "I can't determine … from the available data" | The agent's data sources do not hold the answer: ask another agent or query the data directly. |
 | `context_required` | Add `context` with the data agent's `workspaceId` and `itemId`, in step 2 too. |
 | `tool_not_found` | The tool name is wrong: copy the `DataAgent_` name from `details.tools`. |

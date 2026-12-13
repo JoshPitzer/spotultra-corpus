@@ -17,5 +17,5 @@ Required: `query`.
 
 | Reply shows | Do |
 |---|---|
-| `structuredContent.results[]`: `description`, `codeSnippet`, `link`, `language` | Adapt `codeSnippet`; read its context with `microsoft_docs_fetch` on `link`. |
+| `results[]`: `description`, `codeSnippet`, `link`, `language` | Adapt `codeSnippet`; read its context with `microsoft_docs_fetch` on `link`. |
 | `An error occurred invoking 'microsoft_code_sample_search'.` | `query` was empty: send words. |
