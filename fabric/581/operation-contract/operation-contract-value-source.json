@@ -163,7 +163,40 @@
       "member": "body:creationPayload.oneLakeTables",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value",
+      "existing": "onelake-table-url",
+      "lookup": {
+        "source": {
+          "operation": "onelake/64",
+          "collection": "/delta/{workspace}/{item}/api/2.1/unity-catalog/tables",
+          "scope": "caller",
+          "records": "response:tables[]",
+          "identity": "response:tables[].storage_location",
+          "name": "response:tables[].name",
+          "match_on": [
+            "response:tables[].name",
+            "response:tables[].catalog_name",
+            "response:tables[].schema_name",
+            "response:tables[].table_type",
+            "response:tables[].storage_location",
+            "response:tables[].owner",
+            "response:tables[].created_by",
+            "response:tables[].updated_by"
+          ],
+          "paging": {
+            "by": "first-page-only",
+            "next": "response:next_page_token"
+          },
+          "context": [
+            {
+              "input": "query_parameters:schema_name",
+              "from_match": "response:tables[].schema_name",
+              "when_absent": "resolve-independently"
+            }
+          ]
+        }
+      },
+      "basis": "ruling:M-SEMANTIC-MODEL-ONELAKE-TABLES",
+      "reason": "Each value is the OneLake URL of an existing lakehouse table the new semantic model reads in Direct Lake mode. The spec copy gives two forms, https://onelake.dfs.fabric.microsoft.com/{workspaceId}/{dataItemId}/Tables/{tableName} for a table in the default dbo schema and .../Tables/{schemaName}/{tableName} for a custom schema. The person may state each URL exactly. A table may instead be named as a record of the tables list of its lakehouse (onelake/64), whose storage_location is that URL: read-only live reads on 2026-12-12 returned https://onelake.dfs.fabric.microsoft.com/<workspace-id>/<item-id>/Tables/<table> for a lakehouse without schemas, the documented dbo form, and .../Tables/dbo/<table> for a dbo table of a lakehouse with schemas. A test create on 2026-12-13, approved by the corpus owner in a tenant holding only synthetic data, sent that second form exactly as onelake/64 returned it; the model was created, and its definition (fabric/586) bound the table as entity <table> in schema dbo, so the form with the schema segment is accepted for a dbo table. The test model was then deleted. The value sent is therefore the selected record's storage_location as it is. The request does not name the lakehouse, so the list's workspace and item are resolved on their own; its schema_name is the one the person's match states, resolved through onelake/62 otherwise.",
       "form": {
         "evidence": "Each URL must follow one of two formats: `https://onelake.dfs.fabric.microsoft.com/{workspaceId}/{dataItemId}/Tables/{tableName}` for a table in the default `dbo` schema, or `https://onelake.dfs.fabric.microsoft.com/{workspaceId}/{dataItemId}/Tables/{schemaName}/{tableName}` for a table in an explicit custom schema."
       }

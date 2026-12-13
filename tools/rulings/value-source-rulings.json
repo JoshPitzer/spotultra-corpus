@@ -2785,6 +2785,29 @@
       "reason": "The value is the folder of the destination item in which the shortcut is created, written as a path from the item's root (the spec copy: \"the full path where the shortcut is created, including either \\\"Files\\\" or \\\"Tables\\\"\"). It is not an existing table, so the tables list (onelake/64) does not give it, and the schemas list (onelake/62) cannot tell the two table layouts apart: its records carry no location, and a lakehouse without schemas reports a fixed dbo schema (onelake/64 evidence). The read-only live reads recorded under M-EXISTING-ONELAKE-TABLE-PATH found a lakehouse's tables directly under Tables when it has no schemas and under Tables/<schema> when it has them, so a table shortcut placed beside the item's tables is created in Tables or in Tables/<schema>. The person tells the two apart from the destination lakehouse itself: its defaultSchema \"is returned only for schema enabled lakehouse\" (the Lakehouse spec copy, lakehouse.LakehouseProperties), so a lakehouse read that returns defaultSchema has schemas. Choosing between them is a condition on another read that no value-source shape expresses, so the person states the folder exactly."
     },
     {
+      "id": "M-SEMANTIC-MODEL-ONELAKE-TABLES",
+      "operation": "fabric/581",
+      "member": "body:creationPayload.oneLakeTables",
+      "kind": "person",
+      "existing": "onelake-table-url",
+      "lookup": {
+        "source": {
+          "operation": "onelake/64",
+          "records": "tables",
+          "identity": "storage_location",
+          "name": "name",
+          "context": [
+            {
+              "input": "query_parameters:schema_name",
+              "from_match": "response:tables[].schema_name",
+              "when_absent": "resolve-independently"
+            }
+          ]
+        }
+      },
+      "reason": "Each value is the OneLake URL of an existing lakehouse table the new semantic model reads in Direct Lake mode. The spec copy gives two forms, https://onelake.dfs.fabric.microsoft.com/{workspaceId}/{dataItemId}/Tables/{tableName} for a table in the default dbo schema and .../Tables/{schemaName}/{tableName} for a custom schema. The person may state each URL exactly. A table may instead be named as a record of the tables list of its lakehouse (onelake/64), whose storage_location is that URL: read-only live reads on 2026-12-12 returned https://onelake.dfs.fabric.microsoft.com/<workspace-id>/<item-id>/Tables/<table> for a lakehouse without schemas, the documented dbo form, and .../Tables/dbo/<table> for a dbo table of a lakehouse with schemas. A test create on 2026-12-13, approved by the corpus owner in a tenant holding only synthetic data, sent that second form exactly as onelake/64 returned it; the model was created, and its definition (fabric/586) bound the table as entity <table> in schema dbo, so the form with the schema segment is accepted for a dbo table. The test model was then deleted. The value sent is therefore the selected record's storage_location as it is. The request does not name the lakehouse, so the list's workspace and item are resolved on their own; its schema_name is the one the person's match states, resolved through onelake/62 otherwise."
+    },
+    {
       "id": "M-EXISTING-ONELAKE-TABLE-PATH",
       "operations": [
         "fabric/378",
