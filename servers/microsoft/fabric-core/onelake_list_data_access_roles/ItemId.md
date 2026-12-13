@@ -4,7 +4,7 @@ The lakehouse (GUID) whose roles to list.
 {"server_id":"microsoft/fabric-core","tool":"onelake_list_data_access_roles","arguments":{"WorkspaceId":"<workspace id>","ItemId":"<lakehouse id>"}}
 ```
 
-- Find it: by name, `spotultra/api-operations` `operation_plan` resolves it when the job goes on past the lookup; to look it up alone, `list_items` with the same `WorkspaceId` gives `value[].id`; `search_catalog` finds an item by name across workspaces.
+- Find it: by name, `spotultra/api-operations` `operation_plan` resolves it when the job goes on to a REST operation; otherwise, `list_items` with the same `WorkspaceId` gives `value[].id`; `search_catalog` finds an item by name across workspaces.
 
 Errors:
 - `UniversalSecurityFeatureDisabledForArtifactType` `Universal security feature is disabled for the artifact type 'Warehouse'.`

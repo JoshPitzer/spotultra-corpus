@@ -1,4 +1,4 @@
-Lists the items in one workspace: `id`, `type`, `displayName`, `description`, and `folderId` for items inside a folder. Use it when the items are the answer; when a named item feeds a further call, `spotultra/api-operations` `operation_plan` resolves the name; to search by name across workspaces use `search_catalog`.
+Lists the items in one workspace: `id`, `type`, `displayName`, `description`, and `folderId` for items inside a folder. Use it to find items in a known workspace; when a named item feeds a REST operation, `spotultra/api-operations` `operation_plan` resolves the name; to search by name across workspaces use `search_catalog`.
 
 Items include dependent children (e.g. the `SQLEndpoint` of each Lakehouse, the `KQLDatabase` of each Eventhouse).
 
