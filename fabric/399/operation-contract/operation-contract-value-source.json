@@ -628,7 +628,25 @@
         ]
       },
       "basis": "ruling:R-ITEM",
-      "reason": "A generic item id identifies a Fabric item of any type; the workspace's generic items collection lists every item. Type-specific collections (lakehouses, warehouses ...) list subsets and are not chosen for an untyped item id."
+      "reason": "A generic item id identifies a Fabric item of any type; the workspace's generic items collection lists every item. Type-specific collections (lakehouses, warehouses ...) list subsets and are not chosen for an untyped item id.",
+      "records": {
+        "requires": [
+          {
+            "member": "response:value[].type",
+            "values": [
+              "KQLDatabase",
+              "Lakehouse",
+              "MirroredAzureDatabricksCatalog",
+              "MirroredDatabase",
+              "SemanticModel",
+              "SQLDatabase",
+              "Warehouse"
+            ]
+          }
+        ],
+        "basis": "ruling:RR-FABRIC-399-SHORTCUT-TARGET-TYPES",
+        "reason": "The value is the OneLake item a shortcut points to. The spec copy describes it: \"The ID of the target in OneLake. The target can be an item of Lakehouse, KQLDatabase, or Warehouse.\" Microsoft's OneLake shortcuts page lists the internal items a shortcut may reference as KQL databases, lakehouses, mirrored Azure Databricks catalogs, mirrored databases, semantic models, SQL databases and warehouses (https://learn.microsoft.com/fabric/onelake/onelake-shortcuts#types-of-shortcuts, read on 2026-12-13). The records this input takes are items of those types, the two sources together, so no documented target is left out. The item list (fabric/343) also returns other types, among them a lakehouse's SQL analytics endpoint (SQLEndpoint) under the lakehouse's own name, which neither source gives as a target."
+      }
     },
     {
       "member": "body:target.oneLake.workspaceId",

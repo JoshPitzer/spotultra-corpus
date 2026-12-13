@@ -594,7 +594,30 @@
           }
         ]
       },
-      "basis": "rule:path-collection-list"
+      "basis": "rule:path-collection-list",
+      "records": {
+        "excludes": [
+          {
+            "member": "response:value[].type",
+            "values": [
+              "Dashboard",
+              "PaginatedReport",
+              "Report",
+              "SemanticModel",
+              "Plan",
+              "CustomStreamConnector",
+              "GraphQuerySet",
+              "Map",
+              "Notebook",
+              "UserDataFunction",
+              "DeploymentPlan",
+              "SQLEndpoint"
+            ]
+          }
+        ],
+        "basis": "ruling:RR-FABRIC-379-SHORTCUT-ITEM-TYPES",
+        "reason": "A shortcut lives in an item's Files or Tables folder. Live testing of creating one (fabric/378) answered 404 EntityNotFound, \"Item '<id>' is not found in workspace\", for both folders on the Power BI types (Dashboard, PaginatedReport, Report, SemanticModel); 400 BadRequest, \"Request not allowed for the folder 'Files' under '<type>' item as per the policy\", on Files for Plan, GraphQuerySet, Map, Notebook, UserDataFunction and DeploymentPlan, and \"PUT call is not allowed on Files path\" for CustomStreamConnector. Their Tables folder is refused too: 400 for Plan's Tables (\"PUT call is not allowed on Tables path\") and CustomStreamConnector's Tables (\"Request not allowed for the folder 'Tables' under '<type>' item as per the policy\"), and 400 OperationNotAllowedOnThePath, \"Request not allowed for the folder 'Tables' under '<type>' artifact as per the policy\", on OneLake's Tables path for the other five (see RR-ONELAKE-TABLES-64-ITEM-TYPES). No shortcut can exist on items of these types, so they are not records this operation takes. The item list (fabric/343) also returns a lakehouse's SQL analytics endpoint as an item of its own, of type SQLEndpoint and with the lakehouse's name, so a destination named as the lakehouse fits both. Microsoft's OneLake shortcuts page gives lakehouses and KQL databases as the items shortcuts are created in (https://learn.microsoft.com/fabric/onelake/onelake-shortcuts#where-can-i-create-shortcuts, read on 2026-12-13), and the endpoint is neither, so it is not a record this operation takes either. The item list (fabric/343) also returns a lakehouse's SQL analytics endpoint as an item of its own, of type SQLEndpoint and with the lakehouse's name, so a destination named as the lakehouse fits both. Microsoft's OneLake shortcuts page gives lakehouses and KQL databases as the items shortcuts are created in (https://learn.microsoft.com/fabric/onelake/onelake-shortcuts#where-can-i-create-shortcuts, read on 2026-12-13), and the endpoint is neither, so it is not a record this operation takes either."
+      }
     },
     {
       "member": "query_parameters:shortcutConflictPolicy",
@@ -1134,6 +1157,24 @@
       "many": {
         "element": "each createShortcutRequests[] element's target.oneLake.itemId",
         "fill": "either"
+      },
+      "records": {
+        "requires": [
+          {
+            "member": "response:value[].type",
+            "values": [
+              "KQLDatabase",
+              "Lakehouse",
+              "MirroredAzureDatabricksCatalog",
+              "MirroredDatabase",
+              "SemanticModel",
+              "SQLDatabase",
+              "Warehouse"
+            ]
+          }
+        ],
+        "basis": "ruling:RR-FABRIC-379-SHORTCUT-TARGET-TYPES",
+        "reason": "The value is the OneLake item a shortcut points to. The spec copy describes it: \"The ID of the target in OneLake. The target can be an item of Lakehouse, KQLDatabase, or Warehouse.\" Microsoft's OneLake shortcuts page lists the internal items a shortcut may reference as KQL databases, lakehouses, mirrored Azure Databricks catalogs, mirrored databases, semantic models, SQL databases and warehouses (https://learn.microsoft.com/fabric/onelake/onelake-shortcuts#types-of-shortcuts, read on 2026-12-13). The records this input takes are items of those types, the two sources together, so no documented target is left out. The item list (fabric/343) also returns other types, among them a lakehouse's SQL analytics endpoint (SQLEndpoint) under the lakehouse's own name, which neither source gives as a target."
       }
     },
     {
