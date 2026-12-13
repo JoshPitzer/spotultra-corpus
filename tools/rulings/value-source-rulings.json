@@ -667,12 +667,40 @@
       "collection": "api.onelake.fabric.microsoft.com|{workspaceGUID}/{itemGUID}/{itemRelativePath}",
       "parameter": "itemRelativePath",
       "kind": "person",
-      "reason": "The path names an existing OneLake file or directory. No corpus operation lists OneLake paths, so no list can confirm it; the person states the path exactly, and it is never composed or guessed.",
+      "lookup": {
+        "source": {
+          "operation": "onelake/72",
+          "records": "paths",
+          "identity": "name",
+          "name": "name",
+          "context": [
+            {
+              "input": "path_parameters:workspaceGUID",
+              "from": "path_parameters:workspaceGUID"
+            },
+            {
+              "input": "query_parameters:directory",
+              "from": "path_parameters:itemGUID",
+              "suffix": "/Files"
+            },
+            {
+              "input": "query_parameters:recursive",
+              "value": true
+            }
+          ],
+          "identity_part": {
+            "member": "response:paths[].name",
+            "path_from": 1
+          }
+        }
+      },
+      "reason": "The path names an existing OneLake file or directory, which the person may state exactly; it is never composed or guessed. Read-only live reads of onelake/72 (FileSystem_ListPaths) on 2026-12-13 returned, for directory <item-id>/Files, paths named <item-id>/Files/<path>: the item's id, then the path within the item, with no workspace and no item name; with recursive true every file and folder under Files was returned at any depth, in one page of 1297 paths. A directory naming the item by its name was refused with 400 FriendlyNameSupportDisabled, so the item is given by its id. Reading the item's root recursively also walks every table's _delta_log under Tables, so the read is scoped to Files. onelake/72's path ends in the workspace, its file system, which is the record the listed paths are read inside (resource filesystem), not one record read by its id. A file or folder under Files can therefore be looked up in that list and sent as its name from the second segment on (identity_part path_from 1), which is the path within the item; a location under Tables is not listed this way and stays stated.",
       "existing": "onelake-path",
       "form": {
         "named": "onelake-item-path",
         "evidence": "The remaining relative path within that item; content is addressed beneath a Fabric-managed folder's subtree (e.g. .../Files/..., .../Tables/...) or within a user-created folder."
-      }
+      },
+      "enclosing_record": true
     },
     {
       "id": "C-DELTA-WORKSPACE",
@@ -2859,17 +2887,54 @@
       "reason": "A Fabric item member of a data access role names the item that grants the access by its path, <workspace id>/<item id> (the spec copy: \"The path to Fabric item having the specified item access\", with a pattern of two GUIDs joined by a slash). fabric/355's evidence records that the service refuses a member path naming any other item than the request's own, with 400 RequestBodyValidationFailed, \"invalid fabricItemPermission sourcePath\" \"different from the artifact in the request\". The only value accepted is therefore the request's own workspaceId and itemId joined by '/'. fabric/356 writes the roles of the same item through the same path and the same member schema; its own evidence records no separate behaviour, and the same value is taken."
     },
     {
+      "id": "M-LOAD-TABLE-FILE-PATH",
+      "operations": [
+        "fabric/424",
+        "fabric/426"
+      ],
+      "member": "body:relativePath",
+      "kind": "person",
+      "existing": "onelake-path",
+      "lookup": {
+        "source": {
+          "operation": "onelake/72",
+          "records": "paths",
+          "identity": "name",
+          "name": "name",
+          "context": [
+            {
+              "input": "path_parameters:workspaceGUID",
+              "from": "path_parameters:workspaceId"
+            },
+            {
+              "input": "query_parameters:directory",
+              "from": "path_parameters:lakehouseId",
+              "suffix": "/Files"
+            },
+            {
+              "input": "query_parameters:recursive",
+              "value": true
+            }
+          ],
+          "identity_part": {
+            "member": "response:paths[].name",
+            "path_from": 1
+          }
+        }
+      },
+      "reason": "The value is the location of the data file or folder to load, relative to the lakehouse in the request path: the spec copy's relativePath pattern begins with Files, and pathType says whether it is a file or a folder. The person may state it exactly; it is never composed or guessed. Read-only live reads of onelake/72 (FileSystem_ListPaths) on 2026-12-13 returned, for directory <item-id>/Files, paths named <item-id>/Files/<path>: the item's id, then the path within the item, with no workspace and no item name; with recursive true every file and folder under Files was returned at any depth, in one page of 1297 paths. A directory naming the item by its name was refused with 400 FriendlyNameSupportDisabled, so the item is given by its id. Reading the item's root recursively also walks every table's _delta_log under Tables, so the read is scoped to Files. onelake/72's path ends in the workspace, its file system, which is the record the listed paths are read inside (resource filesystem), not one record read by its id. A file or folder under Files can therefore be looked up in that list and sent as its name from the second segment on (identity_part path_from 1), which is the path within the item; a location under Tables is not listed this way and stays stated.",
+      "enclosing_record": true
+    },
+    {
       "id": "M-EXISTING-ONELAKE-PATH",
       "operations": [
         "fabric/360",
         "fabric/377",
-        "fabric/424",
-        "fabric/426",
         "fabric/355",
         "fabric/356",
         "fabric/610"
       ],
-      "member_pattern": "^(body:(paths|relativePath|(value\\[\\]\\.)?decisionRules\\[\\]\\.constraints\\.(columns|rows)\\[\\]\\.tablePath|executionData\\.(executableFile|additionalLibraryUris))|query_parameters:parentPath)$",
+      "member_pattern": "^(body:(paths|(value\\[\\]\\.)?decisionRules\\[\\]\\.constraints\\.(columns|rows)\\[\\]\\.tablePath|executionData\\.(executableFile|additionalLibraryUris))|query_parameters:parentPath)$",
       "kind": "person",
       "existing": "onelake-path",
       "reason": "The value names an existing OneLake file, folder or table location. No corpus operation lists OneLake files or folders; where one of these inputs takes a table location (fabric/355, fabric/356, fabric/360), the form it needs has not been shown to match what the tables list (onelake/64) gives. No list can confirm the value; the person states it exactly, and it is never composed or guessed."
@@ -7032,6 +7097,14 @@
       "key": null,
       "name": "name",
       "reason": "A table of a lakehouse, read through the OneLake Delta catalog. Unknown: name changes when a table is renamed, and table_id may be null and is not shown to survive a rename. Settles it: renaming a lakehouse table and reading the list again, showing whether table_id is present and unchanged."
+    },
+    {
+      "id": "L-ONELAKE-72-PATHS",
+      "operation": "onelake/72",
+      "records": "response:paths[]",
+      "key": null,
+      "name": "name",
+      "reason": "A file or folder of a OneLake item, named by its path from the item's id. Unknown: a path changes when a file or folder is renamed or moved, and the record holds no other identifier. Settles it: renaming a file and reading the list again, showing whether any member is unchanged."
     },
     {
       "id": "L-ONELAKE-68-IDENTIFIERS",

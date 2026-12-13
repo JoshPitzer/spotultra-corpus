@@ -338,6 +338,7 @@ function checkIdentity(corpus, key, record, document, manifest, problem) {
     if (!supplierInputs.has(binding.input)) problem(key, record.member, "context_supplier_input_missing", binding);
     if (binding.from !== undefined && !consumerInputs.has(binding.from)) problem(key, record.member, "context_consumer_input_missing", binding);
     if (binding.fallback !== undefined && !consumerInputs.has(binding.fallback)) problem(key, record.member, "context_fallback_missing", binding);
+    if (binding.suffix !== undefined && (binding.from === undefined || typeof binding.suffix !== "string" || binding.suffix.length === 0)) problem(key, record.member, "context_suffix_invalid", binding);
     if ([binding.from, binding.value, binding.from_match].filter((given) => given !== undefined).length !== 1) problem(key, record.member, "context_binding_invalid", binding);
     if (binding.from_match !== undefined) {
       if (!within(binding.from_match)) problem(key, record.member, "context_from_match_missing", binding.from_match);
@@ -497,8 +498,11 @@ function checkIdentityPart(corpus, key, member, source, problem) {
   const records = supplier && recordsFromPath(supplier.contract, source.records);
   const named = typeof part?.member === "string" && records && part.member.startsWith(records.prefix) ? recordMember(records, part.member.slice(records.prefix.length)) : undefined;
   if (named?.type !== "string") problem(key, member, "identity_part_member_missing", part?.member);
-  if (!Number.isSafeInteger(part?.url_path_from) || part.url_path_from < 1) problem(key, member, "identity_part_index_invalid", part?.url_path_from);
-  if (typeof part?.url_scheme !== "string" || !/^[a-z][a-z0-9+.-]*$/.test(part.url_scheme)) problem(key, member, "identity_part_scheme_invalid", part?.url_scheme);
+  const plain = part?.path_from !== undefined;
+  if (plain === (part?.url_path_from !== undefined || part?.url_scheme !== undefined)) return problem(key, member, "identity_part_form_invalid", part);
+  const index = plain ? part.path_from : part.url_path_from;
+  if (!Number.isSafeInteger(index) || index < 1) problem(key, member, "identity_part_index_invalid", index);
+  if (!plain && (typeof part.url_scheme !== "string" || !/^[a-z][a-z0-9+.-]*$/.test(part.url_scheme))) problem(key, member, "identity_part_scheme_invalid", part.url_scheme);
   if (source.composed !== undefined) problem(key, member, "identity_part_with_composed");
 }
 

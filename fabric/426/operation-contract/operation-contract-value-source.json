@@ -116,8 +116,51 @@
       "required": true,
       "kind": "person",
       "existing": "onelake-path",
-      "basis": "ruling:M-EXISTING-ONELAKE-PATH",
-      "reason": "The value names an existing OneLake file, folder or table location. No corpus operation lists OneLake files or folders; where one of these inputs takes a table location (fabric/355, fabric/356, fabric/360), the form it needs has not been shown to match what the tables list (onelake/64) gives. No list can confirm the value; the person states it exactly, and it is never composed or guessed."
+      "lookup": {
+        "source": {
+          "operation": "onelake/72",
+          "collection": "/{workspaceGUID}",
+          "scope": "caller",
+          "records": "response:paths[]",
+          "identity": "response:paths[].name",
+          "name": "response:paths[].name",
+          "match_on": [
+            "response:paths[].name",
+            "response:paths[].lastModified",
+            "response:paths[].owner",
+            "response:paths[].group",
+            "response:paths[].permissions",
+            "response:paths[].EncryptionScope",
+            "response:paths[].creationTime",
+            "response:paths[].expiryTime",
+            "response:paths[].EncryptionContext"
+          ],
+          "paging": {
+            "by": "none"
+          },
+          "context": [
+            {
+              "input": "path_parameters:workspaceGUID",
+              "from": "path_parameters:workspaceId"
+            },
+            {
+              "input": "query_parameters:directory",
+              "from": "path_parameters:lakehouseId",
+              "suffix": "/Files"
+            },
+            {
+              "input": "query_parameters:recursive",
+              "value": true
+            }
+          ],
+          "identity_part": {
+            "member": "response:paths[].name",
+            "path_from": 1
+          }
+        }
+      },
+      "basis": "ruling:M-LOAD-TABLE-FILE-PATH",
+      "reason": "The value is the location of the data file or folder to load, relative to the lakehouse in the request path: the spec copy's relativePath pattern begins with Files, and pathType says whether it is a file or a folder. The person may state it exactly; it is never composed or guessed. Read-only live reads of onelake/72 (FileSystem_ListPaths) on 2026-12-13 returned, for directory <item-id>/Files, paths named <item-id>/Files/<path>: the item's id, then the path within the item, with no workspace and no item name; with recursive true every file and folder under Files was returned at any depth, in one page of 1297 paths. A directory naming the item by its name was refused with 400 FriendlyNameSupportDisabled, so the item is given by its id. Reading the item's root recursively also walks every table's _delta_log under Tables, so the read is scoped to Files. onelake/72's path ends in the workspace, its file system, which is the record the listed paths are read inside (resource filesystem), not one record read by its id. A file or folder under Files can therefore be looked up in that list and sent as its name from the second segment on (identity_part path_from 1), which is the path within the item; a location under Tables is not listed this way and stays stated."
     },
     {
       "member": "body:pathType",

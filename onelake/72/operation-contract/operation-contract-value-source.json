@@ -3,6 +3,102 @@
   "plane": "OneLake",
   "spotultra_id": "72",
   "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:paths[]",
+      "scope": "caller",
+      "paging": {
+        "by": "none"
+      },
+      "show": [
+        "response:paths[].name"
+      ],
+      "conditions": [
+        {
+          "member": "response:paths[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:paths[].isDirectory",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:paths[].lastModified",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:paths[].contentLength",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:paths[].owner",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:paths[].group",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:paths[].permissions",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:paths[].EncryptionScope",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:paths[].creationTime",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:paths[].expiryTime",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:paths[].EncryptionContext",
+          "compare": "value",
+          "applied": "after-reading"
+        }
+      ],
+      "reach": [
+        {
+          "input": "query_parameters:recursive",
+          "default": true,
+          "default_basis": "prose",
+          "whole_list": "Leave recursive and rootFolderId unset: the default true, with the workspace as root, lists every record in the workspace including nested folders.",
+          "evidence": "Required",
+          "basis": "ruling:LR-RECURSIVE"
+        }
+      ],
+      "key": null,
+      "name": "response:paths[].name",
+      "match_on": [
+        "response:paths[].name",
+        "response:paths[].lastModified",
+        "response:paths[].owner",
+        "response:paths[].group",
+        "response:paths[].permissions",
+        "response:paths[].EncryptionScope",
+        "response:paths[].creationTime",
+        "response:paths[].expiryTime",
+        "response:paths[].EncryptionContext"
+      ]
+    }
+  ],
   "members": [
     {
       "member": "path_parameters:workspaceGUID",

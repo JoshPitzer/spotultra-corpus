@@ -103,3 +103,28 @@ test("carries a from_match binding, and refuses one outside the records or match
     assert.ok(failureOf(result, code), `${code}: ${result.stdout}`);
   }
 });
+
+test("carries a plain-path identity_part and a context suffix, and refuses mixed forms or a suffix without from", (t) => {
+  const plain = { member: "response:value[].displayName", path_from: 1 };
+  const suffixed = { input: "path_parameters:workspaceId", from: "path_parameters:workspaceId", suffix: "/Files" };
+  const good = fixture({ change: (parts) => withLookup(parts, { source: { identity_part: plain, context: [suffixed] } }) });
+  t.after(good.remove);
+  const build = good.run("build");
+  assert.equal(build.status, 0, build.stdout + build.stderr);
+  assert.deepEqual(displayName(good).lookup.source.identity_part, plain);
+  assert.deepEqual(displayName(good).lookup.source.context, [suffixed]);
+  const check = good.run("check");
+  assert.equal(check.status, 0, check.stdout + check.stderr);
+  for (const [source, code] of [
+    [{ identity_part: { ...plain, url_scheme: "https" } }, "identity_part_form_invalid"],
+    [{ identity_part: { member: plain.member } }, "identity_part_form_invalid"],
+    [{ identity_part: { ...plain, path_from: 0 } }, "identity_part_index_invalid"],
+    [{ context: [{ input: "path_parameters:workspaceId", value: "x", suffix: "/Files" }] }, "context_suffix_invalid"],
+  ]) {
+    const corpus = fixture({ change: (parts) => withLookup(parts, { source }) });
+    t.after(corpus.remove);
+    const result = corpus.run("build");
+    assert.equal(result.status, 1, `${code}: ${result.stdout}`);
+    assert.ok(failureOf(result, code), `${code}: ${result.stdout}`);
+  }
+});
