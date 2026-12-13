@@ -18,7 +18,7 @@ Required: none.
 
 | Reply shows | Do |
 |---|---|
-| `structuredContent.values[]` with `name`, `backingTable`, `keyProperties`, `properties[]` (`name`, `dataType`, `backingConfiguration.valueColumn` `{table,column}`) | Ask about the data with `ask_ontology`, using these names. |
+| `values[]` with `name`, `backingTable`, `keyProperties`, `properties[]` (`name`, `dataType`, `backingConfiguration.valueColumn` `{table,column}`) | Ask about the data with `ask_ontology`, using these names. |
 | `values: []` | The ontology has no entities, or none has that name. |
 | `upstream_protocol_error` -32601 "The requested resource could not be found" (`EntityNotFound`) | `context.itemId` is not an item in that workspace: use the Ontology item's id. |
 | `upstream_http_error` 500, -32603 "The server was unable to complete your request due to an internal error" | `context.itemId` is another item type (e.g. a Lakehouse): use an Ontology item id. |

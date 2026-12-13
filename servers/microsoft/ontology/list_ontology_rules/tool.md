@@ -18,7 +18,7 @@ Required: none.
 
 | Reply shows | Do |
 |---|---|
-| `structuredContent.values[]` with `name`, `statement`, `referencedEntities[]` (`entity`, `propertyScope`, `properties`), `referencedRelationships[]` | Done. Questions that depend on a rule: `ask_ontology`. |
+| `values[]` with `name`, `statement`, `referencedEntities[]` (`entity`, `propertyScope`, `properties`), `referencedRelationships[]` | Done. Questions that depend on a rule: `ask_ontology`. |
 | `values: []` | No rules, or none references those entities. |
 | `upstream_protocol_error` -32601 "The requested resource could not be found" (`EntityNotFound`) | `context.itemId` is not an item in that workspace: use the Ontology item's id. |
 | `upstream_http_error` 500, -32603 "The server was unable to complete your request due to an internal error" | `context.itemId` is another item type (e.g. a Lakehouse): use an Ontology item id. |
