@@ -9,12 +9,9 @@ host: api.onelake.fabric.microsoft.com
 is_write: true
 document: use-cases
 ---
+
 # OneLake 26 — PageBlob_CopyIncremental
 
-## 1. Incremental Copy Blob through a Storage-compatible client
+## 1. Recognising a retired operation
 
-A person or tool already using Azure Storage Explorer, the ADLS Gen2 SDK, or a compatible open-source library against OneLake needs the identical wire operation: PUT `/{workspaceGUID}/{itemGUID}/{itemRelativePath}` on `api.onelake.fabric.microsoft.com`. This admission captures that exact published Microsoft interface into the corpus so the same request can be constructed and verified here.
-
-## 2. Automating incremental copy blob for a Fabric data item
-
-An integration working directly against a Fabric lakehouse or warehouse's OneLake surface needs to incremental copy blob without going through a Fabric-specific control-plane API, because this is a file/table data-plane operation Fabric's own item APIs do not substitute for.
+Retired: OneLake rejects this operation, although Azure Storage still publishes it, and no operation replaces it. OneLake offers no operation that does this; the behaviour is not available on OneLake.
