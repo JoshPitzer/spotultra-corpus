@@ -47,7 +47,7 @@ not required and no credential value is synthesized.
 
 ## Response contract — gateway and cloud usage settings
 
-The spec copy declares `gatewayId` on the base `connections.Connection`, so the response contract declares `gatewayId` for every connectivity type rather than only in the gateway branches; for a cloud connection it holds the virtual gateway's ID. The `ShareableCloud` branch adds `allowConnectionUsageInGateway` and `allowUsageInUserControlledCode`, and the `PersonalCloud` branch adds `allowConnectionUsageInGateway`, as `connections.ShareableCloudConnection` and `connections.PersonalCloudConnection` declare. None of the three is always present.
+The spec copy declares `gatewayId` on the base `connections.Connection`, so the response contract declares `gatewayId` for every connectivity type rather than only in the gateway branches; for a cloud connection it holds the virtual gateway's ID. Both cloud branches accept the optional Boolean flags `allowConnectionUsageInGateway` and `allowUsageInUserControlledCode`. A live Fabric list response included `allowUsageInUserControlledCode` set to false on `PersonalCloud` records. The spec copy reflects this observed response shape.
 
 ## Upstream change
 

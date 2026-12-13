@@ -18,7 +18,7 @@ A builder is setting up a new semantic model and needs to know which connections
 
 ## 2. Auditing which connections you can currently reach
 
-Someone wants a quick inventory of the connections they personally have access to, across cloud, on-premises gateway, and virtual network gateway connectivity types, to understand what data sources are already wired up under their account. For cloud connections the list also shows whether each one may be used through a data gateway and, for shareable cloud connections, by notebooks and other items that run user-controlled code.
+Someone wants a quick inventory of the connections they personally have access to, across cloud, on-premises gateway, and virtual network gateway connectivity types, to understand what data sources are already wired up under their account. For cloud connections the list also shows whether each one may be used through a data gateway and by notebooks and other items that run user-controlled code.
 
 ## 3. Finding a connection's ID before managing it
 
