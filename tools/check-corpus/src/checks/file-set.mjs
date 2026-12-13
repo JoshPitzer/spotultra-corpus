@@ -16,6 +16,17 @@ function contentFailures(corpus) {
     .map(({ item, type }) => diagnostic("content_missing", item, { type }));
 }
 
+function withSearchLabels(corpus, folder, comparison) {
+  const { folder: labels, label_file: labelFile, index } = corpus.config.operation.search_labels;
+  const label = new RegExp(labelFile, "u");
+  const unexpected = comparison.unexpected.flatMap((entry) => {
+    if (entry === `${folder}/${index}` && corpus.tree.typeOf(entry) === "file") return [];
+    if (entry !== `${folder}/${labels}` || corpus.tree.typeOf(entry) !== "directory") return [entry];
+    return corpus.tree.childrenOf(entry).filter((child) => child.type !== "file" || !label.test(child.name)).map((child) => child.path);
+  });
+  return { ...comparison, unexpected };
+}
+
 const folderFailures = (comparison, missingCode, unexpectedCode) => [
   ...comparison.missing.map((file) => failure(missingCode, file, say("file_missing"))),
   ...comparison.unexpected.map((entry) => failure(unexpectedCode, entry, say("unexpected_entry"))),
@@ -35,8 +46,8 @@ function planeFailures(corpus) {
   const retired = retiredOperations(corpus);
   const contents = corpus.operations.flatMap((operation) =>
     retired.has(operation.folder)
-      ? retiredFailures(compareFolder(tree, operation.folder, retiredFiles, absent.filter((file) => tree.typeOf(`${operation.folder}/${file}`) !== undefined)), operation.folder, absent)
-      : folderFailures(compareFolder(tree, operation.folder, files), "operation_file_missing", "operation_entry_unexpected"),
+      ? retiredFailures(withSearchLabels(corpus, operation.folder, compareFolder(tree, operation.folder, retiredFiles, absent.filter((file) => tree.typeOf(`${operation.folder}/${file}`) !== undefined))), operation.folder, absent)
+      : folderFailures(withSearchLabels(corpus, operation.folder, compareFolder(tree, operation.folder, files)), "operation_file_missing", "operation_entry_unexpected"),
   );
   return [...strays, ...contents];
 }

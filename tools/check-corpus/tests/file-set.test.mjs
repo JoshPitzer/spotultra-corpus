@@ -44,6 +44,31 @@ describe("file-set check", () => {
     ]);
   });
 
+  it("passes when an operation holds search labels and their index", () => {
+    const failures = checkFixture("file-set", (root) => {
+      writeFile(root, "fabric/1/dimensions/01.json", "{}");
+      writeFile(root, "fabric/1/dimensions/02.json", "{}");
+      writeFile(root, "fabric/1/index-dimensions.json", "{}");
+      writeFile(root, "power-bi/1/index-dimensions.json", "{}");
+    });
+    assert.deepEqual(failures, []);
+  });
+
+  it("reports anything in the labels folder other than numbered label files, and a misnamed index", () => {
+    const failures = checkFixture("file-set", (root) => {
+      writeFile(root, "fabric/1/dimensions/01.json", "{}");
+      writeFile(root, "fabric/1/dimensions/notes.md", "x");
+      writeFile(root, "fabric/1/dimensions/synonyms/resources.json", "[]");
+      writeFile(root, "fabric/1/index-dimension.json", "{}");
+    });
+    assert.deepEqual(codesOf(failures), ["operation_entry_unexpected", "operation_entry_unexpected", "operation_entry_unexpected"]);
+    assert.deepEqual(failures.map((failure) => failure.file).sort(), [
+      "fabric/1/dimensions/notes.md",
+      "fabric/1/dimensions/synonyms",
+      "fabric/1/index-dimension.json",
+    ]);
+  });
+
   it("reports symlinked entries as unexpected and the files they replace as missing", () => {
     const failures = checkFixture("file-set", (root) => {
       removePath(root, "fabric/1/evidence.md");
