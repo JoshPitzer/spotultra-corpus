@@ -35,6 +35,13 @@ Let a plan name OneLake tables, files and folders, and the lakehouses that hold 
   - Direct Lake models: fabric/581 `creationPayload.oneLakeTables` may name tables of onelake/64, sent as their `storage_location` (M-SEMANTIC-MODEL-ONELAKE-TABLES).
   - Server notes: `microsoft/fabric-core` routes a name lookup to `operation_plan` only when it feeds a REST operation. `microsoft/onelake` routes named shortcuts, OneLake settings and data access roles there. `microsoft/data-agent` finds the agent's tool name from the `tool_not_found` refusal.
 
+Also matched the server notes and the CLI's connection guidance to the current Spotultra MCP tools (6 files, 0 operations). `spotultra_call` now returns the upstream's own content blocks, and adds an upstream `structuredContent` as one more text block of its JSON, so five notes name the reply fields at the top level. The CLI's connection guidance no longer names the removed `spotultra_instructions`. The CLI needs its `release-corpus.json` pin moved to this commit before its next release.
+
+- **Shape changes**: None.
+- **Value changes**:
+  - Server notes: `microsoft/data-agent` `DataAgent_{agent_name}` reads `deepLinkUrl`, `microsoft/learn` `microsoft_docs_search` and `microsoft_code_sample_search` read `results[]`, and `microsoft/ontology` `list_ontology_entities` and `list_ontology_rules` read `values[]`, each without the `structuredContent.` prefix. An MCP that still wraps replies in `{"kind":"tool_result", …, "result":{…}}` keeps those fields under `structuredContent`.
+  - `cli/capabilities/sources/connect.yaml` `more`: a credential that is the user's own sign-in is set with power-bi/127 (Gateways_UpdateDatasource), found with `spotultra_search` (`"mode":"operations"`) or `operation_search`.
+
 ## 2026-12-12
 
 Brought Fabric in line with `microsoft/fabric-rest-api-specs` `f9be01fe` (2026-12-08) and OneLake in line with the operations OneLake serves, as checked by live calls on 2026-12-12 and 2026-12-13. Added 72 operations (69 Fabric, 3 OneLake), retired 15 OneLake operations, deprecated 7 Fabric operations, and changed the contracts, cards or value sources of 138 others; 1,278 files, among them `index.json`, `routing-index.json`, 56 new enums and the value-source and job-tracking rulings. `index.json` `count` goes from 1224 to 1296. `update-operations` now routes Fabric operations that share a path by their fixed query values, and `upstream-refresh` reads Power BI Learn pages in Learn's current Markdown and reports reviewed exclusions apart from new operations.
