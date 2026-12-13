@@ -59,6 +59,7 @@ export function check(corpus, rulings, documents, manifest) {
           if (c.compare !== publishedLabel("compare", "value") || !c.lookup.source) problem(key, c.member, "condition_lookup_invalid");
           else {
             checkIdentity(corpus, key, looked, { members: [] }, manifest, problem, list.conditions);
+            checkSearchEach(documents, key, c.member, c.lookup.source, problem);
             if (!(documents.get(c.lookup.source.operation)?.lists ?? []).some((l) => l.records === c.lookup.source.records)) problem(key, c.member, "list_entry_missing", c.lookup.source.operation);
             if (c.lookup.source.identity_part !== undefined) checkIdentityPart(corpus, key, c.member, c.lookup.source, problem);
           }
@@ -154,6 +155,7 @@ export function check(corpus, rulings, documents, manifest) {
       }
       if (record.kind === recordKind("record_identity")) {
         checkIdentity(corpus, key, record, document, manifest, problem);
+        checkSearchEach(documents, key, record.member, record.source, problem);
         const input = inputs[index];
         if ((input?.descriptor.type === "array" || input?.array) && !(record.many?.element && record.many?.fill)) {
           problem(key, record.member, "many_without_element_source");
@@ -180,6 +182,7 @@ export function check(corpus, rulings, documents, manifest) {
         for (const source of sources) {
           const looked = { member: record.member, basis: record.basis, source };
           checkIdentity(corpus, key, looked, document, manifest, problem);
+          checkSearchEach(documents, key, record.member, source, problem);
           if (!(documents.get(source.operation)?.lists ?? []).some((l) => l.records === source.records)) problem(key, record.member, "list_entry_missing");
           if (source.composed !== undefined) checkComposed(corpus, key, looked, manifest, problem);
           if (source.identity_part !== undefined) checkIdentityPart(corpus, key, record.member, source, problem);
@@ -367,6 +370,17 @@ function checkIdentity(corpus, key, record, document, manifest, problem, conditi
   }
 }
 
+// search-each stands only on a from_match binding, and only where the supplier's input it binds has an
+// identity source of its own: that list is read and the source is read once for each of its records.
+function checkSearchEach(documents, key, member, source, problem) {
+  const label = publishedLabel("when_absent", "search-each");
+  for (const binding of source?.context ?? []) {
+    if (binding.when_absent !== label) continue;
+    const supplied = documents.get(source.operation)?.members.find((m) => m.member === binding.input);
+    if (binding.from_match === undefined || supplied?.kind !== recordKind("record_identity")) problem(key, member, "when_absent_search_each_invalid", binding);
+  }
+}
+
 function checkProducerContext(producer, op, document, key, record, manifest, problem) {
   const producerInputs = new Set(inputsOf(producer.contract).map((i) => i.member));
   const consumerInputs = consumerInputsOf(document);
@@ -535,6 +549,7 @@ function checkPersonDefault(corpus, documents, key, record, document, inputs, ma
   const d = record.default;
   const source = d.record.source;
   checkIdentity(corpus, key, { member: record.member, basis: record.basis, source }, document, manifest, problem);
+  checkSearchEach(documents, key, record.member, source, problem);
   if (!(documents.get(source.operation)?.lists ?? []).some((l) => l.records === source.records)) problem(key, record.member, "list_entry_missing");
   if (source.composed !== undefined || source.identity_part !== undefined || source.match !== undefined) problem(key, record.member, "person_default_record_invalid");
   const from = inputs.find((input) => input.member === d.record.identity_from);

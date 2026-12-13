@@ -150,3 +150,21 @@ test("carries an any_of lookup, and refuses one with a single source or two of t
   assert.equal(refused.status, 1, refused.stdout);
   assert.ok(failureOf(refused, "lookup_any_of_invalid"), refused.stdout);
 });
+
+test("carries a search-each from_match binding, and refuses search-each without from_match", (t) => {
+  const searched = { input: "path_parameters:workspaceId", from_match: "response:value[].displayName", when_absent: "search-each" };
+  const good = fixture({ change: (parts) => withLookup(parts, { source: { context: [searched] } }) });
+  t.after(good.remove);
+  const build = good.run("build");
+  assert.equal(build.status, 0, build.stdout + build.stderr);
+  assert.deepEqual(displayName(good).lookup.source.context, [searched]);
+  const check = good.run("check");
+  assert.equal(check.status, 0, check.stdout + check.stderr);
+  const rules = JSON.parse(readFileSync(good.file("value-source-rules.json"), "utf8"));
+  assert.ok(rules.context.some((line) => line.includes("search-each, only on a from_match binding")));
+  const plain = fixture({ change: (parts) => withLookup(parts, { source: { context: [{ input: "path_parameters:workspaceId", from: "path_parameters:workspaceId", when_absent: "search-each" }] } }) });
+  t.after(plain.remove);
+  const refused = plain.run("build");
+  assert.equal(refused.status, 1, refused.stdout);
+  assert.ok(failureOf(refused, "when_absent_search_each_invalid"), refused.stdout);
+});
