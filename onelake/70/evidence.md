@@ -29,6 +29,7 @@ Microsoft's own pinned OneLake table-API documentation (Fabric docs commit 11756
 - If the data item type doesn't support schemas (e.g. a non-schema-enabled Fabric lakehouse), a fixed default namespace named `dbo` is returned in place of real schemas (iceberg-table-apis-overview.html).
 - Requires a prefix returned by Get configuration; namespace hierarchy is flattened and parent is unsupported.
 - This operation reads only. Since the fabric-docs update of 2026-11-12 (commit 3ae7afc7), the Iceberg endpoint also creates, commits and drops tables and vends storage credentials: onelake/76, 77, 78 and 79.
+- Namespace create and drop are unsupported on the OneLake Iceberg endpoint: the overview at fabric-docs commit `ac13761e` (2026-12-11), section 'Current limitations, considerations', limits support to the operations it lists, which do not include them, although the Iceberg REST Catalog standard defines them and OneLake's configuration answer lists them among its endpoints (observed 2026-12-12).
 
 ## Application-owned decisions
 

@@ -24,7 +24,7 @@ This beta contract is part of a Beta release provided for evaluation and develop
 
 ## What it returns or changes
 
-The response is `200 OK` with an `EnvironmentProperties` object containing `publishDetails`: the publish `state` (`Waiting`, `Running`, `Cancelling`, `Cancelled`, `Failed`, or `Success`), `targetVersion`, `startTime`, and per-component publish status for `sparkLibraries` and `sparkSettings`. Unlike the Release contract, this beta contract's documented response set has no `202 Accepted` option, so it always completes synchronously. This operation changes tenant state: it applies the environment's staged definition changes to its live configuration.
+The response is `200 OK` with an `EnvironmentProperties` object containing `publishDetails`: the publish `state` (`Waiting`, `Running`, `Cancelling`, `Cancelled`, `Failed`, or `Success`), `targetVersion`, `startTime`, and per-component publish status for `sparkLibraries` and `sparkSettings`. Unlike the Release contract, this beta contract's documented response set has no `202 Accepted` option, but the `200` only confirms that the publish was submitted: the publish goes on running after the answer, which usually says `Running`. Its end is read from the environment get (fabric/246), whose `properties.publishDetails` reports the environment's latest publish; that report belongs to this request while its `targetVersion` is the one this answer gave, and the publish has ended once it says `Success`, `Failed` or `Cancelled`. This operation changes tenant state: it applies the environment's staged definition changes to its live configuration.
 
 ## Who can call it and at what scope
 

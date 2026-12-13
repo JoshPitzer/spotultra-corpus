@@ -18,7 +18,7 @@ POST `/v1/workspaces/{workspaceId}/environments/{environmentId}/staging/publish?
 
 ## What it does
 
-This operation triggers a publish of one specific environment's staged, pending changes (its staged Spark libraries and Spark settings) so they become the environment's live configuration. It is the release (GA) version of the publish operation, called by setting the required `beta` query parameter to `false`. The publish runs as a long-running operation: it can complete synchronously or continue in the background, in which case the caller polls the returned operation location until it finishes.
+This operation triggers a publish of one specific environment's staged, pending changes (its staged Spark libraries and Spark settings) so they become the environment's live configuration. It is the release (GA) version of the publish operation, called by setting the required `beta` query parameter to `false`. The publish runs as a long-running operation: it can complete synchronously or continue in the background, in which case the caller polls the returned operation location until it finishes. That operation has no result to fetch: once it reports `Succeeded`, the published state is read from the environment itself (fabric/246, `properties.publishDetails`).
 
 This is documented as a release version of a formerly-beta API contract, and that prior beta contract is due to be deprecated on March 31, 2027; the note explicitly requires callers to pass `beta=false` when using this release contract.
 

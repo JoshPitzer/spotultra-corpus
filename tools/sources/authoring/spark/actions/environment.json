@@ -733,7 +733,46 @@
         "x-spotultra-plane": "Fabric",
         "x-spotultra-host": "api.fabric.microsoft.com",
         "x-spotultra-base-path": "/v1",
-        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/environments/{environmentId}/staging/publish?beta=true"
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/environments/{environmentId}/staging/publish?beta=true",
+        "x-spotultra-tracking": {
+          "200": {
+            "kind": "accepted_with_reconciliation_read",
+            "read": {
+              "plane": "Fabric",
+              "spotultra_id": "246",
+              "bindings": [
+                {
+                  "from": "path:workspaceId",
+                  "to": "path:workspaceId"
+                },
+                {
+                  "from": "path:environmentId",
+                  "to": "path:environmentId"
+                }
+              ],
+              "completion": {
+                "path": "response:properties.publishDetails.state",
+                "pending_values": [
+                  "Waiting",
+                  "Running",
+                  "Cancelling"
+                ],
+                "succeeded_values": [
+                  "Success"
+                ],
+                "failed_values": [
+                  "Failed",
+                  "Cancelled"
+                ]
+              },
+              "initial": "response:publishDetails.state",
+              "match": {
+                "from": "response:publishDetails.targetVersion",
+                "to": "response:properties.publishDetails.targetVersion"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/workspaces/{workspaceId}/environments/{environmentId}/staging/cancelPublish": {

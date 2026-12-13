@@ -22,7 +22,7 @@ This operation changes which model version is assigned as an ML Model's single d
 
 ## What it returns or changes
 
-This is a write operation: it changes the stored `defaultVersionName` and/or `defaultVersionAssignmentBehavior` on the ML Model's endpoint configuration, which in turn determines which version activates to serve default scoring traffic. The response is the updated `MLModelEndpoint` object, including the refreshed `defaultVersionInfo` for the newly assigned version — its activation `status`, `inputSignature`/`outputSignature`, `scaleRule`, and `failureDetails` if activation of the new default fails.
+This is a write operation: it changes the stored `defaultVersionName` and/or `defaultVersionAssignmentBehavior` on the ML Model's endpoint configuration, which determines which version answers default scoring traffic. It does not activate or deactivate any version: a version made the default keeps the activation state it had, and activating it is a separate request (fabric/486). The response is the updated `MLModelEndpoint` object, including the `defaultVersionInfo` of the newly assigned version — its current activation `status` (for example `Deactivated`, or `Activating` when an activation of that version is already under way), `inputSignature`/`outputSignature`, `scaleRule`, and `failureDetails` if that version's activation failed.
 
 ## Who can call it and at what scope
 

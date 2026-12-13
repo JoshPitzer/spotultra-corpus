@@ -18,12 +18,14 @@ test("the committed corpus is in step: every rule is valid, written into its spe
   const outcome = check(corpus());
   assert.deepEqual(outcome.problems, []);
   assert.deepEqual(outcome.review, []);
-  assert.equal(outcome.tracked.length, 17);
+  assert.equal(outcome.tracked.length, 19);
   assert.deepEqual(build(corpus(), () => assert.fail("a build of the committed corpus writes nothing")).written, []);
 });
 
 test("every answer under a review exception is listed as unresolved, and nothing else is", () => {
+  assert.deepEqual(check(corpus()).unresolved, []);
   const loaded = corpus();
+  loaded.rulings.exceptions.find((exception) => exception.id === "JX-ML-DEFAULT-VERSION").disposition = settings.unresolvedDispositions[0];
   const reviewed = loaded.rulings.exceptions.filter((exception) => settings.unresolvedDispositions.includes(exception.disposition)).flatMap((exception) => exception.answers);
   const { unresolved } = check(loaded);
   assert.equal(unresolved.length, reviewed.length);
@@ -40,7 +42,7 @@ test("an activation state such as Activating or Deactivating is a signal: withou
 test("the command line exits 0 on the committed corpus and 2 on an unknown mode", () => {
   const passed = spawnSync(process.execPath, [cli, settings.cli.modes.check], { encoding: "utf8" });
   assert.equal(passed.status, 0, passed.stderr);
-  assert.equal(JSON.parse(passed.stdout).tracked, 17);
+  assert.equal(JSON.parse(passed.stdout).tracked, 19);
   const refused = spawnSync(process.execPath, [cli, "unknown"], { encoding: "utf8" });
   assert.equal(refused.status, 2);
   assert.equal(refused.stderr.trim(), settings.cli.usage);
