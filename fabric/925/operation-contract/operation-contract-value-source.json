@@ -394,52 +394,9 @@
     {
       "member": "body:reference.identifiers.itemId",
       "required": false,
-      "kind": "identity",
-      "source": {
-        "operation": "fabric/343",
-        "collection": "/v1/workspaces/{workspaceId}/items",
-        "scope": "caller",
-        "records": "response:value[]",
-        "identity": "response:value[].id",
-        "name": "response:value[].displayName",
-        "match_on": [
-          "response:value[].displayName"
-        ],
-        "paging": {
-          "by": "continuation",
-          "uri": "response:continuationUri",
-          "token": "response:continuationToken",
-          "token_query_parameter": "continuationToken"
-        },
-        "select_by": [
-          {
-            "member": "response:value[].type",
-            "enum_ref": 8,
-            "filter": "query_parameters:type"
-          }
-        ],
-        "context": [
-          {
-            "input": "path_parameters:workspaceId",
-            "from": "body:reference.identifiers.workspaceId",
-            "when_absent": "branch-required"
-          }
-        ],
-        "handed_over_by": [
-          {
-            "operation": "fabric/344",
-            "returns": "response:id",
-            "unbound": [
-              {
-                "input": "path_parameters:workspaceId",
-                "why": "not-in-path"
-              }
-            ]
-          }
-        ]
-      },
-      "basis": "ruling:R-ITEM",
-      "reason": "A generic item id identifies a Fabric item of any type; the workspace's generic items collection lists every item. Type-specific collections (lakehouses, warehouses ...) list subsets and are not chosen for an untyped item id."
+      "kind": "person",
+      "basis": "ruling:M-PLAYBOOK-CONTEXT-REFERENCE-ITEM",
+      "reason": "One body member serves several reference kinds with different meanings (the Playbook spec copy): for a Report, SemanticModel, DataAgent or Ontology reference it is a Fabric item id ('The item ID.', playbook.FabricItemIdentifiers); for a Mail reference it is 'The opaque, case-sensitive Microsoft Graph message ID.' (playbook.MailIdentifiers); for a File reference it is 'The Microsoft Graph drive item ID.' (playbook.FileIdentifiers). A single source would point Mail and File references at the Fabric items list (fabric/343), which never holds those ids, and the derivation cannot give one member a source per itemType. The person states the id of the item the reference names, in the form its itemType takes."
     },
     {
       "member": "body:reference.identifiers.fileExtension",
