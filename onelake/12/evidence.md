@@ -49,3 +49,7 @@ Called on 2026-12-12 with a user token for the Storage audience and `x-ms-versio
 - With the same `Start` and `Expiry` two days ahead, it answered `400`: the JSON body's error code was `BadRequest` with the message "User Delegation Key expiry can not be greater than 60 minutes", and the `x-ms-error-code` header was `InternalError`.
 
 Whether OneLake measures the 60 minutes from `Start` or from the time of the request was not tested. The request ids are kept with the audit records outside this repository; the corpus holds no GUIDs.
+
+## Live action validation
+
+Fresh isolated OneLake validation rejected fractional seconds in Start and Expiry and accepted whole-second values. Both inputs therefore retain date-time validation and additionally exclude fractional seconds. The returned Value is a signing credential and is marked sensitive.

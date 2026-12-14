@@ -1,0 +1,57 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import { generateContract } from "../lib/contract/generate.mjs";
+import { loadConfig, repositoryRoot } from "../lib/config.mjs";
+import { findOperation } from "../lib/spec/authoring.mjs";
+const root = process.env.SPOTULTRA_CORPUS_TEST_ROOT ?? repositoryRoot;
+const read = name => JSON.parse(readFileSync(path.join(root, name), "utf8"));
+const config = loadConfig();
+const index = read("index.json");
+function contract(id) {
+  const document = read(index.ids.onelake[id].path);
+  const found = findOperation(document, "OneLake", id, config.authoring.operationKeys);
+  return generateContract({ definitions: document.definitions ?? {}, operation: found.operation, method: found.method, plane: "OneLake", id, executionIdentity: "either", rules: config.contract });
+}
+test("delegation key input precision excludes fractional Start and Expiry and protects the signing value", () => {
+  const c = contract("12");
+  for (const name of ["Start", "Expiry"]) {
+    const member = c.body.members.find(m => m.name === name);
+    assert.equal(member.format, "date-time");
+    const pattern = new RegExp(member.pattern);
+    assert.equal(pattern.test("2026-01-01T12:34:56Z"), true);
+    for (const fraction of ["000", "123", "1234567"]) assert.equal(pattern.test(`2026-01-01T12:34:56.${fraction}Z`), false);
+  }
+  assert.deepEqual(c.response.variants[0].members.find(m => m.name === "Value").sensitivity, { kind: "credential", when: "always" });
+});
+test("DFS reads declare both complete and partial binary results", () => {
+  const c = contract("43");
+  for (const status of [200, 206]) {
+    const variant = c.response.variants.find(v => v.status === status);
+    assert.equal(variant.root.type, "binary");
+    assert.equal(variant.lifecycle.kind, "terminal");
+  }
+});
+for (const id of ["49", "50", "51"]) test(`action ${id} has an empty response and its own request shape`, () => {
+  const c = contract(id);
+  const variant = c.response.variants.find(v => v.status === (id === "49" ? 202 : 200));
+  assert.ok(variant);
+  assert.equal(variant.root, undefined);
+  assert.equal(variant.members, undefined);
+  if (id === "49") {
+    assert.equal(c.body.root.type, "binary");
+    assert.equal(c.body.required, true);
+    assert.equal(variant.lifecycle.kind, "accepted_untrackable");
+  } else assert.equal(c.body, undefined);
+});
+for (const id of ["52", "54", "55", "56"]) test(`lease action ${id} requires the service-enforced handle`, () => {
+  assert.equal(contract(id).header_parameters.members.find(m => m.name === "x-ms-lease-id").required, true);
+});
+test("lease break declares 202 without asserting completed lease state", () => {
+  const c = contract("53");
+  const accepted = c.response.variants.find(v => v.status === 202);
+  assert.equal(accepted.lifecycle.kind, "accepted_untrackable");
+  assert.equal(accepted.root, undefined);
+  assert.equal(c.header_parameters.members.find(m => m.name === "x-ms-lease-id").required, false);
+});

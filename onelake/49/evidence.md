@@ -35,3 +35,7 @@ Selected by exact method and operationId from the pinned generated Storage file.
 - Every parameter Microsoft's pinned OneLake API parity page states OneLake ignores (ownership, permission, and customer-provided-encryption controls, and access tier except onelake/41's fixed exception) is removed from this operation's captured request members.
 - `x-ms-version` carries a required source `x-spotultra-fixed-value` of `2026-06-06`; the application inserts and verifies this value and it is never an agent input.
 - The binary request root is preserved exactly as Microsoft publishes it; no inline byte limit or current runtime callability is claimed.
+
+## Live action validation
+
+A fresh synthetic append returned 202 with Content-Length 0. Append retains its binary request, has no response entity, and does not return recursive ACL counters. Acceptance alone does not establish committed file contents; flush is a separate action.

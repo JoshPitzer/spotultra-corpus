@@ -35,3 +35,7 @@ Both a storage-dfs and a storage-blob authority claim resolve to this one wire i
 - Every parameter Microsoft's pinned OneLake API parity page states OneLake ignores (ownership, permission, and customer-provided-encryption controls, and access tier except onelake/41's fixed exception) is removed from this operation's captured request members.
 - `x-ms-version` carries a required source `x-spotultra-fixed-value` of `2026-06-06`; the application inserts and verifies this value and it is never an agent input.
 - Response carries `private_artifact_output` (maximum_bytes 1073741824, allowed media type `application/octet-stream`); this is an application ceiling, not a Microsoft maximum.
+
+## Live action validation
+
+A fresh range read returned 206 and one byte; the same synthetic file without Range returned 200 and its complete contents. Both success statuses use the binary response shape.
