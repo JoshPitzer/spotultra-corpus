@@ -24,7 +24,7 @@ The caller supplies the fields they want to change; the operation renames the re
 
 ## What it returns or changes
 
-The response is the updated restore point's full properties: its id, displayName, description, creationMode, and creationDetails. Tenant state that changes is limited to the restore point's `displayName` (up to 128 characters) and `description` (up to 512 characters) — the restore point's id, its creation mode (UserDefined or SystemCreated), and its creation details (when and by whom it was created) are not altered by this operation.
+The immediate response identifies the updated restore point but can contain partial metadata: displayName and creationDetails may be null, and creationMode may be absent. Read the restore point by id for its full current properties. Tenant state that changes is limited to the restore point's `displayName` (up to 128 characters) and `description` (up to 512 characters) — the restore point's id, its creation mode (UserDefined or SystemCreated), and its creation details (when and by whom it was created) are not altered by this operation.
 
 ## Who can call it and at what scope
 

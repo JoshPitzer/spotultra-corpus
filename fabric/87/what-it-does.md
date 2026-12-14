@@ -24,7 +24,7 @@ Because processing a batch may take time, the operation runs as a long-running o
 
 ## What it returns or changes
 
-This is a write operation: for each item in the request it deletes that item's organization sharing link of the specified type. The 200 response returns, for every submitted item, its id, type, and a per-item status — `Succeeded` (all sharing links of that type were removed) or `NotFound` (the item id, label, or type wasn't found) — plus the `sharingLinkType` that was processed. Up to 500 Fabric items can be included per request.
+This is a write operation: for each item in the request it deletes that item's organization sharing link of the specified type. The 200 response carries `itemRemoveSharingLinksStatus`, containing each submitted item’s id, type, and per-item status — `Succeeded` (all sharing links of that type were removed) or `NotFound` (the item id, label, or type wasn't found) — plus the `sharingLinkType` that was processed. Up to 500 Fabric items can be included per request.
 
 ## Who can call it and at what scope
 

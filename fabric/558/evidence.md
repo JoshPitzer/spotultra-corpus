@@ -34,3 +34,7 @@ Request body: four required members — `clusterUrl` (the URL of the cluster the
 Response (NlToKqlResponse): kqlQuery (the generated KQL query) and error (an error message if generation failed).
 Sample: a request whose required `naturalLanguage` string describes the desired query gets a 200 response whose `kqlQuery` string holds the generated KQL query.
 Error responses: 429 Too Many Requests returns an ErrorResponse with a Retry-After header; other status codes return an ErrorResponse, including common error codes OperationNotSupportedForItem (operation not supported for the requested item) and CorruptedPayload (the provided payload is corrupted).
+
+## Maintained eligibility and requirements
+
+The maintained billing identity rule requires Eventhouse, KQLDashboard or KQLQueryset records, and holder lists are limited to those eligible item families.

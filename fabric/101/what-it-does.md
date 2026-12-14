@@ -24,7 +24,7 @@ The caller can optionally filter the returned catalog by assignment status: all 
 
 ## What it returns or changes
 
-Each returned workload entry carries its identifier, display name, and publisher, plus three flags/counts that summarize — but do not enumerate — its assignment footprint: whether it is assignable at all (`isAssignable`), whether it is assigned to the tenant scope (`isAssignedToTenant`), and how many capacities and how many workspaces it is assigned to (`assignedCapacitiesCount`, `assignedWorkspacesCount`). The optional `assignmentStatus` query parameter (`Any`, `Assigned`, or `Unassigned`) narrows the catalog to workloads matching that assignment state; the optional `continuationToken` parameter fetches the next page of results. Nothing in the tenant is changed by this call.
+Each returned workload entry carries its identifier, display name, and publisher, plus three flags/counts that summarize — but do not enumerate — its assignment footprint: whether it is assignable at all (`isAssignable`), whether it is assigned to the tenant scope (`assignedToTenant`), and how many capacities and how many workspaces it is assigned to (`assignedCapacitiesCount`, `assignedWorkspacesCount`). The optional `assignmentStatus` query parameter (`Any`, `Assigned`, or `Unassigned`) narrows the catalog to workloads matching that assignment state; the optional `continuationToken` parameter fetches the next page of results. Nothing in the tenant is changed by this call.
 
 ## Who can call it and at what scope
 

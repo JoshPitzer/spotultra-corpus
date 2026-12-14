@@ -30,3 +30,7 @@ Interface: `PATCH https://api.powerbi.com/v1.0/myorg/datasets/{datasetId}`.
 Request body (`UpdateDatasetRequest`) accepts exactly two optional fields: `queryScaleOutSettings` (`autoSyncReadOnlyReplicas`, `maxReadOnlyReplicas`) and `targetStorageMode` (the dataset storage mode, e.g. `PremiumFiles` for large-dataset storage or `Abf` for small-dataset storage). No other fields — including the dataset's name, description, or schema — are part of this request body.
 Response: 200 OK with no documented response body.
 Examples shown: changing the optional string `targetStorageMode` to `PremiumFiles` (large-dataset storage), changing it to `Abf` (small-dataset storage), and updating `queryScaleOutSettings` (`autoSyncReadOnlyReplicas` boolean, `maxReadOnlyReplicas` integer from -1 to 64).
+
+## Observed write scope
+
+An independent actual request through this individual route succeeded against an accessible named-workspace resource, with separate group ownership checks and a fresh state readback. The scope guidance reflects that write-specific evidence. It does not infer write access from related GET behavior or establish arbitrary workspace access.

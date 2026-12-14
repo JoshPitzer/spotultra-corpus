@@ -16,7 +16,7 @@ document: disambiguation
 
 ### PowerBI 187 — Datasets_GetTablesInGroup
 
-This is the identical get-tables capability, but scoped to a dataset inside a specific named group/workspace addressed by a `groupId` path segment, rather than the caller's own My Workspace.
+This is the identical get-tables capability, but scoped to a dataset inside a specific named group/workspace addressed by a `groupId` path segment, using an explicit workspace ID.
 
 Choose PowerBI 187 when: the dataset whose tables you need lives in a specific named workspace (group), not the caller's My Workspace.
 Choose this operation when: the dataset is in the caller's own My Workspace and no workspace ID needs to be supplied.

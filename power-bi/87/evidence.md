@@ -32,3 +32,7 @@ URI Parameters: `dashboardId` (path, required, string uuid) — "The dashboard I
 Interface: `GET https://api.powerbi.com/v1.0/myorg/dashboards/{dashboardId}/tiles/{tileId}`
 Responses: 200 OK returns a `Tile` object.
 Sample request: `GET https://api.powerbi.com/v1.0/myorg/dashboards/{dashboardId}/tiles/{tileId}` returns a 200 response with a single tile object.
+
+## Observed route scope
+
+Independent live verification compared this individual route with named-workspace inventory and its group-scoped read for the same resource. The individual request succeeded for the verified named-workspace resource. The source summary describes My Workspace; the scope guidance records the observed additional acceptance without asserting arbitrary cross-workspace access. The successful response contract is unchanged.

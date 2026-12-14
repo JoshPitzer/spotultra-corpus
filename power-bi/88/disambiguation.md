@@ -44,7 +44,4 @@ Choose this operation when: you want to clone a tile whose source dashboard is i
 
 ### PowerBI 147 — Dashboards_CloneTileInGroup
 
-Distinguishing rule: My-workspace-versus-workspace source — this sibling clones a tile whose source dashboard is in a specific named workspace (group) rather than the caller's own My workspace.
-
-Choose PowerBI 147 when: the tile you're cloning lives on a dashboard in a shared workspace rather than your personal My workspace.
-Choose this operation when: the tile you're cloning lives on a dashboard in your own My workspace.
+This sibling addresses the resource in an explicit named workspace using `groupId`. The individual route omits that parameter and also accepted an independently verified actual write on an accessible named-workspace resource. Choose PowerBI 147 when the request should name the workspace explicitly; all resource permissions still apply.

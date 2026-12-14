@@ -24,8 +24,8 @@ document: evidence
 Required Scope: "Dataset.ReadWrite.All or Dataset.Read.All" (`paths["/v1.0/myorg/datasets/{datasetId}/tables"]["get"].description`)
 Limitations: "This API call only supports **push datasets**. For a complete list of limitations, see Push datasets limitations." (`paths["/v1.0/myorg/datasets/{datasetId}/tables"]["get"].description`)
 `datasetId` (path, required, string): "The dataset ID" (`paths["/v1.0/myorg/datasets/{datasetId}/tables"]["get"].parameters[0].description`).
-`Tables` fields: `@odata.context` (OData context), `value` (array of `Table`, "The Power BI tables" (`definitions["Tables"].properties.value.description`)).
-`Table` fields: `name` (required, pattern-constrained string), `columns` (required, array of `Column`), `rows` (array of `Row`), `measures` (array of `Measure`), `isHidden` (boolean, "Optional. Whether this dataset table is hidden." (`definitions["Table"].properties.isHidden.description`)), `description` (string), `source` (array of `ASMashupExpression`).
+`Tables` fields: `@odata.context` (OData context), `value` (array of `TableResponse`, "The Power BI tables" (`definitions["Tables"].properties.value.description`)).
+`TableResponse` fields: `name` (required, pattern-constrained string), `columns` (optional, array of `Column`), `rows` (array of `Row`), `measures` (array of `Measure`), `isHidden` (boolean, "Optional. Whether this dataset table is hidden." (`definitions["Table"].properties.isHidden.description`)), `description` (string), `source` (array of `ASMashupExpression`).
 `Column` fields: `name` (required), `dataType` (required), `formatString`, `sortByColumn`, `dataCategory`, `isHidden` ("The default is `false`." (`definitions["Column"].properties.isHidden.description`)), `summarizeBy`.
 `Measure` fields: `name` (required), `expression` (required, "A valid DAX expression" (`definitions["Measure"].properties.expression.description`)), `formatString`, `description`, `isHidden`.
 
@@ -33,3 +33,7 @@ Limitations: "This API call only supports **push datasets**. For a complete list
 
 Interface: `GET https://api.powerbi.com/v1.0/myorg/datasets/{datasetId}/tables`.
 Responses: 200 OK returns a `Tables` object.
+
+## Response schema correction
+
+The source record uses `definitions.TableResponse` for successful table reads and updates. Its `required` list contains only `name`; request bodies continue to use `definitions.Table`, which requires both `name` and `columns`. Independent live verification found successful responses with a table name and source array but no columns.

@@ -32,4 +32,6 @@ The effect is scoped to the caller's targeted destination within the eventstream
 
 ## Limitations
 
+CustomEndpoint destinations are not supported by this action. Select an eligible destination from the eventstream topology; readiness conflicts are separate from destination-type eligibility.
+
 None stated beyond the standard Fabric REST API rate limit: exceeding the service's rate limit returns a 429 response with a `Retry-After` header indicating how long to wait before retrying. This operation controls only the one destination named in the request — it does not pause the eventstream's other destinations, its sources, or the eventstream as a whole.

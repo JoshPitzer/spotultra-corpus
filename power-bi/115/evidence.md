@@ -31,3 +31,7 @@ Interface: `PUT https://api.powerbi.com/v1.0/myorg/datasets/{datasetId}/tables/{
 Request body — `Table` object: `columns` (required, array of `Column`), `name` (required, pattern-constrained string), `description`, `isHidden`, `measures` (array of `Measure`), `rows` (array of `Row`), `source` (array of `ASMashupExpression`).
 Responses: 200 OK returns a `Table` object.
 Sample request: `PUT /v1.0/myorg/datasets/{datasetId}/tables/{tableName}` with a `Table` body carrying the required `name` (string) and `columns` (array of objects with required `name` and `dataType` strings), including an added column entry, returning 200 with a `Table` object showing its `name` (string, always present).
+
+## Response schema correction
+
+The source record uses `definitions.TableResponse` for successful table reads and updates. Its `required` list contains only `name`; request bodies continue to use `definitions.Table`, which requires both `name` and `columns`. Independent live verification found successful responses with a table name and source array but no columns.

@@ -133,7 +133,7 @@
           "200": {
             "description": "OK",
             "schema": {
-              "$ref": "#/definitions/Table"
+              "$ref": "#/definitions/TableResponse"
             }
           }
         },
@@ -195,7 +195,7 @@
           "200": {
             "description": "OK",
             "schema": {
-              "$ref": "#/definitions/Table"
+              "$ref": "#/definitions/TableResponse"
             }
           }
         },
@@ -422,7 +422,7 @@
           "type": "array",
           "description": "The Power BI tables",
           "items": {
-            "$ref": "#/definitions/Table"
+            "$ref": "#/definitions/TableResponse"
           }
         }
       }
@@ -574,6 +574,55 @@
           "description": "An array of data rows pushed to a dataset table. Each element is a collection of properties represented using key-value format.",
           "items": {
             "type": "object"
+          }
+        }
+      }
+    },
+    "TableResponse": {
+      "required": [
+        "name"
+      ],
+      "description": "A table response. The service may omit column definitions even when the request requires them.",
+      "properties": {
+        "name": {
+          "pattern": "^[\\x09\\x0A\\x0D\\x20\\x23\\x2D\\x30-\\x39\\x40-\\x5A\\x5E-\\x5F\\x61-\\x7A\\x7E-\\uD7FF\\uE000-\\uFFFD\\u10000-\\u10FFFF]{1,100}$",
+          "type": "string",
+          "description": "The table name"
+        },
+        "columns": {
+          "type": "array",
+          "description": "The column schema for this table",
+          "items": {
+            "$ref": "#/definitions/Column"
+          }
+        },
+        "rows": {
+          "type": "array",
+          "description": "The data rows within this table",
+          "items": {
+            "$ref": "#/definitions/Row"
+          }
+        },
+        "measures": {
+          "type": "array",
+          "description": "The measures within this table",
+          "items": {
+            "$ref": "#/definitions/Measure"
+          }
+        },
+        "isHidden": {
+          "type": "boolean",
+          "description": "Optional. Whether this dataset table is hidden."
+        },
+        "description": {
+          "type": "string",
+          "description": "The table description"
+        },
+        "source": {
+          "type": "array",
+          "description": "The table source",
+          "items": {
+            "$ref": "#/definitions/ASMashupExpression"
           }
         }
       }

@@ -44,3 +44,7 @@ requires an access token; with a token but no `username` it refuses the export a
 data only when `username` is left out (with it the service answers 400); on an Eventhouse it
 renders only through the Kusto connector. A Power BI report export can report `Succeeded` while
 its pages show a data error.
+
+## Observed individual write scope
+
+An independent registered SpotUltra producer POST created a new PDF export for a separately cloned report in a named test workspace. The group get established the report identity and synthetic model binding. The producer reached Succeeded and returned an explicit file-result handoff; the exact returned status and file reads succeeded, with a locally validated PDF signature and matching tool-exposed digest. The observed final HTTP status was 200; the initial producer status and headers were not separately exposed. The source description refers to My Workspace; scope guidance records this observed additional acceptance with caller-access and fixture limits.

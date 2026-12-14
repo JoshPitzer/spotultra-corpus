@@ -16,10 +16,8 @@ document: disambiguation
 
 ### PowerBI 202 — Reports_CloneReportInGroup
 
-This clones the identical way, but the source report lives in a specific named group workspace rather than the caller's own My workspace, and the path includes a `groupId`. It also supports service principal profile calls, which this My-workspace variant's documentation doesn't mention.
+This sibling addresses the resource in an explicit named workspace using `groupId`. The individual route omits that parameter and also accepted an independently verified actual write on an accessible named-workspace resource. Choose PowerBI 202 when the request should name the workspace explicitly; all resource permissions still apply.
 
-Choose PowerBI 202 when: the source report lives in a specific named group workspace.
-Choose this operation when: the source report lives in your own My workspace.
 
 ### PowerBI 203 — Reports_BindToGatewayInGroup
 

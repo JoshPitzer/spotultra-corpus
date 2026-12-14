@@ -29,3 +29,7 @@ Interface: `DELETE https://api.powerbi.com/v1.0/myorg/datasets/{datasetId}/refre
 URI parameters: `datasetId` (path, required, string, uuid) — the dataset ID; `refreshId` (path, required, string, uuid) — the refresh ID.
 Response: 200 OK, no response body.
 No `Permissions` or `Limitations` section is stated on this page (unlike the group-scoped variant, which notes it can be called by a service principal profile).
+
+## Observed write scope
+
+An independent actual request through this individual route succeeded against an accessible named-workspace resource, with separate group ownership checks and a fresh state readback. The scope guidance reflects that write-specific evidence. It does not infer write access from related GET behavior or establish arbitrary workspace access.

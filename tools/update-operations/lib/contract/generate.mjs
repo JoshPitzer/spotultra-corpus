@@ -97,6 +97,9 @@ function variantOf(context, operation, status, statuses) {
   if (headers) variant.headers = headers;
   if (!response.schema || !context.rules.memberLifecycles.includes(variant.lifecycle.kind)) return variant;
   variant.root = rootOf(context, response.schema);
+  for (const [annotation, key] of context.rules.responseAnnotations) {
+    if (response[annotation] !== undefined) variant[key] = response[annotation];
+  }
   if (variant.root.type !== "object") return variant;
   const xml = context.rules.xml;
   const produced = operation.produces ?? [];
@@ -107,9 +110,6 @@ function variantOf(context, operation, status, statuses) {
   if (discriminators.length) variant.discriminators = discriminators.map((entry) => discriminatorEntry(entry, context.rules.vocabulary.responseOwnership));
   const pagination = paginationOf(context, operation, members);
   if (pagination) variant.pagination = pagination;
-  for (const [annotation, key] of context.rules.responseAnnotations) {
-    if (response[annotation] !== undefined) variant[key] = response[annotation];
-  }
   return variant;
 }
 

@@ -31,3 +31,5 @@ The request is at account level: the path names no workspace or item, and the ke
 - sp=o (Ownership) and sp=p (Permissions) SAS permission letters are explicitly unsupported in OneLake.
 - Calling this operation from a Fabric workload (e.g. a Python notebook) requires the regional OneLake endpoint; the general endpoint is documented as returning 200 Healthy instead of the delegation key in that context (preserved as stated, not independently verified).
 - Token audience: Storage only; Shared Key auth is unavailable.
+
+- Supply whole-second Start and Expiry values; fractional seconds are rejected by OneLake. The response Value is a sensitive delegation signing key.

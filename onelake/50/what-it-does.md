@@ -17,7 +17,7 @@ PATCH `/{workspaceGUID}/{itemGUID}/{itemRelativePath}` — OneLake plane, `api.o
 
 ## What it does
 
-Uploads data to be appended to a file, flushes (writes) previously uploaded data to a file, sets properties for a file or directory, or sets access control for a file or directory.  Data can only be appended to a file.
+Commits contiguous staged file data through the specified position. Send no request body. Success returns HTTP 200 with no response entity.
 
 ## Who can call it and at what scope
 

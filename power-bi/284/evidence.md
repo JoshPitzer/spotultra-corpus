@@ -39,3 +39,7 @@ A job whose `status` is `Failed` also carries an `error` object beside the other
 `details`. The spec's `Export` definition does not declare it. The contract declares `error.code`
 and `error.message` as optional members of both the 200 and the 202 response, so a caller can
 read why an export failed; `details` is not declared.
+
+## Observed route scope
+
+Independent live verification compared this individual route with named-workspace inventory and its group-scoped read for the same resource. The individual request succeeded for the verified named-workspace resource. The source summary describes My Workspace; the scope guidance records the observed additional acceptance without asserting arbitrary cross-workspace access. The successful response contract is unchanged.

@@ -22,7 +22,7 @@ This operation lists the tables in a push dataset located in a specific named wo
 
 ## What it returns or changes
 
-Returns the same `Tables` object as the My Workspace equivalent: `@odata.context` and a `value` array of `Table` objects, each with `name`, `columns` (array of `Column`: `name`, `dataType`, `formatString`, `sortByColumn`, `dataCategory`, `isHidden`, `summarizeBy`), plus optional `rows`, `measures`, `isHidden`, `description`, `source`. This is a read; nothing changes.
+Returns a `Tables` object with an optional `value` array of table records. A table has `name`; column definitions and other metadata are optional. A successful response can contain a name and empty source array with no `columns`. Do not use an absent column or measure list as evidence that the table has none. This is a read and changes nothing.
 
 ## Who can call it and at what scope
 

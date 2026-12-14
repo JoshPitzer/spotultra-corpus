@@ -16,7 +16,7 @@ document: disambiguation
 
 ### PowerBI 114 — Datasets_GetTables
 
-This is the identical get-tables capability, but scoped to the caller's own My Workspace rather than a dataset inside a specific named group; its documentation also explicitly states a required delegated scope (`Dataset.ReadWrite.All` or `Dataset.Read.All`), where this group-scoped operation's Required Scope section is empty in both the spec and docs.
+This is the identical get-tables capability, but addressed by dataset ID alone; live verification also accepted an accessible named-workspace push dataset; its documentation also explicitly states a required delegated scope (`Dataset.ReadWrite.All` or `Dataset.Read.All`), where this group-scoped operation's Required Scope section is empty in both the spec and docs.
 
 Choose PowerBI 114 when: the push dataset is in the caller's own My Workspace and no workspace ID is available or needed.
 Choose this operation when: the push dataset lives in a specific named workspace identified by a `groupId`.

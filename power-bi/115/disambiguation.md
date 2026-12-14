@@ -16,7 +16,7 @@ document: disambiguation
 
 ### PowerBI 188 — Datasets_PutTableInGroup
 
-This is the identical put-table capability, scoped to a dataset in a specific named group/workspace rather than the caller's own My Workspace.
+This is the identical put-table capability, scoped to a dataset in a specific named group/workspace using an explicit workspace ID.
 
 Choose PowerBI 188 when: the table you need to redefine belongs to a push dataset in a specific named workspace.
 Choose this operation when: the table is in a push dataset in the caller's own My Workspace.
@@ -25,7 +25,7 @@ Choose this operation when: the table is in a push dataset in the caller's own M
 
 Reads the current table list and schema rather than replacing a table's schema.
 
-Choose PowerBI 114 when: you only want to see the current tables and their schemas in a My Workspace push dataset.
+Choose PowerBI 114 when: you only want to see the current table names and any returned metadata in a My Workspace push dataset.
 Choose this operation when: you need to overwrite an existing table's schema, not just read it.
 
 ### PowerBI 187 — Datasets_GetTablesInGroup

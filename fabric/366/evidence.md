@@ -53,3 +53,7 @@ The spec copy was brought to `platform/swagger.json` paths["/workspaces/{workspa
 Contract members and keys that changed (+ added, - removed):
 
 - `response.variants[200].members[assignmentStatus].items.members[+errorInfo.parameters]`
+
+## Assignment target eligibility
+
+The linked item-identity support article identifies Lakehouse and Eventstream as candidate families, with Eventstream source restrictions. The operation-specific record rule enforces the type boundary without changing the workspace inventory. Eventstream eligibility also depends on its definition: Azure or Fabric Events sources disqualify it. The generic inventory cannot establish that condition. A supported type does not establish caller permissions, a different current identity, or successful reassignment.

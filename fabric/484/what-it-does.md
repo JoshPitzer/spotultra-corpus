@@ -24,7 +24,7 @@ A version whose endpoint has never been enabled, or was enabled and later disabl
 
 ## What it returns or changes
 
-Returns an `MLModelEndpointVersionInfo` object for the named version: `versionName`, `status` (`Deactivated`, `Activating`, `Deactivating`, `Active`, or `Failed`), `inputSignature` and `outputSignature` (each an array of named, typed fields marked required or not), the endpoint's `scaleRule` (`AlwaysOn` or `AllowScaleToZero`), and, for a version in the `Failed` state, `failureDetails` describing the error. A version that has never had a working activation, such as one that failed for an unsupported model type, may return only `versionName`, `status`, and `failureDetails` without signatures or a scale rule. This is a read operation; it changes no tenant state.
+Returns an `MLModelEndpointVersionInfo` object for the named version: `versionName`, `status` (`Deactivated`, `Activating`, `Deactivating`, `Active`, or `Failed`), `inputSignature` and `outputSignature` (each an array of typed fields marked required or not; output names may be null for unnamed tensors), the endpoint's `scaleRule` (`AlwaysOn` or `AllowScaleToZero`), and, for a version in the `Failed` state, `failureDetails` describing the error. A version that has never had a working activation, such as one that failed for an unsupported model type, may return only `versionName`, `status`, and `failureDetails` without signatures or a scale rule. This is a read operation; it changes no tenant state.
 
 ## Who can call it and at what scope
 

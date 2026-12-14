@@ -37,3 +37,7 @@ No permissions/service-principal note appears on this page (unlike the sibling g
 Microsoft's REST reference page for this operation, read on 2026-11-14 and again on 2026-12-06 (page updated 2026-05-20), marks it as deprecated, states no retirement date, and names Get Datasources In Group (power-bi/174) as the operation to use instead.
 
 - https://learn.microsoft.com/en-us/rest/api/power-bi/datasets/get-gateway-datasources-in-group
+
+## Response schema correction
+
+The source record `definitions.GatewayDatasource.required` contains `id` and `gatewayId`. `credentialType` is optional, matching independently observed successful bound-source responses.

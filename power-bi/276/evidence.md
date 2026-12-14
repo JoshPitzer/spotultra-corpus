@@ -31,3 +31,7 @@ Permissions: the user must have Write permission on the specified report, and Bu
 Interface: `POST https://api.powerbi.com/v1.0/myorg/reports/{reportId}/Clone`.
 Request body (`CloneReportRequest`): `name` (required, the new report name), `targetModelId` (optional, the target associated dataset ID; if omitted the clone keeps the source report's dataset), `targetWorkspaceId` (optional; an empty GUID indicates My workspace; if omitted the clone stays in My workspace alongside the source report).
 Response: `200 OK` with a `Report` object.
+
+## Observed write scope
+
+An independent actual request through this individual route succeeded against an accessible named-workspace resource, with separate group ownership checks and a fresh state readback. The scope guidance reflects that write-specific evidence. It does not infer write access from related GET behavior or establish arbitrary workspace access.

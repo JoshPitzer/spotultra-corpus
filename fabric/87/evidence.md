@@ -37,3 +37,7 @@ Interface: `POST https://api.fabric.microsoft.com/v1/admin/items/bulkRemoveShari
 Request body: `items` (required, `ItemInfo[]` — each with item id and type) — a list of items; `sharingLinkType` (required) — specifies the type of sharing link to delete for each item.
 Responses: 200 OK returns `BulkRemoveSharingLinksResponse` (request completed successfully); 202 Accepted (retrieving the definition is in progress) returns `Location`, `x-ms-operation-id`, and `Retry-After` headers for tracking the long-running operation; 429 Too Many Requests returns a `Retry-After` header; other status codes include `Forbidden` — the caller doesn't have permissions to call the API.
 `BulkRemoveSharingLinksResponse` fields: `itemsRemoveSharingLinksStatus` (array of per-item id, type, and status) and `sharingLinkType`.
+
+## Maintained response shape
+
+The maintained response schema uses `itemRemoveSharingLinksStatus` for the per-item result collection. See the operation’s maintained spec record named above.

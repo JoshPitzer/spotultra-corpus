@@ -16,10 +16,8 @@ document: disambiguation
 
 ### PowerBI 210 — Reports_UpdateReportContentInGroup
 
-This copies content from a source report into a target report the identical way, but the target report lives in a specific named group workspace rather than the caller's own My workspace, and its documentation additionally states service principal profile support.
+This sibling addresses the resource in an explicit named workspace using `groupId`. The individual route omits that parameter and also accepted an independently verified actual write on an accessible named-workspace resource. Choose PowerBI 210 when the request should name the workspace explicitly; all resource permissions still apply.
 
-Choose PowerBI 210 when: the target report lives in a specific named group workspace.
-Choose this operation when: the target report lives in your own My workspace.
 
 ### PowerBI 202 — Reports_CloneReportInGroup
 

@@ -1075,7 +1075,7 @@
     "/v1/workspaces/{workspaceId}/shares/{shareId}/initializeShare?beta=true": {
       "post": {
         "summary": "Initializes the specified share.",
-        "description": "> [!NOTE]\n> This API is part of a Beta release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use.\n**When calling this API, callers must specify `true` as the value for the query parameter `beta`.**\n\n> [!NOTE]\n> Share item is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nThis API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\nInitializes an existing share by atomically adding assets, recipients, and optional policies. The share becomes initialized when this operation or any content bulk-add operation first succeeds.\n\n## Permissions\n\nThe caller must have *write* permissions for the share and *reshare* permissions for each affected asset.\n\n## Required Delegated Scopes\n\nItem.ReadWrite.All and Item.Reshare.All\n\n## Required Tenant Settings\n\nTo use this API, enable the *External data sharing* admin switch for the calling principal.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
+        "description": "> [!NOTE]\n> This API is part of a Beta release and is provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use.\n**When calling this API, callers must specify `true` as the value for the query parameter `beta`.**\n\n> [!NOTE]\n> Share item is currently in Preview ([learn more](/fabric/fundamentals/preview)).\n\nThis API supports [long running operations (LRO)](/rest/api/fabric/articles/long-running-operation).\n\nInitializes an existing share by atomically adding assets, recipients, and at least one policy. The share becomes initialized when this operation or any content bulk-add operation first succeeds.\n\n## Permissions\n\nThe caller must have *write* permissions for the share and *reshare* permissions for each affected asset.\n\n## Required Delegated Scopes\n\nItem.ReadWrite.All and Item.Reshare.All\n\n## Required Tenant Settings\n\nTo use this API, enable the *External data sharing* admin switch for the calling principal.\n\n## Microsoft Entra supported identities\n\nThis API supports the Microsoft [identities](/rest/api/fabric/articles/identity-support) listed in this section.\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/entra/identity-platform/app-objects-and-service-principals#service-principal-object) and [Managed identities](/entra/identity/managed-identities-azure-resources/overview) | Yes |\n\n## Interface",
         "tags": [
           "Items"
         ],
@@ -2502,11 +2502,13 @@
       "properties": {
         "continuationToken": {
           "type": "string",
-          "description": "The token for the next result set batch. If there are no more records, it's removed from the response."
+          "description": "The token for the next result set batch. If there are no more records, it's removed from the response.",
+          "x-nullable": true
         },
         "continuationUri": {
           "type": "string",
-          "description": "The URI of the next result set batch. If there are no more records, it's removed from the response."
+          "description": "The URI of the next result set batch. If there are no more records, it's removed from the response.",
+          "x-nullable": true
         }
       }
     },
@@ -3293,7 +3295,8 @@
       "type": "object",
       "required": [
         "assets",
-        "recipients"
+        "recipients",
+        "sharePolicies"
       ],
       "properties": {
         "assets": {
@@ -3315,12 +3318,13 @@
           "readOnly": false
         },
         "sharePolicies": {
-          "description": "The optional policies with which to initialize the share.",
+          "description": "The policies with which to initialize the share. At least one policy is required.",
           "type": "array",
           "items": {
             "$ref": "#/definitions/share.SharePolicyForCreation"
           },
-          "readOnly": false
+          "readOnly": false,
+          "minItems": 1
         }
       }
     },

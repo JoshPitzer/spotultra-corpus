@@ -16,10 +16,8 @@ document: disambiguation
 
 ### PowerBI 197 — Imports_GetImportInGroup
 
-This is the identical get-one-import capability, but scoped to a specific named workspace rather than the caller's own My Workspace; its documentation also states an explicit "Permissions" section describing service principal support, which this My Workspace operation's documentation does not state.
+This sibling addresses the same resource within an explicit named workspace using `groupId`. The individual route omits that parameter and also accepted an independently verified accessible named-workspace resource. Choose PowerBI 197 when the request should name the workspace explicitly; caller permissions still apply.
 
-Choose PowerBI 197 when: checking one import's status in a specific named workspace.
-Choose this operation when: checking one import's status in the caller's own My Workspace.
 
 ### PowerBI 194 — Imports_GetImportsInGroup
 

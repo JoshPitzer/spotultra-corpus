@@ -163,7 +163,8 @@
           "Completed"
         ],
         "failed_values": [
-          "Failed"
+          "Failed",
+          "Cancelled"
         ]
       },
       "undecided": [
@@ -171,8 +172,8 @@
         "Unknown"
       ],
       "result": null,
-      "evidence": "The producer's 202 headers: x-ms-request-id is \"The `refreshId` for [getting refresh execution details in group](#/operationId/Datasets_GetRefreshExecutionDetailsInGroup)\" and Location is \"The full URI for\" the same read; both \"would be returned only if any request payload except `notifyOption` is set.\" The read answers 202 \"when the refresh operation is still in progress\" and 200 \"when the refresh operation has completed or failed\".",
-      "reason": "An enhanced refresh is followed only when the 202 carries a Location that names the read's path with the request's own scope and an x-ms-request-id that agrees with it; the read is sent to the contracted host. A refresh whose payload is only notifyOption carries neither and stays untrackable. Pending is the read's 202; at 200 Completed is success and Failed failure, and Disabled or Unknown decide nothing."
+      "evidence": "The producer's 202 headers: x-ms-request-id is \"The `refreshId` for [getting refresh execution details in group](#/operationId/Datasets_GetRefreshExecutionDetailsInGroup)\" and Location is \"The full URI for\" the same read; both \"would be returned only if any request payload except `notifyOption` is set.\" The read answers 202 \"when the refresh operation is still in progress\" and 200 \"when the refresh operation has completed or failed\". Independent live remediation verification on a separately created one-row delayed import model: the producer returned 202, its own refresh was cancelled, and the details read returned HTTP 200 with status Cancelled, extendedStatus Cancelled and an endTime. The installed lifecycle resumed as in_progress/poll_response_invalid instead of terminating.",
+      "reason": "An enhanced refresh is followed only when the 202 carries a Location that names the read's path with the request's own scope and an x-ms-request-id that agrees with it; the read is sent to the contracted host. A refresh whose payload is only notifyOption carries neither and stays untrackable. Pending is the read's 202; at 200 Completed is success; Failed and Cancelled are terminal failures, and Disabled or Unknown decide nothing."
     },
     {
       "id": "JT-REFRESH",
@@ -193,7 +194,8 @@
           "Completed"
         ],
         "failed_values": [
-          "Failed"
+          "Failed",
+          "Cancelled"
         ]
       },
       "undecided": [
@@ -201,8 +203,8 @@
         "Unknown"
       ],
       "result": null,
-      "evidence": "The producer's 202 headers: x-ms-request-id is \"The `refreshId` for [getting refresh execution details](#/operationId/Datasets_GetRefreshExecutionDetails)\" and Location is \"The full URI for\" the same read; both \"would be returned only if any request payload except `notifyOption` is set.\" The read answers 202 \"when the refresh operation is still in progress\" and 200 \"when the refresh operation has completed or failed\".",
-      "reason": "An enhanced refresh is followed only when the 202 carries a Location that names the read's path with the request's own scope and an x-ms-request-id that agrees with it; the read is sent to the contracted host. A refresh whose payload is only notifyOption carries neither and stays untrackable. Pending is the read's 202; at 200 Completed is success and Failed failure, and Disabled or Unknown decide nothing."
+      "evidence": "The producer's 202 headers: x-ms-request-id is \"The `refreshId` for [getting refresh execution details](#/operationId/Datasets_GetRefreshExecutionDetails)\" and Location is \"The full URI for\" the same read; both \"would be returned only if any request payload except `notifyOption` is set.\" The read answers 202 \"when the refresh operation is still in progress\" and 200 \"when the refresh operation has completed or failed\". Independent live remediation verification on a separately created one-row delayed import model: the producer returned 202, its own refresh was cancelled, and the details read returned HTTP 200 with status Cancelled, extendedStatus Cancelled and an endTime. The installed lifecycle resumed as in_progress/poll_response_invalid instead of terminating.",
+      "reason": "An enhanced refresh is followed only when the 202 carries a Location that names the read's path with the request's own scope and an x-ms-request-id that agrees with it; the read is sent to the contracted host. A refresh whose payload is only notifyOption carries neither and stays untrackable. Pending is the read's 202; at 200 Completed is success; Failed and Cancelled are terminal failures, and Disabled or Unknown decide nothing."
     },
     {
       "id": "JT-IMPORT-GROUP",
@@ -528,6 +530,13 @@
           "signals": [
             "response_header:x-ms-lease-time"
           ]
+        },
+        {
+          "operation": "onelake/53",
+          "status": 202,
+          "signals": [
+            "response_header:x-ms-lease-time"
+          ]
         }
       ],
       "disposition": "resource",
@@ -538,7 +547,7 @@
       "answers": [
         {
           "operation": "onelake/49",
-          "status": 200,
+          "status": 202,
           "signals": [
             "response_header:x-ms-continuation"
           ]
@@ -573,7 +582,7 @@
         }
       ],
       "disposition": "other_action",
-      "reason": "These operations share the response of Path_Update or Path_Create, which declares x-ms-continuation for the recursive access control change and the directory rename. Append, flush, set properties, create directory and create file are single requests that return no token."
+      "reason": "These operations share the response of Path_Update or Path_Create, which declares x-ms-continuation for the recursive access control change and the directory rename. Append, flush, set properties, create directory and create file are single requests that return no token. Live OneLake append answers 202; it carries no job handle, and its accepted lifecycle does not establish committed contents. Flushing is a separate write."
     },
     {
       "id": "JX-ITEM-SQL-ENDPOINT",

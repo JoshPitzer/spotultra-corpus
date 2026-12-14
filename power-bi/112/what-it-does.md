@@ -18,9 +18,7 @@ DELETE `/v1.0/myorg/datasets/{datasetId}/refreshes/{refreshId}` — PowerBI plan
 
 ## What it does
 
-This operation cancels a specific refresh operation that is currently running against a dataset in the caller's own "My Workspace". It targets one identified, in-progress refresh — the `refreshId` returned when that refresh was triggered — rather than acting on the dataset's schedule or affecting any other refresh.
-
-The dataset it targets is one in the caller's own "My Workspace" rather than a group workspace, because the request path addresses the dataset directly with no `groups/{groupId}` segment.
+Cancels the specific running refresh identified by dataset ID and refresh ID. It does not cancel other jobs or change the refresh schedule. The individual route omits a workspace parameter. Although the published description refers to My Workspace, an independent actual write also succeeded for a resource whose named-workspace ownership was verified separately. Caller permissions still apply; this does not establish arbitrary cross-workspace access.
 
 ## What it returns or changes
 
@@ -28,7 +26,7 @@ This is a write: it stops the identified refresh operation from continuing. A su
 
 ## Who can call it and at what scope
 
-The action is scoped to a single refresh operation on a single dataset that lives in the caller's own "My Workspace" — not a dataset in a specific group/workspace. The caller needs the delegated scope Dataset.ReadWrite.All.
+Requires `Dataset.ReadWrite.All` and the necessary access to the selected resources. The verified individual write accepted an accessible named-workspace resource. Use PowerBI 185 when the request should address the resource with an explicit workspace ID.
 
 ## Limitations
 

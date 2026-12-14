@@ -18,9 +18,7 @@ POST `/v1.0/myorg/datasets/{datasetId}/refreshes` — PowerBI plane, `api.powerb
 
 ## What it does
 
-This operation starts an immediate, one-time refresh of a specific dataset that lives in the caller's own "My Workspace" — separate from, and independent of, whatever recurring schedule the dataset may already have configured. The dataset targeted is one in the caller's own "My Workspace" rather than a group workspace, because the request path addresses the dataset directly with no `groups/{groupId}` segment.
-
-A basic call with an empty body, or a body that sets only `notifyOption`, triggers a standard refresh. Setting any other parameter — such as `type`, `commitMode`, `objects`, or `timeout` — triggers Power BI's "enhanced refresh" instead, which processes asynchronously and supports finer control, like refreshing only specific tables or partitions.
+Starts a refresh of the accessible semantic model identified by dataset ID. The request has no workspace parameter. Although the source describes My Workspace, independent live POST verification also started enhanced refreshes on a model whose named-workspace ownership was confirmed separately. The caller still needs the required permissions and access; arbitrary cross-workspace access is not established.
 
 ## What it returns or changes
 
@@ -28,8 +26,10 @@ This is a write: it starts a new refresh operation against the dataset. The opti
 
 ## Who can call it and at what scope
 
-The refresh is scoped to a single dataset that lives in the caller's own "My Workspace" — not a dataset in a specific group/workspace. The caller needs the delegated scope Dataset.ReadWrite.All.
+Requires `Dataset.ReadWrite.All` and access to refresh the target model. Independent live verification accepted the caller's disposable model in a named workspace. Use PowerBI 184 when the request should name the workspace explicitly. Workspace capacity, refresh mode, and permission requirements still apply.
 
 ## Limitations
 
 On Shared capacity: a maximum of eight refresh requests per day (including scheduled ones); only `notifyOption` may be set in the request body; enhanced refresh is not supported. For enhanced refresh: `notifyOption` must be excluded, and at least one other parameter is required. On Premium capacity: daily requests are limited only by available capacity resources; overloaded capacity throttles refreshes, and a refresh fails if throttled for more than 1 hour. Total refresh duration including retries cannot exceed 24 hours.
+
+An enhanced refresh that ends in `Cancelled` completes unsuccessfully. Track the exact job returned by the start; a terminal cancellation does not mean work is still running and must not cause the refresh POST to be repeated.

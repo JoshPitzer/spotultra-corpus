@@ -26,3 +26,5 @@ The request is scoped to the named Fabric workspace and item (or, for the Table 
 ## Limitations
 
 - No OneLake-specific restriction identified for Lease beyond the general file/blob-level write permission (contrast Create/Delete/Update, which are explicitly restricted from the Fabric-managed-folder-root and workspace/item-root level by the parity page's managed-folder prose); absence of a stated restriction is not itself positive proof no restriction exists.
+
+- OneLake requires x-ms-lease-id for this action. The current runtime cannot supply its lease execution handle; a successful POST control remains unverified.

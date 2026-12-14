@@ -26,7 +26,7 @@ Because it only reads configuration, calling it has no side effects on the envir
 
 ## What it returns or changes
 
-The response includes `poolTemplateId` and `poolTemplateName` identifying the compute pool template, `nodeSize` (Small or Large), and `computeScalability` giving `minNodeCount` and `maxNodeCount` (the minimum is always 5). It also returns `apacheAirflowJobVersion` and `apacheAirflowJobVersionDetails` (the Apache Airflow engine version and Python version), `availabilityZones` status (Enabled or Disabled), and `shutdownPolicy` (AlwaysOn or OneHourInactivity). Beyond the workspace and job path identifiers, the only required input is the `beta` query parameter, which must be set to `true`.
+The response includes `poolTemplateId` and `poolTemplateName` identifying the compute pool template, `nodeSize` (Small or Large), and `computeScalability` giving `minNodeCount` and `maxNodeCount` (starter configurations may report three nodes). It also returns `apacheAirflowJobVersion` and `apacheAirflowJobVersionDetails` (the Apache Airflow engine version and Python version), `availabilityZones` status (Enabled or Disabled), and `shutdownPolicy` (AlwaysOn or OneHourInactivity). Beyond the workspace and job path identifiers, the only required input is the `beta` query parameter, which must be set to `true`.
 
 ## Who can call it and at what scope
 

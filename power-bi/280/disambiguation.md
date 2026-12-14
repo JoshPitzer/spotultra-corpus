@@ -16,17 +16,15 @@ document: disambiguation
 
 ### PowerBI 207 — Reports_ExportToFileInGroup
 
-This starts the identical asynchronous rendering flow and format options, but for a report in a specific named group workspace rather than My workspace, and it additionally supports service principal profile calls.
+This group-scoped sibling names the workspace explicitly with `groupId`. The individual route omits that parameter and also accepted an independently verified actual write for an accessible named-workspace report. Choose PowerBI 207 when the request should identify that workspace explicitly; the caller still needs all operation-specific permissions.
 
-Choose PowerBI 207 when: the report lives in a specific named group workspace.
-Choose this operation when: the report lives in your own personal My workspace.
 
 ### PowerBI 206 — Reports_ExportReportInGroup
 
 This returns the report's own .pbix/.rdl file directly and synchronously in one call, rather than starting a job that renders it into a requested format such as PDF or PPTX. It is scoped to a group workspace, not My workspace.
 
 Choose PowerBI 206 when: you need the report's raw .pbix/.rdl file itself, synchronously, for a group-workspace report.
-Choose this operation when: you need a rendered output format for a report in your own My workspace.
+Choose this operation when: you need a rendered output format for the selected accessible report.
 
 ### PowerBI 279 — Reports_ExportReport
 

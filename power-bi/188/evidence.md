@@ -31,3 +31,7 @@ Interface: `PUT https://api.powerbi.com/v1.0/myorg/groups/{groupId}/datasets/{da
 Request body: same `Table` object shape as the My Workspace variant.
 Responses: 200 OK returns a `Table` object.
 Sample request: `PUT .../groups/{groupId}/datasets/{datasetId}/tables/{tableName}` with a `Table` body (required `name` string and `columns` array whose items require `name` and `dataType`), returning 200 with a `Table` object carrying the table `name`.
+
+## Response schema correction
+
+The source record uses `definitions.TableResponse` for successful table reads and updates. Its `required` list contains only `name`; request bodies continue to use `definitions.Table`, which requires both `name` and `columns`. Independent live verification found successful responses with a table name and source array but no columns.

@@ -26,9 +26,9 @@
 | 22 | Format 01 | string | false | 1 | 1 | 1 | active |
 | 23 | Payload Type 01 | string | false | 1 | 53 | 53 | active |
 | 24 | Sensitivity Label Apply Strategy 01 | string | true | 2 | 51 | 51 | active |
-| 25 | State 03 | string | false | 2 | 28 | 33 | active |
-| 26 | Default Dataset Storage Format 01 | string | false | 2 | 10 | 10 | active |
-| 27 | Shutdown Policy 01 | string | false | 2 | 4 | 4 | active |
+| 25 | State 03 | string | false | 2 | 30 | 35 | active |
+| 26 | Default Dataset Storage Format 01 | string | false | 2 | 9 | 9 | active |
+| 27 | Shutdown Policy 01 | string | false | 2 | 3 | 3 | active |
 | 28 | Library Type 01 | string | false | 2 | 1 | 1 | active |
 | 29 | Source 01 | string | false | 2 | 1 | 1 | active |
 | 30 | Catalog Entry Type 01 | string | false | 3 | 1 | 1 | active |
@@ -53,7 +53,7 @@
 | 49 | Execute Option 01 | string | true | 2 | 1 | 1 | active |
 | 50 | Type 09 | string | true | 1 | 1 | 1 | active |
 | 51 | Type 10 | string | false | 9 | 1 | 1 | active |
-| 52 | Reference Type 01 | string | false | 2 | 21 | 31 | active |
+| 52 | Reference Type 01 | string | false | 2 | 20 | 30 | active |
 | 53 | State 04 | string | false | 6 | 7 | 21 | active |
 | 54 | Library Type 02 | string | false | 2 | 2 | 2 | active |
 | 55 | Driver Cores 01 | integer | false | 5 | 0 | 0 | retired |
@@ -165,7 +165,7 @@
 | 161 | Type 28 | string | false | 6 | 2 | 4 | active |
 | 162 | Extended Status 01 | string | false | 8 | 2 | 2 | active |
 | 163 | Type 29 | string | false | 2 | 2 | 2 | active |
-| 164 | Status 17 | string | false | 4 | 2 | 2 | active |
+| 164 | Status 17 | string | false | 5 | 2 | 2 | active |
 | 165 | Dataset User Access Right 01 | string | false | 9 | 21 | 21 | active |
 | 166 | Principal Type 01 | string | false | 4 | 67 | 120 | active |
 | 167 | Dataset User Access Right 02 | string | true | 4 | 2 | 2 | active |
@@ -307,7 +307,7 @@
 | 303 | Reference Type 303 | string | true | 1 | 22 | 38 | active |
 | 304 | Gateway Create Type 304 | string | true | 2 | 1 | 1 | active |
 | 305 | Mode 305 | string | true | 2 | 2 | 4 | active |
-| 306 | Relation Type 306 | string | true | 3 | 1 | 1 | active |
+| 306 | Relation Type 306 | string | true | 3 | 0 | 0 | retired |
 | 307 | Type 307 | string | true | 2 | 1 | 1 | active |
 | 308 | Refresh Mode 308 | string | true | 2 | 2 | 2 | active |
 | 309 | Format 309 | string | true | 1 | 2 | 2 | active |
@@ -457,3 +457,4 @@
 | 453 | Item Type 453 | string | true | 14 | 1 | 1 | active |
 | 454 | Include 454 | string | true | 3 | 1 | 1 | active |
 | 455 | Public Access 455 | string | false | 2 | 1 | 1 | active |
+| 456 | Relation Type 456 | string | true | 2 | 1 | 1 | active |

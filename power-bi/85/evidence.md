@@ -29,3 +29,7 @@ Interface: `GET https://api.powerbi.com/v1.0/myorg/dashboards/{dashboardId}`.
 URI parameter: `dashboardId` (path, required, string uuid) — the dashboard ID.
 Response: `200 OK` with a `Dashboard` object carrying `id` (string, uuid, always present) and optional `displayName` and `embedUrl` (strings) and `isReadOnly` (boolean).
 The `Dashboard` object may include `id`, `displayName`, `webUrl`, `embedUrl`, `isReadOnly`, and `appId` (only if the dashboard belongs to an app); the exact subset depends on the API called, caller permissions, and data availability.
+
+## Observed route scope
+
+Independent live verification compared this individual route with named-workspace inventory and its group-scoped read for the same resource. The individual request succeeded for the verified named-workspace resource. The source summary describes My Workspace; the scope guidance records the observed additional acceptance without asserting arbitrary cross-workspace access. The successful response contract is unchanged.

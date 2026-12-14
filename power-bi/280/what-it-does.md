@@ -18,7 +18,7 @@ POST `/v1.0/myorg/reports/{reportId}/ExportTo` — PowerBI plane, `api.powerbi.c
 
 ## What it does
 
-This operation starts an asynchronous job that renders a report in the caller's own My workspace into a requested file format, rather than returning the report's own .pbix/.rdl definition file. The caller specifies a required `format` — PPTX, PDF, PNG, IMAGE, XLSX, DOCX, CSV, XML, MHTML, or ACCESSIBLEPDF — and the call returns immediately with a job description rather than the file itself. PNG is documented as valid only for Power BI reports; IMAGE, XLSX, DOCX, CSV, XML, MHTML, and ACCESSIBLEPDF are documented as valid only for paginated reports.
+This operation starts an asynchronous job that renders the accessible report identified by report ID into a requested file format, rather than returning the report's own .pbix/.rdl definition file. The caller specifies a required `format` — PPTX, PDF, PNG, IMAGE, XLSX, DOCX, CSV, XML, MHTML, or ACCESSIBLEPDF — and the call returns immediately with a job description rather than the file itself. PNG is documented as valid only for Power BI reports; IMAGE, XLSX, DOCX, CSV, XML, MHTML, and ACCESSIBLEPDF are documented as valid only for paginated reports.
 
 The request body can also carry a `powerBIReportConfiguration` (page selection, bookmarks, report-level filters, a dataset to bind to, row-level-security identities, and export settings such as whether to include hidden pages) or a `paginatedReportConfiguration` (format-specific device information settings, report parameters, locale, and identities for row-level security). Once started, the job is followed by PowerBI 284 (`Reports_GetExportToFileStatus`), with the answer's `id` as its `exportId` and the same `reportId`; once that reports `Succeeded`, PowerBI 285 (`Reports_GetFileOfExportToFile`) returns the file with the same two identifiers.
 
@@ -31,7 +31,7 @@ This is a write operation: it creates a new export job in the tenant. The respon
 
 ## Who can call it and at what scope
 
-The job is scoped to a single report in the caller's own My workspace; it does not accept a workspace or group identifier. The required delegated scopes are all of: `Report.ReadWrite.All` or `Report.Read.All`, and `Dataset.ReadWrite.All` or `Dataset.Read.All`. The documentation for this My-workspace variant does not state that it can be called by a service principal profile.
+The job is scoped to the report identified in the request; the producer does not take a workspace ID. Although the source describes My Workspace, an independent actual producer request created a successful PDF export for a report whose named-workspace ownership was verified separately, and the exact returned file handoff was retrieved. Caller permissions and export prerequisites still apply; this does not establish arbitrary workspace access or every export format. Use PowerBI 207 when the request should name the workspace explicitly. The required delegated scopes are all of: `Report.ReadWrite.All` or `Report.Read.All`, and `Dataset.ReadWrite.All` or `Dataset.Read.All`. The documentation for this My-workspace variant does not state that it can be called by a service principal profile.
 
 ## Limitations
 

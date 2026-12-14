@@ -18,7 +18,7 @@ GET `/v1.0/myorg/reports/{reportId}/exports/{exportId}` — PowerBI plane, `api.
 
 ## What it does
 
-This operation checks the current status of an export-to-file job for a report in the caller's own My workspace. It does not start an export and does not return the rendered file itself — it reports where a previously started job stands, identified by the `exportId` returned when the job was started. Once the job's `status` reaches `Succeeded`, the documentation directs the caller to a separate operation to retrieve the actual file.
+Reads the state of an export job by report ID and export ID. The request does not take a workspace ID. Although the published route description refers to My Workspace, independent live verification also accepted a resource whose ownership was verified in an accessible named workspace. This observed support depends on the caller having the necessary access; it does not establish access to arbitrary workspaces.
 
 ## What it returns or changes
 
@@ -26,7 +26,7 @@ This is a read-only operation; it changes no tenant state. It returns an `Export
 
 ## Who can call it and at what scope
 
-The check is scoped to a single export job for a single report in the caller's own My workspace; it does not accept a workspace or group identifier. The required delegated scope is `Report.ReadWrite.All` or `Report.Read.All`. The documentation for this My-workspace variant does not state that it can be called by a service principal profile.
+Targets the resource identified in the request. The observed individual route accepted an accessible named-workspace resource as well as its documented personal-workspace use. Requires the delegated permissions documented for this operation: `Report.Read.All or Report.ReadWrite.All`. Use PowerBI 212 to address the resource within an explicit named workspace. No broader access entitlement follows from omitting the workspace ID.
 
 ## Limitations
 

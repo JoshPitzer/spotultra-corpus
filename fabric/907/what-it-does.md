@@ -18,9 +18,9 @@ POST `/v1/workspaces/{workspaceId}/shares/{shareId}/initializeShare?beta=true` â
 
 ## What it does
 
-Initializes an existing, empty Share by adding its assets, its recipients and optionally its policies in one atomic call.
+Initializes an existing, empty Share by adding its assets, its recipients and at least one policy in one atomic call.
 
-The body needs `assets` (at least one, each an item reference with `referenceType` `ById`, `itemId` and `workspaceId`, and optionally `shareAs`, `MirroredOneLake` or `Self`) and `recipients` (at least one; each recipient has a `type`: `User`, identified by either `userPrincipalName` or `email` (not both) and optionally its home `tenantId`, or `ServicePrincipal`, identified by its object ID `principalId` and its home `tenantId`, both required). It can include `sharePolicies`, each a `ShareExpiration` policy with `properties.expirationDateTime`, a future UTC time.
+The body needs `assets` (at least one, each an item reference with `referenceType` `ById`, `itemId` and `workspaceId`, and optionally `shareAs`, `MirroredOneLake` or `Self`) and `recipients` (at least one; each recipient has a `type`: `User`, identified by either `userPrincipalName` or `email` (not both) and optionally its home `tenantId`, or `ServicePrincipal`, identified by its object ID `principalId` and its home `tenantId`, both required). It requires `sharePolicies` (at least one), each a `ShareExpiration` policy with `properties.expirationDateTime`, a future UTC time.
 
 ## What it returns or changes
 

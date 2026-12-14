@@ -18,9 +18,7 @@ GET `/v1.0/myorg/dashboards/{dashboardId}/tiles/{tileId}` — PowerBI plane, `ap
 
 ## What it does
 
-This operation retrieves one specific tile, identified by its tile ID, from a dashboard in the caller's own My workspace. It takes the dashboard's ID and the tile's ID and returns just that single tile's details — it does not return the full set of tiles on the dashboard, and it does not create, change, or remove anything. Supported tile types include tiles built from datasets and live tiles that embed an entire report page.
-
-One limitation applies: if a report's visual title was edited before that visual was pinned to the dashboard as a tile, the edited title is not reflected in the result. To surface a corrected title, it has to be edited directly on the dashboard tile itself.
+Returns one tile by dashboard ID and tile ID. The request does not take a workspace ID. Although the published route description refers to My Workspace, independent live verification also accepted a resource whose ownership was verified in an accessible named workspace. This observed support depends on the caller having the necessary access; it does not establish access to arbitrary workspaces.
 
 ## What it returns or changes
 
@@ -28,7 +26,7 @@ On success, it returns a single `Tile` object with an `id` (the tile's ID), a `t
 
 ## Who can call it and at what scope
 
-This operation is caller-scoped: it operates on a dashboard in the caller's own My workspace, not on a named workspace shared with others in the tenant. It requires the `Dashboard.ReadWrite.All` or `Dashboard.Read.All` delegated scope. The spec and documentation do not state which identities (user, service principal, managed identity) are supported for this specific My-workspace call — unlike the equivalent in-group operation, no service-principal note is documented for it.
+Targets the resource identified in the request. The observed individual route accepted an accessible named-workspace resource as well as its documented personal-workspace use. Requires the delegated permissions documented for this operation: `Dashboard.Read.All or Dashboard.ReadWrite.All`. Use PowerBI 146 to address the resource within an explicit named workspace. No broader access entitlement follows from omitting the workspace ID.
 
 ## Limitations
 

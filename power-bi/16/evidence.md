@@ -34,3 +34,7 @@ Response `CapacityUsers` (OData wrapper) contains `@odata.context` and `value` (
 `CapacityUser` fields: `capacityUserAccessRight`, `displayName`, `emailAddress`, `graphId` (identifier of the principal in Microsoft Graph, only available for admin APIs), `identifier`, `principalType`, `profile`, `userType`.
 `capacityUserAccessRight` enum: None (user doesn't have access to the capacity), Assign (user has contributor rights and can assign workspaces to the capacity), Admin (user has administrator rights on the capacity).
 `PrincipalType` enum: None (no principal type, used for whole organization level access), User, Group, App.
+
+## Response schema correction
+
+The source record `definitions.CapacityUserPrincipal` preserves required principal identity while marking `emailAddress`, `userType`, and `profile` nullable. This capacity-specific schema reflects independently observed successful capacity-user responses; other artifact-user operations retain their existing schema.

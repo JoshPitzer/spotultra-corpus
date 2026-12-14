@@ -18,7 +18,7 @@ POST `/v1.0/myorg/dashboards/{dashboardId}/tiles/{tileId}/Clone` — PowerBI pla
 
 ## What it does
 
-This operation clones an existing tile from a dashboard in the caller's own My workspace onto a target dashboard, creating a new tile. A required `targetDashboardId` names the destination dashboard, and an optional `targetWorkspaceId` names the destination workspace — an empty GUID means the target is My workspace, and if the parameter is omitted entirely the clone lands in the same workspace as the source tile. The clone carries over the underlying query, including the original report's filters, as is.
+Clones a tile from an accessible source dashboard into the requested target dashboard. The individual route omits a workspace parameter. Although the published description refers to My Workspace, an independent actual write also succeeded for a resource whose named-workspace ownership was verified separately. Caller permissions still apply; this does not establish arbitrary cross-workspace access.
 
 If the tile being cloned is linked to a report or dataset and the caller doesn't supply a `targetReportId` or `targetModelId` to rebind it, the outcome depends on where the clone lands: cloning within the same workspace carries the original report and dataset links over automatically, but cloning into a different workspace strips those links and leaves the new tile broken.
 
@@ -28,7 +28,7 @@ This is a write: it creates a new tile on the target dashboard, copied from the 
 
 ## Who can call it and at what scope
 
-The source tile is read from the caller's own My workspace, but the clone's destination is not limited to that scope — the caller can direct the clone to any workspace they can name via `targetWorkspaceId`. It requires the `Dashboard.ReadWrite.All` delegated scope. The spec and documentation do not state which identities (user, service principal, managed identity) are supported for this specific My-workspace-sourced call — unlike the equivalent in-group operation, no service-principal note is documented for it.
+Requires `Dashboard.ReadWrite.All` and the necessary access to the selected resources. The verified individual write accepted an accessible named-workspace resource. Use PowerBI 147 when the request should address the resource with an explicit workspace ID.
 
 ## Limitations
 

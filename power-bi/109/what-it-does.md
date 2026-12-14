@@ -18,9 +18,7 @@ PATCH `/v1.0/myorg/datasets/{datasetId}/refreshSchedule` — PowerBI plane, `api
 
 ## What it does
 
-This operation changes the scheduled-refresh configuration for a standard, import-mode Power BI dataset that lives in the caller's own "My Workspace". Import-mode datasets store their own copy of the source data, and this schedule controls when Power BI automatically re-imports that data.
-
-A request can change any combination of the schedule's fields: which days it runs on, what times on those days, whether it's enabled at all, the time zone the days/times are interpreted in, and the notification behavior. At least one day must be specified when setting days; if no times are given, Power BI applies a single default time per day. A request meant only to disable the schedule should contain no other changes.
+Changes the standard refresh schedule of the import-mode model identified by dataset ID. Independent live verification used a request that only disabled its schedule. The individual route omits a workspace parameter. Although the published description refers to My Workspace, an independent actual write also succeeded for a resource whose named-workspace ownership was verified separately. Caller permissions still apply; this does not establish arbitrary cross-workspace access.
 
 ## What it returns or changes
 
@@ -28,7 +26,7 @@ This is a write: it replaces the specified fields of the standard refresh schedu
 
 ## Who can call it and at what scope
 
-The change is scoped to a single import-mode dataset that lives in the caller's own "My Workspace" — not a dataset in a specific group/workspace. The caller must be the dataset owner, and needs the delegated scope Dataset.ReadWrite.All.
+Requires `Dataset.ReadWrite.All` and the necessary access to the selected resources. The caller must own the model. The verified individual write accepted an accessible named-workspace resource. Use PowerBI 182 when the request should address the resource with an explicit workspace ID.
 
 ## Limitations
 

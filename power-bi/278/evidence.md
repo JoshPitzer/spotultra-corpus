@@ -31,3 +31,7 @@ Limitations: only supports paginated reports; changing the data source type isn'
 Interface: `POST https://api.powerbi.com/v1.0/myorg/reports/{reportId}/Default.UpdateDatasources`.
 Request body (`UpdateRdlDatasourcesRequest`): `updateDetails` (required, an array of `UpdateRdlDatasourceDetails`, each with `datasourceName` and `connectionDetails` — a `RdlDatasourceConnectionDetails` object with `server` and `database`).
 Response: `200 OK` with no body.
+
+## Observed individual write scope
+
+An independent registered SpotUltra POST changed the existing named AnalysisServices data source of a separately created paginated report in a named test workspace. Group-scoped inventory and get established report ownership and type. Fresh group data-source reads showed the database changed while the server was retained. The source and destination were matching-schema synthetic one-row models. This is actual write evidence, not an inference from a related GET. The source description refers to My Workspace; scope guidance records this observed additional acceptance with caller-access and fixture limits.

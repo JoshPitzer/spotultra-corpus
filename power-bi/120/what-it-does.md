@@ -35,3 +35,5 @@ The effect is scoped to a single dataset that lives in the caller's own "My Work
 ## Limitations
 
 Updating permissions to service principals (app principalType) isn't supported. This API can't be used to add or remove write permission. This API can't be used to remove folder-level inherited permissions. Caller must have ReadWriteReshare permissions on the dataset. No rate-limit behavior is stated for this operation.
+
+`principalType: App` is refused by this operation with HTTP 400 `InvalidRequest`; choose a supported verified User or Group principal. The operation-specific service refusal records this restriction without changing the shared principal enum.

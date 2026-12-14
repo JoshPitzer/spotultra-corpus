@@ -22,4 +22,4 @@ An administrator suspects some published workloads were never rolled out and are
 
 ## 3. Confirming tenant-wide rollout before a change
 
-Before making a governance decision about a workload, an administrator needs to confirm whether it is already assigned at the tenant scope (available to the whole organization) versus only to specific capacities or workspaces. Listing workloads with their `isAssignedToTenant` flag and assignment counts gives that confirmation directly.
+Before making a governance decision about a workload, an administrator needs to confirm whether it is already assigned at the tenant scope (available to the whole organization) versus only to specific capacities or workspaces. Listing workloads with their `assignedToTenant` flag and assignment counts gives that confirmation directly.

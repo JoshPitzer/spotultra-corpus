@@ -30,3 +30,7 @@ No "Permissions" section stating service principal support appears on this page 
 Interface: `GET https://api.powerbi.com/v1.0/myorg/imports/{importId}`.
 Responses: 200 OK returns an `Import` object.
 Three documented examples, matching the group-scoped page: a completed import (`importState` Succeeded, populated `datasets`/`reports`), a failed import (`importState` Failed, with an `error` object whose string `code` is, in the example, `DMTS_PowerBIDataMovementUserDatasourceExceededLimit`), and an in-progress import (`importState` Publishing, empty `datasets`/`reports`).
+
+## Observed route scope
+
+Independent live verification compared this individual route with named-workspace inventory and its group-scoped read for the same resource. The individual request succeeded for the verified named-workspace resource. The source summary describes My Workspace; the scope guidance records the observed additional acceptance without asserting arbitrary cross-workspace access. The successful response contract is unchanged.

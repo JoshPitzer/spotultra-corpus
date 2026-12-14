@@ -59,3 +59,7 @@ the explicit value on both the generic and dedicated create routes. The dedicate
 created a report with valid RDL parts and the field omitted. Folder placement in that workflow
 used a separate same-workspace move, so direct placement via `folderId` is documented by the
 request contract and the create reference.
+
+## Operation-scoped format refusal
+
+The service rejected the explicit `PaginatedReportDefinition` value with HTTP 400 `InvalidDefinitionFormat`. Holding the remaining create inputs and valid static RDL parts fixed, omitting only format returned a completed HTTP 201 response. The maintained service-refusal ruling blocks the rejected literal on this create operation. Enum 309 and the separate update operation retain their own schema and independently recorded behavior.

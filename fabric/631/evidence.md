@@ -39,3 +39,7 @@ This Microsoft-published reference page names the governed resource "SQL endpoin
 ### https://learn.microsoft.com/fabric/data-warehouse/sql-audit-logs
 
 Applies to SQL analytics endpoints and warehouses in Microsoft Fabric. The database-level audit action groups and actions sections document the permitted Fabric SQL audit strings and map the portal's friendly event names to their underlying SQL Audit action-group strings.
+
+## Maintained response shape
+
+The maintained 200 response references `common.SqlAuditSettings`, exposing the returned audit settings. See the operation’s maintained spec record named above.

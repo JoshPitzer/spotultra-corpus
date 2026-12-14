@@ -14,8 +14,8 @@ document: when-to-use
 
 ## Use this when
 
-- A paginated report in your own My workspace needs to point at a new SQL server or database that has the exact same schema as the one it currently uses.
-- You're promoting a personal paginated report from a test database to a production database with an identical schema.
-- You own the data source of a personal paginated report and need to update its connection target after an infrastructure move.
-- You need to update several named data sources on the same My-workspace paginated report to new servers or databases in a single call.
-- You need to repoint a personal paginated report's data source without touching its gateway binding or which dataset any companion Power BI report is bound to.
+- A paginated report you can access needs to point at a new SQL server or database that has the exact same schema as the one it currently uses.
+- You're promoting an accessible paginated report from a test database to a production database with an identical schema.
+- You own the data source of an accessible paginated report and need to update its connection target after an infrastructure move.
+- You need to update several named data sources on the selected paginated report to new servers or databases in a single call.
+- You need to repoint an accessible paginated report's data source without touching its gateway binding or which dataset any companion Power BI report is bound to.

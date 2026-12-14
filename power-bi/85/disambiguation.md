@@ -58,10 +58,8 @@ Choose this operation when: you just want to view a dashboard's details in My wo
 
 ### PowerBI 143 — Dashboards_GetDashboardInGroup
 
-This retrieves a single dashboard from a specific named workspace (group) rather than the caller's own My workspace.
+This sibling addresses the same resource within an explicit named workspace using `groupId`. The individual route omits that parameter and also accepted an independently verified accessible named-workspace resource. Choose PowerBI 143 when the request should name the workspace explicitly; caller permissions still apply.
 
-Choose PowerBI 143 when: the dashboard you want details for lives in a specific team or shared workspace, identified by a group ID.
-Choose this operation when: the dashboard you want details for lives in your own personal My workspace.
 
 ### Fabric 182 — Items_ListDashboards
 

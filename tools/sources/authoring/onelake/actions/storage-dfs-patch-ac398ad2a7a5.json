@@ -13,9 +13,6 @@
         "consumes": [
           "application/octet-stream"
         ],
-        "produces": [
-          "application/json"
-        ],
         "parameters": [
           {
             "name": "workspaceGUID",
@@ -279,11 +276,20 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "The request has succeeded.",
+          "default": {
+            "description": "An unexpected error response.",
             "schema": {
-              "$ref": "#/definitions/SetAccessControlRecursiveResponse"
+              "$ref": "#/definitions/StorageError"
             },
+            "headers": {
+              "x-ms-error-code": {
+                "type": "string",
+                "description": "The error code."
+              }
+            }
+          },
+          "202": {
+            "description": "The append request was accepted without a response entity; flush commits the staged bytes.",
             "headers": {
               "Accept-Ranges": {
                 "type": "string",
@@ -353,18 +359,6 @@
               "x-ms-version": {
                 "type": "string",
                 "description": "Specifies the version of the operation to use for this request."
-              }
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "schema": {
-              "$ref": "#/definitions/StorageError"
-            },
-            "headers": {
-              "x-ms-error-code": {
-                "type": "string",
-                "description": "The error code."
               }
             }
           }

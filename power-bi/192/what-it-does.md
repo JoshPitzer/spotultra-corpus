@@ -35,3 +35,5 @@ The effect is scoped to a single dataset that lives in a specific group/workspac
 ## Limitations
 
 Adding permissions to service principals (app principalType) isn't supported. Caller must have ReadReshare permissions on the dataset. This API call can't be used to grant dataset Write permission on the dataset. No rate-limit behavior is stated for this operation.
+
+`principalType: App` is refused by this operation with HTTP 400 `InvalidRequest`; choose a supported verified User or Group principal. The operation-specific service refusal records this restriction without changing the shared principal enum.
