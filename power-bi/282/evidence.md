@@ -30,3 +30,7 @@ No Permissions section is stated for this My-workspace variant — only a requir
 Interface: `POST https://api.powerbi.com/v1.0/myorg/reports/{reportId}/UpdateReportContent`.
 Request body (`UpdateReportContentRequest`): `sourceType` (required, enumeration; the only defined value is `ExistingReport`, meaning use an existing report as the source of the content), `sourceReport` (required, a `SourceReport` object with `sourceReportId` and optionally `sourceWorkspaceId`).
 Response: `200 OK` with a `Report` object.
+
+## Observed write scope
+
+An independent actual request through this individual route succeeded against an accessible named-workspace resource, with separate group ownership checks and a fresh state readback. The scope guidance reflects that write-specific evidence. It does not infer write access from related GET behavior or establish arbitrary workspace access.

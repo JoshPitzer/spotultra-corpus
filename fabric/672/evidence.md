@@ -31,3 +31,7 @@ URI parameters: `workspaceId` (path, required, uuid), `warehouseId` (path, requi
 Request body accepts optional `displayName` (restore point name, maximum length 128 characters) and `description` (restore point description, maximum length 512 characters).
 Responses: 200 OK returns the updated RestorePoint object (id, displayName, description, creationMode, creationDetails). 429 Too Many Requests indicates the service rate limit was exceeded, with a Retry-After header. Other status codes include RestorePointNotFound (the requested restore point does not exist, or the caller doesn't have sufficient permissions) and InvalidRequest (invalid update request).
 The sample request/response shows only `displayName` and `description` are changed by this operation; the restore point's id, creationMode, and creationDetails are unchanged in the response after the update.
+
+## Maintained response shape
+
+The maintained PATCH response uses `warehouse.RestorePointUpdateResult` for its partial immediate result; the full restore-point read schema remains separate. See the operation’s maintained spec record named above.

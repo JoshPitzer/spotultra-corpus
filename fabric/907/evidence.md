@@ -22,3 +22,7 @@ document: evidence
 - Commit: `f9be01fed991e2cb7d96f003dbd0ca09efaf870a`, committed 2026-12-08
 - Location: `share/swagger.json` paths["/workspaces/{workspaceId}/shares/{shareId}/initializeShare?beta=true"].post
 - https://github.com/microsoft/fabric-rest-api-specs/blob/f9be01fed991e2cb7d96f003dbd0ca09efaf870a/share/swagger.json
+
+## Maintained eligibility and requirements
+
+The maintained initialization request requires at least one share policy. Recipient resolution and asset read access remain separate prerequisites.

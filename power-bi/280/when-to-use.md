@@ -14,9 +14,9 @@ document: when-to-use
 
 ## Use this when
 
-- You need a report from your own My workspace rendered as a PDF, PowerPoint, or image, rather than its raw .pbix/.rdl file.
-- You're building an automated flow that generates a PDF or PPTX snapshot of a personal report on a schedule.
-- You need a paginated report in My workspace rendered to Excel, Word, CSV, XML, or MHTML.
-- You want to export only specific pages or apply a bookmark, filter, or a different bound dataset before rendering a personal report.
+- You need a report you can access rendered as a PDF, PowerPoint, or image, rather than its raw .pbix/.rdl file.
+- You're building an automated flow that generates a PDF or PPTX snapshot of an accessible report on a schedule.
+- You need a paginated report you can access rendered to Excel, Word, CSV, XML, or MHTML.
+- You want to export only specific pages or apply a bookmark, filter, or a different bound dataset before rendering an accessible report.
 - You need to apply row-level-security identities or paginated-report parameters as part of generating the export.
 - You're prepared to track the resulting job's status and then download the finished file as separate steps.

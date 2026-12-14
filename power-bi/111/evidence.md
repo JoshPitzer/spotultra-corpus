@@ -30,3 +30,7 @@ Interface: `POST https://api.powerbi.com/v1.0/myorg/datasets/{datasetId}/refresh
 URI parameter: `datasetId` (path, required, string) — the dataset ID.
 Request body (`DatasetRefreshRequest`, optional): `notifyOption` (NoNotification, MailOnFailure, MailOnCompletion — not applicable to enhanced refreshes or service-principal calls), `type` (Full, ClearValues, Calculate, DataOnly, Automatic, Defragment), `commitMode` (Transactional, PartialBatch), `maxParallelism`, `retryCount`, `objects` (array of table/partition targets), `applyRefreshPolicy`, `effectiveDate`, `timeout` (pattern `hh:mm:ss`; total duration including retries cannot exceed 24 hours).
 Response: 202 Accepted, with headers `x-ms-request-id` (the `refreshId`, returned only if a payload other than `notifyOption` is set) and `Location` (the full URI for getting refresh execution details or cancelling refresh, same condition).
+
+## Cancelled enhanced refresh
+
+Independent live verification on a separate disposable one-row import model found HTTP 200 execution details with `status: Cancelled`, `extendedStatus: Cancelled`, and an end time after cancelling the newly started job. The refreshed source status enum includes this observed terminal value. The producer and pending-read lifecycle classify `Cancelled` as a terminal failure, while retaining `Completed` as success and `Disabled` and `Unknown` as undecided.

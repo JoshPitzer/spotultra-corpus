@@ -33,3 +33,7 @@ Supported Microsoft Entra identities: users, service principals and managed iden
 Request body members, each required: `apacheAirflowJobVersion` (string giving the Apache Airflow job version, for example `1.0.0`), `computeScalability` (`ComputeScalability`), `name` (string naming the pool template) and `nodeSize` (`NodeSize`).
 Responses: a successful create answers 201 Created with the new `AirflowPoolTemplate` and a `Location` header (string).
 `ComputeScalability`: `maxNodeCount` and `minNodeCount` are both integers of at least 5; the spec's note on `minNodeCount` is quoted above.
+
+## Maintained success representation
+
+The maintained 201 response does not promise an entity. Reconcile the created template through fabric/126 when the service returns a bodyless success. Identity handovers that required a returned `id` are removed from derived consumer sources.

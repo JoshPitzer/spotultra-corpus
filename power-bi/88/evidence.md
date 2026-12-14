@@ -31,3 +31,7 @@ Request Body (`CloneTileRequest`): `targetDashboardId` (required, uuid) — "The
 
 Interface: `POST https://api.powerbi.com/v1.0/myorg/dashboards/{dashboardId}/tiles/{tileId}/Clone`
 Responses: 200 OK returns a `Tile` object (the newly cloned tile).
+
+## Observed write scope
+
+An independent actual request through this individual route succeeded against an accessible named-workspace resource, with separate group ownership checks and a fresh state readback. The scope guidance reflects that write-specific evidence. It does not infer write access from related GET behavior or establish arbitrary workspace access.

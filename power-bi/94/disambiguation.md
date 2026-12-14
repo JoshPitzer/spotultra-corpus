@@ -23,10 +23,8 @@ Choose this operation when: the goal is to change storage mode or scale-out sett
 
 ### PowerBI 165 — Datasets_UpdateDatasetInGroup
 
-Same plane and same field-level capability (`targetStorageMode`/`queryScaleOutSettings`), but scoped to a specific named workspace (`groupId`) rather than the caller's own My Workspace.
+This sibling addresses the resource in an explicit named workspace using `groupId`. The individual route omits that parameter and also accepted an independently verified actual write on an accessible named-workspace resource. Choose PowerBI 165 when the request should name the workspace explicitly; all resource permissions still apply.
 
-Choose PowerBI 165 when: the dataset whose storage mode or scale-out settings need to change lives in a named workspace.
-Choose this operation when: the dataset lives in the caller's own My Workspace.
 
 ### Fabric 580 — Items_ListSemanticModels
 

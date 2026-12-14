@@ -22,7 +22,7 @@ Publishes a semantic view authored inside a lakehouse: it compiles the named vie
 
 ## What it returns or changes
 
-Returns 200 with `semanticModel` (a reference to the semantic model produced or updated) and `warnings` (non-fatal issues, each with `code`, `message` and, where known, `sourcePath`, `line` and `column` in the authored source). The contract also allows 202 with `Location`, `x-ms-operation-id` and `Retry-After` headers while the work is in progress, to be followed with fabric/91 and, for the result, fabric/92. Documented errors are `ItemNotFound`, `InvalidItemType`, `SemanticViewNotFoundOrEmpty`, `UnsupportedSemanticViewContent` and `SemanticModelNameConflict` (the target model name is already used by a user-owned model).
+Returns 200 with `semanticModel` (the `id` and `workspaceId` of the model produced or updated) and `warnings` (non-fatal issues, each with `code`, `message` and, where known, `sourcePath`, `line` and `column` in the authored source). The contract also allows 202 with `Location`, `x-ms-operation-id` and `Retry-After` headers while the work is in progress, to be followed with fabric/91 and, for the result, fabric/92. Documented errors are `ItemNotFound`, `InvalidItemType`, `SemanticViewNotFoundOrEmpty`, `UnsupportedSemanticViewContent` and `SemanticModelNameConflict` (the target model name is already used by a user-owned model).
 
 ## Who can call it and at what scope
 

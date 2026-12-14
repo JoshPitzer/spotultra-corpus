@@ -16,10 +16,8 @@ document: disambiguation
 
 ### PowerBI 185 — Datasets_CancelRefreshInGroup
 
-This cancels the identical kind of in-progress refresh, but for a dataset that lives in a specific group/workspace addressed by `groupId`, rather than the caller's own "My Workspace".
+This sibling addresses the resource in an explicit named workspace using `groupId`. The individual route omits that parameter and also accepted an independently verified actual write on an accessible named-workspace resource. Choose PowerBI 185 when the request should name the workspace explicitly; all resource permissions still apply.
 
-Choose PowerBI 185 when: the dataset whose refresh you're cancelling lives in a specific group/workspace.
-Choose this operation when: the dataset lives in the caller's own "My Workspace".
 
 ### PowerBI 111 — Datasets_RefreshDataset
 

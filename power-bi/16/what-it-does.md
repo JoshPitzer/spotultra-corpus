@@ -35,3 +35,5 @@ This is a tenant-admin operation: the caller must be a Fabric/Power BI administr
 ## Limitations
 
 Maximum 200 requests per hour. No pagination behavior is stated for this operation.
+
+Capacity-user entries may contain null `profile`, `emailAddress`, or `userType`. A null profile does not describe a service principal profile and has no profile identifier to resolve.

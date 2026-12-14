@@ -18,7 +18,9 @@ GET `/v1.0/myorg/imports/{importId}` — PowerBI plane, `api.powerbi.com`.
 
 ## What it does
 
-This operation retrieves the current status and details of one specific import, identified by its `importId`, within the caller's own My Workspace. It is a targeted lookup for a single known import — useful for polling an in-progress import until it completes, or inspecting the details of one particular past import — rather than listing everything in My Workspace. Microsoft documents these fields as deprecated: `reports[].users` in the response (documented as empty and to be removed; use power-bi/53 (`Reports_GetReportUsersAsAdmin`) or power-bi/61 (`WorkspaceInfo_PostWorkspaceInfo`) instead); `reports[].subscriptions` in the response (documented as empty and to be removed; use power-bi/52 (`Reports_GetReportSubscriptionsAsAdmin`) instead); `reports[].subscriptions[].users` in the response (to be removed in an upcoming release; use power-bi/52 (`Reports_GetReportSubscriptionsAsAdmin`) or power-bi/18 (`Dashboards_GetDashboardSubscriptionsAsAdmin`) instead); `datasets[].users` in the response (documented as empty and to be removed; use power-bi/27 (`Datasets_GetDatasetUsersAsAdmin`) or power-bi/61 (`WorkspaceInfo_PostWorkspaceInfo`) instead).
+Returns one import and its current state by import ID. The request does not take a workspace ID. Although the published route description refers to My Workspace, independent live verification also accepted a resource whose ownership was verified in an accessible named workspace. This observed support depends on the caller having the necessary access; it does not establish access to arbitrary workspaces.
+
+Microsoft documents these fields as deprecated: `reports[].users` in the response (documented as empty and to be removed; use power-bi/53 (`Reports_GetReportUsersAsAdmin`) or power-bi/61 (`WorkspaceInfo_PostWorkspaceInfo`) instead); `reports[].subscriptions` in the response (documented as empty and to be removed; use power-bi/52 (`Reports_GetReportSubscriptionsAsAdmin`) instead); `reports[].subscriptions[].users` in the response (to be removed in an upcoming release; use power-bi/52 (`Reports_GetReportSubscriptionsAsAdmin`) or power-bi/18 (`Dashboards_GetDashboardSubscriptionsAsAdmin`) instead); `datasets[].users` in the response (documented as empty and to be removed; use power-bi/27 (`Datasets_GetDatasetUsersAsAdmin`) or power-bi/61 (`WorkspaceInfo_PostWorkspaceInfo`) instead).
 
 ## What it returns or changes
 
@@ -26,7 +28,7 @@ Returns a single `Import` object: `id`, `name`, `importState` (`Publishing`, `Su
 
 ## Who can call it and at what scope
 
-Scoped to one specific import within the caller's own My Workspace — not the full import history, not tenant-wide. Requires the `Dataset.ReadWrite.All` or `Dataset.Read.All` delegated scope. Unlike the group-scoped sibling, the documentation for this My Workspace operation does not state a "Permissions" section describing service principal support.
+Targets the resource identified in the request. The observed individual route accepted an accessible named-workspace resource as well as its documented personal-workspace use. Requires the delegated permissions documented for this operation: `Dataset.ReadWrite.All` or `Dataset.Read.All`. Use PowerBI 197 to address the resource within an explicit named workspace. No broader access entitlement follows from omitting the workspace ID.
 
 ## Limitations
 

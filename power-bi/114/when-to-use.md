@@ -12,10 +12,9 @@ document: when-to-use
 
 # PowerBI 114 — Datasets_GetTables
 
+
 ## Use this when
 
-- You want to see the current schema of a push dataset you own in your My Workspace.
-- You need to confirm what columns and data types a table in your push dataset currently has before pushing new rows.
-- You want to check whether a push dataset table is hidden, or read its description.
-- You need to enumerate all tables defined inside a specific push dataset in your own workspace.
-- You want to see what measures are defined on a push dataset's tables.
+- You need to discover table names in an accessible push dataset.
+- You need table identities before a table operation.
+- You can use any returned metadata while allowing column and measure definitions to be absent.

@@ -9,6 +9,16 @@ Each entry is headed by its date (`## YYYY-MM-DD`), opens with one or two senten
 
 Changes outside the corpus content (tools, docs, repository files) are mentioned in the opening sentences only when they matter to someone reading the corpus.
 
+## 2026-12-14
+
+Updated 141 Fabric, 30 Power BI and 10 OneLake operations across 400 files, including contracts generated from shared definitions. The changes cover 113 reviewed operations and 68 related operations that use the same definitions or lookups.
+
+- **Shape changes** — None. The contracts use existing fields and annotations.
+- **Value changes**
+  - Fabric now accepts observed nulls and sparse responses, reads the semantic view collection from `data`, and distinguishes eligible billing items, destinations and identity targets. Workspace relation creation accepts only `Base` and `Branch`. Git status preserves a null workspace head before the first pull.
+  - Power BI accepts compact table results without relaxing table inputs, treats cancelled refreshes as terminal failures, corrects workspace scope guidance, and rejects unsupported app principals for dataset access changes.
+  - OneLake declares partial downloads with the same artifact protections as full downloads. It corrects append and empty responses, lease requirements, delegation key timestamp precision and handling of sensitive signing values.
+
 ## 2026-12-13
 
 Corrected six Fabric connection operations, two copy job operations and one warehouse restore point operation across 33 files, including nine contracts, four source definitions, nineteen cards and the index.

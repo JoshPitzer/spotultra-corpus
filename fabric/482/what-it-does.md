@@ -26,7 +26,7 @@ Each entry in the returned list describes one version's endpoint: its status in 
 
 ## What it returns or changes
 
-Returns an `MLModelEndpointVersions` object: a `value` array of `MLModelEndpointVersionInfo` entries plus pagination fields (`continuationToken`, `continuationUri`). Each entry includes `versionName`, `status` (one of `Deactivated`, `Activating`, `Deactivating`, `Active`, `Failed`), the version's `inputSignature` and `outputSignature` (arrays of named, typed, required/optional fields), its `scaleRule` (`AlwaysOn` or `AllowScaleToZero`), and `failureDetails` when the version is in the `Failed` state. This is a read operation: it does not change any tenant state. The only input parameter that alters behavior is `continuationToken`, which selects which page of results to return.
+Returns an `MLModelEndpointVersions` object: a `value` array of `MLModelEndpointVersionInfo` entries plus pagination fields (`continuationToken`, `continuationUri`). Each entry includes `versionName`, `status` (one of `Deactivated`, `Activating`, `Deactivating`, `Active`, `Failed`), the version's `inputSignature` and `outputSignature` (arrays of typed, required/optional descriptors; output names may be null for unnamed tensors), its `scaleRule` (`AlwaysOn` or `AllowScaleToZero`), and `failureDetails` when the version is in the `Failed` state. This is a read operation: it does not change any tenant state. The only input parameter that alters behavior is `continuationToken`, which selects which page of results to return.
 
 ## Who can call it and at what scope
 

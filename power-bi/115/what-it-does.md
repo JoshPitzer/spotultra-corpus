@@ -22,7 +22,7 @@ This operation replaces the metadata and schema of one named table inside a push
 
 ## What it returns or changes
 
-Changes the schema and metadata of the named table in the specified push dataset to whatever the request body describes. On success, it returns 200 with a `Table` object in the response — the documented sample response shows just the table's `name` coming back. This is a write: calling it can add, remove, or redefine columns and measures on an existing table.
+Changes the schema and metadata of the named table in the specified push dataset to whatever the request body describes. On success, it returns 200 with a `TableResponse` object in the response — the documented sample response shows just the table's `name` coming back. This is a write: calling it can add, remove, or redefine columns and measures on an existing table.
 
 ## Who can call it and at what scope
 
@@ -31,3 +31,5 @@ Scoped to a single named table in one push dataset in the caller's own My Worksp
 ## Limitations
 
 Push datasets only. No rate limit or pagination behavior is stated in the spec or documentation.
+
+The successful response may omit `columns` even though the request requires them. Missing response columns do not indicate that the applied table has no columns.

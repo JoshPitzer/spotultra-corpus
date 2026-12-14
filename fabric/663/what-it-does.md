@@ -22,7 +22,7 @@ This operation sets the specific list of SQL audit actions and groups tracked fo
 
 ## What it returns or changes
 
-This is a write operation. It changes the `auditActionsAndGroups` list in the warehouse's SQL audit configuration to the list of action group names supplied in the request body. It does not change the audit `state` (enabled/disabled) or the `retentionDays` setting. The call returns no response body on success — only a 200 status confirming the change was applied.
+This is a write operation. It changes the `auditActionsAndGroups` list in the warehouse's SQL audit configuration to the list of action group names supplied in the request body. It does not change the audit `state` (enabled/disabled) or the `retentionDays` setting. The 200 response returns the resulting audit settings, including state, retentionDays and auditActionsAndGroups.
 
 ## Who can call it and at what scope
 

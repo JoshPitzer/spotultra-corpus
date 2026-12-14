@@ -30,3 +30,7 @@ Interface: `GET https://api.powerbi.com/v1.0/myorg/groups/{groupId}/datasets/{da
 URI parameters: `groupId` (path, required, string, uuid) — the workspace ID; `datasetId` (path, required, string, uuid) — the dataset ID; `refreshId` (path, required, string, uuid) — the refresh ID.
 Responses: `200 OK` returning `DatasetRefreshDetail` — returned when the refresh operation has completed or failed; `202 Accepted` also returning `DatasetRefreshDetail` — returned when the refresh operation is still in progress.
 `DatasetRefreshDetail` fields: `startTime`, `endTime`, `type`, `commitMode` (Transactional or PartialBatch), `status` (Unknown, Completed, Failed, Disabled), `extendedStatus` (Unknown, NotStarted, InProgress, Completed, TimedOut, Failed, Disabled, Cancelled), `currentRefreshType`, `numberOfAttempts`, `objects`, `messages`, `refreshAttempts`, `initiatedBy` (Scheduled, OnDemand, ViaApi, ViaXmlaEndpoint, ViaEnhancedApi, OnDemandTraining), `serviceExceptionJson` — the same shape as the My-Workspace variant.
+
+## Cancelled enhanced refresh
+
+Independent live verification on a separate disposable one-row import model found HTTP 200 execution details with `status: Cancelled`, `extendedStatus: Cancelled`, and an end time after cancelling the newly started job. The refreshed source status enum includes this observed terminal value. The producer and pending-read lifecycle classify `Cancelled` as a terminal failure, while retaining `Completed` as success and `Disabled` and `Unknown` as undecided.

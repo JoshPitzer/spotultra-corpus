@@ -22,7 +22,7 @@ Lists the semantic views authored inside a lakehouse. Each entry gives the seman
 
 ## What it returns or changes
 
-This is a read operation and changes nothing. The 200 response has a `value` array whose entries carry `name`. When more results remain, `continuationToken` and `continuationUri` point to the next page.
+This is a read operation and changes nothing. The 200 response has a `data` array whose entries carry `name`. When more results remain, `continuationToken` and `continuationUri` point to the next page.
 
 ## Who can call it and at what scope
 

@@ -12,10 +12,9 @@ document: when-to-use
 
 # PowerBI 187 — Datasets_GetTablesInGroup
 
+
 ## Use this when
 
-- You want to see the current schema of a push dataset that lives in a specific team or shared workspace, not your My Workspace.
-- You know a workspace ID and a dataset ID and want to list that dataset's tables.
-- You need to confirm columns and data types for a push-dataset table before pushing rows into it, where the dataset is in a named group.
-- You want to check whether a table in a group-scoped push dataset is hidden.
-- You need to enumerate measures defined on tables of a push dataset owned by a workspace, not your personal workspace.
+- You need to discover table names in an accessible push dataset.
+- You need table identities before a table operation.
+- You can use any returned metadata while allowing column and measure definitions to be absent.

@@ -18,9 +18,9 @@ POST `/v1.0/myorg/reports/{reportId}/UpdateReportContent` — PowerBI plane, `ap
 
 ## What it does
 
-This operation overwrites the visual content of a target report in the caller's own My workspace, identified only by `reportId`, with the content copied from a different, existing source report. The source is specified in the request body as `sourceReport`, giving the source report's ID (`sourceReportId`) and, optionally, the workspace the source report lives in (`sourceWorkspaceId`). The `sourceType` field is required and its only defined value is `ExistingReport`, confirming the content always comes from another already-existing report rather than any other kind of source. Microsoft documents these fields as deprecated: `users` in the response (documented as empty and to be removed; use power-bi/53 (`Reports_GetReportUsersAsAdmin`) or power-bi/61 (`WorkspaceInfo_PostWorkspaceInfo`) instead); `subscriptions` in the response (documented as empty and to be removed; use power-bi/52 (`Reports_GetReportSubscriptionsAsAdmin`) instead); `subscriptions[].users` in the response (to be removed in an upcoming release; use power-bi/52 (`Reports_GetReportSubscriptionsAsAdmin`) or power-bi/18 (`Dashboards_GetDashboardSubscriptionsAsAdmin`) instead).
+Replaces the content of the target report identified by report ID using an existing source report specified in the body. The target retains its identity. The individual route omits a workspace parameter. Although the published description refers to My Workspace, an independent actual write also succeeded for a resource whose named-workspace ownership was verified separately. Caller permissions still apply; this does not establish arbitrary cross-workspace access.
 
-The target report keeps its own identity, ID, and URL — only its visual content is replaced with what the source report contains. This does not create a new report (unlike a clone) and does not change what dataset the target report is bound to beyond whatever the copied content implies.
+Microsoft documents these fields as deprecated: `users` in the response (documented as empty and to be removed; use power-bi/53 (`Reports_GetReportUsersAsAdmin`) or power-bi/61 (`WorkspaceInfo_PostWorkspaceInfo`) instead); `subscriptions` in the response (documented as empty and to be removed; use power-bi/52 (`Reports_GetReportSubscriptionsAsAdmin`) instead); `subscriptions[].users` in the response (to be removed in an upcoming release; use power-bi/52 (`Reports_GetReportSubscriptionsAsAdmin`) or power-bi/18 (`Dashboards_GetDashboardSubscriptionsAsAdmin`) instead).
 
 ## What it returns or changes
 
@@ -28,7 +28,7 @@ This is a write operation. It overwrites the target report's content in place us
 
 ## Who can call it and at what scope
 
-The effect is scoped to a single target report in the caller's own My workspace; the source report referenced in the body can live in a different workspace via `sourceWorkspaceId`. The documentation states no Permissions section for this My-workspace variant. The required scope is `Report.ReadWrite.All`.
+Requires `Report.ReadWrite.All` and the necessary access to the selected resources. The verified individual write accepted an accessible named-workspace resource. Use PowerBI 210 when the request should address the resource with an explicit workspace ID.
 
 ## Limitations
 

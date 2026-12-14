@@ -33,3 +33,7 @@ Interface: `GET https://api.powerbi.com/v1.0/myorg/dashboards/{dashboardId}/tile
 Responses: 200 OK returns a `Tiles` object.
 `Tiles` fields: `@odata.context` (string) and `value` (array of `Tile`).
 Sample request: `GET https://api.powerbi.com/v1.0/myorg/dashboards/{dashboardId}/tiles` returns a 200 response whose `value` array holds `Tile` objects.
+
+## Observed route scope
+
+Independent live verification compared this individual route with named-workspace inventory and its group-scoped read for the same resource. The individual request succeeded for the verified named-workspace resource. The source summary describes My Workspace; the scope guidance records the observed additional acceptance without asserting arbitrary cross-workspace access. The successful response contract is unchanged.

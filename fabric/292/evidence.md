@@ -32,3 +32,7 @@ URI parameters: `destinationId` — "The eventstream destination ID." (`paths["/
 Supported Microsoft Entra identities: users, service principals and managed identities.
 Interface: `POST https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/eventstreams/{eventstreamId}/destinations/{destinationId}/pause`
 No request body is defined for this operation.
+
+## Maintained eligibility and requirements
+
+The maintained destination identity rule excludes topology records of public type CustomEndpoint; it does not replace that value with the internal DestinationCustomApp diagnostic name.

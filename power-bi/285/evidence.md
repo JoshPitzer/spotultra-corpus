@@ -29,3 +29,7 @@ Interface: `GET https://api.powerbi.com/v1.0/myorg/reports/{reportId}/exports/{e
 Response: `200 OK`, media types `application/*`, `image/*`, `text/csv`, `text/xml`, `multipart/related`; body is the exported file.
 This page does not state a required job status precondition itself, but the related status-polling page for this same flow states that the file should be retrieved once the export job's status is 'Succeeded'.
 The operation is not marked deprecated in either the spec or this documentation page.
+
+## Observed route scope
+
+Independent live verification compared this individual route with named-workspace inventory and its group-scoped read for the same resource. The individual request succeeded for the verified named-workspace resource. The source summary describes My Workspace; the scope guidance records the observed additional acceptance without asserting arbitrary cross-workspace access. The successful response contract is unchanged.

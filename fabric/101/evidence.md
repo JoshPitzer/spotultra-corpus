@@ -33,8 +33,6 @@ Microsoft Entra supported identities: User — Yes; Service principal and Manage
 Interface: `GET https://api.fabric.microsoft.com/v1/admin/workloads`, with optional query parameters `assignmentStatus` and `continuationToken`.
 `assignmentStatus` values: Any (workloads that are assigned or unassigned), Assigned (workloads assigned to the tenant or to at least one workspace or capacity in the tenant), Unassigned (workloads not assigned to the tenant, any workspace, or any capacity in the tenant).
 Response type `WorkloadAssignmentInfos`: a paginated list of workloads in the tenant, containing workload information with assignment status details, with fields `value` (array of `WorkloadAssignmentInfo`), `continuationToken`, `continuationUri`.
-`WorkloadAssignmentInfo` fields: `id` (unique identifier of the workload), `name` (display name), `publisher`, `isAssignable` (when true, the workload can be assigned to tenant, capacities, or workspaces), `isAssignedToTenant` (when true, the workload is available across the entire tenant), `assignedCapacitiesCount` (number of capacities to which the workload has been assigned), `assignedWorkspacesCount` (number of workspaces to which the workload has been assigned).
-Each entry in `value` carries the `id`, `name` and `publisher` strings, the `isAssignable` and `isAssignedToTenant` booleans, and the `assignedCapacitiesCount` and `assignedWorkspacesCount` integers, all always present.
 Error codes: BadRequest (invalid query parameters), PrivateLinksUnsupported (API not supported with Private Links enabled), Unauthorized (caller lacks permission), TooManyRequests, InternalServerError.
 
 ### https://learn.microsoft.com/en-us/rest/api/fabric/admin/workloads/list-workload-assignments
@@ -44,3 +42,7 @@ Interface: `GET https://api.fabric.microsoft.com/v1/admin/workloads/assignments`
 Response type `WorkloadAssignments`: pages of assignment records, each tying a workload to a capacity, a workspace or the tenant. It differs from `WorkloadAssignmentInfos`, which describes the workloads themselves together with summary counts of their assignments.
 `WorkloadAssignmentType` values: Capacity, Workspace, Tenant — each assignment record identifies a workload plus one specific capacity, workspace, or the tenant it is assigned to.
 Same permissions, required delegated scopes, limitations, and supported identities as List Workloads (Fabric administrator or service principal; Tenant.Read.All or Tenant.ReadWrite.All; 200 requests per hour; User, Service principal, Managed identities all supported).
+
+## Maintained response shape
+
+The maintained spec record uses `assignedToTenant` for the tenant assignment boolean (`definitions["admin.WorkloadAssignmentInfo"].properties.assignedToTenant`). Live populated responses use this name; the published reference previously used `isAssignedToTenant`. The executable contract follows the observed response shape.

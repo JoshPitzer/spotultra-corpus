@@ -33,3 +33,7 @@ Supported Microsoft Entra identities: user, service principal and managed identi
 Interface: `POST https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/eventstreams/{eventstreamId}/destinations/{destinationId}/resume`
 Request body is a `DataSourceStartRequest`: `startType` (required, `DataSourceStartType` enum: Now, WhenLastStopped, CustomTime) and `customStartDateTime` (optional, date-time in UTC, format YYYY-MM-DDTHH:mm:ssZ).
 Sample request body: a JSON object carrying both members of the contract body, the required string `startType` and the optional date-time string `customStartDateTime`.
+
+## Maintained eligibility and requirements
+
+The maintained destination identity rule excludes topology records of public type CustomEndpoint; readiness checks remain separate.

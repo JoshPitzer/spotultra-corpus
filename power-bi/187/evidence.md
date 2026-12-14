@@ -29,3 +29,7 @@ Limitations: "This API call only supports **push datasets**. For a complete list
 
 Interface: `GET https://api.powerbi.com/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/tables`.
 Responses: 200 OK returns a `Tables` object, with the same `Tables`/`Table`/`Column`/`Measure`/`Row`/`ASMashupExpression` shape documented on the My Workspace page.
+
+## Response schema correction
+
+The source record uses `definitions.TableResponse` for successful table reads and updates. Its `required` list contains only `name`; request bodies continue to use `definitions.Table`, which requires both `name` and `columns`. Independent live verification found successful responses with a table name and source array but no columns.

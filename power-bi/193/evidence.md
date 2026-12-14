@@ -33,3 +33,7 @@ URI parameters: `groupId` (path, required, string uuid) — the workspace ID; `d
 Request body (`DatasetUserAccess`): `identifier` (required), `principalType` (required), `datasetUserAccessRight` (required, one of None, Read, ReadWrite, ReadReshare, ReadWriteReshare, ReadExplore, ReadReshareExplore, ReadWriteExplore, ReadWriteReshareExplore).
 Sample requests are `PUT .../groups/{groupId}/datasets/{datasetId}/users` bodies carrying the three required string members `identifier`, `principalType` and `datasetUserAccessRight`, one principal per request.
 200 OK response with no body.
+
+## Service behaviour
+
+An independent live test on a disposable synthetic model returned HTTP 400 `InvalidRequest` for `principalType: App`, stating that only User or Group principal types are supported. A verified empty-group control succeeded and its resulting grant was read back. Temporary grants were removed and their absence verified. The authored source description also excludes app principals. Ruling `SR-PBI-193-APP-PRINCIPAL` records only the observed App refusal and leaves the shared enum intact.

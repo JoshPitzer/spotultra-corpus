@@ -1,7 +1,7 @@
 import diagnostics from "../diagnostics.json" with { type: "json" };
 import { fill } from "../template.mjs";
 import { resolveEnum } from "../corpus/enums.mjs";
-import { orderKeys } from "../order.mjs";
+import { codeUnitCompare, orderKeys } from "../order.mjs";
 
 function memberLists(contract, sections) {
   const lists = sections.map(([, section]) => section).filter((section) => contract[section]).map((section) => [section, contract[section].members]);
@@ -81,6 +81,7 @@ export function orderContract(contract, rules) {
     variants: ordered.response.variants.map((variant) => {
       const next = orderKeys(variant, rules.variantKeys);
       if (next.members) next.members = next.members.map((member) => orderMember(member, rules));
+      if (next.nullable_containers) next.nullable_containers = [...next.nullable_containers].sort(codeUnitCompare);
       if (next.pagination) next.pagination = orderKeys(next.pagination, rules.paginationKeys);
       if (next.discriminators) next.discriminators = next.discriminators.map((entry) => orderKeys(entry, rules.discriminatorKeys));
       return next;

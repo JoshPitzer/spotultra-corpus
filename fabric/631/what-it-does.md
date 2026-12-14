@@ -24,7 +24,7 @@ This operation is narrower than the general update operation for a SQL endpoint'
 
 ## What it returns or changes
 
-It changes which categories of database events the targeted SQL endpoint's auditing captures, replacing the previous list with the array supplied in the request body. On success it returns 200 OK with no response body — the caller does not receive the resulting settings object back from this call.
+It changes which categories of database events the targeted SQL endpoint's auditing captures, replacing the previous list with the array supplied in the request body. On success it returns 200 OK with the resulting audit settings, including state, retentionDays and auditActionsAndGroups.
 
 ## Who can call it and at what scope
 

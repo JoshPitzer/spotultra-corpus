@@ -37,10 +37,8 @@ Choose this operation when: you need one specific tile from a dashboard in your 
 
 ### PowerBI 146 — Dashboards_GetTileInGroup
 
-Distinguishing rule: My-workspace-versus-workspace scope — this sibling retrieves a single tile from a dashboard in a specific named workspace (group) rather than the caller's own My workspace.
+This sibling addresses the same resource within an explicit named workspace using `groupId`. The individual route omits that parameter and also accepted an independently verified accessible named-workspace resource. Choose PowerBI 146 when the request should name the workspace explicitly; caller permissions still apply.
 
-Choose PowerBI 146 when: the dashboard the tile belongs to is in a shared workspace rather than your personal My workspace.
-Choose this operation when: the dashboard is in your own My workspace.
 
 ### PowerBI 147 — Dashboards_CloneTileInGroup
 

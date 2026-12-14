@@ -34,3 +34,7 @@ URI parameter: `datasetId` (path, required, string) — the dataset ID.
 Request body: `value` (required, `RefreshSchedule`) — an object containing the details of a refresh schedule (`days`, `times`, `enabled`, `localTimeZoneId`, `notifyOption`).
 Response: 200 OK, no response body.
 Sample requests send a partial `value` object (the required wrapper, whose members are all optional): changing `days` and `times`, changing `notifyOption` alone, disabling the schedule through the boolean `enabled`, and updating only `times`.
+
+## Observed write scope
+
+An independent actual request through this individual route succeeded against an accessible named-workspace resource, with separate group ownership checks and a fresh state readback. The scope guidance reflects that write-specific evidence. It does not infer write access from related GET behavior or establish arbitrary workspace access.

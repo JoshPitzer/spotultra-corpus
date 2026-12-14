@@ -16,10 +16,8 @@ document: disambiguation
 
 ### PowerBI 213 — Reports_GetFileOfExportToFileInGroup
 
-This downloads the identical rendered file, but for an export job on a report in a specific named group workspace rather than My workspace, and it additionally supports service principal profile calls.
+This sibling addresses the same resource within an explicit named workspace using `groupId`. The individual route omits that parameter and also accepted an independently verified accessible named-workspace resource. Choose PowerBI 213 when the request should name the workspace explicitly; caller permissions still apply.
 
-Choose PowerBI 213 when: the finished export job belongs to a report in a specific named group workspace.
-Choose this operation when: the finished export job belongs to a report in your own personal My workspace.
 
 ### PowerBI 212 — Reports_GetExportToFileStatusInGroup
 

@@ -35,3 +35,5 @@ The results are scoped to a single dataset within the specified group workspace 
 The Microsoft documentation states this API call is deprecated in favor of Get Datasources In Group.
 
 Deprecated: Microsoft marks this operation as deprecated and states no retirement date. Use power-bi/174 (`Datasets_GetDatasourcesInGroup`) instead.
+
+Credential fields are optional in the response. A successful bound-source record may omit `credentialType`; its absence does not mean the request failed or that credentials are unconfigured.

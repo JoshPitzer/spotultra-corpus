@@ -18,7 +18,7 @@ PATCH `/v1.0/myorg/datasets/{datasetId}` — PowerBI plane, `api.powerbi.com`.
 
 ## What it does
 
-Updates two narrow, infrastructure-level settings of a specific dataset in the caller's own My Workspace, using Power BI's classic REST API: `targetStorageMode` (which controls whether the dataset uses large-dataset storage such as `PremiumFiles`, or small-dataset storage such as `Abf`) and `queryScaleOutSettings` (which controls whether read-only replicas are automatically synced, and how many are allowed). The request body accepts only these two fields — it cannot rename the dataset, change its description, or alter its schema.
+Changes supported storage or query-scale-out settings of the model identified by dataset ID. Only query-scale-out automatic synchronization was independently changed in the live scope verification; storage-mode behavior was not exercised. The individual route omits a workspace parameter. Although the published description refers to My Workspace, an independent actual write also succeeded for a resource whose named-workspace ownership was verified separately. Caller permissions still apply; this does not establish arbitrary cross-workspace access.
 
 ## What it returns or changes
 
@@ -26,7 +26,7 @@ Changes the target dataset's storage mode and/or query scale-out configuration. 
 
 ## Who can call it and at what scope
 
-Scoped to a single dataset in the caller's own My Workspace. The caller must be the dataset's owner. The required scope is `Dataset.ReadWrite.All`.
+Requires `Dataset.ReadWrite.All` and the necessary access to the selected resources. The caller must own the model. The verified individual write accepted an accessible named-workspace resource. Use PowerBI 165 when the request should address the resource with an explicit workspace ID.
 
 ## Limitations
 

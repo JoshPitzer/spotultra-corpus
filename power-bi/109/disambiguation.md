@@ -16,10 +16,8 @@ document: disambiguation
 
 ### PowerBI 182 — Datasets_UpdateRefreshScheduleInGroup
 
-This writes the identical standard import-mode refresh schedule, but for a dataset that lives in a specific group/workspace addressed by `groupId`, rather than the caller's own "My Workspace".
+This sibling addresses the resource in an explicit named workspace using `groupId`. The individual route omits that parameter and also accepted an independently verified actual write on an accessible named-workspace resource. Choose PowerBI 182 when the request should name the workspace explicitly; all resource permissions still apply.
 
-Choose PowerBI 182 when: the dataset whose schedule you're changing lives in a specific group/workspace.
-Choose this operation when: the dataset lives in the caller's own "My Workspace".
 
 ### PowerBI 108 — Datasets_GetRefreshSchedule
 

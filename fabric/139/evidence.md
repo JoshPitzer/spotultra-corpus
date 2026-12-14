@@ -34,7 +34,7 @@ Callers must specify `true` for the `beta` query parameter.
 Microsoft Entra supported identities: User — Yes; Service principal and Managed identities — Yes.
 Interface: `POST https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/apacheAirflowJobs/{apacheAirflowJobId}/environment/updateSettings?beta={beta}`.
 Request body `AirflowEnvironmentSettingsRequest` includes `environmentVariables` (`NameValuePair[]`), `airflowConfigurationOverrides` (`NameValuePair[]`), and `triggerers` (`TriggerersStatus`: Enabled or Disabled). `triggerers` is only a run switch: triggerers execute only while it is `Enabled`, and the environment settings are kept whichever value is sent.
-Sample request body: an object setting all three members, `environmentVariables` and `airflowConfigurationOverrides` as arrays of objects with string `name` and `value`, and `triggerers` as a string (`Enabled` or `Disabled`); the contract requires only `airflowConfigurationOverrides`.
+Sample request body: an object setting all three members, `environmentVariables` and `airflowConfigurationOverrides` as arrays of objects with string `name` and `value`, and `triggerers` as a string (`Enabled` or `Disabled`); the maintained contract requires both `environmentVariables` and `airflowConfigurationOverrides`.
 Error responses: 429 Too Many Requests (with `Retry-After` header); other error codes include ItemNotFound and Forbidden.
 
 ## Request contract — the overrides are required, and the call replaces them
@@ -52,3 +52,7 @@ and never to compose an empty replacement to stand in for "leave them as they ar
 
 No other member is required because of this, and nothing is generalized from it to another member
 or another operation.
+
+## Maintained eligibility and requirements
+
+The maintained request requires both settings arrays and permits them to be empty.

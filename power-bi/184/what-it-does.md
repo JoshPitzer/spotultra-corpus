@@ -33,3 +33,5 @@ The refresh is scoped to a single dataset that lives in the specific group/works
 ## Limitations
 
 On Shared capacity: a maximum of eight refresh requests per day (including scheduled ones); only `notifyOption` may be set in the request body; enhanced refresh is not supported. For enhanced refresh: `notifyOption` must be excluded, and at least one other parameter is required. On Premium capacity: daily requests are limited only by available capacity resources; overloaded capacity throttles refreshes, and a refresh fails if throttled for more than 1 hour.
+
+An enhanced refresh that ends in `Cancelled` completes unsuccessfully. Track the exact job returned by the start; a terminal cancellation does not mean work is still running and must not cause the refresh POST to be repeated.

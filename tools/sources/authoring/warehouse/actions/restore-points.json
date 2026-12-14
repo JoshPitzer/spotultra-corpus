@@ -343,7 +343,7 @@
           "200": {
             "description": "Request completed successfully.",
             "schema": {
-              "$ref": "#/definitions/warehouse.RestorePoint"
+              "$ref": "#/definitions/warehouse.RestorePointUpdateResult"
             }
           },
           "429": {
@@ -942,6 +942,60 @@
           "description": "The restore point description. Maximum length is 512 characters.",
           "type": "string",
           "readOnly": false
+        }
+      }
+    },
+    "warehouse.RestorePointUpdateResult": {
+      "type": "object",
+      "description": "The immediate restore point metadata update result. Read the restore point for its full current properties.",
+      "required": [
+        "id",
+        "displayName",
+        "description"
+      ],
+      "properties": {
+        "id": {
+          "description": "The restore point ID.",
+          "type": "string",
+          "readOnly": true
+        },
+        "displayName": {
+          "description": "The restore point name.",
+          "type": "string",
+          "readOnly": false,
+          "x-nullable": true
+        },
+        "description": {
+          "description": "The restore point description.",
+          "type": "string",
+          "readOnly": false
+        },
+        "creationMode": {
+          "description": "The creation mode of the restore point. Additional creation mode types may be added over time.",
+          "type": "string",
+          "readOnly": true,
+          "enum": [
+            "UserDefined",
+            "SystemCreated"
+          ],
+          "x-ms-enum": {
+            "name": "CreationModeType",
+            "modelAsString": true,
+            "values": [
+              {
+                "value": "UserDefined",
+                "description": "User defined restore point."
+              },
+              {
+                "value": "SystemCreated",
+                "description": "System created restore point."
+              }
+            ]
+          }
+        },
+        "creationDetails": {
+          "$ref": "#/definitions/warehouse.RestorePointEventDetails",
+          "x-nullable": true
         }
       }
     }

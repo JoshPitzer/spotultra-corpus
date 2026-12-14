@@ -38,7 +38,8 @@ supported.
 
 ## Limitations
 
-The contract makes `definition.format` optional. The service has declined the documented
-`PaginatedReportDefinition` value and accepted a valid RDL definition with the format field
-omitted. The service enforces a rate limit and returns HTTP 429 with a `Retry-After` header
+Leave `definition.format` out for this create. The schema keeps its published optional
+`PaginatedReportDefinition` value, but the operation-specific service-refusal rule blocks
+that value before dispatch. An otherwise identical valid RDL create succeeded with format
+omitted; no alternative format string is advertised. The service enforces a rate limit and returns HTTP 429 with a `Retry-After` header
 when that limit is exceeded.

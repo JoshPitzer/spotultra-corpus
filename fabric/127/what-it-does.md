@@ -26,7 +26,7 @@ This is a beta API: it is provided for evaluation and development purposes only,
 
 ## What it returns or changes
 
-On success the operation returns a 201 Created response whose body is the newly created pool template, including its generated `id`, along with a `Location` header pointing to the new resource's URL. The change made is the addition of a new pool template to the workspace's set of available pool templates. There are no optional parameters beyond the required `beta=true` flag — every field in the request body (name, node size, compute scalability, Apache Airflow job version) is required.
+A 201 Created response confirms creation and can have no response entity. Use the workspace’s pool-template list (fabric/126) to reconcile the uniquely named new template and obtain its id; do not resend a successful create to obtain a body. A Location header may also be returned. The change made is the addition of a new pool template to the workspace's set of available pool templates. There are no optional parameters beyond the required `beta=true` flag — every field in the request body (name, node size, compute scalability, Apache Airflow job version) is required.
 
 ## Who can call it and at what scope
 

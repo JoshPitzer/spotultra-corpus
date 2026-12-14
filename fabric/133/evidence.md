@@ -30,6 +30,12 @@ Note: this API is part of a Beta release, provided for evaluation and developmen
 Callers must specify `true` for the `beta` query parameter.
 Microsoft Entra supported identities: User — Yes; Service principal and Managed identities — Yes.
 Interface: `GET https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/apacheAirflowJobs/{apacheAirflowJobId}/environment/compute?beta={beta}`.
-Response `AirflowComputeResponse` includes `poolTemplateId`, `poolTemplateName`, `nodeSize` (`NodeSize`: Small or Large), `computeScalability` (`minNodeCount`/`maxNodeCount`, minimum always 5), `apacheAirflowJobVersion`, `apacheAirflowJobVersionDetails` (`apacheAirflowVersion`, `pythonVersion`), `availabilityZones` (`AvailabilityZonesStatus`: Enabled or Disabled), and `shutdownPolicy` (`ShutdownPolicy`: AlwaysOn or OneHourInactivity).
+Response `AirflowComputeResponse` includes `poolTemplateId`, `poolTemplateName`, `nodeSize` (`NodeSize`: Small or Large), `computeScalability` (`minNodeCount`/`maxNodeCount`, starter responses can report three nodes), `apacheAirflowJobVersion`, `apacheAirflowJobVersionDetails` (`apacheAirflowVersion`, `pythonVersion`), `availabilityZones` (`AvailabilityZonesStatus`: Enabled or Disabled), and `shutdownPolicy` (`ShutdownPolicy`: AlwaysOn or OneHourInactivity).
 Sample response: a 200 `AirflowComputeResponse` object carrying `poolTemplateId` (uuid string), `poolTemplateName` (string), `nodeSize` (string), `computeScalability` (integer `minNodeCount` and `maxNodeCount`), `apacheAirflowJobVersion` (string), `apacheAirflowJobVersionDetails` (string `apacheAirflowVersion` and `pythonVersion`), `availabilityZones` (string) and `shutdownPolicy` (string), all of which the contract marks as optional.
 Error responses: 429 Too Many Requests (with `Retry-After` header); other error codes include ItemNotFound and Forbidden.
+
+## Starter compute response bounds
+
+The response node minimum is three, matching observed starter configurations. The separate custom pool-template creation schema keeps its existing input constraints. This readback metadata correction does not establish a cause for a compute-update timeout.
+
+See https://learn.microsoft.com/en-us/fabric/data-factory/apache-airflow-compute for the documented three-node base configuration.

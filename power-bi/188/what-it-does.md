@@ -31,3 +31,5 @@ Scoped to one named table in one push dataset inside the workspace identified by
 ## Limitations
 
 Push datasets only. No rate limit or pagination behavior is stated.
+
+The successful response may omit `columns` even though the request requires them. Missing response columns do not indicate that the applied table has no columns.

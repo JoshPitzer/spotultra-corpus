@@ -32,4 +32,6 @@ This operation is caller-scoped: it requires the caller to have reader or higher
 
 ## Limitations
 
+The billing item must be a KQLQueryset, KQLDashboard (Real-Time Dashboard), or Eventhouse. Other generic workspace item types, including KQLDatabase, are not eligible billing items. Eligibility does not guarantee the generation request will succeed.
+
 This API is in Beta: it is provided for evaluation and development purposes only, may change based on feedback, and is not recommended for production use. The `beta` query parameter must be set to `true` on every call. The service returns a 429 with a Retry-After header when its rate limit is exceeded; no specific numeric rate limit is stated in the documentation.
