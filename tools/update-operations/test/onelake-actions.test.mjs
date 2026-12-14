@@ -43,6 +43,15 @@ test("DFS reads preserve private artifact protections on both binary success var
     assert.deepEqual(contract("43").response.variants.find(v => v.status === status).private_artifact_output, expected);
   }
 });
+test("published DFS range downloads retain the authored private artifact protections", () => {
+  const published = read("onelake/43/operation-contract/operation-contract.json");
+  for (const status of [200, 206]) {
+    assert.deepEqual(
+      published.response.variants.find(v => v.status === status).private_artifact_output,
+      contract("43").response.variants.find(v => v.status === status).private_artifact_output,
+    );
+  }
+});
 for (const id of ["49", "50", "51"]) test(`action ${id} has an empty response and its own request shape`, () => {
   const c = contract(id);
   const variant = c.response.variants.find(v => v.status === (id === "49" ? 202 : 200));
