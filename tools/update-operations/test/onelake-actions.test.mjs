@@ -33,6 +33,16 @@ test("DFS reads declare both complete and partial binary results", () => {
     assert.equal(variant.lifecycle.kind, "terminal");
   }
 });
+test("DFS reads preserve private artifact protections on both binary success variants", () => {
+  const expected = {
+    maximum_bytes: 1073741824,
+    allowed_media_types: ["application/octet-stream"],
+    logical_filename: "onelake-043-read-download.bin",
+  };
+  for (const status of [200, 206]) {
+    assert.deepEqual(contract("43").response.variants.find(v => v.status === status).private_artifact_output, expected);
+  }
+});
 for (const id of ["49", "50", "51"]) test(`action ${id} has an empty response and its own request shape`, () => {
   const c = contract(id);
   const variant = c.response.variants.find(v => v.status === (id === "49" ? 202 : 200));
