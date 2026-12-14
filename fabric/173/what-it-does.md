@@ -26,7 +26,9 @@ The call is synchronous: it either completes with a success status or returns an
 
 ## What it returns or changes
 
-On success the operation returns a 200 OK with no response body — there is no payload confirming which entities were reset, only the status code. The tenant-side change is to the CopyJob's tracked entity state: either all entities are reset (`resetAllCopyJobEntities: true`) or only the entities listed in `copyJobEntitiesToReset` are reset. The `resetAllCopyJobEntities` and `copyJobEntitiesToReset` fields are the only parameters, and together they determine whether the reset is total or partial.
+The success response projects the observed status envelope: response.statusCode, response.reasonPhrase, response.isSuccessStatusCode and numeric response.version components when present. These fields describe the response; they do not enumerate reset entities or form a job-status contract. Unmodeled wrapper fields remain in the saved raw response. Do not repeat an applied reset to obtain additional output.
+
+On success the operation returns 200 OK, with status-envelope fields but no entity-by-entity reset result. The tenant-side change is to the CopyJob's tracked entity state: either all entities are reset (`resetAllCopyJobEntities: true`) or only the entities listed in `copyJobEntitiesToReset` are reset. The `resetAllCopyJobEntities` and `copyJobEntitiesToReset` fields are the only parameters, and together they determine whether the reset is total or partial.
 
 ## Who can call it and at what scope
 

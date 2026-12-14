@@ -33,3 +33,7 @@ This is a PowerBI tenant-admin operation, under the `/admin/` path. It reports o
 ## Limitations
 
 Maximum 200 requests per hour. This is a preview API call.
+
+## Continuation handling
+
+SpotUltra manages continuation using the response token while retaining this operation's public origin and path. The contract directs the executor to URL-decode the token once and enclose it in single quotes before query encoding. A continuation URI on another origin is not followed. An empty page with a continuation token is not a complete empty result.

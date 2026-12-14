@@ -48,3 +48,7 @@ Contract members and keys that changed (+ added, - removed):
 
 - `response.variants[200].members[error.moreDetails].items.members[+parameters]`
 - `response.variants[200].members[+error.parameters]`
+
+## Progress nullability
+
+Retained registered status reads in both Running and Failed states contain a present null percentComplete. The source marks that response member nullable while preserving its integer type and zero-to-100 numeric bounds. These null values already project in the installed runtime; this annotation corrects response metadata and does not change operation lifecycle outcomes or explain a service timeout.

@@ -67,6 +67,8 @@ function lifecycleOf(context, operation, status, statuses) {
 }
 
 function paginationOf(context, operation, members) {
+  const authored = operation[context.rules.paginationAnnotation];
+  if (authored !== undefined) return structuredClone(authored);
   const pageable = operation[context.rules.swagger.pageable];
   if (!pageable) return null;
   const pagination = { collection_path: pageable[context.rules.swagger.itemName] ?? context.rules.defaultCollection };

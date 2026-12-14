@@ -111,7 +111,7 @@ test("hole d: a hand-written tracking lifecycle with no rule and no reviewed sou
   const loaded = corpus();
   variantOf(loaded.operations.get("power-bi/91"), accepted(loaded)).lifecycle = structuredClone(variantOf(loaded.operations.get("power-bi/207"), accepted(loaded)).lifecycle);
   variantOf(loaded.operations.get("fabric/206"), accepted(loaded)).lifecycle.read.spotultra_id = "367";
-  variantOf(loaded.operations.get("fabric/815"), accepted(loaded)).lifecycle.read.completion.pending_values.push("Queued");
+  variantOf(loaded.operations.get("fabric/815"), accepted(loaded)).lifecycle.reads[0].completion.pending_values.push("Queued");
   delete loaded.operations.get("fabric/26").found.operation["x-ms-fabric-sdk-long-running-operation"];
   const outcome = check(loaded);
   assert.equal(matching(outcome, /power-bi\/91: the contract's 202 lifecycle is accepted_with_reconciliation_read with neither a rule nor the spec copy's x-spotultra-reconciliation-reads/u).length, 1);
@@ -123,7 +123,7 @@ test("hole d: a hand-written tracking lifecycle with no rule and no reviewed sou
 test("hole d: a reviewed Fabric job read whose state value its read cannot give is a contradiction", () => {
   const loaded = corpus();
   const answer = variantOf(loaded.operations.get("fabric/815"), accepted(loaded));
-  answer.lifecycle.read.completion.failed_values.push("Exploded");
+  answer.lifecycle.reads[0].completion.failed_values.push("Exploded");
   loaded.operations.get("fabric/815").found.operation.responses[String(accepted(loaded))][settings.reconciliationAnnotation][0].completion.failed_values.push("Exploded");
   assert.equal(matching(check(loaded), /fabric\/815: fabric\/762 response:status has no value Exploded/u).length, 1);
 });

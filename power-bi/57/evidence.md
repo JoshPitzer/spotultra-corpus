@@ -35,3 +35,7 @@ Sample requests demonstrate filtering with the optional `artifactTypes` query pa
 ## Service behaviour
 
 Microsoft documents the list of items as `artifactAccessEntities`. The service writes it `ArtifactAccessEntities`, with a capital A, beside `@odata.context`; each entry carries `artifactId`, `displayName`, `artifactType` and `accessRight` as documented (observed in live calls for five of five users, recorded on 2026-12-06). The contract keeps the documented name and lists `ArtifactAccessEntities` in its `aliases`.
+
+## Continuation token policy
+
+The operation's `x-spotultra-pagination` in `tools/sources/authoring/user-access/actions/user-access.json` declares `continuation_mode: token_only` and `token_transform: url_decode_then_single_quote`. Fresh registered reads received a first page with a different-origin continuation URI whose decoded query value was the URL-decoded standalone token enclosed in single quotes. The installed generic fallback then failed on the next page. The authored policy keeps the public operation origin and path, decodes the standalone token once and quotes it before normal URL query encoding. It does not widen allowed origins or authorize manual token replay. Successful live enumeration under the corrected corpus remains to be verified after integration; offline synthetic replay is not a live pass.

@@ -11,6 +11,14 @@ Changes outside the corpus content (tools, docs, repository files) are mentioned
 
 ## 2026-12-14
 
+Corrected seven Fabric and Power BI operations and updated three related job lookups across 34 files. The generator now preserves pagination policies declared in the source.
+
+- **Shape changes** — None.
+- **Value changes**
+  - Fabric operation status accepts null progress. Dataflow parameters accept a null description while still requiring the field.
+  - Copy Job reset accepts an empty success or a typed status envelope. Copy Job execution tracks both the generic item and Copy Job status routes.
+  - Power BI admin requests for unused artifacts, user artifact access and user subscriptions decode and quote continuation tokens before requesting the next page.
+
 Updated 141 Fabric, 30 Power BI and 10 OneLake operations across 400 files, including contracts generated from shared definitions. The changes cover 113 reviewed operations and 68 related operations that use the same definitions or lookups.
 
 - **Shape changes** — None. The contracts use existing fields and annotations.

@@ -33,3 +33,7 @@ This is a tenant-admin operation: results cover the subscriptions of the specifi
 ## Limitations
 
 This is a preview API call, per Microsoft's documentation. Maximum 200 requests per hour. The `users` field on each returned subscription comes back as an empty array through this call and is noted as scheduled for removal from the payload in an upcoming release.
+
+## Continuation handling
+
+SpotUltra manages continuation using the response token while retaining this operation's public origin and path. The contract directs the executor to URL-decode the token once and enclose it in single quotes before query encoding. A continuation URI on another origin is not followed. An empty page with a continuation token is not a complete empty result.

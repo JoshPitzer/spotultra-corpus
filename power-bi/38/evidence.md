@@ -29,3 +29,7 @@ Limitations: maximum 200 requests per hour. (`paths["/v1.0/myorg/admin/groups/{g
 
 The `groupId` path parameter (a UUID) identifies the workspace whose unused items are requested; the optional `continuationToken` query parameter retrieves the next chunk of the result set.
 The response (`UnusedArtifactsResponse`) contains `unusedArtifactEntities` (each with `artifactId`, `displayName`, `artifactType`, and optionally `artifactSizeInMB`, `createdDateTime`, `lastAccessedDateTime`), plus `continuationUri` and `continuationToken` for paging.
+
+## Continuation token policy
+
+The operation's `x-spotultra-pagination` in `tools/sources/authoring/tenant-inventory-audit/actions/admin-groups.json` declares `continuation_mode: token_only` and `token_transform: url_decode_then_single_quote`. Fresh registered reads received a first page with a different-origin continuation URI whose decoded query value was the URL-decoded standalone token enclosed in single quotes. The installed generic fallback then failed on the next page. The authored policy keeps the public operation origin and path, decodes the standalone token once and quotes it before normal URL query encoding. It does not widen allowed origins or authorize manual token replay. Successful live enumeration under the corrected corpus remains to be verified after integration; offline synthetic replay is not a live pass.

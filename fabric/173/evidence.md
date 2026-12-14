@@ -31,3 +31,13 @@ Interface: `POST https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/co
 Request Body: `copyJobEntitiesToReset` (CopyJobEntityReset[]) — a list of CopyJob entities to reset; `resetAllCopyJobEntities` (boolean) — whether to reset all CopyJob entities.
 Responses: 200 OK — Request completed successfully (no body). 429 Too Many Requests — the service rate limit was exceeded, with a `Retry-After` header. Other status codes — common error codes include OperationNotSupportedForItem (operation not supported for requested item) and CorruptedPayload (the provided payload is corrupted).
 The examples show two body shapes for `POST /v1/workspaces/{workspaceId}/copyJobs/{copyJobId}/resetCopyJob`: the boolean `resetAllCopyJobEntities` set to true with no entity list, and `resetAllCopyJobEntities` set to false plus a `copyJobEntitiesToReset` array of objects each holding a `copyJobEntityId` (uuid string), both members being optional in the contract. Both return status code 200 with no response body.
+
+## Reconciliation and result interpretation
+
+The observed extra success entity is an HTTP-message-style envelope with no reset business content. The maintained operation does not expose those wrapper fields as API results.
+
+## Observed reset status envelope
+
+A retained successful reset response contains an HTTP-message envelope. Its typed numeric version components, statusCode, reasonPhrase and isSuccessStatusCode are modeled on the success response, rather than discarding the entire body. No schema is inferred for the null request/content fields or the empty headers collection. This envelope reports no entity-level business result and does not introduce asynchronous tracking.
+
+The response root remains nullable to preserve the previously documented empty success alternative. The source carries nullable:true on the envelope and the published root retains that supported contract annotation through refresh; the generator currently does not derive root nullability automatically. Numeric and boolean leaf validation remains strict.

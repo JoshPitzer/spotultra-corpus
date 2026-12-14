@@ -606,7 +606,10 @@
         ],
         "responses": {
           "200": {
-            "description": "Request completed successfully."
+            "description": "Request completed successfully.",
+            "schema": {
+              "$ref": "#/definitions/copyJob.ResetStatusEnvelope"
+            }
           },
           "429": {
             "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
@@ -995,8 +998,52 @@
                     "Cancelled"
                   ]
                 }
+              },
+              {
+                "location_host": "api.fabric.microsoft.com",
+                "location_template": "/v1/workspaces/{workspaceId}/items/{copyJobId}/jobs/instances/{jobInstanceId}",
+                "location_query": [],
+                "target_plane": "Fabric",
+                "target_method": "GET",
+                "target_path": "/v1/workspaces/{workspaceId}/items/{itemId}/jobs/instances/{jobInstanceId}",
+                "bindings": [
+                  {
+                    "from": "path:workspaceId",
+                    "to": "path:workspaceId"
+                  },
+                  {
+                    "from": "path:copyJobId",
+                    "to": "path:itemId"
+                  }
+                ],
+                "disposition": "poll",
+                "completion": {
+                  "path": "response:status",
+                  "pending_values": [
+                    "NotStarted",
+                    "InProgress"
+                  ],
+                  "succeeded_values": [
+                    "Completed",
+                    "Deduped"
+                  ],
+                  "failed_values": [
+                    "Failed",
+                    "Cancelled"
+                  ]
+                }
               }
-            ]
+            ],
+            "headers": {
+              "Location": {
+                "type": "string",
+                "description": "The URL to the job instance resource."
+              },
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before the first status read."
+              }
+            }
           },
           "429": {
             "description": "The service rate limit was exceeded. The server returns a `Retry-After` header indicating, in seconds, how long the client must wait before sending additional requests.",
@@ -2762,6 +2809,57 @@
           "$ref": "#/definitions/job_scheduling.BaseScheduleRequest"
         }
       ]
+    },
+    "copyJob.ResetStatusEnvelope": {
+      "type": "object",
+      "description": "Observed reset status envelope. It does not enumerate reset entities or describe a background job.",
+      "properties": {
+        "response": {
+          "type": "object",
+          "properties": {
+            "version": {
+              "type": "object",
+              "properties": {
+                "major": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "minor": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "build": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "revision": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "majorRevision": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "minorRevision": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "statusCode": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "reasonPhrase": {
+              "type": "string"
+            },
+            "isSuccessStatusCode": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "nullable": true
     }
   }
 }

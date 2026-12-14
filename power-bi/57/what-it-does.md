@@ -33,3 +33,9 @@ This is a tenant-admin operation: results cover Power BI items across the entire
 ## Limitations
 
 Maximum 200 requests per hour.
+
+## Continuation handling
+
+SpotUltra manages continuation using the response token while retaining this operation's public origin and path. The contract directs the executor to URL-decode the token once and enclose it in single quotes before query encoding. A continuation URI on another origin is not followed. An empty page with a continuation token is not a complete empty result.
+
+The filter is sent on the initial request. The existing token-only policy sends only the continuation token on later requests. A registered `Report` filter control completed without a second page; preservation of filter semantics across several pages remains unverified and must be checked before claiming filtered enumeration complete.
