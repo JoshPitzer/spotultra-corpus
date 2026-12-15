@@ -59,7 +59,7 @@ Used in the three parameter sections, in `body.members`, and nested under `items
 | `member_groups` | array | `{members, choose}`: sibling members of which a request sends exactly one (`choose` `exactly_one`, the only value), wherever their parent object is present. Written only where the operation's own text states the rule, as an `x-spotultra-member-groups` annotation on the operation in its spec copy; 2 operations (`fabric/568` and `fabric/836`, `definition` or `creationPayload`). |
 | `inline_binary` | object | `{content_type, input_encoding: "base64", max_decoded_bytes}` for a binary body passed inline (3). `max_decoded_bytes` is the largest size Microsoft's source states for the content, in bytes; it is absent where the source states none (1), and the service then decides. |
 | `inline_multipart_file` | object | A multipart file part: `part_name`, `content_type`, `input_encoding`, `max_decoded_bytes` (as for `inline_binary`), `filename_policy{allowed_exact_names, allowed_suffixes}` (1). |
-| `wire_format`, `media_type` | string | `xml` and `application/xml` for the 4 XML bodies. |
+| `wire_format`, `media_type` | string | `xml` and `application/xml` for the 4 XML bodies. For a string request that consumes only `text/plain`, the pair is `text` and `text/plain` (1 body). Send the string as raw UTF-8 bytes, preserving line breaks. For `fabric/134`, omit the body when using `filePath`. |
 
 ## Response variant
 

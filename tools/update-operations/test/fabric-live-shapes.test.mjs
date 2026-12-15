@@ -19,6 +19,15 @@ function contracts(id) {
 }
 const response = (contract, status = 200) => contract.response.variants.find((variant) => variant.status === status);
 for (const [label, position] of [["source generation", 0], ["published contract", 1]]) {
+  test(`fabric/134 accepts inline requirements as plain text or an existing filePath (${label})`, () => {
+    const contract = contracts("134")[position];
+    assert.deepEqual(contract.body.root, { type: "string" });
+    assert.equal(contract.body.wire_format, "text");
+    assert.equal(contract.body.media_type, "text/plain");
+    assert.equal(contract.body.required, false);
+    assert.deepEqual(contract.query_parameters.members.find((member) => member.name === "filePath"),
+      { name: "filePath", type: "string", required: false });
+  });
   test(`workload assignment field follows the populated service response (${label})`, () => {
     const members = response(contracts("101")[position]).members.find((member) => member.name === "value").items.members;
     assert.equal(members.some((member) => member.name === "isAssignedToTenant"), false);
