@@ -17,7 +17,7 @@ function contract(id, generated) {
   return generateContract({ definitions: source.definitions ?? {}, operation: found.operation, method: found.method, plane: "Fabric", id, executionIdentity: published.execution_identity, rules: config.contract });
 }
 for (const generated of [true, false]) {
-  test(`Airflow settings require both arrays but keep empty-array support (${generated ? "source" : "published"})`, () => {
+  test(`Airflow settings require triggerers and both arrays, which may be empty (${generated ? "source" : "published"})`, () => {
     const members = contract("139", generated).body.members;
     for (const name of ["environmentVariables", "airflowConfigurationOverrides"]) {
       const member = members.find((member) => member.name === name);
@@ -25,7 +25,7 @@ for (const generated of [true, false]) {
       assert.equal(member.required, true);
       assert.equal(member.min_items, undefined);
     }
-    assert.equal(members.find((member) => member.name === "triggerers").required, false);
+    assert.equal(members.find((member) => member.name === "triggerers").required, true);
   });
   test(`Share initialization requires at least one policy (${generated ? "source" : "published"})`, () => {
     const member = contract("907", generated).body.members.find((member) => member.name === "sharePolicies");
