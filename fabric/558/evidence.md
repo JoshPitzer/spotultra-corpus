@@ -35,6 +35,12 @@ Response (NlToKqlResponse): kqlQuery (the generated KQL query) and error (an err
 Sample: a request whose required `naturalLanguage` string describes the desired query gets a 200 response whose `kqlQuery` string holds the generated KQL query.
 Error responses: 429 Too Many Requests returns an ErrorResponse with a Retry-After header; other status codes return an ErrorResponse, including common error codes OperationNotSupportedForItem (operation not supported for the requested item) and CorruptedPayload (the provided payload is corrupted).
 
+## Observed HTTP 200 responses
+
+Successful requests billed to a KQL queryset, an Eventhouse and a KQL dashboard each returned a `kqlQueries` array. Each observed entry contained the generated `kqlQuery`, integer `statusCode` zero and null `errorDetails`. The `additionalInformation` object contained `errors`, `disabledPlugins`, `textualInformation` and `failureSuggestions`, all null. These observations establish nullability only for those diagnostics. Their populated forms remain unverified.
+
+The contract keeps the documented top-level fields optional alongside the observed array. A response containing only the array must expose the generated query text.
+
 ## Maintained eligibility and requirements
 
 The maintained billing identity rule requires Eventhouse, KQLDashboard or KQLQueryset records, and holder lists are limited to those eligible item families.

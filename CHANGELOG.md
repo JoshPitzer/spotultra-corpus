@@ -9,6 +9,14 @@ Each entry is headed by its date (`## YYYY-MM-DD`), opens with one or two senten
 
 Changes outside the corpus content (tools, docs, repository files) are mentioned in the opening sentences only when they matter to someone reading the corpus.
 
+## 2026-12-15
+
+Updated one Fabric operation across three corpus files to preserve generated KQL in Copilot responses.
+
+- **Shape changes** — None.
+- **Value changes**
+  - `fabric/558` now exposes each generated query and its status in `kqlQueries[]`. The documented top-level `kqlQuery` and `error` fields remain available.
+
 ## 2026-12-14
 
 Updated two operations across eight corpus files to reflect live OneLake lease acquisition and paginated report creation.

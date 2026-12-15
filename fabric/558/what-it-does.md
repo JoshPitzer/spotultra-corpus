@@ -24,7 +24,9 @@ The caller can optionally supply chat messages (prior turns of a conversation, e
 
 ## What it returns or changes
 
-The response returns `kqlQuery`, the generated KQL query text, or an `error` message if the generation failed. This operation does not modify any Fabric item or tenant setting; it produces a query as output. It is marked as a write operation because it triggers a billable Copilot generation request rather than because it changes stored state. The request identifies a KQLQueryset, KQLDashboard, or Eventhouse item via `itemIdForBilling`, which is used to bill the request.
+In observed HTTP 200 responses, `kqlQueries` contains the generated results. Read each entry’s `kqlQuery` and `statusCode` together. The entry may also include `errorDetails` and `additionalInformation`. The documented response can instead contain a top-level `kqlQuery` or `error`.
+
+The operation generates query text without executing it or modifying stored Fabric items. It is marked as a write operation because it triggers a billable Copilot generation request rather than because it changes stored state. The request identifies a KQLQueryset, KQLDashboard, or Eventhouse item via `itemIdForBilling`, which is used to bill the request.
 
 ## Who can call it and at what scope
 

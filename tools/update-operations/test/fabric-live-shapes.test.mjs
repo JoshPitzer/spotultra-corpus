@@ -19,6 +19,23 @@ function contracts(id) {
 }
 const response = (contract, status = 200) => contract.response.variants.find((variant) => variant.status === status);
 for (const [label, position] of [["source generation", 0], ["published contract", 1]]) {
+  test(`fabric/558 exposes generated KQL results and retains the documented fields (${label})`, () => {
+    const { members } = response(contracts("558")[position]);
+    for (const name of ["kqlQuery", "error"]) {
+      assert.deepEqual(members.find((field) => field.name === name), { name, type: "string", always_present: false });
+    }
+    const results = members.find((field) => field.name === "kqlQueries");
+    assert.equal(results.type, "array");
+    assert.equal(results.always_present, false);
+    assert.equal(results.items.type, "object");
+    const fields = new Map(results.items.members.map((field) => [field.name, field]));
+    assert.equal(fields.get("kqlQuery").type, "string");
+    assert.equal(fields.get("statusCode").type, "integer");
+    for (const name of ["errorDetails", "additionalInformation.errors", "additionalInformation.disabledPlugins",
+      "additionalInformation.textualInformation", "additionalInformation.failureSuggestions"]) {
+      assert.equal(fields.get(name)?.nullable, true, name);
+    }
+  });
   test(`Airflow settings require both arrays and an explicit triggerer state (${label})`, () => {
     const { members } = contracts("139")[position].body;
     assert.deepEqual(members.filter((member) => member.required).map((member) => member.name),
