@@ -7,8 +7,8 @@ export function applyCorpusLayout(config, { paths, annotations }, rulesFiles) {
   const { root, operation, sources } = config;
   root.index = paths.index;
   root.routing = paths.routing;
-  root.files = [paths.index, paths.routing, paths.lifecyclePolicies, ...rulesFiles];
-  root.headers = { [paths.lifecyclePolicies]: root.lifecycle_header, [paths.routing]: root.routing_header, [config.capability_gaps.file]: root.gaps_header };
+  root.files = [paths.index, paths.routing, paths.lifecyclePolicies, paths.operationPermissions, ...rulesFiles];
+  root.headers = { [paths.operationPermissions]: root.permissions_header, [paths.lifecyclePolicies]: root.lifecycle_header, [paths.routing]: root.routing_header, [config.capability_gaps.file]: root.gaps_header };
   operation.contract = paths.contract;
   operation.value_directory = paths.valueDirectory;
   operation.execution_identity = paths.identity;

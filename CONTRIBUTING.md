@@ -79,6 +79,10 @@ An operation Microsoft no longer publishes is not deleted. It becomes a retired 
 5. Rebuild the value-source layer. A live operation whose value source named the retired operation (as a source, producer, hand-over, state, result or condition resource) is re-derived without it; where the rules then cannot settle an input, add a ruling with a reason from evidence (for example, that the replacement now supplies it). A ruling only the retired operation used becomes unused and fails the check: remove it or, if the replacement takes the same input in the same sense, move it there. Compare a dump before and after, and explain every difference.
 6. Run the checks, add the CHANGELOG entry, commit. Never reuse a retired operation's id; it stays in the index.
 
+## Operation permissions
+
+After changing a source description, execution identity, request shape or inventory, run `node tools/permissions/cli.mjs build`. Review the [delegated scope requirements](docs/formats/operation-permissions.md) and update a source-backed ruling when the generator flags an exception.
+
 ## Checks
 
 Before every commit:
@@ -93,6 +97,8 @@ node --test tools/update-operations/test/
 node tools/card-sources/cli.mjs check
 node --test tools/card-sources/
 node tools/update-operations/update.mjs pending
+node tools/permissions/cli.mjs check
+node --test tools/permissions/test/
 node tools/job-tracking/cli.mjs check
 node --test tools/job-tracking/test/
 ```
