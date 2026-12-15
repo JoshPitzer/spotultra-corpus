@@ -11,6 +11,15 @@ Changes outside the corpus content (tools, docs, repository files) are mentioned
 
 ## 2026-12-14
 
+Updated seven Fabric operations across 19 corpus files to match observed request requirements and successful responses.
+
+- **Shape changes** — None.
+- **Value changes**
+  - Airflow settings updates (`fabric/139`) require an explicit `triggerers` value alongside both settings arrays.
+  - Digital Twin Builder Flow creation guidance (`fabric/230`) explains how SpotUltra derives `referenceType` from the builder and workspace IDs.
+  - Restore point updates (`fabric/672`) accept a null description in the immediate response while still requiring the field.
+  - Materialized lake view execution definitions (`fabric/707` through `fabric/710`) accept null settings, environment and extended lineage containers and a null selection in All mode. Request requirements are unchanged.
+
 Updated eight operations across 27 corpus files. The generator now preserves plain-text request metadata for string bodies that consume only `text/plain`.
 
 - **Shape changes** — `fabric/134` uses the new request `wire_format` value `text` with `media_type` set to `text/plain`. This requires a compatible MCP reader and serializer. The existing `filePath` alternative remains available.

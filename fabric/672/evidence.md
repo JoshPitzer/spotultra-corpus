@@ -34,4 +34,4 @@ The sample request/response shows only `displayName` and `description` are chang
 
 ## Maintained response shape
 
-The maintained PATCH response uses `warehouse.RestorePointUpdateResult` for its partial immediate result; the full restore-point read schema remains separate. See the operation’s maintained spec record named above.
+The PATCH response uses `warehouse.RestorePointUpdateResult`. A successful rename returned the ID and explicit nulls for displayName, description and creationDetails. A subsequent fabric/671 read confirmed the new name. The description field remains required and accepts either a string or null. The full restore-point read schema is unchanged.

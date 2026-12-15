@@ -38,6 +38,10 @@ Request body: `displayName` (required — must follow item-type naming rules), `
 Response `201 Created` returns the created `DigitalTwinBuilderFlow` object; `202 Accepted` indicates provisioning is in progress, with `Location`, `x-ms-operation-id`, and `Retry-After` headers for tracking the long-running operation.
 429 response returns a `Retry-After` header.
 
+## Derived builder reference
+
+The creation payload uses the ById branch. The operation form lists the discriminator, but its ownership is derived. Supplying referenceType directly was refused before dispatch. Supplying the two IDs without that field succeeded, and the subsequent read returned the ById reference.
+
 ## Upstream change
 
 The spec copy was brought to `digitalTwinBuilderFlow/swagger.json` paths["/workspaces/{workspaceId}/digitalTwinBuilderFlows"].post in https://github.com/microsoft/fabric-rest-api-specs.git at commit `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10 by tools/update-operations.

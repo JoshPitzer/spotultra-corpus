@@ -18,7 +18,7 @@ POST `/v1/workspaces/{workspaceId}/apacheAirflowJobs/{apacheAirflowJobId}/enviro
 
 ## What it does
 
-This operation updates the settings for an Apache Airflow job's environment: the environment variables available to DAGs, the Airflow configuration overrides applied to the environment, and whether triggerers are enabled or disabled. The caller submits the desired settings in the request body, and the environment is updated to match.
+Updates the Apache Airflow job environment. Supply the full environment variable and configuration override arrays and set `triggerers` to `Enabled` or `Disabled`. Read the current settings with fabric/136 to preserve values that should stay unchanged.
 
 Both `environmentVariables` and `airflowConfigurationOverrides` must be supplied, including empty arrays when no values are desired. For these list-valued settings, an update is a full replacement: the caller must submit the complete set of desired values, since existing values are replaced rather than merged. Applying the update can take time, so the operation runs as a long-running operation, accepting the request and updating the environment in the background.
 

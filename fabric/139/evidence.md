@@ -55,4 +55,4 @@ or another operation.
 
 ## Maintained eligibility and requirements
 
-The maintained request requires both settings arrays and permits them to be empty.
+The service rejected an update that supplied both settings arrays but omitted `triggerers` with HTTP 400 BadRequest. The maintained request requires all three fields. Both arrays can be empty. The existing triggerer state can be read with fabric/136.

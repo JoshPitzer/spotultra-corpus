@@ -733,6 +733,45 @@
         "selectedLakehouses"
       ]
     },
+    "lakehouse.CurrentLakehouseExecutionContextResponse": {
+      "type": "object",
+      "discriminator": "mode",
+      "allOf": [
+        {
+          "$ref": "#/definitions/lakehouse.CurrentLakehouseExecutionContext"
+        }
+      ]
+    },
+    "lakehouse.CurrentLakehouseExecutionContextResponseAll": {
+      "type": "object",
+      "x-ms-discriminator-value": "All",
+      "allOf": [
+        {
+          "$ref": "#/definitions/lakehouse.CurrentLakehouseExecutionContextResponse"
+        }
+      ],
+      "properties": {
+        "selectedMlvs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-nullable": true
+        }
+      }
+    },
+    "lakehouse.CurrentLakehouseExecutionContextResponseSelected": {
+      "type": "object",
+      "x-ms-discriminator-value": "Selected",
+      "allOf": [
+        {
+          "$ref": "#/definitions/lakehouse.CurrentLakehouseExecutionContextResponse"
+        },
+        {
+          "$ref": "#/definitions/lakehouse.CurrentLakehouseExecutionContextSelected"
+        }
+      ]
+    },
     "lakehouse.MaterializedLakeViewExecutionDefinition": {
       "description": "A materialized lake views execution definition object.",
       "type": "object",
@@ -759,13 +798,15 @@
           "readOnly": false
         },
         "settings": {
-          "$ref": "#/definitions/lakehouse.MaterializedLakeViewExecutionDefinitionSettingsResponse"
+          "$ref": "#/definitions/lakehouse.MaterializedLakeViewExecutionDefinitionSettingsResponse",
+          "x-nullable": true
         },
         "currentLakehouseExecutionContext": {
-          "$ref": "#/definitions/lakehouse.CurrentLakehouseExecutionContext"
+          "$ref": "#/definitions/lakehouse.CurrentLakehouseExecutionContextResponse"
         },
         "extendedLineageExecutionContext": {
-          "$ref": "#/definitions/lakehouse.ExtendedLineageExecutionContextResponse"
+          "$ref": "#/definitions/lakehouse.ExtendedLineageExecutionContextResponse",
+          "x-nullable": true
         }
       }
     },
@@ -786,7 +827,8 @@
       "type": "object",
       "properties": {
         "environment": {
-          "$ref": "#/definitions/common.ItemReference"
+          "$ref": "#/definitions/common.ItemReference",
+          "x-nullable": true
         },
         "refreshMode": {
           "$ref": "#/definitions/lakehouse.RefreshMode"

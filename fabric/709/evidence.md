@@ -34,8 +34,4 @@ and Service principal/Managed identities `Yes`.
 
 ## Source truth versus application policy
 
-The method, path, operation ID, parameters, request body, and response shape above are
-Microsoft's own published interface, captured verbatim from the pinned specification. The
-plane/id allocation, the derived `x-spotultra-operation` slug, the execution-identity
-classification, and any decision listed above are application-owned, grounded in the pinned
-source and recorded here rather than left implicit.
+The pinned specification defines the operation. The shared response model for fabric/707 through fabric/710 also accommodates observed service responses. In All mode the service can include `selectedMlvs` with a null value. The `settings`, `settings.environment` and `extendedLineageExecutionContext` containers can be null. Selected mode still requires the selection field. These allowances apply only to responses.

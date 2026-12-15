@@ -18,7 +18,7 @@ POST `/v1/workspaces/{workspaceId}/digitalTwinBuilderFlows` — Fabric plane, `a
 
 ## What it does
 
-Creates a new Digital Twin Builder Flow item in the specified workspace. A Digital Twin Builder Flow is the pipeline item that a Digital Twin Builder (preview) uses to run mapping and contextualization (relationship) operations against its ontology, and every flow must be associated with an existing Digital Twin Builder item. Only `displayName` is strictly required in the request body; everything else is optional.
+Creates a Digital Twin Builder Flow in the specified workspace. Supply `displayName`. To reference an existing builder, supply its `itemId` and `workspaceId` under `creationPayload.digitalTwinBuilderItemReference`. Omit `referenceType` from the caller input. SpotUltra derives `ById` for the outgoing request.
 
 The new flow can be created two different ways, and only one may be used per call. It can be an empty-shell creation that simply references an existing Digital Twin Builder item by ID through `creationPayload.digitalTwinBuilderItemReference`, leaving the flow's internal pipeline logic to be configured afterward. Alternatively, the full pipeline logic can be supplied immediately through a `definition` object containing the flow's definition parts. The request also accepts an optional `description` (up to 256 characters) and optional `sensitivityLabelSettings` to apply a sensitivity label at creation time.
 
