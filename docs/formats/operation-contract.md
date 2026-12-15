@@ -107,6 +107,8 @@ Where a success answer's lifecycle comes from:
 - `x-spotultra-reconciliation-reads` on the spec copy's `202` response, for the 13 Fabric job runs: a list of the reads that follow the job (`target_plane`, `target_method` and `target_path` naming the read, `bindings`, `disposition`, `completion`, and the `location_host`, `location_template` and `location_query` of the `Location`). The contract keeps its `read` (one entry) or `reads` (several), and `job-tracking check` requires it to name the same operations with the same `bindings`, `completion` and, in `reads`, `disposition`.
 - An upstream long-running flag (`x-ms-long-running-operation`, `x-ms-fabric-sdk-long-running-operation`) gives `fabric_core_lro` on the `202`; a read that returns a binary artifact directly on `202` is `terminal`. Any remaining `202` is `accepted_untrackable`, and any other status `terminal`.
 
+The [shared lifecycle policy](lifecycle-policies.md) binds `fabric_core_lro` to its status and result operations. Each producer still declares its own optional `result_status`.
+
 ## Invariants
 
 All of these hold today. `tools/check-corpus` enforces those that name a check.
