@@ -43,3 +43,7 @@ The contract follows a `pending` copy through OneLake 44 on the same path, compa
 ## Live verification
 
 Called on 2026-12-12 on `api.onelake.fabric.microsoft.com` in a scratch Fabric workspace, with `x-ms-version` 2026-06-06 and a source that was another file in the same lakehouse: the request answered 202 with `x-ms-copy-status` `success`, and the destination was readable at once. The request ids are kept with the audit records.
+
+## Named metadata headers
+
+The [Set Blob Metadata reference](https://learn.microsoft.com/en-us/rest/api/storageservices/set-blob-metadata) and [metadata naming rules](https://learn.microsoft.com/en-us/rest/api/storageservices/naming-and-referencing-containers--blobs--and-metadata) define a collection of named string headers. The Storage spec uses one x-ms-meta parameter for the collection. The transport declaration expands each name into its own x-ms-meta- header.

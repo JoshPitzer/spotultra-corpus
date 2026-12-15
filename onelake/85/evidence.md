@@ -42,3 +42,7 @@ Called on 2026-12-12 in a scratch Fabric workspace, with a user token for the St
 - The `ServiceEndpoint` attribute named an internal Azure Storage endpoint, not a OneLake host; `ContainerName` was the workspace as addressed in the path.
 
 The request ids are kept with the audit records outside this repository; the corpus holds no GUIDs.
+
+## HTTP transport
+
+The EnumerationResults response uses Tag elements within TagSet and places the blob name in the text of Name. See the [operation reference](https://learn.microsoft.com/en-us/rest/api/storageservices/list-blobs).

@@ -43,3 +43,7 @@ Called on 2026-12-12 in a scratch Fabric workspace, with a user token for the St
 - The same request without `delimiter` and without `prefix` answered `400` `BadRequest` ("Either WorkspaceId or ArtifactId are missing in the request"). Without a delimiter it is a different operation, Container_ListBlobs, which the corpus admits as onelake/85 with `prefix` required; this operation's contract therefore requires `delimiter`.
 
 The request ids are kept with the audit records outside this repository; the corpus holds no GUIDs.
+
+## HTTP transport
+
+The EnumerationResults response uses Tag elements within TagSet and places each blob or prefix name in the text of Name. See the [operation reference](https://learn.microsoft.com/en-us/rest/api/storageservices/list-blobs).

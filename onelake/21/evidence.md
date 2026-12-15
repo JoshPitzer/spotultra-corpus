@@ -36,3 +36,7 @@ Selected by exact method and operationId from the pinned generated Storage file.
 - Every parameter Microsoft's pinned OneLake API parity page states OneLake ignores (ownership, permission, and customer-provided-encryption controls, and access tier except onelake/41's fixed exception) is removed from this operation's captured request members.
 - `x-ms-version` carries a required source `x-spotultra-fixed-value` of `2026-06-06`; the application inserts and verifies this value and it is never an agent input.
 - The binary request root is preserved exactly as Microsoft publishes it; no inline byte limit or current runtime callability is claimed.
+
+## HTTP transport
+
+An append block accepts up to 100 MiB of decoded data. See the [operation reference](https://learn.microsoft.com/en-us/rest/api/storageservices/append-block).

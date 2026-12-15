@@ -30,3 +30,9 @@ Both a storage-dfs and a storage-blob authority claim resolve to this one wire i
 - Execution identity `either`: application-owned, grounded in the pinned `onelake-access-api.md` "Authorization" section (Microsoft Entra ID bearer-token authentication, not restricted to interactive user sign-in).
 - Every parameter Microsoft's pinned OneLake API parity page states OneLake ignores (ownership, permission, and customer-provided-encryption controls, and access tier except onelake/41's fixed exception) is removed from this operation's captured request members.
 - `x-ms-version` carries a required source `x-spotultra-fixed-value` of `2026-06-06`; the application inserts and verifies this value and it is never an agent input.
+
+## Restore selector
+
+The [Azure SDK restore implementation](https://github.com/Azure/azure-sdk-for-net/blob/main/sdk/storage/Azure.Storage.Files.DataLake/src/DataLakeFileSystemClient.cs) places the deletion selector alone in the header. On 2026-12-15 OneLake returned 400 InvalidHeaderValue for the full path followed by the selector. The selector alone and omission of the header each returned 200 on separate disposable files. Both restored contents matched their original SHA-256 digests.
+
+A second live check on 2026-12-15 restored the same disposable file after two separate deletes. The first restore used the matching deletion ID and the second omitted the header. Both downloads matched the original bytes. The client rejected a path-prefixed selector before dispatch.

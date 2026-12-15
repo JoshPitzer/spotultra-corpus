@@ -40,3 +40,7 @@ Selected by exact method and operationId from the pinned generated Storage file.
 A synthetic file created by Blob upload (onelake/15) returned HTTP 409 InvalidFlushOperation on DFS flush. In a separate control, onelake/61 created a fresh file, onelake/49 staged five bytes at position zero with HTTP 202 and onelake/50 flushed at position five with HTTP 200. Reading via onelake/43 returned the same five bytes, verified by SHA-256.
 
 A fresh flush with position zero and no request entity returned 200 with Content-Length 0. This action has neither a binary request body nor the recursive ACL response object.
+
+## HTTP transport
+
+Flush sends a zero content length and returns no entity. See the [operation reference](https://learn.microsoft.com/en-us/rest/api/storageservices/datalakestoragegen2/path/update).

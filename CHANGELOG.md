@@ -11,10 +11,14 @@ Changes outside the corpus content (tools, docs, repository files) are mentioned
 
 ## 2026-12-15
 
-Updated four operations across 15 corpus files covering Fabric job cancellation and KQL generation, OneLake metadata, and Power BI workspace restoration.
+Updated 56 operations across 107 corpus files. The transport migration covers 53 live operations in 93 files, including the earlier change to `onelake/44`.
 
-- **Shape changes** — None.
+- **Shape changes**
+  - Three Fabric and 50 OneLake contracts now carry `transport` declarations for request encoding, XML layout, empty bodies, media checks and pagination. Use an MCP release that reads these declarations before updating the corpus.
+  - The `x-ms-meta` input on OneLake 13, 14, 15, 17, 18, 23 and 33 now takes a map of names to strings. Four OneLake binary requests now declare `inline_binary`, including decoded size limits where applicable.
 - **Value changes**
+  - `onelake/11` declares the 202 binary result alongside 200 and 206. Each accepts Avro or octet-stream content. The generator preserves the transport settings and the binary response declarations.
+  - `onelake/59` accepts the optional deletion selector `?deletionid=<id>`. A path in this header fails validation before dispatch.
   - `fabric/369` now reports success only when the job reaches `Cancelled`. The original run request still reports a cancelled job as unsuccessful.
   - `fabric/558` now exposes each generated query and its status in `kqlQueries[]`. The documented top-level `kqlQuery` and `error` fields remain available.
   - `onelake/44` now exposes `x-ms-meta-*` headers alongside `x-ms-properties`. The generator preserves the metadata collection's string value type.

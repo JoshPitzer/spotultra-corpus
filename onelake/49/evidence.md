@@ -41,3 +41,7 @@ Selected by exact method and operationId from the pinned generated Storage file.
 A synthetic file created by Blob upload (onelake/15) returned HTTP 409 InvalidAppendOperation on DFS append. In a separate control, onelake/61 created a fresh file, onelake/49 staged five bytes at position zero with HTTP 202 and onelake/50 flushed at position five with HTTP 200. Reading via onelake/43 returned the same five bytes, verified by SHA-256.
 
 A fresh synthetic append returned 202 with Content-Length 0. Append retains its binary request, has no response entity, and does not return recursive ACL counters. Acceptance alone does not establish committed file contents; flush is a separate action.
+
+## HTTP transport
+
+Append takes a binary request and returns no entity. See the [operation reference](https://learn.microsoft.com/en-us/rest/api/storageservices/datalakestoragegen2/path/update).
