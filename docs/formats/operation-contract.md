@@ -109,6 +109,12 @@ Where a success answer's lifecycle comes from:
 
 The [shared lifecycle policy](lifecycle-policies.md) binds `fabric_core_lro` to its status and result operations. Each producer still declares its own optional `result_status`.
 
+### Recovering an uncertain write
+
+An accepted write can opt into verification with `recover_uncertain_write: true` on its single `lifecycle.read`. The job-tracking ruling supplies this flag. The read must use a contracted Location, preserve every original path binding, and bind exactly one declared response header to a required UUID path parameter of a GET on the same plane and host. A tracking binding by itself does not enable recovery.
+
+For `power-bi/111` and `power-bi/184` the header is `x-ms-request-id`. It identifies the refresh in `power-bi/113` or `power-bi/186`, respectively. If an uncertain response carries a usable ID, MCP can check that exact refresh before considering a retry. Missing or malformed IDs and inconclusive reads leave the write unresolved. A confirmed pending refresh can be followed, and a confirmed failed or cancelled refresh retains its failure outcome.
+
 ## Invariants
 
 All of these hold today. `tools/check-corpus` enforces those that name a check.

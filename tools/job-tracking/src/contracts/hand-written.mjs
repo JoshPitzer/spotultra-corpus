@@ -40,6 +40,7 @@ export function handWritten(corpus, annotations) {
     for (const variant of successVariants(operation.contract)) {
       if (ruledStatus(annotations, operation.key, variant.status)) continue;
       const { kind } = variant.lifecycle;
+      if (variant.lifecycle.read?.recover_uncertain_write !== undefined) problems.push(say("unruledRecovery", { key: operation.key }));
       if (kind === vocabulary(corpus).longRunning && !longRunningUpstream(corpus, operation)) problems.push(say("notFlagged", { key: operation.key, status: variant.status, kind }));
       if (kind !== settings.lifecycle.kind) continue;
       const source = operation.found?.operation.responses?.[String(variant.status)]?.[settings.reconciliationAnnotation];

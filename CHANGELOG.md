@@ -11,9 +11,10 @@ Changes outside the corpus content (tools, docs, repository files) are mentioned
 
 ## 2026-12-15
 
-Updated 120 operation folders across 172 files, including transport declarations for 53 operations and history rules for 65. One additional shared policy file governs all 221 live Fabric long-running operations.
+Updated 122 operation folders across 174 files, including transport declarations for 53 operations and history rules for 65. One additional shared policy file governs all 221 live Fabric long-running operations.
 
 - **Shape changes**
+  - A single reconciliation read can declare `recover_uncertain_write: true`. The job-tracking rules enable this on `power-bi/111` and `power-bi/184` so the client can check a specific refresh after an uncertain write. Update MCP before installing these two contracts.
   - The new root file [`lifecycle-policies.json`](docs/formats/lifecycle-policies.md) links `fabric_core_lro` to the status and result contracts. It declares how to group states, identify pending results and match the result response to the initiating operation’s schema.
   - Child-list relationships can declare `ordering` and `coverage`. Ordered conditions can declare `comparison` with a quantity, unit, semantics and precision. The generator applies these fields from `list_history` rulings.
   - Three Fabric and 50 OneLake contracts now carry `transport` declarations for request encoding, XML layout, empty bodies, media checks and pagination. Use an MCP release that reads these declarations before updating the corpus.

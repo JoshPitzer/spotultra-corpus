@@ -155,6 +155,7 @@
         "from": "response_header:x-ms-request-id",
         "to": "path:refreshId"
       },
+      "recover_uncertain_write": true,
       "location": true,
       "completion": {
         "path": "response:status",
@@ -173,7 +174,7 @@
       ],
       "result": null,
       "evidence": "The producer's 202 headers: x-ms-request-id is \"The `refreshId` for [getting refresh execution details in group](#/operationId/Datasets_GetRefreshExecutionDetailsInGroup)\" and Location is \"The full URI for\" the same read; both \"would be returned only if any request payload except `notifyOption` is set.\" The read answers 202 \"when the refresh operation is still in progress\" and 200 \"when the refresh operation has completed or failed\". Independent live remediation verification on a separately created one-row delayed import model: the producer returned 202, its own refresh was cancelled, and the details read returned HTTP 200 with status Cancelled, extendedStatus Cancelled and an endTime. The installed lifecycle resumed as in_progress/poll_response_invalid instead of terminating.",
-      "reason": "An enhanced refresh is followed only when the 202 carries a Location that names the read's path with the request's own scope and an x-ms-request-id that agrees with it; the read is sent to the contracted host. A refresh whose payload is only notifyOption carries neither and stays untrackable. Pending is the read's 202; at 200 Completed is success; Failed and Cancelled are terminal failures, and Disabled or Unknown decide nothing."
+      "reason": "The service identifies this exact refresh by the request ID. After an uncertain write, a declared response from the details read for that ID and the original scope can establish acceptance. An enhanced refresh is followed only when the 202 carries a Location that names the read's path with the request's own scope and an x-ms-request-id that agrees with it; the read is sent to the contracted host. A refresh whose payload is only notifyOption carries neither and stays untrackable. Pending is the read's 202; at 200 Completed is success; Failed and Cancelled are terminal failures, and Disabled or Unknown decide nothing."
     },
     {
       "id": "JT-REFRESH",
@@ -186,6 +187,7 @@
         "from": "response_header:x-ms-request-id",
         "to": "path:refreshId"
       },
+      "recover_uncertain_write": true,
       "location": true,
       "completion": {
         "path": "response:status",
@@ -204,7 +206,7 @@
       ],
       "result": null,
       "evidence": "The producer's 202 headers: x-ms-request-id is \"The `refreshId` for [getting refresh execution details](#/operationId/Datasets_GetRefreshExecutionDetails)\" and Location is \"The full URI for\" the same read; both \"would be returned only if any request payload except `notifyOption` is set.\" The read answers 202 \"when the refresh operation is still in progress\" and 200 \"when the refresh operation has completed or failed\". Independent live remediation verification on a separately created one-row delayed import model: the producer returned 202, its own refresh was cancelled, and the details read returned HTTP 200 with status Cancelled, extendedStatus Cancelled and an endTime. The installed lifecycle resumed as in_progress/poll_response_invalid instead of terminating.",
-      "reason": "An enhanced refresh is followed only when the 202 carries a Location that names the read's path with the request's own scope and an x-ms-request-id that agrees with it; the read is sent to the contracted host. A refresh whose payload is only notifyOption carries neither and stays untrackable. Pending is the read's 202; at 200 Completed is success; Failed and Cancelled are terminal failures, and Disabled or Unknown decide nothing."
+      "reason": "The service identifies this exact refresh by the request ID. After an uncertain write, a declared response from the details read for that ID and the original scope can establish acceptance. An enhanced refresh is followed only when the 202 carries a Location that names the read's path with the request's own scope and an x-ms-request-id that agrees with it; the read is sent to the contracted host. A refresh whose payload is only notifyOption carries neither and stays untrackable. Pending is the read's 202; at 200 Completed is success; Failed and Cancelled are terminal failures, and Disabled or Unknown decide nothing."
     },
     {
       "id": "JT-IMPORT-GROUP",
