@@ -11,9 +11,10 @@ Changes outside the corpus content (tools, docs, repository files) are mentioned
 
 ## 2026-12-15
 
-Updated 122 operation folders across 174 files, including transport declarations for 53 operations and history rules for 65. Two shared files now describe the lifecycle of 221 Fabric long-running operations and delegated scope requirements for all 1,267 live operations.
+Updated 122 operation folders across 174 files, including transport declarations for 53 operations and history rules for 65. Three shared files now cover 221 Fabric long-running operations, delegated scope requirements for all 1,267 live operations and 45 API bindings for the CLI.
 
 - **Shape changes**
+  - The new root file [`cli-operation-bindings.json`](docs/formats/cli-operation-bindings.md) maps CLI roles to live API operations and request slots. CLI servers that read this file require it at startup.
   - The new root file [`operation-permissions.json`](docs/formats/operation-permissions.md) declares scope groups, alternatives and conditions by operation ID. MCP builds that read this file need it for permission advice and optional directory lookups.
   - A single reconciliation read can declare `recover_uncertain_write: true`. The job-tracking rules enable this on `power-bi/111` and `power-bi/184` so the client can check a specific refresh after an uncertain write. Update MCP before installing these two contracts.
   - The new root file [`lifecycle-policies.json`](docs/formats/lifecycle-policies.md) links `fabric_core_lro` to the status and result contracts. It declares how to group states, identify pending results and match the result response to the initiating operation’s schema.
@@ -21,6 +22,7 @@ Updated 122 operation folders across 174 files, including transport declarations
   - Three Fabric and 50 OneLake contracts now carry `transport` declarations for request encoding, XML layout, empty bodies, media checks and pagination. Use an MCP release that reads these declarations before updating the corpus.
   - The `x-ms-meta` input on OneLake 13, 14, 15, 17, 18, 23 and 33 now takes a map of names to strings. Four OneLake binary requests now declare `inline_binary`, including decoded size limits where applicable.
 - **Value changes**
+  - The 34 CLI roles include 11 My Workspace variants. All 45 bindings preserve the operation IDs, names, paths and 128 input mappings previously shipped with MCP.
   - Of the 1,267 live operations, 1,181 specify delegated scopes, 2 inherit them, 2 explicitly require none, 6 require an application identity and 76 leave scopes unspecified. Retired operations have no entry.
   - The refresh histories `power-bi/110` and `power-bi/183` and job history `fabric/367` describe six UTC timestamps. Their 62 parent lists now carry the rules for selecting the newest record and deciding whether a count is conclusive. The rules preserve the existing history limits.
   - `onelake/11` declares the 202 binary result alongside 200 and 206. Each accepts Avro or octet-stream content. The generator preserves the transport settings and the binary response declarations.

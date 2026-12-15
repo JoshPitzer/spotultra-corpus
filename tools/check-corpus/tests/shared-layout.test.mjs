@@ -45,7 +45,7 @@ test("the public checker reads shared paths, card stems, source annotations and 
   const layoutFile = path.join(installed, "shared/corpus-layout/config.json");
   const layout = read(layoutFile);
   const old = layout.paths;
-  const paths = { index: "catalog/ids.json", routing: "catalog/routes.json", lifecyclePolicies: "catalog/lifecycles.json", operationPermissions: "catalog/permissions.json", authoring: "specs.v2",
+  const paths = { index: "catalog/ids.json", routing: "catalog/routes.json", lifecyclePolicies: "catalog/lifecycles.json", cliBindings: "catalog/cli.json", operationPermissions: "catalog/permissions.json", authoring: "specs.v2",
     enumDirectory: "values", enumRegister: "registry/enumerations.md", enumFiles: { definition: "definition.json", mapping: "used-by.json" },
     contract: "definitions/body.json", valueDirectory: "inputs/directory.json", valueSource: "published/value.json", identity: "auth/identity.json",
     cards: old.cards.map((card) => "guide-" + card) };
@@ -59,7 +59,7 @@ test("the public checker reads shared paths, card stems, source annotations and 
   writeFileSync(manifestFile, JSON.stringify(manifest));
   retire(original);
   const spec = sourceSpec.replace(old.authoring, paths.authoring);
-  const names = [[old.enumRegister, paths.enumRegister], [old.routing, paths.routing], [old.lifecyclePolicies, paths.lifecyclePolicies], [old.operationPermissions, paths.operationPermissions], [old.index, paths.index],
+  const names = [[old.enumRegister, paths.enumRegister], [old.routing, paths.routing], [old.lifecyclePolicies, paths.lifecyclePolicies], [old.operationPermissions, paths.operationPermissions], [old.cliBindings, paths.cliBindings], [old.index, paths.index],
     [old.authoring, paths.authoring], [old.enumDirectory + "/", paths.enumDirectory + "/"],
     [old.enumFiles.definition, paths.enumFiles.definition], [old.enumFiles.mapping, paths.enumFiles.mapping],
     ...["contract", "valueDirectory", "valueSource", "identity"].map((key) => [old[key], paths[key]]),

@@ -41,6 +41,7 @@ To start using SpotUltra, go to [Try SpotUltra](https://www.spotultra.com/try-no
 ```
 index.json               every operation ID by plane, with its source specification, and the retired ones
 routing-index.json       HTTP method and path → operation
+cli-operation-bindings.json  API operations and input mappings for the CLI server
 operation-permissions.json  delegated scope requirements for live operations (derived)
 value-source-rules.json  rules applied to every input's value source (derived)
 capability-gaps.json     capabilities Microsoft offers no API for, and the nearest operations

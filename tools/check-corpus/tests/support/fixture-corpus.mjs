@@ -206,6 +206,7 @@ const sourceOperation = (operation) => [
 
 const rootFiles = () => ({
   "index.json": json({ count: operations.length, ids: indexIds() }),
+  "cli-operation-bindings.json": json({ document: "cli-operation-bindings", operations: {} }),
   "operation-permissions.json": json({ document: "operation-permissions", operations: {} }),
   "lifecycle-policies.json": json({ document: "lifecycle-policies" }),
   "routing-index.json": json({
