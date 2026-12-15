@@ -17,7 +17,7 @@ POST `/{workspaceGUID}/{itemGUID}/{itemRelativePath}` — OneLake plane, `api.on
 
 ## What it does
 
-Create and manage a lease to restrict write and delete access to the path.  This operation supports conditional HTTP requests.
+Acquires a new DFS lease on a OneLake path. Supply a new GUID in `x-ms-proposed-lease-id` and the duration in `x-ms-lease-duration`. Omit `x-ms-lease-id` and the break period. HTTP 200 and 201 both indicate successful acquisition. Retain the proposed ID and any returned lease ID for later operations on this path.
 
 ## Who can call it and at what scope
 
@@ -27,4 +27,4 @@ The request is scoped to the named Fabric workspace and item (or, for the Table 
 
 - No OneLake-specific restriction identified for Lease beyond the general file/blob-level write permission (contrast Create/Delete/Update, which are explicitly restricted from the Fabric-managed-folder-root and workspace/item-root level by the parity page's managed-folder prose); absence of a stated restriction is not itself positive proof no restriction exists.
 
-- OneLake requires x-ms-lease-id for this action. The current runtime cannot supply its lease execution handle; a successful POST control remains unverified.
+- A finite lease lasts 15 through 60 seconds. Use `-1` for an infinite lease only when explicitly requested.

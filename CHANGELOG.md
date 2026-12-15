@@ -11,6 +11,13 @@ Changes outside the corpus content (tools, docs, repository files) are mentioned
 
 ## 2026-12-14
 
+Updated two operations across eight corpus files to reflect live OneLake lease acquisition and paginated report creation.
+
+- **Shape changes** — None.
+- **Value changes**
+  - DFS lease acquisition (`onelake/52`) requires the proposed lease ID and duration, permits omission of the current lease ID, and accepts HTTP 200 and 201 as terminal successes.
+  - Paginated report creation (`fabric/677`) guidance now directs callers to omit `definition.format` and supply the RDL part using the display name followed by `.rdl`. The shared format enum remains unchanged.
+
 Updated seven Fabric operations across 19 corpus files to match observed request requirements and successful responses.
 
 - **Shape changes** — None.

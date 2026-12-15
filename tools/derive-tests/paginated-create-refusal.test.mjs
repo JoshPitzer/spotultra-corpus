@@ -13,7 +13,10 @@ test("the create has an operation-specific refusal for only the observed literal
   assert.deepEqual(refusal[0].values, ["PaginatedReportDefinition"]);
   assert.equal(refusal[0].http_status, 400);
   assert.equal(refusal[0].error_code, "InvalidDefinitionFormat");
-  assert.ok(refusal[0].correction.length > 0);
+  const directory = read("fabric/677/operation-contract/operation-contract-value-directory.json");
+  const instruction = directory.members.find(member => member.member === refusal[0].member).instruction;
+  for (const advice of [instruction, refusal[0].correction]) assert.match(advice, /omit `?definition\.format/i);
+  assert.match(refusal[0].correction, /definition\.parts/);
 });
 test("published format choices stay closed and shared; no new alternative is invented", () => {
   const enumeration = read("enum/309/enum.json");

@@ -6942,7 +6942,7 @@
       "error_code": "InvalidDefinitionFormat",
       "correction": "Send definition.parts and leave definition.format out.",
       "evidence": "fabric/679 evidence.md, Service behaviour: on 2026-11-27 (UTC) this operation was sent with definition.format PaginatedReportDefinition and one InlineBase64 RDL part, on two paginated reports. Both answered 400 with errorCode InvalidDefinitionFormat and the message \"Requested item definition format is invalid\". The same requests with only definition.format left out were refused for their RDL instead.",
-      "reason": "The published schema gives PaginatedReportDefinition as the only value of definition.format, and the contract and enum 309 keep it as published, so no rule can derive that Fabric refuses it on this operation. The refusal was seen on this operation only: fabric/677 and every other user of enum 309 keep the value. An update with the member left out has not been seen to succeed, because no RDL known to be valid was sent."
+      "reason": "The update endpoint rejected the only published definition.format value. Keep enum 309 intact and apply this refusal to fabric/679. The separate fabric/677 ruling records the create evidence. These update probes did not establish success with format omitted because they lacked valid RDL."
     },
     {
       "id": "SR-PBI-119-APP-PRINCIPAL",
@@ -7005,7 +7005,7 @@
       ],
       "http_status": 400,
       "error_code": "InvalidDefinitionFormat",
-      "correction": "Send valid definition.parts and leave definition.format out for this create operation.",
+      "correction": "Omit definition.format. Supply definition.parts with an InlineBase64 RDL part whose path is the display name followed by .rdl.",
       "evidence": "fabric/677 evidence.md, Operation-scoped format refusal: the explicit format returned InvalidDefinitionFormat, while the otherwise identical valid static RDL create succeeded with the format omitted.",
       "reason": "The create contract keeps the published optional format enum, but the service refuses its sole literal on this operation. A one-factor control holding workspace, display name, part path and valid RDL bytes fixed succeeded after omitting only format. Block this observed value locally without changing enum 309, advertising another string or inferring update 679 behavior."
     }

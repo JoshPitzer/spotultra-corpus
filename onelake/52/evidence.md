@@ -37,4 +37,8 @@ Selected by exact method and operationId from the pinned generated Storage file.
 
 ## Live action validation
 
-A fresh acquire request without x-ms-lease-id returned 400 MissingRequiredHeader naming that header. The action-specific source now requires it. Successful acquisition through this POST remains unverified; the runtime does not handle lease inputs.
+The acquire action in the pinned specification calls for a proposed ID and a duration. The [DFS lease reference](https://learn.microsoft.com/en-us/rest/api/storageservices/datalakestoragegen2/path/lease) distinguishes those inputs from the current ID used to renew, change or release a lease.
+
+The previous requirement for a current ID blocked planning before acquisition. Supplying a current ID without a proposed ID still produced MissingRequiredHeader naming the current ID. Sending both IDs and a duration produced UnsupportedHeader. Neither response establishes that a current ID is required to acquire a lease. The corrected contract permits the documented pair to be sent without the existing handle.
+
+A live DFS acquire on a fresh file with a proposed GUID and a finite duration returned HTTP 201. Path properties then showed a locked lease. Release using the proposed ID returned HTTP 200 and a second properties read confirmed the file was unlocked. Keep the published 200 and accept the observed 201 as terminal responses. The optional lease time describes the lease, not a background job.
