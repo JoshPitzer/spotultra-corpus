@@ -14,7 +14,7 @@ document: use-cases
 
 ## 1. Reversing an accidental workspace deletion
 
-A team reports that their workspace was deleted by mistake and needs it back along with its contents. A tenant administrator, knowing the deleted workspace's ID, calls this operation with the intended owner's email address to restore it.
+A team reports that their workspace was deleted by mistake and needs it back along with its contents. A tenant administrator, knowing the deleted workspace's ID, supplies the original workspace name and the intended owner's email address to restore it.
 
 ## 2. Restoring a workspace under new ownership
 
@@ -22,4 +22,4 @@ A workspace was deleted while its original owner was leaving the organization, a
 
 ## 3. Bringing back a workspace identified during a deleted-workspace review
 
-During a tenant-wide review of deleted workspaces, an administrator decides a particular one should be reinstated rather than left deleted. This operation restores that specific workspace by its ID.
+During a tenant-wide review of deleted workspaces, an administrator decides a particular one should be reinstated rather than left deleted. The administrator uses the deleted workspace’s ID in the path and supplies the workspace name and owner email in the body.

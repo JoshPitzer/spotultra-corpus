@@ -28,5 +28,8 @@ Limitations: maximum 200 requests per hour. (`paths["/v1.0/myorg/admin/groups/{g
 ### https://learn.microsoft.com/en-us/rest/api/power-bi/admin/groups-restore-deleted-group-as-admin
 
 The `groupId` path parameter (a UUID) identifies the deleted workspace to restore.
-The request body is a `GroupRestoreRequest`, requiring `emailAddress` (the email address of the owner of the group to be restored) and optionally `name` (the name of the group to be restored).
-The sample request is `POST /v1.0/myorg/admin/groups/{groupId}/restore` with a JSON body carrying the required `emailAddress` string and the optional `name` string, returning 200 OK with no response body.
+The reference marks `emailAddress` as required and lists `name` as optional. Its example includes both fields.
+
+## Observed restore requirement
+
+A restore request with only `emailAddress` returned HTTP 400 `InvalidRequest`. Supplying `name` for the same deleted workspace and owner returned HTTP 200. A subsequent workspace listing confirmed the restored workspace had the original ID and the supplied name. The corpus therefore requires both fields, including when restoring the original name.

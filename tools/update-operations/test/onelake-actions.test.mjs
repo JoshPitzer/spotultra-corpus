@@ -52,6 +52,18 @@ test("published DFS range downloads retain the authored private artifact protect
     );
   }
 });
+test("Get Properties preserves DFS properties, Blob metadata and copy tracking on regeneration", () => {
+  const published = read("onelake/44/operation-contract/operation-contract.json");
+  const headers = c => c.response.variants.find(v => v.status === 200).headers.members;
+  const generated = headers(contract("44"));
+  assert.deepEqual(headers(published), generated);
+  assert.deepEqual(generated.find(m => m.name === "x-ms-meta-*"), {
+    name: "x-ms-meta-*", type: "object", additional_properties_type: "string", always_present: false,
+  });
+  for (const name of ["x-ms-properties", "x-ms-copy-id", "x-ms-copy-status"]) {
+    assert.deepEqual(generated.find(m => m.name === name), { name, type: "string", always_present: false });
+  }
+});
 for (const id of ["49", "50", "51"]) test(`action ${id} has an empty response and its own request shape`, () => {
   const c = contract(id);
   const variant = c.response.variants.find(v => v.status === (id === "49" ? 202 : 200));

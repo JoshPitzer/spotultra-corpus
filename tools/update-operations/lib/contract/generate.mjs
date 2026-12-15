@@ -90,6 +90,9 @@ function headersOf(context, response) {
   const members = Object.entries(response.headers ?? {})
     .map(([name, header]) => {
       const member = { name: name.toLowerCase(), type: header.type ?? context.rules.defaultTypes.header, always_present: false };
+      if (name.endsWith("*") && member.type === "object" && header.additionalProperties?.type === "string") {
+        member.additional_properties_type = header.additionalProperties.type;
+      }
       if (header.format && context.rules.formats.includes(header.format)) member.format = header.format;
       return Object.fromEntries(context.rules.headerMemberKeys.filter((key) => member[key] !== undefined).map((key) => [key, member[key]]));
     })

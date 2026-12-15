@@ -11,12 +11,14 @@ Changes outside the corpus content (tools, docs, repository files) are mentioned
 
 ## 2026-12-15
 
-Updated two Fabric operations across six corpus files to recognize successful job cancellations and preserve generated KQL in Copilot responses.
+Updated four operations across 15 corpus files covering Fabric job cancellation and KQL generation, OneLake metadata, and Power BI workspace restoration.
 
 - **Shape changes** — None.
 - **Value changes**
   - `fabric/369` now reports success only when the job reaches `Cancelled`. The original run request still reports a cancelled job as unsuccessful.
   - `fabric/558` now exposes each generated query and its status in `kqlQueries[]`. The documented top-level `kqlQuery` and `error` fields remain available.
+  - `onelake/44` now exposes `x-ms-meta-*` headers alongside `x-ms-properties`. The generator preserves the metadata collection's string value type.
+  - `power-bi/37` now requires both the workspace name and the owner email address when restoring a deleted workspace.
 
 ## 2026-12-14
 

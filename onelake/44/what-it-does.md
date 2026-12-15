@@ -17,7 +17,7 @@ HEAD `/{workspaceGUID}/{itemGUID}/{itemRelativePath}` — OneLake plane, `api.on
 
 ## What it does
 
-Get Properties returns all system and user defined properties for a path.  Get Status returns all system defined properties for a path.
+Get Properties returns system and user-defined properties for a path. For user metadata, check both `x-ms-properties` and `x-ms-meta-*`. The DFS header contains comma-separated names with Base64-encoded values. The Blob header collection maps each full header name to its text value. Get Status returns only system properties.
 
 It is also the read that follows a pending copy started by OneLake 18 (`Blob_StartCopyFromUrl`), on the copy's destination path: its `x-ms-copy-id` must be the id that copy returned before its `x-ms-copy-status` counts (`pending`, `success`, `failed` or `aborted`); a missing or different id means the copy can no longer be followed.
 

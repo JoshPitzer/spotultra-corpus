@@ -40,3 +40,5 @@ Both a storage-dfs and a storage-blob authority claim resolve to this one wire i
 ## Service behaviour
 
 The contract declares `x-ms-copy-id` and `x-ms-copy-status` on the 200 answer, as optional headers. They come from the Blob claim on this wire identity (`Blob_GetProperties`), whose reference documents them for a path that was the destination of a copy; the DFS operation's own header list does not hold them. OneLake 18 is followed through this operation and interprets the status only when the copy id is the one it was given. OneLake's own pages do not say whether its properties read returns these headers.
+
+For the same file and ETag, the OneLake general API and Blob endpoints returned individual `x-ms-meta-*` headers. The DFS endpoint returned the same metadata in `x-ms-properties` with Base64-encoded values. A paired response capture showed that the earlier contract omitted the individual headers during projection. The 200 response declares both forms as optional so callers can read the representation the service returns.
