@@ -11,10 +11,10 @@ document: use-cases
 ---
 # OneLake 50 — Path_Update
 
-## 1. Path Update — Flush Data (action=flush) through a Storage-compatible client
+## 1. Commit an upload
 
-A person or tool already using Azure Storage Explorer, the ADLS Gen2 SDK, or a compatible open-source library against OneLake needs the identical wire operation: PATCH `/{workspaceGUID}/{itemGUID}/{itemRelativePath}` on `api.onelake.fabric.microsoft.com`. This admission captures that exact published Microsoft interface into the corpus so the same request can be constructed and verified here.
+For a fresh file created by onelake/61, two successful onelake/49 appends of five bytes at offset 0 and three bytes at offset 5 give a flush position of 8. Send no body. After HTTP 200, verify the content with onelake/43.
 
-## 2. Automating path update — flush data (action=flush) for a Fabric data item
+## 2. Diagnose InvalidFlushOperation
 
-An integration working directly against a Fabric lakehouse or warehouse's OneLake surface needs to path update — flush data (action=flush) without going through a Fabric-specific control-plane API, because this is a file/table data-plane operation Fabric's own item APIs do not substitute for.
+If the file was created or modified through onelake/15, changing the offset cannot fix the Blob and DFS mismatch. Preserve the original file. Use onelake/61 at a fresh path and repeat the intended transfer through onelake/49 before flushing.

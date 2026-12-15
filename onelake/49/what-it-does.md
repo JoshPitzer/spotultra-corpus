@@ -17,7 +17,7 @@ PATCH `/{workspaceGUID}/{itemGUID}/{itemRelativePath}` — OneLake plane, `api.o
 
 ## What it does
 
-Stages binary data at the requested file position. The empty 202 response acknowledges acceptance. Use onelake/50 to flush contiguous staged bytes before reading committed contents.
+Stages binary data at a byte offset in a DFS-compatible file. For a new upload, create the file with onelake/61. A file created or modified by the Blob API (onelake/15) can return HTTP 409 InvalidAppendOperation. HTTP 202 acknowledges staging. Flush contiguous bytes with onelake/50, then verify with onelake/43.
 
 ## Who can call it and at what scope
 

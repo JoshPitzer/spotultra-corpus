@@ -13,6 +13,6 @@ document: when-to-use
 
 ## Use this when
 
-- You need to path update — append data (action=append) on a file, folder, table, or schema stored in OneLake.
-- Your integration is already built against the Azure Blob Storage / Data Lake Storage Gen2 wire surface and you want the identical OneLake-hosted call.
-- You are working directly with a Fabric item's OneLake data through its api.onelake.fabric.microsoft.com endpoint rather than through a Fabric item-management API.
+- You need to stage bytes at a known offset in a DFS-compatible OneLake file.
+- For a new file, start with onelake/61. For an existing file, check its write history before appending. A successful read alone does not establish DFS compatibility.
+- If an earlier onelake/15 upload created or replaced the file, keep the original intact and use a fresh DFS path for the staged upload.

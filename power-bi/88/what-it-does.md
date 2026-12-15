@@ -18,7 +18,7 @@ POST `/v1.0/myorg/dashboards/{dashboardId}/tiles/{tileId}/Clone` — PowerBI pla
 
 ## What it does
 
-Clones a tile from an accessible source dashboard into the requested target dashboard. The individual route omits a workspace parameter. Although the published description refers to My Workspace, an independent actual write also succeeded for a resource whose named-workspace ownership was verified separately. Caller permissions still apply; this does not establish arbitrary cross-workspace access.
+Clones a tile from the original source dashboard into a target dashboard. When the dashboard list shows a read-only app copy, resolve the original dashboard in its source workspace and list its tiles again. Use the dashboard and tile IDs from that same original. The individual route also succeeded for an accessible named-workspace source whose ownership was verified separately.
 
 If the tile being cloned is linked to a report or dataset and the caller doesn't supply a `targetReportId` or `targetModelId` to rebind it, the outcome depends on where the clone lands: cloning within the same workspace carries the original report and dataset links over automatically, but cloning into a different workspace strips those links and leaves the new tile broken.
 
@@ -32,4 +32,4 @@ Requires `Dashboard.ReadWrite.All` and the necessary access to the selected reso
 
 ## Limitations
 
-None stated beyond the report/dataset link behavior on cross-workspace clones described above.
+The source selection excludes dashboards explicitly marked read-only. If the original is unavailable or ambiguous, identify the source workspace before cloning. Published copies may have different IDs even when their names match the originals.

@@ -1318,7 +1318,8 @@
     "mountedDataFactory.CreateMountedDataFactoryRequest": {
       "description": "Create MountedDataFactory request payload.",
       "required": [
-        "displayName"
+        "displayName",
+        "definition"
       ],
       "properties": {
         "displayName": {
@@ -1338,7 +1339,29 @@
           "readOnly": false
         },
         "definition": {
-          "$ref": "#/definitions/mountedDataFactory.MountedDataFactoryDefinition"
+          "allOf": [
+            {
+              "$ref": "#/definitions/mountedDataFactory.MountedDataFactoryDefinition"
+            }
+          ],
+          "properties": {
+            "parts": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "allOf": [
+                  {
+                    "$ref": "#/definitions/mountedDataFactory.MountedDataFactoryDefinitionPart"
+                  }
+                ],
+                "required": [
+                  "path",
+                  "payload",
+                  "payloadType"
+                ]
+              }
+            }
+          }
         },
         "sensitivityLabelSettings": {
           "$ref": "#/definitions/common.SensitivityLabelSettings"

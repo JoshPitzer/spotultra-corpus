@@ -17,7 +17,7 @@ PATCH `/{workspaceGUID}/{itemGUID}/{itemRelativePath}` — OneLake plane, `api.o
 
 ## What it does
 
-Commits contiguous staged file data through the specified position. Send no request body. Success returns HTTP 200 with no response entity.
+Commits contiguous bytes staged by onelake/49 on the same DFS file. For a new upload, create it with onelake/61. A file created or modified by the Blob API (onelake/15) can return HTTP 409 InvalidFlushOperation. Send no body. After HTTP 200, use onelake/43 to verify the committed contents.
 
 ## Who can call it and at what scope
 

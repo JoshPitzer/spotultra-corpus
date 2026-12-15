@@ -14,7 +14,7 @@ document: search-terms
 ## Search terms
 
 1. Path Update — Append Data (action=append)
-2. how do I path update — append data (action=append) on OneLake
+2. append bytes to a OneLake DFS file at a byte offset
 3. OneLake PATCH /{workspaceGUID}/{itemGUID}/{itemRelativePath}
 4. Path_Update
-5. path update — append data (action=append) for a Fabric lakehouse or warehouse item over OneLake
+5. OneLake InvalidAppendOperation after a Blob upload

@@ -17,7 +17,7 @@ PUT `/{workspaceGUID}/{itemGUID}/{itemRelativePath}` — OneLake plane, `api.one
 
 ## What it does
 
-Uploads the content to the specified block blob.  If the blob already exists, the data and any existing metadata will be overwritten.
+Uploads a complete block blob, replacing any existing content and metadata at that path. For a staged DFS upload, create a new file with onelake/61. A file created or modified through this Blob operation is incompatible with DFS append (onelake/49) and flush (onelake/50).
 
 ## Who can call it and at what scope
 

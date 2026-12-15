@@ -17,7 +17,7 @@ PUT `/{workspaceGUID}/{itemGUID}/{itemRelativePath}` — OneLake plane, `api.one
 
 ## What it does
 
-Create or rename a file or directory.  By default, the destination is overwritten and if the destination already exists and has a lease the lease is broken.
+Creates a DFS file for a staged upload. Choose an unused path because creation can overwrite an existing file and break its lease. Use onelake/49 to append, onelake/50 to flush and onelake/43 to verify the committed bytes. Use onelake/57 for a rename.
 
 ## Who can call it and at what scope
 

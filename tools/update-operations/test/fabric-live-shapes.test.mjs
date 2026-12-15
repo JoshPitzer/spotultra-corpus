@@ -49,6 +49,16 @@ for (const [label, position] of [["source generation", 0], ["published contract"
       assert.ok(!contract.body?.members.some((member) => member.name === "auditActionsAndGroups"));
     });
   }
+  test(`mounted factory creation requires at least one complete definition part (${label})`, () => {
+    const body = contracts("490")[position].body;
+    const parts = body.members.find((member) => member.name === "definition.parts");
+    assert.equal(parts.required, true);
+    assert.equal(parts.min_items, 1);
+    assert.deepEqual(parts.items.members.filter((member) => member.required).map((member) => member.name),
+      ["path", "payload", "payloadType"]);
+    assert.ok(body.required_wrappers.some((wrapper) => wrapper.path === "definition" && wrapper.when === "always"));
+    assert.equal(body.members.find((member) => member.name === "definition.format").required, false);
+  });
   test(`snapshot creation requires its parent but leaves the timestamp optional (${label})`, () => {
     const body = contracts("653")[position].body;
     assert.equal(body.members.find((member) => member.name === "creationPayload.parentWarehouseId").required, true);

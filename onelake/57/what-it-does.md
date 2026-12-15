@@ -17,7 +17,7 @@ PUT `/{workspaceGUID}/{itemGUID}/{itemRelativePath}` — OneLake plane, `api.one
 
 ## What it does
 
-Create or rename a file or directory.  By default, the destination is overwritten and if the destination already exists and has a lease the lease is broken.
+Renames an existing file or directory using x-ms-rename-source. The default behavior can overwrite the destination and break its lease. To start a new DFS file for append and flush, use onelake/61.
 
 ## Who can call it and at what scope
 

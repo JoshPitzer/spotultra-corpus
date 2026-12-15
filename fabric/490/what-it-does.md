@@ -18,13 +18,13 @@ POST `/v1/workspaces/{workspaceId}/mountedDataFactories` — Fabric plane, `api.
 
 ## What it does
 
-This operation creates a new mounted data factory item in the specified Fabric workspace. A mounted data factory is a Fabric item that represents an existing Azure Data Factory, attached into the workspace so it can be managed and discovered alongside other Fabric items. Creating one with a public definition supplies the resource reference (subscription, resource group, and factory name) that points at the already-existing Azure Data Factory being mounted.
+This operation mounts an existing Azure Data Factory in the specified Fabric workspace. Supply a display name and a definition with a `mountedDataFactory-content.json` part. Its decoded content must identify the existing factory by its Azure resource ID in `dataFactoryResourceId`.
 
 This is a long-running operation: the workspace must be on a supported Fabric capacity for the creation to succeed.
 
 ## What it returns or changes
 
-The request body requires `displayName` and optionally accepts `description` (up to 256 characters), `folderId` (the folder the item is created in; the workspace root is used if omitted), `definition` (the public definition, containing the `dataFactoryResourceId` pointing at the Azure Data Factory to mount), and `sensitivityLabelSettings`. On success the call either returns 201 Created with the new `MountedDataFactory` object immediately, or 202 Accepted with `Location`, `x-ms-operation-id`, and `Retry-After` headers if provisioning is still in progress and must be tracked as a long-running operation. The tenant state change is the addition of a new mounted data factory item to the workspace.
+The request requires `displayName` and `definition.parts`. Each part carries `path`, `payload` and `payloadType`. The description, folder and sensitivity settings are optional. The service returns the new item with HTTP 201 or accepts provisioning with HTTP 202. For HTTP 202, follow the operation ID to confirm completion.
 
 ## Who can call it and at what scope
 

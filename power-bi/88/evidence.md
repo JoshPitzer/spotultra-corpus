@@ -32,6 +32,10 @@ Request Body (`CloneTileRequest`): `targetDashboardId` (required, uuid) — "The
 Interface: `POST https://api.powerbi.com/v1.0/myorg/dashboards/{dashboardId}/tiles/{tileId}/Clone`
 Responses: 200 OK returns a `Tile` object (the newly cloned tile).
 
+## Source identity verification
+
+The read-only published app dashboard and its tile were readable. Cloning that pair returned HTTP 404 PowerBIEntityNotFound. An authorized inventory linked the app copy to the underlying dashboard. Listing the original's tiles returned a different tile ID. Cloning the original pair into the same target returned HTTP 200 and the target list contained the new tile. The source rule uses the read-only flag and leaves the destination selection and read operations unchanged.
+
 ## Observed write scope
 
 An independent actual request through this individual route succeeded against an accessible named-workspace resource, with separate group ownership checks and a fresh state readback. The scope guidance reflects that write-specific evidence. It does not infer write access from related GET behavior or establish arbitrary workspace access.

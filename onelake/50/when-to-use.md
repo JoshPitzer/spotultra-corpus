@@ -13,6 +13,6 @@ document: when-to-use
 
 ## Use this when
 
-- You need to path update — flush data (action=flush) on a file, folder, table, or schema stored in OneLake.
-- Your integration is already built against the Azure Blob Storage / Data Lake Storage Gen2 wire surface and you want the identical OneLake-hosted call.
-- You are working directly with a Fabric item's OneLake data through its api.onelake.fabric.microsoft.com endpoint rather than through a Fabric item-management API.
+- You need to commit contiguous data staged by onelake/49 on a DFS-compatible file.
+- Keep the workspace, item and path unchanged. Confirm the accepted byte range before flushing.
+- If an append failed, address that failure first. A flush cannot recover bytes that were never staged.

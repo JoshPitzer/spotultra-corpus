@@ -11,10 +11,10 @@ document: use-cases
 ---
 # OneLake 49 — Path_Update
 
-## 1. Path Update — Append Data (action=append) through a Storage-compatible client
+## 1. Start a staged upload
 
-A person or tool already using Azure Storage Explorer, the ADLS Gen2 SDK, or a compatible open-source library against OneLake needs the identical wire operation: PATCH `/{workspaceGUID}/{itemGUID}/{itemRelativePath}` on `api.onelake.fabric.microsoft.com`. This admission captures that exact published Microsoft interface into the corpus so the same request can be constructed and verified here.
+Create a fresh file with onelake/61. Append the first five bytes at position 0. After HTTP 202, append the next three bytes at position 5. Count decoded bytes even if the request input is Base64. Flush at position 8 with onelake/50, then read the file with onelake/43.
 
-## 2. Automating path update — append data (action=append) for a Fabric data item
+## 2. Diagnose InvalidAppendOperation
 
-An integration working directly against a Fabric lakehouse or warehouse's OneLake surface needs to path update — append data (action=append) without going through a Fabric-specific control-plane API, because this is a file/table data-plane operation Fabric's own item APIs do not substitute for.
+A file uploaded by onelake/15 may be readable but reject DFS append with HTTP 409. If the task requires DFS writes, use a new path and stage the complete intended contents there, including any original bytes that must be retained.

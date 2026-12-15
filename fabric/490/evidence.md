@@ -41,6 +41,10 @@ Explains how a Mounted Data Factory item's definition is laid out; the create re
 Definition parts: `mountedDataFactory-content.json` (required) — describes the content of the payload; `.platform` (optional) — describes common details of the item.
 `ContentDetails` has a single field, `dataFactoryResourceId` (string), the resource ID for the Azure Data Factory being mounted, built from `subscriptionId`, `resourceGroup`, and `factoryName`.
 
+## Create request validation
+
+The published request schema lists the definition as optional. In a live create, a display name alone returned HTTP 400 RequestValidationFailed because the factory reference was missing. The create contract therefore requires a nonempty parts array. The service validates the decoded resource reference. The separate get and update contracts retain their own requirements.
+
 ## Upstream change
 
 The spec copy was brought to `mountedDataFactory/swagger.json` paths["/workspaces/{workspaceId}/mountedDataFactories"].post in https://github.com/microsoft/fabric-rest-api-specs.git at commit `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10 by tools/update-operations.

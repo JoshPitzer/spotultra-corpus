@@ -14,7 +14,7 @@ document: search-terms
 ## Search terms
 
 1. Path Update — Flush Data (action=flush)
-2. how do I path update — flush data (action=flush) on OneLake
+2. flush contiguous staged bytes after a OneLake DFS append
 3. OneLake PATCH /{workspaceGUID}/{itemGUID}/{itemRelativePath}
 4. Path_Update
-5. path update — flush data (action=flush) for a Fabric lakehouse or warehouse item over OneLake
+5. OneLake InvalidFlushOperation after a Blob upload
