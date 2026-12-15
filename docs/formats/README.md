@@ -6,6 +6,7 @@ One page per file type in the corpus. Each page gives the file's purpose, locati
 | --- | --- |
 | [index.md](index.md) | `index.json` |
 | [routing-index.md](routing-index.md) | `routing-index.json` |
+| [fabric-job-execution.md](fabric-job-execution.md) | `fabric-job-execution.json` |
 | [cli-operation-bindings.md](cli-operation-bindings.md) | `cli-operation-bindings.json` |
 | [operation-permissions.md](operation-permissions.md) | `operation-permissions.json` |
 | [lifecycle-policies.md](lifecycle-policies.md) | `lifecycle-policies.json` |
