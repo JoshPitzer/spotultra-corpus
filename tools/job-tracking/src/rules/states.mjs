@@ -14,7 +14,14 @@ function checkSets(corpus, owner, read, completion, undecided, problems) {
   if (!completion.succeeded_values.length) problems.push(say("noSuccess", where));
   if (!completion.pending_values.length && variantOf(read.contract, acceptedStatus(corpus)) === undefined) problems.push(say("noPending", where));
   for (const value of [...completion.succeeded_values, ...completion.failed_values]) if (settings.signals.pendingValues.includes(value)) problems.push(say("pendingDecides", { ...where, value }));
-  for (const value of [...completion.succeeded_values, ...completion.pending_values]) if (settings.states.failureValues.includes(value)) problems.push(say("failureNotFailed", { ...where, value }));
+  const cancelled = settings.states.cancellationSuccess[owner];
+  if (cancelled !== undefined && (completion.succeeded_values.length !== 1 || completion.succeeded_values[0] !== cancelled)) {
+    problems.push(say("cancellationOutcome", { ...where, value: cancelled }));
+  }
+  for (const value of [...completion.succeeded_values, ...completion.pending_values]) {
+    if (value === cancelled && completion.succeeded_values.includes(value)) continue;
+    if (settings.states.failureValues.includes(value)) problems.push(say("failureNotFailed", { ...where, value }));
+  }
   return all;
 }
 

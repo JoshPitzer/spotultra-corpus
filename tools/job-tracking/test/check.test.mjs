@@ -212,6 +212,21 @@ test("a hand-written Fabric read whose binding is lost, comes from nothing the p
   }
 });
 
+test("cancellation and job execution cannot exchange success states even when source and contract agree", () => {
+  const loaded = corpus();
+  const { read, source } = fabricRead(loaded, "fabric/369");
+  const run = loaded.operations.get("fabric/370");
+  const status = accepted(loaded);
+  const runRead = variantOf(run, status).lifecycle.reads.find((entry) => entry.spotultra_id === "368");
+  const runSource = run.found.operation.responses[String(status)][settings.reconciliationAnnotation].find((entry) => entry.disposition === "poll");
+  for (const [cancel, start] of [[read, runRead], [source, runSource]]) {
+    [cancel.completion, start.completion] = [start.completion, cancel.completion];
+  }
+  const outcome = check(loaded);
+  assert.equal(matching(outcome, /fabric\/369: .*must count only Cancelled as successful cancellation/u).length, 1);
+  assert.equal(matching(outcome, /fabric\/370: .*value Cancelled says the work failed/u).length, 1);
+});
+
 test("a state set that contradicts itself or leaves a value of its member unclassified is caught", () => {
   for (const [id, change, pattern] of [
     ["JT-EXPORT-GROUP", (completion) => { completion.pending_values = completion.pending_values.filter((value) => value !== "Running"); }, /JT-EXPORT-GROUP: power-bi\/212 response:status value Running is neither pending, succeeded, failed nor named undecided/u],

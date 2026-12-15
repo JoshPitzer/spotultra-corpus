@@ -30,3 +30,7 @@ Microsoft Entra supported identities: User — Yes; Service principal and Manage
 Interface: `POST https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/items/{itemId}/jobs/instances/{jobInstanceId}/cancel`.
 URI parameters: `itemId` (path, uuid, required), `jobInstanceId` (path, uuid, required), `workspaceId` (path, uuid, required).
 `POST .../jobs/instances/{jobInstanceId}/cancel` returns status 202 with a `Location` header pointing to the job instance resource and a `Retry-After` header.
+
+## Cancellation outcome
+
+The cancellation endpoint accepts the request asynchronously. A live cancellation and an independent read through `fabric/368` both reported `Cancelled` for the same job instance. This confirms success for the cancellation request (`fabric/369`) and an unsuccessful run for the original start request (`fabric/370`).

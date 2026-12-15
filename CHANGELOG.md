@@ -11,10 +11,11 @@ Changes outside the corpus content (tools, docs, repository files) are mentioned
 
 ## 2026-12-15
 
-Updated one Fabric operation across three corpus files to preserve generated KQL in Copilot responses.
+Updated two Fabric operations across six corpus files to recognize successful job cancellations and preserve generated KQL in Copilot responses.
 
 - **Shape changes** — None.
 - **Value changes**
+  - `fabric/369` now reports success only when the job reaches `Cancelled`. The original run request still reports a cancelled job as unsuccessful.
   - `fabric/558` now exposes each generated query and its status in `kqlQueries[]`. The documented top-level `kqlQuery` and `error` fields remain available.
 
 ## 2026-12-14

@@ -26,6 +26,8 @@ Cancellation is accepted and processed asynchronously: the call itself only conf
 
 This changes tenant state: it requests that the specified job instance stop running. A successful call returns a 202 Accepted with a `Location` header pointing to the job instance resource and a `Retry-After` header indicating how long to wait before checking whether the cancellation has taken effect. There is no response body.
 
+Follow the same job instance with `fabric/368`. Only `Cancelled` confirms cancellation. Keep polling while the status is `NotStarted` or `InProgress`. If the job reaches `Completed`, `Failed` or `Deduped`, the cancellation did not succeed.
+
 ## Who can call it and at what scope
 
 The effect is scoped to the specific item the caller has access to, not tenant-wide: the caller needs the appropriate delegated Item execute scope for that item. Required delegated scopes are Item.Execute.All (generic) or the item-type-specific equivalent such as Notebook.Execute.All. Supported identities are user, service principal, and managed identity.
