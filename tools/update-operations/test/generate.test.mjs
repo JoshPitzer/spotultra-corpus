@@ -15,6 +15,29 @@ function operation(extra) {
   return { operationId: "X_Op", "x-spotultra-full-path": "/v1/x?beta=true", "x-spotultra-host": "api.fabric.microsoft.com", ...extra };
 }
 
+test("preserves plain text only for string requests with an unambiguous text/plain media type", () => {
+  const bodyFor = (consumes, schema = { type: "string" }, required = false) => generateContract({
+    definitions,
+    operation: operation({ consumes, produces: ["application/json"], parameters: [{ in: "body", name: "content", required, schema }], responses: { 200: {} } }),
+    method: "post",
+    plane: "Fabric",
+    id: "9",
+    executionIdentity: "either",
+    rules: config.contract,
+  }).body;
+  for (const required of [false, true]) {
+    assert.deepEqual(bodyFor(["text/plain"], undefined, required), {
+      required, root: { type: "string" }, additional_properties_allowed: false, wire_format: "text", media_type: "text/plain",
+    });
+  }
+  for (const consumes of [undefined, [], ["application/json"], ["text/plain", "application/json"]]) {
+    assert.deepEqual(bodyFor(consumes), { required: false, root: { type: "string" }, additional_properties_allowed: false });
+  }
+  for (const schema of [{ type: "object" }, { type: "string", format: "binary" }]) {
+    assert.deepEqual(bodyFor(["text/plain"], schema), bodyFor(undefined, schema));
+  }
+});
+
 test("flattens a request body, marks wrappers and closes request enums", () => {
   const contract = generateContract({
     definitions,

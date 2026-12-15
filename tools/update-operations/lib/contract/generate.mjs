@@ -35,6 +35,12 @@ function bodyOf(context, operation) {
   const parameter = (operation.parameters ?? []).find((candidate) => candidate.in === "body");
   if (!parameter) return null;
   const body = { required: parameter.required === true, root: rootOf(context, parameter.schema), additional_properties_allowed: false };
+  const { plainText } = context.rules;
+  const consumes = operation.consumes ?? [];
+  if (body.root.type === "string" && consumes.length && consumes.every((type) => type === plainText.mediaType)) {
+    body.wire_format = plainText.wireFormat;
+    body.media_type = plainText.mediaType;
+  }
   if (body.root.type === "object") {
     const { members, discriminators, wrappers } = topMembers(context, parameter.schema, "request");
     body.members = members;
