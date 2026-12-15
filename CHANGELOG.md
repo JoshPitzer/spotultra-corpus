@@ -11,12 +11,14 @@ Changes outside the corpus content (tools, docs, repository files) are mentioned
 
 ## 2026-12-15
 
-Updated 56 operations across 107 corpus files. The transport migration covers 53 live operations in 93 files, including the earlier change to `onelake/44`.
+Updated 120 operations across 172 corpus files. The transport migration covers 53 live operations in 93 files, and the history rules cover 65 operations in 65 value-source files.
 
 - **Shape changes**
+  - Child-list relationships can declare `ordering` and `coverage`. Ordered conditions can declare `comparison` with a quantity, unit, semantics and precision. The generator applies these fields from `list_history` rulings.
   - Three Fabric and 50 OneLake contracts now carry `transport` declarations for request encoding, XML layout, empty bodies, media checks and pagination. Use an MCP release that reads these declarations before updating the corpus.
   - The `x-ms-meta` input on OneLake 13, 14, 15, 17, 18, 23 and 33 now takes a map of names to strings. Four OneLake binary requests now declare `inline_binary`, including decoded size limits where applicable.
 - **Value changes**
+  - The refresh histories `power-bi/110` and `power-bi/183` and job history `fabric/367` describe six UTC timestamps. Their 62 parent lists now carry the rules for selecting the newest record and deciding whether a count is conclusive. The rules preserve the existing history limits.
   - `onelake/11` declares the 202 binary result alongside 200 and 206. Each accepts Avro or octet-stream content. The generator preserves the transport settings and the binary response declarations.
   - `onelake/59` accepts the optional deletion selector `?deletionid=<id>`. A path in this header fails validation before dispatch.
   - `fabric/369` now reports success only when the job reaches `Cancelled`. The original run request still reports a cancelled job as unsuccessful.

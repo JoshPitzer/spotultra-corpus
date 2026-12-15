@@ -103,3 +103,53 @@ test("a list whose records are of the kind the general list returns gains the li
   assert.deepEqual(children("22"), []);
   assert.equal(corpus.run("check").status, 0);
 });
+
+function withHistory(parts) {
+  withKinds(parts);
+  parts.rulings.list_history.push({
+    id: "HISTORY-TEST", operation: "fabric/5", records: "response:value[]",
+    ordering: { member: "response:value[].startedAt", basis: "The start time establishes recency." },
+    coverage: { complete: false, complete_below: 100, basis: "The service retains at most 100 runs." },
+    timestamps: ["response:value[].startedAt"],
+    comparison: { quantity: "time", unit: "UTC instant", semantics: "timestamp", precision: "instant" },
+    reason: "The fixture returns the most recent runs and reports each start time in UTC.",
+  });
+}
+
+test("history rules reach general and typed parents and only the named timestamp conditions", (t) => {
+  const corpus = fixture({ change: withHistory });
+  t.after(corpus.remove);
+  const build = corpus.run("build");
+  assert.equal(build.status, 0, build.stdout + build.stderr);
+  const [rule] = JSON.parse(readFileSync(corpus.file("tools/rulings/value-source-rulings.json"), "utf8")).list_history;
+  for (const id of ["1", "20"]) {
+    const child = read(corpus, id).lists[0].conditions.find(c => c.child?.operation === "fabric/5").child;
+    assert.deepEqual(child.ordering, rule.ordering);
+    assert.deepEqual(child.coverage, rule.coverage);
+  }
+  const dates = read(corpus, "5").lists[0].conditions.filter(c => c.comparison);
+  assert.deepEqual(dates.map(c => c.member), rule.timestamps);
+  assert.deepEqual(dates[0].comparison, rule.comparison);
+});
+
+for (const [name, mutate, problem] of [
+  ["duplicate history", (rule, rows) => rows.push({ ...rule, id: "HISTORY-OTHER" }), "list_history_duplicate"],
+  ["missing timestamp", rule => rule.timestamps.push("response:value[].unknown"), "history_timestamp_missing"],
+  ["non-date timestamp", rule => rule.timestamps.push("response:value[].status"), "history_timestamp_missing"],
+  ["unrelated ordering", rule => { rule.ordering.member = "response:value[].unknown"; }, "list_history_invalid"],
+  ["invalid retention bound", rule => { rule.coverage.complete_below = 0; }, "list_history_invalid"],
+  ["unrelated retention field", rule => { rule.coverage.retained_from = "response:value[].missing"; }, "list_history_invalid"],
+  ["missing comparison unit", rule => { delete rule.comparison.unit; }, "shape_key_missing"],
+]) {
+  test("history rulings reject " + name, (t) => {
+    const corpus = fixture({ change(parts) {
+      withHistory(parts);
+      const rows = parts.rulings.list_history;
+      mutate(rows[0], rows);
+    } });
+    t.after(corpus.remove);
+    const build = corpus.run("build");
+    assert.notEqual(build.status, 0);
+    assert.match(build.stdout + build.stderr, new RegExp(problem));
+  });
+}

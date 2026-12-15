@@ -195,7 +195,17 @@
                 "input": "path_parameters:datasetId",
                 "from_member": "response:value[].id"
               }
-            ]
+            ],
+            "ordering": {
+              "member": "response:value[].startTime",
+              "basis": "https://learn.microsoft.com/en-us/rest/api/power-bi/datasets/get-refresh-history; recency is refresh start time in UTC; the response contains the last available refresh entries.",
+              "includes_newest": true
+            },
+            "coverage": {
+              "complete": false,
+              "basis": "Refresh history is retained and capped; reading all returned entries does not establish a requested historical window.",
+              "retained_from": "response:value[].startTime"
+            }
           },
           "applied": "after-reading",
           "basis": "rule:child-list"

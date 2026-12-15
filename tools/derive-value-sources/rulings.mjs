@@ -90,6 +90,19 @@ export function loadRulings(file, kinds) {
     if (typeof row.pattern !== "string" || row.pattern.length === 0) fail("stated_text_pattern_missing", row.id);
     if (row.compare !== undefined && !ORDERED.text_compare.includes(row.compare)) fail("stated_text_compare_invalid", { id: row.id, compare: publishedLabel("compare", row.compare), allowed: ORDERED.text_compare });
   }
+  const histories = new Set();
+  for (const row of rulings.list_history) {
+    const key = JSON.stringify([row.operation, row.records]);
+    if (histories.has(key)) fail("list_history_duplicate", row.id);
+    histories.add(key);
+    const fields = row.timestamps;
+    const cap = row.coverage?.complete_below;
+    if (!Array.isArray(fields) || !fields.length || new Set(fields).size !== fields.length ||
+        !fields.every((field) => typeof field === "string" && field.length) ||
+        !fields.includes(row.ordering?.member) || !row.coverage || !row.comparison ||
+        (row.coverage.retained_from !== undefined && !fields.includes(row.coverage.retained_from)) ||
+        (cap !== undefined && (!Number.isSafeInteger(cap) || cap < 1))) fail("list_history_invalid", row.id);
+  }
   const markers = CONFIG.list_keys.undecided_reason_markers;
   for (const row of rulings.list_names ?? []) {
     const texts = [row.operation, row.records];

@@ -5418,6 +5418,85 @@
       "reason": "A display string is the rendered text of a number ('The textual representation of the current goal value'); its formatting is not something a person reproduces exactly, so equality on it gives wrongly empty sets."
     }
   ],
+  "list_history": [
+    {
+      "id": "HISTORY-POWER-BI-110",
+      "operation": "power-bi/110",
+      "records": "response:value[]",
+      "ordering": {
+        "member": "response:value[].startTime",
+        "basis": "https://learn.microsoft.com/en-us/rest/api/power-bi/datasets/get-refresh-history; recency is refresh start time in UTC; the response contains the last available refresh entries.",
+        "includes_newest": true
+      },
+      "coverage": {
+        "complete": false,
+        "basis": "Refresh history is retained and capped; reading all returned entries does not establish a requested historical window.",
+        "retained_from": "response:value[].startTime"
+      },
+      "timestamps": [
+        "response:value[].startTime",
+        "response:value[].endTime"
+      ],
+      "comparison": {
+        "quantity": "time",
+        "unit": "UTC instant",
+        "semantics": "timestamp",
+        "precision": "instant"
+      },
+      "reason": "The personal dataset refresh history returns recent entries. Refresh start time orders the retained entries and both timestamps are UTC instants."
+    },
+    {
+      "id": "HISTORY-POWER-BI-183",
+      "operation": "power-bi/183",
+      "records": "response:value[]",
+      "ordering": {
+        "member": "response:value[].startTime",
+        "basis": "https://learn.microsoft.com/en-us/rest/api/power-bi/datasets/get-refresh-history-in-group; recency is refresh start time in UTC; the response contains the last available refresh entries.",
+        "includes_newest": true
+      },
+      "coverage": {
+        "complete": false,
+        "basis": "Refresh history returns only the last available entries; OneDrive history is excluded.",
+        "retained_from": "response:value[].startTime"
+      },
+      "timestamps": [
+        "response:value[].startTime",
+        "response:value[].endTime"
+      ],
+      "comparison": {
+        "quantity": "time",
+        "unit": "UTC instant",
+        "semantics": "timestamp",
+        "precision": "instant"
+      },
+      "reason": "The workspace dataset refresh history returns recent entries and excludes OneDrive history. Refresh start time orders the retained entries and both timestamps are UTC instants."
+    },
+    {
+      "id": "HISTORY-FABRIC-367",
+      "operation": "fabric/367",
+      "records": "response:value[]",
+      "ordering": {
+        "member": "response:value[].startTimeUtc",
+        "basis": "https://learn.microsoft.com/en-us/rest/api/fabric/core/job-scheduler/list-item-job-instances; recency is documented job start time in UTC, compared after completing pagination."
+      },
+      "coverage": {
+        "complete": false,
+        "complete_below": 100,
+        "basis": "https://learn.microsoft.com/en-us/rest/api/fabric/core/job-scheduler/list-item-job-instances: most items retain at most 100 recently completed entities; active entities are unlimited. Exhausting pagination at or above this cap does not establish historical coverage. A fully read list below the cap establishes completeness."
+      },
+      "timestamps": [
+        "response:value[].startTimeUtc",
+        "response:value[].endTimeUtc"
+      ],
+      "comparison": {
+        "quantity": "time",
+        "unit": "UTC instant",
+        "semantics": "timestamp",
+        "precision": "instant"
+      },
+      "reason": "The job instance list reports UTC start and end times. Its retention limit applies to completed jobs, so exhausting pagination alone cannot establish a complete history at the limit."
+    }
+  ],
   "list_conditions": [
     {
       "id": "LC-FOLDER-ITEMS",
