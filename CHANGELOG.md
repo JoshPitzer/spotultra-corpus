@@ -11,6 +11,14 @@ Changes outside the corpus content (tools, docs, repository files) are mentioned
 
 ## 2026-12-14
 
+Updated eight operations across 27 corpus files. The generator now preserves plain-text request metadata for string bodies that consume only `text/plain`.
+
+- **Shape changes** — `fabric/134` uses the new request `wire_format` value `text` with `media_type` set to `text/plain`. This requires a compatible MCP reader and serializer. The existing `filePath` alternative remains available.
+- **Value changes**
+  - Mounted factory creation (`fabric/490`) requires a nonempty definition with a path, payload and payload type for each part.
+  - Tile cloning (`power-bi/88`) excludes explicitly read-only source dashboards during record selection.
+  - OneLake guidance distinguishes Blob upload, rename and DFS file creation (`15`, `57`, `61`). Append and flush (`49`, `50`) describe compatible files and byte offsets.
+
 Corrected seven Fabric and Power BI operations and updated three related job lookups across 34 files. The generator now preserves pagination policies declared in the source.
 
 - **Shape changes** — None.
