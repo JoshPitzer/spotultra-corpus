@@ -206,6 +206,7 @@ const sourceOperation = (operation) => [
 
 const rootFiles = () => ({
   "index.json": json({ count: operations.length, ids: indexIds() }),
+  "power-bi-refresh-execution.json": json({ document: "power-bi-refresh-execution" }),
   "fabric-job-execution.json": json({ document: "fabric-job-execution" }),
   "cli-operation-bindings.json": json({ document: "cli-operation-bindings", operations: {} }),
   "operation-permissions.json": json({ document: "operation-permissions", operations: {} }),

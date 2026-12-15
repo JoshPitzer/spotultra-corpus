@@ -11,9 +11,11 @@ Changes outside the corpus content (tools, docs, repository files) are mentioned
 
 ## 2026-12-15
 
-Updated 122 operation folders across 174 files, including transport declarations for 53 operations and history rules for 65. Four shared files cover 221 Fabric long-running operations, delegated scope requirements for all 1,267 live operations, 45 CLI bindings and two Fabric job types.
+Updated 178 files in 122 operation folders, including transport declarations for 53 operations and history rules for 65. Five shared files cover 221 Fabric long-running operations, delegated scope requirements for all 1,267 live operations, 45 CLI bindings, two Fabric job types and Power BI refreshes in both workspace variants.
 
 - **Shape changes**
+  - The new root file [`power-bi-refresh-execution.json`](docs/formats/power-bi-refresh-execution.md) defines CLI refresh request options, history matching, refreshability and error handling for group workspaces and My Workspace. CLI servers that use this file require it at startup.
+  - The history contracts for `power-bi/110` and `power-bi/183` now declare the optional integer `id` seen in live responses. It identifies a history entry separately from the string `requestId`.
   - The new root file [`fabric-job-execution.json`](docs/formats/fabric-job-execution.md) maps item types to scheduler job types, parameter encodings and job instance fields. CLI servers that use this file require it at startup.
   - The new root file [`cli-operation-bindings.json`](docs/formats/cli-operation-bindings.md) maps CLI roles to live API operations and request slots. CLI servers that read this file require it at startup.
   - The new root file [`operation-permissions.json`](docs/formats/operation-permissions.md) declares scope groups, alternatives and conditions by operation ID. MCP builds that read this file need it for permission advice and optional directory lookups.
@@ -23,6 +25,7 @@ Updated 122 operation folders across 174 files, including transport declarations
   - Three Fabric and 50 OneLake contracts now carry `transport` declarations for request encoding, XML layout, empty bodies, media checks and pagination. Use an MCP release that reads these declarations before updating the corpus.
   - The `x-ms-meta` input on OneLake 13, 14, 15, 17, 18, 23 and 33 now takes a map of names to strings. Four OneLake binary requests now declare `inline_binary`, including decoded size limits where applicable.
 - **Value changes**
+  - Both refresh history lists now show the numeric ID. CLI refresh matching requires a unique request ID match when one is available. Otherwise the policy allows a single new API refresh of the expected type within a history window that covers the previous baseline.
   - Notebook runs send typed strings and pipeline runs send plain strings. The CLI uses the six job states classified by `fabric/370` when reading job history and details through `fabric/367` and `fabric/368`.
   - The 34 CLI roles include 11 My Workspace variants. All 45 bindings preserve the operation IDs, names, paths and 128 input mappings previously shipped with MCP.
   - Of the 1,267 live operations, 1,181 specify delegated scopes, 2 inherit them, 2 explicitly require none, 6 require an application identity and 76 leave scopes unspecified. Retired operations have no entry.

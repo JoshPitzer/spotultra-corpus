@@ -85,6 +85,8 @@ When a bound operation changes, review [CLI operation bindings](docs/formats/cli
 
 When changing a scheduler contract, review the [Fabric job execution policy](docs/formats/fabric-job-execution.md). The CLI binding checks also validate the policy, its request fields, the two tracking reads and their shared status enum.
 
+For changes to refresh starts, history or model properties, review [Power BI refresh execution](docs/formats/power-bi-refresh-execution.md). The CLI binding checks validate both workspace variants and the history states against their respective refresh contracts.
+
 ## Operation permissions
 
 After changing a source description, execution identity, request shape or inventory, run `node tools/permissions/cli.mjs build`. Review the [delegated scope requirements](docs/formats/operation-permissions.md) and update a source-backed ruling when the generator flags an exception.

@@ -43,6 +43,7 @@ index.json               every operation ID by plane, with its source specificat
 routing-index.json       HTTP method and path → operation
 cli-operation-bindings.json  API operations and input mappings for the CLI server
 fabric-job-execution.json  Fabric job types, parameter encoding and job instance fields
+power-bi-refresh-execution.json  Power BI refresh requests, history and matching rules
 operation-permissions.json  delegated scope requirements for live operations (derived)
 value-source-rules.json  rules applied to every input's value source (derived)
 capability-gaps.json     capabilities Microsoft offers no API for, and the nearest operations
