@@ -122,6 +122,83 @@
           "applied": "after-reading"
         },
         {
+          "member": "response:value[].users[].capacityUserAccessRight",
+          "compare": "fixed_values",
+          "enum_ref": 168,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].users[].emailAddress",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].users[].displayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].users[].identifier",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].users[].graphId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-entra",
+            "basis": "ruling:N-B-ENTRA"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].users[].userType",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].users[].principalType",
+          "compare": "fixed_values",
+          "enum_ref": 166,
+          "meanings": {
+            "App": [
+              "Service principal type"
+            ],
+            "User": [
+              "person",
+              "people"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].users[].profile.id",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/268",
+            "collection": "/v1.0/myorg/profiles",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName"
+            ],
+            "paging": {
+              "by": "offset",
+              "top": "query_parameters:$top",
+              "skip": "query_parameters:$skip"
+            },
+            "basis": "ruling:R-PROFILE"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].users[].profile.displayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
           "member": "response:value[].id",
           "compare": "child_list",
           "child": {
@@ -146,6 +223,47 @@
         "response:value[].displayName",
         "response:value[].sku",
         "response:value[].region"
+      ],
+      "in_kind": [
+        {
+          "group": "capacities",
+          "resource": "Capacities the caller can access",
+          "evidence": "Power BI Get Capacities lists the capacities the user can access and Fabric List Capacities the capacities the caller administers or contributes to; both document id as the capacity ID. Learn does not state on either page that the values match; the corpus already relies on it: ruling R-CAPACITY-ADMIN in tools/rulings/value-source-rulings.json sources every Fabric admin capacityId from the Power BI admin capacity list, and fabric/1's disambiguation card names power-bi/75 as the same list on the Power BI plane. The join runs only from the Power BI list. It does not run from the Fabric list, because Power BI also returns capacities on which the user's access right is None, which are outside Fabric's administrator-or-contributor scope. https://learn.microsoft.com/rest/api/power-bi/capacities/get-capacities https://learn.microsoft.com/rest/api/fabric/core/capacities/list-capacities",
+          "with": {
+            "operation": "fabric/1",
+            "records": "response:value[]",
+            "key": "response:value[].id"
+          },
+          "members": [
+            {
+              "to": "response:value[].id",
+              "from": "response:value[].id"
+            },
+            {
+              "to": "response:value[].displayName",
+              "from": "response:value[].displayName"
+            },
+            {
+              "to": "response:value[].sku",
+              "from": "response:value[].sku"
+            },
+            {
+              "to": "response:value[].region",
+              "from": "response:value[].region"
+            },
+            {
+              "to": "response:value[].state",
+              "from": "response:value[].state",
+              "values": [
+                {
+                  "from": "Active",
+                  "to": "Active",
+                  "evidence": "Both state enumerations name Active for a capacity that is running. The other values have no documented counterpart (Fabric has only Active and Inactive), so they are left unmapped. https://learn.microsoft.com/rest/api/fabric/core/capacities/list-capacities https://learn.microsoft.com/rest/api/power-bi/capacities/get-capacities"
+                }
+              ]
+            }
+          ]
+        }
       ]
     }
   ],

@@ -167,9 +167,9 @@
 | 163 | Type 29 | string | false | 2 | 2 | 2 | active |
 | 164 | Status 17 | string | false | 5 | 2 | 2 | active |
 | 165 | Dataset User Access Right 01 | string | false | 9 | 21 | 21 | active |
-| 166 | Principal Type 01 | string | false | 4 | 67 | 120 | active |
+| 166 | Principal Type 01 | string | false | 4 | 69 | 122 | active |
 | 167 | Dataset User Access Right 02 | string | true | 4 | 2 | 2 | active |
-| 168 | Capacity User Access Right 01 | string | false | 3 | 9 | 9 | active |
+| 168 | Capacity User Access Right 01 | string | false | 3 | 9 | 11 | active |
 | 169 | State 07 | string | false | 10 | 8 | 8 | active |
 | 170 | Kind 02 | string | false | 1 | 6 | 6 | active |
 | 171 | Credential Type 02 | string | false | 7 | 5 | 5 | active |

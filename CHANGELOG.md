@@ -9,6 +9,17 @@ Each entry is headed by its date (`## YYYY-MM-DD`), opens with one or two senten
 
 Changes outside the corpus content (tools, docs, repository files) are mentioned in the opening sentences only when they matter to someone reading the corpus.
 
+## 2026-12-16
+
+Updated eight files across four operations and three enum reference files. The corpus now publishes the three cross-plane list relationships with their owning operations and removes the standalone `in-kind-lists.json` file.
+
+- **Shape changes**
+  - [In-kind reads](docs/value-source-format.md#in-kind-reads) are declared in `lists[].in_kind` in each originating operation’s value-source document. Use an MCP build that reads these declarations.
+  - The Power BI capacity lists `power-bi/9` and `power-bi/75` expose the optional `users` array. The admin list `power-bi/9` also exposes the optional string `azureResourceId`.
+- **Value changes**
+  - `power-bi/75` supplements its records from `fabric/1` in one direction. Deployment pipelines use both directions between `fabric/27` and `power-bi/252`.
+  - Capacity user fields reuse enums 166 and 168. The admin list uses the existing Azure Resource Manager identity rule for `azureResourceId`.
+
 ## 2026-12-15
 
 Updated 1,470 files in 1,267 operation folders, including transport declarations for 53 operations and history rules for 65. Six shared files under `cli/` and `servers/microsoft/` supply CLI mappings, model queries and service diagnostics.

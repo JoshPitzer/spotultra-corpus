@@ -117,6 +117,7 @@ export function rulings() {
     service_refusals: [],
     list_names: [],
     list_history: [],
+    in_kind: [],
     held_records: [],
   };
 }
