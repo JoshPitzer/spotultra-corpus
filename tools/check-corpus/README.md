@@ -2,7 +2,7 @@
 
 A read-only structural check of the hand-edited corpus content: `index.json`, `routing-index.json`, `enum/` and the plane folders listed in `planes` in [config.json](config.json), including `microsoft-graph/`. These files are sources of record, not derived, so this check is what keeps them consistent with each other and with the source spec copies under `tools/sources/authoring/` that they were written from.
 
-It does not repeat what `tools/derive-value-sources.mjs --mode check` covers. That script derives every `operation-contract-value-source.json` and `value-source-rules.json` and refuses any byte that differs, so this tool only confirms that those two kinds of file exist where expected and parse as JSON, that no live operation's value source names a retired operation (check `retired-references`), and that every `service_refusals` entry has the shape Spotultra MCP reads and names a member of the operation's contract (check `service-refusals`); it does not check their headers or other contents.
+It does not repeat what `tools/derive-value-sources.mjs --mode check` covers. That script derives every `operation-contract-value-source.json` and `planning/value-source-rules.json` and refuses any byte that differs, so this tool only confirms that those two kinds of file exist where expected and parse as JSON, that no live operation's value source names a retired operation (check `retired-references`), and that every `service_refusals` entry has the shape Spotultra MCP reads and names a member of the operation's contract (check `service-refusals`); it does not check their headers or other contents.
 
 ## Running
 

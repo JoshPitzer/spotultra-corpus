@@ -6,7 +6,7 @@ This file gives every request input of the operation exactly one kind and, where
 
 The file is derived, never hand-written: `tools/derive-value-sources.mjs --mode build` writes it from the contracts, the source API specs in `tools/sources/authoring/` and the reviewed rulings table `tools/rulings/value-source-rulings.json`, and `--mode check` refuses a stale file or any rule violation.
 
-The rules a consumer applies when it follows these files (reading a list to its end, scope, matching a person's words to a record, same-record absence) are published once for the corpus in `value-source-rules.json` at the corpus root, which every file names in `rules`. The build writes it and the check refuses it stale.
+The rules a consumer applies when it follows these files (reading a list to its end, scope, matching a person's words to a record, same-record absence) are published once for the corpus in `planning/value-source-rules.json`. Each operation’s `rules` field holds the filename `value-source-rules.json`. The build writes it and the check refuses it stale.
 
 ## The shape
 

@@ -1,3 +1,4 @@
+import path from "node:path";
 import { publishedLabel, recordKind } from "./published-labels.mjs";
 import { fill } from "../shared/template.mjs";
 import { attachLists } from "./child-lists.mjs";
@@ -80,7 +81,7 @@ export function derive(corpus, rulings, sourceSpecs, rulesName) {
       document: publishedLabel("document"),
       plane: contract.plane,
       spotultra_id: contract.spotultra_id,
-      rules: rulesName,
+      rules: path.posix.basename(rulesName),
       ...(choices.length ? { choices } : {}),
       ...(content.length ? { content } : {}),
       ...(refusals.length ? { service_refusals: refusals } : {}),

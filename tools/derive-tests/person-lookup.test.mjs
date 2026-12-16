@@ -47,7 +47,7 @@ test("carries a person ruling's lookup source, with its context and identity_par
   assert.equal(input.basis, "ruling:M-TEST-WIDGET-NAME-LOOKUP");
   const check = corpus.run("check");
   assert.equal(check.status, 0, check.stdout + check.stderr);
-  const rules = JSON.parse(readFileSync(corpus.file("value-source-rules.json"), "utf8"));
+  const rules = JSON.parse(readFileSync(corpus.file("planning/value-source-rules.json"), "utf8"));
   assert.ok(rules.person.some((line) => line.startsWith("A person input may carry lookup: { source }")));
   assert.ok(rules.hand_over.some((line) => line.startsWith("source.identity_part says that the value sent")));
 });
@@ -160,7 +160,7 @@ test("carries a search-each from_match binding, and refuses search-each without 
   assert.deepEqual(displayName(good).lookup.source.context, [searched]);
   const check = good.run("check");
   assert.equal(check.status, 0, check.stdout + check.stderr);
-  const rules = JSON.parse(readFileSync(good.file("value-source-rules.json"), "utf8"));
+  const rules = JSON.parse(readFileSync(good.file("planning/value-source-rules.json"), "utf8"));
   assert.ok(rules.context.some((line) => line.includes("search-each, only on a from_match binding")));
   const plain = fixture({ change: (parts) => withLookup(parts, { source: { context: [{ input: "path_parameters:workspaceId", from: "path_parameters:workspaceId", when_absent: "search-each" }] } }) });
   t.after(plain.remove);
@@ -176,7 +176,7 @@ test("carries identity_part match_tail into the record and the rules, and refuse
   const build = good.run("build");
   assert.equal(build.status, 0, build.stdout + build.stderr);
   assert.deepEqual(displayName(good).lookup.source.identity_part, tail);
-  const rules = JSON.parse(readFileSync(good.file("value-source-rules.json"), "utf8"));
+  const rules = JSON.parse(readFileSync(good.file("planning/value-source-rules.json"), "utf8"));
   assert.ok(rules.hand_over.some((line) => line.includes("With identity_part.match_tail true")));
   const bad = fixture({ change: (parts) => withLookup(parts, { source: { identity_part: { ...tail, match_tail: "yes" } } }) });
   t.after(bad.remove);
@@ -192,7 +192,7 @@ test("carries a search-each first_value, and refuses one without search-each or 
   const build = good.run("build");
   assert.equal(build.status, 0, build.stdout + build.stderr);
   assert.deepEqual(displayName(good).lookup.source.context, [first]);
-  const rules = JSON.parse(readFileSync(good.file("value-source-rules.json"), "utf8"));
+  const rules = JSON.parse(readFileSync(good.file("planning/value-source-rules.json"), "utf8"));
   assert.ok(rules.context.some((line) => line.includes("With first_value, the consumer reads the source with the input set to first_value first")));
   for (const binding of [{ ...first, when_absent: "resolve-independently" }, { ...first, first_value: "" }]) {
     const corpus = fixture({ change: (parts) => withLookup(parts, { source: { context: [binding] } }) });

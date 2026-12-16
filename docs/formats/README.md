@@ -16,7 +16,7 @@ One page per file type in the corpus. Each page gives the file's purpose, locati
 
 A retired operation (an `index.json` entry carrying `retired`) keeps its contract, execution identity and six cards, and has no value directory and no value-source file; [index.md](index.md) describes the marker and [cards.md](cards.md) its cards. A deprecated operation (an entry carrying `deprecated`) is live and keeps every file; [index.md](index.md) describes its marker.
 
-The value-source layer (`{plane}/{id}/operation-contract/operation-contract-value-source.json` of every live operation, and `value-source-rules.json`) is documented in [../value-source-format.md](../value-source-format.md). How a change to any of these files reaches an installed MCP is in [../compatibility.md](../compatibility.md). Changes are recorded in `CHANGELOG.md`.
+The value-source layer (`{plane}/{id}/operation-contract/operation-contract-value-source.json` of every live operation, and `planning/value-source-rules.json`) is documented in [../value-source-format.md](../value-source-format.md). How a change to any of these files reaches an installed MCP is in [../compatibility.md](../compatibility.md). Changes are recorded in `CHANGELOG.md`.
 
 ## Plane naming
 

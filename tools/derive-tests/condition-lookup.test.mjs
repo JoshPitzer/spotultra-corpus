@@ -34,7 +34,7 @@ test("carries a value condition's lookup with a from_condition binding", (t) => 
   assert.equal(c.basis, "ruling:CR-TEST-WIDGET-NAME-LOOKUP");
   const check = corpus.run("check");
   assert.equal(check.status, 0, check.stdout + check.stderr);
-  const rules = JSON.parse(readFileSync(corpus.file("value-source-rules.json"), "utf8"));
+  const rules = JSON.parse(readFileSync(corpus.file("planning/value-source-rules.json"), "utf8"));
   assert.ok(rules.sets.some((line) => line.startsWith("A condition whose compare is value may carry lookup")));
 });
 

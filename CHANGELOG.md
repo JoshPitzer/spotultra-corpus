@@ -14,6 +14,7 @@ Changes outside the corpus content (tools, docs, repository files) are mentioned
 Updated eight files across four operations and three enum reference files. The corpus now publishes the three cross-plane list relationships with their owning operations and removes the standalone `in-kind-lists.json` file.
 
 - **Shape changes**
+  - Moved the shared rules file to `planning/value-source-rules.json`. Its content and the `rules` reference on all 1,267 live operations are unchanged. Use the corresponding MCP build for installation and planning.
   - [In-kind reads](docs/value-source-format.md#in-kind-reads) are declared in `lists[].in_kind` in each originating operation’s value-source document. Use an MCP build that reads these declarations.
   - The Power BI capacity lists `power-bi/9` and `power-bi/75` expose the optional `users` array. The admin list `power-bi/9` also exposes the optional string `azureResourceId`.
 - **Value changes**

@@ -1,3 +1,4 @@
+import path from "node:path";
 import { loadPublishedFormat } from "./published-labels.mjs";
 import { createHash } from "node:crypto";
 import { fail, readJson, serialize } from "./files.mjs";
@@ -37,6 +38,7 @@ export function loadManifest(file) {
   }
   const unknown = Object.keys(manifest).filter((key) => !CONFIG.input_format.manifest_keys.includes(key));
   if (unknown.length) fail("manifest_invalid", { file, unknown });
+  manifest.vocabularies.rules_name = [path.posix.basename(publishedRulesName(manifest))];
   manifest.regexes = Object.fromEntries(Object.entries(manifest.patterns).map(([name, source]) => [name, new RegExp(source, "u")]));
   const checkSpec = (spec, where) => {
     for (const part of splitSpec(spec)) {

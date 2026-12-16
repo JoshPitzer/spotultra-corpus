@@ -223,7 +223,7 @@ const rootFiles = () => ({
       },
     ],
   }),
-  "value-source-rules.json": json({ document: "operation-contract-value-source-rules" }),
+  "planning/value-source-rules.json": json({ document: "operation-contract-value-source-rules" }),
   [sourceSpec]: json({ paths: Object.fromEntries(operations.map(sourceOperation)) }),
 });
 

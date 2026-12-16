@@ -46,7 +46,7 @@ test("admits members any number of objects deep under the same type rules, appli
   assert.deepEqual(list.show, ["response:value[].displayName"]);
   const check = corpus.run("check");
   assert.equal(check.status, 0, check.stdout);
-  const rules = JSON.parse(readFileSync(corpus.file("value-source-rules.json"), "utf8"));
+  const rules = JSON.parse(readFileSync(corpus.file("planning/value-source-rules.json"), "utf8"));
   assert.ok(rules.sets.some((line) => /any number of objects deep/u.test(line) && /does not hold the member/u.test(line)));
 });
 

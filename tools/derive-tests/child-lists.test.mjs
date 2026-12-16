@@ -66,7 +66,7 @@ test("offers each list read under a record as a child-list condition of the pare
   for (const id of ["2", "6", "7", "8"]) assert.equal(read(corpus, id).lists, undefined, id);
   const check = corpus.run("check");
   assert.equal(check.status, 0, check.stdout);
-  const rules = JSON.parse(readFileSync(corpus.file("value-source-rules.json"), "utf8"));
+  const rules = JSON.parse(readFileSync(corpus.file("planning/value-source-rules.json"), "utf8"));
   assert.ok(rules.sets.some((line) => /compare child_list/u.test(line) && /at least one record of the child list/u.test(line) && /child list is empty does not satisfy/u.test(line) && /never means the latest/u.test(line)));
 });
 

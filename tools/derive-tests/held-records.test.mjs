@@ -43,7 +43,7 @@ test("copies a held_records ruling into the identity source with the ruling as i
   assert.deepEqual(input.source.held_by, [{ ...ENTRY, basis: "ruling:HR-TEST-WIDGET", reason: REASON }]);
   const check = corpus.run("check");
   assert.equal(check.status, 0, check.stdout + check.stderr);
-  const rules = JSON.parse(readFileSync(corpus.file("value-source-rules.json"), "utf8"));
+  const rules = JSON.parse(readFileSync(corpus.file("planning/value-source-rules.json"), "utf8"));
   assert.ok(rules.hand_over.some((line) => line.startsWith("source.held_by lists earlier lists")));
 });
 

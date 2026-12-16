@@ -47,7 +47,7 @@ test("carries a person ruling's default, with its record source, identity_from a
   assert.equal(input.basis, "ruling:M-TEST-WIDGET-NAME-DEFAULT");
   const check = corpus.run("check");
   assert.equal(check.status, 0, check.stdout + check.stderr);
-  const rules = JSON.parse(readFileSync(corpus.file("value-source-rules.json"), "utf8"));
+  const rules = JSON.parse(readFileSync(corpus.file("planning/value-source-rules.json"), "utf8"));
   assert.ok(rules.person.some((line) => line.startsWith("A person input may carry default: { when, record, parts, separator }")));
 });
 
