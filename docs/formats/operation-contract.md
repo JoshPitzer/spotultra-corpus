@@ -16,6 +16,7 @@ Location: `{plane}/{id}/operation-contract/operation-contract.json`, one per ope
 | `path` | string | always | Path template with `{name}` placeholders; never a query string. |
 | `host` | string | always | `api.fabric.microsoft.com` (Fabric), `api.powerbi.com` (Power BI), `graph.microsoft.com` (the 3 Graph directory lists), `api.onelake.fabric.microsoft.com` (66 OneLake) or `onelake.table.fabric.microsoft.com` (19 OneLake). |
 | `execution_identity` | string | always | Which identity may call it: `either` 1,054, `delegated_only` 236, `application_only` 6. |
+| `selector` | object | 142 | [Release flag or request conditions](#operation-selectors) for discovery. |
 | `diagnostics` | object | Selected GETs | [Missing-item](cli-operation-bindings.md#missing-item-diagnostics) or [missing-path](cli-operation-bindings.md#missing-onelake-paths) diagnostics for the operation’s own service responses. |
 | `effect` | string | 66, all `POST` | `"read"`: a POST that changes nothing. Absent means GET and HEAD are reads and everything else is a write. |
 | `transport` | object | 53 | How to encode the request and read the response. See [HTTP transport](#http-transport). |
@@ -31,7 +32,17 @@ Location: `{plane}/{id}/operation-contract/operation-contract.json`, one per ope
 | `response` | object | always | `{variants: [response variant]}`. |
 | `concurrency` | object | 4 | ETag handling: `kind` (`etag`), `read` (the operation that supplies the ETag: `plane`, `spotultra_id`, `bindings[{from, to}]`, `etag{source, name}`) and `apply` (`location` `header`, `name` `If-Match`). |
 
-Top-level keys always appear in this order: `document`, `plane`, `spotultra_id`, `operation`, `method`, `path`, `host`, `execution_identity`, `diagnostics`, `effect`, `transport`, `lifecycle_tracking`, `refresh`, `job`, `workspace`, `shortcut`, `path_parameters`, `query_parameters`, `header_parameters`, `body`, `response`, `concurrency`.
+Top-level keys always appear in this order: `document`, `plane`, `spotultra_id`, `operation`, `method`, `path`, `host`, `execution_identity`, `selector`, `diagnostics`, `effect`, `transport`, `lifecycle_tracking`, `refresh`, `job`, `workspace`, `shortcut`, `path_parameters`, `query_parameters`, `header_parameters`, `body`, `response`, `concurrency`.
+
+## Operation selectors
+
+The catalog exposes `selector` in search and describe results. The operation ID selects the contract for execution. A selector describes how to distinguish requests. It does not add parameters or override the contract’s request members.
+
+- 46 Fabric contracts form 23 release pairs. For example, `fabric/62` has `{"flag":"preview","value":null}` and `fabric/64` has `{"flag":"preview","value":"true"}`. A string value matches the fixed boolean query in the card and source. A null value means the card has no fixed query. An optional flag can still be caller supplied.
+- 11 Fabric Playbook contracts and all 85 OneLake contracts have a `conditions` array. Each condition specifies `location` (query or header), `name` and `operator`. Only `equals` carries a `value`, matching the contract’s fixed value. A `present` condition names a required member. An `absent` condition excludes a member from the selected variant. Empty arrays are meaningful on single-operation OneLake routes.
+- The other 1,154 contracts omit the field. Retired contracts retain their selectors for discovery.
+
+A condition can exclude an optional request member that selects a sibling. On `onelake/44`, supplying `action` selects 46 or 47. The rename selector on `onelake/57` excludes `resource`, and the creation selectors on `onelake/60` and `onelake/61` exclude `x-ms-rename-source`. The combination of both fields matches none of those selectors.
 
 ## HTTP transport
 
@@ -129,7 +140,7 @@ All of these hold today. `tools/check-corpus` enforces those that name a check.
 - `path` has no `?`. The placeholders in `path` are exactly the `path_parameters` members, in order (check `contract-path`).
 - `effect` appears only on `POST`.
 - A Fabric `beta` or `preview` query member (103 operations, all booleans) has no `fixed_value`. Where it is required (100 operations), the value the operation needs is fixed by the `?{flag}={value}` that ends its cards' front matter `path` (see [cards.md](cards.md)). In 3 it is an optional `beta` member that the caller sets, with no flag in the front matter `path`: `fabric/32`, `fabric/317` and `fabric/827`.
-- `method`, `path` and `plane` equal the operation's `routing-index.json` entry (check `routing`).
+- The method, path, plane and ID match a unique source operation. Selectors distinguish operations sharing a method and path (check `routing`).
 - `operation` and `execution_identity` equal the ones in `execution-identity.json` (check `execution-identity`).
 - Every `enum_ref` names an existing enum whose `type` equals the referencing member's `type` (check `enum-refs`).
 - Cross-operation references (`concurrency.read`, `lifecycle.read`, `lifecycle.reads[]`) name existing operations.

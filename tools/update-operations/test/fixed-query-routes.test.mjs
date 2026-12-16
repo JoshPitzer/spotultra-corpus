@@ -39,7 +39,6 @@ const add = (id, query, label) => ({ action: "add", plane: "fabric", id, spec: S
 const refresh = (id, query) => ({ action: "refresh", plane: "fabric", id, upstream: pointer(query) });
 const equals = (value) => [{ location: "query", name: "resource", operator: "equals", value }];
 const contractOf = (scenario, id) => scenario.json(`fabric/${id}/operation-contract/operation-contract.json`);
-const sectionRoute = (scenario) => scenario.json("routing-index.json").entries.find((entry) => entry.path === `/v1${SECTIONS}`);
 const specParameter = (scenario, query, name) => {
   const paths = scenario.json(SPEC).paths;
   const key = Object.keys(paths).find((candidate) => candidate.endsWith(`${SECTIONS}${query}`));
@@ -62,11 +61,14 @@ test("adds two Fabric operations that differ by a fixed query value as selector 
   assert.deepEqual(contractOf(scenario, "231").query_parameters.members, [{ name: "resource", type: "string", required: true, fixed_value: "group" }]);
   assert.ok(!scenario.json("fabric/230/operation-contract/operation-contract-value-directory.json").members.some((record) => record.member === "query_parameters:resource"));
   assert.match(scenario.text("fabric/230/what-it-does.md"), /\npath: \/v1\/workspaces\/\{workspaceId\}\/widgets\/\{widgetId\}\/sections\/\{path\}\n/);
-  assert.deepEqual(sectionRoute(scenario), { method: "GET", path: `/v1${SECTIONS}`, plane: "Fabric", selector_options: [{ id: "230", conditions: equals("section") }, { id: "231", conditions: equals("group") }] });
+  assert.deepEqual(contractOf(scenario, "230").selector, { conditions: equals("section") });
+  assert.deepEqual(contractOf(scenario, "231").selector, { conditions: equals("group") });
   scenario.commit();
   const second = scenario.apply({ source: SOURCE, commit, operations: [add("232", GET_CONTEXT[0], "get-context")] });
   assert.equal(second.applied, true);
-  assert.deepEqual(sectionRoute(scenario).selector_options, [{ id: "230", conditions: equals("section") }, { id: "231", conditions: equals("group") }, { id: "232", conditions: equals("context") }]);
+  assert.deepEqual(contractOf(scenario, "230").selector, { conditions: equals("section") });
+  assert.deepEqual(contractOf(scenario, "231").selector, { conditions: equals("group") });
+  assert.deepEqual(contractOf(scenario, "232").selector, { conditions: equals("context") });
   scenario.commit();
   assert.deepEqual(scenario.apply({ source: SOURCE, commit, operations: [refresh("230", GET_SECTION[0]), refresh("231", GET_GROUP[0]), refresh("232", GET_CONTEXT[0])] }).files, []);
 });
@@ -80,7 +82,7 @@ test("an operation imported without a fixed value gains it when refreshed alongs
   const old = contractOf(scenario, "230").query_parameters.members[0];
   assert.equal(old.fixed_value, undefined);
   assert.equal(typeof old.enum_ref, "number");
-  assert.deepEqual(sectionRoute(scenario), { method: "GET", path: `/v1${SECTIONS}`, plane: "Fabric", id: "230" });
+  assert.equal(contractOf(scenario, "230").selector, undefined);
   scenario.commit();
   scenario.useCommit(2);
   const commit = scenario.upstream.commits[2];
@@ -90,7 +92,8 @@ test("an operation imported without a fixed value gains it when refreshed alongs
   assert.equal(parameter["x-spotultra-fixed-value"], "section");
   assert.equal(parameter.enum, undefined);
   assert.deepEqual(contractOf(scenario, "230").query_parameters.members, [{ name: "resource", type: "string", required: true, fixed_value: "section" }]);
-  assert.deepEqual(sectionRoute(scenario).selector_options, [{ id: "230", conditions: equals("section") }, { id: "231", conditions: equals("group") }]);
+  assert.deepEqual(contractOf(scenario, "230").selector, { conditions: equals("section") });
+  assert.deepEqual(contractOf(scenario, "231").selector, { conditions: equals("group") });
   assert.match(scenario.text("fabric/230/evidence.md"), /- `query_parameters\.members\[resource\]\.fixed_value`/);
   scenario.commit();
   assert.deepEqual(scenario.apply({ source: SOURCE, commit, base: scenario.base.commits[0], operations: [refresh("230", GET_SECTION[0]), refresh("231", GET_GROUP[0])] }, { baseCache: scenario.baseCache }).files, []);
@@ -117,7 +120,8 @@ test("keeps a released and beta twin as a flag entry, with a fixed value only fo
   scenario.useCommit(1);
   const result = scenario.apply({ source: SOURCE, commit: scenario.upstream.commits[1], operations: [add("230", GET_GROUP[0], "get-group"), add("231", "?resource=group&beta=true", "get-group-beta")] });
   assert.equal(result.applied, true);
-  assert.deepEqual(sectionRoute(scenario), { method: "GET", path: `/v1${SECTIONS}`, plane: "Fabric", flag: "beta", options: [{ value: null, id: "230" }, { value: "true", id: "231" }] });
+  assert.deepEqual(contractOf(scenario, "230").selector, { flag: "beta", value: null });
+  assert.deepEqual(contractOf(scenario, "231").selector, { flag: "beta", value: "true" });
   assert.deepEqual(contractOf(scenario, "231").query_parameters.members, [{ name: "resource", type: "string", required: true, fixed_value: "group" }, { name: "beta", type: "boolean", required: true }]);
   assert.equal(specParameter(scenario, "?resource=group&beta=true", "beta")["x-spotultra-fixed-value"], undefined);
 });

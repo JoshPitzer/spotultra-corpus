@@ -2,8 +2,9 @@ import path from "node:path";
 import { loadConfig, repositoryRoot } from "../update-operations/lib/config.mjs";
 import { readOperations } from "./operations.mjs";
 import { readJson } from "../update-operations/lib/files.mjs";
+import { sourceRoutes } from "../shared/selectors.mjs";
 
-const { corpus } = loadConfig();
+const { corpus, authoring } = loadConfig();
 function checkSlots(id, slots, contract) {
   const inputs = new Map();
   for (const [location, section] of Object.entries({
@@ -25,13 +26,16 @@ function checkSlots(id, slots, contract) {
   for (const [slot, required] of inputs) if (required && !mapped.has(slot)) throw new Error(id + " missing required request slot " + slot);
 }
 
-function checkIdentity(root, provider, id, number, contract, routes) {
+function checkIdentity(root, provider, id, number, contract, source) {
   const identity = readJson(path.join(root, id, corpus.identity));
-  const matches = routes.filter(route => route.plane === provider.name &&
-    (route.id === number || route.selector_options?.some(option => option.id === number)));
+  if (typeof source !== "string" || !source.startsWith(corpus.authoring + "/") || source.includes("\\") || path.posix.normalize(source) !== source) {
+    throw new Error(id + " invalid CLI operation source");
+  }
+  const routes = sourceRoutes(readJson(path.join(root, source)), authoring.operationKeys);
+  const route = routes.get(provider.name + "/" + number);
   if (contract.plane !== provider.name || contract.spotultra_id !== number ||
       identity.plane !== provider.name || identity.spotultra_id !== number || identity.operation !== contract.operation ||
-      matches.length !== 1 || matches[0].method !== contract.method || matches[0].path !== contract.path) {
+      !route || route.method !== contract.method || route.path !== contract.path || contract.selector?.flag !== undefined) {
     throw new Error(id + " CLI operation identity mismatch");
   }
 }
@@ -39,7 +43,6 @@ function checkIdentity(root, provider, id, number, contract, routes) {
 export function checkBindings(root = repositoryRoot) {
   const operations = readOperations(root);
   const { ids } = readJson(path.join(root, corpus.index));
-  const { entries: routes } = readJson(path.join(root, corpus.routing));
   let bindings = 0;
   let personal = 0;
   let inputs = 0;
@@ -49,7 +52,7 @@ export function checkBindings(root = repositoryRoot) {
       const provider = corpus.planes.find(p => p.directory === plane);
       if (!provider || !ids[plane]?.[number] || ids[plane][number].retired) throw new Error("Invalid CLI operation " + id);
       const contract = readJson(path.join(root, id, corpus.contract));
-      checkIdentity(root, provider, id, number, contract, routes);
+      checkIdentity(root, provider, id, number, contract, ids[plane][number].path);
       if (/\/admin(?:\/|$)/iu.test(contract.path)) throw new Error(id + " administrative route");
       checkSlots(id, slots, contract);
       bindings++;

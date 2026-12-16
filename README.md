@@ -40,7 +40,6 @@ To start using SpotUltra, go to [Try SpotUltra](https://www.spotultra.com/try-no
 
 ```
 index.json               every operation ID by plane, with its source specification, and the retired ones
-routing-index.json       HTTP method and path → operation
 planning/
   value-source-rules.json  rules applied to every input's value source (derived)
 enum/                    the enums the contracts use, and where each is used

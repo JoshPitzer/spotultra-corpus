@@ -134,7 +134,7 @@ describe("file-set check", () => {
   });
 
   it("reports missing corpus content at the root", () => {
-    const failures = checkFixture("file-set", (root) => removePath(root, "routing-index.json"));
+    const failures = checkFixture("file-set", (root) => removePath(root, "planning/value-source-rules.json"));
     assert.deepEqual(codesOf(failures), ["content_missing"]);
   });
 

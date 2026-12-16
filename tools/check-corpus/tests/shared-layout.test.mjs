@@ -45,7 +45,7 @@ test("the public checker reads shared paths, card stems, source annotations and 
   const layoutFile = path.join(installed, "shared/corpus-layout/config.json");
   const layout = read(layoutFile);
   const old = layout.paths;
-  const paths = { index: "catalog/ids.json", routing: "catalog/routes.json", authoring: "specs.v2",
+  const paths = { index: "catalog/ids.json", authoring: "specs.v2",
     enumDirectory: "values", enumRegister: "registry/enumerations.md", enumFiles: { definition: "definition.json", mapping: "used-by.json" },
     contract: "definitions/body.json", valueDirectory: "inputs/directory.json", valueSource: "published/value.json", identity: "auth/identity.json",
     cards: old.cards.map((card) => "guide-" + card) };
@@ -59,7 +59,7 @@ test("the public checker reads shared paths, card stems, source annotations and 
   writeFileSync(manifestFile, JSON.stringify(manifest));
   retire(original);
   const spec = sourceSpec.replace(old.authoring, paths.authoring);
-  const names = [[old.enumRegister, paths.enumRegister], [old.routing, paths.routing], [old.index, paths.index],
+  const names = [[old.enumRegister, paths.enumRegister], [old.index, paths.index],
     [old.authoring, paths.authoring], [old.enumDirectory + "/", paths.enumDirectory + "/"],
     [old.enumFiles.definition, paths.enumFiles.definition], [old.enumFiles.mapping, paths.enumFiles.mapping],
     ...["contract", "valueDirectory", "valueSource", "identity"].map((key) => [old[key], paths[key]]),
@@ -77,7 +77,7 @@ test("the public checker reads shared paths, card stems, source annotations and 
   Object.assign(checker.sources, { prefix: old.authoring + "/", id_key: layout.annotations.id, plane_key: layout.annotations.plane });
   Object.assign(checker.operation, { contract: old.contract, cards: old.cards, files: [old.valueSource] });
   Object.assign(checker.enum, { directory: old.enumDirectory, register: old.enumRegister, ...old.enumFiles });
-  Object.assign(checker.root, { files: [old.index], routing: old.routing, index: old.index });
+  Object.assign(checker.root, { files: [old.index], index: old.index });
   writeFileSync(checkerFile, JSON.stringify(checker));
   assert.deepEqual(cli().detail, []);
 

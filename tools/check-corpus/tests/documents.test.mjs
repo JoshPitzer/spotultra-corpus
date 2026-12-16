@@ -21,7 +21,7 @@ describe("documents check", () => {
   it("reports a wrong document name", () => {
     const failures = checkFixture("documents", (root) => {
       editJson(root, contract, (document) => ({ ...document, document: "contract" }));
-      editJson(root, "routing-index.json", (document) => ({ ...document, document: "routes" }));
+      editJson(root, "onelake/2/execution-identity.json", (document) => ({ ...document, document: "routes" }));
       editJson(root, "enum/2/mapping.json", ({ document, ...rest }) => rest);
     });
     assert.deepEqual(codesOf(failures), ["document_header_mismatch", "document_header_mismatch", "document_header_mismatch"]);

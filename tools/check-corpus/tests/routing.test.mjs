@@ -1,72 +1,62 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { editJson } from "./support/fixture-corpus.mjs";
+import { editJson, removePath, sourceSpec } from "./support/fixture-corpus.mjs";
 import { checkFixture, codesOf } from "./support/run-check.mjs";
 
-const editRouting = (edit) => (root) => editJson(root, "routing-index.json", (routing) => ({ ...routing, entries: edit(routing.entries) }));
+const file = (key) => key + "/operation-contract/operation-contract.json";
+const change = (key, values) => (root) => editJson(root, file(key), (old) => ({ ...old, ...values }));
+const codes = (edit) => codesOf(checkFixture("routing", edit));
 
-describe("routing check", () => {
-  it("passes when every operation is reachable once under its contract route", () => {
-    assert.deepEqual(checkFixture("routing"), []);
+describe("contract routing", () => {
+  it("accepts plain, release and conditional operations", () => assert.deepEqual(codes(), []));
+
+  it("rejects an unindexed contract and an indexed operation without its contract", () => {
+    assert.ok(codes((root) => editJson(root, "index.json", (index) => {
+      delete index.ids.fabric["2"];
+      return index;
+    })).includes("routing_operation_unknown"));
+    assert.deepEqual(codes((root) => removePath(root, file("power-bi/1"))), ["routing_operation_unreachable"]);
   });
 
-  it("reports an id the index does not hold", () => {
-    const failures = checkFixture(
-      "routing",
-      editRouting((entries) => [...entries, { method: "DELETE", path: "/v1/things", plane: "Fabric", id: "99" }]),
-    );
-    assert.deepEqual(codesOf(failures), ["routing_operation_unknown"]);
+  it("rejects a repeated identity, unknown plane, missing method or missing path", () => {
+    for (const edit of [{ spotultra_id: "1" }, { plane: "Other" }, { method: undefined }, { path: undefined }]) {
+      assert.ok(codes(change("fabric/2", edit)).includes("routing_operation_unreachable"));
+    }
   });
 
-  it("reports a duplicate route and the operation it repeats", () => {
-    const failures = checkFixture("routing", editRouting((entries) => [...entries, entries[1]]));
-    assert.deepEqual(codesOf(failures), ["routing_route_duplicate", "routing_operation_repeated"]);
+  it("compares method and path with the independent operation in the source", () => {
+    for (const edit of [{ method: "PUT" }, { path: "/other" }]) {
+      assert.deepEqual(codes(change("power-bi/1", edit)), ["routing_route_mismatch"]);
+    }
+    assert.ok(codes((root) => editJson(root, sourceSpec, (spec) => {
+      spec.paths["/other"] = spec.paths["/v1/things"];
+      return spec;
+    })).includes("routing_route_mismatch"));
   });
 
-  it("reports an operation no entry reaches", () => {
-    const failures = checkFixture("routing", editRouting((entries) => entries.filter((entry) => entry.plane !== "PowerBI")));
-    assert.deepEqual(codesOf(failures), ["routing_operation_unreachable"]);
-    assert.match(failures[0].message, /power-bi\/1/);
+  it("rejects missing, ambiguous, misplaced and malformed flags", () => {
+    for (const selector of [undefined, null, {}, { flag: "beta", value: true }, { flag: "other", value: "true" },
+      { flag: "beta", value: null }, { flag: "beta", value: "true", conditions: [] }]) {
+      assert.ok(codes(change("fabric/2", { selector })).includes("routing_selector_invalid"));
+    }
+    assert.deepEqual(codes(change("power-bi/1", { selector: { conditions: [] } })), ["routing_selector_invalid"]);
+    assert.deepEqual(codes((root) => {
+      for (const key of ["fabric/1", "fabric/2"]) change(key, { selector: { flag: "beta", value: null }, query_parameters: undefined })(root);
+    }), ["routing_route_duplicate"]);
   });
 
-  it("reports an entry whose route differs from the contract of the operation it names", () => {
-    const failures = checkFixture(
-      "routing",
-      editRouting((entries) => entries.map((entry) => (entry.plane === "PowerBI" ? { ...entry, method: "PUT" } : entry))),
-    );
-    assert.deepEqual(codesOf(failures), ["routing_route_mismatch"]);
+  it("requires valid locations, operators and values consistent with request members", () => {
+    const valid = { location: "query", name: "resource", operator: "equals", value: "filesystem" };
+    for (const conditions of [null, [null], [valid, valid], [{ ...valid, location: "body" }], [{ ...valid, operator: "unknown" }],
+      [{ ...valid, value: "other" }], [{ ...valid, value: undefined }], [{ ...valid, operator: "absent" }],
+      [{ ...valid, operator: "absent", value: undefined }], [{ name: "missing", location: "query", operator: "present" }]]) {
+      assert.ok(codes(change("onelake/2", { selector: { conditions } })).includes("routing_selector_invalid"));
+    }
   });
 
-  it("reports a selector option that names an unindexed operation", () => {
-    const failures = checkFixture(
-      "routing",
-      editRouting((entries) =>
-        entries.map((entry) =>
-          entry.selector_options === undefined
-            ? entry
-            : { ...entry, selector_options: [...entry.selector_options, { id: "7", conditions: [] }] },
-        ),
-      ),
-    );
-    assert.deepEqual(codesOf(failures), ["routing_operation_unknown"]);
-  });
-
-  it("reports entries that are not a list", () => {
-    const failures = checkFixture("routing", (root) => editJson(root, "routing-index.json", (routing) => ({ ...routing, entries: {} })));
-    assert.deepEqual(failures, [{ code: "routing_malformed", file: "routing-index.json", message: "entries is not a list" }]);
-  });
-
-  it("reports entries without a known plane, a method, a path or an operation", () => {
-    const failures = checkFixture(
-      "routing",
-      editRouting((entries) => [
-        ...entries,
-        { method: "GET", path: "/v1/other", plane: "Synapse", id: "1" },
-        { path: "/v1/other", plane: "Fabric", id: "1" },
-        { method: "GET", plane: "Fabric", id: "1" },
-        { method: "GET", path: "/v1/other", plane: "Fabric", options: [] },
-      ]),
-    );
-    assert.deepEqual(codesOf(failures), Array(4).fill("routing_entry_malformed"));
+  it("rejects selectors which overlap on a shared method and path", () => {
+    assert.deepEqual(codes(change("onelake/1", {
+      selector: { conditions: [] }, query_parameters: { members: [{ name: "resource", required: false }] },
+    })), ["routing_route_duplicate"]);
   });
 });

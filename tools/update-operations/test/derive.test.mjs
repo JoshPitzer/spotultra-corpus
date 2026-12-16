@@ -55,7 +55,7 @@ test("derives every corpus file of a hand-written spec operation, with selector 
   assert.equal(result.applied, true);
   const contract = read("onelake/72/operation-contract/operation-contract.json");
   assert.equal(contract.query_parameters.members[0].fixed_value, "filesystem");
-  assert.deepEqual(read("routing-index.json").entries[0].selector_options, [{ id: "72", conditions: [{ location: "query", name: "resource", operator: "equals", value: "filesystem" }] }]);
+  assert.deepEqual(contract.selector, { conditions: [{ location: "query", name: "resource", operator: "equals", value: "filesystem" }] });
   assert.equal(read("index.json").ids.onelake["72"].last_updated, provenance.committed);
 });
 
@@ -96,13 +96,20 @@ test("re-applies a derive with the routing conditions it states, an absent or pr
   const conditions = [
     { location: "query", name: "resource", operator: "equals", value: "filesystem" },
     { location: "query", name: "comp", operator: "absent" },
-    { location: "query", name: "action", operator: "present" },
+    { location: "query", name: "recursive", operator: "present" },
   ];
   const entry = { action: "derive", plane: "onelake", id: "72", spec: SPEC, provenance, conditions };
   apply("conditions.json", { operations: [entry] });
-  assert.deepEqual(read("routing-index.json").entries[0].selector_options, [{ id: "72", conditions }]);
+  assert.deepEqual(read("onelake/72/operation-contract/operation-contract.json").selector, { conditions });
   commitAll(root);
   apply("again.json", { operations: [entry] });
+  assert.equal(git(root, ["status", "--porcelain"]), "");
+  const { conditions: omitted, ...refresh } = entry;
+  apply("refresh.json", { operations: [refresh] });
+  assert.deepEqual(read("onelake/72/operation-contract/operation-contract.json").selector, { conditions });
+  assert.throws(() => apply("invalid.json", { operations: [{ ...refresh, conditions: [
+    { location: "query", name: "recursive", operator: "absent" },
+  ] }] }), /selector for onelake\/72/);
   assert.equal(git(root, ["status", "--porcelain"]), "");
 });
 

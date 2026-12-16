@@ -4,43 +4,8 @@ import { test } from "node:test";
 import { loadConfig, repositoryRoot } from "../lib/config.mjs";
 import { readJson } from "../lib/files.mjs";
 import { config, temporary, write } from "./support/fixture.mjs";
-import { assertRoutesTellApart, placeRoute } from "../lib/corpus/routing.mjs";
-import { codeUnitCompare } from "../lib/order.mjs";
-
-const options = (flags, conditions = {}) => ({ flagValueOrder: config.routing.flagValueOrder, flagNames: ["beta", "preview"], selector: false, flagsOf: (id) => flags[id] ?? {}, conditionsOf: (id) => conditions[id] ?? [] });
-const fixed = (name, value) => [{ location: "query", name, operator: "equals", value }];
-const check = (routing, before) => assertRoutesTellApart(routing, { before, selectorPlane: "OneLake", operator: "equals", flagNames: ["beta", "preview"], annotation: "x-spotultra-fixed-value" });
-
-test("turns a plain entry into a flag entry, released twin first, and keeps entries sorted", () => {
-  const routing = { entries: [{ method: "GET", path: "/v1/z", plane: "Fabric", id: "9" }, { method: "GET", path: "/v1/a", plane: "Fabric", id: "1" }].sort((left, right) => codeUnitCompare(left.path, right.path)) };
-  const next = placeRoute(routing, { id: "2", plane: "Fabric", method: "GET", path: "/v1/a", flags: {} }, options({ 1: { beta: "true" } }));
-  assert.deepEqual(next.entries[0], { method: "GET", path: "/v1/a", plane: "Fabric", flag: "beta", options: [{ value: null, id: "2" }, { value: "true", id: "1" }] });
-  const added = placeRoute(next, { id: "3", plane: "Fabric", method: "DELETE", path: "/v1/b", flags: {} }, options({}));
-  assert.deepEqual(added.entries.map((entry) => entry.method), ["DELETE", "GET", "GET"]);
-});
-
-test("refuses two operations on one route with no flag or fixed query value to tell them apart", () => {
-  const routing = { entries: [{ method: "GET", path: "/v1/a", plane: "Fabric", id: "1" }] };
-  const next = placeRoute(routing, { id: "2", plane: "Fabric", method: "GET", path: "/v1/a", flags: {}, conditions: [] }, options({}));
-  assert.throws(() => check(next, routing), /Fabric GET \/v1\/a would hold 1 and 2 with no beta or preview flag and no fixed query value \(x-spotultra-fixed-value\)/);
-  const same = placeRoute(routing, { id: "2", plane: "Fabric", method: "GET", path: "/v1/a", flags: {}, conditions: fixed("resource", "a") }, options({}, { 1: fixed("resource", "a") }));
-  assert.throws(() => check(same, routing), /would hold 1 and 2/);
-});
-
-test("tells two operations on one route apart by their fixed query values outside the selector plane", () => {
-  const routing = { entries: [{ method: "GET", path: "/v1/a", plane: "Fabric", id: "10" }] };
-  const next = placeRoute(routing, { id: "9", plane: "Fabric", method: "GET", path: "/v1/a", flags: {}, conditions: fixed("resource", "b") }, options({}, { 10: fixed("resource", "a") }));
-  assert.deepEqual(next.entries, [{ method: "GET", path: "/v1/a", plane: "Fabric", selector_options: [{ id: "9", conditions: fixed("resource", "b") }, { id: "10", conditions: fixed("resource", "a") }] }]);
-  check(next, routing);
-  const third = placeRoute(next, { id: "11", plane: "Fabric", method: "GET", path: "/v1/a", flags: {}, conditions: fixed("resource", "c") }, options({}));
-  assert.deepEqual(third.entries[0].selector_options.map((option) => option.id), ["9", "10", "11"]);
-  check(third, routing);
-  const replaced = placeRoute(third, { id: "10", plane: "Fabric", method: "GET", path: "/v1/b", flags: {}, conditions: fixed("resource", "a") }, options({}));
-  const moved = placeRoute(replaced, { id: "11", plane: "Fabric", method: "GET", path: "/v1/b", flags: {}, conditions: fixed("resource", "c") }, options({}, { 10: fixed("resource", "a") }));
-  assert.deepEqual(moved.entries.map((entry) => entry.id ?? entry.selector_options.map((option) => option.id).join()), ["9", "10,11"]);
-  assert.doesNotThrow(() => check({ entries: [{ method: "GET", path: "/x", plane: "OneLake", selector_options: [{ id: "1", conditions: [] }, { id: "2", conditions: [] }] }] }, { entries: [] }));
-  assert.doesNotThrow(() => check(routing, routing));
-});
+import { reconcileSelectors } from "../lib/corpus/routing.mjs";
+import { createSink } from "../lib/write/sink.mjs";
 
 test("release switches own the routing vocabulary even when updater settings carry the former list", (t) => {
   const scratch = temporary("routing-switches-");
@@ -58,10 +23,46 @@ test("release switches own the routing vocabulary even when updater settings car
   assert.deepEqual(loadConfig().authoring.flagParameters, upstream.release.switches);
 });
 
-test("serializes all three flag variants in configured priority order", () => {
-  const route = { plane: "Fabric", method: "GET", path: "/v1/x" };
-  const routing = { entries: [{ ...route, flag: "beta", options: [{ value: null, id: "1" }, { value: "false", id: "2" }] }] };
-  const add = (settings) => placeRoute(routing, { ...route, id: "3", flags: { beta: "true" } }, { ...options({ 1: {}, 2: { beta: "false" } }), ...settings }).entries[0].options.map((item) => item.value);
-  assert.deepEqual(add({}), [null, "false", "true"]);
-  assert.deepEqual(add({ flagValueOrder: ["true", "false"] }), ["true", "false", null]);
+test("updates release twins together and removes both selectors when the path splits", (t) => {
+  const scratch = temporary("selector-twins-");
+  t.after(scratch.remove);
+  const root = scratch.directory;
+  const folder = (plane, id) => path.join(root, plane, id);
+  const workspace = { config, folder, index: { ids: { fabric: { 1: {}, 2: {} } } } };
+  const file = (id) => path.join(folder("fabric", id), config.corpus.contract);
+  const sink = createSink(root);
+  for (const id of ["1", "2"]) {
+    const query = id === "2" ? "?beta=true" : "";
+    const contract = { plane: "Fabric", spotultra_id: id, method: "GET", path: "/things" };
+    if (query) contract.query_parameters = { members: [{ name: "beta", type: "boolean", required: true }] };
+    write(root, path.relative(root, file(id)), contract);
+    write(root, "fabric/" + id + "/what-it-does.md", "---\npath: /things" + query + "\n---\n");
+  }
+  const update = () => reconcileSelectors(workspace, sink, [{ plane: "fabric", id: "2" }]);
+  const read = (id) => JSON.parse(sink.read(file(id)));
+  update();
+  assert.deepEqual(read("1").selector, { flag: "beta", value: null });
+  assert.deepEqual(read("2").selector, { flag: "beta", value: "true" });
+  sink.json(file("2"), { ...read("2"), path: "/different" });
+  update();
+  assert.equal(read("1").selector, undefined);
+  assert.equal(read("2").selector, undefined);
+});
+
+test("refuses an ambiguous OneLake pair even when the conditions use different operators", (t) => {
+  const scratch = temporary("selector-overlap-");
+  t.after(scratch.remove);
+  const root = scratch.directory;
+  const folder = (plane, id) => path.join(root, plane, id);
+  const workspace = { config, folder, index: { ids: { onelake: { 1: {}, 2: {} } } } };
+  const sink = createSink(root);
+  for (const id of ["1", "2"]) {
+    const condition = { location: "header", name: "x-action", operator: "present" };
+    if (id === "2") Object.assign(condition, { operator: "equals", value: "write" });
+    sink.json(path.join(folder("onelake", id), config.corpus.contract), {
+      plane: "OneLake", spotultra_id: id, method: "PUT", path: "/file", selector: { conditions: [condition] },
+      header_parameters: { members: [{ name: "x-action", required: true, fixed_value: "write" }] },
+    });
+  }
+  assert.throws(() => reconcileSelectors(workspace, sink, [{ plane: "onelake", id: "2" }]), /OneLake PUT/);
 });

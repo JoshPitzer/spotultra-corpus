@@ -7,6 +7,7 @@ import { planeOf } from "../config.mjs";
 import { refreshContract } from "../contract/build.mjs";
 import { saveEnums } from "../corpus/enum-files.mjs";
 import { setUsage, usageOf } from "../corpus/enum-usage.mjs";
+import { reconcileSelectors } from "../corpus/routing.mjs";
 import { openWorkspace } from "../corpus/workspace.mjs";
 import { readJson } from "../files.mjs";
 import { assertClean, isCommit } from "../git.mjs";
@@ -80,6 +81,7 @@ export async function regenerateContracts({ root, since, config }) {
   }
   const untouchedChanges = enumSpill(workspace, changed, new Set(live.map(({ plane, id }) => `${plane.directory}/${id}`)), new Set());
   if (conflicts.length || untouchedChanges.length) return { applied: false, since, conflicts, untouchedChanges };
+  reconcileSelectors(workspace, sink, changed);
   saveEnums(workspace.enums, sink);
   const files = sink.flush().map((file) => path.relative(root, file).split(path.sep).join("/"));
   return { applied: true, since, changed: changed.length, operations: changed.map((result) => ({ operation: `${result.plane}/${result.id}`, contractNotes: result.contractNotes, enumActions: result.enumActions })), enums: enumSummary(changed, config.enums.outcomes), files };

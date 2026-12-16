@@ -48,9 +48,13 @@ test("publication rejects invalid identities, routes, retired operations and unu
   const root = mkdtempSync(join(tmpdir(), "cli-bindings-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const operations = readOperations();
-  const files = [corpus.index, corpus.routing, corpus.cliBindings];
+  const files = [corpus.index, corpus.cliBindings];
+  const { ids } = JSON.parse(readFileSync(join(repositoryRoot, corpus.index)));
   for (const columns of Object.values(operations)) {
-    for (const { id } of Object.values(columns)) files.push(join(id, corpus.contract), join(id, corpus.identity));
+    for (const { id } of Object.values(columns)) {
+      const [directory, number] = id.split("/");
+      files.push(join(id, corpus.contract), join(id, corpus.identity), ids[directory][number].path);
+    }
   }
   for (const file of files) {
     mkdirSync(dirname(join(root, file)), { recursive: true });
@@ -71,7 +75,7 @@ test("publication rejects invalid identities, routes, retired operations and unu
   for (const [file, change] of [
     [join("fabric/113", corpus.identity), identity => { identity.operation += "Other"; }],
     [join("fabric/113", corpus.contract), contract => { contract.path += "/other"; }],
-    [corpus.routing, routing => { routing.entries.push(routing.entries.find(r => r.id === "113" && r.plane === "Fabric")); }],
+    [ids.fabric["113"].path, spec => { spec.paths["/duplicate"] = Object.values(spec.paths).find(item => Object.values(item).some(op => op["x-spotultra-spotultra-id"] === "113")); }],
     [corpus.index, index => { index.ids.fabric["113"].retired = {}; }],
   ]) {
     const data = JSON.parse(readFileSync(join(root, file)));

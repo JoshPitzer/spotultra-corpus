@@ -41,7 +41,6 @@ test("retires an operation: marker, removed files and reduced cards", (t) => {
   const scenario = retiredScenario(t);
   const contract = scenario.text("fabric/229/operation-contract/operation-contract.json");
   const identity = scenario.text("fabric/229/execution-identity.json");
-  const routing = scenario.text("routing-index.json");
   const searchTerms = scenario.text("fabric/229/search-terms.md");
   const before = Object.fromEntries(config.corpus.cards.map((card) => [card, scenario.text(`fabric/229/${card}.md`)]));
   const result = scenario.apply({ operations: [entry] });
@@ -54,7 +53,6 @@ test("retires an operation: marker, removed files and reduced cards", (t) => {
   assert.equal(existsSync(scenario.file(VALUE_DIRECTORY)), false);
   assert.equal(scenario.text("fabric/229/operation-contract/operation-contract.json"), contract);
   assert.equal(scenario.text("fabric/229/execution-identity.json"), identity);
-  assert.equal(scenario.text("routing-index.json"), routing);
   assert.equal(scenario.text("fabric/229/search-terms.md"), searchTerms);
   for (const card of config.corpus.cards) assert.equal(frontMatter(scenario.text(`fabric/229/${card}.md`)), frontMatter(before[card]));
   const whatItDoes = scenario.text("fabric/229/what-it-does.md");

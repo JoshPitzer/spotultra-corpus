@@ -5,7 +5,6 @@ One page per file type in the corpus. Each page gives the file's purpose, locati
 | Page | File |
 | --- | --- |
 | [index.md](index.md) | `index.json` |
-| [routing-index.md](routing-index.md) | `routing-index.json` |
 | [cli-operation-bindings.md](cli-operation-bindings.md) | `cli/exchange/operations.yaml` |
 | [operation-contract.md](operation-contract.md) | `{plane}/{id}/operation-contract/operation-contract.json`, including [Fabric lifecycle tracking](lifecycle-policies.md), [Fabric job execution](fabric-job-execution.md) and [Power BI refresh execution](power-bi-refresh-execution.md) |
 | [value-directory.md](value-directory.md) | `{plane}/{id}/operation-contract/operation-contract-value-directory.json`, live operations only |
@@ -41,7 +40,6 @@ The **in-file spelling** (`Fabric`, `PowerBI`, `OneLake`, `Graph`) is used by:
 
 - `operation-contract.json`: `plane`, `concurrency.read.plane`, and `plane` in lifecycle reads (`response.variants[].lifecycle.read.plane`, `lifecycle.reads[].plane`);
 - `operation-contract-value-directory.json`, `execution-identity.json` and `operation-contract-value-source.json`: `plane`;
-- `routing-index.json`: `entries[].plane`;
 - the front matter `plane` of all six prose cards;
 - the H1 of every card (`# PowerBI 92 — Datasets_DeleteDataset`);
 - all 6,471 disambiguation `###` headings (`### Fabric 109 — …`).

@@ -19,7 +19,7 @@ export function validateDerivationPolicy(config, layout) {
     if (!valid) throw new Error(diagnostic(template, "config_invalid", key));
   };
   const paths = layout?.paths;
-  requireSetting(paths && [paths.index, paths.routing, paths.authoring, paths.enumDirectory, paths.enumRegister, paths.enumFiles?.definition,
+  requireSetting(paths && [paths.index, paths.authoring, paths.enumDirectory, paths.enumRegister, paths.enumFiles?.definition,
     paths.contract, paths.valueSource, config?.corpus_inputs?.rulings].every(relativeFile), "corpus_layout.paths");
   requireSetting(![paths.contract, paths.valueDirectory, paths.identity, ...paths.cards.map((name) => `${name}.md`)].includes(paths.valueSource), "corpus_layout.paths.valueSource");
   requireSetting(text(layout.annotations?.id) && text(layout.annotations.plane) && layout.annotations.id !== layout.annotations.plane, "corpus_layout.annotations");

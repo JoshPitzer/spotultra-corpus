@@ -28,7 +28,7 @@ test("adds operations from upstream with every corpus file", (t) => {
   assert.equal(index.count, 2);
   assert.equal(index.ids.fabric["229"].path, SPEC);
   assert.match(index.ids.fabric["229"].last_updated, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
-  assert.deepEqual(scenario.json("routing-index.json").entries.map((entry) => entry.id), ["228", "229"]);
+  assert.deepEqual(Object.keys(index.ids.fabric), ["228", "229"]);
   assert.match(scenario.text("fabric/229/when-to-use.md"), /update-operations: write this card/);
   assert.match(scenario.text("fabric/229/evidence.md"), /`"x-spotultra-spotultra-id": "229"` on the Fabric plane\.\n\n## Upstream source\n\n- Repository: https:\/\/example\.invalid\/specs\.git\n/);
   assert.equal(scenario.json("enum/1/mapping.json").usage.length, 2);
@@ -258,13 +258,12 @@ test("shared layout selects updater inputs, publication destinations and operati
   const layout = JSON.parse(readFileSync(new URL("../../shared/corpus-layout/config.json", import.meta.url), "utf8"));
   const original = { ...layout.paths };
   layout.paths.index = "moved/index.json";
-  layout.paths.routing = "moved/routes.json";
   layout.paths.authoring = "moved/authoring";
   layout.paths.contract = "metadata/contract.json";
   layout.paths.valueDirectory = "references/directory.json";
   layout.annotations = { id: "x-fixture-id", plane: "x-fixture-plane" };
   mkdirSync(scenario.file("moved"), { recursive: true });
-  for (const key of ["index", "routing", "authoring"]) renameSync(scenario.file(original[key]), scenario.file(layout.paths[key]));
+  for (const key of ["index", "authoring"]) renameSync(scenario.file(original[key]), scenario.file(layout.paths[key]));
   scenario.commit();
   settings.layoutConfig = path.join(scenario.work, "layout.json");
   writeFileSync(settings.layoutConfig, JSON.stringify(layout));
@@ -276,7 +275,7 @@ test("shared layout selects updater inputs, publication destinations and operati
   const result = scenario.apply(request, { config: loadConfig(custom) });
   assert.equal(result.applied, true);
   assert.equal(scenario.json(layout.paths.index).count, 2);
-  assert.equal(scenario.json(layout.paths.routing).entries.length, 2);
+  assert.equal(scenario.json("fabric/229/" + layout.paths.contract).selector, undefined);
   const operation = Object.values(scenario.json(spec).paths).map((item) => item.get).find((op) => op?.[layout.annotations.id] === "229");
   assert.equal(operation[layout.annotations.plane], "Fabric");
   const keys = loadConfig(custom).authoring.operationKeys;

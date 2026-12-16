@@ -398,7 +398,7 @@ test("relocated corpus layout and annotations drive real reads, writes, checks a
   const layoutFile = file("shared", "corpus-layout", "config.json");
   const layout = JSON.parse(readFileSync(layoutFile, "utf8"));
   const original = layout.paths;
-  const paths = { ...original, index: "catalog/index.json", routing: "catalog/routes.json", authoring: "spec-inputs",
+  const paths = { ...original, index: "catalog/index.json", authoring: "spec-inputs",
     enumDirectory: "values", enumRegister: "registry/enumerations.md", enumFiles: { ...original.enumFiles, definition: "definition.json" },
     contract: "source/contract.json", valueSource: "published/value.json" };
   const annotations = { id: "x-local-id", plane: "x-local-plane" };
@@ -453,7 +453,7 @@ test("relocated corpus layout and annotations drive real reads, writes, checks a
   const configured = JSON.parse(readFileSync(file("derive-value-sources.config.json"))).planes;
   const absentPlane = Object.values(configured).find((plane) => !Object.hasOwn(index.ids, plane));
   assert.ok(absentPlane);
-  for (const out of [layoutFile, specFile, corpus.file(paths.index), corpus.file(paths.routing), corpus.file(paths.enumDirectory, "1", paths.enumFiles.definition),
+  for (const out of [layoutFile, specFile, corpus.file(paths.index), corpus.file(paths.enumDirectory, "1", paths.enumFiles.definition),
     corpus.file(paths.enumRegister), corpus.file(absentPlane, "1", paths.contract), corpus.file("fabric", "1", paths.valueSource), corpus.file(rulesName)]) {
     assert.throws(() => refuseOutInsideCorpus({ ...args, out }, loadedCorpus), /out_inside_corpus/);
   }

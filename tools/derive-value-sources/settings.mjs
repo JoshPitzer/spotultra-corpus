@@ -53,7 +53,7 @@ export function publishedRulesName(manifest) {
   if (!Array.isArray(names) || names.length !== 1 || typeof name !== "string" || !name ||
       (file !== name && file !== `planning/${name}`) ||
       /[\\/]/.test(name) || name === "." || name === ".." ||
-      [LAYOUT.paths.index, LAYOUT.paths.routing, LAYOUT.paths.enumRegister].includes(name)) {
+      [LAYOUT.paths.index, LAYOUT.paths.enumRegister].includes(name)) {
     throw new Error(diagnostic(CONFIG.messages.failure_detail, "manifest_invalid", "rules_file"));
   }
   return file;
