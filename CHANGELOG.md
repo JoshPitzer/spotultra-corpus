@@ -11,9 +11,10 @@ Changes outside the corpus content (tools, docs, repository files) are mentioned
 
 ## 2026-12-15
 
-Updated 1,466 files in 1,267 operation folders, including transport declarations for 53 operations and history rules for 65. Six shared files under `cli/` and `servers/microsoft/` supply CLI mappings, model queries and service diagnostics.
+Updated 1,470 files in 1,267 operation folders, including transport declarations for 53 operations and history rules for 65. Six shared files under `cli/` and `servers/microsoft/` supply CLI mappings, model queries and service diagnostics.
 
 - **Shape changes**
+  - Removed the optional root file `capability-gaps.json` and its dedicated validation rules.
   - The six [Power BI refresh contracts](docs/formats/power-bi-refresh-execution.md) for model reads, refresh requests and history declare how the CLI selects and tracks refreshes in team workspaces and My Workspace.
   - The history contracts for `power-bi/110` and `power-bi/183` now declare the optional integer `id` seen in live responses. It identifies a history entry separately from the string `requestId`.
   - The [Fabric job contracts](docs/formats/fabric-job-execution.md) for `fabric/367`, `368` and `370` declare scheduler job types, parameter encodings and job instance fields.
@@ -27,6 +28,7 @@ Updated 1,466 files in 1,267 operation folders, including transport declarations
   - Three Fabric and 50 OneLake contracts now carry `transport` declarations for request encoding, XML layout, empty bodies, media checks and pagination. Use an MCP release that reads these declarations before updating the corpus.
   - The `x-ms-meta` input on OneLake 13, 14, 15, 17, 18, 23 and 33 now takes a map of names to strings. Four OneLake binary requests now declare `inline_binary`, including decoded size limits where applicable.
 - **Value changes**
+  - The summaries for `fabric/384`, `fabric/576`, `power-bi/192` and `power-bi/245` distinguish permission inspection, workspace roles, semantic model grants and direct item sharing.
   - Both refresh history lists now show the numeric ID. CLI refresh matching requires a unique request ID match when one is available. Otherwise the policy allows a single new API refresh of the expected type within a history window that covers the previous baseline.
   - Notebook runs send typed strings and pipeline runs send plain strings. The CLI uses the six job states classified by `fabric/370` when reading job history and details through `fabric/367` and `fabric/368`.
   - The 34 CLI roles include 11 My Workspace variants. All 45 bindings preserve the operation IDs, names, paths and 128 input mappings previously shipped with MCP.
@@ -1036,11 +1038,11 @@ A set can now be selected by a field inside an array of the record, such as "eve
 
 ## 2026-11-15
 
-The corpus now declares a capability Microsoft offers no API for: giving a person access to one Fabric item, which is shared only in the Fabric portal. A new root file, `capability-gaps.json`, says so and names the nearest supported operations, and the cards of two near-matches say what they are not. 3 operations and 7 corpus files: `capability-gaps.json` and 6 cards. `tools/check-corpus` gains the `capability-gaps` check, and [docs/formats/capability-gaps.md](docs/formats/capability-gaps.md) describes the file. The file reaches users only through an MCP build that installs it (its decision 0016); earlier builds never read it. Later the same day: the gap's "is not" statements on `fabric/355`, `356` and `360` moved into the first paragraph of "What it does", which is the part the MCP returns to a client, and `fabric/356` joined the gap's `not` list. 3 operations and 4 corpus files.
+The corpus now declares a capability Microsoft offers no API for: giving a person access to one Fabric item, which is shared only in the Fabric portal. A new root file, `capability-gaps.json`, says so and names the nearest supported operations, and the cards of two near-matches say what they are not. 3 operations and 7 corpus files: `capability-gaps.json` and 6 cards. `tools/check-corpus` gains the `capability-gaps` check, and `docs/formats/capability-gaps.md` describes the file. The file reaches users only through an MCP build that installs it (its decision 0016); earlier builds never read it. Later the same day: the gap's "is not" statements on `fabric/355`, `356` and `360` moved into the first paragraph of "What it does", which is the part the MCP returns to a client, and `fabric/356` joined the gap's `not` list. 3 operations and 4 corpus files.
 
 ### Shape changes
 
-- New optional root file `capability-gaps.json`, `schema_version` 1.0, `document` `capability-gaps` ([docs/formats/capability-gaps.md](docs/formats/capability-gaps.md), [docs/compatibility.md](docs/compatibility.md)). No other `schema_version` changed; the value-source layer stays 2.7.
+- New optional root file `capability-gaps.json`, `schema_version` 1.0, `document` `capability-gaps` (`docs/formats/capability-gaps.md`, [docs/compatibility.md](docs/compatibility.md)). No other `schema_version` changed; the value-source layer stays 2.7.
 
 ### Value changes
 

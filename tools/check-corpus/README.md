@@ -1,6 +1,6 @@
 # check-corpus
 
-A read-only structural check of the hand-edited corpus content: `index.json`, `routing-index.json`, the optional `capability-gaps.json`, `enum/` and the plane folders listed in `planes` in [config.json](config.json), including `microsoft-graph/`. These files are sources of record, not derived, so this check is what keeps them consistent with each other and with the source spec copies under `tools/sources/authoring/` that they were written from.
+A read-only structural check of the hand-edited corpus content: `index.json`, `routing-index.json`, `enum/` and the plane folders listed in `planes` in [config.json](config.json), including `microsoft-graph/`. These files are sources of record, not derived, so this check is what keeps them consistent with each other and with the source spec copies under `tools/sources/authoring/` that they were written from.
 
 It does not repeat what `tools/derive-value-sources.mjs --mode check` covers. That script derives every `operation-contract-value-source.json` and `value-source-rules.json` and refuses any byte that differs, so this tool only confirms that those two kinds of file exist where expected and parse as JSON, that no live operation's value source names a retired operation (check `retired-references`), and that every `service_refusals` entry has the shape Spotultra MCP reads and names a member of the operation's contract (check `service-refusals`); it does not check their headers or other contents.
 
@@ -185,7 +185,7 @@ The ids an entry names are its `id`, every `options[].id` and every `selector_op
 | code | when |
 | --- | --- |
 | `json_invalid` | any `.json` file in the corpus content does not parse, derived files included |
-| `document_header_mismatch` | a document's `document` differs from the configuration's `headers` for its kind (for `capability-gaps.json`, when the file is present) |
+| `document_header_mismatch` | a document's `document` differs from the configuration's `headers` for its kind |
 | `document_identity_mismatch` | an operation document's `plane` or `spotultra_id` (`operation.identity_keys`) disagrees with its folder, or an enum document's `id` (`enum.identity_key`) differs from its folder number |
 
 ### contract-path (`src/checks/contract-path.mjs`)
@@ -350,24 +350,6 @@ Reads `service_refusals` of every operation's `service_refusals.value_source`; a
 | `service_refusal_shape` | `service_refusals` is not a list, or an entry has an unknown key, lacks a required key, or holds a value of the wrong type or form (`values` empty or repeating a value included); when an entry reports this, its member is not looked up |
 | `service_refusal_member_unknown` | an entry's `member` is not a member of the operation's contract at that address, so the MCP would never match a value to it |
 
-### capability-gaps (`src/checks/capability-gaps.mjs`)
-
-Phrase matching follows the MCP stemmer in `src/sources/gaps.ts`. It removes the first configured suffix that preserves the minimum stem length and passes the preceding-letter exception, then removes the configured final letter if the stem still exceeds the minimum.
-
-`capability-gaps.json` is optional: when it is absent, or does not parse (`json_invalid` in `documents`), this check reports nothing. Its `document` is checked by `documents`. The shape in `capability_gaps.shapes` is the one Spotultra MCP validates (`config/sources/shape.json`, shapes `gaps`, `gap`, `gap_evidence`, `gap_nearest`, `gap_not`): closed, so an unknown key fails as it does in the MCP. The other codes are stricter than the MCP, so that a file the corpus publishes is never one the MCP refuses or reads as weaker than written.
-
-| code | when |
-| --- | --- |
-| `capability_gaps_shape` | the document, a gap, an evidence, `nearest` or `not` entry has an unknown key, lacks a required key, or holds a value of the wrong type; when any is reported, the codes below are not |
-| `capability_gaps_empty` | a text value is empty or only spaces, or a list in `capability_gaps.non_empty_lists` (`gaps`, `phrases`, `evidence`, `nearest`) is empty |
-| `capability_gaps_id_repeated` | two gaps have the same `id` |
-| `capability_gaps_phrase_wordless` | a phrase has no word, splitting on `capability_gaps.word_separator` after `normalization` and lower-casing, as the MCP does |
-| `capability_gaps_phrase_repeated` | two phrases of one gap have the same words in the same order after the MCP's light stem (`capability_gaps.stemming`: one of -ing, -ed, -es, -s removed, then a final e), so one never matches anything the other does not |
-| `capability_gaps_source_invalid` | an evidence `source` does not match `capability_gaps.source_pattern` (an https URL) |
-| `capability_gaps_operation_unknown` | a `nearest` or `not` operation is not a `{plane}/{id}` key of `index.json` |
-| `capability_gaps_operation_retired` | a `nearest` or `not` operation is retired |
-| `capability_gaps_operation_repeated` | one gap names the same operation twice across `nearest` and `not` |
-
 ### principal-pointers (`src/checks/principal-pointers.mjs`)
 
 Finds, by rule, each pair of live operations on different planes that make the same change, where one takes a principal only as a Microsoft Entra object ID and the other takes a user's sign-in name, and requires each card to name the other. Nothing is listed by hand. The object-ID side has an input of kind `gap` with gap `external:microsoft-entra` whose name matches `principal_pointers.object_id.member`. The sign-in-name side has no such input and has a `person` input that accepts the form `user-principal-name` or whose name matches `principal_pointers.sign_in_name.member`. Two such operations are a pair when their `method` is the same and either their cards' `capability` is the same, or their paths are the same after the version prefix is removed, placeholders are made alike and the segment names in `principal_pointers.same_change.segments` are read as one name (each row gives its reason).
@@ -395,7 +377,7 @@ Checker settings name the layout roles for expected documents, headers and enum-
 
 [diagnostics.json](diagnostics.json) owns the checker’s CLI flag, report check names and diagnostic text. The contract-controls templates remain with their check settings. The checker reads its member-address tokens from `operation.contract_keys`, its shape descriptor names from `shape_types`, and its operation-reference boundaries from `operation_reference`.
 
-`config.json` and the retirement settings it names in `retirement_config` hold the expectations the modules compare against: the planes (folder and in-file name), the numeric-name pattern, the local-only names and folders, the root files, the optional root files and the routing index keys, the capability-gaps shape, non-empty lists, operation keys, word rule, stemming and source pattern, the service-refusals file, key, entry shape and address form, the principal-pointer rule (which inputs make each side, the path prefix, the segment names read as one, and the cards and phrase checked), the operation files and cards, the contract keys the checks read, the operation identity keys, the keys `execution-identity.json` shares with the contract, the path placeholder pattern, the release-flag rule, the card front matter keys, quoting, capability pattern and contract-derived keys, the enum layout and keys, the `document` expected of each document kind, the files searched for `enum_ref`, the rule that makes an operation a read for the cards' `is_write`, the register's columns, key, derived values and status words, the `deprecated_values` key, entry shape, reason limit and value types, the retirement marker's fields, date form, absent files, statement card and heading and the value-source keys that name an operation, the deprecation marker's key, fields, date field, date form, code prefix and messages and the marker it may not sit beside, the source spec prefix and annotation keys, the citation pattern, and the GUID pattern, hash lengths and allowlist. Change the configuration, not the modules, when an expectation changes. The tool reads nothing outside this repository.
+`config.json` and the retirement settings it names in `retirement_config` hold the expectations the modules compare against: the planes (folder and in-file name), the numeric-name pattern, the local-only names and folders, the root files, the optional root files and the routing index keys, the service-refusals file, key, entry shape and address form, the principal-pointer rule (which inputs make each side, the path prefix, the segment names read as one, and the cards and phrase checked), the operation files and cards, the contract keys the checks read, the operation identity keys, the keys `execution-identity.json` shares with the contract, the path placeholder pattern, the release-flag rule, the card front matter keys, quoting, capability pattern and contract-derived keys, the enum layout and keys, the `document` expected of each document kind, the files searched for `enum_ref`, the rule that makes an operation a read for the cards' `is_write`, the register's columns, key, derived values and status words, the `deprecated_values` key, entry shape, reason limit and value types, the retirement marker's fields, date form, absent files, statement card and heading and the value-source keys that name an operation, the deprecation marker's key, fields, date field, date form, code prefix and messages and the marker it may not sit beside, the source spec prefix and annotation keys, the citation pattern, and the GUID pattern, hash lengths and allowlist. Change the configuration, not the modules, when an expectation changes. The tool reads nothing outside this repository.
 
 ## Layout
 

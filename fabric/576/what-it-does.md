@@ -18,7 +18,7 @@ POST `/v1/workspaces/{workspaceId}/roleAssignments` — Fabric plane, `api.fabri
 
 ## What it does
 
-This operation grants a new role assignment on one specific Fabric workspace, identified by the `workspaceId` path segment. The caller submits a principal — a Microsoft Entra user, a service principal, a security group, a service principal profile, or the entire tenant — together with the workspace role to grant that principal: `Admin`, `Member`, `Contributor`, or `Viewer`. The principal is given by its Microsoft Entra object ID. To add a user by sign-in name (email address), PowerBI 245 (`Groups_AddGroupUser`) makes the same grant on the Power BI plane.
+This operation grants a new role assignment on one specific Fabric workspace, identified by the `workspaceId` path segment. The caller submits a principal — a Microsoft Entra user, a service principal, a security group, a service principal profile, or the entire tenant — together with the workspace role to grant that principal: `Admin`, `Member`, `Contributor`, or `Viewer`. The principal is given by its Microsoft Entra object ID. To add a user by sign-in name (email address), PowerBI 245 (`Groups_AddGroupUser`) makes the same grant on the Power BI plane. A workspace role grants access across the workspace. For access to just one item, use the item’s Share action in the Fabric portal.
 
 This creates a brand-new assignment; it does not modify or replace any role the principal or any other principal already holds on the workspace.
 

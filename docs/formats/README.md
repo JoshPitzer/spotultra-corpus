@@ -11,7 +11,6 @@ One page per file type in the corpus. Each page gives the file's purpose, locati
 | [value-directory.md](value-directory.md) | `{plane}/{id}/operation-contract/operation-contract-value-directory.json`, live operations only |
 | [execution-identity.md](execution-identity.md) | `{plane}/{id}/execution-identity.json`, including [delegated scopes](operation-permissions.md) for live operations |
 | [enums.md](enums.md) | `enum/{n}/enum.json`, `enum/{n}/mapping.json`, `enum/index-enum.md` |
-| [capability-gaps.md](capability-gaps.md) | `capability-gaps.json`, optional |
 | [cards.md](cards.md) | `{plane}/{id}/{what-it-does,when-to-use,use-cases,search-terms,evidence,disambiguation}.md` |
 | [search-labels.md](search-labels.md) | `{plane}/{id}/dimensions/{nn}.json`, `{plane}/{id}/index-dimensions.json`, `synonyms/{plane}/resources.json` |
 

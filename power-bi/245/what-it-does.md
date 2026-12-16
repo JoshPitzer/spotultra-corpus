@@ -18,7 +18,7 @@ POST `/v1.0/myorg/groups/{groupId}/users` — PowerBI plane, `api.powerbi.com`.
 
 ## What it does
 
-This operation grants a user, security group, Microsoft 365 group, or service principal a specified access right to a Power BI workspace ("group") identified by its workspace id. The caller supplies the principal to add (by email address, identifier, or graph id, along with its principal type) and the access right to grant.
+This operation grants a user, security group, Microsoft 365 group, or service principal a specified access right to a Power BI workspace ("group") identified by its workspace id. The caller supplies the principal to add (by email address, identifier, or graph id, along with its principal type) and the access right to grant. Workspace membership grants access across the workspace. For a grant limited to one semantic model, use Power BI 192 (`Datasets_PostDatasetUserInGroup`).
 
 This is a standard, non-admin workspace call: it only works against a workspace the caller can already reach with write access, not any workspace in the tenant.
 

@@ -1,4 +1,3 @@
-import { capabilityGapsCheck } from "./capability-gaps.mjs";
 import { cardAgreementCheck } from "./card-agreement.mjs";
 import { cardPathCheck } from "./card-path.mjs";
 import { cardWriteFlagCheck } from "./card-write-flag.mjs";
@@ -53,7 +52,6 @@ export const checks = [
   retiredStatementCheck,
   retiredReferencesCheck,
   serviceRefusalsCheck,
-  capabilityGapsCheck,
   principalPointersCheck,
   identifiersCheck,
 ];
