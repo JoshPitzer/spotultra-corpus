@@ -1,20 +1,58 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { deriveScopes, generate, scopeSection, validateScopes } from "../derive.mjs";
+import { deriveScopes, scopeSection, validateScopes } from "../derive.mjs";
+import { syncPermissions } from "../identities.mjs";
+import { widgetScenario } from "../../update-operations/test/support/scenario.mjs";
+import { write, upstreamSwagger } from "../../update-operations/test/support/fixture.mjs";
 import { repositoryRoot } from "../../update-operations/lib/config.mjs";
 
 const read = relative => JSON.parse(readFileSync(new URL(relative, import.meta.url), "utf8"));
 const rulings = read("../../rulings/permission-rulings.json");
-const doc = read("../../../operation-permissions.json");
-const rules = doc.operations;
+const ids = read("../../../index.json").ids;
+const live = Object.entries(ids).flatMap(([plane, entries]) => Object.entries(entries).filter(([, entry]) => !entry.retired).map(([id]) => plane + "/" + id));
+const rules = Object.fromEntries(live.map(key => [key, read("../../../" + key + "/execution-identity.json").delegated_scopes]));
 const groups = key => rules[key].all_of.map(group => group.any_of);
 
 test("each live operation has exactly one reproducible permission entry", () => {
-  const ids = read("../../../index.json").ids;
-  const live = Object.entries(ids).flatMap(([plane, entries]) => Object.entries(entries).filter(([, entry]) => !entry.retired).map(([id]) => plane + "/" + id));
-  assert.deepEqual(Object.keys(rules), live);
-  assert.deepEqual(generate(repositoryRoot, rulings), doc);
+  assert.equal(syncPermissions(repositoryRoot, "check").operations, live.length);
+  for (const key of live) assert.ok(rules[key], key);
+});
+
+test("build repairs stale and missing scopes, preserves authority and leaves retired identities untouched", t => {
+  const version = upstreamSwagger();
+  version.swagger.paths["/workspaces/{workspaceId}/widgets"].get.description += "\n## Required Scope\nWidget.Read.All";
+  const fixture = widgetScenario({ versions: [version] });
+  t.after(fixture.remove);
+  const file = "fabric/228/execution-identity.json";
+  const retired = "fabric/229/execution-identity.json";
+  const original = fixture.json(file);
+  const untouched = fixture.text(retired);
+  assert.deepEqual(original.delegated_scopes, { kind: "required", all_of: [{ any_of: ["Widget.Read.All"] }] });
+  const index = fixture.json("index.json");
+  index.ids.fabric["229"].retired = { reason: "Retired fixture" };
+  write(fixture.root, "index.json", index);
+  for (const delegated_scopes of [undefined, { kind: "none" }]) {
+    write(fixture.root, file, { ...original, delegated_scopes });
+    assert.throws(() => syncPermissions(fixture.root, "check", {}), /fabric\/228 stale delegated scopes/u);
+    assert.deepEqual(syncPermissions(fixture.root, "build", {}), { operations: 1, required: 1 });
+    assert.deepEqual(fixture.json(file), original);
+    assert.equal(fixture.text(retired), untouched);
+    assert.equal(syncPermissions(fixture.root, "check", {}).operations, 1);
+  }
+});
+
+test("a mismatched identity or unused ruling stops the build before any write", t => {
+  const fixture = widgetScenario();
+  t.after(fixture.remove);
+  const first = "fabric/228/execution-identity.json";
+  const last = "fabric/229/execution-identity.json";
+  write(fixture.root, first, { ...fixture.json(first), delegated_scopes: { kind: "none" } });
+  const before = fixture.text(first);
+  assert.throws(() => syncPermissions(fixture.root, "build", { "fabric/999": {} }), /Unused permission ruling/u);
+  write(fixture.root, last, { ...fixture.json(last), operation: "Wrong" });
+  assert.throws(() => syncPermissions(fixture.root, "build", {}), /fabric\/229 execution identity mismatch/u);
+  assert.equal(fixture.text(first), before);
 });
 
 test("scope sections preserve conjunctions, alternatives and mixed forms", () => {

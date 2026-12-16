@@ -81,7 +81,9 @@ An operation Microsoft no longer publishes is not deleted. It becomes a retired 
 
 ## CLI operation bindings
 
-When a bound operation changes, review [CLI operation bindings](docs/formats/cli-operation-bindings.md) and update the corresponding entry in `cli-operation-bindings.json`. Check the role, both workspace variants where present, and each input against its operation contract. Coordinate changes to the set of supported roles or CLI inputs with MCP.
+When changing [CLI settings or Microsoft error mappings](docs/formats/cli-operation-bindings.md#request-and-response-mappings), review the owning contracts and run the binding check and its focused tests. Keep the [compiled CLI conventions](docs/formats/cli-operation-bindings.md#shared-cli-conventions) in sync with the MCP package.
+
+When a bound operation changes, review [CLI operation bindings](docs/formats/cli-operation-bindings.md) and update the corresponding entry in `cli/exchange/operations.yaml`. Check the role, both workspace variants where present, and each input against its operation contract. Coordinate changes to the set of supported roles or CLI inputs with MCP.
 
 When changing a scheduler contract, review the [Fabric job execution policy](docs/formats/fabric-job-execution.md). The CLI binding checks also validate the policy, its request fields, the two tracking reads and their shared status enum.
 

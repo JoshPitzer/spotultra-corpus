@@ -1,6 +1,7 @@
 import diagnostics from "../diagnostics.json" with { type: "json" };
 import { fill } from "../template.mjs";
 import path from "node:path";
+import { permissionFor } from "../../../permissions/derive.mjs";
 import { capabilityOf, writeCards } from "../cards/cards.mjs";
 import { evidenceBody } from "../cards/evidence.mjs";
 import { directoryDocument, directoryMembers, refreshDirectory } from "../directory/derive.mjs";
@@ -29,7 +30,9 @@ export function writeOperationFiles({ workspace, plane, id, step, contract, deri
   const folder = workspace.folder(plane.directory, id);
   writeContractFiles({ workspace, plane, id, contract, flags, written });
   const identityFile = path.join(folder, config.corpus.identity);
-  written.json(identityFile, identityDocument({ plane: plane.name, id, operation: contract.operation, derived: derivedIdentity, existing: readIfExists(identityFile), rules: config.identity }));
+  const identity = identityDocument({ plane: plane.name, id, operation: contract.operation, derived: derivedIdentity, existing: readIfExists(identityFile), rules: config.identity });
+  identity.delegated_scopes = permissionFor(plane.directory + "/" + id, step.after.operation, contract);
+  written.json(identityFile, identity);
   const capability = capabilityOf(folder, config.cards, written) ?? requested ?? newCapability(step, config);
   const evidence = evidenceBody({ specPath: step.specPath, id, plane: plane.name, upstream: step.provenance, rules: config.cards, idKey: config.authoring.operationKeys.id });
   return writeCards({ folder, contract, capability, flags, evidence, cards: config.corpus.cards, rules: config.cards, contractRules: config.contract, written });

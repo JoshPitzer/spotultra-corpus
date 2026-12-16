@@ -6,14 +6,10 @@ One page per file type in the corpus. Each page gives the file's purpose, locati
 | --- | --- |
 | [index.md](index.md) | `index.json` |
 | [routing-index.md](routing-index.md) | `routing-index.json` |
-| [power-bi-refresh-execution.md](power-bi-refresh-execution.md) | `power-bi-refresh-execution.json` |
-| [fabric-job-execution.md](fabric-job-execution.md) | `fabric-job-execution.json` |
-| [cli-operation-bindings.md](cli-operation-bindings.md) | `cli-operation-bindings.json` |
-| [operation-permissions.md](operation-permissions.md) | `operation-permissions.json` |
-| [lifecycle-policies.md](lifecycle-policies.md) | `lifecycle-policies.json` |
-| [operation-contract.md](operation-contract.md) | `{plane}/{id}/operation-contract/operation-contract.json` |
+| [cli-operation-bindings.md](cli-operation-bindings.md) | `cli/exchange/operations.yaml` |
+| [operation-contract.md](operation-contract.md) | `{plane}/{id}/operation-contract/operation-contract.json`, including [Fabric lifecycle tracking](lifecycle-policies.md), [Fabric job execution](fabric-job-execution.md) and [Power BI refresh execution](power-bi-refresh-execution.md) |
 | [value-directory.md](value-directory.md) | `{plane}/{id}/operation-contract/operation-contract-value-directory.json`, live operations only |
-| [execution-identity.md](execution-identity.md) | `{plane}/{id}/execution-identity.json` |
+| [execution-identity.md](execution-identity.md) | `{plane}/{id}/execution-identity.json`, including [delegated scopes](operation-permissions.md) for live operations |
 | [enums.md](enums.md) | `enum/{n}/enum.json`, `enum/{n}/mapping.json`, `enum/index-enum.md` |
 | [capability-gaps.md](capability-gaps.md) | `capability-gaps.json`, optional |
 | [cards.md](cards.md) | `{plane}/{id}/{what-it-does,when-to-use,use-cases,search-terms,evidence,disambiguation}.md` |

@@ -23,6 +23,7 @@ test("adds operations from upstream with every corpus file", (t) => {
   assert.equal(contract.path, "/v1/workspaces/{workspaceId}/widgets/{widgetId}");
   assert.equal(contract.execution_identity, "either");
   assert.deepEqual(contract.response.variants[0].members.map((member) => member.name), ["id", "displayName", "state"]);
+  assert.deepEqual(scenario.json("fabric/229/execution-identity.json").delegated_scopes, { kind: "unspecified" });
   const index = scenario.json("index.json");
   assert.equal(index.count, 2);
   assert.equal(index.ids.fabric["229"].path, SPEC);

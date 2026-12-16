@@ -1,10 +1,18 @@
 # Fabric job execution
 
-The root file `fabric-job-execution.json` declares how the CLI calls the generic Fabric item job scheduler. Its document name is `fabric-job-execution`. The [CLI bindings](cli-operation-bindings.md) identify the operations and supply their request slots.
+The [CLI bindings](cli-operation-bindings.md) select three live Fabric scheduler operations. Each operation contract declares its part of job execution under `job`. MCP uses the run operation’s existing lifecycle links to check which reads belong to it.
+
+| Contract | Role | Fields |
+| --- | --- | --- |
+| [Fabric 370](../../fabric/370/operation-contract/operation-contract.json) | `run` | `job_types` and `execution` map item types to scheduler inputs and encode parameters. |
+| [Fabric 367](../../fabric/367/operation-contract/operation-contract.json) | `list` | `start` names the timestamp used to identify a run. `unqualified_start_suffix` supplies UTC when the timestamp has no zone. |
+| [Fabric 368](../../fabric/368/operation-contract/operation-contract.json) | `detail` | `id` identifies a job instance. `failure_message` locates the service error message. |
+
+Both reads must expose compatible ID, timestamp, status and failure fields. The caller uses the same field mappings for list entries and individual instances.
 
 ## Running a job
 
-`job_types` maps each supported item type to a case-sensitive scheduler value and the encoding for each string argument. The `execution` object names the parameter map, value field and type field inside the execution object.
+`job_types` maps each supported item type to a case-sensitive scheduler value and the encoding for each string argument. Each job type must be among the [run operation’s declared choices](../../fabric/370/operation-contract/operation-contract-value-source.json). The `execution` object names the parameter map, value field and type field inside the execution object.
 
 | Item type | Job type | Example with a single argument |
 | --- | --- | --- |
@@ -15,12 +23,14 @@ A null `parameter_type` selects a plain value. Otherwise the handler wraps each 
 
 ## Tracking a job
 
-The `run_job` contract (`fabric/370`) links to the list (`fabric/367`) and the detail read (`fabric/368`). The list contract supplies the collection path. The polling read’s `completion` supplies the status field and its pending, successful and failed values. These groups must be disjoint and cover the status enum shared by both reads. The policy file does not repeat these groups.
+The `run_job` contract (`fabric/370`) links to the list (`fabric/367`) and the detail read (`fabric/368`). The list contract supplies the collection path. The polling read’s `completion` supplies the status field and its pending, successful and failed values. These groups must be disjoint and cover the status enum shared by both reads.
 
-The `instance` object identifies the job ID, start timestamp and failure message in both responses. Dots in the message path select nested fields. For timestamps without an explicit zone, `unqualified_start_suffix` supplies UTC. An explicit zone takes precedence.
+Dots in `failure_message` select nested fields. An explicit time zone takes precedence over the default UTC suffix.
 
 MCP owns dispatch, polling delays, exclusive job adoption and interruption recovery, including its clock tolerance. If a listed state is missing or unknown, the CLI reports uncertainty and avoids starting another exclusive job.
 
 ## Maintenance
 
-Edit the policy alongside the contracts and job type value source. Run `node tools/cli-bindings/cli.mjs`, `node --test tools/cli-bindings/test/` and the job tracking checks in [CONTRIBUTING.md](../../CONTRIBUTING.md). Older clients ignore this root file. Clients that read it require a compatible copy at CLI startup.
+Maintain `x-spotultra-job` on the corresponding operations in the [pinned item job specification](../../tools/sources/authoring/fabric-jobs/actions/item-jobs.json). The operation updater copies each annotation into the contract’s `job` field. Keep the existing job-type value source, status enum and lifecycle declarations in sync with the source.
+
+Run `node tools/cli-bindings/cli.mjs`, `node --test tools/cli-bindings/test/` and the job tracking checks in [CONTRIBUTING.md](../../CONTRIBUTING.md). Use the matching MCP reader and installed corpus together.

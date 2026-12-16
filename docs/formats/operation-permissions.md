@@ -1,6 +1,6 @@
 # Operation permissions
 
-`operation-permissions.json` contains one delegated scope declaration for every live operation, keyed by its plane and ID. The root document name is `operation-permissions`. The `operations` object excludes retired IDs.
+Each live operation carries one `delegated_scopes` declaration in its [execution identity](execution-identity.md) at `{plane}/{id}/execution-identity.json`. The generator and MCP skip retired operations.
 
 ## Meaning
 
@@ -30,9 +30,9 @@ A scope beginning with `{itemType}.` is a template. A group's `item_type_from` c
 
 ## Maintenance
 
-Run `node tools/permissions/cli.mjs build` followed by `node tools/permissions/cli.mjs check`. The generator reads the operation's pinned authoring spec and execution identity. It accepts known scope section formats and rejects ambiguous combinations. Reviewed exceptions in `tools/rulings/permission-rulings.json` include a reason and the SHA-256 of the normalized source section. If the section changes, review the rule before updating its digest. The public file contains only the resulting declarations.
+Run `node tools/permissions/cli.mjs build` followed by `node tools/permissions/cli.mjs check`. The generator reads the operation's pinned authoring spec and execution identity. It accepts known scope section formats and rejects ambiguous combinations. Reviewed exceptions in `tools/rulings/permission-rulings.json` include a reason and the SHA-256 of the normalized source section. If the section changes, review the rule before updating its digest. The generator updates only `delegated_scopes` and preserves the operation’s identity and authority statements.
 
-`node --test tools/permissions/test/` exercises the rules, including conflicting source descriptions and conditional requirements. The repository checks compare the published file with fresh generation.
+`node --test tools/permissions/test/` exercises the rules, including conflicting source descriptions and conditional requirements. The repository checks compare each live declaration with a fresh derivation.
 
 ## MCP behavior
 

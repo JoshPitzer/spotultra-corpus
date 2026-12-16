@@ -1,8 +1,5 @@
 import { createHash } from "node:crypto";
-import path from "node:path";
-import { loadConfig } from "../update-operations/lib/config.mjs";
-import { readJson } from "../update-operations/lib/files.mjs";
-import { findOperation } from "../update-operations/lib/spec/authoring.mjs";
+import rulings from "../rulings/permission-rulings.json" with { type: "json" };
 
 export function scopeSection(description = "") {
   const sections = description.split(/^[ \t]*#{1,6}[ \t]+/mu).slice(1);
@@ -76,28 +73,13 @@ export function validateScopes(entry, contract) {
   }
 }
 
-export function generate(root, rulings) {
-  const { corpus, authoring } = loadConfig();
-  const index = readJson(path.join(root, corpus.index));
-  const operations = {};
-  const specs = new Map();
-  const used = new Set();
-  for (const [plane, entries] of Object.entries(index.ids)) {
-    for (const [id, entry] of Object.entries(entries)) {
-      if (entry.retired) continue;
-      const key = plane + "/" + id;
-      const contract = readJson(path.join(root, key, corpus.contract));
-      if (!specs.has(entry.path)) specs.set(entry.path, readJson(path.join(root, entry.path)));
-      const found = findOperation(specs.get(entry.path), contract.plane, id, authoring.operationKeys);
-      if (!found || found.operation.operationId !== contract.operation || found.method.toUpperCase() !== contract.method) throw new Error(key + " source operation mismatch");
-      try {
-        const permission = deriveScopes(found.operation, contract, rulings[key]);
-        validateScopes(permission, contract);
-        operations[key] = permission;
-        if (rulings[key] && permission.kind === "required") used.add(key);
-      } catch (error) { throw new Error(key + " " + error.message); }
-    }
+export function permissionFor(key, operation, contract, rules = rulings) {
+  try {
+    const permission = deriveScopes(operation, contract, rules[key]);
+    validateScopes(permission, contract);
+    if (rules[key] && permission.kind !== "required") throw new Error("Unused permission ruling");
+    return permission;
+  } catch (error) {
+    throw new Error(key + " " + error.message);
   }
-  for (const key of Object.keys(rulings)) if (!used.has(key)) throw new Error("Unused permission ruling " + key);
-  return { document: "operation-permissions", operations };
 }

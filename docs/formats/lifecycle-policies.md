@@ -1,10 +1,14 @@
-# Shared long-running operation policy
+# Fabric long-running operations
 
-The root file `lifecycle-policies.json` declares how to track the operations whose 202 variant uses `fabric_core_lro`. The same declaration applies to an initial request, a resume by operation ID and CLI deployment recovery.
+An initiating operation declares `fabric_core_lro` in its 202 response lifecycle. MCP resolves this kind to two live GET contracts on the same host. Each declares its own `lifecycle_tracking` object. Both use the same UUID path parameter. Polling, resume by ID and CLI deployment recovery use this pair.
+
+- [Fabric 91](../../fabric/91/operation-contract/operation-contract.json) declares `role` as `status`. It owns the operation ID header, state path and state groups.
+- [Fabric 92](../../fabric/92/operation-contract/operation-contract.json) declares `role` as `result`. It owns the transient result statuses and result status aliases.
+
+Both roles declare `kind` as `fabric_core_lro`. The operation updater copies each declaration from `x-spotultra-lifecycle-tracking` on the corresponding GET in the [authoring spec](../../tools/sources/authoring/operations/actions/operation.json). Keep the shared rules on these reads. Each initiating operation owns only its response lifecycle and optional `result_status`.
 
 | Field | Meaning |
 | --- | --- |
-| `status_operation`, `result_operation` | Live GET contracts for the status and result reads. Both use the same UUID path parameter on the producer’s host. The contracts own the routes. |
 | `operation_id_header` | The response header containing the tracking ID. MCP also checks the Location header when supplied and sends the poll to the original service origin. |
 | `state_path` | Required member of the status response. Its enum supplies the state vocabulary. |
 | `pending_values`, `succeeded_values`, `failed_values` | Disjoint groups covering the declared states. An unrecognized response cannot establish success. |
@@ -15,4 +19,4 @@ The status contract is `fabric/91`, whose `status` member uses enum 150. The res
 
 The corpus retains the state grouping, transient result responses and result mapping previously shipped in the executor. See the evidence for [Get Operation State](../../fabric/91/evidence.md) and [Get Operation Result](../../fabric/92/evidence.md). The executor controls waiting, cancellation, retry scheduling and trusted origins.
 
-Run `node tools/job-tracking/cli.mjs check` after editing the policy, either read contract, the status enum or a producer. The check verifies the references, state groups and result mappings. Update the installed corpus and restart the client to load a changed policy.
+Run `node tools/job-tracking/cli.mjs check` after editing either read, the status enum or a producer. The check requires one live owner per role, compares both contracts to their source annotations and verifies the state groups and result mappings. MCP validates the pair at catalog load and includes both contract digests in the lifecycle digest used by plans.

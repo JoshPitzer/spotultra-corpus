@@ -41,17 +41,14 @@ To start using SpotUltra, go to [Try SpotUltra](https://www.spotultra.com/try-no
 ```
 index.json               every operation ID by plane, with its source specification, and the retired ones
 routing-index.json       HTTP method and path → operation
-cli-operation-bindings.json  API operations and input mappings for the CLI server
-fabric-job-execution.json  Fabric job types, parameter encoding and job instance fields
-power-bi-refresh-execution.json  Power BI refresh requests, history and matching rules
-operation-permissions.json  delegated scope requirements for live operations (derived)
 value-source-rules.json  rules applied to every input's value source (derived)
 capability-gaps.json     capabilities Microsoft offers no API for, and the nearest operations
 enum/                    the enums the contracts use, and where each is used
 fabric/ power-bi/ onelake/ microsoft-graph/
   {id}/                  one folder per operation: contract, value directory, value sources,
-                         execution identity and the six written cards
+                         execution identity with delegated scopes, and the six written cards
 cli/                     the SpotUltra CLI's shipped guides, help, templates, rules and defaults
+  exchange/operations.yaml  CLI roles, operation IDs and request slot mappings
 tools/                   maintenance tooling (never installed)
 docs/                    format and process documentation (never installed)
 ```

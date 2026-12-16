@@ -25,11 +25,6 @@ describe("file-set check", () => {
     assert.deepEqual(failures, []);
   });
 
-  it("reports a missing shared lifecycle policy", () => {
-    const failures = checkFixture("file-set", (root) => removePath(root, "lifecycle-policies.json"));
-    assert.deepEqual(codesOf(failures), ["content_missing"]);
-  });
-
   it("reports a missing operation file", () => {
     const failures = checkFixture("file-set", (root) => removePath(root, "fabric/1/evidence.md"));
     assert.deepEqual(failures, [{ code: "operation_file_missing", file: "fabric/1/evidence.md", message: "expected file is missing" }]);

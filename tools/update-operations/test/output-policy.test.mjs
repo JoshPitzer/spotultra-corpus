@@ -17,7 +17,7 @@ function isolatedCli(t) {
   const tool = path.join(tools, "update-operations");
   mkdirSync(tool, { recursive: true });
   for (const file of ["config.json", "update.mjs", "lib"]) cpSync(path.join(repositoryRoot, "tools/update-operations", file), path.join(tool, file), { recursive: true });
-  for (const folder of ["shared", "upstream-refresh"]) symlinkSync(path.join(repositoryRoot, "tools", folder), path.join(tools, folder), "dir");
+  for (const folder of ["permissions", "shared", "upstream-refresh"]) symlinkSync(path.join(repositoryRoot, "tools", folder), path.join(tools, folder), "dir");
   const change = (file, apply) => {
     const json = JSON.parse(readFileSync(path.join(tool, file), "utf8"));
     apply(json);
