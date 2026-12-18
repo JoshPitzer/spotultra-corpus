@@ -35,6 +35,16 @@ Interface: `PATCH https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/a
 Request body (`UpdateAppBackendRequest`): `displayName` (optional, string) — same naming constraints as create; `description` (optional, string, max 256 characters).
 Example: a request body setting both optional strings `displayName` and `description` returns 200 with the updated item's `displayName`, `description`, the always-present `type` (string item type), and its `workspaceId` and `id` (both uuids).
 
+## Service behaviour
+
+The upstream spec marks both `displayName` and `description` optional and states no rule that a
+request must send either. On 2026-12-17 (UTC), in a development tenant, this operation was sent
+with the workspace and AppBackend IDs and an empty body. It answered 400 with error code
+`InvalidInput`, the message `The request has an invalid input`, and the detail `InvalidParameter`:
+`UpdateArtifactRequest should have at least one valid field to update`. The spec copy therefore
+gives `appBackend.UpdateAppBackendRequest` `minProperties: 1`, and the contract's body root carries
+`min_properties: 1`: a request must send at least one of `displayName` and `description`.
+
 ## Upstream change
 
 The spec copy was brought to `appBackend/swagger.json` paths["/workspaces/{workspaceId}/appBackends/{appBackendId}"].patch in https://github.com/microsoft/fabric-rest-api-specs.git at commit `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10 by tools/update-operations.

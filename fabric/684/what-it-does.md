@@ -34,5 +34,5 @@ service principal or managed identities are supported.
 ## Limitations
 
 This reflects only the published state; changes made in staging are invisible here until
-published. The service enforces a rate limit; when exceeded, it returns HTTP 429 with a
+published. The data agent must have been published at least once (Fabric 703): for one that never was, the service answers 404 `DataAgentNotPublished` ("The data agent has not been published yet"). The service enforces a rate limit; when exceeded, it returns HTTP 429 with a
 `Retry-After` header.

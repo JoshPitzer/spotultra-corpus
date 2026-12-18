@@ -27,6 +27,15 @@ Pinned commit `6bc50a0b1502fce598bb0257fc077be07c7e2279` of
 "> [!NOTE] > Data Agent configuration management is currently in Preview ([learn
 more](/fabric/fundamentals/preview))."
 
+## Observed service behavior
+
+The spec describes the published state but not an agent that has none. On 2026-12-18 (UTC), in the
+test tenant, this operation was sent to read the published settings of a data agent just created by Fabric 184 and
+never published. It answered 404 with error code `DataAgentNotPublished` and the message `The data
+agent has not been published yet`. A data agent must be published (Fabric 703) before this
+operation can succeed. The contract cannot express a requirement on the agent's state, so the card
+states it.
+
 ## Application-owned decisions
 
 `x-spotultra-operation` is

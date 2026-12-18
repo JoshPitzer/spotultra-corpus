@@ -1,6 +1,6 @@
 import { codeUnitCompare } from "../order.mjs";
 import { deref, schemaType } from "../spec/schema.mjs";
-import { parameterMember, topMembers } from "./members.mjs";
+import { objectConstraints, parameterMember, topMembers } from "./members.mjs";
 
 function rootOf(context, schema) {
   const resolved = deref(context.definitions, schema);
@@ -42,6 +42,7 @@ function bodyOf(context, operation) {
     body.media_type = plainText.mediaType;
   }
   if (body.root.type === "object") {
+    Object.assign(body.root, objectConstraints(context, parameter.schema));
     const { members, discriminators, wrappers } = topMembers(context, parameter.schema, "request");
     body.members = members;
     if (discriminators.length) body.discriminators = discriminators.map((entry) => discriminatorEntry(entry, context.rules.vocabulary.requestOwnership));

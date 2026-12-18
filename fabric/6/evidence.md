@@ -38,6 +38,13 @@ Response (`UpdateCapacityTenantSettingOverrideResponse`) contains `overrides`, a
 429 response returns a `Retry-After` header indicating how long to wait before retrying.
 Common error: Forbidden — the caller doesn't have permissions to call the API.
 
+## Value source
+
+This operation creates a capacity override when none exists. The value-source layer took
+`tenantSettingName` from the overrides already set on the capacity (Fabric 4), so the first
+override of a setting could not be named. The ruling `M-CAPACITY-SETTING-OVERRIDE` takes it from
+the tenant settings list (Fabric 98), found with the same defect in Fabric 143 on 2026-12-17 (UTC).
+
 ## Upstream change
 
 The spec copy was brought to `admin/swagger.json` paths["/capacities/{capacityId}/delegatedTenantSettingOverrides/{tenantSettingName}/update"].post in https://github.com/microsoft/fabric-rest-api-specs.git at commit `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10 by tools/update-operations.

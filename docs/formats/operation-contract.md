@@ -30,7 +30,7 @@ Location: `{plane}/{id}/operation-contract/operation-contract.json`, one per ope
 | `header_parameters` | object | 75 | `{members: [request member]}`. |
 | `body` | object | 468 | The request body; see below. |
 | `response` | object | always | `{variants: [response variant]}`. |
-| `concurrency` | object | 4 | ETag handling: `kind` (`etag`), `read` (the operation that supplies the ETag: `plane`, `spotultra_id`, `bindings[{from, to}]`, `etag{source, name}`) and `apply` (`location` `header`, `name` `If-Match`). |
+| `concurrency` | object | 3 | ETag handling: `kind` (`etag`), `read` (the operation that supplies the ETag: `plane`, `spotultra_id`, `bindings[{from, to}]`, `etag{source, name}`) and `apply` (`location` `header`, `name` `If-Match`). |
 
 Top-level keys always appear in this order: `document`, `plane`, `spotultra_id`, `operation`, `method`, `path`, `host`, `execution_identity`, `selector`, `diagnostics`, `effect`, `transport`, `lifecycle_tracking`, `refresh`, `job`, `workspace`, `shortcut`, `path_parameters`, `query_parameters`, `header_parameters`, `body`, `response`, `concurrency`.
 
@@ -74,10 +74,11 @@ Used in the three parameter sections, in `body.members`, and nested under `items
 | `required` | boolean | Whether the member must be sent. Every path parameter is required. |
 | `format` | string | `uuid`, `date`, `date-time`, `date-time-rfc7231`, `uri`, `byte`, `int32`, `int64`, `double` or `string`. |
 | `enum_ref` | integer | The enum (`enum/{n}/enum.json`) that lists its values. |
-| `fixed_value` | string | The only value; the caller does not choose it. 158 members: 142 OneLake query and header parameters (`x-ms-version`, `comp`, `restype` …), the `resource` query parameter of the 12 Fabric Playbook section operations (`fabric/888` and `fabric/917` to `927`), the `$select` query parameter of the 3 Graph lists, and `$expand` (`notes`) of `power-bi/235`, without which Power BI leaves out a goal value's notes and the notes list reads as empty. |
+| `fixed_value` | string | The only value; the caller does not choose it. 159 members: 142 OneLake query and header parameters (`x-ms-version`, `comp`, `restype` …), the `resource` query parameter of the 12 Fabric Playbook section operations (`fabric/888` and `fabric/917` to `927`), the `$select` query parameter of the 3 Graph lists, `$expand` (`notes`) of `power-bi/235`, without which Power BI leaves out a goal value's notes and the notes list reads as empty, and `accessLevel` (`Create`) of `power-bi/199`, which the service refuses as `View` when it is left out. |
 | `items` | object | For arrays: the element, with `type`, `format`, `enum_ref`, `members`, `items`, `min_length`. |
 | `members` | array | Nested members of an object (10 occurrences; usually flattened instead). |
 | `minimum`, `maximum`, `max_length`, `min_items`, `max_items`, `pattern` | number or string | Constraints. |
+| `min_properties` | integer | On an array's `items` object: the least number of members each element must hold, from the spec's `minProperties`; requests only. Today: `fabric/309` `items[]` and `itemsWithFileSelection[]` (an item is named by `objectId` or `logicalId`). The generator refuses `minProperties` on a request object whose members are flattened, since the contract has no place to carry it. |
 | `deprecated` | object | `{reason, replacements?}`, as on a response member: a member that Microsoft documents as deprecated, at any depth (a body member, a member of an array's elements or of a nested object), never on a `discriminated_scalar` or `dynamic_scalar` member. `reason` says what Microsoft says, in a sentence of at most 200 characters; `replacements` (at most 4, `{plane, spotultra_id}`) names the operation that makes the change instead, only where Microsoft names one. Spotultra MCP names the deprecated members a request sends. 18 body members in 6 operations: on `power-bi/30` the `users` and `subscriptions` its body shares with the admin reads (9; Microsoft documents them as empty or to be removed from the response, and says only the name, description, `defaultDatasetStorageFormat` and Log Analytics workspace can be updated; no replacement); the `name` and `connectionString` of data sources on `power-bi/91` and `161` (`datasources[]`) and `power-bi/99` and `171` (`updateDetails[].datasourceSelector`) (8; no replacement named); and the dictionary form of `sparkProperties` on `fabric/269` (1; `fabric/267`). It is a hand-made contract detail, which `tools/update-operations` keeps on refresh. |
 | `recursive` | boolean | The member's type refers to itself. |
 | `sensitivity` | object | `{kind: "credential", when: "always" \| "uri_has_userinfo_or_query"}`: the value is a secret. |
@@ -88,7 +89,7 @@ Used in the three parameter sections, in `body.members`, and nested under `items
 | Key | Type | Meaning |
 | --- | --- | --- |
 | `required` | boolean | Whether a body must be sent (452 true, 18 false). |
-| `root` | object | The body's root type: `object` 455, `binary` 5, `string` 6, `array` 2, with `format` and `items` where needed. |
+| `root` | object | The body's root type: `object` 455, `binary` 5, `string` 6, `array` 2, with `format` and `items` where needed. An object root may carry `min_properties`, from the spec's `minProperties`: the least number of top-level members a sent body must hold (58: 56 Fabric item updates whose request takes `displayName` and `description`, only `description`, or those with one settings object, since Fabric refuses an item update with none (seen on `fabric/151`, `194` and `275`; each evidence says which), and `fabric/794` and `fabric/885`, whose spec states it). |
 | `additional_properties_allowed` | boolean | Always `false`. |
 | `members` | array | Request members of an object body (455). |
 | `discriminators` | array | Branches selected by a member value: `path`, `ownership` (`person_owned` 96, `derived` 9), `derived_value` (for `derived`: `ById` or `json`), `scope` (for a discriminator inside a branch: `{path, values}`, the enclosing discriminator, listed earlier, and the values whose branch holds this one), `branches[{value, members, required}]`. |

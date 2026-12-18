@@ -32,4 +32,4 @@ Scoped to one share in one workspace. The caller needs write permission on the s
 
 ## Limitations
 
-This is a Beta release for evaluation and development only: callers must pass `beta=true`, the API may change, and it is not recommended for production use. The Share item is in Preview. A 429 response carries a `Retry-After` header. Errors: `ShareAssetNotFound` (an item is not an asset of the share), `InvalidItemReference` (a malformed reference) and `ItemNotFound` (no such share).
+This is a Beta release for evaluation and development only: callers must pass `beta=true`, the API may change, and it is not recommended for production use. The Share item is in Preview. A 429 response carries a `Retry-After` header. A call cannot remove a share's last asset: when the removal would leave the share with no assets, the service refuses with 400 `ShareValidationErrorCode` ("A share must currently retain at least one asset."), whether or not the share has recipients. To remove the last asset, delete the share (Fabric 743). Errors: `ShareAssetNotFound` (an item is not an asset of the share), `InvalidItemReference` (a malformed reference) and `ItemNotFound` (no such share).

@@ -58,3 +58,10 @@ roots, about multipart bodies, about streamed uploads or about binary responses.
 4648 Base64 within the 104,857,600-byte decoded bound; raw text, the URL-safe alphabet, missing
 padding, inserted whitespace, implicit UTF-8 conversion, guessed bytes, and content above the
 bound are all refused.
+
+## Value source
+
+The path's `libraryName` is the file name of the library this operation uploads. The value-source
+layer took it from the environment's staged libraries (Fabric 262), so only a library already
+uploaded could be named. The ruling `M-ENVIRONMENT-LIBRARY-NEW` makes it a new name the caller
+chooses, found with the same defect in Fabric 143 on 2026-12-17 (UTC).

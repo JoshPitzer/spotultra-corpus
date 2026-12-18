@@ -33,6 +33,17 @@ Responses: `201 Created` returns the created `Item`; `202 Accepted` means "item 
 Request body: `displayName` (required), `type` (required), `description`, `folderId`, `definition`, `creationPayload`, `sensitivityLabelSettings`.
 Default error codes include: "InvalidItemType", "ItemDisplayNameAlreadyInUse", "CorruptedPayload", "FolderNotFound", "WorkspaceItemsLimitExceeded".
 
+## Service behaviour
+
+The pinned spec copy and the contract give `type` the item types of enum 238, which include
+`AnomalyDetector`. On 2026-12-17 (UTC), in a development tenant, this operation was sent with
+`type` `AnomalyDetector` and a generated display name. It answered 400 with `errorCode`
+`ADPublicApiOperationDisabled` and the message `AD_ART-0007: This Anomaly Detection public API
+operation is no longer available.` The Anomaly Detector spec copy
+(`tools/sources/authoring/anomaly-detectors/actions/anomaly-detector.json`) lists the same error
+code for its own create, and Fabric 116 records the item type as deprecated with no replacement.
+Enum 238 keeps the value, because other operations that use it describe items that already exist.
+
 ## Upstream change
 
 The spec copy was brought to `platform/swagger.json` paths["/workspaces/{workspaceId}/items"].post in https://github.com/microsoft/fabric-rest-api-specs.git at commit `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10 by tools/update-operations.

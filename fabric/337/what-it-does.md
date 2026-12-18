@@ -32,4 +32,4 @@ This is a write: it creates new tenant state (a new item) within the target work
 
 ## Limitations
 
-The workspace must be on a supported Fabric capacity for creation to succeed. The operation supports long-running operations. If the service rate limit is exceeded, it returns a 429 response with a `Retry-After` header.
+The workspace must be on a supported Fabric capacity for creation to succeed. The operation supports long-running operations. A GraphQuerySet created without a definition has no content, and the service refuses to update its name or description (Fabric 340) until it is given a definition (Fabric 342). If the service rate limit is exceeded, it returns a 429 response with a `Retry-After` header.
