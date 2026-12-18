@@ -32,4 +32,4 @@ Scoped to one share in one workspace. The caller needs read and write permission
 
 ## Limitations
 
-The Share item is in Preview. Errors include `CorruptedPayload`, `ShareAssetNotFound`, `InvalidShareRecipient`, `InvalidExpirationDateTime` (an expiration date and time must be a future UTC value) and `ItemNotFound`. No throttling limit is stated.
+The Share item is in Preview. The definition must include at least one share policy, such as a `ShareExpiration` with a future UTC `expirationDateTime`; without one the update fails with `VALIDATION_ERROR` ("A share must have at least one policy."), reported by the long-running operation. A share can have no policy (Fabric 911 can remove the last one), and Fabric 845 then exports a definition with an empty `sharePolicies`, so that definition cannot be written back unchanged. Other errors include `CorruptedPayload`, `ShareAssetNotFound`, `InvalidShareRecipient`, `InvalidExpirationDateTime` (an expiration date and time must be a future UTC value) and `ItemNotFound`. No throttling limit is stated.
