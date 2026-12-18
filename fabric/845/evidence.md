@@ -22,10 +22,9 @@ The spec lists `ShareDefinitionNotAvailable` without saying when a share has a d
 2026-12-18 (UTC), in the test tenant, this operation was sent a share just created by Fabric 844 with
 no definition, so with no assets and no recipients. It answered 400 with error code `VALIDATION_ERROR`
 and the message `A share must have at least one asset and one recipient before its definition can be
-exported.` A share's definition can be exported
-only after it has at least one asset and one recipient. Microsoft Learn's IQ Sharing overview
-(https://learn.microsoft.com/fabric/onelake/iq-share/onelake-share-overview) states that IQ Sharing
-supports only sharing with other tenants, so a recipient is an identity in another tenant. The
+exported.` The same day, after a lakehouse asset (Fabric 905) and a user recipient in the same
+tenant (Fabric 908) were added to a share, this operation answered 200 with a definition listing both.
+A share's definition can be exported only after it has at least one asset and one recipient. The
 contract cannot express a requirement on the share's state, so the card states it.
 
 ## Upstream source
