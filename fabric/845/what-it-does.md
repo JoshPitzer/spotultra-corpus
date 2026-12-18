@@ -32,4 +32,4 @@ Scoped to one share in one workspace. The caller needs read and write permission
 
 ## Limitations
 
-The Share item is in Preview. For a share protected by an encrypted sensitivity label, the caller needs usage rights to remove the label, as configured in Microsoft Purview. Errors include `ShareDefinitionNotAvailable` (the share has no exportable content), `OperationNotSupportedForItem` and `ItemNotFound`. No throttling limit is stated.
+The Share item is in Preview. For a share protected by an encrypted sensitivity label, the caller needs usage rights to remove the label, as configured in Microsoft Purview. The definition can be exported only once the share has at least one asset (Fabric 905) and at least one recipient (Fabric 908); before that the service refuses with 400 `VALIDATION_ERROR` ("A share must have at least one asset and one recipient before its definition can be exported."). A recipient must be an identity in another tenant: IQ Sharing supports cross-tenant sharing only. Other errors include `ShareDefinitionNotAvailable`, `OperationNotSupportedForItem` and `ItemNotFound`. No throttling limit is stated.
