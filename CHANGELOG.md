@@ -9,6 +9,19 @@ Each entry is headed by its date (`## YYYY-MM-DD`), opens with one or two senten
 
 Changes outside the corpus content (tools, docs, repository files) are mentioned in the opening sentences only when they matter to someone reading the corpus.
 
+## 2026-12-18
+
+Updated 162 files in 79 operation folders, enum 177's mapping and `index.json`, from a live test of every in-scope operation. Request contracts now carry `minProperties`, and contracts, value sources and cards are corrected where the service refused what the spec allows.
+
+- **Shape changes**
+  - Request contracts can carry `min_properties`: on an object body root (58 operations: 56 Fabric item updates, which Fabric refuses with no field, and `fabric/794` and `fabric/885`) and on an array's `items` object (`fabric/309`). The MCP loads contracts against a closed grammar, so update the MCP to a build that reads `min_properties` before updating the corpus.
+- **Value changes**
+  - `fabric/48`, `49`, `50` and `56` require their workspace ID lists, with at least one entry.
+  - `fabric/497` no longer declares ETag concurrency, since `fabric/496` returns no ETag.
+  - `power-bi/199` takes its own request body, with `accessLevel` fixed to `Create` and `datasetId` required. Enum 177 no longer maps it.
+  - The value sources of `fabric/6`, `143` and `261` take new names instead of existing records. `fabric/291` takes only custom-endpoint destinations. `fabric/344` has a value source and its card states the refused AnomalyDetector type.
+  - Cards and evidence state service refusals the spec leaves out: an empty Graph QuerySet cannot be updated (`fabric/337`, `340`); a cross-workspace tile clone needs `targetReportId` (`power-bi/88`, `147`); a share needs an asset, a recipient and a policy, its recipients need read access to every asset, and its last asset is removed only by deleting the share (`fabric/845`, `846`, `906`, `908`); and published data agent reads need a published agent (`fabric/684`, `689`).
+
 ## 2026-12-16
 
 Updated eight files across four operations and three enum reference files. The corpus now publishes the three cross-plane list relationships with their owning operations and removes the standalone `in-kind-lists.json` file.
