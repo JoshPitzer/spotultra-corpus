@@ -30,7 +30,7 @@ Location: `{plane}/{id}/operation-contract/operation-contract.json`, one per ope
 | `header_parameters` | object | 75 | `{members: [request member]}`. |
 | `body` | object | 468 | The request body; see below. |
 | `response` | object | always | `{variants: [response variant]}`. |
-| `concurrency` | object | 4 | ETag handling: `kind` (`etag`), `read` (the operation that supplies the ETag: `plane`, `spotultra_id`, `bindings[{from, to}]`, `etag{source, name}`) and `apply` (`location` `header`, `name` `If-Match`). |
+| `concurrency` | object | 3 | ETag handling: `kind` (`etag`), `read` (the operation that supplies the ETag: `plane`, `spotultra_id`, `bindings[{from, to}]`, `etag{source, name}`) and `apply` (`location` `header`, `name` `If-Match`). |
 
 Top-level keys always appear in this order: `document`, `plane`, `spotultra_id`, `operation`, `method`, `path`, `host`, `execution_identity`, `selector`, `diagnostics`, `effect`, `transport`, `lifecycle_tracking`, `refresh`, `job`, `workspace`, `shortcut`, `path_parameters`, `query_parameters`, `header_parameters`, `body`, `response`, `concurrency`.
 
@@ -74,7 +74,7 @@ Used in the three parameter sections, in `body.members`, and nested under `items
 | `required` | boolean | Whether the member must be sent. Every path parameter is required. |
 | `format` | string | `uuid`, `date`, `date-time`, `date-time-rfc7231`, `uri`, `byte`, `int32`, `int64`, `double` or `string`. |
 | `enum_ref` | integer | The enum (`enum/{n}/enum.json`) that lists its values. |
-| `fixed_value` | string | The only value; the caller does not choose it. 158 members: 142 OneLake query and header parameters (`x-ms-version`, `comp`, `restype` …), the `resource` query parameter of the 12 Fabric Playbook section operations (`fabric/888` and `fabric/917` to `927`), the `$select` query parameter of the 3 Graph lists, and `$expand` (`notes`) of `power-bi/235`, without which Power BI leaves out a goal value's notes and the notes list reads as empty. |
+| `fixed_value` | string | The only value; the caller does not choose it. 159 members: 142 OneLake query and header parameters (`x-ms-version`, `comp`, `restype` …), the `resource` query parameter of the 12 Fabric Playbook section operations (`fabric/888` and `fabric/917` to `927`), the `$select` query parameter of the 3 Graph lists, `$expand` (`notes`) of `power-bi/235`, without which Power BI leaves out a goal value's notes and the notes list reads as empty, and `accessLevel` (`Create`) of `power-bi/199`, which the service refuses as `View` when it is left out. |
 | `items` | object | For arrays: the element, with `type`, `format`, `enum_ref`, `members`, `items`, `min_length`. |
 | `members` | array | Nested members of an object (10 occurrences; usually flattened instead). |
 | `minimum`, `maximum`, `max_length`, `min_items`, `max_items`, `pattern` | number or string | Constraints. |

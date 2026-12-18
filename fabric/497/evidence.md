@@ -33,3 +33,12 @@ document: evidence
 - Interface: `PUT https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/networking/communicationPolicy`
 - Request Body: `inbound` (InboundRules) and `outbound` (OutboundRules), each carrying a `publicAccessRules.defaultAction` of `Allow` or `Deny`.
 - Response: 200 OK with an `ETag` response header, no response body.
+
+## Service behaviour
+
+The spec copy makes `If-Match` optional for this operation and says the Get Network
+Communication Policy response (Fabric 496) carries an `ETag` header. On 2026-12-17 (UTC), in a
+development tenant, Fabric 496 was called for a workspace whose inbound and outbound default
+actions were both `Allow`. It answered 200 with the policy and no `ETag` header. A contract that
+requires an ETag from Fabric 496 before this write could therefore never send it, so the contract
+declares no `concurrency`, like Fabric 499, 501 and 503, and the PUT is sent without `If-Match`.

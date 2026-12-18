@@ -178,7 +178,7 @@
 | 174 | Datasource Access Right 01 | string | false | 3 | 1 | 1 | active |
 | 175 | Status 18 | string | false | 4 | 2 | 2 | active |
 | 176 | Report User Access Right 01 | string | false | 6 | 34 | 37 | active |
-| 177 | Access Level 01 | string | true | 3 | 5 | 5 | active |
+| 177 | Access Level 01 | string | true | 3 | 4 | 4 | active |
 | 178 | Position Conflict Action 01 | string | true | 2 | 2 | 2 | active |
 | 179 | Dataflow User Access Right 01 | string | false | 5 | 7 | 7 | active |
 | 180 | Status 19 | string | false | 4 | 1 | 1 | active |

@@ -3627,6 +3627,31 @@
       "member": "body:reference.identifiers.itemId",
       "kind": "person",
       "reason": "One body member serves several reference kinds with different meanings (the Playbook spec copy): for a Report, SemanticModel, DataAgent or Ontology reference it is a Fabric item id ('The item ID.', playbook.FabricItemIdentifiers); for a Mail reference it is 'The opaque, case-sensitive Microsoft Graph message ID.' (playbook.MailIdentifiers); for a File reference it is 'The Microsoft Graph drive item ID.' (playbook.FileIdentifiers). A single source would point Mail and File references at the Fabric items list (fabric/343), which never holds those ids, and the derivation cannot give one member a source per itemType. The person states the id of the item the reference names, in the form its itemType takes."
+    },
+    {
+      "id": "M-AIRFLOW-FILE-NEW",
+      "operation": "fabric/143",
+      "member": "path_parameters:filePath",
+      "kind": "person",
+      "reason": "This operation creates or updates the Apache Airflow job file at this path (fabric/143 what-it-does.md), so the path is a new name the person chooses; the job's file list (fabric/144) holds only files already uploaded and is empty for a new job."
+    },
+    {
+      "id": "M-ENVIRONMENT-LIBRARY-NEW",
+      "operation": "fabric/261",
+      "member": "path_parameters:libraryName",
+      "kind": "person",
+      "reason": "This operation uploads a new custom library and the library's file name, with its extension, is given in the path (fabric/261 what-it-does.md), so the name is the person's choice rather than a library already in the staging list (fabric/262)."
+    },
+    {
+      "id": "M-CAPACITY-SETTING-OVERRIDE",
+      "operation": "fabric/6",
+      "member": "path_parameters:tenantSettingName",
+      "kind": "identity",
+      "collection_list": "api.fabric.microsoft.com|/v1/admin/tenantsettings",
+      "source": {
+        "identity": "settingName"
+      },
+      "reason": "The operation sets a capacity override of a tenant setting and creates the override when none exists (fabric/6 what-it-does.md), so the setting is any tenant setting from the tenant settings list (fabric/98), whose records carry settingName and delegateToCapacity, not only a setting already overridden on the capacity (fabric/4)."
     }
   ],
   "choices": [
@@ -7199,6 +7224,19 @@
       "correction": "Omit definition.format. Supply definition.parts with an InlineBase64 RDL part whose path is the display name followed by .rdl.",
       "evidence": "fabric/677 evidence.md, Operation-scoped format refusal: the explicit format returned InvalidDefinitionFormat, while the otherwise identical valid static RDL create succeeded with the format omitted.",
       "reason": "The create contract keeps the published optional format enum, but the service refuses its sole literal on this operation. A one-factor control holding workspace, display name, part path and valid RDL bytes fixed succeeded after omitting only format. Block this observed value locally without changing enum 309, advertising another string or inferring update 679 behavior."
+    },
+    {
+      "id": "SR-FABRIC-344-ANOMALY-DETECTOR",
+      "operation": "fabric/344",
+      "member": "body:type",
+      "values": [
+        "AnomalyDetector"
+      ],
+      "http_status": 400,
+      "error_code": "ADPublicApiOperationDisabled",
+      "correction": "Choose another item type. Fabric no longer creates Anomaly Detector items through the public API, and there is no replacement operation.",
+      "evidence": "fabric/344 evidence.md, Service behaviour: on 2026-12-17 (UTC) this operation was sent with type AnomalyDetector and a generated display name, and answered 400 with errorCode ADPublicApiOperationDisabled and the message \"AD_ART-0007: This Anomaly Detection public API operation is no longer available.\" The Anomaly Detector spec copy (tools/sources/authoring/anomaly-detectors/actions/anomaly-detector.json) lists the same error code for its own create, and fabric/116 records the item type as deprecated with no replacement.",
+      "reason": "Enum 238 is shared with fabric/32, fabric/86, fabric/87 and fabric/88, where AnomalyDetector remains a type existing items can carry, so the enum keeps the value. Only creating it through this operation was observed to be refused; other item types are not changed."
     }
   ],
   "list_names": [

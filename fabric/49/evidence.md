@@ -34,3 +34,11 @@ Interface: `POST https://api.fabric.microsoft.com/v1/admin/domains/{domainId}/as
 URI parameter: `domainId` (path, required, string uuid) — the domain ID.
 Request body: `capacitiesIds` — string[] (uuid) — the capacity IDs.
 Responses: 202 Accepted — operation is in progress, with `Location`, `Retry-After`, and `x-ms-operation-id` headers. 429 Too Many Requests — the service rate limit was exceeded, with a `Retry-After` header. Other status codes — common error code UnknownError.
+
+## Service behaviour
+
+The upstream spec lists `capacitiesIds` as the request's only member but does not mark it
+required. Its sibling Fabric 48, whose only member `workspacesIds` was likewise optional, answered
+400 `InvalidInput` on 2026-12-17 (UTC) when sent without it. A request without capacity IDs names
+no workspaces to assign, so the spec copy and the contract require `capacitiesIds` with at least
+one ID. This operation itself was not sent without it.

@@ -93,7 +93,7 @@
             "in": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/GenerateTokenRequest"
+              "$ref": "#/definitions/GenerateTokenForCreateRequest"
             }
           }
         ],
@@ -166,6 +166,62 @@
           "description": "The maximum lifetime of the token in minutes, starting from the time it was generated. Can be used to shorten the expiration time of a token, but not to extend it. The value must be a positive integer. Zero (0) is equivalent to null and will be ignored, resulting in the default expiration time."
         }
       }
+    },
+    "GenerateTokenForCreateRequest": {
+      "description": "Power BI Generate Token Request for report creation (SpotUltra: the GenerateTokenRequest of Reports_GenerateTokenForCreateInGroup, with accessLevel fixed to Create and datasetId required).",
+      "properties": {
+        "accessLevel": {
+          "type": "string",
+          "description": "The required access level for embed token generation",
+          "enum": [
+            "View",
+            "Edit",
+            "Create"
+          ],
+          "x-ms-enum": {
+            "name": "TokenAccessLevel",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "View",
+                "description": "Indicates that the generated embed token grants view-only permission"
+              },
+              {
+                "value": "Edit",
+                "description": "Indicates that the generated embed token grants view and edit permissions. Only applies when you generate an embed token for report embedding."
+              },
+              {
+                "value": "Create",
+                "description": "Indicates that the generated embed token grants create permission. Only applies when you generate an embed token for report creation."
+              }
+            ]
+          },
+          "x-spotultra-fixed-value": "Create"
+        },
+        "datasetId": {
+          "type": "string",
+          "description": "The dataset ID used for report creation. Only applies when you generate an embed token for report creation."
+        },
+        "allowSaveAs": {
+          "type": "boolean",
+          "description": "Whether an embedded report can be saved as a new report. The default value is `false`. Only applies when you generate an embed token for report embedding."
+        },
+        "identities": {
+          "type": "array",
+          "description": "A list of identities to use for row-level security rules",
+          "items": {
+            "$ref": "#/definitions/EffectiveIdentity"
+          }
+        },
+        "lifetimeInMinutes": {
+          "type": "integer",
+          "description": "The maximum lifetime of the token in minutes, starting from the time it was generated. Can be used to shorten the expiration time of a token, but not to extend it. The value must be a positive integer. Zero (0) is equivalent to null and will be ignored, resulting in the default expiration time."
+        }
+      },
+      "required": [
+        "accessLevel",
+        "datasetId"
+      ]
     },
     "EffectiveIdentity": {
       "description": "Defines the user identity and roles. For more information, see [Row-level security with Power BI Embedded](/power-bi/developer/embedded/embedded-row-level-security).",
