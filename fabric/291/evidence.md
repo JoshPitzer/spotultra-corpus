@@ -34,6 +34,15 @@ URI parameters: `destinationId`, `eventstreamId`, `workspaceId` (all path, requi
 200 OK response is a `DestinationConnectionResponse` with fields `fullyQualifiedNamespace`, `eventHubName`, `consumerGroupName`, and `accessKeys` (containing `primaryKey`, `secondaryKey`, `primaryConnectionString`, `secondaryConnectionString`).
 Sample 200 response: a JSON object with the string members `fullyQualifiedNamespace`, `eventHubName` and `consumerGroupName` and an `accessKeys` object; in the contract these are optional members of the `CustomEndpoint` branch selected by the always-present string `type`.
 
+## Value source
+
+The spec copy limits this operation to custom-endpoint destinations. The value-source layer took
+`destinationId` from every destination of the eventstream topology (Fabric 301). On 2026-12-17
+(UTC), in a development tenant, this operation was sent a Lakehouse destination from that topology
+and answered 404 with the message `Connection is not available for the type 'Lakehouse'.` The
+ruling `RR-EVENTSTREAM-291-DESTINATION-TYPE` requires the destination's `type` to be
+`CustomEndpoint`.
+
 ## Upstream change
 
 The spec copy was brought to `eventstream/swagger.json` paths["/workspaces/{workspaceId}/eventstreams/{eventstreamId}/destinations/{destinationId}/connection"].get in https://github.com/microsoft/fabric-rest-api-specs.git at commit `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10 by tools/update-operations.

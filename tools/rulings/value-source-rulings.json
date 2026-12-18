@@ -6969,6 +6969,20 @@
       "reason": "The dashboard list can return a read-only published app copy. Its dashboard and tile IDs passed reads but failed Clone Tile with PowerBIEntityNotFound. The original dashboard and its own tile succeeded against the same destination. Exclude explicitly read-only sources. When an app copy is selected, verify the original dashboard in the source workspace and resolve its tile again. Never pair a published tile ID with an original dashboard ID."
     },
     {
+      "id": "RR-EVENTSTREAM-291-DESTINATION-TYPE",
+      "operation": "fabric/291",
+      "member": "path_parameters:destinationId",
+      "requires": [
+        {
+          "member": "response:destinations[].type",
+          "values": [
+            "CustomEndpoint"
+          ]
+        }
+      ],
+      "reason": "The spec copy states the operation's limitation: \"Only custom endpoints destinations are supported.\" The eventstream topology (fabric/301) lists every destination with its public type. On 2026-12-17 (UTC), in a development tenant, this operation was sent a Lakehouse destination of the topology and answered 404 with the message \"Connection is not available for the type 'Lakehouse'.\" Require the CustomEndpoint type the limitation names."
+    },
+    {
       "id": "RR-EVENTSTREAM-292-DESTINATION-TYPE",
       "operation": "fabric/292",
       "member": "path_parameters:destinationId",
