@@ -38,6 +38,18 @@ Other error codes: `ItemNotFound` — the requested item was not found; `Invalid
 
 The `UpdateReflexRequest` body accepts only `displayName` and `description`. The Reflex's definition (its data sources, rules, and actions) is a separate resource, read and written through the get-definition and update-definition operations, not through this operation's request body.
 
+## Service behaviour
+
+The upstream spec marks every request member optional and states no rule that a request must send
+one. This operation itself was not sent an empty body. On 2026-12-17 (UTC), in a development
+tenant, the AppBackend, DataBuildToolJob and EventSchemaSet updates (Fabric 151, 194 and 275),
+which take the same optional `displayName` and `description`, were each sent with an empty body,
+and each answered 400 with error code `InvalidInput` and the detail `InvalidParameter`:
+`UpdateArtifactRequest should have at least one valid field to update`. That detail names Fabric's
+shared item update request rather than one item type, so the spec copy gives `reflex.UpdateReflexRequest`
+`minProperties: 1` too, and the contract's body root carries `min_properties: 1`: a request must
+send at least one of `displayName` and `description`.
+
 ## Upstream change
 
 The spec copy was brought to `reflex/swagger.json` paths["/workspaces/{workspaceId}/reflexes/{reflexId}"].patch in https://github.com/microsoft/fabric-rest-api-specs.git at commit `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10 by tools/update-operations.
