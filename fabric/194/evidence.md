@@ -36,6 +36,17 @@ URI parameters: dataBuildToolJobId (path, required, uuid); workspaceId (path, re
 Other status codes: ItemNotFound - The requested item was not found; InvalidRequest - Invalid update request.
 Sample request shows a PATCH body with only `displayName` and `description` updated.
 
+## Service behaviour
+
+The upstream spec marks both `displayName` and `description` optional and states no rule that a
+request must send either. On 2026-12-17 (UTC), in a development tenant, this operation was sent
+with the workspace and DataBuildToolJob IDs and an empty body. It answered 400 with error code
+`InvalidInput`, the message `The request has an invalid input`, and the detail `InvalidParameter`:
+`UpdateArtifactRequest should have at least one valid field to update`, as Fabric 151 does for an
+AppBackend. The spec copy therefore gives `dataBuildToolJob.UpdateDataBuildToolJobRequest`
+`minProperties: 1`, and the contract's body root carries `min_properties: 1`: a request must send
+at least one of `displayName` and `description`.
+
 ## Upstream change
 
 The spec copy was brought to `dataBuildToolJob/swagger.json` paths["/workspaces/{workspaceId}/dataBuildToolJobs/{dataBuildToolJobId}"].patch in https://github.com/microsoft/fabric-rest-api-specs.git at commit `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10 by tools/update-operations.
