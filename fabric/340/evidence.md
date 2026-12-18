@@ -45,6 +45,14 @@ shared item update request rather than one item type, so the spec copy gives `gr
 `minProperties: 1` too, and the contract's body root carries `min_properties: 1`: a request must
 send at least one of `displayName` and `description`.
 
+A second refusal concerns the query set's content. On 2026-12-17 (UTC), in the same tenant, this
+operation was sent a new `displayName` for a GraphQuerySet created by Fabric 337 with no
+definition. It answered 400 with error code `GraphQuerySetPayloadEmpty` and the message
+`UpdateArtifactAsync: GraphQuerySetUpdate.UserError.GraphQuerySetEmpty: Query set payload is empty,
+cannot update artifact.` A GraphQuerySet with no definition cannot be renamed or re-described; it
+needs a definition first (Fabric 342, or Fabric 337 with a definition). The contract cannot
+express this condition, so the card states it.
+
 ## Upstream change
 
 The spec copy was brought to `graphQuerySet/swagger.json` paths["/workspaces/{workspaceId}/graphQuerySets/{graphQuerySetId}"].patch in https://github.com/microsoft/fabric-rest-api-specs.git at commit `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10 by tools/update-operations.

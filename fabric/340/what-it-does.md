@@ -30,4 +30,4 @@ This is a write: it changes tenant state (item metadata) within the target works
 
 ## Limitations
 
-If the service rate limit is exceeded, it returns a 429 response with a `Retry-After` header. Error codes include ItemNotFound if the item doesn't exist, and InvalidRequest for an invalid update request. No preview/beta flag or plan restriction is stated.
+If the service rate limit is exceeded, it returns a 429 response with a `Retry-After` header. Error codes include ItemNotFound if the item doesn't exist, and InvalidRequest for an invalid update request. A GraphQuerySet that has no definition (one created without a definition and never given one) can't be updated: the service refuses with 400 `GraphQuerySetPayloadEmpty`. Give it a definition first with Fabric 342, or create it with one through Fabric 337. No preview/beta flag or plan restriction is stated.
