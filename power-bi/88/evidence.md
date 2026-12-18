@@ -39,3 +39,16 @@ The read-only published app dashboard and its tile were readable. Cloning that p
 ## Observed write scope
 
 An independent actual request through this individual route succeeded against an accessible named-workspace resource, with separate group ownership checks and a fresh state readback. The scope guidance reflects that write-specific evidence. It does not infer write access from related GET behavior or establish arbitrary workspace access.
+
+## Observed service behavior
+
+The spec says a tile cloned into a different workspace without a target report ID and target dataset
+loses its report and dataset links and is broken. The service does not create such a tile. On
+2026-12-18 (UTC), in the test tenant, this operation was sent a report tile from a My workspace
+dashboard with `targetDashboardId` naming a dashboard in a named workspace, `targetWorkspaceId` that
+workspace, and no `targetReportId`. It answered 400 with error code `InvalidRequest` and the message
+`Clone tile requires a target report id to be provided for cloning a report tile to a different
+workspace`, and created no tile. The same request with `targetReportId` naming a report in the target
+workspace answered 200 and returned the new tile bound to that report. A report tile cloned into a
+different workspace needs `targetReportId`. The contract cannot express a member that is required only
+when another member names a different workspace, so the card and the value directory state it.
