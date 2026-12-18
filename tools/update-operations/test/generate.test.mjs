@@ -273,3 +273,34 @@ test("uses configured enum, nullable and paging keys and defaults for missing ty
   assert.deepEqual(array.root, { type: "array", items: { type: "number" } });
   assert.deepEqual(record.pagination, { collection_path: "items", continuation_uri_path: "next" });
 });
+
+test("carries minProperties to a request body root and to array elements, through allOf, and not to responses", () => {
+  const defs = {
+    "y.Update": { type: "object", minProperties: 1, properties: { displayName: { type: "string" }, description: { type: "string" }, items: { type: "array", items: { $ref: "#/definitions/y.Pick" } } } },
+    "y.Identifier": { type: "object", minProperties: 1, properties: { objectId: { type: "string" }, logicalId: { type: "string" } } },
+    "y.Pick": { type: "object", allOf: [{ $ref: "#/definitions/y.Identifier" }], properties: { selectedFiles: { type: "array", items: { type: "string" } } } },
+    "y.Read": { type: "object", minProperties: 1, properties: { id: { type: "string" }, items: { type: "array", items: { $ref: "#/definitions/y.Identifier" } } } },
+  };
+  const contract = generateContract({
+    definitions: defs,
+    operation: operation({ parameters: [{ in: "body", name: "update", required: true, schema: { $ref: "#/definitions/y.Update" } }], responses: { 200: { schema: { $ref: "#/definitions/y.Read" } } } }),
+    method: "patch", plane: "Fabric", id: "9", executionIdentity: "either", rules: config.contract,
+  });
+  assert.deepEqual(contract.body.root, { type: "object", min_properties: 1 });
+  assert.equal(contract.body.members.find((member) => member.name === "items").items.min_properties, 1);
+  const [variant] = contract.response.variants;
+  assert.deepEqual(variant.root, { type: "object" });
+  assert.equal(variant.members.find((member) => member.name === "items").items.min_properties, undefined);
+});
+
+test("refuses minProperties on a request object whose members are flattened, rather than dropping it", () => {
+  const defs = {
+    "z.Request": { type: "object", properties: { target: { $ref: "#/definitions/z.Target" } } },
+    "z.Target": { type: "object", minProperties: 1, properties: { a: { type: "string" }, b: { type: "string" } } },
+  };
+  assert.throws(() => generateContract({
+    definitions: defs,
+    operation: operation({ parameters: [{ in: "body", name: "request", required: true, schema: { $ref: "#/definitions/z.Request" } }], responses: { 200: {} } }),
+    method: "post", plane: "Fabric", id: "9", executionIdentity: "either", rules: config.contract,
+  }), /Fabric request member target: minProperties sits on an object whose members are flattened/);
+});

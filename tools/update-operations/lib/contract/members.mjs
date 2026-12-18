@@ -1,3 +1,5 @@
+import diagnostics from "../diagnostics.json" with { type: "json" };
+import { fill } from "../template.mjs";
 import { codeUnitCompare } from "../order.mjs";
 import { deref, discriminatorOf, enumOf, propertiesOf, refName, requiredOf, schemaChain, schemaType } from "../spec/schema.mjs";
 
@@ -12,6 +14,15 @@ function presenceKey(mode) {
 function constraints(context, schema) {
   const detail = {};
   for (const [from, to] of context.rules.constraints) {
+    const value = firstOf(context.definitions, schema, from);
+    if (value !== undefined) detail[to] = value;
+  }
+  return detail;
+}
+
+export function objectConstraints(context, schema) {
+  const detail = {};
+  for (const [from, to] of context.rules.objectConstraints) {
     const value = firstOf(context.definitions, schema, from);
     if (value !== undefined) detail[to] = value;
   }
@@ -55,7 +66,7 @@ function itemsOf(context, schema, mode, stack, owner) {
     context.lifted.push(...root, ...nested.discriminators);
     context.containers.push(...nested.containers);
     context.wrappers.push(...nested.wrappers);
-    return { type: "object", members: [...nested.members, ...branchMembers] };
+    return { type: "object", ...(mode === "request" ? objectConstraints(context, items) : {}), members: [...nested.members, ...branchMembers] };
   }
   if (type === "array") return { type, items: itemsOf(context, items, mode, stack, `${owner}[]`) };
   return { type, ...scalarDetail(context, items, mode) };
@@ -233,6 +244,11 @@ function collect(context, schema, mode, frame) {
     const nestedStack = ref ? [...stack, ref] : stack;
     const wrapper = required.has(name) ? wrapperOf(context, frame, fullName) : null;
     if (type === "object" && isRecord(context, property) && !(ref && stack.includes(ref))) {
+      if (mode === "request") {
+        for (const [keyword] of context.rules.objectConstraints) {
+          if (firstOf(context.definitions, property, keyword) !== undefined) throw new Error(fill(diagnostics.flattenedObjectConstraint, { plane: context.plane, name: `${path}${fullName}`, keyword }));
+        }
+      }
       const child = { ...frame, prefix: `${fullName}.`, present: childPresent, stack: nestedStack };
       const nested = collect(context, property, mode, child);
       if (wrapper) wrappers.push(wrapper);
