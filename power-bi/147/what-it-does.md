@@ -20,7 +20,7 @@ POST `/v1.0/myorg/groups/{groupId}/dashboards/{dashboardId}/tiles/{tileId}/Clone
 
 This operation clones an existing tile from a dashboard that belongs to a named workspace (group) onto a target dashboard, creating a new tile. A required `targetDashboardId` names the destination dashboard, and an optional `targetWorkspaceId` names the destination workspace — an empty GUID means the target is My workspace, and if the parameter is omitted entirely the clone lands in the same workspace as the source tile. The clone carries over the underlying query, including the original report's filters, as is.
 
-If the tile being cloned is linked to a report or dataset and the caller doesn't supply a `targetReportId` or `targetModelId` to rebind it, the outcome depends on where the clone lands: cloning within the same workspace carries the original report and dataset links over automatically, but cloning into a different workspace strips those links and leaves the new tile broken.
+Where the clone lands decides whether `targetReportId` is needed. Cloning within the same workspace carries the source tile's report and dataset links over, so `targetReportId` and `targetModelId` can be left out. Cloning a report tile into a different workspace, My workspace included, requires `targetReportId`, a report in the target workspace: without it the service refuses with 400 `InvalidRequest` ("Clone tile requires a target report id to be provided for cloning a report tile to a different workspace") and creates no tile.
 
 ## What it returns or changes
 

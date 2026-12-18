@@ -32,3 +32,15 @@ Request Body (`CloneTileRequest`): `targetDashboardId` (required, uuid) — "The
 
 Interface: `POST https://api.powerbi.com/v1.0/myorg/groups/{groupId}/dashboards/{dashboardId}/tiles/{tileId}/Clone`
 Responses: 200 OK returns a `Tile` object (the newly cloned tile).
+
+## Observed service behavior
+
+The spec says a tile cloned into a different workspace without a target report ID and target dataset
+loses its report and dataset links and is broken. The service does not create such a tile. On
+2026-12-18 (UTC), in the test tenant, this operation was sent a report tile from a named workspace
+with `targetDashboardId` naming a dashboard in My workspace, `targetWorkspaceId` the empty GUID, and no
+`targetReportId`. It answered 400 with error code `InvalidRequest` and the message `Clone tile requires
+a target report id to be provided for cloning a report tile to a different workspace`, and created no
+tile. A report tile cloned into a different workspace, My workspace included, needs `targetReportId`.
+The contract cannot express a member that is required only when another member names a different
+workspace, so the card and the value directory state it.
