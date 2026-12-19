@@ -9,7 +9,7 @@ import { verifyOutputPath, writeAll } from "../derive-value-sources/files.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const EXPECTED = JSON.parse(readFileSync(path.join(HERE, "expected.json"), "utf8"));
-const RULES = readFileSync(path.resolve(path.dirname(SCRIPT), "..", "value-source-rules.json"), "utf8");
+const RULES = readFileSync(path.resolve(path.dirname(SCRIPT), "..", "planning/value-source-rules.json"), "utf8");
 
 test("derives the expected documents from a minimal corpus", (t) => {
   const corpus = fixture();
@@ -29,7 +29,7 @@ test("build writes every derived file, check then passes, and a repeat build wri
   for (const id of ["1", "2", "3", "4"]) {
     assert.deepEqual(JSON.parse(readFileSync(corpus.derived(id), "utf8")), EXPECTED[`fabric/${id}`]);
   }
-  assert.equal(readFileSync(corpus.file("value-source-rules.json"), "utf8"), RULES);
+  assert.equal(readFileSync(corpus.file("planning/value-source-rules.json"), "utf8"), RULES);
   const check = corpus.run("check");
   assert.equal(check.status, 0, check.stdout);
   assert.deepEqual(check.json, { operations: 4, failures: 0, detail: [] });
@@ -79,7 +79,7 @@ test("a build that fails part-way leaves every file as it was and no temporary f
     corpus.remove();
   });
   assert.equal(corpus.run("build").status, 0);
-  for (const file of [corpus.file("value-source-rules.json"), corpus.derived("1"), corpus.derived("4")]) {
+  for (const file of [corpus.file("planning/value-source-rules.json"), corpus.derived("1"), corpus.derived("4")]) {
     writeFileSync(file, `${readFileSync(file, "utf8")} `);
   }
   const before = snapshot(corpus.root);

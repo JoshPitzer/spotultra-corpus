@@ -6,25 +6,25 @@ Every statement about the MCP comes from reading its source; MCP files are cited
 
 ## How a change reaches users
 
-- **What is installed.** The MCP's `setup` installs the corpus into `spotultra-data/_operations` by a git sparse checkout of `index.json`, `routing-index.json`, `value-source-rules.json`, `in-kind-lists.json`, `capability-gaps.json`, `enum/` and the plane folders named by the keys of `index.json` `ids` (`packages/servers/api-operations/src/composition/inspect.ts`, `corpusContent`). `tools/`, `docs/`, `README.md`, `CHANGELOG.md`, `AGENTS.md` and any other root file never reach users. A new top-level file or folder is not installed until the MCP adds it to that list. Every released MCP build (0.1.0 and later) lists `capability-gaps.json`; it also names `in-kind-lists.json`, which this corpus provides. A missing file means no gaps or no joins.
+- **What is installed.** The MCP's `setup` installs the corpus into `spotultra-data/_operations` by a git sparse checkout of `index.json`, `cli/exchange/operations.yaml`, `cli/exchange/deployment.json`, `cli/exchange/responses.json`, `cli/exchange/schedules.json`, `cli/model/queries.json`, `servers/microsoft/service-errors.json`, `planning/value-source-rules.json`, `enum/` and the plane folders named by the keys of `index.json` `ids` (`packages/servers/api-operations/src/composition/inspect.ts`, `corpusContent`). `tools/`, `docs/`, `README.md`, `CHANGELOG.md`, `AGENTS.md` and any other root file never reach users. A new top-level file or folder is not installed until the MCP adds it to that list.
 - **Which commit.** Installs follow the tip of the default branch, `main`, unless the user chose another ref with `--corpus-ref`. There are no release tags.
 - **When.** Nothing changes on a user's machine until they act. `corpus check` fetches and previews the available commit: operations added, removed, changed and newly retired. `status` reports whether an update is available and whether a check is due (weekly). `corpus update` (or `setup --update-corpus`) applies it, only when the user agrees, and refuses if the installed copy has local changes or commits. The MCP client must then be restarted, because the server reads the corpus once when it starts (`packages/servers/api-operations/src/runtime.ts` and `src/composition/corpus.ts` there; install and update: `packages/spotultra-mcp/src/data/corpus.ts`).
-- **What the preview counts.** An operation counts as changed when any file in its `{plane}/{id}/` folder changed, unless it is newly retired, which is counted on its own. Changes to `index.json`, `routing-index.json`, `value-source-rules.json`, `capability-gaps.json`, `in-kind-lists.json` or `enum/` are not counted as operation changes, although they can change operations' behaviour.
-- **Checks before an update replaces anything.** The commit is checked out and validated with the reader the server uses (`inspectCorpus`): the catalog must build, the value-source rules file must load, and `capability-gaps.json` and `in-kind-lists.json`, where present, must be valid. If validation fails, the corpus returns to the previous commit. A first install applies the same checks.
+- **What the preview counts.** An operation counts as changed when any file in its `{plane}/{id}/` folder changed, unless it is newly retired, which is counted on its own. Changes to `index.json`, `cli/exchange/operations.yaml`, `cli/exchange/deployment.json`, `cli/exchange/responses.json`, `cli/exchange/schedules.json`, `cli/model/queries.json`, `servers/microsoft/service-errors.json`, `planning/value-source-rules.json` or `enum/` are not counted as operation changes, although they can change operations' behaviour.
+- **Checks before an update replaces anything.** The commit is checked out and validated with the reader the server uses (`inspectCorpus`): the catalog must build, the value-source rules file must load, and the in-kind reads declared on operation lists must pass relationship validation. If validation fails, the corpus returns to the previous commit. A first install applies the same checks.
 
 ## What the MCP reads, by file
 
 | File | What it reads | Where |
 | --- | --- | --- |
-| `value-source-rules.json` | Whole file, against a closed shape. | `src/sources/store.ts`, `config/sources/shape.json` |
+| [`cli/exchange/operations.yaml`](formats/cli-operation-bindings.md) | The CLI server checks every binding against its own supported capabilities and the installed contracts. Missing or incompatible bindings prevent CLI startup. Update the installed corpus and restart MCP. | `packages/servers/cli/src/operations/bindings.ts` |
+| `planning/value-source-rules.json` | Whole file, against a closed shape. | `src/sources/store.ts`, `config/sources/shape.json` |
 | `operation-contract-value-source.json` | Whole file, against a closed shape. | `src/sources/store.ts`, `src/sources/shape.ts` |
-| `operation-contract.json` | Whole file, against a closed grammar; `document` must be `operation-contract`, checked each time the operation is loaded, never at install or update. | `src/contracts/loader/document.ts`, `config/shared/contract.json`, `config/contracts/grammar.json` |
-| `capability-gaps.json` (optional) | Whole file, against a closed shape, with `document` `capability-gaps`, checked when the corpus is validated at install and update and when the server starts; every `nearest` and `not` operation must be live, gap ids unique, and each gap needs a non-blank phrase. Absent means no gaps. | `src/sources/gaps.ts`, `config/sources/shape.json`, `config/sources/layout.json` |
-| `in-kind-lists.json` (optional) | Whole file, against a closed shape, with `document` `in-kind-lists`, checked when the corpus is validated at install and update and when the server starts, and cross-checked against the operations and their value sources: both operations of a join must be live and neither a write; each must have a value source that lists the named `records` (when an operation has no usable value source, only that join is marked unavailable and the file stays valid; a value-source layer that is unavailable as a whole makes the file invalid); each `key` must lie inside its list's records and a member must map the first list's key to the other list's key; every member `to` must lie inside the first list's records and every `from` inside the other list's; at most one input may use `from_records`, every `inputs[].input` must be a request member of the other operation, and every required member of that operation must be filled; a `from_records` member must lie inside the first list's records, each `from_input` and `where.equals_input` must be a request member of the first list's operation, and each `where.member` must lie inside the other list's records; `and_own_source` needs the input's identity source to be a live operation with no context whose value source loads and has no required members; each `writes` operation must be a live write whose value source reads an identity from the first list's operation and records; and group ids and list/with pairs must be unique. An invalid file makes setup and `corpus update` refuse the corpus, and every plan fails with `in_kind_lists_unavailable`. Absent means no joins. | `src/sources/kin.ts`, `config/sources/shape.json`, `config/sources/layout.json`, `api-operations:src/planning/build.ts` |
+| `operation-contract.json` | MCP checks the closed grammar when loading a contract. It loads both [Fabric tracking reads](formats/lifecycle-policies.md) during catalog validation, including installation and update. Missing or duplicate roles prevent startup when producers require them. | `src/assembly/long-running.ts`, `src/contracts/loader/document.ts`, `config/shared/contract.json`, `config/contracts/grammar.json` |
+| [`lists[].in_kind`](value-source-format.md#in-kind-reads) | The planner indexes supplementary reads by their owning operation and record array. The list and its peer must have matching identity mappings. Invalid joins block installation and planning. An unavailable peer value source marks that read unavailable. Each operation’s value-source digest covers its own declarations. | `src/sources/kin.ts`, `config/sources/shape.json`, `api-operations:src/planning/build.ts` |
 | `index.json` | Keys of `ids`, and each entry's `retired` record, against a closed shape. Not `deprecated`. | `src/catalog/indexes.ts`, `config/catalog/indexes.json`, `src/catalog/retired.ts`, `config/catalog/retired.json` |
-| `routing-index.json` | `entries[].plane`, `flag`, `options[].id`/`value`, `selector_options[].id`/`conditions`. | `src/catalog/indexes.ts` |
+| Contract `selector` | Release flag and value or query and header conditions. | `src/catalog/entry.ts` |
 | `operation-contract-value-directory.json` | `plane`, `spotultra_id`, `members`. | `src/execution/form.ts` |
-| `execution-identity.json` | Nothing. | none |
+| [`execution-identity.json`](formats/execution-identity.md) | MCP checks the identity against the catalog and reads [delegated scopes](formats/operation-permissions.md) for each live operation. Every live operation must supply a valid declaration, including operations with no documented scopes. | `src/catalog/permissions.ts`, `src/execution/scopes.ts` |
 | `enum/{n}/enum.json` | `id`, `type`, `closed`, `values`. | `src/execution/resolve.ts`, `api-operations:src/composition/planning.ts` |
 | `enum/{n}/mapping.json`, `enum/index-enum.md` | Nothing. | none |
 | `what-it-does.md` | Front matter `capability` and `path`; first paragraph under `## What it does`. | `src/catalog/entry.ts`, `config/catalog/markdown.json` |
@@ -40,7 +40,7 @@ A retired operation is one Microsoft no longer publishes, or one the service doe
 The corpus guarantees for every retired operation that:
 
 - its `index.json` entry carries `retired`: `removed_on`, `evidence`, and `replaced_by` (live operations only) or `no_replacement` ([formats/index.md](formats/index.md));
-- its contract is kept byte for byte, and its `execution-identity.json`, six cards and `routing-index.json` entry are kept; the cards are reduced to the retirement statement, whose first paragraph under `## What it does` names every replacement ([formats/cards.md](formats/cards.md));
+- its contract is kept byte for byte, and its `execution-identity.json` and six cards are kept; the cards are reduced to the retirement statement, whose first paragraph under `## What it does` names every replacement ([formats/cards.md](formats/cards.md));
 - it has no `operation-contract-value-directory.json` and no `operation-contract-value-source.json`;
 - no live operation's value source names it as a source, producer, hand-over or condition resource ([value-source-format.md](value-source-format.md)).
 
@@ -58,10 +58,11 @@ Only after the user runs `corpus update` and restarts. Until then the installed 
 
 The user keeps the commit they had.
 
-- `value-source-rules.json` missing, not valid JSON, or not matching the MCP's shape: a key added, removed or retyped, or `kinds` not exactly the seven kinds.
+- `planning/value-source-rules.json` missing, not valid JSON, or not matching the MCP's shape: a key added, removed or retyped, or `kinds` not exactly the seven kinds.
 - `index.json` missing, not valid JSON or without `ids`; a `retired` record that is malformed or names a replacement that is missing, retired or the operation itself (`operation_corpus_invalid`); an indexed operation whose folder lacks `operation-contract/operation-contract.json`, `what-it-does.md` or `search-terms.md`; a contract that is not valid JSON.
-- `routing-index.json` missing, not valid JSON, or without `entries`.
-- `capability-gaps.json`, when present: not valid JSON, not matching its shape, repeating a gap id, a gap with no non-blank phrase, or naming an operation that is not live (`capability_gaps_unavailable`). This is checked after checkout, so the corpus returns to the previous commit.
+- An operation contract has a malformed `selector`.
+- The required [Microsoft service error mappings](../servers/microsoft/service-errors.json) are missing or their digest differs from the one approved by MCP. Catalog loading stops with `service_errors_invalid`.
+- A live operation is missing its `execution-identity.json` file or a valid `delegated_scopes` declaration. MCP refuses the catalog with `operation_permissions_invalid`. An explicit `{"kind":"unspecified"}` records a source that gives no scope requirement. Retired operations are exempt.
 
 ### The update is accepted and some operations stop working
 
@@ -77,10 +78,11 @@ The catalog still lists these operations; describing, composing, sending or call
 
 ### The update is accepted and behaviour changes silently
 
+- Changes to a valid `delegated_scopes` declaration affect permission diagnostics and optional directory lookups.
 - Contract `effect` and `method` decide whether an operation is a read or a write; a write must be composed before it is sent.
 - The query string of the `what-it-does.md` front matter `path` becomes a fixed, server-owned input.
 - `capability`, the `## What it does` paragraph and the search terms drive search and the hierarchy. A missing key or heading leaves them empty without any error.
-- `routing-index.json` flags and selector conditions are shown to clients as `selector`.
+- Contract flags and selector conditions are shown to clients as `selector`.
 - Enum `values` and `closed` change which values are offered and accepted.
 - A value-source `service_refusals` entry makes compose refuse the listed values at its member for that operation, before anything is sent.
 - Value-directory `instructions` are shown only when the operation's value source did not load.
@@ -88,10 +90,9 @@ The catalog still lists these operations; describing, composing, sending or call
 
 ### The update is accepted and nothing changes
 
-- `execution-identity.json`, `enum/{n}/mapping.json`, `enum/index-enum.md`, and the `when-to-use`, `use-cases`, `evidence` and `disambiguation` cards.
+- The `authority` evidence in `execution-identity.json`, `enum/{n}/mapping.json`, `enum/index-enum.md`, and the `when-to-use`, `use-cases`, `evidence` and `disambiguation` cards.
 - Card front matter other than `capability` and `path`.
 - `index.json` `generated_at`, `count`, `path`, `last_updated` and `deprecated` (until the MCP reads `deprecated`).
-- `routing-index.json` `document`, plain entries, and every `method` and `path`.
 - Value-directory `document`; `enum.json` `document`, `name` and any extra key.
 
 ## Shape changes
@@ -106,34 +107,39 @@ Anything else is a value change: operations or enums added or removed, new entri
 
 Per file type:
 
-- **Value sources and `value-source-rules.json`**: any key or vocabulary value, because the MCP shape is closed ([value-source-format.md](value-source-format.md)).
+- **Value sources and `planning/value-source-rules.json`**: any key or vocabulary value, because the MCP shape is closed ([value-source-format.md](value-source-format.md)).
 - **`operation-contract.json`**: any key added anywhere, because the MCP grammar is closed, and any new value in `lifecycle.kind`, `execution_identity`, `method`, member `type`, `ownership`, `sensitivity.kind`/`when`, `credential_input.mode`, `credential_input.sql_token` and its keys, `sql_token.encoding`, `required_wrappers[].when`, `member_groups[].choose`, `pagination.continuation_mode`/`token_transform`, `wire_format`, `name_semantics`, `coercion`, `concurrency.kind`, `apply.location`, `etag.source`, `target.kind`, `target.origin` or `reads[].disposition`, and any new address form in a lifecycle (a binding's `from` or `to`, `completion.path`, `read.initial`, `read.match`, `continuation.to`: `response:`, `response_header:`, `path:`, `query:`). A lifecycle also changes meaning without a new key or value, and that is a shape change too: an empty `pending_values` or `failed_values`, a status read's variant whose lifecycle reads that same operation (a pending answer), `accepted_with_reconciliation_read` on a status other than `202`, or a linked read that is a HEAD (`CHANGELOG.md` lists each under the change that brought it).
-- **`routing-index.json`**: a new entry shape, a new `operator` or `location`, or a change to how `value` is written.
+- **Contract selectors** require coordinated updates for new shapes, operators, locations or value formats.
 - **`index.json`**, **`operation-contract-value-directory.json`**, **`execution-identity.json`**: keys, and for execution identity a new `execution_identity` value.
-- **`capability-gaps.json`**: any key added, renamed or removed at any level, because the MCP shape is closed ([formats/capability-gaps.md](formats/capability-gaps.md)).
 - **Enums and cards**: the `enum.json` keys the MCP checks, the card front matter keys `capability` or `path`, and the headings `## What it does` and `## Search terms`.
 
 ## Order for a breaking change
 
-1. **The MCP first.** Spotultra MCP gains support for the new shape (for value sources and capability gaps: `packages/server-core/config/sources/shape.json`; for contracts: the loader and grammar).
+1. **The MCP first.** Spotultra MCP gains support for the new shape (for value sources: `packages/server-core/config/sources/shape.json`; for contracts: the loader and grammar).
 2. **Then the corpus.** Only then is the change published here, with a "Shape changes" entry in `CHANGELOG.md`.
 
 How an older MCP reacts if the corpus goes first:
 
-- **Value-source rules and capability gaps**: the closed shape fails validation after checkout, so the corpus returns to the previous commit. A per-operation value-source file that does not match only degrades that operation.
-- **`index.json`, `routing-index.json`, and the parts of `what-it-does.md` and `search-terms.md` the catalog needs to load**: a change that stops the catalog from building is refused at validation, and the user keeps their commit. A change that only empties a value (a renamed heading or front matter key) is accepted and silently degrades search.
-- **Contracts and enums**: nothing guards them. The update is accepted and the affected operations fail until the MCP is updated.
+- **Value-source rules**: the closed shape fails validation after checkout, so the corpus returns to the previous commit. A per-operation value-source file that does not match only degrades that operation.
+- **`index.json`, and the parts of `what-it-does.md` and `search-terms.md` the catalog needs to load**: a change that stops the catalog from building is refused at validation, and the user keeps their commit. A change that only empties a value (a renamed heading or front matter key) is accepted and silently degrades search.
+- **Fabric jobs** — Each of the [three scheduler contracts](formats/fabric-job-execution.md) declares its own `job` role. The CLI validates the linked reads, fields, supported job types and status groups at startup. Update the MCP reader and installed corpus together, restart the client and rebuild plans that use changed contracts.
+- **Power BI refresh** — The [refresh declarations](formats/power-bi-refresh-execution.md) extend the closed contract grammar. Deploy the matching MCP reader and corpus together and restart the client. The CLI checks both sets of bindings, the personal references and the two execution-detail reads at startup. Rebuild plans that depend on changed contracts.
+- **Missing-item diagnostics** — The [GET declarations](formats/cli-operation-bindings.md#missing-item-diagnostics) extend the closed operation contract grammar. Use the matching MCP build and corpus together. Existing write-recovery declarations keep their separate meaning.
+- **CLI bindings** — The CLI server needs the matching runtime mappings and reader. A new DAX template or Microsoft diagnostic selector also requires review of the corresponding MCP digest. Updating only one side prevents CLI startup. Update the installed corpus and restart MCP after updating the reader.
+- **Delegated scopes** — A client that expects a separate permissions table cannot read per-operation declarations. The new reader also needs the updated corpus for scope advice and optional directory lookups.
+- **Fabric lifecycle tracking** — Update MCP and the installed corpus as a pair. Clients that expect the old table cannot load the new tracking declarations. The contract reader requires both roles for any live `fabric_core_lro` operation. Rebuild plans that depend on a changed tracking contract.
+- **Other contracts and enums** — A client can accept an update and fail when loading an affected operation.
 
 So never publish a contract, enum or card shape change before the MCP that reads it has been released.
 
 ## SpotUltra CLI and the CI pins
 
-The MCP never installs `cli/`: it is not in `corpusContent`. SpotUltra CLI carries its own copy instead, and neither the CLI nor CI follows `main`. CLI files are cited by their path in the CLI repository.
+MCP installs the [CLI runtime mappings and model queries](formats/cli-operation-bindings.md#request-and-response-mappings). Changes to [compiled exchange conventions](formats/cli-operation-bindings.md#shared-cli-conventions) require a matching MCP build. The SpotUltra CLI distribution carries its own copy of the full tree. CLI builds and CI use pinned commits. CLI files are cited by their path in the CLI repository.
 
 - **Build.** The CLI's `setup.py` copies this repository's `cli/` folder into the package (`src/spotultra/data/`) when it builds. It finds the corpus at `SPOTULTRA_CLI_CORPUS_ROOT`, or else at a sibling `spotultra-corpus` checkout. The wheel and source distribution carry that copy, so an installed CLI reads only what was copied when it was built.
 - **Release pin.** `release-corpus.json` names this repository and one full 40-character commit. The PyPI workflow (`.github/workflows/publish-pypi.yml`) builds only from that commit. Its optional `corpus_ref` input is a check: the run stops when it differs from the pin (`scripts/release-corpus.py`). The `Source checks` workflow checks that the pin is well formed.
 - **CI pin.** The CLI and MCP contributor CI (`.github/workflows/contributor-ci.yml` in each repository) check out this repository at the commit in the repository variable `SPOTULTRA_CI_CORPUS_REF`, and fail unless it is a full 40-character commit. The CLI builds against it (`SPOTULTRA_CLI_CORPUS_ROOT`) and the MCP's tests read it (`SPOTULTRA_TEST_CORPUS_ROOT`). It is separate from the release pin.
-- **This repository's CI.** The `check` workflow (`.github/workflows/check.yml`) runs the [corpus checks](../CONTRIBUTING.md#checks) on Ubuntu with Node 18 and the current LTS. No check here reads `cli/`. Whether the CLI can use a change to `cli/` is shown only by the CLI's own CI once `SPOTULTRA_CI_CORPUS_REF` points at it.
+- **This repository's CI.** The `check` workflow (`.github/workflows/check.yml`) runs the [corpus checks](../CONTRIBUTING.md#checks) on Ubuntu with Node 18 and the current LTS. The binding check validates the CLI mappings, model queries and Microsoft error profile as well as the workspace and personal operation contracts. Whether the CLI can use a change to `cli/` is shown only by the CLI's own CI once `SPOTULTRA_CI_CORPUS_REF` points at it.
 
 So a change here reaches CLI users only through a CLI release whose `release-corpus.json` names a commit that holds it, and reaches CLI or MCP CI only when `SPOTULTRA_CI_CORPUS_REF` is moved to such a commit. The pinned commit must be on GitHub. A later corpus commit cannot change a CLI release that is already built.
 
@@ -143,5 +149,4 @@ So a change here reaches CLI users only through a CLI release whose `release-cor
 - The contract loader's checks were traced for `document`, the closed key sets, `lifecycle.kind`, `execution_identity`, member types and `name_semantics`. That every other vocabulary in the per-file list above is closed is inferred from `config/contracts/grammar.json` and the loader layout under `packages/server-core/src/contracts/`, not traced value by value. Member `format` is accepted as any non-blank string at load; how an unknown format is treated when a request is validated was not traced.
 - How `operation_plan` behaves when an operation's value-directory form fails was not traced.
 - The preview's operation counts come from `corpusChange` in `packages/servers/api-operations/src/composition/inspect.ts`, which counts only paths under plane folders. Whether `corpus check` reports changes to other files some other way was not checked.
-- `capability-gaps.json` support shipped in MCP 0.1.0 (2026-11-30). It validates the file but returns no gaps from search or plan.
 - There is no way, from this repository, to know which MCP builds users run, so "the MCP that reads it has been released" cannot be checked here.

@@ -35,7 +35,7 @@ test("carries a ruling's composed parts and separator into the identity source",
   assert.equal(input.basis, "ruling:C-TEST-WIDGET-COMPOSED");
   const check = corpus.run("check");
   assert.equal(check.status, 0, check.stdout + check.stderr);
-  const rules = JSON.parse(readFileSync(corpus.file("value-source-rules.json"), "utf8"));
+  const rules = JSON.parse(readFileSync(corpus.file("planning/value-source-rules.json"), "utf8"));
   assert.ok(rules.hand_over.some((line) => line.startsWith("source.composed says that the value sent")));
 });
 

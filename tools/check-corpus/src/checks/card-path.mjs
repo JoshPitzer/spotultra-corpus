@@ -3,7 +3,6 @@ import { operationCards } from "../corpus/cards.mjs";
 import { indexedOperations, sourceOf } from "../corpus/inventory.mjs";
 import { fieldOf } from "../corpus/json-values.mjs";
 import { contractFile } from "../corpus/layout.mjs";
-import { releaseFlags } from "../corpus/routing-entries.mjs";
 import { annotates, sourceAnnotations } from "../corpus/source-operations.mjs";
 import { diagnostic, failure, shown } from "./failure.mjs";
 
@@ -32,7 +31,7 @@ function describeAllowed(queries, type) {
 }
 
 function routedQuery(option) {
-  if (option === undefined) return undefined;
+  if (typeof option?.flag !== "string") return undefined;
   return { query: option.value === null ? undefined : `${option.flag}${valueSeparator}${option.value}` };
 }
 
@@ -49,17 +48,16 @@ function sourceQuery(corpus, annotations, indexed, operation) {
 
 function run(corpus) {
   const { config } = corpus;
-  const flags = releaseFlags(corpus);
   const annotations = sourceAnnotations(corpus);
   const indexed = indexedOperations(corpus);
-  const context = { key: config.operation.front_matter.path, routing: config.root.routing, type: config.operation.release_flag.type };
+  const context = { key: config.operation.front_matter.path, type: config.operation.release_flag.type };
   return corpus.operations.flatMap((operation) => {
     const contract = corpus.json(contractFile(config, operation.folder));
     if (contract === undefined) return [];
     const expected = {
       route: fieldOf(contract, config.operation.contract_keys.path),
       queries: allowedQueries(config.operation.release_flag, contract, config.operation.contract_keys.query_parameters, corpus.members),
-      routed: routedQuery(flags.get(operation.folder)),
+      routed: routedQuery(contract?.selector),
       source: sourceQuery(corpus, annotations, indexed, operation),
     };
     return operationCards(corpus, operation)
@@ -68,7 +66,7 @@ function run(corpus) {
   });
 }
 
-function pathFailures({ file, key, routing, type }, path, { route, queries, routed, source }) {
+function pathFailures({ file, key, type }, path, { route, queries, routed, source }) {
   if (typeof path !== "string") return [failure("card_path_mismatch", file, say("card_path_expected", { key, value: shown(path), expected: shown(route) }))];
   const { route: cardRoute, query } = splitPath(path);
   const found = say("card_query", { query: shown(query) });
@@ -78,7 +76,7 @@ function pathFailures({ file, key, routing, type }, path, { route, queries, rout
   }
   if (!queries.includes(query)) failures.push(diagnostic("card_path_query_mismatch", file, { found, allowed: describeAllowed(queries, type) }));
   if (routed !== undefined && routed.query !== query) {
-    failures.push(diagnostic("card_path_flag_mismatch", file, { found, routing, query: shown(routed.query) }));
+    failures.push(diagnostic("card_path_flag_mismatch", file, { found, query: shown(routed.query) }));
   }
   if (source !== undefined && source.query !== query) {
     failures.push(diagnostic("card_path_source_mismatch", file, { found, key: source.key, spec: source.spec, query: shown(source.query) }));

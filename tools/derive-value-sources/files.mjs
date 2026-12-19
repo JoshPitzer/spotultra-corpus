@@ -30,7 +30,7 @@ export function resolveReal(file) {
 
 export function maintainedRoots(args) {
   const paths = LAYOUT.paths;
-  const content = [paths.index, paths.routing, paths.authoring, paths.enumDirectory, paths.enumRegister, CONFIG.corpus_inputs.rulings];
+  const content = [paths.index, paths.authoring, paths.enumDirectory, paths.enumRegister, CONFIG.corpus_inputs.rulings];
   return [
     ...content.map((name) => path.join(args.corpus, name)), args.rulings, args.sources,
     MANIFEST_FILE, CONFIG_FILE, LAYOUT_FILE, SWAGGER_FILE, JOB_CONFIG_FILE, UPDATER_CONFIG_FILE, SCRIPT_FILE, TEMPLATE_FILE,

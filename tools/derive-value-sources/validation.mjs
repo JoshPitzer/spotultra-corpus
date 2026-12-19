@@ -24,6 +24,13 @@ export function check(corpus, rulings, documents, manifest) {
   const problem = (op, member, code, detail) =>
     failures.push({ op, member, code, ...(detail === undefined ? {} : { detail }) });
   checkListNaming(corpus, documents, problem);
+  for (const history of rulings.list_history) {
+    const list = documents.get(history.operation)?.lists?.find((entry) => entry.records === history.records);
+    for (const member of history.timestamps) {
+      const condition = list?.conditions.find((entry) => entry.member === member && entry.compare === publishedLabel("compare", "date"));
+      if (!condition?.comparison) problem(history.operation, member, "history_timestamp_missing", history.id);
+    }
+  }
   const explicitGaps = new Set(allRulings(rulings).filter((row) => row.kind === recordKind("record_gap")).map((row) => rulingBasis(row.id)));
   const getPlaces = getPlacesOf(corpus);
   for (const [key, document] of documents) {

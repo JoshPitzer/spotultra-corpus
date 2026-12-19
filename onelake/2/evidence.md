@@ -30,3 +30,7 @@ Selected by exact method and operationId from the pinned generated Storage file.
 - Execution identity `either`: application-owned, grounded in the pinned `onelake-access-api.md` "Authorization" section (Microsoft Entra ID bearer-token authentication, not restricted to interactive user sign-in).
 - Every parameter Microsoft's pinned OneLake API parity page states OneLake ignores (ownership, permission, and customer-provided-encryption controls, and access tier except onelake/41's fixed exception) is removed from this operation's captured request members.
 - `x-ms-version` carries a required source `x-spotultra-fixed-value` of `2026-06-06`; the application inserts and verifies this value and it is never an agent input.
+
+## HTTP transport
+
+The BlockList response uses Block elements inside CommittedBlocks and UncommittedBlocks. See the [operation reference](https://learn.microsoft.com/en-us/rest/api/storageservices/get-block-list).

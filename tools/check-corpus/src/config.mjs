@@ -22,6 +22,7 @@ export function loadConfig(file = configFile) {
   config.operation.contract_keys = contract;
   config.source_requirements.keys = { ...config.source_requirements.keys, ...contract };
   config.contract_controls.keys = { ...config.contract_controls.keys, ...contract };
+  config.operation.selector_plane = readJson(new URL("../../update-operations/config.json", import.meta.url)).corpus.selectorPlane;
   config.operation.release_flag.names = releaseSwitches();
   return { ...config, retirement: retirementSettings(file, readJson, config, layout.paths), deprecation: deprecationSettings(file, readJson, config) };
 }

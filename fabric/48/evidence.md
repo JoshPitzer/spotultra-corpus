@@ -33,3 +33,12 @@ Interface: `POST https://api.fabric.microsoft.com/v1/admin/domains/{domainId}/as
 URI parameter: `domainId` (path, required, string uuid) — the domain ID.
 Request body: `workspacesIds` (string[] of uuid) lists, by ID, the workspaces to be assigned to the domain.
 Responses: 200 OK — request completed successfully (no body). 429 Too Many Requests — the service rate limit was exceeded, with a `Retry-After` header. Other status codes — common error codes DomainNotFound (the provided domain was not found) and UnknownError.
+
+## Service behaviour
+
+The upstream spec lists `workspacesIds` as the request's only member but does not mark it
+required. On 2026-12-17 (UTC), in a development tenant, this operation was sent with the domain ID
+and no body member. It answered 400 with error code `InvalidInput` and the message `The request
+has an invalid input`, naming the related resource type `Workspace`. A request without workspace
+IDs assigns nothing, so the spec copy and the contract require `workspacesIds` with at least one
+ID, as for its counterpart Fabric 56.

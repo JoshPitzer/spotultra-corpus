@@ -32,3 +32,7 @@ Permissions: this API call can be called by a service principal profile (see Ser
 Interface: `GET https://api.powerbi.com/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/refreshes`, optionally with `?$top={$top}`.
 URI parameters: `groupId` (required path string, uuid) identifies the workspace and `datasetId` (required path string) the dataset. `$top`: optional integer, minimum 1, with the default quoted from the spec above.
 Response `Refreshes` (OData wrapper): `@odata.context`, `value` (array of `Refresh`, with the same `refreshType`, `startTime`, `endTime`, `serviceExceptionJson`, `status`, `requestId`, `refreshAttempts` fields as the My-Workspace variant).
+
+## Live response fields
+
+Live refresh history responses included a numeric `id` on each observed entry in both workspace variants. The authoring copy and contract include it as an optional integer. This history identifier is distinct from the string `requestId` returned for an individual request.

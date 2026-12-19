@@ -7,6 +7,27 @@
   "path": "/{workspaceGUID}/{itemGUID}/{itemRelativePath}",
   "host": "api.onelake.fabric.microsoft.com",
   "execution_identity": "either",
+  "selector": {
+    "conditions": [
+      {
+        "location": "query",
+        "name": "action",
+        "operator": "equals",
+        "value": "append"
+      },
+      {
+        "location": "query",
+        "name": "position",
+        "operator": "present"
+      }
+    ]
+  },
+  "transport": {
+    "path_encoding": {
+      "itemRelativePath": "segments"
+    },
+    "empty_response": true
+  },
   "path_parameters": {
     "members": [
       {
@@ -167,7 +188,11 @@
       "type": "binary",
       "format": "binary"
     },
-    "additional_properties_allowed": false
+    "additional_properties_allowed": false,
+    "inline_binary": {
+      "content_type": "application/octet-stream",
+      "input_encoding": "base64"
+    }
   },
   "response": {
     "variants": [

@@ -178,7 +178,33 @@
           "200": {
             "description": "OK",
             "schema": {
-              "$ref": "#/definitions/Capacities"
+              "type": "object",
+              "properties": {
+                "@odata.context": {
+                  "type": "string",
+                  "x-spotultra-name-semantics": "literal"
+                },
+                "value": {
+                  "type": "array",
+                  "items": {
+                    "allOf": [
+                      {
+                        "$ref": "#/definitions/Capacity"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "azureResourceId": {
+                            "type": "string",
+                            "description": "Optional Azure resource identifier returned for a capacity by the admin list.",
+                            "readOnly": true
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
             }
           }
         },
@@ -337,6 +363,13 @@
         },
         "tenantKey": {
           "$ref": "#/definitions/TenantKey"
+        },
+        "users": {
+          "type": "array",
+          "description": "Optional capacity users. The two capacity list endpoints have returned empty arrays. Member names follow the Power BI capacity user model, with no required fields inferred for inline entries.",
+          "items": {
+            "$ref": "#/definitions/CapacityUser"
+          }
         }
       }
     },
@@ -565,6 +598,119 @@
           "type": "string",
           "description": "A human-readable description of the parameter's meaning.",
           "readOnly": true
+        }
+      }
+    },
+    "CapacityUser": {
+      "type": "object",
+      "description": "User access information when supplied with a capacity.",
+      "properties": {
+        "capacityUserAccessRight": {
+          "type": "string",
+          "description": "The access right that the user has on the capacity",
+          "enum": [
+            "None",
+            "Assign",
+            "Admin"
+          ],
+          "x-ms-enum": {
+            "name": "capacityUserAccessRight",
+            "modelAsExtensible": true,
+            "values": [
+              {
+                "value": "None",
+                "description": "User doesn't have access to the capacity"
+              },
+              {
+                "value": "Assign",
+                "description": "User has contributor rights and can assign workspaces to the capacity"
+              },
+              {
+                "value": "Admin",
+                "description": "User has administrator rights on the capacity"
+              }
+            ],
+            "modelAsString": true
+          }
+        },
+        "emailAddress": {
+          "type": "string",
+          "description": "Email address of the user",
+          "x-nullable": true
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name of the principal"
+        },
+        "identifier": {
+          "type": "string",
+          "description": "Identifier of the principal"
+        },
+        "graphId": {
+          "type": "string",
+          "description": "Identifier of the principal in Microsoft Graph. Only available for admin APIs."
+        },
+        "userType": {
+          "type": "string",
+          "description": "Type of the user.",
+          "x-nullable": true
+        },
+        "principalType": {
+          "$ref": "#/definitions/PrincipalType"
+        },
+        "profile": {
+          "$ref": "#/definitions/ServicePrincipalProfile",
+          "x-nullable": true
+        }
+      }
+    },
+    "PrincipalType": {
+      "type": "string",
+      "description": "The principal type",
+      "enum": [
+        "None",
+        "User",
+        "Group",
+        "App"
+      ],
+      "x-ms-enum": {
+        "name": "PrincipalType",
+        "modelAsExtensible": true,
+        "values": [
+          {
+            "value": "None",
+            "description": "No principal type. Use for whole organization level access."
+          },
+          {
+            "value": "User",
+            "description": "User principal type"
+          },
+          {
+            "value": "Group",
+            "description": "Group principal type"
+          },
+          {
+            "value": "App",
+            "description": "Service principal type"
+          }
+        ],
+        "modelAsString": true
+      }
+    },
+    "ServicePrincipalProfile": {
+      "required": [
+        "id"
+      ],
+      "description": "A Power BI service principal profile. Only relevant for [Power BI Embedded multi-tenancy solution](/power-bi/developer/embedded/embed-multi-tenancy).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The service principal profile ID"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The service principal profile name"
         }
       }
     }

@@ -67,9 +67,23 @@
       "reason": "Which byte range to read or copy is the caller's choice for this call."
     },
     {
+      "id": "N-H-METADATA",
+      "section": "header_parameters",
+      "name": "x-ms-meta",
+      "kind": "person",
+      "reason": "Supply an object of metadata names and ASCII string values, for example {\"proof\":\"true\"}. Use bare names starting with a letter or underscore and containing only letters, digits and underscores. Names are case-insensitive."
+    },
+    {
+      "id": "N-H-UNDELETE",
+      "section": "header_parameters",
+      "name": "x-ms-undelete-source",
+      "kind": "person",
+      "reason": "Omit this header for the default restore. To select a deletion, send ?deletionid=<id> using the exact x-ms-deletion-id from the matching onelake/42 response. Keep the path in the path parameters. Never prepend it to this header."
+    },
+    {
       "id": "N-H-FILE-PROPERTIES",
       "section": "header_parameters",
-      "pattern": "^(x-ms-blob-(cache-control|content-disposition|content-encoding|content-language|content-type|content-length)|x-ms-(cache-control|content-disposition|content-encoding|content-language|content-type)|x-ms-meta|x-ms-tags|x-ms-properties|x-ms-umask|x-ms-encryption-context|x-ms-expiry-time|x-ms-immutability-policy-until-date|x-ms-source-encryption-key)$",
+      "pattern": "^(x-ms-blob-(cache-control|content-disposition|content-encoding|content-language|content-type|content-length)|x-ms-(cache-control|content-disposition|content-encoding|content-language|content-type)|x-ms-tags|x-ms-properties|x-ms-umask|x-ms-encryption-context|x-ms-expiry-time|x-ms-immutability-policy-until-date|x-ms-source-encryption-key)$",
       "kind": "person",
       "reason": "Properties, metadata, tags, permissions, expiry and customer-provided keys of a file are values the person decides for that file."
     },
@@ -83,7 +97,7 @@
     {
       "id": "N-H-SOURCE-PATH",
       "section": "header_parameters",
-      "pattern": "^x-ms-(copy-source|rename-source|undelete-source)$",
+      "pattern": "^x-ms-(copy-source|rename-source)$",
       "kind": "person",
       "reason": "The value names an existing OneLake file or directory (as a URL or path). No corpus operation lists OneLake paths, so no list can confirm it; the person states it exactly, and it is never composed or guessed.",
       "existing": "onelake-path"
@@ -3613,6 +3627,31 @@
       "member": "body:reference.identifiers.itemId",
       "kind": "person",
       "reason": "One body member serves several reference kinds with different meanings (the Playbook spec copy): for a Report, SemanticModel, DataAgent or Ontology reference it is a Fabric item id ('The item ID.', playbook.FabricItemIdentifiers); for a Mail reference it is 'The opaque, case-sensitive Microsoft Graph message ID.' (playbook.MailIdentifiers); for a File reference it is 'The Microsoft Graph drive item ID.' (playbook.FileIdentifiers). A single source would point Mail and File references at the Fabric items list (fabric/343), which never holds those ids, and the derivation cannot give one member a source per itemType. The person states the id of the item the reference names, in the form its itemType takes."
+    },
+    {
+      "id": "M-AIRFLOW-FILE-NEW",
+      "operation": "fabric/143",
+      "member": "path_parameters:filePath",
+      "kind": "person",
+      "reason": "This operation creates or updates the Apache Airflow job file at this path (fabric/143 what-it-does.md), so the path is a new name the person chooses; the job's file list (fabric/144) holds only files already uploaded and is empty for a new job."
+    },
+    {
+      "id": "M-ENVIRONMENT-LIBRARY-NEW",
+      "operation": "fabric/261",
+      "member": "path_parameters:libraryName",
+      "kind": "person",
+      "reason": "This operation uploads a new custom library and the library's file name, with its extension, is given in the path (fabric/261 what-it-does.md), so the name is the person's choice rather than a library already in the staging list (fabric/262)."
+    },
+    {
+      "id": "M-CAPACITY-SETTING-OVERRIDE",
+      "operation": "fabric/6",
+      "member": "path_parameters:tenantSettingName",
+      "kind": "identity",
+      "collection_list": "api.fabric.microsoft.com|/v1/admin/tenantsettings",
+      "source": {
+        "identity": "settingName"
+      },
+      "reason": "The operation sets a capacity override of a tenant setting and creates the override when none exists (fabric/6 what-it-does.md), so the setting is any tenant setting from the tenant settings list (fabric/98), whose records carry settingName and delegateToCapacity, not only a setting already overridden on the capacity (fabric/4)."
     }
   ],
   "choices": [
@@ -5279,11 +5318,12 @@
       "id": "CR-CAPACITY-AZURE-RESOURCE",
       "member": "azureResourceId",
       "operations": [
-        "fabric/1"
+        "fabric/1",
+        "power-bi/9"
       ],
       "kind": "gap",
       "gap": "external:azure-resource-manager",
-      "reason": "A capacity's azureResourceId is 'The fully qualified Azure Resource Manager identifier of the Microsoft.Fabric/capacities resource corresponding to this capacity' (the Capacities spec copy); Azure Resource Manager is not part of this corpus."
+      "reason": "The Fabric capacity schema identifies azureResourceId as a fully qualified Azure Resource Manager ID. The Power BI admin capacity list also returns this optional field as an Azure resource path. Neither list supplies an Azure Resource Manager lookup, so match the exact path."
     },
     {
       "id": "CR-CREATED-BY",
@@ -5402,6 +5442,182 @@
       "id": "ST-DISPLAY-STRING",
       "pattern": "DisplayString$",
       "reason": "A display string is the rendered text of a number ('The textual representation of the current goal value'); its formatting is not something a person reproduces exactly, so equality on it gives wrongly empty sets."
+    }
+  ],
+  "in_kind": [
+    {
+      "id": "capacities",
+      "resource": "Capacities the caller can access",
+      "reason": "Power BI Get Capacities lists the capacities the user can access and Fabric List Capacities the capacities the caller administers or contributes to; both document id as the capacity ID. Learn does not state on either page that the values match; the corpus already relies on it: ruling R-CAPACITY-ADMIN in tools/rulings/value-source-rulings.json sources every Fabric admin capacityId from the Power BI admin capacity list, and fabric/1's disambiguation card names power-bi/75 as the same list on the Power BI plane. The join runs only from the Power BI list. It does not run from the Fabric list, because Power BI also returns capacities on which the user's access right is None, which are outside Fabric's administrator-or-contributor scope. https://learn.microsoft.com/rest/api/power-bi/capacities/get-capacities https://learn.microsoft.com/rest/api/fabric/core/capacities/list-capacities",
+      "reads": [
+        {
+          "operation": "power-bi/75",
+          "records": "response:value[]",
+          "with": {
+            "operation": "fabric/1",
+            "records": "response:value[]"
+          },
+          "members": [
+            {
+              "to": "response:value[].id",
+              "from": "response:value[].id"
+            },
+            {
+              "to": "response:value[].displayName",
+              "from": "response:value[].displayName"
+            },
+            {
+              "to": "response:value[].sku",
+              "from": "response:value[].sku"
+            },
+            {
+              "to": "response:value[].region",
+              "from": "response:value[].region"
+            },
+            {
+              "to": "response:value[].state",
+              "from": "response:value[].state",
+              "values": [
+                {
+                  "from": "Active",
+                  "to": "Active",
+                  "evidence": "Both state enumerations name Active for a capacity that is running. The other values have no documented counterpart (Fabric has only Active and Inactive), so they are left unmapped. https://learn.microsoft.com/rest/api/fabric/core/capacities/list-capacities https://learn.microsoft.com/rest/api/power-bi/capacities/get-capacities"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deployment-pipelines",
+      "resource": "Deployment pipelines",
+      "reason": "Fabric List Deployment Pipelines and Power BI Get Pipelines both list the deployment pipelines the caller can access and document id as the deployment pipeline ID. Learn's deployment pipelines introduction says content can be deployed programmatically with either the Power BI or the Fabric deployment pipelines REST API. That the id values are equal is inferred, not stated: the two reference pages' sample responses show the same pipeline with the same id. fabric/27's disambiguation card names power-bi/252 as the same list on the Power BI plane. https://learn.microsoft.com/rest/api/fabric/core/deployment-pipelines/list-deployment-pipelines https://learn.microsoft.com/rest/api/power-bi/pipelines/get-pipelines https://learn.microsoft.com/fabric/cicd/deployment-pipelines/intro-to-deployment-pipelines",
+      "reads": [
+        {
+          "operation": "fabric/27",
+          "records": "response:value[]",
+          "with": {
+            "operation": "power-bi/252",
+            "records": "response:value[]"
+          },
+          "members": [
+            {
+              "to": "response:value[].id",
+              "from": "response:value[].id"
+            },
+            {
+              "to": "response:value[].displayName",
+              "from": "response:value[].displayName"
+            },
+            {
+              "to": "response:value[].description",
+              "from": "response:value[].description"
+            }
+          ]
+        },
+        {
+          "operation": "power-bi/252",
+          "records": "response:value[]",
+          "with": {
+            "operation": "fabric/27",
+            "records": "response:value[]"
+          },
+          "members": [
+            {
+              "to": "response:value[].id",
+              "from": "response:value[].id"
+            },
+            {
+              "to": "response:value[].displayName",
+              "from": "response:value[].displayName"
+            },
+            {
+              "to": "response:value[].description",
+              "from": "response:value[].description"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "list_history": [
+    {
+      "id": "HISTORY-POWER-BI-110",
+      "operation": "power-bi/110",
+      "records": "response:value[]",
+      "ordering": {
+        "member": "response:value[].startTime",
+        "basis": "https://learn.microsoft.com/en-us/rest/api/power-bi/datasets/get-refresh-history; recency is refresh start time in UTC; the response contains the last available refresh entries.",
+        "includes_newest": true
+      },
+      "coverage": {
+        "complete": false,
+        "basis": "Refresh history is retained and capped; reading all returned entries does not establish a requested historical window.",
+        "retained_from": "response:value[].startTime"
+      },
+      "timestamps": [
+        "response:value[].startTime",
+        "response:value[].endTime"
+      ],
+      "comparison": {
+        "quantity": "time",
+        "unit": "UTC instant",
+        "semantics": "timestamp",
+        "precision": "instant"
+      },
+      "reason": "The personal dataset refresh history returns recent entries. Refresh start time orders the retained entries and both timestamps are UTC instants."
+    },
+    {
+      "id": "HISTORY-POWER-BI-183",
+      "operation": "power-bi/183",
+      "records": "response:value[]",
+      "ordering": {
+        "member": "response:value[].startTime",
+        "basis": "https://learn.microsoft.com/en-us/rest/api/power-bi/datasets/get-refresh-history-in-group; recency is refresh start time in UTC; the response contains the last available refresh entries.",
+        "includes_newest": true
+      },
+      "coverage": {
+        "complete": false,
+        "basis": "Refresh history returns only the last available entries; OneDrive history is excluded.",
+        "retained_from": "response:value[].startTime"
+      },
+      "timestamps": [
+        "response:value[].startTime",
+        "response:value[].endTime"
+      ],
+      "comparison": {
+        "quantity": "time",
+        "unit": "UTC instant",
+        "semantics": "timestamp",
+        "precision": "instant"
+      },
+      "reason": "The workspace dataset refresh history returns recent entries and excludes OneDrive history. Refresh start time orders the retained entries and both timestamps are UTC instants."
+    },
+    {
+      "id": "HISTORY-FABRIC-367",
+      "operation": "fabric/367",
+      "records": "response:value[]",
+      "ordering": {
+        "member": "response:value[].startTimeUtc",
+        "basis": "https://learn.microsoft.com/en-us/rest/api/fabric/core/job-scheduler/list-item-job-instances; recency is documented job start time in UTC, compared after completing pagination."
+      },
+      "coverage": {
+        "complete": false,
+        "complete_below": 100,
+        "basis": "https://learn.microsoft.com/en-us/rest/api/fabric/core/job-scheduler/list-item-job-instances: most items retain at most 100 recently completed entities; active entities are unlimited. Exhausting pagination at or above this cap does not establish historical coverage. A fully read list below the cap establishes completeness."
+      },
+      "timestamps": [
+        "response:value[].startTimeUtc",
+        "response:value[].endTimeUtc"
+      ],
+      "comparison": {
+        "quantity": "time",
+        "unit": "UTC instant",
+        "semantics": "timestamp",
+        "precision": "instant"
+      },
+      "reason": "The job instance list reports UTC start and end times. Its retention limit applies to completed jobs, so exhausting pagination alone cannot establish a complete history at the limit."
     }
   ],
   "list_conditions": [
@@ -6753,6 +6969,20 @@
       "reason": "The dashboard list can return a read-only published app copy. Its dashboard and tile IDs passed reads but failed Clone Tile with PowerBIEntityNotFound. The original dashboard and its own tile succeeded against the same destination. Exclude explicitly read-only sources. When an app copy is selected, verify the original dashboard in the source workspace and resolve its tile again. Never pair a published tile ID with an original dashboard ID."
     },
     {
+      "id": "RR-EVENTSTREAM-291-DESTINATION-TYPE",
+      "operation": "fabric/291",
+      "member": "path_parameters:destinationId",
+      "requires": [
+        {
+          "member": "response:destinations[].type",
+          "values": [
+            "CustomEndpoint"
+          ]
+        }
+      ],
+      "reason": "The spec copy states the operation's limitation: \"Only custom endpoints destinations are supported.\" The eventstream topology (fabric/301) lists every destination with its public type. On 2026-12-17 (UTC), in a development tenant, this operation was sent a Lakehouse destination of the topology and answered 404 with the message \"Connection is not available for the type 'Lakehouse'.\" Require the CustomEndpoint type the limitation names."
+    },
+    {
       "id": "RR-EVENTSTREAM-292-DESTINATION-TYPE",
       "operation": "fabric/292",
       "member": "path_parameters:destinationId",
@@ -7008,6 +7238,19 @@
       "correction": "Omit definition.format. Supply definition.parts with an InlineBase64 RDL part whose path is the display name followed by .rdl.",
       "evidence": "fabric/677 evidence.md, Operation-scoped format refusal: the explicit format returned InvalidDefinitionFormat, while the otherwise identical valid static RDL create succeeded with the format omitted.",
       "reason": "The create contract keeps the published optional format enum, but the service refuses its sole literal on this operation. A one-factor control holding workspace, display name, part path and valid RDL bytes fixed succeeded after omitting only format. Block this observed value locally without changing enum 309, advertising another string or inferring update 679 behavior."
+    },
+    {
+      "id": "SR-FABRIC-344-ANOMALY-DETECTOR",
+      "operation": "fabric/344",
+      "member": "body:type",
+      "values": [
+        "AnomalyDetector"
+      ],
+      "http_status": 400,
+      "error_code": "ADPublicApiOperationDisabled",
+      "correction": "Choose another item type. Fabric no longer creates Anomaly Detector items through the public API, and there is no replacement operation.",
+      "evidence": "fabric/344 evidence.md, Service behaviour: on 2026-12-17 (UTC) this operation was sent with type AnomalyDetector and a generated display name, and answered 400 with errorCode ADPublicApiOperationDisabled and the message \"AD_ART-0007: This Anomaly Detection public API operation is no longer available.\" The Anomaly Detector spec copy (tools/sources/authoring/anomaly-detectors/actions/anomaly-detector.json) lists the same error code for its own create, and fabric/116 records the item type as deprecated with no replacement.",
+      "reason": "Enum 238 is shared with fabric/32, fabric/86, fabric/87 and fabric/88, where AnomalyDetector remains a type existing items can carry, so the enum keeps the value. Only creating it through this operation was observed to be refused; other item types are not changed."
     }
   ],
   "list_names": [

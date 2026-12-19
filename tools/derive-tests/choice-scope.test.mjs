@@ -93,7 +93,7 @@ test("a credential choice nested in a branch carries the enclosing selector and 
   assert.equal(derived(corpus, "4").choices[0].scope, undefined);
   const check = corpus.run("check");
   assert.equal(check.status, 0, check.stdout);
-  const rules = JSON.parse(readFileSync(corpus.file("value-source-rules.json"), "utf8"));
+  const rules = JSON.parse(readFileSync(corpus.file("planning/value-source-rules.json"), "utf8"));
   assert.ok(rules.choices.some((line) => /scope\.member/u.test(line) && /scope\.values/u.test(line) && /not offered/u.test(line) && /not sent/u.test(line)));
 });
 

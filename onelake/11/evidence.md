@@ -35,5 +35,9 @@ Selected by exact method and operationId from the pinned generated Storage file.
 - Execution identity `either`: application-owned, grounded in the pinned `onelake-access-api.md` "Authorization" section (Microsoft Entra ID bearer-token authentication, not restricted to interactive user sign-in).
 - Every parameter Microsoft's pinned OneLake API parity page states OneLake ignores (ownership, permission, and customer-provided-encryption controls, and access tier except onelake/41's fixed exception) is removed from this operation's captured request members.
 - `x-ms-version` carries a required source `x-spotultra-fixed-value` of `2026-06-06`; the application inserts and verifies this value and it is never an agent input.
-- Response carries `private_artifact_output` (maximum_bytes 1073741824, allowed media type `application/octet-stream`); this is an application ceiling, not a Microsoft maximum.
+- Response carries `private_artifact_output` (maximum_bytes 1073741824, allowed media types `application/octet-stream` and `avro/binary`); this is an application ceiling, not a Microsoft maximum.
 - Source and derived carry `effect: read`: this POST is a non-mutating read.
+
+## Query result stream
+
+The [Query Blob Contents reference](https://learn.microsoft.com/en-us/rest/api/storageservices/query-blob-contents) describes a 202 response carrying an Avro stream. The pinned spec also allows 200 and 206. Each status returns an opaque file. A completed transfer does not establish whether the query reported errors inside the stream. The shared Arrow schema is preserved for serialization. Only Arrow output is documented.

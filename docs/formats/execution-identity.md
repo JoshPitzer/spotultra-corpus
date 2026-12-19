@@ -2,7 +2,7 @@
 
 Records which kind of Microsoft Entra identity may call an operation (a signed-in user, an application, or either) and the source statements that establish it.
 
-Location: `{plane}/{id}/execution-identity.json`, one per operation (1,296), retired operations included: a retired operation keeps its file as it was. Maintained by `tools/update-operations` (see [CONTRIBUTING.md](../../CONTRIBUTING.md)) and edited by hand where it needs judgement; not a derived file.
+Every operation has a `{plane}/{id}/execution-identity.json` file. The [operation updater](../../CONTRIBUTING.md) writes the identity and derives delegated scopes when adding or refreshing an operation. Retired operations keep their existing files.
 
 ## Keys
 
@@ -17,8 +17,9 @@ Location: `{plane}/{id}/execution-identity.json`, one per operation (1,296), ret
 | `authority[].source` | string | Where the statement comes from, normally the source spec path in this repository. |
 | `authority[].source_locator` | string | Where in the source: a JSON path into the spec plus the section, for example `paths["/v1.0/myorg/datasets/{datasetId}"]["delete"].description § "## Required Scope"`. |
 | `authority[].statement` | string | The quoted source text. |
+| `delegated_scopes` | object | Required for live operations. See [operation permissions](operation-permissions.md) for the group and condition rules. |
 
-Keys appear in the order above.
+Keys appear in the order above. Run `node tools/permissions/cli.mjs build` after changing the inputs to the scope rules and `node tools/permissions/cli.mjs check` to verify the result.
 
 ## Invariants
 
@@ -30,9 +31,7 @@ All of these hold today.
 
 ## What the MCP does with it
 
-Nothing. No consumer code reads this file. The catalog lists its path under `documents.execution_identity` in `operation_describe` (from `packages/server-core/config/shared/corpus.json`), and the file is installed with its plane folder, but its content is never opened.
-
-The MCP takes the execution identity from the contract's own `execution_identity` key (`packages/server-core/src/catalog/entry.ts` and `src/contracts/loader/document.ts`). A change made only here does not change MCP behaviour.
+MCP reads the calling identity from the operation contract. At catalog load it checks the identity document against that contract and attaches the delegated scope declaration to the live operation. Scope groups inform permission diagnostics and optional directory lookups. MCP skips retired identities.
 
 ## Example
 
@@ -51,7 +50,17 @@ The MCP takes the execution identity from the contract's own `execution_identity
       "source_locator": "paths[\"/v1.0/myorg/datasets/{datasetId}\"][\"delete\"].description § \"## Required Scope\"",
       "statement": "Dataset.ReadWrite.All <br><br>"
     }
-  ]
+  ],
+  "delegated_scopes": {
+    "kind": "required",
+    "all_of": [
+      {
+        "any_of": [
+          "Dataset.ReadWrite.All"
+        ]
+      }
+    ]
+  }
 }
 ```
 

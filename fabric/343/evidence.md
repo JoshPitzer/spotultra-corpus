@@ -39,3 +39,7 @@ The spec copy was brought to `platform/swagger.json` paths["/workspaces/{workspa
 Contract members and keys that changed (+ added, - removed):
 
 - `response.variants[200].members[value].items.members[+logicalId]`
+
+## HTTP transport
+
+Serialize the include array as a comma-separated query value. See the [operation reference](https://learn.microsoft.com/en-us/rest/api/fabric/core/items/list-items).

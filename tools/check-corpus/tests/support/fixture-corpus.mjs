@@ -37,6 +37,7 @@ const operations = [
     name: "Fabric",
     id: "1",
     operation: "Things_List",
+    selector: { flag: "beta", value: null },
     capability: "things/thing/list",
     method: "GET",
     path: "/v1/things",
@@ -49,6 +50,7 @@ const operations = [
     name: "Fabric",
     id: "2",
     operation: "Things_ListBeta",
+    selector: { flag: "beta", value: "true" },
     capability: "things/thing/list-beta",
     method: "GET",
     path: "/v1/things",
@@ -84,6 +86,7 @@ const operations = [
     name: "OneLake",
     id: "1",
     operation: "Path_Read",
+    selector: { conditions: [{ location: "query", name: "resource", operator: "absent" }] },
     capability: "paths/path/read",
     method: "GET",
     path: "/{workspace}/{item}",
@@ -97,6 +100,8 @@ const operations = [
     name: "OneLake",
     id: "2",
     operation: "Path_List",
+    selector: { conditions: [{ location: "query", name: "resource", operator: "equals", value: "filesystem" }] },
+    query_parameters: { members: [{ name: "resource", type: "string", required: true, fixed_value: "filesystem" }] },
     capability: "paths/path/list",
     method: "GET",
     path: "/{workspace}/{item}",
@@ -156,6 +161,7 @@ function operationFiles(operation) {
   const contract = {
     ...header(operation, "operation-contract"),
     operation: operation.operation,
+    selector: operation.selector,
     method: operation.method,
     path: operation.path,
     host,
@@ -206,24 +212,7 @@ const sourceOperation = (operation) => [
 
 const rootFiles = () => ({
   "index.json": json({ count: operations.length, ids: indexIds() }),
-  "routing-index.json": json({
-    document: "routing-index",
-    entries: [
-      { method: "GET", path: "/v1/things", plane: "Fabric", flag: "beta", options: [{ value: null, id: "1" }, { value: "true", id: "2" }] },
-      { method: "PATCH", path: "/v1.0/myorg/widgets/{widgetId}", plane: "PowerBI", id: "1" },
-      { method: "GET", path: "/v1.0/principals", plane: "Graph", id: "1" },
-      {
-        method: "GET",
-        path: "/{workspace}/{item}",
-        plane: "OneLake",
-        selector_options: [
-          { id: "1", conditions: [{ location: "query", name: "resource", operator: "absent" }] },
-          { id: "2", conditions: [{ location: "query", name: "resource", operator: "equals", value: "filesystem" }] },
-        ],
-      },
-    ],
-  }),
-  "value-source-rules.json": json({ document: "operation-contract-value-source-rules" }),
+  "planning/value-source-rules.json": json({ document: "operation-contract-value-source-rules" }),
   [sourceSpec]: json({ paths: Object.fromEntries(operations.map(sourceOperation)) }),
 });
 

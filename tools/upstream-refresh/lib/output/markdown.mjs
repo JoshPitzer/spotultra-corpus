@@ -3,7 +3,7 @@ import { classes, display, sourceKinds } from "../config/policy.mjs";
 import { CLASSES, EXCLUDED } from "../vocabulary.mjs";
 
 function cell(value) {
-  return String(value ?? "").replace(/\|/g, "\\|").replace(/\n/g, " ");
+  return String(value ?? "").replace(/[\\|]/g, "\\$&").replace(/\n/g, " ");
 }
 
 function table(header, rows) {

@@ -71,7 +71,7 @@ test("admits members inside arrays at any depth and the elements of arrays of si
   assert.ok(list.show.every((member) => !member.slice(list.records.length).includes("[]")));
   const check = corpus.run("check");
   assert.equal(check.status, 0, check.stdout);
-  const rules = JSON.parse(readFileSync(corpus.file("value-source-rules.json"), "utf8"));
+  const rules = JSON.parse(readFileSync(corpus.file("planning/value-source-rules.json"), "utf8"));
   assert.ok(rules.sets.some((line) => /array of single values/u.test(line) && /must all be met by one element of it, level by level/u.test(line) && /empty or absent array meets no/u.test(line)));
 });
 

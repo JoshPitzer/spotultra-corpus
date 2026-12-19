@@ -5,18 +5,17 @@ One page per file type in the corpus. Each page gives the file's purpose, locati
 | Page | File |
 | --- | --- |
 | [index.md](index.md) | `index.json` |
-| [routing-index.md](routing-index.md) | `routing-index.json` |
-| [operation-contract.md](operation-contract.md) | `{plane}/{id}/operation-contract/operation-contract.json` |
+| [cli-operation-bindings.md](cli-operation-bindings.md) | `cli/exchange/operations.yaml` |
+| [operation-contract.md](operation-contract.md) | `{plane}/{id}/operation-contract/operation-contract.json`, including [Fabric lifecycle tracking](lifecycle-policies.md), [Fabric job execution](fabric-job-execution.md) and [Power BI refresh execution](power-bi-refresh-execution.md) |
 | [value-directory.md](value-directory.md) | `{plane}/{id}/operation-contract/operation-contract-value-directory.json`, live operations only |
-| [execution-identity.md](execution-identity.md) | `{plane}/{id}/execution-identity.json` |
+| [execution-identity.md](execution-identity.md) | `{plane}/{id}/execution-identity.json`, including [delegated scopes](operation-permissions.md) for live operations |
 | [enums.md](enums.md) | `enum/{n}/enum.json`, `enum/{n}/mapping.json`, `enum/index-enum.md` |
-| [capability-gaps.md](capability-gaps.md) | `capability-gaps.json`, optional |
 | [cards.md](cards.md) | `{plane}/{id}/{what-it-does,when-to-use,use-cases,search-terms,evidence,disambiguation}.md` |
 | [search-labels.md](search-labels.md) | `{plane}/{id}/dimensions/{nn}.json`, `{plane}/{id}/index-dimensions.json`, `synonyms/{plane}/resources.json` |
 
 A retired operation (an `index.json` entry carrying `retired`) keeps its contract, execution identity and six cards, and has no value directory and no value-source file; [index.md](index.md) describes the marker and [cards.md](cards.md) its cards. A deprecated operation (an entry carrying `deprecated`) is live and keeps every file; [index.md](index.md) describes its marker.
 
-The value-source layer (`{plane}/{id}/operation-contract/operation-contract-value-source.json` of every live operation, and `value-source-rules.json`) is documented in [../value-source-format.md](../value-source-format.md). How a change to any of these files reaches an installed MCP is in [../compatibility.md](../compatibility.md). Changes are recorded in `CHANGELOG.md`.
+The value-source layer (`{plane}/{id}/operation-contract/operation-contract-value-source.json` of every live operation, and `planning/value-source-rules.json`) is documented in [../value-source-format.md](../value-source-format.md). How a change to any of these files reaches an installed MCP is in [../compatibility.md](../compatibility.md). Changes are recorded in `CHANGELOG.md`.
 
 ## Plane naming
 
@@ -41,7 +40,6 @@ The **in-file spelling** (`Fabric`, `PowerBI`, `OneLake`, `Graph`) is used by:
 
 - `operation-contract.json`: `plane`, `concurrency.read.plane`, and `plane` in lifecycle reads (`response.variants[].lifecycle.read.plane`, `lifecycle.reads[].plane`);
 - `operation-contract-value-directory.json`, `execution-identity.json` and `operation-contract-value-source.json`: `plane`;
-- `routing-index.json`: `entries[].plane`;
 - the front matter `plane` of all six prose cards;
 - the H1 of every card (`# PowerBI 92 — Datasets_DeleteDataset`);
 - all 6,471 disambiguation `###` headings (`### Fabric 109 — …`).

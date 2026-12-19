@@ -4,6 +4,7 @@ import { settings } from "./config.mjs";
 import { coverage } from "./answers/exceptions.mjs";
 import { variantOf } from "./contract.mjs";
 import { handWritten } from "./contracts/hand-written.mjs";
+import { longRunningPolicies } from "./contracts/long-running.mjs";
 import { specStatuses } from "./contracts/spec-statuses.mjs";
 import { say } from "./messages.mjs";
 import { deriveTracking } from "./rules/derive.mjs";
@@ -27,7 +28,7 @@ export function check(corpus) {
   const { annotations, problems } = deriveTracking(corpus);
   const covered = coverage(corpus, annotations);
   return {
-    problems: [...problems, ...inStep(corpus, annotations), ...specStatuses(corpus), ...handWritten(corpus, annotations), ...covered.problems],
+    problems: [...problems, ...inStep(corpus, annotations), ...specStatuses(corpus), ...longRunningPolicies(corpus), ...handWritten(corpus, annotations), ...covered.problems],
     review: covered.review,
     unresolved: covered.unresolved,
     tracked: [...annotations.keys()].sort(),

@@ -24,6 +24,8 @@ This operation returns a list of the capacities that the calling user has access
 
 The response is a `Capacities` object (an OData response wrapper) with a `value` array of `Capacity` items. Each item includes: `id`, `displayName`, `admins` (an array of capacity admins), `sku`, `state`, `region`, and `capacityUserAccessRight` (the access right — None, Assign, or Admin — that the caller has on that capacity). The call takes no parameters and changes no tenant state.
 
+A capacity can also include an optional `users` array. An empty array alone does not establish that nobody has access. For an access inventory, the separate admin operation PowerBI 16 (`Capacities_GetCapacityUsersAsAdmin`) lists the users of one capacity.
+
 ## Who can call it and at what scope
 
 Results are scoped to the calling user (or, when called by a service principal profile, to that profile): the operation returns only the capacities the caller has access to, not every capacity in the tenant. It requires the delegated scope Capacity.Read.All or Capacity.ReadWrite.All. When called by a service principal profile, the profile creator must have capacity permissions.

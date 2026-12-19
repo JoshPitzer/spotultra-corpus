@@ -82,6 +82,7 @@
                   "to": "path:refreshId"
                 }
               ],
+              "recover_uncertain_write": true,
               "completion": {
                 "path": "response:status",
                 "pending_values": [],
@@ -94,6 +95,13 @@
                 ]
               }
             }
+          }
+        },
+        "x-spotultra-refresh": {
+          "role": "start",
+          "from": {
+            "plane": "PowerBI",
+            "spotultra_id": "184"
           }
         }
       },
@@ -139,7 +147,22 @@
         "x-spotultra-plane": "PowerBI",
         "x-spotultra-host": "api.powerbi.com",
         "x-spotultra-base-path": "",
-        "x-spotultra-full-path": "/v1.0/myorg/datasets/{datasetId}/refreshes"
+        "x-spotultra-full-path": "/v1.0/myorg/datasets/{datasetId}/refreshes",
+        "x-spotultra-refresh": {
+          "role": "history",
+          "from": {
+            "plane": "PowerBI",
+            "spotultra_id": "183"
+          }
+        },
+        "x-spotultra-diagnostics": {
+          "item_not_found": {
+            "status": 404,
+            "error_codes": [
+              "ItemNotFound"
+            ]
+          }
+        }
       }
     },
     "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/refreshes": {
@@ -230,6 +253,7 @@
                   "to": "path:refreshId"
                 }
               ],
+              "recover_uncertain_write": true,
               "completion": {
                 "path": "response:status",
                 "pending_values": [],
@@ -243,6 +267,22 @@
               }
             }
           }
+        },
+        "x-spotultra-refresh": {
+          "role": "start",
+          "request": {
+            "notify": "NoNotification",
+            "full": {
+              "type": "Full",
+              "apply_policy": false,
+              "table": "table"
+            }
+          },
+          "not_refreshable": {
+            "status": "NotRefreshable",
+            "refused_status": 415
+          },
+          "daily_refresh_limit_status": 429
         }
       },
       "get": {
@@ -298,7 +338,55 @@
         "x-spotultra-plane": "PowerBI",
         "x-spotultra-host": "api.powerbi.com",
         "x-spotultra-base-path": "",
-        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/refreshes"
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/refreshes",
+        "x-spotultra-refresh": {
+          "role": "history",
+          "history": {
+            "top": 5,
+            "latest_top": 1,
+            "collection": "value",
+            "id": "id",
+            "request_id": "requestId",
+            "refresh_type": "refreshType",
+            "exception": "serviceExceptionJson"
+          },
+          "history_completion": {
+            "state_path": "status",
+            "pending_values": [
+              "Unknown"
+            ],
+            "additional_failed_values": [
+              "Disabled"
+            ]
+          },
+          "correlation": {
+            "case_sensitive": false,
+            "without_request_id": "unique_newer_id",
+            "plain_types": [
+              "ViaApi"
+            ],
+            "full_types": [
+              "ViaEnhancedApi"
+            ]
+          },
+          "error_code_members": [
+            [
+              "errorCode"
+            ],
+            [
+              "error",
+              "code"
+            ]
+          ]
+        },
+        "x-spotultra-diagnostics": {
+          "item_not_found": {
+            "status": 404,
+            "error_codes": [
+              "ItemNotFound"
+            ]
+          }
+        }
       }
     },
     "/v1.0/myorg/datasets/{datasetId}/refreshes/{refreshId}": {
@@ -422,6 +510,14 @@
                 ]
               }
             }
+          }
+        },
+        "x-spotultra-diagnostics": {
+          "item_not_found": {
+            "status": 404,
+            "error_codes": [
+              "ItemNotFound"
+            ]
           }
         }
       }
@@ -568,6 +664,14 @@
               }
             }
           }
+        },
+        "x-spotultra-diagnostics": {
+          "item_not_found": {
+            "status": 404,
+            "error_codes": [
+              "ItemNotFound"
+            ]
+          }
         }
       }
     },
@@ -606,7 +710,15 @@
         "x-spotultra-plane": "PowerBI",
         "x-spotultra-host": "api.powerbi.com",
         "x-spotultra-base-path": "",
-        "x-spotultra-full-path": "/v1.0/myorg/datasets/{datasetId}/refreshSchedule"
+        "x-spotultra-full-path": "/v1.0/myorg/datasets/{datasetId}/refreshSchedule",
+        "x-spotultra-diagnostics": {
+          "item_not_found": {
+            "status": 404,
+            "error_codes": [
+              "ItemNotFound"
+            ]
+          }
+        }
       },
       "patch": {
         "tags": [
@@ -696,7 +808,15 @@
         "x-spotultra-plane": "PowerBI",
         "x-spotultra-host": "api.powerbi.com",
         "x-spotultra-base-path": "",
-        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/refreshSchedule"
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/refreshSchedule",
+        "x-spotultra-diagnostics": {
+          "item_not_found": {
+            "status": 404,
+            "error_codes": [
+              "ItemNotFound"
+            ]
+          }
+        }
       },
       "patch": {
         "tags": [
@@ -786,7 +906,15 @@
         "x-spotultra-plane": "PowerBI",
         "x-spotultra-host": "api.powerbi.com",
         "x-spotultra-base-path": "",
-        "x-spotultra-full-path": "/v1.0/myorg/datasets/{datasetId}/directQueryRefreshSchedule"
+        "x-spotultra-full-path": "/v1.0/myorg/datasets/{datasetId}/directQueryRefreshSchedule",
+        "x-spotultra-diagnostics": {
+          "item_not_found": {
+            "status": 404,
+            "error_codes": [
+              "ItemNotFound"
+            ]
+          }
+        }
       },
       "patch": {
         "tags": [
@@ -876,7 +1004,15 @@
         "x-spotultra-plane": "PowerBI",
         "x-spotultra-host": "api.powerbi.com",
         "x-spotultra-base-path": "",
-        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/directQueryRefreshSchedule"
+        "x-spotultra-full-path": "/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/directQueryRefreshSchedule",
+        "x-spotultra-diagnostics": {
+          "item_not_found": {
+            "status": 404,
+            "error_codes": [
+              "ItemNotFound"
+            ]
+          }
+        }
       },
       "patch": {
         "tags": [
@@ -1094,6 +1230,10 @@
     "Refresh": {
       "description": "A Power BI refresh history entry",
       "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric refresh history ID observed in My Workspace and group workspace responses."
+        },
         "refreshType": {
           "type": "string",
           "description": "The type of refresh request",

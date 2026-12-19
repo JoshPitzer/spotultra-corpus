@@ -18,7 +18,7 @@ GET `/v1/admin/workspaces/{workspaceId}/items/{itemId}/users` — Fabric plane, 
 
 ## What it does
 
-This operation returns the list of users, groups, and service principals that have access to one specific item inside a Fabric workspace, together with the exact permissions each principal holds on that item — such as Read, Write, Reshare, Explore, or Execute, plus any additional workload-specific permissions like `readAll` or `viewOutput`. It targets a single, already-identified item within a single workspace, not the workspace as a whole and not every item in it.
+This operation returns the list of users, groups, and service principals that have access to one specific item inside a Fabric workspace, together with the exact permissions each principal holds on that item — such as Read, Write, Reshare, Explore, or Execute, plus any additional workload-specific permissions like `readAll` or `viewOutput`. It targets a single, already-identified item within a single workspace, not the workspace as a whole and not every item in it. This read lists existing permissions. To grant direct access to a single item, use Share in the Fabric portal.
 
 For item types that Fabric itself cannot infer from the ID alone — Report, Dashboard, SemanticModel, App, and Dataflow — the caller must also supply the item's `type` as a query parameter.
 

@@ -9,12 +9,58 @@ Each entry is headed by its date (`## YYYY-MM-DD`), opens with one or two senten
 
 Changes outside the corpus content (tools, docs, repository files) are mentioned in the opening sentences only when they matter to someone reading the corpus.
 
+## 2026-12-18
+
+Updated 162 files in 79 operation folders, enum 177's mapping and `index.json`, from a live test of every in-scope operation. Request contracts now carry `minProperties`, and contracts, value sources and cards are corrected where the service refused what the spec allows.
+
+- **Shape changes**
+  - Request contracts can carry `min_properties`: on an object body root (58 operations: 56 Fabric item updates, which Fabric refuses with no field, and `fabric/794` and `fabric/885`) and on an array's `items` object (`fabric/309`). The MCP loads contracts against a closed grammar, so update the MCP to a build that reads `min_properties` before updating the corpus.
+- **Value changes**
+  - `fabric/48`, `49`, `50` and `56` require their workspace ID lists, with at least one entry.
+  - `fabric/497` no longer declares ETag concurrency, since `fabric/496` returns no ETag.
+  - `power-bi/199` takes its own request body, with `accessLevel` fixed to `Create` and `datasetId` required. Enum 177 no longer maps it.
+  - The value sources of `fabric/6`, `143` and `261` take new names instead of existing records. `fabric/291` takes only custom-endpoint destinations. `fabric/344` has a value source and its card states the refused AnomalyDetector type.
+  - Cards and evidence state service refusals the spec leaves out: an empty Graph QuerySet cannot be updated (`fabric/337`, `340`); a cross-workspace tile clone needs `targetReportId` (`power-bi/88`, `147`); a share needs an asset, a recipient and a policy, its recipients need read access to every asset, and its last asset is removed only by deleting the share (`fabric/845`, `846`, `906`, `908`); and published data agent reads need a published agent (`fabric/684`, `689`).
+
+## 2026-12-16
+
+Updated eight files across four operations and three enum reference files. The corpus now publishes the three cross-plane list relationships with their owning operations and removes the standalone `in-kind-lists.json` file.
+
+- **Shape changes**
+  - Moved the shared rules file to `planning/value-source-rules.json`. Its content and the `rules` reference on all 1,267 live operations are unchanged. Use the corresponding MCP build for installation and planning.
+  - [In-kind reads](docs/value-source-format.md#in-kind-reads) are declared in `lists[].in_kind` in each originating operation’s value-source document. Use an MCP build that reads these declarations.
+  - The Power BI capacity lists `power-bi/9` and `power-bi/75` expose the optional `users` array. The admin list `power-bi/9` also exposes the optional string `azureResourceId`.
+- **Value changes**
+  - `power-bi/75` supplements its records from `fabric/1` in one direction. Deployment pipelines use both directions between `fabric/27` and `power-bi/252`.
+  - Capacity user fields reuse enums 166 and 168. The admin list uses the existing Azure Resource Manager identity rule for `azureResourceId`.
+
 ## 2026-12-15
 
-Updated four operations across 15 corpus files covering Fabric job cancellation and KQL generation, OneLake metadata, and Power BI workspace restoration.
+Updated 1,470 files in 1,267 operation folders, including transport declarations for 53 operations and history rules for 65. Six shared files under `cli/` and `servers/microsoft/` supply CLI mappings, model queries and service diagnostics.
 
-- **Shape changes** — None.
+- **Shape changes**
+  - Removed the optional root file `capability-gaps.json` and its dedicated validation rules.
+  - The six [Power BI refresh contracts](docs/formats/power-bi-refresh-execution.md) for model reads, refresh requests and history declare how the CLI selects and tracks refreshes in team workspaces and My Workspace.
+  - The history contracts for `power-bi/110` and `power-bi/183` now declare the optional integer `id` seen in live responses. It identifies a history entry separately from the string `requestId`.
+  - The [Fabric job contracts](docs/formats/fabric-job-execution.md) for `fabric/367`, `368` and `370` declare scheduler job types, parameter encodings and job instance fields.
+  - [CLI bindings](docs/formats/cli-operation-bindings.md) in `cli/exchange/operations.yaml` reference operation IDs and share input mappings across workspace variants. The contracts supply names and paths.
+  - Each live operation declares [delegated scopes](docs/formats/operation-permissions.md) in its own `execution-identity.json`. A missing declaration prevents catalog loading.
+  - A single reconciliation read can declare `recover_uncertain_write: true`. The job-tracking rules enable this on `power-bi/111` and `power-bi/184` so the client can check a specific refresh after an uncertain write. Update MCP before installing these two contracts.
+  - The [tracking contracts](docs/formats/lifecycle-policies.md) on `fabric/91` and `fabric/92` define status and result handling for 221 long-running Fabric operations.
+  - Eighteen reads declare missing-item diagnostics and `onelake/43` declares a missing-path diagnostic. Separate 404 lifecycle rules on `fabric/353`, `fabric/381` and `power-bi/164` limit how the CLI interprets absence.
+  - The workspace and shortcut contracts declare personal workspace classification and shortcut conflict handling. Shared CLI files define deployment roles, schedules, response projections and four model queries. MCP requires the service profile in `servers/microsoft/service-errors.json`.
+  - Child-list relationships can declare `ordering` and `coverage`. Ordered conditions can declare `comparison` with a quantity, unit, semantics and precision. The generator applies these fields from `list_history` rulings.
+  - Three Fabric and 50 OneLake contracts now carry `transport` declarations for request encoding, XML layout, empty bodies, media checks and pagination. Use an MCP release that reads these declarations before updating the corpus.
+  - The `x-ms-meta` input on OneLake 13, 14, 15, 17, 18, 23 and 33 now takes a map of names to strings. Four OneLake binary requests now declare `inline_binary`, including decoded size limits where applicable.
 - **Value changes**
+  - The summaries for `fabric/384`, `fabric/576`, `power-bi/192` and `power-bi/245` distinguish permission inspection, workspace roles, semantic model grants and direct item sharing.
+  - Both refresh history lists now show the numeric ID. CLI refresh matching requires a unique request ID match when one is available. Otherwise the policy allows a single new API refresh of the expected type within a history window that covers the previous baseline.
+  - Notebook runs send typed strings and pipeline runs send plain strings. The CLI uses the six job states classified by `fabric/370` when reading job history and details through `fabric/367` and `fabric/368`.
+  - The 34 CLI roles include 11 My Workspace variants. All 45 bindings preserve the operation IDs, names, paths and 128 input mappings previously shipped with MCP.
+  - Of the 1,267 live operations, 1,181 specify delegated scopes, 2 inherit them, 2 explicitly require none, 6 require an application identity and 76 leave scopes unspecified. Retired operations have no entry.
+  - The refresh histories `power-bi/110` and `power-bi/183` and job history `fabric/367` describe six UTC timestamps. Their 62 parent lists now carry the rules for selecting the newest record and deciding whether a count is conclusive. The rules preserve the existing history limits.
+  - `onelake/11` declares the 202 binary result alongside 200 and 206. Each accepts Avro or octet-stream content. The generator preserves the transport settings and the binary response declarations.
+  - `onelake/59` accepts the optional deletion selector `?deletionid=<id>`. A path in this header fails validation before dispatch.
   - `fabric/369` now reports success only when the job reaches `Cancelled`. The original run request still reports a cancelled job as unsuccessful.
   - `fabric/558` now exposes each generated query and its status in `kqlQueries[]`. The documented top-level `kqlQuery` and `error` fields remain available.
   - `onelake/44` now exposes `x-ms-meta-*` headers alongside `x-ms-properties`. The generator preserves the metadata collection's string value type.
@@ -1017,11 +1063,11 @@ A set can now be selected by a field inside an array of the record, such as "eve
 
 ## 2026-11-15
 
-The corpus now declares a capability Microsoft offers no API for: giving a person access to one Fabric item, which is shared only in the Fabric portal. A new root file, `capability-gaps.json`, says so and names the nearest supported operations, and the cards of two near-matches say what they are not. 3 operations and 7 corpus files: `capability-gaps.json` and 6 cards. `tools/check-corpus` gains the `capability-gaps` check, and [docs/formats/capability-gaps.md](docs/formats/capability-gaps.md) describes the file. The file reaches users only through an MCP build that installs it (its decision 0016); earlier builds never read it. Later the same day: the gap's "is not" statements on `fabric/355`, `356` and `360` moved into the first paragraph of "What it does", which is the part the MCP returns to a client, and `fabric/356` joined the gap's `not` list. 3 operations and 4 corpus files.
+The corpus now declares a capability Microsoft offers no API for: giving a person access to one Fabric item, which is shared only in the Fabric portal. A new root file, `capability-gaps.json`, says so and names the nearest supported operations, and the cards of two near-matches say what they are not. 3 operations and 7 corpus files: `capability-gaps.json` and 6 cards. `tools/check-corpus` gains the `capability-gaps` check, and `docs/formats/capability-gaps.md` describes the file. The file reaches users only through an MCP build that installs it (its decision 0016); earlier builds never read it. Later the same day: the gap's "is not" statements on `fabric/355`, `356` and `360` moved into the first paragraph of "What it does", which is the part the MCP returns to a client, and `fabric/356` joined the gap's `not` list. 3 operations and 4 corpus files.
 
 ### Shape changes
 
-- New optional root file `capability-gaps.json`, `schema_version` 1.0, `document` `capability-gaps` ([docs/formats/capability-gaps.md](docs/formats/capability-gaps.md), [docs/compatibility.md](docs/compatibility.md)). No other `schema_version` changed; the value-source layer stays 2.7.
+- New optional root file `capability-gaps.json`, `schema_version` 1.0, `document` `capability-gaps` (`docs/formats/capability-gaps.md`, [docs/compatibility.md](docs/compatibility.md)). No other `schema_version` changed; the value-source layer stays 2.7.
 
 ### Value changes
 

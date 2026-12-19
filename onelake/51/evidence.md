@@ -38,3 +38,7 @@ Selected by exact method and operationId from the pinned generated Storage file.
 ## Live action validation
 
 A fresh setProperties request without an entity returned 200 with Content-Length 0. This action has neither a binary request body nor the recursive ACL response object.
+
+## HTTP transport
+
+Set Properties sends a zero content length and returns no entity. See the [operation reference](https://learn.microsoft.com/en-us/rest/api/storageservices/datalakestoragegen2/path/update).

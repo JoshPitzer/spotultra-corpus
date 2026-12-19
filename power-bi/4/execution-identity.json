@@ -10,5 +10,44 @@
       "source_locator": "paths[\"/v1.0/myorg/GenerateToken\"][\"post\"].description § \"## Permissions\"",
       "statement": "- When using a service principal for authentication, refer to [Embed Power BI content with service principal](/power-bi/developer/embed-service-principal) and [Considerations and limitations](/power-bi/developer/embedded/embed-service-principal#considerations-and-limitations). - For Power BI reports with a paginated visual, include the paginated report ID in the API call. For more information, see [example](/rest/api/power-bi/embed-token/generate-token#examples). - This API call can be called by a service principal profile. For more information see: [Service principal profiles in Power BI Embedded](/power-bi/developer/embedded/embed-multi-tenancy)."
     }
-  ]
+  ],
+  "delegated_scopes": {
+    "kind": "required",
+    "all_of": [
+      {
+        "any_of": [
+          "Content.Create"
+        ],
+        "when": {
+          "input": "body:targetWorkspaces",
+          "nonempty": true
+        }
+      },
+      {
+        "any_of": [
+          "Report.ReadWrite.All",
+          "Report.Read.All"
+        ],
+        "when": {
+          "input": "body:reports",
+          "nonempty": true
+        }
+      },
+      {
+        "any_of": [
+          "Report.ReadWrite.All"
+        ],
+        "when": {
+          "input": "body:reports[].allowEdit",
+          "present": true
+        }
+      },
+      {
+        "any_of": [
+          "Dataset.ReadWrite.All",
+          "Dataset.Read.All"
+        ]
+      }
+    ]
+  }
 }

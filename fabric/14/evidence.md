@@ -52,3 +52,7 @@ Contract members and keys that changed (+ added, - removed):
 - `response.variants[200].discriminators[value[].catalogEntryType].branches[Workspace].members[+"value[].id"]`
 - `response.variants[200].discriminators[value[].catalogEntryType].branches[Workspace].required[+"value[].id"]`
 - `response.variants[200].discriminators[value[].catalogEntryType].branches[+Object]`
+
+## HTTP transport
+
+Send only the continuation token in the body when asking for the next page. See the [operation reference](https://learn.microsoft.com/en-us/rest/api/fabric/core/catalog/search).

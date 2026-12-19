@@ -12,7 +12,7 @@
   "vocabularies": {
     "document": ["operation-contract-value-source"],
     "rules_document": ["operation-contract-value-source-rules"],
-    "rules_file": ["value-source-rules.json"],
+    "rules_file": ["planning/value-source-rules.json"],
     "kind": ["identity", "fixed_values", "person", "same_record", "from_inputs", "option", "runtime", "gap"],
     "scope": ["tenant", "caller"],
     "paging": ["continuation", "offset", "none", "first-page-only"],
@@ -38,7 +38,7 @@
         "document": "@document",
         "plane": "text",
         "spotultra_id": "text",
-        "rules": "@rules_file",
+        "rules": "@rules_name",
         "lists?": "[list]",
         "choices?": "[choice]",
         "content?": "[content]",
@@ -513,6 +513,30 @@
         "evidence": "text"
       }
     },
+    "kin_read": {
+      "keys": {"group": "text", "resource": "text", "evidence": "text", "with": "kin_list", "members": "[kin_member]", "inputs?": "[kin_input_records|kin_input_copy]", "where?": "[kin_where]", "writes?": "[kin_write]"}
+    },
+    "kin_list": {
+      "keys": {"operation": "~operation", "records": "~response_member", "key": "~response_member"}
+    },
+    "kin_member": {
+      "keys": {"from": "~response_member", "to": "~response_member", "values?": "[kin_value]"}
+    },
+    "kin_value": {
+      "keys": {"from": "scalar", "to": "scalar", "evidence": "text"}
+    },
+    "kin_input_records": {
+      "keys": {"input": "~request_member", "from_records": "~response_member", "and_own_source?": "boolean"}
+    },
+    "kin_input_copy": {
+      "keys": {"input": "~request_member", "from_input": "~request_member"}
+    },
+    "kin_where": {
+      "keys": {"member": "~response_member", "equals_input": "~request_member"}
+    },
+    "kin_write": {
+      "keys": {"operation": "~operation", "evidence": "text"}
+    },
     "list": {
       "keys": {
         "records": "~response_member",
@@ -520,6 +544,7 @@
         "paging": "paging",
         "show": "[~response_member]",
         "conditions": "[condition]",
+        "in_kind?": "[kin_read]",
         "reach?": "[reach]",
         "key": "[~response_member]|null",
         "name": "~response_member|null",
@@ -550,7 +575,32 @@
       "keys": {
         "operation": "~operation",
         "records": "~response_member",
-        "context": "[binding_from|binding_member]"
+        "context": "[binding_from|binding_member]",
+        "ordering?": "child_ordering",
+        "coverage?": "child_coverage"
+      }
+    },
+    "child_ordering": {
+      "keys": {
+        "member": "~response_member",
+        "basis": "text",
+        "includes_newest?": "boolean"
+      }
+    },
+    "child_coverage": {
+      "keys": {
+        "complete": "boolean",
+        "basis": "text",
+        "retained_from?": "~response_member",
+        "complete_below?": "integer"
+      }
+    },
+    "comparison_semantics": {
+      "keys": {
+        "quantity": "text",
+        "unit": "text",
+        "semantics": "text",
+        "precision": "text"
       }
     },
     "condition_identity": {
@@ -592,6 +642,7 @@
     "condition_ordered": {
       "keys": {
         "member": "~response_member",
+        "comparison?": "comparison_semantics",
         "compare": "@compare",
         "applied": "@applied",
         "basis?": "~basis",

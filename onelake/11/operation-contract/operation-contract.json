@@ -7,7 +7,33 @@
   "path": "/{workspaceGUID}/{itemGUID}/{itemRelativePath}",
   "host": "api.onelake.fabric.microsoft.com",
   "execution_identity": "either",
+  "selector": {
+    "conditions": [
+      {
+        "location": "query",
+        "name": "comp",
+        "operator": "equals",
+        "value": "query"
+      },
+      {
+        "location": "header",
+        "name": "x-ms-lease-action",
+        "operator": "absent"
+      }
+    ]
+  },
   "effect": "read",
+  "transport": {
+    "path_encoding": {
+      "itemRelativePath": "segments"
+    },
+    "enforce_artifact_media_types": true,
+    "xml_root": "QueryRequest",
+    "xml_array_items": {
+      "InputSerialization.Format.ArrowConfiguration.Schema": "Field",
+      "OutputSerialization.Format.ArrowConfiguration.Schema": "Field"
+    }
+  },
   "path_parameters": {
     "members": [
       {
@@ -342,7 +368,8 @@
         "private_artifact_output": {
           "maximum_bytes": 1073741824,
           "allowed_media_types": [
-            "application/octet-stream"
+            "application/octet-stream",
+            "avro/binary"
           ],
           "logical_filename": "onelake-011-query-blob-contents.bin"
         },
@@ -524,6 +551,61 @@
         }
       },
       {
+        "status": 202,
+        "lifecycle": {
+          "kind": "terminal"
+        },
+        "root": {
+          "type": "binary"
+        },
+        "private_artifact_output": {
+          "maximum_bytes": 1073741824,
+          "allowed_media_types": [
+            "application/octet-stream",
+            "avro/binary"
+          ],
+          "logical_filename": "onelake-011-query-blob-contents.bin"
+        },
+        "headers": {
+          "members": [
+            {
+              "name": "date",
+              "type": "string",
+              "format": "date-time-rfc7231",
+              "always_present": false
+            },
+            {
+              "name": "etag",
+              "type": "string",
+              "always_present": false
+            },
+            {
+              "name": "last-modified",
+              "type": "string",
+              "format": "date-time-rfc7231",
+              "always_present": false
+            },
+            {
+              "name": "x-ms-client-request-id",
+              "type": "string",
+              "format": "uuid",
+              "always_present": false
+            },
+            {
+              "name": "x-ms-request-id",
+              "type": "string",
+              "format": "uuid",
+              "always_present": false
+            },
+            {
+              "name": "x-ms-version",
+              "type": "string",
+              "always_present": false
+            }
+          ]
+        }
+      },
+      {
         "status": 206,
         "lifecycle": {
           "kind": "terminal"
@@ -534,7 +616,8 @@
         "private_artifact_output": {
           "maximum_bytes": 1073741824,
           "allowed_media_types": [
-            "application/octet-stream"
+            "application/octet-stream",
+            "avro/binary"
           ],
           "logical_filename": "onelake-011-query-blob-contents.bin"
         },

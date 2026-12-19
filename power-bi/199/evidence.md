@@ -35,6 +35,18 @@ Interface: `POST https://api.powerbi.com/v1.0/myorg/groups/{groupId}/reports/Gen
 Responses: 200 OK returns an `EmbedToken` with `token`, `tokenId`, `expiration`.
 Sample request: `POST .../groups/{groupId}/reports/GenerateToken` with a body that sets only the optional string members `accessLevel` (one of `Create`, `Edit`, `View`) and `datasetId` returns a 200 response with the always-present string members `token`, `tokenId` (uuid) and `expiration` (date-time).
 
+## Service behaviour
+
+The upstream spec shares `GenerateTokenRequest` with the report embed token and marks every
+member optional. On 2026-12-17 (UTC), in a development tenant, this operation was sent with only
+`groupId` and no `accessLevel` or `datasetId`. It answered 400 with error code `InvalidRequest`
+and the message `Resource access type View unsupported for Reports`: left out, `accessLevel`
+defaults to `View`, which this operation refuses. The definition's own descriptions limit `Create`
+and `datasetId` to report creation, which is this operation's only purpose. The spec copy therefore
+gives this operation its own `GenerateTokenForCreateRequest`, with `accessLevel` fixed to `Create`
+and `datasetId` required; the report embed token (`Reports_GenerateTokenInGroup`) keeps
+`GenerateTokenRequest` unchanged.
+
 ## SQL token fill
 
 The contract declares that `identities[].identityBlob.value` takes the signed-in user's

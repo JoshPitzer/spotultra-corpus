@@ -35,6 +35,14 @@ URI parameter: `domainId` (path, required, string uuid) — the domain ID.
 Request body: `principals` — an array of Principal objects (UserPrincipal, ServicePrincipalPrincipal, GroupPrincipal, ServicePrincipalProfilePrincipal, or EntireTenantPrincipal) — the principals that are admins of the workspaces.
 Responses: 202 Accepted — operation is in progress, with `Location`, `Retry-After`, and `x-ms-operation-id` headers. 429 Too Many Requests — the service rate limit was exceeded, with a `Retry-After` header. Other status codes — common error code UnknownError.
 
+## Service behaviour
+
+The upstream spec lists `principals` as the request's only member but does not mark it required.
+Its sibling Fabric 48, whose only member `workspacesIds` was likewise optional, answered 400
+`InvalidInput` on 2026-12-17 (UTC) when sent without it. A request without principals names no
+workspaces to assign, so the spec copy and the contract require `principals` with at least one
+entry. This operation itself was not sent without it.
+
 ## Upstream change
 
 The spec copy was brought to `admin/swagger.json` paths["/domains/{domainId}/assignWorkspacesByPrincipals"].post in https://github.com/microsoft/fabric-rest-api-specs.git at commit `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10 by tools/update-operations.

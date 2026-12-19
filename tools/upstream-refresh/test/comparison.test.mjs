@@ -158,6 +158,12 @@ test("operation-id sources match by operation id and derived operations by their
   assert.equal(output.classified[1].key, "Blob_GetProperties");
 });
 
+test("Markdown table cells escape backslashes and pipes together and flatten newlines", () => {
+  const output = standard();
+  output.new[0].operationId = String.raw`a\b|c\|d` + "\ne";
+  assert.ok(renderMarkdown(output).includes(String.raw`| a\\b\|c\\\|d e |`));
+});
+
 test("duplicate upstream keys are carried into the result and the report", () => {
   const duplicate = { file: "y/swagger.json", url: "https://example.test/y" };
   const upstream = [upstreamRecord("GET", "/v1/a", { duplicates: [duplicate] }), upstreamRecord("GET", "/v1/b", { duplicates: [duplicate] })];

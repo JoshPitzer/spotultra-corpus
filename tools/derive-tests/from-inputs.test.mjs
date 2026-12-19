@@ -25,7 +25,7 @@ test("carries a from_inputs ruling's parts and separator into the record", (t) =
   assert.equal(input.basis, "ruling:M-TEST-WIDGET-SIZE-FROM-INPUTS");
   const check = corpus.run("check");
   assert.equal(check.status, 0, check.stdout + check.stderr);
-  const rules = JSON.parse(readFileSync(corpus.file("value-source-rules.json"), "utf8"));
+  const rules = JSON.parse(readFileSync(corpus.file("planning/value-source-rules.json"), "utf8"));
   assert.ok(rules.kinds.from_inputs.startsWith("The value is the values of source.parts"));
 });
 

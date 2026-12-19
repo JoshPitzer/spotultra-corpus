@@ -1,6 +1,6 @@
-import { hasHeader, returns, scopeAddress, scopeNames, takes } from "../addresses.mjs";
+import { hasHeader, returned, returns, scopeAddress, scopeNames, takes } from "../addresses.mjs";
 import { settings } from "../config.mjs";
-import { reference, variantOf } from "../contract.mjs";
+import { acceptedStatus, reference, variantOf } from "../contract.mjs";
 import { say } from "../messages.mjs";
 import { checkBound, checkRead } from "./read.mjs";
 import { checkStates } from "./states.mjs";
@@ -33,6 +33,22 @@ function resultOf(corpus, rule, read, problems) {
   return { result: { ...reference(result), bindings } };
 }
 
+function recoveryAllowed(corpus, rule, producer, read, bindings) {
+  const handle = rule.handle;
+  if (typeof handle?.from !== "string" || !handle.from.startsWith(settings.addresses.header) ||
+      handle.from.slice(settings.addresses.header.length).toLowerCase() === settings.target.header.toLowerCase() ||
+      read.contract.method !== "GET" || read.contract.concurrency || read.contract.body ||
+      producer.plane !== read.plane || producer.contract.host !== read.contract.host ||
+      !rule.completion.path.startsWith(settings.addresses.body)) return false;
+  const source = returned(variantOf(producer.contract, acceptedStatus(corpus)), handle.from);
+  const destination = read.contract.path_parameters?.members.find(member => scopeAddress(member.name) === handle.to);
+  const scope = scopeNames(corpus, producer.contract).map(scopeAddress);
+  return source?.type === "string" && !source.sensitivity && destination?.required && destination.type === "string" &&
+    destination.format === "uuid" && bindings.length === scope.length + 1 &&
+    bindings.length === scopeNames(corpus, read.contract).length &&
+    scope.every(address => bindings.some(binding => binding.from === address && binding.to === address));
+}
+
 export function followed(corpus, rule, producer, problems) {
   const read = checkRead(corpus, rule.id, rule.read, problems);
   if (read === undefined) return undefined;
@@ -44,10 +60,14 @@ export function followed(corpus, rule, producer, problems) {
   if (rule.handle !== undefined && !takes(corpus, read.contract, rule.handle.to)) problems.push(say("takesNone", { rule: rule.id, key: read.key, input: rule.handle.to }));
   const bindings = scopeBindings(corpus, producer, read, rule.handle);
   checkBound(corpus, rule.id, read, bindings, problems);
+  if (rule.recover_uncertain_write && !recoveryAllowed(corpus, rule, producer, read, bindings)) {
+    problems.push(say("invalidRecovery", { rule: rule.id }));
+  }
   const body = {
     ...reference(read),
     ...(rule.location === true ? { target: { ...settings.target } } : {}),
     bindings,
+    ...(rule.recover_uncertain_write ? { recover_uncertain_write: true } : {}),
     completion: rule.completion,
     ...(rule.initial === undefined ? {} : { initial: rule.initial }),
     ...(rule.match === undefined ? {} : { match: rule.match }),

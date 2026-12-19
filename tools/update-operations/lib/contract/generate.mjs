@@ -1,6 +1,6 @@
 import { codeUnitCompare } from "../order.mjs";
 import { deref, schemaType } from "../spec/schema.mjs";
-import { parameterMember, topMembers } from "./members.mjs";
+import { objectConstraints, parameterMember, topMembers } from "./members.mjs";
 
 function rootOf(context, schema) {
   const resolved = deref(context.definitions, schema);
@@ -42,6 +42,7 @@ function bodyOf(context, operation) {
     body.media_type = plainText.mediaType;
   }
   if (body.root.type === "object") {
+    Object.assign(body.root, objectConstraints(context, parameter.schema));
     const { members, discriminators, wrappers } = topMembers(context, parameter.schema, "request");
     body.members = members;
     if (discriminators.length) body.discriminators = discriminators.map((entry) => discriminatorEntry(entry, context.rules.vocabulary.requestOwnership));
@@ -111,6 +112,12 @@ function variantOf(context, operation, status, statuses) {
   for (const [annotation, key] of context.rules.responseAnnotations) {
     if (response[annotation] !== undefined) variant[key] = response[annotation];
   }
+  // A binary read that delivers the artifact on this request has no later result to poll.
+  const words = context.rules.vocabulary;
+  if (context.effect === words.readEffect && variant.root.type === "binary" && variant.private_artifact_output &&
+      variant.lifecycle.kind === words.untrackable && !operation[context.rules.trackingAnnotation]?.[String(status)]) {
+    variant.lifecycle = { kind: words.terminal };
+  }
   if (variant.root.type !== "object") return variant;
   const xml = context.rules.xml;
   const produced = operation.produces ?? [];
@@ -152,9 +159,23 @@ export function generateContract({ definitions, operation, method, plane, id, ex
     if (operation[annotation] !== undefined) contract[key] = operation[annotation];
   }
   Object.assign(contract, parameterSections(context, operation, fullPath));
+  if (contract.transport?.metadata_header !== undefined) {
+    const header = contract.header_parameters?.members.find(member => member.name === contract.transport.metadata_header);
+    if (!header || header.type !== "string") throw new Error("Metadata must name a string header in the source operation");
+    header.type = "object";
+  }
   const body = bodyOf(context, operation);
   if (body) contract.body = body;
+  context.effect = contract.effect;
   const statuses = successStatuses(operation);
   contract.response = { variants: statuses.map((status) => variantOf(context, operation, status, statuses)) };
+  if (contract.transport) {
+    const xml = { wire_format: rules.xml.wireFormat, media_type: rules.xml.mediaType };
+    if (contract.transport.xml_root && body?.root.type === "object") Object.assign(body, xml);
+    if (body?.inline_binary && body.root.type === "binary") body.root.format = rules.swagger.binaryFormat;
+    for (const variant of contract.response.variants) {
+      if (contract.transport.response_xml_root && variant.root?.type === "object") Object.assign(variant, xml);
+    }
+  }
   return withoutPagingInputs(contract);
 }

@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { settings } from "../config.mjs";
-import { acceptedStatus, longRunningUpstream, variantOf } from "../contract.mjs";
+import { acceptedStatus, isRead, longRunningUpstream, variantOf } from "../contract.mjs";
 import { say } from "../messages.mjs";
 import { continued } from "./continuation.mjs";
 import { followed, itself } from "./follow.mjs";
@@ -28,6 +28,12 @@ function producerOf(corpus, rule, problems) {
   }
   if (!Array.isArray(rule.statuses) || rule.statuses.length === 0 || (rule.read === undefined) === (rule.continuation === undefined)) {
     problems.push(say("ruleShape", { id: rule.id }));
+    return undefined;
+  }
+  if (rule.recover_uncertain_write !== undefined && (rule.recover_uncertain_write !== true ||
+      rule.statuses.length !== 1 || rule.statuses[0] !== acceptedStatus(corpus) || isRead(corpus, producer.contract) ||
+      rule.location !== true || !rule.read || rule.initial !== undefined || rule.match !== undefined || rule.result != null)) {
+    problems.push(say("invalidRecovery", { rule: rule.id }));
     return undefined;
   }
   const absent = rule.statuses.filter((status) => variantOf(producer.contract, status) === undefined);

@@ -26,11 +26,11 @@ describe("card-path check", () => {
     ]);
   });
 
-  it("reports a flag value that disagrees with the routing-index option and the source spec", () => {
+  it("reports a flag value that disagrees with the contract selector and the source spec", () => {
     const failures = checkFixture("card-path", replaceInCards("fabric/2", "?beta=true", "?beta=false"));
     assert.deepEqual(codesOf(failures.slice(0, 2)), ["card_path_flag_mismatch", "card_path_source_mismatch"]);
     assert.equal(failures.length, 2 * cards.length);
-    assert.equal(failures[0].message, 'query is "beta=false", the routing-index.json flag option expects "beta=true"');
+    assert.equal(failures[0].message, 'query is "beta=false", the contract selector expects "beta=true"');
     assert.equal(
       failures[1].message,
       `query is "beta=false", the release flags of x-spotultra-full-path in ${sourceSpec} are "beta=true"`,

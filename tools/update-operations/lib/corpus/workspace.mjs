@@ -22,7 +22,6 @@ export function openWorkspace(root, config) {
     root,
     config,
     index: readJson(path.join(root, config.corpus.index)),
-    routing: readJson(path.join(root, config.corpus.routing)),
     enums: loadEnums(root, config),
     specs,
     original: new Map(),

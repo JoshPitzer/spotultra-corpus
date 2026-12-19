@@ -56,3 +56,10 @@ exact explicit declaration remains unsupported. The file bytes must arrive as ca
 standard padded RFC 4648 Base64 within the 2,097,152-byte decoded bound; raw text, the URL-safe
 alphabet, missing padding, inserted whitespace, implicit UTF-8 conversion, guessed content, and
 content above the bound are all refused.
+
+## Value source
+
+The path's `filePath` names the file this operation creates or updates. On 2026-12-17 (UTC), in a
+development tenant, the value-source layer took it from the job's file list (Fabric 144), which is
+empty for a new Apache Airflow job, so the operation could not create a first file. The ruling
+`M-AIRFLOW-FILE-NEW` makes it a new name the caller chooses.

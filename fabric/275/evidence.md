@@ -34,6 +34,16 @@ Request body (`UpdateEventSchemaSetRequest`): `displayName` (optional, the Event
 429 response returns a `Retry-After` header indicating how long to wait before retrying.
 Common errors: `ItemNotFound` — the requested item was not found; `InvalidRequest` — invalid update request.
 
+## Service behaviour
+
+The upstream spec marks both `displayName` and `description` optional and states no rule that a
+request must send either. On 2026-12-17 (UTC), in a development tenant, this operation was sent
+with the workspace and EventSchemaSet IDs and an empty body. It answered 400 with error code
+`InvalidInput`, the message `The request has an invalid input`, and the detail `InvalidParameter`:
+`UpdateArtifactRequest should have at least one valid field to update`, as Fabric 151 and 194 do.
+The spec copy therefore gives `eventSchemaSet.UpdateEventSchemaSetRequest` `minProperties: 1`, and the contract's body root
+carries `min_properties: 1`: a request must send at least one of `displayName` and `description`.
+
 ## Upstream change
 
 The spec copy was brought to `eventSchemaSet/swagger.json` paths["/workspaces/{workspaceId}/eventSchemaSets/{eventSchemaSetId}"].patch in https://github.com/microsoft/fabric-rest-api-specs.git at commit `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10 by tools/update-operations.

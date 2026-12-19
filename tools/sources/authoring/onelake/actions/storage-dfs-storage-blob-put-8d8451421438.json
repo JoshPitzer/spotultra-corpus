@@ -55,10 +55,11 @@
           {
             "name": "x-ms-undelete-source",
             "in": "header",
-            "description": "Only for hierarchical namespace enabled accounts. Optional. The path of the soft deleted blob to undelete.",
+            "description": "Omit this header for the default restore. To select a deletion, send ?deletionid=<id> using the exact x-ms-deletion-id from the matching onelake/42 response. Keep the path in the path parameters. Never prepend it to this header.",
             "required": false,
             "type": "string",
-            "x-ms-client-name": "undeleteSource"
+            "x-ms-client-name": "undeleteSource",
+            "pattern": "^\\?deletionid=[A-Za-z0-9._~-]+$"
           },
           {
             "name": "timeout",
@@ -123,7 +124,12 @@
         "x-spotultra-plane": "OneLake",
         "x-spotultra-host": "api.onelake.fabric.microsoft.com",
         "x-spotultra-base-path": "",
-        "x-spotultra-full-path": "/{workspaceGUID}/{itemGUID}/{itemRelativePath}?comp=undelete"
+        "x-spotultra-full-path": "/{workspaceGUID}/{itemGUID}/{itemRelativePath}?comp=undelete",
+        "x-spotultra-transport": {
+          "path_encoding": {
+            "itemRelativePath": "segments"
+          }
+        }
       }
     }
   },

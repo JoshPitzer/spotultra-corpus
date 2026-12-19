@@ -53,3 +53,7 @@ Whether OneLake measures the 60 minutes from `Start` or from the time of the req
 ## Live action validation
 
 Fresh isolated OneLake validation rejected fractional seconds in Start and Expiry and accepted whole-second values. Both inputs therefore retain date-time validation and additionally exclude fractional seconds. The returned Value is a signing credential and is marked sensitive.
+
+## HTTP transport
+
+The XML request root is KeyInfo and the response root is UserDelegationKey. See the [operation reference](https://learn.microsoft.com/en-us/rest/api/storageservices/get-user-delegation-key).

@@ -13,6 +13,10 @@ function listsWhole(contract, records) {
   return declared || CHILD.records.includes(records.records);
 }
 
+function historyOf(rulings, operation, records) {
+  return rulings.list_history.find((row) => row.operation === operation && row.records === records);
+}
+
 function childLists(corpus, indexes, documents) {
   const byParent = new Map();
   for (const op of corpus.live.values()) {
@@ -93,13 +97,23 @@ export function attachLists(corpus, indexes, rulings, documents, sourceSpecs) {
     const supplier = corpus.operations.get(operation);
     const records = recordsFromPath(supplier.contract, recordsPath);
     const entry = listEntry(corpus, indexes, rulings, supplier, records, sourceSpecs);
+    const history = historyOf(rulings, operation, recordsPath);
     const ownChildren = children.get(`${operation} ${recordsPath}`) ?? [];
     entry.conditions.push(...ownChildren, ...ofSameKind(operation, recordsPath, ownChildren));
     for (const c of entry.conditions) {
+      if (history?.timestamps.includes(c.member)) c.comparison = history.comparison;
       if (c.resource?.operation) want(c.resource.operation, c.resource.records);
       for (const source of Object.values(c.resource?.lookup?.sources ?? {})) want(source.operation, source.records);
       if (c.lookup?.source) want(c.lookup.source.operation, c.lookup.source.records);
-      if (c.child) want(c.child.operation, c.child.records);
+      if (c.child) {
+        const source = historyOf(rulings, c.child.operation, c.child.records);
+        if (source) {
+          source.used += 1;
+          c.child.ordering = source.ordering;
+          c.child.coverage = source.coverage;
+        }
+        want(c.child.operation, c.child.records);
+      }
     }
     document.lists = [...(document.lists ?? []), entry].sort((a, b) => (a.records < b.records ? -1 : a.records > b.records ? 1 : 0));
   }

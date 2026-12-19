@@ -32,3 +32,7 @@ URI parameters: `datasetId` is a required string in the path that identifies the
 Response `Refreshes` (OData wrapper): `@odata.context`, `value` (array of `Refresh`).
 `Refresh` fields: `refreshType` (Scheduled, OnDemand, ViaApi, ViaXmlaEndpoint, ViaEnhancedApi, OnDemandTraining), `startTime`, `endTime` (UTC; endTime may be empty if in progress), `serviceExceptionJson` (error code JSON, empty if none), `status` (Unknown, Completed, Failed, Disabled), `requestId`, `refreshAttempts` (array of `RefreshAttempt`, each with `attemptId`, `startTime`, `endTime`, `executionMetrics`, `serviceExceptionJson`, `type` — Data or Query).
 No `Permissions` section is stated on this My-Workspace page (unlike the in-group variant, which notes it can be called by a service principal profile and that the caller must have Write permissions on the dataset).
+
+## Live response fields
+
+Live refresh history responses included a numeric `id` on each observed entry in both workspace variants. The authoring copy and contract include it as an optional integer. This history identifier is distinct from the string `requestId` returned for an individual request.

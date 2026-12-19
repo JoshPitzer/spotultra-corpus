@@ -20,7 +20,7 @@ POST `/v1.0/myorg/dashboards/{dashboardId}/tiles/{tileId}/Clone` — PowerBI pla
 
 Clones a tile from the original source dashboard into a target dashboard. When the dashboard list shows a read-only app copy, resolve the original dashboard in its source workspace and list its tiles again. Use the dashboard and tile IDs from that same original. The individual route also succeeded for an accessible named-workspace source whose ownership was verified separately.
 
-If the tile being cloned is linked to a report or dataset and the caller doesn't supply a `targetReportId` or `targetModelId` to rebind it, the outcome depends on where the clone lands: cloning within the same workspace carries the original report and dataset links over automatically, but cloning into a different workspace strips those links and leaves the new tile broken.
+Where the clone lands decides whether `targetReportId` is needed. Cloning within the same workspace carries the source tile's report and dataset links over, so `targetReportId` and `targetModelId` can be left out. Cloning a report tile into a different workspace, My workspace included, requires `targetReportId`, a report in the target workspace: without it the service refuses with 400 `InvalidRequest` ("Clone tile requires a target report id to be provided for cloning a report tile to a different workspace") and creates no tile.
 
 ## What it returns or changes
 

@@ -38,3 +38,7 @@ Called on 2026-12-12 in a scratch Fabric workspace, with a user token for the St
 - The spec lists `Etag` among the required members of a container's properties (`definitions.ContainerProperties.required`); OneLake did not return it.
 
 The request ids are kept with the audit records outside this repository; the corpus holds no GUIDs.
+
+## HTTP transport
+
+The EnumerationResults response uses Container elements within Containers. See the [operation reference](https://learn.microsoft.com/en-us/rest/api/storageservices/list-containers2).

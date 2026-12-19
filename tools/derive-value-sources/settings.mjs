@@ -48,11 +48,13 @@ export const IDENTITY_NAME = new RegExp(CONFIG.identity.name_pattern);
 
 export function publishedRulesName(manifest) {
   const names = manifest.vocabularies?.rules_file;
-  const name = names?.[0];
+  const file = names?.[0];
+  const name = typeof file === "string" ? path.posix.basename(file) : file;
   if (!Array.isArray(names) || names.length !== 1 || typeof name !== "string" || !name ||
+      (file !== name && file !== `planning/${name}`) ||
       /[\\/]/.test(name) || name === "." || name === ".." ||
-      [LAYOUT.paths.index, LAYOUT.paths.routing, LAYOUT.paths.enumRegister].includes(name)) {
+      [LAYOUT.paths.index, LAYOUT.paths.enumRegister].includes(name)) {
     throw new Error(diagnostic(CONFIG.messages.failure_detail, "manifest_invalid", "rules_file"));
   }
-  return name;
+  return file;
 }

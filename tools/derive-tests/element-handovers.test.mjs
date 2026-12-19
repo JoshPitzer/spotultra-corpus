@@ -72,7 +72,7 @@ test("hands the ids of every element a producer returns to an input that takes m
   assert.deepEqual(input.source.handed_over_by, [{ operation: "fabric/6", returns: "response:tags[].id" }]);
   const check = corpus.run("check");
   assert.equal(check.status, 0, check.stdout + check.stderr);
-  const rules = JSON.parse(readFileSync(corpus.file("value-source-rules.json"), "utf8"));
+  const rules = JSON.parse(readFileSync(corpus.file("planning/value-source-rules.json"), "utf8"));
   assert.ok(rules.hand_over.some((line) => line.includes("response:<array>[].<member>") && /every element comes from the source list/u.test(line)));
 });
 

@@ -18,9 +18,9 @@ POST `/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/users` — PowerBI plane
 
 ## What it does
 
-This operation grants a new access right on a Power BI dataset to a specified user or security group, where the dataset lives in a specific group (workspace) identified by id in the request path, alongside the dataset's own id.
+This operation grants a new access right on a Power BI dataset to a specified user or security group, where the dataset lives in a specific group (workspace) identified by id in the request path, alongside the dataset's own id. This grant is limited to that semantic model. It supports Read, ReadReshare, ReadExplore and ReadReshareExplore for users and groups. It cannot grant Write or add a service principal.
 
-The caller identifies the principal to grant access to (by UPN for a user, or by object id for a group) and states the access right to grant: Read, ReadReshare, ReadExplore, or ReadReshareExplore. This operation cannot be used to grant Write access, and it cannot be used to add permissions to a service principal (app principalType) — only user and group principals can be granted access this way.
+Identify a user by user principal name or a group by object ID.
 
 Because permission changes can take time to propagate, a permission just granted through this call might not be immediately visible through a subsequent listing call until a Refresh User Permissions call is made.
 

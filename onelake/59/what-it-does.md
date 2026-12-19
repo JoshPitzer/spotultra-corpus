@@ -19,6 +19,8 @@ PUT `/{workspaceGUID}/{itemGUID}/{itemRelativePath}` — OneLake plane, `api.one
 
 Undelete a path that was previously soft deleted.
 
+Omit this header for the default restore. To select a deletion, send `?deletionid=<id>` using the exact `x-ms-deletion-id` from the matching onelake/42 response. Keep the path in the path parameters. Never prepend it to this header.
+
 ## Who can call it and at what scope
 
 The request is scoped to the named Fabric workspace and item (or, for the Table subset, workspace/item and schema or namespace). Execution identity is `either`: both user and application (service principal or managed identity) identities are supported, per the pinned OneLake Authorization documentation.
