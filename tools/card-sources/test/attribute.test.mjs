@@ -35,7 +35,7 @@ describe("attribute", () => {
   it("marks an emptied reference heading and writes only the operations asked for", () => {
     const report = run("power-bi/2");
     const card = fixture.read("power-bi/2/evidence.md");
-    assert.match(card, new RegExp(`### ${deleteUrl.replace(/[.?()]/g, "\\$&")}\\n\\nResponse: 200 OK, with no body\\.`));
+    assert.ok(card.includes(`### ${deleteUrl}\n\nResponse: 200 OK, with no body.`));
     assert.equal(report.files, 1);
     assert.notEqual(card, powerBiEvidence);
     assert.equal(fixture.read("fabric/1/evidence.md").includes("(spec record)"), false);
