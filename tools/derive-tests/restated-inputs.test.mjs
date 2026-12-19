@@ -112,6 +112,13 @@ test("a ruling for a member the rule already declares is left unused", () => {
   assert.equal(rulings.restated_inputs[0].used, 0);
 });
 
+test("a ruling naming several operations is used when it declares on one, and adds nothing where the rule already declares the member or no such list is described", () => {
+  const { restates, rulings, problems } = unit({ rows: [row({ member: "workspaceId", operations: ["fabric/1", "fabric/2"] }), row({ id: "RI-OTHER", operations: ["fabric/2", "fabric/1"] })] });
+  assert.deepEqual(restates, [...derived(), { member: NESTED, input: INPUT, basis: "ruling:RI-OTHER", reason: row().reason }]);
+  assert.deepEqual(rulings.restated_inputs.map((entry) => entry.used), [0, 1]);
+  assert.deepEqual(problems, []);
+});
+
 test("a ruling for another operation or records is not applied", () => {
   for (const other of [{ operations: ["fabric/2"] }, { records: "response:other[]" }]) {
     const { restates, rulings } = unit({ rows: [row(other)] });

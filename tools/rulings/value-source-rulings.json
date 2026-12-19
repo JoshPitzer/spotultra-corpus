@@ -39732,7 +39732,7 @@
       "records": "response:value[]",
       "member": "itemId",
       "input": "path_parameters:dataPipelineId",
-      "reason": "fabric-jobs/actions/background-jobs.json says the operation 'Returns a list of execute job instances for the specified data pipeline.' Each record ('A data pipeline execute job instance.') is a platform.ItemJobInstance, whose itemId ('Item Id') is the item the job instance belongs to. A data pipeline is a Fabric item: dataPipeline.DataPipeline is allOf common.Item, whose id is 'The item ID.', and the data pipelines list that supplies dataPipelineId returns those ids. So every record's itemId is the data pipeline named by dataPipelineId."
+      "reason": "fabric-jobs/actions/background-jobs.json says the operation 'Returns a list of execute job instances for the specified data pipeline.' Each record ('A data pipeline execute job instance.') is a platform.ItemJobInstance, whose itemId ('Item Id') is the item the job instance belongs to. A data pipeline is a Fabric item: in data-factory/actions/data-pipeline.json, the spec copy of the data pipelines list that supplies dataPipelineId, dataPipeline.DataPipeline is allOf common.Item, whose id is 'The item ID.'. So every record's itemId is the data pipeline named by dataPipelineId."
     },
     {
       "id": "RI-COPY-JOB-INSTANCE-ITEM",
@@ -39874,18 +39874,6 @@
       "member": "artifactId",
       "input": "path_parameters:reportId",
       "reason": "tenant-inventory-audit/actions/admin-reports.json says the operation 'Returns a list of report subscriptions along with subscriber details.' on /admin/reports/{reportId}/subscriptions. Each record is 'An email subscription for a Power BI item (such as a report or a dashboard)' whose artifactId is 'The ID of the subscribed Power BI item'. The subscriptions listed are the report's, so the subscribed item is the report named by reportId; ruling CR-LIST-CONSTANT-SUBSCRIPTION-ARTIFACT keeps the member out of the conditions for the same reason."
-    },
-    {
-      "id": "RI-ADMIN-GROUP-CONTENT-WORKSPACE",
-      "operations": [
-        "power-bi/31",
-        "power-bi/34",
-        "power-bi/36"
-      ],
-      "records": "response:value[]",
-      "member": "workspaceId",
-      "input": "path_parameters:groupId",
-      "reason": "tenant-inventory-audit/actions/admin-group-contents.json says these operations return 'a list of dashboards from the specified workspace', 'a list of datasets from the specified workspace' and 'a list of reports from the specified workspace'. A record's workspaceId is its own workspace: 'The workspace ID (GUID) of the dashboard', 'The dataset workspace ID', 'The workspace ID (GUID) of the report'. The same descriptions add 'This property will be returned only in Get...AsAdmin', so these lists may leave it out; where a record holds it, it is the workspace named by groupId. Ruling CR-LIST-CONSTANT-ADMIN-GROUP-WORKSPACE keeps it out of the conditions for the same reason."
     }
   ]
 }
