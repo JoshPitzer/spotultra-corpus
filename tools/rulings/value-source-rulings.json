@@ -39712,5 +39712,180 @@
       ],
       "reason": "fabric/762 takes a job instance of the copy job in path_parameters:copyJobId from the item job instances list (fabric/367), with fabric/367's itemId bound from that copyJobId. Ruling C-JOB-INSTANCE-COPY-JOB, which sources this collection from fabric/367, names the copy job's own job instance list (fabric/761) and says the generic item job instances list returns every job instance of that item; fabric/761's records are copyJob.CopyJobExecuteJobInstance, allOf platform.ItemJobInstance, the same record definition as fabric/367's, with identity id. fabric/761's disambiguation says fabric/367 is the generic job scheduler list for any item ID and fabric/761 is the copy job specific route. Where a plan already selected job instances of a copy job from fabric/761, fabric/762 called on the same workspace and copy job takes those records instead of reading fabric/367 again, so the job instance used is the one the person saw."
     }
+  ],
+  "restated_inputs": [
+    {
+      "id": "RI-ITEM-JOB-INSTANCE-ITEM",
+      "operations": [
+        "fabric/367"
+      ],
+      "records": "response:value[]",
+      "member": "itemId",
+      "input": "path_parameters:itemId",
+      "reason": "fabric-jobs/actions/item-jobs.json says the operation 'Returns a list of job instances for the specified item.' Each record ('An object representing item job instance', platform.ItemJobInstance) carries itemId ('Item Id'), the item the job instance belongs to. Every record is a job instance of the item named by itemId, so its itemId is that item. The rule leaves it out only because the two descriptions are worded differently ('Item Id', 'The item ID.')."
+    },
+    {
+      "id": "RI-PIPELINE-JOB-INSTANCE-ITEM",
+      "operations": [
+        "fabric/205"
+      ],
+      "records": "response:value[]",
+      "member": "itemId",
+      "input": "path_parameters:dataPipelineId",
+      "reason": "fabric-jobs/actions/background-jobs.json says the operation 'Returns a list of execute job instances for the specified data pipeline.' Each record ('A data pipeline execute job instance.') is a platform.ItemJobInstance, whose itemId ('Item Id') is the item the job instance belongs to. A data pipeline is a Fabric item: dataPipeline.DataPipeline is allOf common.Item, whose id is 'The item ID.', and the data pipelines list that supplies dataPipelineId returns those ids. So every record's itemId is the data pipeline named by dataPipelineId."
+    },
+    {
+      "id": "RI-COPY-JOB-INSTANCE-ITEM",
+      "operations": [
+        "fabric/761"
+      ],
+      "records": "response:value[]",
+      "member": "itemId",
+      "input": "path_parameters:copyJobId",
+      "reason": "data-factory/actions/copy-job.json says the operation lists 'execute job instances for the specified CopyJob.' Each record ('A CopyJob execute job instance.') is a platform.ItemJobInstance, whose itemId ('Item Id') is the item the job instance belongs to. A CopyJob is a Fabric item: copyJob.CopyJob is allOf common.Item, whose id is 'The item ID.', and the CopyJobs list that supplies copyJobId returns those ids. So every record's itemId is the CopyJob named by copyJobId."
+    },
+    {
+      "id": "RI-PLAYBOOK-WORKSPACE",
+      "operations": [
+        "fabric/866"
+      ],
+      "records": "response:value[]",
+      "member": "workspaceId",
+      "input": "path_parameters:workspaceId",
+      "reason": "playbooks/actions/playbook.json says the operation 'Lists Playbooks in the specified workspace.' Each record ('A Playbook object.', playbook.Playbook) is allOf common.Item, whose workspaceId is 'The workspace ID.', the item's own workspace, as on the other workspace item lists. The input is described as 'The workspace identifier.', the same workspace in other words, which is the only reason the rule leaves it out."
+    },
+    {
+      "id": "RI-APP-CONTENT-APP",
+      "operations": [
+        "power-bi/67",
+        "power-bi/71"
+      ],
+      "records": "response:value[]",
+      "member": "appId",
+      "input": "path_parameters:appId",
+      "reason": "apps/actions/installed-apps.json says these operations return 'a list of dashboards from the specified app' and 'a list of reports from the specified app'. A record's appId is 'The app ID, returned only if the dashboard belongs to an app' (for a report, 'if the report belongs to an app'). Every record of these lists belongs to the app named by appId, so where a record holds appId it is that app."
+    },
+    {
+      "id": "RI-GATEWAY-DATASOURCE-GATEWAY",
+      "operations": [
+        "power-bi/123"
+      ],
+      "records": "response:value[]",
+      "member": "gatewayId",
+      "input": "path_parameters:gatewayId",
+      "reason": "gateways/actions/gateway-datasources.json says the operation 'Returns a list of data sources from the specified gateway.' A record's gatewayId is 'The associated gateway ID', which for a gateway cluster 'refers to the primary (first) gateway in the cluster'; the input gatewayId is described the same way ('the gateway ID refers to the primary (first) gateway in the cluster'). Every data source listed is one of that gateway's, so its gatewayId is the gateway named by the input."
+    },
+    {
+      "id": "RI-SCORECARD-WORKSPACE",
+      "operations": [
+        "power-bi/216"
+      ],
+      "records": "response:value[]",
+      "member": "groupId",
+      "input": "path_parameters:groupId",
+      "reason": "scorecards-goals/actions/scorecards.json says the operation 'Returns a list of scorecards from a workspace.' on /groups/{groupId}/scorecards. A record's groupId is 'The ID of the workspace', the scorecard's own workspace, and the input (GroupIdParameter) is 'The unique identifier of the workspace'. Every scorecard listed is in that workspace, so its groupId is the input's value."
+    },
+    {
+      "id": "RI-GOAL-SCORECARD",
+      "operations": [
+        "power-bi/222"
+      ],
+      "records": "response:value[]",
+      "member": "scorecardId",
+      "input": "path_parameters:scorecardId",
+      "reason": "scorecards-goals/actions/goals.json says the operation 'Returns a list of goals from a scorecard.' on scorecards({scorecardId})/goals. A record's scorecardId is 'The scorecard ID', the goal's own scorecard, and the input (ScorecardIdParameter) is 'The unique identifier of the scorecard'. Every goal listed is in that scorecard, so its scorecardId is the input's value."
+    },
+    {
+      "id": "RI-GOAL-RULES-SCORECARD",
+      "operations": [
+        "power-bi/222"
+      ],
+      "records": "response:value[]",
+      "member": "statusRules.scorecardObjectId",
+      "input": "path_parameters:scorecardId",
+      "reason": "scorecards-goals/actions/goals.json: a goal's statusRules is 'A container for JSON definitions of status rules on a Power BI goal' (Goals.Rules.GoalRulesContainer), the goal's own rules and not a reference to another record. It names its goal by goalObjectId ('The goal ID') and that goal's scorecard by scorecardObjectId ('The scorecard ID'). The goals are listed 'from a scorecard' named by scorecardId, so the scorecard in each goal's own status rules is that scorecard."
+    },
+    {
+      "id": "RI-GOAL-REFRESH-HISTORY-GOAL",
+      "operations": [
+        "power-bi/229"
+      ],
+      "records": "response:value[]",
+      "member": "goalId",
+      "input": "path_parameters:goalId",
+      "reason": "scorecards-goals/actions/goals.json says the operation 'Reads refresh history of a connected goal.' on goals({goalId})/GetRefreshHistory(). Each record is 'A refresh history entry for a Power BI goal' whose goalId is 'The goal ID', and the input (GoalIdParameter) is 'The unique identifier of the goal'. Every entry is of the goal named by goalId."
+    },
+    {
+      "id": "RI-GOAL-VALUE-GOAL",
+      "operations": [
+        "power-bi/232"
+      ],
+      "records": "response:value[]",
+      "member": "goalId",
+      "input": "path_parameters:goalId",
+      "reason": "scorecards-goals/actions/goal-values.json says the operation 'Reads goal value check-ins.' on scorecards({scorecardId})/goals({goalId})/goalValues, the check-ins of the goal its path names. Each record is 'A Power BI goal value check-in' whose goalId is 'The goal ID', the goal it checks in, and the input (GoalIdParameter) is 'The unique identifier of the goal'. So every record's goalId is the goal named by goalId."
+    },
+    {
+      "id": "RI-GOAL-VALUE-SCORECARD",
+      "operations": [
+        "power-bi/232"
+      ],
+      "records": "response:value[]",
+      "member": "scorecardId",
+      "input": "path_parameters:scorecardId",
+      "reason": "scorecards-goals/actions/goal-values.json says the operation 'Reads goal value check-ins.' on scorecards({scorecardId})/goals({goalId})/goalValues, the check-ins of a goal of the scorecard its path names. Each record is 'A Power BI goal value check-in' whose scorecardId is 'The scorecard ID', the scorecard of the goal it checks in, and the input (ScorecardIdParameter) is 'The unique identifier of the scorecard'. So every record's scorecardId is the scorecard named by scorecardId."
+    },
+    {
+      "id": "RI-GOAL-NOTE-GOAL",
+      "operations": [
+        "power-bi/235"
+      ],
+      "records": "response:notes[]",
+      "member": "goalId",
+      "input": "path_parameters:goalId",
+      "reason": "scorecards-goals/actions/goal-values.json says the operation 'Reads a goal value check-in by a UTC date timestamp.' on goals({goalId})/goalValues({timestamp}), with $expand fixed to notes. Each note is 'A Power BI goal value check-in note' whose valueTimestamp is 'The UTC timestamp of the goal value check-in that this note belongs to.' The notes belong to the check-in read, a check-in of the goal named by goalId, so a note's goalId ('The goal ID') is that goal."
+    },
+    {
+      "id": "RI-GOAL-NOTE-SCORECARD",
+      "operations": [
+        "power-bi/235"
+      ],
+      "records": "response:notes[]",
+      "member": "scorecardId",
+      "input": "path_parameters:scorecardId",
+      "reason": "scorecards-goals/actions/goal-values.json says the operation 'Reads a goal value check-in by a UTC date timestamp.' on scorecards({scorecardId})/goals({goalId})/goalValues({timestamp}), with $expand fixed to notes. Each note is 'A Power BI goal value check-in note' that belongs to the check-in read ('the goal value check-in that this note belongs to'), a check-in of a goal of the scorecard named by scorecardId, so a note's scorecardId ('The scorecard ID') is that scorecard."
+    },
+    {
+      "id": "RI-DASHBOARD-SUBSCRIPTION-ARTIFACT",
+      "operations": [
+        "power-bi/18"
+      ],
+      "records": "response:value[]",
+      "member": "artifactId",
+      "input": "path_parameters:dashboardId",
+      "reason": "tenant-inventory-audit/actions/admin-dashboards.json says the operation 'Returns a list of dashboard subscriptions along with subscriber details.' on /admin/dashboards/{dashboardId}/subscriptions. Each record is 'An email subscription for a Power BI item (such as a report or a dashboard)' whose artifactId is 'The ID of the subscribed Power BI item'. The subscriptions listed are the dashboard's, so the subscribed item is the dashboard named by dashboardId; ruling CR-LIST-CONSTANT-SUBSCRIPTION-ARTIFACT keeps the member out of the conditions for the same reason."
+    },
+    {
+      "id": "RI-REPORT-SUBSCRIPTION-ARTIFACT",
+      "operations": [
+        "power-bi/52"
+      ],
+      "records": "response:value[]",
+      "member": "artifactId",
+      "input": "path_parameters:reportId",
+      "reason": "tenant-inventory-audit/actions/admin-reports.json says the operation 'Returns a list of report subscriptions along with subscriber details.' on /admin/reports/{reportId}/subscriptions. Each record is 'An email subscription for a Power BI item (such as a report or a dashboard)' whose artifactId is 'The ID of the subscribed Power BI item'. The subscriptions listed are the report's, so the subscribed item is the report named by reportId; ruling CR-LIST-CONSTANT-SUBSCRIPTION-ARTIFACT keeps the member out of the conditions for the same reason."
+    },
+    {
+      "id": "RI-ADMIN-GROUP-CONTENT-WORKSPACE",
+      "operations": [
+        "power-bi/31",
+        "power-bi/34",
+        "power-bi/36"
+      ],
+      "records": "response:value[]",
+      "member": "workspaceId",
+      "input": "path_parameters:groupId",
+      "reason": "tenant-inventory-audit/actions/admin-group-contents.json says these operations return 'a list of dashboards from the specified workspace', 'a list of datasets from the specified workspace' and 'a list of reports from the specified workspace'. A record's workspaceId is its own workspace: 'The workspace ID (GUID) of the dashboard', 'The dataset workspace ID', 'The workspace ID (GUID) of the report'. The same descriptions add 'This property will be returned only in Get...AsAdmin', so these lists may leave it out; where a record holds it, it is the workspace named by groupId. Ruling CR-LIST-CONSTANT-ADMIN-GROUP-WORKSPACE keeps it out of the conditions for the same reason."
+    }
   ]
 }

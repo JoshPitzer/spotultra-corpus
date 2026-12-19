@@ -254,6 +254,20 @@
       "name": "response:value[].name",
       "match_on": [
         "response:value[].name"
+      ],
+      "restates": [
+        {
+          "member": "response:value[].scorecardId",
+          "input": "path_parameters:scorecardId",
+          "basis": "ruling:RI-GOAL-SCORECARD",
+          "reason": "scorecards-goals/actions/goals.json says the operation 'Returns a list of goals from a scorecard.' on scorecards({scorecardId})/goals. A record's scorecardId is 'The scorecard ID', the goal's own scorecard, and the input (ScorecardIdParameter) is 'The unique identifier of the scorecard'. Every goal listed is in that scorecard, so its scorecardId is the input's value."
+        },
+        {
+          "member": "response:value[].statusRules.scorecardObjectId",
+          "input": "path_parameters:scorecardId",
+          "basis": "ruling:RI-GOAL-RULES-SCORECARD",
+          "reason": "scorecards-goals/actions/goals.json: a goal's statusRules is 'A container for JSON definitions of status rules on a Power BI goal' (Goals.Rules.GoalRulesContainer), the goal's own rules and not a reference to another record. It names its goal by goalObjectId ('The goal ID') and that goal's scorecard by scorecardObjectId ('The scorecard ID'). The goals are listed 'from a scorecard' named by scorecardId, so the scorecard in each goal's own status rules is that scorecard."
+        }
       ]
     }
   ],

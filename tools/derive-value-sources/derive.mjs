@@ -92,6 +92,6 @@ export function derive(corpus, rulings, sourceSpecs, rulesName) {
   attachLists(corpus, indexes, rulings, documents, sourceSpecs);
   documents.naming_failures = nameLists(corpus, rulings, documents, sourceSpecs);
   attachInKind(corpus, documents, rulings);
-  attachRestatedInputs(corpus, documents, sourceSpecs);
+  attachRestatedInputs(corpus, documents, sourceSpecs, rulings);
   return documents;
 }

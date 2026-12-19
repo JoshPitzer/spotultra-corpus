@@ -112,6 +112,11 @@ export function loadRulings(file, kinds) {
     if (texts.some((text) => typeof text !== "string" || text.length === 0) || row.identity !== undefined || !key || !name) fail("list_name_ruling_invalid", row.id);
     if (row.key === null && !markers.every((marker) => row.reason.includes(marker))) fail("list_key_undecided_reason_missing", { id: row.id, markers });
   }
+  for (const row of rulings.restated_inputs ?? []) {
+    const texts = [row.records, row.member, row.input];
+    const operations = Array.isArray(row.operations) && row.operations.length > 0 && row.operations.every((operation) => typeof operation === "string" && operation.length > 0);
+    if (!operations || texts.some((text) => typeof text !== "string" || text.length === 0)) fail("restated_input_ruling_invalid", row.id);
+  }
   for (const row of rulings.service_refusals ?? []) {
     const texts = [row.operation, row.member, row.error_code, row.correction, row.evidence];
     const values = Array.isArray(row.values) && row.values.length > 0 && row.values.every((value) => ["string", "number", "boolean"].includes(typeof value)) && new Set(row.values.map((value) => JSON.stringify(value))).size === row.values.length;

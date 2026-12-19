@@ -119,6 +119,7 @@ export function rulings() {
     list_history: [],
     in_kind: [],
     held_records: [],
+    restated_inputs: [],
   };
 }
 

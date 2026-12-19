@@ -25,7 +25,7 @@ export function check(corpus, rulings, documents, manifest) {
   const problem = (op, member, code, detail) =>
     failures.push({ op, member, code, ...(detail === undefined ? {} : { detail }) });
   checkListNaming(corpus, documents, problem);
-  restatedProblems(corpus, documents, problem);
+  restatedProblems(corpus, rulings, documents, problem);
   for (const history of rulings.list_history) {
     const list = documents.get(history.operation)?.lists?.find((entry) => entry.records === history.records);
     for (const member of history.timestamps) {

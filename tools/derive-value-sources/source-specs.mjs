@@ -63,7 +63,7 @@ export function loadSourceSpecs(authoring, corpus) {
           if (!operation || typeof operation !== "object") continue;
           const id = operation[LAYOUT.annotations.id];
           const plane = PLANE_DIRECTORY[operation[LAYOUT.annotations.plane]];
-          if (id !== undefined && plane) found.set(`${plane}/${id}`, { definitions: spec.definitions ?? {}, operation });
+          if (id !== undefined && plane) found.set(`${plane}/${id}`, { definitions: spec.definitions ?? {}, parameters: spec.parameters ?? {}, operation });
         }
       }
       files.set(file, found);
@@ -118,9 +118,11 @@ function subtypesOf(definitions, schema) {
     .map(([n]) => ({ $ref: `#/definitions/${n}` }));
 }
 
+const parameterOf = (spec, parameter) => (parameter?.$ref ? spec.parameters?.[parameter.$ref.split("/").pop()] : parameter);
+
 export function describeInput(spec, input) {
   if (!spec) return undefined;
-  const parameters = spec.operation.parameters ?? [];
+  const parameters = (spec.operation.parameters ?? []).map((parameter) => parameterOf(spec, parameter)).filter(Boolean);
   if (input.section !== "body") {
     const where = PARAMETER_LOCATIONS.get(input.section);
     return parameters.find((p) => p.in === where && p.name === input.name)?.description;
