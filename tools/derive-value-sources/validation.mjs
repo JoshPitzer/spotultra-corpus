@@ -7,6 +7,7 @@ import { unboundReason, handoverCandidates, otherKindHandover, readsOf, sharedPa
 import { pagingOf, scopeOf, supplierPathParameters } from "./identity-sources.mjs";
 import { acceptsKeys, checkShapes, shapeKeys } from "./manifest.mjs";
 import { personSources } from "./record-sources.mjs";
+import { restatedProblems } from "./restated-inputs.mjs";
 import { allRulings } from "./rulings.mjs";
 import { ARRAY, CHILD, CONFIG, DOT, HEADER, PARAMETERS, RESPONSE } from "./settings.mjs";
 
@@ -24,6 +25,7 @@ export function check(corpus, rulings, documents, manifest) {
   const problem = (op, member, code, detail) =>
     failures.push({ op, member, code, ...(detail === undefined ? {} : { detail }) });
   checkListNaming(corpus, documents, problem);
+  restatedProblems(corpus, documents, problem);
   for (const history of rulings.list_history) {
     const list = documents.get(history.operation)?.lists?.find((entry) => entry.records === history.records);
     for (const member of history.timestamps) {

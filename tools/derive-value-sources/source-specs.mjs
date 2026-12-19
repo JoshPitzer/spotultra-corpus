@@ -161,7 +161,7 @@ function describeAt(spec, schema, name) {
   return description;
 }
 
-function describeRecordMember(spec, records, name) {
+export function describeRecordMember(spec, records, name) {
   if (!spec) return undefined;
   const responses = spec.operation.responses ?? {};
   const code = Object.keys(responses).filter((key) => SUCCESS_STATUS.test(key)).sort()[0];
