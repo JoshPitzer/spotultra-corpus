@@ -9,6 +9,17 @@ Each entry is headed by its date (`## YYYY-MM-DD`), opens with one or two senten
 
 Changes outside the corpus content (tools, docs, repository files) are mentioned in the opening sentences only when they matter to someone reading the corpus.
 
+## 2026-12-20
+
+Updated the value-source files of 656 operations (490 Fabric, 118 Power BI, 45 OneLake, 3 Microsoft Graph), the shared rules file and the value-source rulings. Every request member that is not required now states what the service does when it is left out.
+
+- **Shape changes**
+  - A record that is not required, except a runtime value, carries `if_omitted` in exactly one form: `{ value }`, `{ from }`, `{ effect }` or `{ documented: false }`, with its `basis` and, on the first three, the `evidence` quoted from the source ([value-source format](docs/value-source-format.md#leaving-an-input-out)). A required record and a runtime value carry none. 2,959 records carry it: 265 `value`, 238 `effect`, 2,456 `documented: false`, and no `from`. 2,941 rest on a ruling and 18 on a `default` keyword in the source specification (`rule:source-default`). The MCP reads value-source files against a closed shape and requires the statement, so the corpus and the MCP build that reads it are updated together.
+  - The shared rules file gains the `if_omitted` rule text.
+  - The value-source rulings gain the `omissions` group, 2,304 rulings, and each ruling there and each `list_reach` ruling records in `reviewed` the digest of the text it was decided on: the member's description, the descriptions of its allowed values and of the members that enclose it, and every sentence of the operation's description and evidence card that names it or a member enclosing it. The derivation fails when an optional member has such text and no ruling (`omission_unreviewed`), and when that text has changed since the ruling was made (`omission_review_stale`).
+- **Value changes**
+  - `onelake/72` no longer carries a `reach` rule: its `recursive` input is required, and a `list_reach` ruling is no longer applied to a required input. `LR-RECURSIVE` applies where an operation takes both `recursive` and `rootFolderId`, the 61 Fabric lists it covered before.
+
 ## 2026-12-19
 
 Updated the value-source files of 76 operations and the shared rules file. A list now states which field of its records repeats one of the request's path inputs.
