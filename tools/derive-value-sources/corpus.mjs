@@ -1,7 +1,7 @@
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fail, readJson } from "./files.mjs";
-import { LAYOUT, NUMERIC_NAME, PLANE_DIRECTORY } from "./settings.mjs";
+import { CONFIG, LAYOUT, NUMERIC_NAME, PLANE_DIRECTORY } from "./settings.mjs";
 
 export function loadCorpus(root) {
   const index = readJson(path.join(root, LAYOUT.paths.index));
@@ -27,6 +27,7 @@ export function loadCorpus(root) {
   const enumValues = new Map(definitions.map(([id, definition]) => [id, definition.values]));
   const enumKnownValues = new Map(definitions.map(([id, definition]) => [id, knownValues(definition)]));
   const live = new Map([...operations].filter(([key]) => !retired.has(key)));
+  for (const op of live.values()) op.evidenceCard = readFileSync(path.join(root, op.key, `${CONFIG.omissions.evidence_card}.md`), "utf8");
   return { operations, live, retired, enumIds: new Set(enumValues.keys()), enumValues, enumKnownValues, enumDirectories, specPaths, planes: Object.keys(index.ids) };
 }
 

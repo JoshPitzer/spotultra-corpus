@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
-import { fixture, run, snapshot } from "./support/fixture.mjs";
+import { fixture, reviewedFor, run, snapshot, undocumented } from "./support/fixture.mjs";
 import { generatorFixture } from "./support/generator.mjs";
 
 const read = (file) => JSON.parse(readFileSync(file, "utf8"));
@@ -20,8 +20,9 @@ test("build and check publish every admitted array-object leaf and reject the ad
     for (const depth of [1, 2, 3]) {
       let item = { type: "object", members: [{ name: "switch", type: "boolean", required: true }, { name: "level", type: "string", enum_ref: 1 }, { name: "time", type: "string" }] };
       for (let i = 0; i < depth; i++) item = { type: "array", items: item };
-      let schema = { type: "object", properties: { time: { type: "string", description: "Use the hh:mm format." } } };
+      let schema = { type: "object", properties: { switch: { type: "boolean" }, level: { type: "string" }, time: { type: "string", description: "Use the hh:mm format." } } };
       for (let i = 0; i < depth; i++) schema = { type: "array", items: schema };
+      const base = "body:" + (root ? "$root" : "matrix") + "[]".repeat(depth);
       const corpus = fixture({ change(parts) {
         if (root) {
           parts.contracts[4].body = { root: item, required: true };
@@ -31,6 +32,7 @@ test("build and check publish every admitted array-object leaf and reject the ad
           parts.contracts[4].body.members.push({ name: "matrix", required: true, ...item });
           parts.spec.definitions.CreateWidgetRequest.properties.matrix = schema;
         }
+        parts.rulings.omissions.push(undocumented("OM-TEST-TIME", "fabric/4", `${base}.time`, { description: "Use the hh:mm format." }));
       } });
       t.after(corpus.remove);
       const limit = depth + Number(root);
@@ -47,7 +49,6 @@ test("build and check publish every admitted array-object leaf and reject the ad
       save(tool.configFile, config);
       expectPass(run(tool.script, corpus.root, "build"));
       const doc = read(corpus.derived("4"));
-      const base = "body:" + (root ? "$root" : "matrix") + "[]".repeat(depth);
       const leaves = doc.members.filter((m) => m.member.startsWith(base));
       assert.equal(leaves.find((row) => row.member.endsWith(".time")).form.named, "time-of-day-hh:mm");
       assert.deepEqual(leaves.map((r) => [r.member, r.required, r.kind, r.source]), [
@@ -100,11 +101,16 @@ test("renamed public roles reach each paging variant, list conditions, operation
       const variant = list.response.variants[0];
       variant.members[0].items.members.push({ name: "count", type: "integer" }, { name: "date", type: "string", format: "date-time" });
       list.query_parameters = { members: [{ name: "size", type: "string", enum_ref: 1 }] };
+      parts.spec.paths["/v1/workspaces/{workspaceId}/widgets"].get.parameters.push({ in: "query", name: "size", type: "string" });
       if (paging !== "continuation") delete variant.pagination;
       if (paging === "offset") list.query_parameters.members.push({ name: "$skip", type: "integer" }, { name: "$top", type: "integer" });
       if (paging === "first-page-only") variant.members.push({ name: "NextMarker", type: "string" });
       parts.contracts[4].body.members.push({ name: "levels", type: "array", items: { type: "string", enum_ref: 1 } });
       parts.contracts[4].body.members.push({ name: "widgetIds", type: "array", items: { type: "string", format: "uuid" } });
+      Object.assign(parts.spec.definitions.CreateWidgetRequest.properties, {
+        levels: { type: "array", items: { type: "string" } },
+        widgetIds: { type: "array", items: { type: "string", format: "uuid" } },
+      });
       parts.rulings.element_limits.push({ id: "E-SIZE", operation: "fabric/4", members: ["body:widgetIds"], max_items: 3,
         evidence: "The fixture permits three items.", reason: "This limit belongs to the fixture author." });
       parts.rulings.members.push({ id: "M-HINT", kind: "sample_person", operation: "fabric/4", member: "body:displayName", reason: "This input is supplied by the fixture author." });
@@ -186,8 +192,10 @@ test("list reach publishes the manifest's sole default basis through build, chec
   const tool = generatorFixture(t);
   const corpus = fixture({ change(parts) {
     parts.contracts[1].query_parameters = { members: [{ name: "recursive", type: "boolean" }] };
+    parts.spec.paths["/v1/workspaces/{workspaceId}/widgets"].get.parameters.push({ in: "query", name: "recursive", type: "boolean", description: "Recursive defaults to true." });
     parts.rulings.list_reach.push({ id: "LR-FIXTURE", query_inputs: ["recursive"], input: "query_parameters:recursive",
       default: true, evidence: "Recursive defaults to true.", whole_list: "Include nested records.",
+      reviewed: reviewedFor("fabric/1", { description: "Recursive defaults to true." }),
       reason: "The source describes the recursive default for this list." });
   } });
   t.after(corpus.remove);

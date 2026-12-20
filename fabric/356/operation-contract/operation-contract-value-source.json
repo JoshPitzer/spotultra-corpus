@@ -496,13 +496,21 @@
           true
         ]
       },
-      "basis": "rule:boolean"
+      "basis": "rule:boolean",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-356-Q-DRYRUN"
+      }
     },
     {
       "member": "body:value[].name",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-356-B-VALUE-NAME"
+      }
     },
     {
       "member": "body:value[].kind",
@@ -511,7 +519,11 @@
       "source": {
         "enum_ref": 295
       },
-      "basis": "rule:enum-ref"
+      "basis": "rule:enum-ref",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-356-B-VALUE-KIND"
+      }
     },
     {
       "member": "body:value[].decisionRules[].effect",
@@ -520,7 +532,11 @@
       "source": {
         "enum_ref": 294
       },
-      "basis": "rule:enum-ref"
+      "basis": "rule:enum-ref",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-356-B-VALUE-DECISIONRULES-EFFECT"
+      }
     },
     {
       "member": "body:value[].decisionRules[].permission[].attributeName",
@@ -529,7 +545,11 @@
       "source": {
         "enum_ref": 225
       },
-      "basis": "rule:enum-ref"
+      "basis": "rule:enum-ref",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-356-B-VALUE-DECISIONRULES-PERMISSION-ATTRIBUTENAME"
+      }
     },
     {
       "member": "body:value[].decisionRules[].permission[].attributeValueIncludedIn",
@@ -538,6 +558,10 @@
       "basis": "rule:free-value",
       "form": {
         "evidence": "When `attributeName` is `Path`, `attributeValueIncludedIn` must specify the location of the resource being accessed, such as \"Tables/Table1\"."
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-356-B-VALUE-DECISIONRULES-PERMISSION-ATTRIBUTEVALUEINCLUDEDIN"
       }
     },
     {
@@ -550,13 +574,21 @@
       "form": {
         "evidence": "This should be in the form of `/Tables/{optionalSchema}/{tableName}`.",
         "named": "onelake-item-path"
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-356-B-VALUE-DECISIONRULES-CONSTRAINTS-COLUMNS-TABLEPATH"
       }
     },
     {
       "member": "body:value[].decisionRules[].constraints.columns[].columnNames",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-ACCESS-RULES-BULK-COLUMN-NAMES"
+      }
     },
     {
       "member": "body:value[].decisionRules[].constraints.columns[].columnEffect",
@@ -565,7 +597,11 @@
       "source": {
         "enum_ref": 294
       },
-      "basis": "rule:enum-ref"
+      "basis": "rule:enum-ref",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-356-B-VALUE-DECISIONRULES-CONSTRAINTS-COLUMNS-COLUMNEFFECT"
+      }
     },
     {
       "member": "body:value[].decisionRules[].constraints.columns[].columnAction",
@@ -575,7 +611,11 @@
         "enum_ref": 296,
         "applies_to": "items"
       },
-      "basis": "rule:enum-ref"
+      "basis": "rule:enum-ref",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-356-B-VALUE-DECISIONRULES-CONSTRAINTS-COLUMNS-COLUMNACTION"
+      }
     },
     {
       "member": "body:value[].decisionRules[].constraints.rows[].tablePath",
@@ -587,13 +627,21 @@
       "form": {
         "evidence": "This should be in the form of `/Tables/{optionalSchema}/{tableName}`.",
         "named": "onelake-item-path"
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-356-B-VALUE-DECISIONRULES-CONSTRAINTS-ROWS-TABLEPATH"
       }
     },
     {
       "member": "body:value[].decisionRules[].constraints.rows[].value",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-356-B-VALUE-DECISIONRULES-CONSTRAINTS-ROWS-VALUE"
+      }
     },
     {
       "member": "body:value[].members.fabricItemMembers[].itemAccess",
@@ -603,7 +651,11 @@
         "enum_ref": 266,
         "applies_to": "items"
       },
-      "basis": "rule:enum-ref"
+      "basis": "rule:enum-ref",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-356-B-VALUE-MEMBERS-FABRICITEMMEMBERS-ITEMACCESS"
+      }
     },
     {
       "member": "body:value[].members.fabricItemMembers[].sourcePath",
@@ -617,7 +669,11 @@
         "separator": "/"
       },
       "basis": "ruling:M-ROLE-ITEM-MEMBER-PATH",
-      "reason": "A Fabric item member of a data access role names the item that grants the access by its path, <workspace id>/<item id> (the spec copy: \"The path to Fabric item having the specified item access\", with a pattern of two GUIDs joined by a slash). fabric/355's evidence records that the service refuses a member path naming any other item than the request's own, with 400 RequestBodyValidationFailed, \"invalid fabricItemPermission sourcePath\" \"different from the artifact in the request\". The only value accepted is therefore the request's own workspaceId and itemId joined by '/'. fabric/356 writes the roles of the same item through the same path and the same member schema; its own evidence records no separate behaviour, and the same value is taken."
+      "reason": "A Fabric item member of a data access role names the item that grants the access by its path, <workspace id>/<item id> (the spec copy: \"The path to Fabric item having the specified item access\", with a pattern of two GUIDs joined by a slash). fabric/355's evidence records that the service refuses a member path naming any other item than the request's own, with 400 RequestBodyValidationFailed, \"invalid fabricItemPermission sourcePath\" \"different from the artifact in the request\". The only value accepted is therefore the request's own workspaceId and itemId joined by '/'. fabric/356 writes the roles of the same item through the same path and the same member schema; its own evidence records no separate behaviour, and the same value is taken.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-356-B-VALUE-MEMBERS-FABRICITEMMEMBERS-SOURCEPATH"
+      }
     },
     {
       "member": "body:value[].members.microsoftEntraMembers[].tenantId",
@@ -625,7 +681,11 @@
       "kind": "gap",
       "gap": "external:microsoft-entra",
       "basis": "ruling:N-B-ENTRA",
-      "reason": "The value is a Microsoft Entra object, application, tenant or principal id. Entra directory objects are not owned by any operation in this corpus, and none of these inputs accepts a sign-in name instead."
+      "reason": "The value is a Microsoft Entra object, application, tenant or principal id. Entra directory objects are not owned by any operation in this corpus, and none of these inputs accepts a sign-in name instead.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-356-B-VALUE-MEMBERS-MICROSOFTENTRAMEMBERS-TENANTID"
+      }
     },
     {
       "member": "body:value[].members.microsoftEntraMembers[].objectId",
@@ -633,7 +693,11 @@
       "kind": "gap",
       "gap": "external:microsoft-entra",
       "basis": "ruling:R-ENTRA-MEMBER",
-      "reason": "The value is the object id of a Microsoft Entra user, group or service principal, and the member has no sibling that says which kind, so no one directory list can be named for it. Entra directory objects are not owned by any Fabric, Power BI or OneLake operation."
+      "reason": "The value is the object id of a Microsoft Entra user, group or service principal, and the member has no sibling that says which kind, so no one directory list can be named for it. Entra directory objects are not owned by any Fabric, Power BI or OneLake operation.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-356-B-VALUE-MEMBERS-MICROSOFTENTRAMEMBERS-OBJECTID"
+      }
     },
     {
       "member": "body:value[].id",
@@ -671,6 +735,10 @@
       "many": {
         "element": "each value[] element's id",
         "fill": "either"
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-356-B-VALUE-ID"
       }
     }
   ]

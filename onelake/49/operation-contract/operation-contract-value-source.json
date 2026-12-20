@@ -432,7 +432,12 @@
       "required": false,
       "kind": "option",
       "basis": "ruling:N-Q-OPTIONS",
-      "reason": "Expansion, filtering, selection, ordering, result limits, definition format and included extras shape what this call returns; the caller chooses them from the goal. No operation supplies them."
+      "reason": "Expansion, filtering, selection, ordering, result limits, definition format and included extras shape what this call returns; the caller chooses them from the goal. No operation supplies them.",
+      "if_omitted": {
+        "effect": "The request processes up to 2,000 items.",
+        "basis": "ruling:OM-ONELAKE-ACL-MAX-RECORDS",
+        "evidence": "If omitted or greater than 2,000, the request will process up to 2,000 items."
+      }
     },
     {
       "member": "query_parameters:continuation",
@@ -451,7 +456,11 @@
       "source": {
         "enum_ref": 323
       },
-      "basis": "rule:enum-ref"
+      "basis": "rule:enum-ref",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-ONELAKE-49-Q-MODE"
+      }
     },
     {
       "member": "query_parameters:forceFlag",
@@ -463,7 +472,12 @@
           true
         ]
       },
-      "basis": "rule:boolean"
+      "basis": "rule:boolean",
+      "if_omitted": {
+        "value": false,
+        "basis": "ruling:OM-SET-ACCESS-CONTROL-RECURSIVE-FORCE-FLAG",
+        "evidence": "If not set the default value is false for this."
+      }
     },
     {
       "member": "query_parameters:position",
@@ -485,7 +499,12 @@
           true
         ]
       },
-      "basis": "rule:boolean"
+      "basis": "rule:boolean",
+      "if_omitted": {
+        "value": false,
+        "basis": "ruling:OM-ONELAKE-RETAIN-UNCOMMITTED-DATA",
+        "evidence": "The default is false."
+      }
     },
     {
       "member": "query_parameters:close",
@@ -497,7 +516,12 @@
           true
         ]
       },
-      "basis": "rule:boolean"
+      "basis": "rule:boolean",
+      "if_omitted": {
+        "value": false,
+        "basis": "ruling:OM-ONELAKE-FLUSH-CLOSE",
+        "evidence": "The default is false."
+      }
     },
     {
       "member": "query_parameters:timeout",
@@ -543,28 +567,44 @@
       "required": false,
       "kind": "person",
       "basis": "ruling:N-H-FILE-PROPERTIES",
-      "reason": "Properties, metadata, tags, permissions, expiry and customer-provided keys of a file are values the person decides for that file."
+      "reason": "Properties, metadata, tags, permissions, expiry and customer-provided keys of a file are values the person decides for that file.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-ONELAKE-49-H-X-MS-CACHE-CONTROL"
+      }
     },
     {
       "member": "header_parameters:x-ms-content-disposition",
       "required": false,
       "kind": "person",
       "basis": "ruling:N-H-FILE-PROPERTIES",
-      "reason": "Properties, metadata, tags, permissions, expiry and customer-provided keys of a file are values the person decides for that file."
+      "reason": "Properties, metadata, tags, permissions, expiry and customer-provided keys of a file are values the person decides for that file.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-ONELAKE-49-H-X-MS-CONTENT-DISPOSITION"
+      }
     },
     {
       "member": "header_parameters:x-ms-content-encoding",
       "required": false,
       "kind": "person",
       "basis": "ruling:N-H-FILE-PROPERTIES",
-      "reason": "Properties, metadata, tags, permissions, expiry and customer-provided keys of a file are values the person decides for that file."
+      "reason": "Properties, metadata, tags, permissions, expiry and customer-provided keys of a file are values the person decides for that file.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-ONELAKE-49-H-X-MS-CONTENT-ENCODING"
+      }
     },
     {
       "member": "header_parameters:x-ms-content-language",
       "required": false,
       "kind": "person",
       "basis": "ruling:N-H-FILE-PROPERTIES",
-      "reason": "Properties, metadata, tags, permissions, expiry and customer-provided keys of a file are values the person decides for that file."
+      "reason": "Properties, metadata, tags, permissions, expiry and customer-provided keys of a file are values the person decides for that file.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-ONELAKE-49-H-X-MS-CONTENT-LANGUAGE"
+      }
     },
     {
       "member": "header_parameters:x-ms-properties",
@@ -574,6 +614,11 @@
       "reason": "Properties, metadata, tags, permissions, expiry and customer-provided keys of a file are values the person decides for that file.",
       "form": {
         "evidence": "User-defined properties to be stored with the filesystem, in the format of a comma-separated list of name and value pairs \"n1=v1, n2=v2, ...\", where each value is a base64 encoded string."
+      },
+      "if_omitted": {
+        "effect": "All properties are removed.",
+        "basis": "ruling:OM-X-MS-PROPERTIES",
+        "evidence": "All properties are removed if the header is omitted."
       }
     },
     {

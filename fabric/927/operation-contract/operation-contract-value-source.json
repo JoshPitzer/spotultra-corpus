@@ -96,13 +96,23 @@
       "kind": "person",
       "existing": "playbook-section-path",
       "basis": "ruling:M-PLAYBOOK-SECTION-RENAME-SOURCE",
-      "reason": "The header is 'The current complete logical path in rename mode. The value is ASCII percent-encoded, includes the root, and uses literal / separators.' (the Playbook spec copy, Sections_CreateOrUpdateSection): the path of the existing section being renamed, not a OneLake path, so ruling N-H-SOURCE-PATH does not fit. No corpus operation lists a playbook's top-level sections: the playbooks list and read (fabric/866, fabric/867) return only item members, and the definition (fabric/899) returns definition parts, not section records. The section read (fabric/924, Sections_GetSection) 'Gets the section description and its immediate children', child sections among them, but only for a section whose own path is already given, and the spec copy does not say that the playbook root can be read as a section. The person states the path exactly."
+      "reason": "The header is 'The current complete logical path in rename mode. The value is ASCII percent-encoded, includes the root, and uses literal / separators.' (the Playbook spec copy, Sections_CreateOrUpdateSection): the path of the existing section being renamed, not a OneLake path, so ruling N-H-SOURCE-PATH does not fit. No corpus operation lists a playbook's top-level sections: the playbooks list and read (fabric/866, fabric/867) return only item members, and the definition (fabric/899) returns definition parts, not section records. The section read (fabric/924, Sections_GetSection) 'Gets the section description and its immediate children', child sections among them, but only for a section whose own path is already given, and the spec copy does not say that the playbook root can be read as a section. The person states the path exactly.",
+      "if_omitted": {
+        "effect": "The operation creates or replaces the section instead of renaming one.",
+        "basis": "ruling:OM-RENAME-SOURCE-SECTION-UPSERT",
+        "evidence": "Creates or replaces a section when `x-ms-rename-source` is omitted."
+      }
     },
     {
       "member": "body:description",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "effect": "The description is reset to an empty string.",
+        "basis": "ruling:OM-UPDATE-DESCRIPTION-RESET",
+        "evidence": "Omitting this property resets the description to an empty string."
+      }
     }
   ]
 }

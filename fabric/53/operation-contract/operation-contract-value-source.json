@@ -184,13 +184,21 @@
         }
       },
       "basis": "ruling:R-PRINCIPAL",
-      "reason": "The value is the object id of a Microsoft Entra principal, and the sibling type says which kind: User, Group or ServicePrincipal. No Fabric, Power BI or OneLake operation owns directory objects, so the value stays a gap that the person may state exactly. The Microsoft Graph directory lists (microsoft-graph/1, 2 and 3) return each kind's object id as id, so where the directory lookup is enabled the value can be looked up in the list of its type. EntireTenant and ServicePrincipalProfile have no directory list: the tenant is not a directory object of these lists, and nothing in the corpus records that a profile principal's id is the id power-bi/268 returns."
+      "reason": "The value is the object id of a Microsoft Entra principal, and the sibling type says which kind: User, Group or ServicePrincipal. No Fabric, Power BI or OneLake operation owns directory objects, so the value stays a gap that the person may state exactly. The Microsoft Graph directory lists (microsoft-graph/1, 2 and 3) return each kind's object id as id, so where the directory lookup is enabled the value can be looked up in the list of its type. EntireTenant and ServicePrincipalProfile have no directory list: the tenant is not a directory object of these lists, and nothing in the corpus records that a profile principal's id is the id power-bi/268 returns.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-53-B-PRINCIPALS-ID"
+      }
     },
     {
       "member": "body:principals[].displayName",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-53-B-PRINCIPALS-DISPLAYNAME"
+      }
     },
     {
       "member": "body:principals[].type",
@@ -205,6 +213,10 @@
           "person",
           "people"
         ]
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-53-B-PRINCIPALS-TYPE"
       }
     },
     {
@@ -214,7 +226,11 @@
       "source": {
         "enum_ref": 380
       },
-      "basis": "rule:enum-ref"
+      "basis": "rule:enum-ref",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-53-B-PRINCIPALS-GROUPDETAILS-GROUPTYPE"
+      }
     },
     {
       "member": "body:principals[].servicePrincipalDetails.aadAppId",
@@ -222,19 +238,31 @@
       "kind": "gap",
       "gap": "external:microsoft-entra",
       "basis": "ruling:N-B-ENTRA",
-      "reason": "The value is a Microsoft Entra object, application, tenant or principal id. Entra directory objects are not owned by any operation in this corpus, and none of these inputs accepts a sign-in name instead."
+      "reason": "The value is a Microsoft Entra object, application, tenant or principal id. Entra directory objects are not owned by any operation in this corpus, and none of these inputs accepts a sign-in name instead.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-53-B-PRINCIPALS-SERVICEPRINCIPALDETAILS-AADAPPID"
+      }
     },
     {
       "member": "body:principals[].servicePrincipalProfileDetails.parentPrincipal",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-53-B-PRINCIPALS-SERVICEPRINCIPALPROFILEDETAILS-PARENTPRINCIPAL"
+      }
     },
     {
       "member": "body:principals[].userDetails.userPrincipalName",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-53-B-PRINCIPALS-USERDETAILS-USERPRINCIPALNAME"
+      }
     }
   ]
 }

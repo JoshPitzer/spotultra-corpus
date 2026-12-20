@@ -1,5 +1,5 @@
 {
-  "rules_sha256": "d9331d0d3257e8d2efbec0967168398cea989e93af453c3bfb4a9a132452c92f",
+  "rules_sha256": "e991631979bc4830f6118f9bf7bc978b6026d96e5611f5b0e209e16582c03d3b",
   "patterns": {
     "request_member": "^(path_parameters|query_parameters|header_parameters|body):.+$",
     "response_member": "^response:.+$",
@@ -30,7 +30,8 @@
     "unbound_why": ["producer-path-differs", "not-in-path"],
     "applies_to": ["items"],
     "anchor_absent": ["omit"],
-    "default_basis": ["prose"]
+    "default_basis": ["prose"],
+    "omission_documented": [false]
   },
   "objects": {
     "document": {
@@ -92,7 +93,8 @@
         "reason?": "text",
         "many?": "many",
         "records?": "record_rules",
-        "meanings?": "{[text]}"
+        "meanings?": "{[text]}",
+        "if_omitted?": "omission"
       }
     },
     "record_fixed_values": {
@@ -103,7 +105,8 @@
         "source": "fixed_source",
         "basis": "~basis",
         "reason?": "text",
-        "meanings?": "{[text]}"
+        "meanings?": "{[text]}",
+        "if_omitted?": "omission"
       }
     },
     "record_person": {
@@ -119,7 +122,8 @@
         "default?": "person_default",
         "basis": "~basis",
         "reason?": "text",
-        "qualifies?": "[~request_member]"
+        "qualifies?": "[~request_member]",
+        "if_omitted?": "omission"
       }
     },
     "encoded": {
@@ -141,7 +145,8 @@
         "kind": "@kind",
         "source": "same_record_source",
         "basis": "~basis",
-        "reason?": "text"
+        "reason?": "text",
+        "if_omitted?": "omission"
       }
     },
     "record_from_inputs": {
@@ -151,7 +156,8 @@
         "kind": "@kind",
         "source": "from_inputs_source",
         "basis": "~basis",
-        "reason?": "text"
+        "reason?": "text",
+        "if_omitted?": "omission"
       }
     },
     "record_option": {
@@ -160,7 +166,8 @@
         "required": "boolean",
         "kind": "@kind",
         "basis": "~basis",
-        "reason?": "text"
+        "reason?": "text",
+        "if_omitted?": "omission"
       }
     },
     "record_runtime": {
@@ -182,8 +189,20 @@
         "lookup?": "lookup",
         "sign_in_name?": "sign_in_name",
         "basis": "~basis",
-        "reason?": "text"
+        "reason?": "text",
+        "if_omitted?": "omission"
       }
+    },
+    "omission": {
+      "keys": {
+        "value?": "json",
+        "from?": "~request_member",
+        "effect?": "text",
+        "documented?": "@omission_documented",
+        "basis": "~basis",
+        "evidence?": "text"
+      },
+      "one_key_of": ["value", "from", "effect", "documented"]
     },
     "sign_in_name": {
       "keys": {
@@ -747,6 +766,7 @@
         "kinds": "rules_kinds",
         "meanings": "text",
         "encoded": "text",
+        "if_omitted": "text",
         "choices": "[text]",
         "reading_a_list": "[text]",
         "context": "[text]",

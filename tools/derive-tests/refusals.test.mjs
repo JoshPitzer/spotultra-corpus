@@ -4,7 +4,7 @@ import { cpSync, existsSync, linkSync, symlinkSync, mkdirSync, renameSync, readF
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { test } from "node:test";
-import { codes, fixture, HOST, run, snapshot, SPEC } from "./support/fixture.mjs";
+import { codes, fixture, HOST, run, snapshot, SPEC, undocumented } from "./support/fixture.mjs";
 import { generatorFixture } from "./support/generator.mjs";
 
 function refused(t, change, mode = "check") {
@@ -124,7 +124,8 @@ test("refuses contract keys and member shapes the derivation does not read", (t)
 
 test("reads a request member marked deprecated, at any depth, and derives the same value sources as without the mark", (t) => {
   const tags = { name: "tags", type: "array", required: false, items: { type: "object", members: [{ name: "label", type: "string", required: true }] } };
-  const plain = fixture({ change: (parts) => parts.contracts[4].body.members.push(structuredClone(tags)) });
+  const declare = (parts) => { parts.spec.definitions.CreateWidgetRequest.properties.tags = { type: "array", items: { type: "object", properties: { label: { type: "string" } } } }; };
+  const plain = fixture({ change: (parts) => { parts.contracts[4].body.members.push(structuredClone(tags)); declare(parts); } });
   t.after(plain.remove);
   assert.equal(plain.run("build").status, 0);
   const marked = fixture({ change: (parts) => {
@@ -133,6 +134,7 @@ test("reads a request member marked deprecated, at any depth, and derives the sa
     nested.items.members[0].deprecated = deprecated;
     parts.contracts[4].body.members[1].deprecated = deprecated;
     parts.contracts[4].body.members.push(nested);
+    declare(parts);
   } });
   t.after(marked.remove);
   const build = marked.run("build");
@@ -311,6 +313,10 @@ test("array cardinality uses the full description and publishes evidence up to t
       properties.widgetIds = { type: "array", items: { type: "string" }, description };
       body.members.push({ name: "targets", type: "array", items: { type: "object", members: [{ name: "widgetId", type: "string", format: "uuid" }] } });
       properties.targets = { type: "array", items: { type: "object", properties: { widgetId: { type: "string" } } }, description };
+      parts.rulings.omissions.push(
+        undocumented("OM-TEST-WIDGET-IDS", "fabric/4", "body:widgetIds", { description }),
+        undocumented("OM-TEST-TARGETS", "fabric/4", "body:targets[].widgetId", { enclosing_descriptions: [{ member: "body:targets", description }] }),
+      );
     } });
     t.after(corpus.remove);
     for (const mode of ["build", "check"]) {
@@ -363,6 +369,7 @@ test("release twins and their query inputs follow the same configured switches",
     const corpus = fixture({ change({ contracts, spec }) {
       const released = contracts[2];
       released.query_parameters = { members: fields.map((name) => ({ name, type: "boolean" })) };
+      spec.paths[released.path].get.parameters.push(...fields.map((name) => ({ in: "query", name, type: "boolean" })));
       contracts[5] = { ...released, spotultra_id: "5", operation: `Widget (${marker}) detail` };
       spec.paths[released.path + "?variant"] = { get: { ...spec.paths[released.path].get, "x-spotultra-spotultra-id": "5" } };
     } });

@@ -95,13 +95,23 @@
       "required": false,
       "kind": "person",
       "basis": "ruling:M-PLAYBOOK-GROUP-RENAME-SOURCE",
-      "reason": "The header is 'The current complete logical path in rename mode. The value is ASCII percent-encoded, includes the root, and uses literal / separators.' (the Playbook spec copy, Groups_CreateOrUpdateGroup): the path of the existing group being renamed, not a OneLake path, so ruling N-H-SOURCE-PATH does not fit. The section's group list (fabric/922) returns each group's path 'unescaped', while the header takes it percent-encoded, a form no rule builds from a record; the person states the path in the form the header takes."
+      "reason": "The header is 'The current complete logical path in rename mode. The value is ASCII percent-encoded, includes the root, and uses literal / separators.' (the Playbook spec copy, Groups_CreateOrUpdateGroup): the path of the existing group being renamed, not a OneLake path, so ruling N-H-SOURCE-PATH does not fit. The section's group list (fabric/922) returns each group's path 'unescaped', while the header takes it percent-encoded, a form no rule builds from a record; the person states the path in the form the header takes.",
+      "if_omitted": {
+        "effect": "The operation creates or replaces the group instead of renaming one.",
+        "basis": "ruling:OM-RENAME-SOURCE-GROUP-UPSERT",
+        "evidence": "Creates or replaces a group when `x-ms-rename-source` is omitted."
+      }
     },
     {
       "member": "body:description",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "effect": "The description is reset to an empty string.",
+        "basis": "ruling:OM-UPDATE-DESCRIPTION-RESET",
+        "evidence": "Omitting this property resets the description to an empty string."
+      }
     }
   ]
 }

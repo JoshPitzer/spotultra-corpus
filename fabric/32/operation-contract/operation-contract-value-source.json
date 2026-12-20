@@ -75,7 +75,12 @@
           true
         ]
       },
-      "basis": "rule:boolean"
+      "basis": "rule:boolean",
+      "if_omitted": {
+        "value": false,
+        "basis": "ruling:OM-BETA-QUERY-FLAG",
+        "evidence": "When omitted or set to `false`, only generally available functionality is accessible and deployment plan input is not accepted."
+      }
     },
     {
       "member": "body:sourceStageId",
@@ -145,7 +150,11 @@
       "member": "body:createdWorkspaceDetails.name",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-32-B-CREATEDWORKSPACEDETAILS-NAME"
+      }
     },
     {
       "member": "body:createdWorkspaceDetails.capacityId",
@@ -170,13 +179,22 @@
           "token_query_parameter": "continuationToken"
         }
       },
-      "basis": "rule:identity-name-owner"
+      "basis": "rule:identity-name-owner",
+      "if_omitted": {
+        "effect": "If the caller has permissions for the source stage workspace capacity, that capacity is used; otherwise Fabric selects a capacity the caller has permissions for.",
+        "basis": "ruling:OM-DEPLOY-NEW-WORKSPACE-CAPACITY-BODY-FABRIC-32",
+        "evidence": "If unspecified and the API caller has permissions for the source stage workspace capacity, then that capacity will be used. Otherwise, Fabric will select a capacity that the API caller has permissions for."
+      }
     },
     {
       "member": "body:note",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-DEPLOY-STAGE-NOTE"
+      }
     },
     {
       "member": "body:items[].sourceItemId",
@@ -217,6 +235,10 @@
         "max_items": 300,
         "max_items_basis": "ruling:EL-FABRIC-DEPLOY",
         "max_items_evidence": "Limitations: Maximum 300 deployed items per request."
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-32-B-ITEMS-SOURCEITEMID"
       }
     },
     {
@@ -232,7 +254,11 @@
         }
       },
       "basis": "ruling:M-ELEMENT-TYPE-DEPLOY",
-      "reason": "Each element names a stage item by id and type; the type is the type of the same stage item selected for that element's sourceItemId."
+      "reason": "Each element names a stage item by id and type; the type is the type of the same stage item selected for that element's sourceItemId.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-32-B-ITEMS-ITEMTYPE"
+      }
     },
     {
       "member": "body:options.allowCrossRegionDeployment",
@@ -244,7 +270,12 @@
           true
         ]
       },
-      "basis": "rule:boolean"
+      "basis": "rule:boolean",
+      "if_omitted": {
+        "value": false,
+        "basis": "ruling:OM-DEPLOY-ALLOW-CROSS-REGION",
+        "evidence": "Default value is false."
+      }
     },
     {
       "member": "body:options.itemOptionsBySourceItemId[].sourceItemId",
@@ -282,13 +313,21 @@
       "many": {
         "element": "each options.itemOptionsBySourceItemId[] element's sourceItemId",
         "fill": "either"
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-32-B-OPTIONS-ITEMOPTIONSBYSOURCEITEMID-SOURCEITEMID"
       }
     },
     {
       "member": "body:options.itemOptionsBySourceItemId[].options",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-32-B-OPTIONS-ITEMOPTIONSBYSOURCEITEMID-OPTIONS"
+      }
     },
     {
       "member": "body:options.deploymentPlan.referenceType",
@@ -297,7 +336,11 @@
       "source": {
         "enum_ref": 326
       },
-      "basis": "rule:enum-ref"
+      "basis": "rule:enum-ref",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-32-B-OPTIONS-DEPLOYMENTPLAN-REFERENCETYPE"
+      }
     },
     {
       "member": "body:options.deploymentPlan.itemId",
@@ -334,7 +377,11 @@
         ]
       },
       "basis": "ruling:R-ITEM",
-      "reason": "A generic item id identifies a Fabric item of any type; the workspace's generic items collection lists every item. Type-specific collections (lakehouses, warehouses ...) list subsets and are not chosen for an untyped item id."
+      "reason": "A generic item id identifies a Fabric item of any type; the workspace's generic items collection lists every item. Type-specific collections (lakehouses, warehouses ...) list subsets and are not chosen for an untyped item id.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-32-B-OPTIONS-DEPLOYMENTPLAN-ITEMID"
+      }
     },
     {
       "member": "body:options.deploymentPlan.logicalId",
@@ -364,7 +411,11 @@
         ]
       },
       "basis": "ruling:M-DEPLOYMENT-PLAN-LOGICAL-ID",
-      "reason": "The source schema platform.DeploymentPlanReferenceByLogicalId says 'The logical ID of the deployment plan item.' A workspace's deployment plans list (fabric/774) returns each deployment plan item with its logicalId."
+      "reason": "The source schema platform.DeploymentPlanReferenceByLogicalId says 'The logical ID of the deployment plan item.' A workspace's deployment plans list (fabric/774) returns each deployment plan item with its logicalId.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-32-B-OPTIONS-DEPLOYMENTPLAN-LOGICALID"
+      }
     }
   ]
 }

@@ -132,7 +132,11 @@
       "member": "body:description",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-220-B-DESCRIPTION"
+      }
     },
     {
       "member": "body:folderId",
@@ -175,7 +179,12 @@
           }
         ]
       },
-      "basis": "rule:identity-name-owner"
+      "basis": "rule:identity-name-owner",
+      "if_omitted": {
+        "effect": "The SQL database is created with the workspace as its folder.",
+        "basis": "ruling:OM-CREATE-SQL-DATABASE-FOLDER",
+        "evidence": "If not specified or null, the SQL database is created with the workspace as its folder."
+      }
     },
     {
       "member": "body:creationPayload.creationMode",
@@ -184,14 +193,24 @@
       "source": {
         "enum_ref": 134
       },
-      "basis": "rule:enum-ref"
+      "basis": "rule:enum-ref",
+      "if_omitted": {
+        "value": "New",
+        "basis": "ruling:OM-SQL-DATABASE-CREATE-CREATION-MODE",
+        "evidence": "The default creation mode."
+      }
     },
     {
       "member": "body:definition.format",
       "required": false,
       "kind": "option",
       "basis": "ruling:N-B-FORMAT",
-      "reason": "An export, definition or file format is the caller's choice of output shape for this call; where the contract carries no enum the allowed values are stated only in prose."
+      "reason": "An export, definition or file format is the caller's choice of output shape for this call; where the contract carries no enum the allowed values are stated only in prose.",
+      "if_omitted": {
+        "value": "dacpac",
+        "basis": "ruling:OM-SQL-DATABASE-DEFINITION-FORMAT-BODY",
+        "evidence": "If no format is provided, `dacpac` is used."
+      }
     },
     {
       "member": "body:definition.parts[].path",
@@ -200,6 +219,10 @@
       "basis": "rule:free-value",
       "form": {
         "evidence": "Supported SQL database content extensions: `.dacpac` for `dacpac` format; `.sqlproj`, `.sql` for `sqlproj` format."
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-616-B-DEFINITION-PARTS-PATH"
       }
     },
     {
@@ -215,6 +238,10 @@
             "InlineBase64"
           ]
         }
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-616-B-DEFINITION-PARTS-PAYLOAD"
       }
     },
     {
@@ -224,7 +251,11 @@
       "source": {
         "enum_ref": 272
       },
-      "basis": "rule:enum-ref"
+      "basis": "rule:enum-ref",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-616-B-DEFINITION-PARTS-PAYLOADTYPE"
+      }
     },
     {
       "member": "body:sensitivityLabelSettings.labelId",
@@ -232,7 +263,11 @@
       "kind": "gap",
       "gap": "external:microsoft-purview-labels",
       "basis": "ruling:N-B-LABELS",
-      "reason": "Sensitivity labels are defined in Microsoft Purview Information Protection; no operation in this corpus lists them."
+      "reason": "Sensitivity labels are defined in Microsoft Purview Information Protection; no operation in this corpus lists them.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-616-B-SENSITIVITYLABELSETTINGS-LABELID"
+      }
     },
     {
       "member": "body:sensitivityLabelSettings.sensitivityLabelApplyStrategy",
@@ -241,19 +276,32 @@
       "source": {
         "enum_ref": 24
       },
-      "basis": "rule:enum-ref"
+      "basis": "rule:enum-ref",
+      "if_omitted": {
+        "value": "ApplyOrFail",
+        "basis": "ruling:OM-SENSITIVITY-LABEL-APPLY-STRATEGY",
+        "evidence": "The default value is ApplyOrFail."
+      }
     },
     {
       "member": "body:creationPayload.backupRetentionDays",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-616-B-CREATIONPAYLOAD-BACKUPRETENTIONDAYS"
+      }
     },
     {
       "member": "body:creationPayload.collation",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-616-B-CREATIONPAYLOAD-COLLATION"
+      }
     },
     {
       "member": "body:creationPayload.restorePointInTime",
@@ -262,6 +310,10 @@
       "basis": "rule:free-value",
       "form": {
         "evidence": "Set the time to restore the source database in UTC, using the YYYY-MM-DDTHH:mm:ssZ format."
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-616-B-CREATIONPAYLOAD-RESTOREPOINTINTIME"
       }
     },
     {
@@ -706,7 +758,11 @@
         ]
       },
       "basis": "ruling:R-ITEM",
-      "reason": "A generic item id identifies a Fabric item of any type; the workspace's generic items collection lists every item. Type-specific collections (lakehouses, warehouses ...) list subsets and are not chosen for an untyped item id."
+      "reason": "A generic item id identifies a Fabric item of any type; the workspace's generic items collection lists every item. Type-specific collections (lakehouses, warehouses ...) list subsets and are not chosen for an untyped item id.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-616-B-CREATIONPAYLOAD-SOURCEDATABASEREFERENCE-ITEMID"
+      }
     },
     {
       "member": "body:creationPayload.sourceDatabaseReference.workspaceId",
@@ -735,7 +791,11 @@
           }
         ]
       },
-      "basis": "rule:identity-name-owner"
+      "basis": "rule:identity-name-owner",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-616-B-CREATIONPAYLOAD-SOURCEDATABASEREFERENCE-WORKSPACEID"
+      }
     },
     {
       "member": "body:creationPayload.sourceDatabaseReference.referenceType",
@@ -744,13 +804,21 @@
       "source": {
         "enum_ref": 303
       },
-      "basis": "rule:enum-ref"
+      "basis": "rule:enum-ref",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-616-B-CREATIONPAYLOAD-SOURCEDATABASEREFERENCE-REFERENCETYPE"
+      }
     },
     {
       "member": "body:creationPayload.restorableDeletedDatabaseName",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-616-B-CREATIONPAYLOAD-RESTORABLEDELETEDDATABASENAME"
+      }
     }
   ]
 }

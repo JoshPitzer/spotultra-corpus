@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, wr
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { bundleDigest } from "../../derive-value-sources/omissions.mjs";
 
 export const SCRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "derive-value-sources.mjs");
 export const HOST = "api.fabric.microsoft.com";
@@ -76,8 +77,8 @@ export function spec() {
         type: "object",
         properties: {
           displayName: { type: "string", description: "The widget display name. For example Sales Widget." },
-          size: { type: "string", description: "The widget size." },
-          enabled: { type: "boolean", description: "Whether the widget is enabled." },
+          size: { type: "string" },
+          enabled: { type: "boolean" },
         },
       },
     },
@@ -120,8 +121,11 @@ export function rulings() {
     in_kind: [],
     held_records: [],
     restated_inputs: [],
+    omissions: [],
   };
 }
+
+const card = (value) => `---\nplane: ${value.plane}\nspotultra_id: "${value.spotultra_id}"\ndocument: evidence\n---\n\n# ${value.plane} ${value.spotultra_id}\n`;
 
 const writeJson = (file, value) => {
   mkdirSync(path.dirname(file), { recursive: true });
@@ -130,13 +134,14 @@ const writeJson = (file, value) => {
 
 export function fixture({ change } = {}) {
   const root = mkdtempSync(path.join(os.tmpdir(), "derive-tests-"));
-  const parts = { contracts: contracts(), spec: spec(), rulings: rulings(), retired: {} };
+  const parts = { contracts: contracts(), spec: spec(), rulings: rulings(), retired: {}, cards: {} };
   if (change) change(parts);
   const entry = (id) => ({ path: SPEC, last_updated: "2026-01-01T00:00:00Z", ...(parts.retired[id] === undefined ? {} : { retired: parts.retired[id] }) });
   const ids = Object.fromEntries(Object.keys(parts.contracts).map((id) => [id, entry(id)]));
   writeJson(path.join(root, "index.json"), { generated_at: "2026-01-01T00:00:00Z", count: Object.keys(ids).length, ids: { fabric: ids } });
   writeJson(path.join(root, "enum", "1", "enum.json"), { id: 1, type: "string", closed: true, values: ["Small", "Large"] });
   for (const [id, value] of Object.entries(parts.contracts)) writeJson(path.join(root, "fabric", id, "operation-contract", "operation-contract.json"), value);
+  for (const [id, value] of Object.entries(parts.contracts)) writeFileSync(path.join(root, "fabric", id, "evidence.md"), parts.cards[id] ?? card(value));
   writeJson(path.join(root, SPEC), parts.spec);
   writeJson(path.join(root, "tools", "rulings", "value-source-rulings.json"), parts.rulings);
   return {
@@ -176,3 +181,13 @@ export function snapshot(root) {
 export const codes = (result) => (result.json?.detail ?? []).map((failure) => failure.code);
 
 export const retirement = (operation) => ({ removed_on: null, evidence: "The fixture no longer publishes this operation.", replaced_by: [{ operation }] });
+
+export const bundleOf = (stated = {}) => ({ description: null, enum_values: [], enclosing_descriptions: [], operation_sentences: [], card_sentences: [], ...stated });
+
+export const reviewedFor = (operation, stated) => ({ [operation]: bundleDigest(bundleOf(stated)) });
+
+export const undocumented = (id, operation, member, stated) => ({
+  id, operations: [operation], member, if_omitted: { documented: false },
+  reviewed: reviewedFor(operation, stated),
+  reason: "The fixture's text about this input states nothing about leaving it out.",
+});

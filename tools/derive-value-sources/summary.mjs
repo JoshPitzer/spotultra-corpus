@@ -29,15 +29,18 @@ export function summarize(documents, rulings) {
     }
   }
   const bases = {};
+  const omissions = {};
   for (const document of documents.values()) for (const record of document.members) {
     const basis = isRulingBasis(record.basis) ? "ruling" : record.basis.replace(/\(.*\)$/, "");
     bases[basis] = (bases[basis] ?? 0) + 1;
+    if (record.if_omitted !== undefined) omissions[record.if_omitted.basis] = (omissions[record.if_omitted.basis] ?? 0) + 1;
   }
   return {
     operations: documents.size,
     inputs: kinds,
     required_inputs: requiredKinds,
     bases,
+    omissions,
     rulings: allRulings(rulings).length,
     explicit_gaps: Object.fromEntries([...gaps].sort()),
     unreviewed: Object.fromEntries([...open].sort()),

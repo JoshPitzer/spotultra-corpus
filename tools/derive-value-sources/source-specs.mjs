@@ -120,47 +120,60 @@ function subtypesOf(definitions, schema) {
 
 const parameterOf = (spec, parameter) => (parameter?.$ref ? spec.parameters?.[parameter.$ref.split("/").pop()] : parameter);
 
-export function describeInput(spec, input) {
+export const describeInput = (spec, input) => locateInput(spec, input)?.description;
+
+export function locateInput(spec, input) {
   if (!spec) return undefined;
   const parameters = (spec.operation.parameters ?? []).map((parameter) => parameterOf(spec, parameter)).filter(Boolean);
   if (input.section !== "body") {
     const where = PARAMETER_LOCATIONS.get(input.section);
-    return parameters.find((p) => p.in === where && p.name === input.name)?.description;
+    const parameter = parameters.find((p) => p.in === where && p.name === input.name);
+    return parameter && statedAt(spec, parameter, parameter, parameter.description);
   }
   const body = parameters.find((p) => p.in === "body");
-  if (!body || input.name === CONFIG.addresses.root_member) return body?.description;
-  return describeAt(spec, body.schema, input.name);
+  if (!body) return undefined;
+  if (input.name === CONFIG.addresses.root_member) return statedAt(spec, body.schema, deref(spec.definitions, body.schema), body.description);
+  return locateAt(spec, body.schema, input.name);
 }
 
-function describeAt(spec, schema, name) {
-  let schemas = [schema];
-  let description;
+function statedAt(spec, node, resolved, description) {
+  const holder = [node, resolved].find((schema) => schema !== undefined && Object.hasOwn(schema, "default"));
+  const items = resolved?.type === "array" ? deref(spec.definitions, resolved.items) : undefined;
+  const listed = [node, resolved, items].find((schema) => Array.isArray(schema?.[SWAGGER.enumExtension]?.[SWAGGER.enumValues]));
+  const values = (listed?.[SWAGGER.enumExtension][SWAGGER.enumValues] ?? [])
+    .filter((entry) => typeof entry?.description === "string" && entry.description.trim())
+    .map((entry) => ({ value: entry.value, description: entry.description }));
+  return { description, ...(holder ? { default: holder.default } : {}), ...(values.length ? { values } : {}) };
+}
+
+function locateAt(spec, schema, name) {
   const parts = name.split(DOT);
-  for (const [index, raw] of parts.entries()) {
-    let key = raw;
+  const visit = (schemas, index) => {
+    let key = parts[index];
     let arrays = 0;
     while (key.endsWith(ARRAY)) {
       key = key.slice(0, -ARRAY.length);
       arrays++;
     }
-    let property;
-    if (index === 0 && arrays && key === CONFIG.addresses.root_member) property = schema;
-    else {
-      for (const candidate of [...schemas, ...schemas.flatMap((x) => subtypesOf(spec.definitions, x))]) {
-        property = propertiesOf(spec.definitions, candidate)[key];
-        if (property) break;
+    const properties = index === 0 && arrays && key === CONFIG.addresses.root_member ? [schema]
+      : [...schemas, ...schemas.flatMap((x) => subtypesOf(spec.definitions, x))].map((candidate) => propertiesOf(spec.definitions, candidate)[key]).filter(Boolean);
+    for (const property of properties) {
+      let next = property;
+      for (let i = 0; i < arrays; i++) next = deref(spec.definitions, next).items;
+      if (index < parts.length - 1) {
+        const found = visit([next], index + 1);
+        if (found) return found;
+        continue;
       }
+      const resolved = deref(spec.definitions, next);
+      let description = next?.description ?? resolved.description;
+      const items = resolved.type === "array" ? deref(spec.definitions, resolved.items) : undefined;
+      if (items?.description && items.type !== "object") description = [description, items.description].filter(Boolean).join(" ");
+      return statedAt(spec, next, resolved, description);
     }
-    if (!property) return undefined;
-    let next = property;
-    for (let i = 0; i < arrays; i++) next = deref(spec.definitions, next).items;
-    const resolved = deref(spec.definitions, next);
-    description = next?.description ?? resolved.description;
-    const items = resolved.type === "array" ? deref(spec.definitions, resolved.items) : undefined;
-    if (items?.description && items.type !== "object") description = [description, items.description].filter(Boolean).join(" ");
-    schemas = [next];
-  }
-  return description;
+    return undefined;
+  };
+  return visit([schema], 0);
 }
 
 export function describeRecordMember(spec, records, name) {
@@ -170,8 +183,8 @@ export function describeRecordMember(spec, records, name) {
   const schema = code === undefined ? undefined : responses[code]?.schema;
   if (!schema) return undefined;
   const at = records.records.slice(RESPONSE.length);
-  if (rootRecords.includes(at)) return describeAt(spec, deref(spec.definitions, schema).items, name);
-  return describeAt(spec, schema, `${at}${DOT}${name}`);
+  if (rootRecords.includes(at)) return locateAt(spec, deref(spec.definitions, schema).items, name)?.description;
+  return locateAt(spec, schema, `${at}${DOT}${name}`)?.description;
 }
 
 export function unreturnedArrays(spec, records) {

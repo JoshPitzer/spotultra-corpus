@@ -81,19 +81,33 @@
       "source": {
         "enum_ref": 261
       },
-      "basis": "rule:enum-ref"
+      "basis": "rule:enum-ref",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-WAREHOUSE-SQL-AUDIT-STATE"
+      }
     },
     {
       "member": "body:retentionDays",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "value": 0,
+        "basis": "rule:source-default",
+        "evidence": "\"default\": 0"
+      }
     },
     {
       "member": "body:predicateExpression",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "effect": "When SQL auditing is enabled for the first time no predicate is applied, and on subsequent updates the existing predicate is left unchanged.",
+        "basis": "ruling:OM-SQL-AUDIT-PREDICATE-EXPRESSION",
+        "evidence": "When SQL auditing is enabled for the first time, omitting this property applies no predicate. On subsequent updates, omitting this property leaves the existing predicate unchanged."
+      }
     }
   ]
 }

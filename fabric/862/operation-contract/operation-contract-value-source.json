@@ -189,13 +189,23 @@
       "kind": "gap",
       "gap": "external:microsoft-entra",
       "basis": "ruling:M-PRINCIPAL-ACCESS-RECORDS-PRINCIPAL",
-      "reason": "The value is 'The object ID of the principal whose effective access is evaluated' and defaults to the caller's own (the item data access roles spec copy, OneLakeDataAccessSecurity_GetPrincipalAccessRecords): a Microsoft Entra object ID, which no corpus operation lists, and no sibling states the principal's type for a directory lookup. The name rule alone would take it from the deployment pipeline role assignments (fabric/35), another collection."
+      "reason": "The value is 'The object ID of the principal whose effective access is evaluated' and defaults to the caller's own (the item data access roles spec copy, OneLakeDataAccessSecurity_GetPrincipalAccessRecords): a Microsoft Entra object ID, which no corpus operation lists, and no sibling states the principal's type for a directory lookup. The name rule alone would take it from the deployment pipeline role assignments (fabric/35), another collection.",
+      "if_omitted": {
+        "effect": "The caller's ID is used.",
+        "basis": "ruling:OM-PRINCIPAL-ACCESS-PRINCIPAL-ID",
+        "evidence": "If omitted, default value is the caller's id"
+      }
     },
     {
       "member": "query_parameters:rootPath",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "effect": "Results cover the entire item.",
+        "basis": "ruling:OM-ONELAKE-ROOT-PATH",
+        "evidence": "When omitted, results cover the entire item."
+      }
     },
     {
       "member": "query_parameters:expandTables",
@@ -207,13 +217,22 @@
           true
         ]
       },
-      "basis": "rule:boolean"
+      "basis": "rule:boolean",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-862-Q-EXPANDTABLES"
+      }
     },
     {
       "member": "query_parameters:pageSize",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "value": 500,
+        "basis": "ruling:OM-PAGE-SIZE-DEFAULT-500",
+        "evidence": "The default is 500"
+      }
     },
     {
       "member": "header_parameters:If-Match",

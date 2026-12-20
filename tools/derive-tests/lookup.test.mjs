@@ -19,11 +19,11 @@ const list = (members) => ({ response: { variants: [{ status: 200, members: [{ n
 const kind = { name: "principal.type", type: "string", enum_ref: 1 };
 
 function withDirectory(parts, { lists = { Small: PEOPLE, Large: TEAMS }, sibling = "type", filter = "query_parameters:$filter" } = {}) {
-  const add = (contract, verb) => {
+  const add = (contract, verb, parameters = []) => {
     parts.contracts[contract.spotultra_id] = contract;
-    parts.spec.paths[`${contract.path}?${contract.spotultra_id}`] = { [verb]: { ...annotate(contract.spotultra_id), parameters: [] } };
+    parts.spec.paths[`${contract.path}?${contract.spotultra_id}`] = { [verb]: { ...annotate(contract.spotultra_id), parameters } };
   };
-  add(operation("20", "List People", "GET", "/v1/people", { query_parameters: { members: [text("$filter", { required: false })] }, ...list([uuid("id"), text("displayName"), text("mail")]) }), "get");
+  add(operation("20", "List People", "GET", "/v1/people", { query_parameters: { members: [text("$filter", { required: false })] }, ...list([uuid("id"), text("displayName"), text("mail")]) }), "get", [{ in: "query", name: "$filter", required: false, type: "string" }]);
   add(operation("21", "List Teams", "GET", "/v1/teams", list([uuid("id"), text("displayName")])), "get");
   add(operation("22", "Grant Widget", "POST", grants, {
     body: { required: true, root: { type: "object" }, members: [uuid("principal.id", { required: true }), { ...kind, required: true }] },

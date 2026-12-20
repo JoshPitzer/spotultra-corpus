@@ -29,7 +29,7 @@ export function validateDerivationPolicy(config, layout) {
   requireSetting(count(config.forms?.minimum_meanings) && config.forms.minimum_meanings > 0, "forms.minimum_meanings");
   requireSetting(count(config.handover_evidence_minimum), "handover_evidence_minimum");
   requireSetting(count(config.explicit_gap_examples), "explicit_gap_examples");
-  for (const [key, roles] of Object.entries({ flags: ["mode", "corpus", "sources", "rulings", "out"], modes: ["report", "dump", "build", "check"] })) {
+  for (const [key, roles] of Object.entries({ flags: ["mode", "corpus", "sources", "rulings", "out"], modes: ["report", "dump", "build", "check", "digests"] })) {
     const table = config.cli?.[key];
     const names = roles.map((role) => table?.[role]);
     requireSetting(table && Object.keys(table).length === roles.length && names.every(text) && new Set(names).size === roles.length, `cli.${key}`);
@@ -47,6 +47,16 @@ export function validateDerivationPolicy(config, layout) {
   requireSetting(text(forms.binary_root?.named) && text(forms.binary_root.evidence), "forms.binary_root");
   requireSetting(text(forms.time_zone?.member) && names(forms.time_zone.qualifies) &&
     text(forms.time_zone.excluded_evidence_pattern), "forms.time_zone");
+  requireSetting(text(config.attribution.basis?.source_default) && text(config.attribution.basis.omission_evidence_empty) && config.attribution.basis.source_default !== config.attribution.basis.omission_evidence_empty, "attribution.basis");
+  requireSetting(text(config.omissions?.default_evidence) && config.omissions.default_evidence.includes("{value}"), "omissions.default_evidence");
+  requireSetting(layout.paths.cards.includes(config.omissions.evidence_card), "omissions.evidence_card");
+  requireSetting(text(config.omissions.front_matter), "omissions.front_matter");
+  requireSetting(text(config.omissions.block_boundary), "omissions.block_boundary");
+  const mention = config.omissions.member_mention;
+  requireSetting(text(mention?.identifier) && typeof mention.flags === "string" && /^[imsu]*$/.test(mention.flags) && new Set(mention.flags).size === mention.flags.length, "omissions.member_mention");
+  const digest = config.omissions.review_digest;
+  requireSetting(text(digest?.algorithm) && text(digest.pattern), "omissions.review_digest");
+  requireSetting(text(config.prose?.input_word), "prose.input_word");
   requireSetting(count(config.minimum_ruling_reason_length) && config.minimum_ruling_reason_length > 0, "minimum_ruling_reason_length");
   requireSetting(count(config.array_cardinality_evidence_limit) && config.array_cardinality_evidence_limit > 0, "array_cardinality_evidence_limit");
   requireSetting(count(config.failure_samples?.report), "failure_samples.report");

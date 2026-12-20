@@ -76,16 +76,6 @@
           "applied": "after-reading"
         }
       ],
-      "reach": [
-        {
-          "input": "query_parameters:recursive",
-          "default": true,
-          "default_basis": "prose",
-          "whole_list": "Leave recursive and rootFolderId unset: the default true, with the workspace as root, lists every record in the workspace including nested folders.",
-          "evidence": "Required",
-          "basis": "ruling:LR-RECURSIVE"
-        }
-      ],
       "key": null,
       "name": "response:paths[].name",
       "match_on": [
@@ -155,7 +145,12 @@
       "member": "query_parameters:directory",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "effect": "With `recursive=true` at the workspace root, the listing is refused with 400 `BadRequest`.",
+        "basis": "ruling:OM-ONELAKE-72-Q-DIRECTORY",
+        "evidence": "`recursive=true` at the workspace root, with no `directory`, answered `400` `BadRequest`"
+      }
     },
     {
       "member": "query_parameters:recursive",
@@ -189,13 +184,22 @@
           true
         ]
       },
-      "basis": "rule:boolean"
+      "basis": "rule:boolean",
+      "if_omitted": {
+        "value": false,
+        "basis": "ruling:OM-ONELAKE-UPN",
+        "evidence": "The default value is false."
+      }
     },
     {
       "member": "query_parameters:beginFrom",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-ONELAKE-72-Q-BEGINFROM"
+      }
     },
     {
       "member": "query_parameters:timeout",

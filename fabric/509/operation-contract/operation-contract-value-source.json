@@ -60,7 +60,11 @@
       "member": "body:description",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-509-B-DESCRIPTION"
+      }
     },
     {
       "member": "body:folderId",
@@ -103,14 +107,24 @@
           }
         ]
       },
-      "basis": "rule:identity-name-owner"
+      "basis": "rule:identity-name-owner",
+      "if_omitted": {
+        "effect": "The notebook is created with the workspace as its folder.",
+        "basis": "ruling:OM-CREATE-NOTEBOOK-FOLDER",
+        "evidence": "If not specified or null, the notebook is created with the workspace as its folder."
+      }
     },
     {
       "member": "body:definition.format",
       "required": false,
       "kind": "option",
       "basis": "ruling:N-B-FORMAT",
-      "reason": "An export, definition or file format is the caller's choice of output shape for this call; where the contract carries no enum the allowed values are stated only in prose."
+      "reason": "An export, definition or file format is the caller's choice of output shape for this call; where the contract carries no enum the allowed values are stated only in prose.",
+      "if_omitted": {
+        "value": "fabricGitSource",
+        "basis": "ruling:OM-NOTEBOOK-DEFINITION-FORMAT-BODY",
+        "evidence": "If no format is provided, `fabricGitSource` is used."
+      }
     },
     {
       "member": "body:definition.parts[].path",
@@ -119,6 +133,10 @@
       "basis": "rule:free-value",
       "form": {
         "evidence": "Supported notebook content extensions: `.ipynb` for `ipynb` format; `.py`, `.scala`, `.r`, `.sql` for `fabricGitSource` format."
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-NOTEBOOK-CREATE-DEFINITION-PART-PATH"
       }
     },
     {
@@ -134,6 +152,10 @@
             "InlineBase64"
           ]
         }
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-509-B-DEFINITION-PARTS-PAYLOAD"
       }
     },
     {
@@ -143,7 +165,11 @@
       "source": {
         "enum_ref": 272
       },
-      "basis": "rule:enum-ref"
+      "basis": "rule:enum-ref",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-509-B-DEFINITION-PARTS-PAYLOADTYPE"
+      }
     },
     {
       "member": "body:sensitivityLabelSettings.labelId",
@@ -151,7 +177,11 @@
       "kind": "gap",
       "gap": "external:microsoft-purview-labels",
       "basis": "ruling:N-B-LABELS",
-      "reason": "Sensitivity labels are defined in Microsoft Purview Information Protection; no operation in this corpus lists them."
+      "reason": "Sensitivity labels are defined in Microsoft Purview Information Protection; no operation in this corpus lists them.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-509-B-SENSITIVITYLABELSETTINGS-LABELID"
+      }
     },
     {
       "member": "body:sensitivityLabelSettings.sensitivityLabelApplyStrategy",
@@ -160,7 +190,12 @@
       "source": {
         "enum_ref": 24
       },
-      "basis": "rule:enum-ref"
+      "basis": "rule:enum-ref",
+      "if_omitted": {
+        "value": "ApplyOrFail",
+        "basis": "ruling:OM-SENSITIVITY-LABEL-APPLY-STRATEGY",
+        "evidence": "The default value is ApplyOrFail."
+      }
     }
   ]
 }

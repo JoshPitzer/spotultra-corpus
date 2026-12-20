@@ -154,7 +154,7 @@ export function listEntry(corpus, indexes, rulings, supplier, records, specs) {
   }
   const reach = [];
   for (const row of rulings.list_reach ?? []) {
-    if (!row.query_inputs.every((q) => query.has(q))) continue;
+    if (!row.query_inputs.every((q) => query.has(q)) || context.inputs.some((input) => input.member === row.input && input.required)) continue;
     row.used += 1;
     const own = describeInput(spec, { section: PARAMETERS.query, name: row.input.split(":")[1] });
     reach.push({

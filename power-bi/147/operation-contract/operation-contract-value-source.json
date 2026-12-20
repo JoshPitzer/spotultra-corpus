@@ -177,7 +177,12 @@
         ]
       },
       "basis": "ruling:R-PBI-WORKSPACE",
-      "reason": "Source and target workspace ids identify Power BI workspaces the caller can access; the groups collection lists them."
+      "reason": "Source and target workspace ids identify Power BI workspaces the caller can access; the groups collection lists them.",
+      "if_omitted": {
+        "effect": "The tile is cloned within the same workspace as the source tile.",
+        "basis": "ruling:OM-CLONE-TILE-TARGET-WORKSPACE",
+        "evidence": "If this parameter isn't provided, the tile will be cloned within the same workspace as the source tile."
+      }
     },
     {
       "member": "body:targetReportId",
@@ -209,7 +214,11 @@
         ]
       },
       "basis": "ruling:M-PBI-TILE-CLONE-GROUP-REPORT",
-      "reason": "The rebinding report lives in the target workspace when targetWorkspaceId is given and otherwise in the consumer's own workspace; that workspace's reports list returns it."
+      "reason": "The rebinding report lives in the target workspace when targetWorkspaceId is given and otherwise in the consumer's own workspace; that workspace's reports list returns it.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-CLONE-TILE-IN-GROUP-TARGET-REPORT-ID"
+      }
     },
     {
       "member": "body:targetModelId",
@@ -256,7 +265,11 @@
         ]
       },
       "basis": "ruling:M-PBI-TILE-CLONE-GROUP-MODEL",
-      "reason": "The rebinding dataset lives in the target workspace when targetWorkspaceId is given and otherwise in the consumer's own workspace; that workspace's datasets list returns it."
+      "reason": "The rebinding dataset lives in the target workspace when targetWorkspaceId is given and otherwise in the consumer's own workspace; that workspace's datasets list returns it.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-147-B-TARGETMODELID"
+      }
     },
     {
       "member": "body:positionConflictAction",
@@ -265,7 +278,12 @@
       "source": {
         "enum_ref": 178
       },
-      "basis": "rule:enum-ref"
+      "basis": "rule:enum-ref",
+      "if_omitted": {
+        "effect": "If there's a position conflict, the default value Tail is applied.",
+        "basis": "ruling:OM-CLONE-TILE-POSITION-CONFLICT-ACTION",
+        "evidence": "If there's a conflict and this parameter isn't provided, then the default value `Tail` will be applied."
+      }
     }
   ]
 }

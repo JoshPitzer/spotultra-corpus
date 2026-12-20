@@ -73,19 +73,33 @@
           true
         ]
       },
-      "basis": "rule:boolean"
+      "basis": "rule:boolean",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-GEN1-DATAFLOW-SAVE-AS-INCLUDE-SCHEDULE"
+      }
     },
     {
       "member": "body:displayName",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "effect": "The system generates a name based on the source dataflow name with a suffix like \"_copy1\" or \"_copy2\" to avoid naming conflicts.",
+        "basis": "ruling:OM-DATAFLOW-COPY-DISPLAY-NAME",
+        "evidence": "If not provided or empty, the system will generate a name based on the source dataflow name with a suffix like \"_copy1\", \"_copy2\", etc. to avoid naming conflicts."
+      }
     },
     {
       "member": "body:description",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "effect": "The description from the source dataflow is copied.",
+        "basis": "ruling:OM-DATAFLOW-SAVE-AS-DESCRIPTION",
+        "evidence": "If not provided or empty,\nthe description from the source dataflow will be copied."
+      }
     },
     {
       "member": "body:targetWorkspaceId",
@@ -116,7 +130,12 @@
         ]
       },
       "basis": "ruling:R-PBI-WORKSPACE",
-      "reason": "Source and target workspace ids identify Power BI workspaces the caller can access; the groups collection lists them."
+      "reason": "Source and target workspace ids identify Power BI workspaces the caller can access; the groups collection lists them.",
+      "if_omitted": {
+        "effect": "The new artifact is created in the same workspace as the source dataflow.",
+        "basis": "ruling:OM-SAVE-AS-GEN2-TARGET-WORKSPACE-ID",
+        "evidence": "If not provided or empty, the new artifact will be created in the same workspace as the source dataflow."
+      }
     }
   ]
 }
