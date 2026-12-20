@@ -9,6 +9,15 @@ Each entry is headed by its date (`## YYYY-MM-DD`), opens with one or two senten
 
 Changes outside the corpus content (tools, docs, repository files) are mentioned in the opening sentences only when they matter to someone reading the corpus.
 
+## 2026-12-19
+
+Updated the value-source files of 76 operations and the shared rules file. A list now states which field of its records repeats one of the request's path inputs.
+
+- **Shape changes**
+  - A `lists` entry can carry `restates`: each entry names a record `member`, the path `input` it repeats, and its `basis`, with `evidence` where the rule derived it or a `reason` where a ruling declares it ([value-source format](docs/value-source-format.md#a-record)). 80 members are declared on 76 lists: 63 by the rule `restated-input` and 17 by 16 `restated_inputs` rulings. The MCP reads value-source files against a closed shape, so update the MCP to a build that accepts `restates` before updating the corpus.
+- **Value changes**
+  - None.
+
 ## 2026-12-18
 
 Updated 162 files in 79 operation folders, enum 177's mapping and `index.json`, from a live test of every in-scope operation. Request contracts now carry `minProperties`, and contracts, value sources and cards are corrected where the service refused what the spec allows.
