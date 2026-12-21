@@ -58,6 +58,29 @@ export function recordsOf(contract) {
   return undefined;
 }
 
+const diagnosticName = new RegExp(CONFIG.collections.diagnostic.pattern, CONFIG.collections.diagnostic.flags);
+
+export function collectionsOf(contract) {
+  const out = new Map();
+  for (const variant of successVariants(contract)) {
+    const found = [];
+    if (variant.root?.type === "array") found.push(ARRAY);
+    const members = variant.members ?? [];
+    const arrays = members.filter((m) => m.type === "array" && m.items?.type === "object").map((m) => m.name);
+    const declared = [variant.pagination?.collection_path, variant.result_collection?.collection_path];
+    const paging = [variant.pagination?.continuation_token_path, variant.pagination?.continuation_uri_path];
+    const envelope = (name) => paging.includes(name) || CONFIG.collections.envelope_members.includes(name) ||
+      CONFIG.collections.envelope_prefixes.some((prefix) => name.startsWith(prefix)) || diagnosticName.test(name);
+    const wrapper = !members.some((m) => m.name === CONFIG.identity.canonical_member) && members.every((m) => arrays.includes(m.name) || envelope(m.name));
+    found.push(...arrays.filter((name) => !diagnosticName.test(name) && (declared.includes(name) || wrapper)));
+    for (const name of found) {
+      const records = recordsAt(contract, name);
+      if (records) out.set(records.records, records);
+    }
+  }
+  return [...out.values()];
+}
+
 export function recordsFromPath(contract, recordsPath) {
   if (typeof recordsPath !== "string" || !recordsPath.startsWith(RESPONSE) || !recordsPath.endsWith(ARRAY)) return undefined;
   const arrayName = recordsPath.slice(RESPONSE.length, -ARRAY.length);

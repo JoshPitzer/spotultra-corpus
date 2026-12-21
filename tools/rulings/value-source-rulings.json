@@ -5399,6 +5399,326 @@
       ],
       "compare": "value",
       "reason": "A MySQL CDC source's serverId is 'The server identifier for the CDC connector.' (source.MySQLCDCSourceProperties in the Eventstream topology spec copy, required and an integer): a code that names the connector to the MySQL server, not an amount and not the identity of a resource any corpus list returns. It is compared for equality with the number the person states."
+    },
+    {
+      "id": "CR-CATALOG-HIERARCHY-WORKSPACE",
+      "member": "hierarchy.workspace.id",
+      "kind": "identity",
+      "collection_list": "api.fabric.microsoft.com|/v1/workspaces",
+      "source": {
+        "identity": "id",
+        "context": []
+      },
+      "operations": [
+        "fabric/14"
+      ],
+      "reason": "A catalog entry's hierarchy.workspace is 'The workspace that contains the item.' and its id is 'The ID of the workspace.' (catalog.ItemCatalogEntryHierarchy and catalog.CatalogWorkspace in the Catalog_Search spec copy); the caller's workspaces list (fabric/106) owns it."
+    },
+    {
+      "id": "CR-ADMIN-ARRAY-REPORT",
+      "member": "reports[].id",
+      "kind": "identity",
+      "collection_list": "api.powerbi.com|/v1.0/myorg/admin/reports",
+      "source": {
+        "identity": "id",
+        "context": []
+      },
+      "operations": [
+        "power-bi/42",
+        "power-bi/63"
+      ],
+      "reason": "Each element's id is 'The report ID' (Imports_GetImportsAsAdmin and WorkspaceInfo_GetScanResult (power-bi/63) spec copies), a report of the organization; on these tenant-wide admin reads the admin reports list (power-bi/51, Reports_GetReportsAsAdmin) owns every one."
+    },
+    {
+      "id": "CR-ADMIN-ARRAY-DATASET",
+      "member": "datasets[].id",
+      "kind": "identity",
+      "collection_list": "api.powerbi.com|/v1.0/myorg/admin/datasets",
+      "source": {
+        "identity": "id",
+        "context": []
+      },
+      "operations": [
+        "power-bi/42",
+        "power-bi/63"
+      ],
+      "reason": "Each element's id is 'The dataset ID' (Imports_GetImportsAsAdmin and WorkspaceInfo_GetScanResult (power-bi/63) spec copies), a semantic model of the organization; on these tenant-wide admin reads the admin datasets list (power-bi/25, Datasets_GetDatasetsAsAdmin) owns every one."
+    },
+    {
+      "id": "CR-ADMIN-SCAN-DASHBOARD",
+      "member": "dashboards[].id",
+      "kind": "identity",
+      "collection_list": "api.powerbi.com|/v1.0/myorg/admin/dashboards",
+      "source": {
+        "identity": "id",
+        "context": []
+      },
+      "operations": [
+        "power-bi/63"
+      ],
+      "reason": "Each element's id is 'The dashboard ID' (WorkspaceInfo_GetScanResult (power-bi/63) spec copy), a dashboard of the organization; the admin dashboards list (power-bi/17, Dashboards_GetDashboardsAsAdmin) owns every one."
+    },
+    {
+      "id": "CR-ADMIN-SCAN-DATAFLOW",
+      "member": "dataflows[].objectId",
+      "kind": "identity",
+      "collection_list": "api.powerbi.com|/v1.0/myorg/admin/dataflows",
+      "source": {
+        "identity": "objectId",
+        "context": []
+      },
+      "operations": [
+        "power-bi/63"
+      ],
+      "reason": "Each element's objectId is 'The dataflow ID' (WorkspaceInfo_GetScanResult (power-bi/63) spec copy), a dataflow of the organization; the admin dataflows list (power-bi/21, Dataflows_GetDataflowsAsAdmin) owns every one by its objectId."
+    },
+    {
+      "id": "CR-ADMIN-SCAN-DATAFLOW-UPSTREAM-DATAFLOW",
+      "member": "dataflows[].upstreamDataflows[].targetDataflowId",
+      "kind": "identity",
+      "collection_list": "api.powerbi.com|/v1.0/myorg/admin/dataflows",
+      "source": {
+        "identity": "objectId",
+        "context": []
+      },
+      "operations": [
+        "power-bi/63"
+      ],
+      "reason": "An upstream dataflow's targetDataflowId is 'The target dataflow ID' (WorkspaceInfo_GetScanResult (power-bi/63) spec copy), a dataflow of the organization; the admin dataflows list (power-bi/21) owns every one by its objectId."
+    },
+    {
+      "id": "CR-ADMIN-SCAN-DATAMART-UPSTREAM-DATAFLOW",
+      "member": "datamarts[].upstreamDataflows[].targetDataflowId",
+      "kind": "identity",
+      "collection_list": "api.powerbi.com|/v1.0/myorg/admin/dataflows",
+      "source": {
+        "identity": "objectId",
+        "context": []
+      },
+      "operations": [
+        "power-bi/63"
+      ],
+      "reason": "A datamart's upstream dataflow targetDataflowId is 'The target dataflow ID' (WorkspaceInfo_GetScanResult (power-bi/63) spec copy), a dataflow of the organization; the admin dataflows list (power-bi/21) owns every one by its objectId."
+    },
+    {
+      "id": "CR-ADMIN-SCAN-UPSTREAM-DATASET",
+      "member": "datasets[].upstreamDatasets[].targetDatasetId",
+      "kind": "identity",
+      "collection_list": "api.powerbi.com|/v1.0/myorg/admin/datasets",
+      "source": {
+        "identity": "id",
+        "context": []
+      },
+      "operations": [
+        "power-bi/63"
+      ],
+      "reason": "An upstream dataset's targetDatasetId is 'The target dataset ID' (WorkspaceInfo_GetScanResult (power-bi/63) spec copy), a semantic model of the organization; the admin datasets list (power-bi/25) owns every one."
+    },
+    {
+      "id": "CR-ADMIN-SCAN-REPORT-DATASET-WORKSPACE",
+      "member": "reports[].datasetWorkspaceId",
+      "kind": "identity",
+      "collection_list": "api.powerbi.com|/v1.0/myorg/admin/groups",
+      "source": {
+        "identity": "id",
+        "context": []
+      },
+      "operations": [
+        "power-bi/63"
+      ],
+      "reason": "A report's datasetWorkspaceId is 'The workspace ID of the related dataset, returned only if the related dataset belongs to a different workspace' (WorkspaceInfo_GetScanResult (power-bi/63) spec copy); the admin workspaces list (power-bi/28, Groups_GetGroupsAsAdmin) owns every workspace of the organization."
+    },
+    {
+      "id": "CR-ADMIN-SCAN-TILE-DATASET-WORKSPACE",
+      "member": "dashboards[].tiles[].datasetWorkspaceId",
+      "kind": "identity",
+      "collection_list": "api.powerbi.com|/v1.0/myorg/admin/groups",
+      "source": {
+        "identity": "id",
+        "context": []
+      },
+      "operations": [
+        "power-bi/63"
+      ],
+      "reason": "A tile's datasetWorkspaceId is 'The workspace ID of the related dataset, returned only if the related dataset belongs to a different workspace' (WorkspaceInfo_GetScanResult (power-bi/63) spec copy); the admin workspaces list (power-bi/28, Groups_GetGroupsAsAdmin) owns every workspace of the organization."
+    },
+    {
+      "id": "CR-ADMIN-SCAN-DASHBOARD-TAGS",
+      "member": "dashboards[].tags[]",
+      "kind": "identity",
+      "collection_list": "api.fabric.microsoft.com|/v1/admin/tags",
+      "source": {
+        "identity": "id",
+        "context": []
+      },
+      "operations": [
+        "power-bi/63"
+      ],
+      "reason": "Each element of dashboards[].tags is one of 'The unique identifiers for the tags applied on an item.' (WorkspaceInfo_GetScanResult (power-bi/63) spec copy); the admin tags list (fabric/93, Tags_ListTags) returns every tenant and domain tag, as ruling R-FABRIC-TAGS records."
+    },
+    {
+      "id": "CR-ADMIN-SCAN-DATAFLOW-TAGS",
+      "member": "dataflows[].tags[]",
+      "kind": "identity",
+      "collection_list": "api.fabric.microsoft.com|/v1/admin/tags",
+      "source": {
+        "identity": "id",
+        "context": []
+      },
+      "operations": [
+        "power-bi/63"
+      ],
+      "reason": "Each element of dataflows[].tags is one of 'The unique identifiers for the tags applied on an item.' (WorkspaceInfo_GetScanResult (power-bi/63) spec copy); the admin tags list (fabric/93, Tags_ListTags) returns every tenant and domain tag, as ruling R-FABRIC-TAGS records."
+    },
+    {
+      "id": "CR-ADMIN-SCAN-DATAMART-TAGS",
+      "member": "datamarts[].tags[]",
+      "kind": "identity",
+      "collection_list": "api.fabric.microsoft.com|/v1/admin/tags",
+      "source": {
+        "identity": "id",
+        "context": []
+      },
+      "operations": [
+        "power-bi/63"
+      ],
+      "reason": "Each element of datamarts[].tags is one of 'The unique identifiers for the tags applied on an item.' (WorkspaceInfo_GetScanResult (power-bi/63) spec copy); the admin tags list (fabric/93, Tags_ListTags) returns every tenant and domain tag, as ruling R-FABRIC-TAGS records."
+    },
+    {
+      "id": "CR-ADMIN-SCAN-DATASET-TAGS",
+      "member": "datasets[].tags[]",
+      "kind": "identity",
+      "collection_list": "api.fabric.microsoft.com|/v1/admin/tags",
+      "source": {
+        "identity": "id",
+        "context": []
+      },
+      "operations": [
+        "power-bi/63"
+      ],
+      "reason": "Each element of datasets[].tags is one of 'The unique identifiers for the tags applied on an item.' (WorkspaceInfo_GetScanResult (power-bi/63) spec copy); the admin tags list (fabric/93, Tags_ListTags) returns every tenant and domain tag, as ruling R-FABRIC-TAGS records."
+    },
+    {
+      "id": "CR-ADMIN-SCAN-REPORT-TAGS",
+      "member": "reports[].tags[]",
+      "kind": "identity",
+      "collection_list": "api.fabric.microsoft.com|/v1/admin/tags",
+      "source": {
+        "identity": "id",
+        "context": []
+      },
+      "operations": [
+        "power-bi/63"
+      ],
+      "reason": "Each element of reports[].tags is one of 'The unique identifiers for the tags applied on an item.' (WorkspaceInfo_GetScanResult (power-bi/63) spec copy); the admin tags list (fabric/93, Tags_ListTags) returns every tenant and domain tag, as ruling R-FABRIC-TAGS records."
+    },
+    {
+      "id": "CR-ADMIN-SCAN-REPORT-CREATED-BY",
+      "member": "reports[].createdById",
+      "kind": "gap",
+      "gap": "external:microsoft-entra",
+      "operations": [
+        "power-bi/63"
+      ],
+      "reason": "A report's createdById is 'The ID of the report owner.' (WorkspaceInfo_GetScanResult (power-bi/63) spec copy), a Microsoft Entra principal, which no corpus operation lists."
+    },
+    {
+      "id": "CR-ADMIN-SCAN-REPORT-MODIFIED-BY",
+      "member": "reports[].modifiedById",
+      "kind": "gap",
+      "gap": "external:microsoft-entra",
+      "operations": [
+        "power-bi/63"
+      ],
+      "reason": "A report's modifiedById is 'The ID of the last user that modified the report' (WorkspaceInfo_GetScanResult (power-bi/63) spec copy), a Microsoft Entra principal, which no corpus operation lists."
+    },
+    {
+      "id": "CR-ADMIN-SCAN-DATAMART-CONFIGURED-BY",
+      "member": "datamarts[].configuredById",
+      "kind": "gap",
+      "gap": "external:microsoft-entra",
+      "operations": [
+        "power-bi/63"
+      ],
+      "reason": "A datamart's configuredById is 'The ID of the datamart owner' (WorkspaceInfo_GetScanResult (power-bi/63) spec copy), a Microsoft Entra principal, which no corpus operation lists."
+    },
+    {
+      "id": "CR-ADMIN-SCAN-DATAMART-MODIFIED-BY",
+      "member": "datamarts[].modifiedById",
+      "kind": "gap",
+      "gap": "external:microsoft-entra",
+      "operations": [
+        "power-bi/63"
+      ],
+      "reason": "A datamart's modifiedById is 'The ID of the last user that modified the datamart' (WorkspaceInfo_GetScanResult (power-bi/63) spec copy), a Microsoft Entra principal, which no corpus operation lists."
+    },
+    {
+      "id": "CR-ADMIN-SCAN-ROLE-MEMBER",
+      "member": "datasets[].roles[].members.memberId",
+      "kind": "gap",
+      "gap": "external:microsoft-entra",
+      "operations": [
+        "power-bi/63"
+      ],
+      "reason": "A dataset role member's memberId is 'The role member GUID as assigned by the identity provider' (WorkspaceInfo_GetScanResult (power-bi/63) spec copy), a Microsoft Entra principal, which no corpus operation lists."
+    },
+    {
+      "id": "CR-CATALOG-HIERARCHY-ITEM",
+      "member": "hierarchy.item.id",
+      "kind": "identity",
+      "collection_list": "api.fabric.microsoft.com|/v1/workspaces/{}/items",
+      "source": {
+        "identity": "id",
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from_member": "response:value[].hierarchy.workspace.id"
+          }
+        ]
+      },
+      "operations": [
+        "fabric/14"
+      ],
+      "reason": "An object catalog entry's hierarchy.item is 'The Fabric item that owns the object.' and its id is 'The ID of the item.'; hierarchy.workspace is 'The workspace that contains the object.' (catalog.ObjectCatalogEntryHierarchy and catalog.CatalogItem in the Catalog_Search spec copy). The item is an item of the workspace the same record names, whose items list (fabric/343) owns it."
+    },
+    {
+      "id": "CR-CATALOG-HIERARCHY-OBJECT",
+      "member": "hierarchy.object.id",
+      "kind": "gap",
+      "gap": "no-list-in-corpus",
+      "operations": [
+        "fabric/14"
+      ],
+      "reason": "hierarchy.object is 'The immediate parent object, for example the schema that owns a table.' and its id is 'The object identifier. This is not a GUID.' (catalog.ObjectCatalogEntryHierarchy and catalog.CatalogObject in the Catalog_Search spec copy). The search's own object entries are tables only (catalog.ObjectCatalogEntryType lists Table alone), and no other corpus operation returns catalog object identifiers."
+    },
+    {
+      "id": "CR-ADMIN-USER-SUBSCRIPTION-ARTIFACT",
+      "member": "artifactId",
+      "kind": "gap",
+      "gap": "collection-depends-on-type",
+      "operations": [
+        "power-bi/58"
+      ],
+      "reason": "A subscription's artifactId is 'The ID of the subscribed Power BI item (such as a report or a dashboard)' (Users_GetUserSubscriptionsAsAdmin spec copy): a report or a dashboard depending on the record's artifactType, so no single list owns it."
+    },
+    {
+      "id": "CR-ADMIN-SCAN-DASHBOARD-TILE",
+      "member": "dashboards[].tiles[].id",
+      "operations": [
+        "power-bi/63"
+      ],
+      "exclude": true,
+      "reason": "A tile's id is 'The tile ID' (WorkspaceInfo_GetScanResult (power-bi/63) spec copy), a tile's own identity inside its dashboard; tiles are listed per dashboard, and a list cannot be read per array element, so a stated tile name could not be resolved to one, as ruling CR-ARRAY-ADMIN-GROUP-DASHBOARD-TILE records for the same tiles on power-bi/31."
+    },
+    {
+      "id": "CR-ADMIN-SCAN-DATAMART-SUSPENDED-BATCH",
+      "member": "datamarts[].suspendedBatchId",
+      "kind": "gap",
+      "gap": "no-list-in-corpus",
+      "operations": [
+        "power-bi/63"
+      ],
+      "reason": "A datamart's suspendedBatchId is 'datamart suspended batch id' (WorkspaceInfo_GetScanResult (power-bi/63) spec copy); no other corpus operation returns a datamart batch or its id."
     }
   ],
   "stated_text": [

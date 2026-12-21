@@ -62,6 +62,9 @@ export function validateDerivationPolicy(config, layout) {
   requireSetting(count(config.failure_samples?.report), "failure_samples.report");
   requireSetting(count(config.failure_samples?.detail), "failure_samples.detail");
   requireSetting(names(config.pagination?.next_token_members), "pagination.next_token_members");
+  const collections = config.collections;
+  requireSetting(text(collections?.diagnostic?.pattern) && typeof collections.diagnostic.flags === "string" && /^[imsu]*$/.test(collections.diagnostic.flags), "collections.diagnostic");
+  requireSetting(names(collections.envelope_members) && names(collections.envelope_prefixes), "collections.envelope");
   const offset = config.pagination.offset;
   requireSetting(text(offset?.top) && text(offset.skip) && offset.top !== offset.skip, "pagination.offset");
 }

@@ -1,5 +1,5 @@
 import { publishedLabel, recordKind } from "./published-labels.mjs";
-import { inputsOf, isParameter, recordsFromPath, recordsOf, segmentsOf, successVariants } from "./contract.mjs";
+import { collectionsOf, inputsOf, isParameter, recordMember, recordsFromPath, recordsOf, segmentsOf, successVariants } from "./contract.mjs";
 import { supplierPathParameters } from "./identity-sources.mjs";
 import { listEntry } from "./lists.mjs";
 import { personSources } from "./record-sources.mjs";
@@ -88,6 +88,11 @@ export function attachLists(corpus, indexes, rulings, documents, sourceSpecs) {
       if (record.kind === recordKind("record_identity")) want(record.source.operation, record.source.records);
       for (const source of Object.values(record.lookup?.sources ?? {})) want(source.operation, source.records);
       for (const source of personSources(record)) want(source.operation, source.records);
+    }
+  }
+  for (const op of corpus.live.values()) {
+    for (const records of collectionsOf(op.contract)) {
+      if (recordMember(records, CONFIG.identity.canonical_member)) want(op.key, records.records);
     }
   }
   while (pending.length) {
