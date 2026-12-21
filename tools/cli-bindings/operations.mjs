@@ -9,7 +9,6 @@ const safeKey = key => !reserved.has(key) && !implicit.has(key);
 const operation = /^  (workspace|personal): ([a-z-]+\/[1-9][0-9]*)$/u;
 const input = /^    ([a-z][a-z0-9_]*): ((?:path|query|header|body):\$?[A-Za-z_][A-Za-z0-9_.-]*)$/u;
 
-// Only the exchange file's ordered block mappings are permitted. No general YAML coercion.
 export function parseOperations(text) {
   const lines = text.split("\n");
   if (lines.at(-1) === "") lines.pop();

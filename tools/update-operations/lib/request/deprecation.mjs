@@ -5,14 +5,12 @@ import { isIsoDate, isObject, isText } from "./fields.mjs";
 import { checkPlaneIds, planeIdKey } from "./plane-ids.mjs";
 import { isRetired } from "./retirement.mjs";
 
-// A `replacedBy` item is a plane/id, or `{operation, when}` where several replacements apply in different cases.
 const operationOf = (item) => (isObject(item) ? item.operation : item);
 
 export function replacementIds(entry) {
   return Array.isArray(entry.replacedBy) ? entry.replacedBy.map(operationOf) : [];
 }
 
-// The index marker a deprecate entry writes, keys in the order of the shared deprecation fields.
 export function deprecationMarkerOf(entry, rules) {
   const { fields, replacement_fields: replacement, no_replacement_fields: none } = rules;
   const replacements = entry.replacedBy.map((item) => ({
@@ -58,7 +56,6 @@ export function checkDeprecation(problems, where, entry, context) {
   if (!isText(entry.basis)) problems.add(where, "basis", diagnostics.invalidBasis);
   if (!Array.isArray(entry.sources) || !entry.sources.length || !entry.sources.every(isText)) problems.add(where, "sources", diagnostics.invalidCitations);
   if (problems.count() > before) return;
-  // The request is sound: the marker it writes must also pass the rules tools/check-corpus applies to index.json.
   const marker = deprecationMarkerOf(entry, rules);
   const markerContext = {
     rules,

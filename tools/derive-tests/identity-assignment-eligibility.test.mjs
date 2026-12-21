@@ -18,5 +18,5 @@ test("typed holders cannot bypass the assignment type boundary", () => {
   const member = input();
   assert.deepEqual(member.source.held_by.map((holder) => holder.operation), ["fabric/285", "fabric/410"]);
   for (const holder of member.source.held_by) assert.deepEqual(holder.context, [{ input: "path_parameters:workspaceId", from_producer: "path_parameters:workspaceId" }]);
-  assert.deepEqual(member.source.handed_over_by.map((handover) => handover.operation), ["fabric/344"]);
+  assert.deepEqual(member.source.handed_over_by.map((handover) => handover.operation).sort(), ["fabric/286", "fabric/344", "fabric/411"]);
 });

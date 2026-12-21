@@ -12,8 +12,6 @@ const ENTRY = {
 };
 const REASON = "The fixture's large widgets list returns the workspace's widgets of one size, the same records as its widgets list.";
 
-// fabric/5 lists the large widgets of a workspace: the same records as fabric/1, the widgets list
-// that supplies fabric/2's widgetId.
 function withHolder(parts, { entry = ENTRY, member = "path_parameters:widgetId", row = {} } = {}) {
   parts.contracts[5] = {
     document: "operation-contract", plane: "Fabric", spotultra_id: "5", operation: "List Large Widgets", host: HOST, method: "GET",

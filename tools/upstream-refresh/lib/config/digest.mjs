@@ -30,8 +30,6 @@ function upstreamReader(config, source) {
   return {};
 }
 
-// Which upstream operations are excluded, and what covers them, decides what the comparison reports;
-// the dates and evidence sentences are shown but do not, so rewording them keeps the digest.
 function exclusionSettings(source) {
   return (source.exclusions ?? [])
     .map((entry) => ({ key: exclusionKey(source.match, entry), basis: entry.basis, coveredBy: entry.coveredBy ?? null }))

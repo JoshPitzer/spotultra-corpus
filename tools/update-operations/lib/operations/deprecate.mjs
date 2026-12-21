@@ -17,7 +17,6 @@ function paragraphOf(workspace, request, rules) {
   return fill(rules.sentence, { statement, replacements: replacementText(workspace, replacements, rules) });
 }
 
-// The index entry gains the marker after `path` and `last_updated`, replacing the one an earlier run wrote.
 function markIndex(workspace, plane, id, marker) {
   const { key } = workspace.config.deprecation.marker;
   const entries = workspace.index.ids[plane];

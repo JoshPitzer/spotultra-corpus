@@ -3,6 +3,141 @@
   "plane": "Fabric",
   "spotultra_id": "880",
   "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "caller",
+      "paging": {
+        "by": "continuation",
+        "uri": "response:continuationUri",
+        "token": "response:continuationToken",
+        "token_query_parameter": "continuationToken"
+      },
+      "show": [
+        "response:value[].displayName"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].item.referenceType",
+          "compare": "fixed_values",
+          "enum_ref": 52,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].displayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].itemType",
+          "compare": "fixed_values",
+          "enum_ref": 8,
+          "meanings": {
+            "GraphQLApi": [
+              "API for GraphQL item"
+            ],
+            "MLExperiment": [
+              "machine learning experiment"
+            ],
+            "MLModel": [
+              "machine learning model"
+            ],
+            "SQLEndpoint": [
+              "SQL analytics endpoint"
+            ],
+            "SemanticModel": [
+              "dataset"
+            ],
+            "Reflex": [
+              "Activator",
+              "Data Activator"
+            ],
+            "Warehouse": [
+              "data warehouse"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].addedDateTime",
+          "compare": "date",
+          "basis": "ruling:ST-TIME-AS-TEXT",
+          "reason": "A timestamp declared as plain text ('The last sync date time in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.', 'Job start time in UTC') never equals the date a person states, so whole-value equality gives a wrongly empty set; it is compared as a date.",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].item.itemId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/343",
+            "collection": "/v1/workspaces/{workspaceId}/items",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "select_by": [
+              {
+                "member": "response:value[].type",
+                "enum_ref": 8,
+                "filter": "query_parameters:type"
+              }
+            ],
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_member": "response:value[].item.workspaceId"
+              }
+            ],
+            "basis": "ruling:R-ITEM"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].item.workspaceId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/106",
+            "collection": "/v1/workspaces",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].item.variableReference",
+          "compare": "value",
+          "applied": "after-reading"
+        }
+      ],
+      "key": null,
+      "name": "response:value[].displayName",
+      "match_on": [
+        "response:value[].displayName",
+        "response:value[].item.variableReference"
+      ]
+    }
+  ],
   "members": [
     {
       "member": "path_parameters:workspaceId",

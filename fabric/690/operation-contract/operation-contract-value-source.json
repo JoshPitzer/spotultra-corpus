@@ -18,6 +18,43 @@
       ],
       "conditions": [
         {
+          "member": "response:value[].id",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/690",
+            "collection": "/v1/workspaces/{workspaceId}/dataAgents/{dataAgentId}/staging/datasources",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName",
+              "response:value[].type",
+              "response:value[].itemReference.variableReference",
+              "response:value[].lakehouseReference.variableReference"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from": "path_parameters:workspaceId"
+              },
+              {
+                "input": "path_parameters:dataAgentId",
+                "from": "path_parameters:dataAgentId"
+              }
+            ],
+            "basis": "rule:list-key"
+          },
+          "applied": "after-reading",
+          "basis": "rule:list-key"
+        },
+        {
           "member": "response:value[].type",
           "compare": "value",
           "applied": "after-reading"

@@ -28,6 +28,42 @@
       ],
       "conditions": [
         {
+          "member": "response:value[].id",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/208",
+            "collection": "/v1/workspaces/{workspaceId}/dataPipelines/{dataPipelineId}/jobs/execute/schedules",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": null,
+            "match_on": [
+              "response:value[].configuration.localTimeZoneId",
+              "response:value[].owner.displayName",
+              "response:value[].owner.userDetails.userPrincipalName"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from": "path_parameters:workspaceId"
+              },
+              {
+                "input": "path_parameters:dataPipelineId",
+                "from": "path_parameters:dataPipelineId"
+              }
+            ],
+            "basis": "rule:list-key"
+          },
+          "applied": "after-reading",
+          "basis": "rule:list-key"
+        },
+        {
           "member": "response:value[].enabled",
           "compare": "fixed_values",
           "values": [

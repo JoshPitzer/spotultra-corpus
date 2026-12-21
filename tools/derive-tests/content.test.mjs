@@ -39,6 +39,7 @@ function withContent(fixtureParts) {
   add(operation("17", "Get Widget Outline", "GET", `${base}/widgets/{widgetId}/outline`, returns([text("definition.format")])), "get");
   add(operation("18", "Rewrite Widget Definition", "POST", `${base}/widgets/{widgetId}/rewriteDefinition`, returns(definition())), "post");
   add(operation("19", "Set Widget Mode", "POST", `${base}/widgets/{widgetId}/setMode`, takes([{ name: "definition.format", type: "string", enum_ref: 1 }, { name: "definition.mode", type: "string", enum_ref: 1 }])), "post", bodyOf({ definition: definitionSchema({ format: described("string"), mode: described("string") }) }));
+  fixtureParts.rulings.list_names.push({ id: "L-TEST-PARTS", operation: "fabric/15", records: "response:definitionParts[]", key: null, name: "path", reason: "The fixture's definition parts are called by their path. Unknown: the path is not shown to be unique in one read. Settles it: exporting two widgets whose parts share a path." });
 }
 
 const content = (corpus, id) => JSON.parse(readFileSync(corpus.derived(id), "utf8")).content;

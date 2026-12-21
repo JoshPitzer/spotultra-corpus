@@ -3,5 +3,137 @@
   "plane": "Fabric",
   "spotultra_id": "108",
   "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "tenant",
+      "paging": {
+        "by": "continuation",
+        "uri": "response:continuationUri",
+        "token": "response:continuationToken",
+        "token_query_parameter": "continuationToken"
+      },
+      "show": [
+        "response:value[].id"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].id",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/108",
+            "collection": "/v1/admin/workspaces/delegatedTenantSettingOverrides",
+            "scope": "tenant",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": null,
+            "match_on": [],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "basis": "rule:list-key"
+          },
+          "applied": "after-reading",
+          "basis": "rule:list-key"
+        },
+        {
+          "member": "response:value[].tenantSettings[].delegatedFrom",
+          "compare": "fixed_values",
+          "enum_ref": 16,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].tenantSettings[].settingName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].tenantSettings[].title",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].tenantSettings[].enabled",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].tenantSettings[].canSpecifySecurityGroups",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].tenantSettings[].enabledSecurityGroups[].graphId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-entra",
+            "basis": "ruling:N-B-ENTRA"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].tenantSettings[].enabledSecurityGroups[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].tenantSettings[].excludedSecurityGroups[].graphId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-entra",
+            "basis": "ruling:N-B-ENTRA"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].tenantSettings[].excludedSecurityGroups[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].tenantSettings[].tenantSettingGroup",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].tenantSettings[].properties[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].tenantSettings[].properties[].value",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].tenantSettings[].properties[].type",
+          "compare": "fixed_values",
+          "enum_ref": 17,
+          "meanings": {
+            "Boolean": [
+              "checkbox in the UI"
+            ]
+          },
+          "applied": "after-reading"
+        }
+      ],
+      "key": [
+        "response:value[].id"
+      ],
+      "name": null,
+      "match_on": []
+    }
+  ],
   "members": []
 }

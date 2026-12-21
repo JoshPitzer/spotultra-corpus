@@ -3,6 +3,128 @@
   "plane": "Fabric",
   "spotultra_id": "464",
   "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:data[]",
+      "scope": "caller",
+      "paging": {
+        "by": "continuation",
+        "uri": "response:continuationUri",
+        "token": "response:continuationToken",
+        "token_query_parameter": "continuationToken"
+      },
+      "show": [
+        "response:data[].sourceTableName",
+        "response:data[].sourceObjectType",
+        "response:data[].status",
+        "response:data[].error.isRetriable",
+        "response:data[].sourceSchemaName",
+        "response:data[].error.errorCode",
+        "response:data[].error.relatedResource.resourceType"
+      ],
+      "conditions": [
+        {
+          "member": "response:data[].sourceObjectType",
+          "compare": "fixed_values",
+          "enum_ref": 116,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:data[].sourceSchemaName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:data[].sourceTableName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:data[].status",
+          "compare": "fixed_values",
+          "enum_ref": 117,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:data[].metrics.processedBytes",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:data[].metrics.processedRows",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:data[].metrics.lastSyncDateTime",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:data[].metrics.lastSyncLatencyInSeconds",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:data[].error.moreDetails[].errorCode",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:data[].error.moreDetails[].relatedResource.resourceType",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:data[].error.moreDetails[].parameters[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:data[].error.moreDetails[].parameters[].value",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:data[].error.isRetriable",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:data[].error.errorCode",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:data[].error.relatedResource.resourceType",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:data[].error.parameters[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:data[].error.parameters[].value",
+          "compare": "value",
+          "applied": "after-reading"
+        }
+      ],
+      "key": null,
+      "name": "response:data[].sourceTableName",
+      "match_on": [
+        "response:data[].sourceTableName",
+        "response:data[].sourceSchemaName",
+        "response:data[].error.errorCode",
+        "response:data[].error.relatedResource.resourceType"
+      ]
+    }
+  ],
   "members": [
     {
       "member": "path_parameters:workspaceId",

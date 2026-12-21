@@ -3,6 +3,119 @@
   "plane": "Fabric",
   "spotultra_id": "100",
   "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:accessEntities[]",
+      "scope": "tenant",
+      "paging": {
+        "by": "continuation",
+        "uri": "response:continuationUri",
+        "token": "response:continuationToken",
+        "token_query_parameter": "continuationToken"
+      },
+      "show": [
+        "response:accessEntities[].displayName"
+      ],
+      "conditions": [
+        {
+          "member": "response:accessEntities[].id",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/100",
+            "collection": "/v1/admin/users/{userId}/access",
+            "scope": "tenant",
+            "records": "response:accessEntities[]",
+            "identity": "response:accessEntities[].id",
+            "name": "response:accessEntities[].displayName",
+            "match_on": [
+              "response:accessEntities[].displayName",
+              "response:accessEntities[].type"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "context": [
+              {
+                "input": "path_parameters:userId",
+                "from": "path_parameters:userId"
+              }
+            ],
+            "basis": "rule:list-key"
+          },
+          "applied": "after-reading",
+          "basis": "rule:list-key"
+        },
+        {
+          "member": "response:accessEntities[].displayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:accessEntities[].category",
+          "compare": "fixed_values",
+          "enum_ref": 6,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:accessEntities[].type",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:accessEntities[].itemAccessDetails.type",
+          "compare": "fixed_values",
+          "enum_ref": 8,
+          "meanings": {
+            "GraphQLApi": [
+              "API for GraphQL item"
+            ],
+            "MLExperiment": [
+              "machine learning experiment"
+            ],
+            "MLModel": [
+              "machine learning model"
+            ],
+            "SQLEndpoint": [
+              "SQL analytics endpoint"
+            ],
+            "SemanticModel": [
+              "dataset"
+            ],
+            "Reflex": [
+              "Activator",
+              "Data Activator"
+            ],
+            "Warehouse": [
+              "data warehouse"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:accessEntities[].itemAccessDetails.permissions[]",
+          "compare": "fixed_values",
+          "enum_ref": 7,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:accessEntities[].itemAccessDetails.additionalPermissions[]",
+          "compare": "value",
+          "applied": "after-reading"
+        }
+      ],
+      "key": [
+        "response:accessEntities[].id"
+      ],
+      "name": "response:accessEntities[].displayName",
+      "match_on": [
+        "response:accessEntities[].displayName",
+        "response:accessEntities[].type"
+      ]
+    }
+  ],
   "members": [
     {
       "member": "path_parameters:userId",

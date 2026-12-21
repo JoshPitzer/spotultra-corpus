@@ -27,6 +27,11 @@ export function loadRulings(file, kinds) {
   for (const row of rulings.handover_contexts ?? []) {
     if (typeof row.evidence !== "string" || row.evidence.length < CONFIG.handover_evidence_minimum) fail("handover_context_evidence_missing", row.id);
   }
+  for (const row of rulings.handovers) {
+    const stated = row.handed_over_by.filter((entry) => entry.record !== undefined);
+    const fits = (record) => record !== null && typeof record === "object" && !Array.isArray(record) && Object.keys(record).length > 0 && Object.values(record).every((value) => typeof value === "string" && value.length > 0);
+    if (stated.length && (stated.length !== row.handed_over_by.length || !stated.every((entry) => fits(entry.record)))) fail("handover_record_invalid", row.id);
+  }
   for (const row of rulings.match_filters ?? []) {
     const texts = [row.input, row.between, row.after, row.join];
     const escapes = Array.isArray(row.escape) && row.escape.every((entry) => typeof entry?.text === "string" && entry.text.length > 0 && typeof entry.as === "string" && entry.as.length > 0);
@@ -43,7 +48,6 @@ export function loadRulings(file, kinds) {
       if ((row.kind !== recordKind("record_person") && !valueCondition) || keys.length !== 1 || !fits || !specs.every(named)) fail("person_lookup_ruling_invalid", row.id);
     }
   }
-  // A person default is an object on a person row; other groups' rows may carry a default of their own that is not one.
   for (const group of RULING_GROUPS) {
     for (const row of rulings[group]) {
       const personRow = row.kind === recordKind("record_person");
@@ -81,6 +85,7 @@ export function loadRulings(file, kinds) {
     if (!Array.isArray(row.enums) || !row.enums.length || !row.enums.every(Number.isInteger) || !names.length || !names.every(named)) fail("value_name_ruling_invalid", row.id);
   }
   for (const row of rulings.condition_resources ?? []) {
+    if (row.match !== undefined && (row.match !== false || row.compare !== "value")) fail("condition_match_ruling_invalid", row.id);
     if (row.values === undefined && row.names === undefined) continue;
     const scalars = Array.isArray(row.values) && row.values.length > 0 && row.values.every((value) => ["string", "number", "boolean"].includes(typeof value));
     const named = row.names === undefined || row.names !== null && typeof row.names === "object" && Object.entries(row.names).every(([value, names]) => scalars && row.values.some((allowed) => String(allowed) === value) && Array.isArray(names) && names.length > 0 && names.every((name) => typeof name === "string" && name.length > 0));
@@ -110,6 +115,7 @@ export function loadRulings(file, kinds) {
     const key = row.key === undefined || row.key === null || members(row.key);
     const name = row.name === null || (typeof row.name === "string" && row.name.length > 0);
     if (texts.some((text) => typeof text !== "string" || text.length === 0) || row.identity !== undefined || !key || !name) fail("list_name_ruling_invalid", row.id);
+    if (row.own_id !== undefined && (!members(row.own_id) || row.key === undefined || row.key?.length === 1)) fail("list_own_id_ruling_invalid", row.id);
     if (row.key === null && !markers.every((marker) => row.reason.includes(marker))) fail("list_key_undecided_reason_missing", { id: row.id, markers });
   }
   for (const row of rulings.restated_inputs ?? []) {

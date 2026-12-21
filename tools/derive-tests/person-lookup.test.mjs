@@ -6,8 +6,6 @@ import { fixture } from "./support/fixture.mjs";
 const PART = { member: "response:value[].displayName", url_path_from: 1, url_scheme: "https" };
 const REASON = "The fixture's widget name may be stated exactly, or looked up in the widgets list and sent as part of a URL.";
 
-// fabric/4's body:displayName stays a person input, with an optional lookup in the widgets list
-// (fabric/1) of the same workspace, whose selected record gives the value through identity_part.
 function withLookup(parts, { kind = "person", source = {}, lookup } = {}) {
   parts.rulings.members.push({
     id: "M-TEST-WIDGET-NAME-LOOKUP",

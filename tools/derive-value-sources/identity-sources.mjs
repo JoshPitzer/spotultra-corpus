@@ -65,7 +65,6 @@ export function statedText(rulings, entry) {
   return row.compare === undefined ? undefined : { compare: publishedLabel("compare", row.compare), basis: rulingBasis(row.id), reason: row.reason };
 }
 
-// A nested object with an identity and a name of its own is a related object, unless it holds the record's own name.
 function namesRelatedObject(paths, entry, name) {
   const parts = entry.name.split(DOT);
   return parts.slice(0, -1).some((_, index) => {
@@ -88,7 +87,7 @@ export function matchOn(derivation, supplier, records, name) {
     const kept = MATCH_ON.members.some((row) => row.member === entry.name && row.type === entry.member.type);
     if (!kept) {
       const ruled = conditionRuling(rulings, supplier, records, entry);
-      if (ruled?.exclude) continue;
+      if (ruled?.exclude || ruled?.match === false) continue;
       if (ruled?.compare !== TEXT_COMPARE && statedText(rulings, entry)?.compare !== publishedLabel("compare", TEXT_COMPARE)) continue;
       if (name !== null && namesRelatedObject(paths, entry, name)) continue;
     }
@@ -138,7 +137,6 @@ export function pagingOf(contract, records) {
 
 export const scopeOf = (contract) => (isAdminPath(contract.path) || CONFIG.tenant_scope_hosts.includes(contract.host) ? publishedLabel("scope", "tenant") : publishedLabel("scope", "caller"));
 
-// name and match_on are the list's own, set for every consumer once the list's naming is derived (list-naming.mjs).
 export function identitySource(derivation, supplier, records, identity, context) {
   const source = {
     operation: supplier.key,

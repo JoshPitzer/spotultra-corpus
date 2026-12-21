@@ -32,6 +32,7 @@ function withChildren(parts) {
   parts.spec.paths[`${base}/runs`].get = { ...annotate("5"), parameters: [] };
   parts.spec.paths[`${base}/runs?preview`] = { get: { ...annotate("6"), parameters: [] } };
   parts.rulings.list_names.push({ id: "L-TEST-RUNS", operation: "fabric/5", records: "response:value[]", key: ["startedAt"], name: null, reason: "The fixture's run records have no key of their own and no input takes one; a run is told apart by the time it started." });
+  for (const [id, operation] of [["RUNS-PREVIEW", "fabric/6"], ["LOGS", "fabric/7"]]) parts.rulings.list_names.push({ id: `L-TEST-${id}`, operation, records: "response:value[]", key: ["startedAt"], name: null, reason: "The fixture's records have no key of their own; one is told apart by the time it started." });
 }
 
 const read = (corpus, id) => JSON.parse(readFileSync(corpus.derived(id), "utf8"));
@@ -63,7 +64,8 @@ test("offers each list read under a record as a child-list condition of the pare
     ["response:value[].startedAt", "date"],
     ["response:value[].size", "fixed_values"],
   ]);
-  for (const id of ["2", "6", "7", "8"]) assert.equal(read(corpus, id).lists, undefined, id);
+  for (const id of ["6", "7"]) assert.deepEqual(read(corpus, id).lists.map((entry) => entry.records), ["response:value[]"], id);
+  for (const id of ["2", "8"]) assert.equal(read(corpus, id).lists, undefined, id);
   const check = corpus.run("check");
   assert.equal(check.status, 0, check.stdout);
   const rules = JSON.parse(readFileSync(corpus.file("planning/value-source-rules.json"), "utf8"));

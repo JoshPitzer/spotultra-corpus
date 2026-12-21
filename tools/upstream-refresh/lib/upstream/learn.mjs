@@ -13,8 +13,6 @@ function requestOf(body) {
   return codeBlocks(body, documentSyntax.fence).map((block) => pattern(block.trim())).find(Boolean);
 }
 
-// Learn stopped sending page_kind in its Markdown front matter. Without it, a page
-// with a request line is an operation and a page listing operations is a group.
 function inferredKind(body, format) {
   if (requestOf(body)) return format.pageKinds.operation;
   if (sections(body, documentSyntax.sectionLevel).has(format.sections.operations)) return format.pageKinds.other[0];
@@ -29,8 +27,6 @@ export function learnPageKind(text, href, format) {
   throw new Error(message(messages.learn.unknownPageKind, href, kind ?? messages.display.none));
 }
 
-// Without a uid, the operation is named by its page title after the group name
-// ("Admin - Apps GetAppsAsAdmin" gives "Apps GetAppsAsAdmin").
 function titledId(title) {
   const at = title.indexOf(documentSyntax.titleSeparator);
   return at < 0 ? title : title.slice(at + documentSyntax.titleSeparator.length);

@@ -11,10 +11,38 @@
         "by": "none"
       },
       "show": [
-        "response:value[].datasetObjectId"
+        "response:value[].datasetObjectId",
+        "response:value[].dataflowObjectId",
+        "response:value[].workspaceObjectId"
       ],
-      "conditions": [],
+      "conditions": [
+        {
+          "member": "response:value[].datasetObjectId",
+          "compare": "value",
+          "basis": "ruling:CR-OWN-IDENTITY-LINK-DATASET",
+          "reason": "On a workspace's dataset-to-dataflow links list a record is the link itself, identified by its datasetObjectId and dataflowObjectId together. One of them alone selects every link of that dataset. It is compared for equality with the value stated, which needs no proof that it is unique or on every record: every record that carries it is selected.",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].dataflowObjectId",
+          "compare": "value",
+          "basis": "ruling:CR-OWN-IDENTITY-LINK-DATAFLOW",
+          "reason": "On a workspace's dataset-to-dataflow links list a record is the link itself, identified by its datasetObjectId and dataflowObjectId together. One of them alone selects every link of that dataflow. It is compared for equality with the value stated, which needs no proof that it is unique or on every record: every record that carries it is selected.",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].workspaceObjectId",
+          "compare": "value",
+          "basis": "ruling:CR-OWN-IDENTITY-LINK-WORKSPACE",
+          "reason": "On a dataset-to-dataflow link record workspaceObjectId names the workspace of the link's dataflow, a part of the link itself beside dataflowObjectId. It selects every link to a dataflow of that workspace. It is compared for equality with the value stated, which needs no proof that it is unique or on every record: every record that carries it is selected.",
+          "applied": "after-reading"
+        }
+      ],
       "key": [
+        "response:value[].datasetObjectId",
+        "response:value[].dataflowObjectId"
+      ],
+      "own_id": [
         "response:value[].datasetObjectId",
         "response:value[].dataflowObjectId"
       ],

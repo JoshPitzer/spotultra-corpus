@@ -1,15 +1,13 @@
 import { recordKind, rulingBasis } from "./published-labels.mjs";
 import { recordMember, recordsFromPath } from "./contract.mjs";
 import { matchOn, nameMemberFor } from "./identity-sources.mjs";
-import { showOf } from "./lists.mjs";
+import { keyCondition, showOf } from "./lists.mjs";
 import { personSources } from "./record-sources.mjs";
 import { allRulings } from "./rulings.mjs";
 import { CONFIG } from "./settings.mjs";
 
 const listKey = (operation, records) => `${operation} ${records}`;
 
-// Every identity source that takes a record of a list: input sources, their directory lookups,
-// and the resources of list conditions with their lookups.
 export function consumingSources(documents) {
   const out = [];
   const add = (source, basis) => out.push({ source, basis });
@@ -37,7 +35,7 @@ function rulingsByList(corpus, rulings, failures) {
     if (!supplier) { row.used += 1; failures.push({ op: null, member: null, code: "list_name_ruling_operation_unknown", detail: { ruling: row.id, operation: row.operation } }); continue; }
     const records = recordsFromPath(supplier.contract, row.records);
     if (!records) { row.used += 1; failures.push({ op: row.operation, member: null, code: "list_name_ruling_records_unknown", detail: { ruling: row.id, records: row.records } }); continue; }
-    const missing = [...(row.key ?? []), ...(row.name === null ? [] : [row.name])].filter((member) => !recordMember(records, member));
+    const missing = [...(row.key ?? []), ...(row.own_id ?? []), ...(row.name === null ? [] : [row.name])].filter((member) => !recordMember(records, member));
     if (missing.length) { row.used += 1; failures.push({ op: row.operation, member: records.records, code: "list_name_ruling_member_missing", detail: { ruling: row.id, members: missing } }); continue; }
     const key = listKey(row.operation, records.records);
     if (byList.has(key)) { row.used += 1; failures.push({ op: row.operation, member: records.records, code: "list_name_ruling_duplicate", detail: [byList.get(key).id, row.id] }); }
@@ -46,8 +44,6 @@ function rulingsByList(corpus, rulings, failures) {
   return byList;
 }
 
-// Derives once, for every list a document describes, how its records are identified and named,
-// and gives every consuming identity source the list's name and match_on. Returns the failures.
 export function nameLists(corpus, rulings, documents, specs) {
   const failures = [];
   const ruled = rulingsByList(corpus, rulings, failures);
@@ -70,7 +66,6 @@ export function nameLists(corpus, rulings, documents, specs) {
       if (row) row.used += 1;
       const full = (member) => `${records.prefix}${member}`;
 
-      // The key: a ruling's (an array, or null when undecided); else the record's own system-assigned top-level id. Nothing else is a key without a ruling.
       let recordKey;
       if (row && row.key !== undefined) recordKey = row.key === null ? null : row.key.map(full);
       else if (recordMember(records, CONFIG.identity.canonical_member)) recordKey = [full(CONFIG.identity.canonical_member)];
@@ -79,7 +74,6 @@ export function nameLists(corpus, rulings, documents, specs) {
         recordKey = null;
       }
 
-      // A per-input ruling's source.name, null included, is a stated name; they must agree, and agree with a list ruling.
       const stated = [...new Set(own.map((c) => rulingByBasis.get(c.basis)).filter((r) => r?.source?.name !== undefined).map((r) => r.source.name))]
         .sort((a, b) => String(a).localeCompare(String(b)));
       const shown = (value) => (value === null ? null : full(value));
@@ -96,7 +90,12 @@ export function nameLists(corpus, rulings, documents, specs) {
       const named = { key: recordKey, name: name === null ? null : full(name), match_on: matchOn({ corpus, rulings, specs }, supplier, records, name) };
       naming.set(key, named);
       const { reach, ...head } = list;
-      return { ...head, show: showOf(records, list.conditions, name, nameMemberFor(records)), ...(reach === undefined ? {} : { reach }), ...named };
+      const keyed = recordKey?.length === 1 && !list.conditions.some((condition) => condition.member === recordKey[0] && condition.child === undefined);
+      const conditions = keyed ? [keyCondition(rulings, supplier, records, named), ...list.conditions] : list.conditions;
+      const { key: provenKey, ...rest } = named;
+      const ownId = row?.own_id?.map(full);
+      for (const member of ownId ?? []) if (!conditions.some((condition) => condition.member === member && condition.child === undefined)) failures.push({ op: operation, member, code: "list_own_id_not_a_condition", detail: { ruling: row.id } });
+      return { ...head, show: showOf(records, conditions, name, nameMemberFor(records)), conditions, ...(reach === undefined ? {} : { reach }), key: provenKey, ...(ownId === undefined ? {} : { own_id: ownId }), ...rest };
     });
   }
   for (const [key, own] of consumers) {

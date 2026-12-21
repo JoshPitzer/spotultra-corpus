@@ -3,8 +3,6 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fixture } from "./support/fixture.mjs";
 
-// The widgets list (fabric/1) gains an Azure Storage continuation: a response header and the query
-// input that takes it back, with no pagination block.
 function withHeaderContinuation(parts, query = "continuation") {
   const list = parts.contracts[1];
   list.query_parameters = { members: [{ name: query, type: "string", required: false }] };

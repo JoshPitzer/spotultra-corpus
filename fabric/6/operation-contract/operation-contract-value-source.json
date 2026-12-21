@@ -3,6 +3,132 @@
   "plane": "Fabric",
   "spotultra_id": "6",
   "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:overrides[]",
+      "scope": "tenant",
+      "paging": {
+        "by": "none"
+      },
+      "show": [
+        "response:overrides[].title",
+        "response:overrides[].delegateToWorkspace",
+        "response:overrides[].delegatedFrom",
+        "response:overrides[].enabled",
+        "response:overrides[].canSpecifySecurityGroups",
+        "response:overrides[].settingName",
+        "response:overrides[].tenantSettingGroup"
+      ],
+      "conditions": [
+        {
+          "member": "response:overrides[].delegateToWorkspace",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:overrides[].delegatedFrom",
+          "compare": "fixed_values",
+          "enum_ref": 16,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:overrides[].settingName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:overrides[].title",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:overrides[].enabled",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:overrides[].canSpecifySecurityGroups",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:overrides[].enabledSecurityGroups[].graphId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-entra",
+            "basis": "ruling:N-B-ENTRA"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:overrides[].enabledSecurityGroups[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:overrides[].excludedSecurityGroups[].graphId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-entra",
+            "basis": "ruling:N-B-ENTRA"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:overrides[].excludedSecurityGroups[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:overrides[].tenantSettingGroup",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:overrides[].properties[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:overrides[].properties[].value",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:overrides[].properties[].type",
+          "compare": "fixed_values",
+          "enum_ref": 17,
+          "meanings": {
+            "Boolean": [
+              "checkbox in the UI"
+            ]
+          },
+          "applied": "after-reading"
+        }
+      ],
+      "key": [
+        "response:overrides[].settingName"
+      ],
+      "name": "response:overrides[].title",
+      "match_on": [
+        "response:overrides[].title",
+        "response:overrides[].settingName",
+        "response:overrides[].tenantSettingGroup"
+      ]
+    }
+  ],
   "members": [
     {
       "member": "path_parameters:capacityId",

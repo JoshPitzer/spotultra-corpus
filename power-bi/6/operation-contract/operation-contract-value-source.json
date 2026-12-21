@@ -3,6 +3,338 @@
   "plane": "PowerBI",
   "spotultra_id": "6",
   "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:activityEventEntities[]",
+      "scope": "tenant",
+      "paging": {
+        "by": "continuation",
+        "uri": "response:continuationUri",
+        "token": "response:continuationToken",
+        "token_query_parameter": "continuationToken"
+      },
+      "show": [
+        "response:activityEventEntities[].IsSuccess",
+        "response:activityEventEntities[].Id",
+        "response:activityEventEntities[].CreationTime",
+        "response:activityEventEntities[].Operation",
+        "response:activityEventEntities[].UserKey",
+        "response:activityEventEntities[].Workload",
+        "response:activityEventEntities[].UserId",
+        "response:activityEventEntities[].ClientIP",
+        "response:activityEventEntities[].UserAgent",
+        "response:activityEventEntities[].Activity",
+        "response:activityEventEntities[].RequestId",
+        "response:activityEventEntities[].ActivityId",
+        "response:activityEventEntities[].ItemName",
+        "response:activityEventEntities[].WorkSpaceName",
+        "response:activityEventEntities[].DatasetName",
+        "response:activityEventEntities[].ReportName",
+        "response:activityEventEntities[].CapacityName",
+        "response:activityEventEntities[].AppName",
+        "response:activityEventEntities[].ArtifactName",
+        "response:activityEventEntities[].ReportType",
+        "response:activityEventEntities[].DistributionMethod",
+        "response:activityEventEntities[].ConsumptionMethod",
+        "response:activityEventEntities[].ArtifactKind"
+      ],
+      "conditions": [
+        {
+          "member": "response:activityEventEntities[].Id",
+          "compare": "value",
+          "basis": "ruling:CR-ACTIVITY-EVENT-ID",
+          "reason": "The audit event record's own identifier in the Office 365 Management Activity common schema (https://learn.microsoft.com/en-us/office/office-365-management-api/office-365-management-activity-api-schema). It is compared for equality with the value stated, which needs no proof that it is unique or on every record: every record that carries it is selected.",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:activityEventEntities[].RecordType",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:activityEventEntities[].CreationTime",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:activityEventEntities[].Operation",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:activityEventEntities[].UserType",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:activityEventEntities[].UserKey",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:activityEventEntities[].Workload",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:activityEventEntities[].UserId",
+          "compare": "value",
+          "basis": "ruling:CR-ACTIVITY-USER",
+          "reason": "'The UPN (User Principal Name) of the user who performed the action' in the Office 365 Management Activity common schema (https://learn.microsoft.com/en-us/office/office-365-management-api/office-365-management-activity-api-schema): a sign-in name a person states, not an object ID, so it is compared as a value.",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:activityEventEntities[].ClientIP",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:activityEventEntities[].UserAgent",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:activityEventEntities[].Activity",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:activityEventEntities[].IsSuccess",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:activityEventEntities[].RequestId",
+          "compare": "value",
+          "basis": "ruling:CR-ACTIVITY-REQUEST-TRACE",
+          "reason": "RequestId is an identifier of the logged request, one of the members Microsoft's published response examples carry (power-bi/6 evidence card). No list of its own returns requests. It is compared for equality with the value stated, which needs no proof that it is unique or on every record: every record that carries it is selected.",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:activityEventEntities[].ActivityId",
+          "compare": "value",
+          "basis": "ruling:CR-ACTIVITY-ACTIVITY-TRACE",
+          "reason": "ActivityId is an identifier of the logged activity, one of the members Microsoft's published response examples carry (power-bi/6 evidence card). No list of its own returns activities. It is compared for equality with the value stated, which needs no proof that it is unique or on every record: every record that carries it is selected.",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:activityEventEntities[].ItemName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:activityEventEntities[].WorkSpaceName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:activityEventEntities[].DatasetName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:activityEventEntities[].ReportName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:activityEventEntities[].CapacityId",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/9",
+            "collection": "/v1.0/myorg/admin/capacities",
+            "scope": "tenant",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName",
+              "response:value[].sku",
+              "response:value[].region"
+            ],
+            "paging": {
+              "by": "none"
+            },
+            "basis": "ruling:CR-ACTIVITY-CAPACITY"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:activityEventEntities[].CapacityName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:activityEventEntities[].WorkspaceId",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/28",
+            "collection": "/v1.0/myorg/admin/groups",
+            "scope": "tenant",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].name",
+            "match_on": [
+              "response:value[].name",
+              "response:value[].logAnalyticsWorkspace.resourceGroup",
+              "response:value[].logAnalyticsWorkspace.resourceName",
+              "response:value[].state"
+            ],
+            "paging": {
+              "by": "offset",
+              "top": "query_parameters:$top",
+              "skip": "query_parameters:$skip",
+              "page_size": 5000
+            },
+            "basis": "ruling:CR-ACTIVITY-WORKSPACE"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:activityEventEntities[].AppName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:activityEventEntities[].ObjectId",
+          "compare": "identity",
+          "resource": {
+            "gap": "collection-depends-on-type",
+            "basis": "ruling:CR-ACTIVITY-OBJECT"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:activityEventEntities[].DatasetId",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/25",
+            "collection": "/v1.0/myorg/admin/datasets",
+            "scope": "tenant",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].name",
+            "match_on": [
+              "response:value[].name",
+              "response:value[].configuredBy",
+              "response:value[].ContentProviderType",
+              "response:value[].createReportEmbedURL",
+              "response:value[].qnaEmbedURL",
+              "response:value[].webUrl",
+              "response:value[].targetStorageMode"
+            ],
+            "paging": {
+              "by": "offset",
+              "top": "query_parameters:$top",
+              "skip": "query_parameters:$skip"
+            },
+            "basis": "ruling:CR-ACTIVITY-DATASET"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:activityEventEntities[].ReportId",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/51",
+            "collection": "/v1.0/myorg/admin/reports",
+            "scope": "tenant",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].name",
+            "match_on": [
+              "response:value[].name",
+              "response:value[].format",
+              "response:value[].webUrl",
+              "response:value[].embedUrl",
+              "response:value[].createdBy",
+              "response:value[].modifiedBy"
+            ],
+            "paging": {
+              "by": "offset",
+              "top": "query_parameters:$top",
+              "skip": "query_parameters:$skip"
+            },
+            "basis": "ruling:CR-ACTIVITY-REPORT"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:activityEventEntities[].ArtifactId",
+          "compare": "identity",
+          "resource": {
+            "gap": "collection-depends-on-type",
+            "basis": "ruling:CR-ACTIVITY-ARTIFACT"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:activityEventEntities[].ArtifactName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:activityEventEntities[].ReportType",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:activityEventEntities[].AppReportId",
+          "compare": "identity",
+          "resource": {
+            "gap": "per-record-context",
+            "basis": "ruling:CR-ACTIVITY-APP-REPORT"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:activityEventEntities[].DistributionMethod",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:activityEventEntities[].ConsumptionMethod",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:activityEventEntities[].ArtifactKind",
+          "compare": "value",
+          "applied": "after-reading"
+        }
+      ],
+      "key": null,
+      "own_id": [
+        "response:activityEventEntities[].Id"
+      ],
+      "name": null,
+      "match_on": [
+        "response:activityEventEntities[].CreationTime",
+        "response:activityEventEntities[].Operation",
+        "response:activityEventEntities[].UserKey",
+        "response:activityEventEntities[].Workload",
+        "response:activityEventEntities[].UserId",
+        "response:activityEventEntities[].ClientIP",
+        "response:activityEventEntities[].UserAgent",
+        "response:activityEventEntities[].Activity",
+        "response:activityEventEntities[].ItemName",
+        "response:activityEventEntities[].WorkSpaceName",
+        "response:activityEventEntities[].DatasetName",
+        "response:activityEventEntities[].ReportName",
+        "response:activityEventEntities[].CapacityName",
+        "response:activityEventEntities[].AppName",
+        "response:activityEventEntities[].ArtifactName",
+        "response:activityEventEntities[].ReportType",
+        "response:activityEventEntities[].DistributionMethod",
+        "response:activityEventEntities[].ConsumptionMethod",
+        "response:activityEventEntities[].ArtifactKind"
+      ]
+    }
+  ],
   "members": [
     {
       "member": "query_parameters:startDateTime",

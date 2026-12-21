@@ -66,9 +66,6 @@ export function completeRecordRules(rulings, key, members) {
   }
 }
 
-// held_by names an earlier list whose records are this identity's own records under another
-// collection: a plan that already selected them there takes them from it instead of reading the
-// source list again. Each entry is ruled per operation and input, with the ruling as its basis.
 export function completeHeldRecords(rulings, key, members) {
   for (const row of rulings.held_records ?? []) {
     if (row.operation !== key) continue;

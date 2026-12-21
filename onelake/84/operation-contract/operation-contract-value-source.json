@@ -3,6 +3,38 @@
   "plane": "OneLake",
   "spotultra_id": "84",
   "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:filesystems[]",
+      "scope": "caller",
+      "paging": {
+        "by": "continuation",
+        "token": "header:x-ms-continuation",
+        "token_query_parameter": "continuation"
+      },
+      "show": [
+        "response:filesystems[].name"
+      ],
+      "conditions": [
+        {
+          "member": "response:filesystems[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:filesystems[].lastModified",
+          "compare": "value",
+          "applied": "after-reading"
+        }
+      ],
+      "key": null,
+      "name": "response:filesystems[].name",
+      "match_on": [
+        "response:filesystems[].name",
+        "response:filesystems[].lastModified"
+      ]
+    }
+  ],
   "members": [
     {
       "member": "query_parameters:resource",

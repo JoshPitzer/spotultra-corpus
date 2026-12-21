@@ -3,6 +3,135 @@
   "plane": "Fabric",
   "spotultra_id": "366",
   "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:assignmentStatus[]",
+      "scope": "caller",
+      "paging": {
+        "by": "none"
+      },
+      "show": [
+        "response:assignmentStatus[].status",
+        "response:assignmentStatus[].errorInfo.errorCode",
+        "response:assignmentStatus[].errorInfo.relatedResource.resourceType"
+      ],
+      "conditions": [
+        {
+          "member": "response:assignmentStatus[].itemId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/343",
+            "collection": "/v1/workspaces/{workspaceId}/items",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "select_by": [
+              {
+                "member": "response:value[].type",
+                "enum_ref": 8,
+                "filter": "query_parameters:type"
+              }
+            ],
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from": "path_parameters:workspaceId"
+              }
+            ],
+            "basis": "ruling:R-ITEM"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:assignmentStatus[].status",
+          "compare": "fixed_values",
+          "enum_ref": 92,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:assignmentStatus[].parentItemId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/343",
+            "collection": "/v1/workspaces/{workspaceId}/items",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "select_by": [
+              {
+                "member": "response:value[].type",
+                "enum_ref": 8,
+                "filter": "query_parameters:type"
+              }
+            ],
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from": "path_parameters:workspaceId"
+              }
+            ],
+            "basis": "ruling:CR-IDENTITY-ASSIGNMENT-PARENT-ITEM"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:assignmentStatus[].errorInfo.errorCode",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:assignmentStatus[].errorInfo.relatedResource.resourceId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:azure-resource-manager",
+            "basis": "ruling:N-B-AZURE"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:assignmentStatus[].errorInfo.relatedResource.resourceType",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:assignmentStatus[].errorInfo.parameters[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:assignmentStatus[].errorInfo.parameters[].value",
+          "compare": "value",
+          "applied": "after-reading"
+        }
+      ],
+      "key": null,
+      "name": null,
+      "match_on": [
+        "response:assignmentStatus[].errorInfo.errorCode",
+        "response:assignmentStatus[].errorInfo.relatedResource.resourceType"
+      ]
+    }
+  ],
   "members": [
     {
       "member": "path_parameters:workspaceId",
@@ -67,6 +196,26 @@
           }
         ],
         "handed_over_by": [
+          {
+            "operation": "fabric/286",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/411",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
           {
             "operation": "fabric/344",
             "returns": "response:id",

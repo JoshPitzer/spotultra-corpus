@@ -6,7 +6,6 @@ import { fixture } from "./support/fixture.mjs";
 const SOURCE = { parts: ["path_parameters:workspaceId", "body:displayName"], separator: "/" };
 const REASON = "The fixture's widget size is, for this test only, the request's workspace and display name joined by a slash.";
 
-// fabric/4's body:size is taken from two other required inputs of the same request.
 function withFromInputs(parts, source = SOURCE) {
   parts.rulings.members.push({ id: "M-TEST-WIDGET-SIZE-FROM-INPUTS", operation: "fabric/4", member: "body:size", kind: "from_inputs", source, reason: REASON });
 }

@@ -3,6 +3,125 @@
   "plane": "OneLake",
   "spotultra_id": "83",
   "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:Containers[]",
+      "scope": "caller",
+      "paging": {
+        "by": "first-page-only",
+        "next": "response:NextMarker"
+      },
+      "show": [
+        "response:Containers[].Name",
+        "response:Containers[].Properties.LeaseStatus",
+        "response:Containers[].Properties.LeaseState",
+        "response:Containers[].Properties.LeaseDuration",
+        "response:Containers[].Properties.PublicAccess",
+        "response:Containers[].Properties.HasImmutabilityPolicy",
+        "response:Containers[].Properties.HasLegalHold",
+        "response:Containers[].Properties.DenyEncryptionScopeOverride",
+        "response:Containers[].Properties.ImmutableStorageWithVersioningEnabled",
+        "response:Containers[].Version",
+        "response:Containers[].Properties.Etag",
+        "response:Containers[].Properties.DefaultEncryptionScope"
+      ],
+      "conditions": [
+        {
+          "member": "response:Containers[].Name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Containers[].Version",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Containers[].Properties.Etag",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Containers[].Properties.LeaseStatus",
+          "compare": "fixed_values",
+          "enum_ref": 368,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Containers[].Properties.LeaseState",
+          "compare": "fixed_values",
+          "enum_ref": 369,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Containers[].Properties.LeaseDuration",
+          "compare": "fixed_values",
+          "enum_ref": 370,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Containers[].Properties.PublicAccess",
+          "compare": "fixed_values",
+          "enum_ref": 455,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Containers[].Properties.HasImmutabilityPolicy",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Containers[].Properties.HasLegalHold",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Containers[].Properties.DefaultEncryptionScope",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Containers[].Properties.DenyEncryptionScopeOverride",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Containers[].Properties.RemainingRetentionDays",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Containers[].Properties.ImmutableStorageWithVersioningEnabled",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        }
+      ],
+      "key": null,
+      "name": "response:Containers[].Name",
+      "match_on": [
+        "response:Containers[].Name",
+        "response:Containers[].Version",
+        "response:Containers[].Properties.Etag",
+        "response:Containers[].Properties.DefaultEncryptionScope"
+      ]
+    }
+  ],
   "members": [
     {
       "member": "query_parameters:comp",

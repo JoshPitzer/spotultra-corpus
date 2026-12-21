@@ -3,6 +3,201 @@
   "plane": "Fabric",
   "spotultra_id": "859",
   "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:items[]",
+      "scope": "caller",
+      "paging": {
+        "by": "none"
+      },
+      "show": [
+        "response:items[].displayName"
+      ],
+      "conditions": [
+        {
+          "member": "response:items[].item.referenceType",
+          "compare": "fixed_values",
+          "enum_ref": 52,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:items[].itemType",
+          "compare": "fixed_values",
+          "enum_ref": 8,
+          "meanings": {
+            "GraphQLApi": [
+              "API for GraphQL item"
+            ],
+            "MLExperiment": [
+              "machine learning experiment"
+            ],
+            "MLModel": [
+              "machine learning model"
+            ],
+            "SQLEndpoint": [
+              "SQL analytics endpoint"
+            ],
+            "SemanticModel": [
+              "dataset"
+            ],
+            "Reflex": [
+              "Activator",
+              "Data Activator"
+            ],
+            "Warehouse": [
+              "data warehouse"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:items[].displayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:items[].shareAs",
+          "compare": "fixed_values",
+          "enum_ref": 401,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:items[].item.itemId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/343",
+            "collection": "/v1/workspaces/{workspaceId}/items",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "select_by": [
+              {
+                "member": "response:value[].type",
+                "enum_ref": 8,
+                "filter": "query_parameters:type"
+              }
+            ],
+            "basis": "ruling:R-ITEM",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "when_absent": "resolve-independently"
+              }
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:items[].item.workspaceId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/106",
+            "collection": "/v1/workspaces",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:items[].item.variableReference",
+          "compare": "value",
+          "applied": "after-reading"
+        }
+      ],
+      "key": null,
+      "name": "response:items[].displayName",
+      "match_on": [
+        "response:items[].displayName",
+        "response:items[].item.variableReference"
+      ]
+    },
+    {
+      "records": "response:sharePolicies[]",
+      "scope": "caller",
+      "paging": {
+        "by": "none"
+      },
+      "show": [
+        "response:sharePolicies[].id",
+        "response:sharePolicies[].type"
+      ],
+      "conditions": [
+        {
+          "member": "response:sharePolicies[].id",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/859",
+            "collection": "/v1/tenants/{producerTenantId}/workspaces/{producerWorkspaceId}/shares/{producerShareId}/preview",
+            "scope": "caller",
+            "records": "response:sharePolicies[]",
+            "identity": "response:sharePolicies[].id",
+            "name": null,
+            "match_on": [],
+            "paging": {
+              "by": "none"
+            },
+            "context": [
+              {
+                "input": "path_parameters:producerTenantId",
+                "from": "path_parameters:producerTenantId"
+              },
+              {
+                "input": "path_parameters:producerWorkspaceId",
+                "from": "path_parameters:producerWorkspaceId"
+              },
+              {
+                "input": "path_parameters:producerShareId",
+                "from": "path_parameters:producerShareId"
+              }
+            ],
+            "basis": "rule:list-key"
+          },
+          "applied": "after-reading",
+          "basis": "rule:list-key"
+        },
+        {
+          "member": "response:sharePolicies[].type",
+          "compare": "fixed_values",
+          "enum_ref": 402,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:sharePolicies[].properties.expirationDateTime",
+          "compare": "date",
+          "basis": "ruling:ST-TIME-AS-TEXT",
+          "reason": "A timestamp declared as plain text ('The last sync date time in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.', 'Job start time in UTC') never equals the date a person states, so whole-value equality gives a wrongly empty set; it is compared as a date.",
+          "applied": "after-reading"
+        }
+      ],
+      "key": [
+        "response:sharePolicies[].id"
+      ],
+      "name": null,
+      "match_on": []
+    }
+  ],
   "members": [
     {
       "member": "path_parameters:producerTenantId",

@@ -6,8 +6,6 @@ import { fixture } from "./support/fixture.mjs";
 const REASON = "The fixture's widget name may be stated as text, or named as a widget of the workspace the same set names.";
 const BINDING = { input: "path_parameters:workspaceId", from_condition: "response:value[].workspaceId" };
 
-// The widgets list (fabric/1) compares displayName as a value; a condition_resources ruling lets the
-// person name a widget of the workspace that the set's workspaceId condition resolves.
 function withConditionLookup(parts, context = [BINDING], compare = "value") {
   parts.rulings.condition_resources.push({
     id: "CR-TEST-WIDGET-NAME-LOOKUP",

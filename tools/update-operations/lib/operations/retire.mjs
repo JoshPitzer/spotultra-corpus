@@ -17,7 +17,6 @@ function factsOf(workspace, marker, rules) {
   return { removedOn: marker[fields.removed_on], evidence: marker[fields.evidence], replaced, replacements, reason: marker[fields.no_replacement]?.[noneFields.reason] };
 }
 
-// A retired operation is no longer deprecated: its deprecation marker, if any, gives way to the retirement marker.
 function markIndex(workspace, plane, id, marker) {
   const { key } = workspace.config.retirement.marker;
   const entries = workspace.index.ids[plane];

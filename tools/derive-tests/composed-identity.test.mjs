@@ -6,8 +6,6 @@ import { HOST, fixture } from "./support/fixture.mjs";
 const COMPOSED = { parts: ["response:value[].workspaceId", "response:value[].id"], separator: "/" };
 const REASON = "The fixture addresses a widget by its workspace and its own id, joined by a slash.";
 
-// fabric/2's widgetId is taken from the widgets list (fabric/1) by a collection ruling that sends
-// the selected record's workspaceId and id joined by "/".
 function withComposed(parts, composed = COMPOSED) {
   parts.rulings.collections.push({
     id: "C-TEST-WIDGET-COMPOSED",

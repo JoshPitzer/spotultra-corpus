@@ -3,6 +3,73 @@
   "plane": "Fabric",
   "spotultra_id": "916",
   "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:tableStatuses[]",
+      "scope": "caller",
+      "paging": {
+        "by": "none"
+      },
+      "show": [
+        "response:tableStatuses[].tableName",
+        "response:tableStatuses[].syncArchitectureVersion",
+        "response:tableStatuses[].schema",
+        "response:tableStatuses[].error.errorCode",
+        "response:tableStatuses[].error.relatedResource.resourceType"
+      ],
+      "conditions": [
+        {
+          "member": "response:tableStatuses[].schema",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tableStatuses[].tableName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tableStatuses[].syncArchitectureVersion",
+          "compare": "fixed_values",
+          "enum_ref": 400,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tableStatuses[].lastSuccessfulSyncDateTime",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tableStatuses[].error.errorCode",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tableStatuses[].error.relatedResource.resourceType",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tableStatuses[].error.parameters[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tableStatuses[].error.parameters[].value",
+          "compare": "value",
+          "applied": "after-reading"
+        }
+      ],
+      "key": null,
+      "name": "response:tableStatuses[].tableName",
+      "match_on": [
+        "response:tableStatuses[].tableName",
+        "response:tableStatuses[].schema",
+        "response:tableStatuses[].error.errorCode",
+        "response:tableStatuses[].error.relatedResource.resourceType"
+      ]
+    }
+  ],
   "members": [
     {
       "member": "path_parameters:workspaceId",

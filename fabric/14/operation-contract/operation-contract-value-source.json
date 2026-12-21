@@ -3,6 +3,183 @@
   "plane": "Fabric",
   "spotultra_id": "14",
   "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "caller",
+      "paging": {
+        "by": "continuation",
+        "token": "response:continuationToken",
+        "token_body_member": "continuationToken"
+      },
+      "show": [
+        "response:value[].displayName"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].id",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/14",
+            "collection": "/v1/catalog/search",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName",
+              "response:value[].type"
+            ],
+            "paging": {
+              "by": "continuation",
+              "token": "response:continuationToken",
+              "token_body_member": "continuationToken"
+            },
+            "basis": "rule:list-key"
+          },
+          "applied": "after-reading",
+          "basis": "rule:list-key"
+        },
+        {
+          "member": "response:value[].displayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].catalogEntryType",
+          "compare": "fixed_values",
+          "enum_ref": 30,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].type",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].hierarchy.workspace.displayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].hierarchy.workspace.id",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/106",
+            "collection": "/v1/workspaces",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "basis": "ruling:CR-CATALOG-HIERARCHY-WORKSPACE"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].hierarchy.item.id",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/343",
+            "collection": "/v1/workspaces/{workspaceId}/items",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "select_by": [
+              {
+                "member": "response:value[].type",
+                "enum_ref": 8,
+                "filter": "query_parameters:type"
+              }
+            ],
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_member": "response:value[].hierarchy.workspace.id"
+              }
+            ],
+            "basis": "ruling:CR-CATALOG-HIERARCHY-ITEM"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].hierarchy.item.type",
+          "compare": "fixed_values",
+          "enum_ref": 8,
+          "meanings": {
+            "GraphQLApi": [
+              "API for GraphQL item"
+            ],
+            "MLExperiment": [
+              "machine learning experiment"
+            ],
+            "MLModel": [
+              "machine learning model"
+            ],
+            "SQLEndpoint": [
+              "SQL analytics endpoint"
+            ],
+            "SemanticModel": [
+              "dataset"
+            ],
+            "Reflex": [
+              "Activator",
+              "Data Activator"
+            ],
+            "Warehouse": [
+              "data warehouse"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].hierarchy.object.displayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].hierarchy.object.id",
+          "compare": "identity",
+          "resource": {
+            "gap": "no-list-in-corpus",
+            "basis": "ruling:CR-CATALOG-HIERARCHY-OBJECT"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].hierarchy.object.type",
+          "compare": "value",
+          "applied": "after-reading"
+        }
+      ],
+      "key": [
+        "response:value[].id"
+      ],
+      "name": "response:value[].displayName",
+      "match_on": [
+        "response:value[].displayName",
+        "response:value[].type"
+      ]
+    }
+  ],
   "members": [
     {
       "member": "body:search",

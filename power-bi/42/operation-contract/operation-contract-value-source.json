@@ -3,6 +3,371 @@
   "plane": "PowerBI",
   "spotultra_id": "42",
   "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "tenant",
+      "paging": {
+        "by": "offset",
+        "top": "query_parameters:$top",
+        "skip": "query_parameters:$skip"
+      },
+      "show": [
+        "response:value[].name"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].id",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/42",
+            "collection": "/v1.0/myorg/admin/imports",
+            "scope": "tenant",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].name",
+            "match_on": [
+              "response:value[].name",
+              "response:value[].error.code"
+            ],
+            "paging": {
+              "by": "offset",
+              "top": "query_parameters:$top",
+              "skip": "query_parameters:$skip"
+            },
+            "basis": "rule:list-key"
+          },
+          "applied": "after-reading",
+          "basis": "rule:list-key"
+        },
+        {
+          "member": "response:value[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].importState",
+          "compare": "fixed_values",
+          "enum_ref": 189,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].reports[].id",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/51",
+            "collection": "/v1.0/myorg/admin/reports",
+            "scope": "tenant",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].name",
+            "match_on": [
+              "response:value[].name",
+              "response:value[].format",
+              "response:value[].webUrl",
+              "response:value[].embedUrl",
+              "response:value[].createdBy",
+              "response:value[].modifiedBy"
+            ],
+            "paging": {
+              "by": "offset",
+              "top": "query_parameters:$top",
+              "skip": "query_parameters:$skip"
+            },
+            "basis": "ruling:CR-ADMIN-ARRAY-REPORT"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].reports[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].reports[].datasetId",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/25",
+            "collection": "/v1.0/myorg/admin/datasets",
+            "scope": "tenant",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].name",
+            "match_on": [
+              "response:value[].name",
+              "response:value[].configuredBy",
+              "response:value[].ContentProviderType",
+              "response:value[].createReportEmbedURL",
+              "response:value[].qnaEmbedURL",
+              "response:value[].webUrl",
+              "response:value[].targetStorageMode"
+            ],
+            "paging": {
+              "by": "offset",
+              "top": "query_parameters:$top",
+              "skip": "query_parameters:$skip"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].reports[].appId",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/7",
+            "collection": "/v1.0/myorg/admin/apps",
+            "scope": "tenant",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].name",
+            "match_on": [
+              "response:value[].name",
+              "response:value[].publishedBy"
+            ],
+            "paging": {
+              "by": "offset",
+              "top": "query_parameters:$top",
+              "skip": "query_parameters:$skip"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].reports[].reportType",
+          "compare": "fixed_values",
+          "enum_ref": 190,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].reports[].isOwnedByMe",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].reports[].format",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].reports[].webUrl",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].reports[].embedUrl",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].datasets[].id",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/25",
+            "collection": "/v1.0/myorg/admin/datasets",
+            "scope": "tenant",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].name",
+            "match_on": [
+              "response:value[].name",
+              "response:value[].configuredBy",
+              "response:value[].ContentProviderType",
+              "response:value[].createReportEmbedURL",
+              "response:value[].qnaEmbedURL",
+              "response:value[].webUrl",
+              "response:value[].targetStorageMode"
+            ],
+            "paging": {
+              "by": "offset",
+              "top": "query_parameters:$top",
+              "skip": "query_parameters:$skip"
+            },
+            "basis": "ruling:CR-ADMIN-ARRAY-DATASET"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].datasets[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].datasets[].configuredBy",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].datasets[].createdDate",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].datasets[].ContentProviderType",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].datasets[].upstreamDataflows[].groupId",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/28",
+            "collection": "/v1.0/myorg/admin/groups",
+            "scope": "tenant",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].name",
+            "match_on": [
+              "response:value[].name",
+              "response:value[].logAnalyticsWorkspace.resourceGroup",
+              "response:value[].logAnalyticsWorkspace.resourceName",
+              "response:value[].state"
+            ],
+            "paging": {
+              "by": "offset",
+              "top": "query_parameters:$top",
+              "skip": "query_parameters:$skip",
+              "page_size": 5000
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].datasets[].createReportEmbedURL",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].datasets[].qnaEmbedURL",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].datasets[].webUrl",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].datasets[].isEffectiveIdentityRequired",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].datasets[].isEffectiveIdentityRolesRequired",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].datasets[].isOnPremGatewayRequired",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].datasets[].Encryption.EncryptionStatus",
+          "compare": "fixed_values",
+          "enum_ref": 185,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].datasets[].addRowsAPIEnabled",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].datasets[].isRefreshable",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].datasets[].isInPlaceSharingEnabled",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].datasets[].targetStorageMode",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].datasets[].queryScaleOutSettings.autoSyncReadOnlyReplicas",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].datasets[].queryScaleOutSettings.maxReadOnlyReplicas",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].createdDateTime",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].updatedDateTime",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].error.code",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].error.details[].code",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].error.details[].target",
+          "compare": "value",
+          "applied": "after-reading"
+        }
+      ],
+      "key": [
+        "response:value[].id"
+      ],
+      "name": "response:value[].name",
+      "match_on": [
+        "response:value[].name",
+        "response:value[].error.code"
+      ]
+    }
+  ],
   "members": [
     {
       "member": "query_parameters:$expand",

@@ -24,7 +24,6 @@ const unknownKeys = (value, allowed, code, prefix, problem) =>
     .filter((key) => !allowed.includes(key))
     .map((key) => problem(code, `${prefix}${key}`));
 
-// The marker's date: `removed_on` for a retirement, or the role `date_field` names (`retires_on` for a deprecation).
 function dateProblems(marker, { rules, problem }) {
   const role = rules.date_field ?? "removed_on";
   const field = rules.fields[role];
@@ -47,7 +46,6 @@ function targetProblems(target, field, context) {
   if (key === context.self) return [problem("replacement_self", field, { key })];
   if (!context.isIndexed(key)) return [problem("replacement_unknown", field, { key })];
   if (context.isRetired(key)) return [problem("replacement_retired", field, { key })];
-  // Only a deprecation passes isDeprecated: a deprecated operation may not name another deprecated one (Spotultra MCP refuses it).
   if (context.isDeprecated?.(key)) return [problem("replacement_deprecated", field, { key })];
   return [];
 }
