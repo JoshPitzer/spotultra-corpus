@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { test } from "node:test";
-import { fixture, run } from "./support/fixture.mjs";
+import { fixture, run, undocumented } from "./support/fixture.mjs";
 import { generatorFixture } from "./support/generator.mjs";
 
 function policyFixture(t, change = () => {}) {
@@ -96,7 +96,7 @@ test("command names and their argument errors follow the configured interface", 
   t.after(corpus.remove);
   const tool = policyFixture(t, (p) => {
     p.cli.flags = { mode: "--action", corpus: "--root", rulings: "--decisions", out: "--write", sources: "--specs" };
-    p.cli.modes = { check: "compare", build: "make", report: "count", dump: "export" };
+    p.cli.modes = { check: "compare", build: "make", report: "count", dump: "export", digests: "hashes" };
   });
   const invoke = (args) => spawnSync(process.execPath, [tool.script, ...args], { encoding: "utf8" });
   const base = ["--root", corpus.root, "--decisions", corpus.file("tools/rulings/value-source-rulings.json"), "--specs", corpus.file("tools/sources/authoring")];
@@ -159,6 +159,7 @@ test("configured identity selection, narrowing and addresses agree in the suppli
     }
     const list = parts.contracts[1];
     list.queries = { members: [{ name: "size", type: "string" }] };
+    parts.spec.paths["/v1/workspaces/{workspaceId}/widgets"].get.parameters.push({ in: "query", name: "size", type: "string" });
   } });
   t.after(corpus.remove);
   const { identityMemberFor, nameMemberFor } = await tool.module("identity-sources");
@@ -283,6 +284,10 @@ test("prose recognizers govern cardinality and list members, with exact rendered
     properties.targets = { type: "array", items: { type: "object", properties: { widgetId: { type: "string" } } }, description: "The array holds 4_123 targets." };
     op.query_parameters = { members: [{ name: "extra", type: "string", required: true }] };
     parts.rulings.names.push({ id: "N-EXTRA", section: "query_parameters", pattern: "^extra$", kind: "option", reason: "A required option in the test description." });
+    parts.rulings.omissions.push(
+      undocumented("OM-TEST-WIDGET-IDS", "fabric/4", "body:widgetIds", { description: "The array holds 2_345 keys." }),
+      undocumented("OM-TEST-TARGETS", "fabric/4", "body:targets[].widgetId", { enclosing_descriptions: [{ member: "body:targets", description: "The array holds 4_123 targets." }] }),
+    );
   } });
   t.after(corpus.remove);
   const get = buildAndRead(tool, corpus);
@@ -409,6 +414,7 @@ test("report caps real gap examples without losing input or required counts", (t
   const corpus = fixture({ change(parts) {
     const fields = ["ownerHint", "teamHint", "labelHint", "keyHint"];
     for (const [i, name] of fields.entries()) parts.contracts[4].body.members.push({ name, type: "string", required: i < 2 });
+    for (const name of fields) parts.spec.definitions.CreateWidgetRequest.properties[name] = { type: "string" };
     parts.rulings.names.push({ id: "G-FIXTURE", section: "body", pattern: "Hint$", kind: "gap", gap: "external:fixture",
       reason: "The fixture references a source outside this corpus." });
   } });

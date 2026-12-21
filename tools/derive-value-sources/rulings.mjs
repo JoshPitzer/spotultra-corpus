@@ -112,10 +112,43 @@ export function loadRulings(file, kinds) {
     if (texts.some((text) => typeof text !== "string" || text.length === 0) || row.identity !== undefined || !key || !name) fail("list_name_ruling_invalid", row.id);
     if (row.key === null && !markers.every((marker) => row.reason.includes(marker))) fail("list_key_undecided_reason_missing", { id: row.id, markers });
   }
+  for (const row of rulings.restated_inputs ?? []) {
+    const texts = [row.records, row.member, row.input];
+    const operations = Array.isArray(row.operations) && row.operations.length > 0 && row.operations.every((operation) => typeof operation === "string" && operation.length > 0);
+    if (!operations || texts.some((text) => typeof text !== "string" || text.length === 0)) fail("restated_input_ruling_invalid", row.id);
+  }
   for (const row of rulings.service_refusals ?? []) {
     const texts = [row.operation, row.member, row.error_code, row.correction, row.evidence];
     const values = Array.isArray(row.values) && row.values.length > 0 && row.values.every((value) => ["string", "number", "boolean"].includes(typeof value)) && new Set(row.values.map((value) => JSON.stringify(value))).size === row.values.length;
     if (texts.some((text) => typeof text !== "string" || text.length === 0) || !values || !Number.isSafeInteger(row.http_status)) fail("service_refusal_ruling_invalid", row.id);
+  }
+  const sentence = new RegExp(CONFIG.prose.sentence_boundary);
+  const statementForms = {
+    value: () => true,
+    from: (value) => typeof value === "string" && value.length > 0,
+    effect: (value) => typeof value === "string" && value.length > 0 && !sentence.test(value),
+    documented: (value) => value === publishedLabel("omission_documented"),
+  };
+  const digest = new RegExp(CONFIG.omissions.review_digest.pattern);
+  const reviewed = (map, operations) => map !== null && typeof map === "object" && !Array.isArray(map) && Object.entries(map).every(([operation, value]) => operations(operation) && typeof value === "string" && digest.test(value));
+  for (const row of rulings.omissions) {
+    const statement = row.if_omitted;
+    const forms = statement !== null && typeof statement === "object" && !Array.isArray(statement) ? Object.keys(statement) : [];
+    const operations = Array.isArray(row.operations) && row.operations.length > 0 && row.operations.every((operation) => typeof operation === "string" && operation.length > 0) && new Set(row.operations).size === row.operations.length;
+    const stated = forms.length === 1 && Object.hasOwn(statementForms, forms[0]) && statementForms[forms[0]](statement[forms[0]]);
+    const quoted = (typeof row.evidence === "string" && row.evidence.length > 0) || (forms[0] === "documented" && row.evidence === undefined);
+    if (!operations || typeof row.member !== "string" || row.member.length === 0 || !quoted || !stated || !reviewed(row.reviewed, (operation) => row.operations.includes(operation))) fail("omission_ruling_invalid", row.id);
+  }
+  for (const row of rulings.list_reach) {
+    if (!reviewed(row.reviewed, (operation) => operation.length > 0)) fail("reach_ruling_invalid", row.id);
+  }
+  const statedOmissions = new Set();
+  for (const row of rulings.omissions) {
+    for (const operation of row.operations) {
+      const key = JSON.stringify([operation, row.member]);
+      if (statedOmissions.has(key)) fail("omission_ruling_duplicate", { id: row.id, operation, member: row.member });
+      statedOmissions.add(key);
+    }
   }
   return rulings;
 }

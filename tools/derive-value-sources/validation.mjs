@@ -6,7 +6,9 @@ import { contractInputProblems } from "./contract-inputs.mjs";
 import { unboundReason, handoverCandidates, otherKindHandover, readsOf, sharedPath } from "./handovers.mjs";
 import { pagingOf, scopeOf, supplierPathParameters } from "./identity-sources.mjs";
 import { acceptsKeys, checkShapes, shapeKeys } from "./manifest.mjs";
+import { omissionProblems } from "./omissions.mjs";
 import { personSources } from "./record-sources.mjs";
+import { restatedProblems } from "./restated-inputs.mjs";
 import { allRulings } from "./rulings.mjs";
 import { ARRAY, CHILD, CONFIG, DOT, HEADER, PARAMETERS, RESPONSE } from "./settings.mjs";
 
@@ -20,10 +22,11 @@ export function check(corpus, rulings, documents, manifest) {
   const operationReferences = new Set(Object.values(manifest.objects).flatMap((definition) =>
     Object.entries(definition.keys ?? {}).filter(([, type]) => type === "~operation").map(([name]) => name.replace(/\?$/, ""))
   ));
-  const failures = [...(documents.naming_failures ?? [])];
+  const failures = [...(documents.naming_failures ?? []), ...(documents.omission_failures ?? [])];
   const problem = (op, member, code, detail) =>
     failures.push({ op, member, code, ...(detail === undefined ? {} : { detail }) });
   checkListNaming(corpus, documents, problem);
+  restatedProblems(corpus, rulings, documents, problem);
   for (const history of rulings.list_history) {
     const list = documents.get(history.operation)?.lists?.find((entry) => entry.records === history.records);
     for (const member of history.timestamps) {
@@ -223,6 +226,7 @@ export function check(corpus, rulings, documents, manifest) {
   for (const key of corpus.retired) {
     if (existsSync(corpus.operations.get(key).outputFile)) problem(key, null, "retired_value_source_present");
   }
+  omissionProblems(corpus, rulings, documents, problem);
   checkShapes(manifest, documents, problem);
   for (const row of allRulings(rulings)) if (row.used === 0) problem(null, null, "ruling_unused", row.id);
   return failures;

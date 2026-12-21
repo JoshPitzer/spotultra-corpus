@@ -60,7 +60,11 @@
       "member": "body:description",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-658-B-DESCRIPTION"
+      }
     },
     {
       "member": "body:folderId",
@@ -103,7 +107,12 @@
           }
         ]
       },
-      "basis": "rule:identity-name-owner"
+      "basis": "rule:identity-name-owner",
+      "if_omitted": {
+        "effect": "The warehouse is created with the workspace as its folder.",
+        "basis": "ruling:OM-CREATE-WAREHOUSE-FOLDER",
+        "evidence": "If not specified or null, the warehouse is created with the workspace as its folder."
+      }
     },
     {
       "member": "body:creationPayload.collationType",
@@ -117,6 +126,11 @@
         "Latin1_General_100_CI_AS_KS_WS_SC_UTF8": [
           "case-insensitive (CI) collation"
         ]
+      },
+      "if_omitted": {
+        "value": "Latin1_General_100_BIN2_UTF8",
+        "basis": "ruling:OM-WAREHOUSE-CREATE-COLLATION-TYPE",
+        "evidence": "The default - case-sensitive (CS) collation"
       }
     },
     {
@@ -125,7 +139,11 @@
       "kind": "gap",
       "gap": "external:microsoft-purview-labels",
       "basis": "ruling:N-B-LABELS",
-      "reason": "Sensitivity labels are defined in Microsoft Purview Information Protection; no operation in this corpus lists them."
+      "reason": "Sensitivity labels are defined in Microsoft Purview Information Protection; no operation in this corpus lists them.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-658-B-SENSITIVITYLABELSETTINGS-LABELID"
+      }
     },
     {
       "member": "body:sensitivityLabelSettings.sensitivityLabelApplyStrategy",
@@ -134,20 +152,34 @@
       "source": {
         "enum_ref": 24
       },
-      "basis": "rule:enum-ref"
+      "basis": "rule:enum-ref",
+      "if_omitted": {
+        "value": "ApplyOrFail",
+        "basis": "ruling:OM-SENSITIVITY-LABEL-APPLY-STRATEGY",
+        "evidence": "The default value is ApplyOrFail."
+      }
     },
     {
       "member": "body:definition.format",
       "required": false,
       "kind": "option",
       "basis": "ruling:N-B-FORMAT",
-      "reason": "An export, definition or file format is the caller's choice of output shape for this call; where the contract carries no enum the allowed values are stated only in prose."
+      "reason": "An export, definition or file format is the caller's choice of output shape for this call; where the contract carries no enum the allowed values are stated only in prose.",
+      "if_omitted": {
+        "value": "sqlproj",
+        "basis": "ruling:OM-WAREHOUSE-DEFINITION-FORMAT-BODY",
+        "evidence": "If no format is provided, `sqlproj` is used."
+      }
     },
     {
       "member": "body:definition.parts[].path",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-328-B-DEFINITION-PARTS-PATH"
+      }
     },
     {
       "member": "body:definition.parts[].payload",
@@ -162,6 +194,10 @@
             "InlineBase64"
           ]
         }
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-328-B-DEFINITION-PARTS-PAYLOAD"
       }
     },
     {
@@ -171,7 +207,11 @@
       "source": {
         "enum_ref": 272
       },
-      "basis": "rule:enum-ref"
+      "basis": "rule:enum-ref",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-328-B-DEFINITION-PARTS-PAYLOADTYPE"
+      }
     }
   ]
 }

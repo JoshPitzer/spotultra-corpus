@@ -12,6 +12,8 @@ import { buildIndexes } from "./indexes.mjs";
 import { attachInKind } from "./in-kind.mjs";
 import { nameLists } from "./list-naming.mjs";
 import { completeContexts, completeEncoded, completeHeldRecords, completeMany, completeRecordRules, completeSameRecords, completeSignInNames, completeValueNames } from "./member-details.mjs";
+import { attachOmissions } from "./omissions.mjs";
+import { attachRestatedInputs } from "./restated-inputs.mjs";
 import { serviceRefusals } from "./rulings.mjs";
 import { CONFIG } from "./settings.mjs";
 
@@ -91,5 +93,7 @@ export function derive(corpus, rulings, sourceSpecs, rulesName) {
   attachLists(corpus, indexes, rulings, documents, sourceSpecs);
   documents.naming_failures = nameLists(corpus, rulings, documents, sourceSpecs);
   attachInKind(corpus, documents, rulings);
+  attachRestatedInputs(corpus, documents, sourceSpecs, rulings);
+  documents.omission_failures = attachOmissions(corpus, rulings, documents, sourceSpecs);
   return documents;
 }

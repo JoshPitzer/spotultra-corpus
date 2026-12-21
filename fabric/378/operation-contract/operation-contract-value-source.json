@@ -626,7 +626,12 @@
       "source": {
         "enum_ref": 96
       },
-      "basis": "rule:enum-ref"
+      "basis": "rule:enum-ref",
+      "if_omitted": {
+        "value": "Abort",
+        "basis": "ruling:OM-SHORTCUT-CONFLICT-POLICY",
+        "evidence": "The default action is 'Abort'."
+      }
     },
     {
       "member": "body:path",
@@ -1150,6 +1155,10 @@
         ],
         "basis": "ruling:RR-FABRIC-378-SHORTCUT-TARGET-TYPES",
         "reason": "The value is the OneLake item a shortcut points to. The spec copy describes it: \"The ID of the target in OneLake. The target can be an item of Lakehouse, KQLDatabase, or Warehouse.\" Microsoft's OneLake shortcuts page lists the internal items a shortcut may reference as KQL databases, lakehouses, mirrored Azure Databricks catalogs, mirrored databases, semantic models, SQL databases and warehouses (https://learn.microsoft.com/fabric/onelake/onelake-shortcuts#types-of-shortcuts, read on 2026-12-13). The records this input takes are items of those types, the two sources together, so no documented target is left out. The item list (fabric/343) also returns other types, among them a lakehouse's SQL analytics endpoint (SQLEndpoint) under the lakehouse's own name, which neither source gives as a target."
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-378-B-TARGET-ONELAKE-ITEMID"
       }
     },
     {
@@ -1179,7 +1188,11 @@
           }
         ]
       },
-      "basis": "rule:identity-name-owner"
+      "basis": "rule:identity-name-owner",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-378-B-TARGET-ONELAKE-WORKSPACEID"
+      }
     },
     {
       "member": "body:target.oneLake.path",
@@ -1290,6 +1303,10 @@
       "reason": "The value names an existing OneLake location that a shortcut points to: a folder or file under Files/, or a table under Tables/ (the spec copy's example is \"Tables/myTablesFolder/someTableSubFolder\"). The person may state the value exactly; it is never composed or guessed. A location may instead be looked up in one of two lists. A table location: the tables list of the target workspace and item (onelake/64, OneLakeDelta_ListTables) returns each table's storage_location, the table's OneLake URL https://onelake.dfs.fabric.microsoft.com/<workspace-id>/<item-id>/<path>, whose path after the workspace and item segments is the table's location in the item. Read-only live reads of onelake/64 on 2026-12-12 returned Tables/dbo/<table> after the item segment for a lakehouse with schemas, and Tables/<table> for a lakehouse without schemas, although onelake/64 reported schema_name dbo for both; a location composed from schema_name and name would therefore be wrong for a lakehouse without schemas, so the value sent is storage_location's path from its third segment on (identity_part, url_path_from 2, scheme https). onelake/64 is read with the item's id as catalog_name, the form ruling M-DELTA-CATALOG-ITEM-ID uses, which the same live reads answered with the same tables as the item's name with its type. onelake/64 also requires schema_name; where the person's match states the table's schema_name, the list is read in that schema; the schemas list (onelake/62) holds the fixed dbo schema for an item without schemas too (onelake/64 evidence). Where the match does not state schema_name, the item's schemas are searched (when_absent search-each), the dbo schema first (first_value dbo): Microsoft's lakehouse schemas page gives dbo as the default schema every lakehouse with schemas has and cannot rename or remove, and as the schema a table name without a schema resolves to (https://learn.microsoft.com/fabric/data-engineering/lakehouse-schemas, read on 2026-12-13), and onelake/62 and onelake/64 report dbo for a lakehouse without schemas as well. A table fitting the match in dbo is the value; only where none does are the other schemas read, and fits in several of them are candidates the person chooses between. A folder or file under Files is looked up in the target item's OneLake file list (onelake/72), read recursively in <item-id>/Files; read-only live reads on 2026-12-13 named each path from the item's id (<item-id>/Files/<path>), so it is sent from the second segment on (identity_part path_from 1), as ruling C-ONELAKE-PATH records. The person's match says which of the two lists it names; where it fits both, as a bare name may, the consumer asks.",
       "form": {
         "evidence": "For example: \"Tables/myTablesFolder/someTableSubFolder\"."
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-CREATE-SHORTCUT-TARGET-ONELAKE-PATH"
       }
     },
     {
@@ -1321,7 +1338,11 @@
           }
         ]
       },
-      "basis": "rule:identity-name-owner"
+      "basis": "rule:identity-name-owner",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-378-B-TARGET-ONELAKE-CONNECTIONID"
+      }
     },
     {
       "member": "body:target.amazonS3.location",
@@ -1332,6 +1353,10 @@
       "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly.",
       "form": {
         "evidence": "HTTP URL that points to the target bucket in S3."
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-378-B-TARGET-AMAZONS3-LOCATION"
       }
     },
     {
@@ -1340,7 +1365,11 @@
       "kind": "person",
       "existing": "external-storage-location",
       "basis": "ruling:M-EXISTING-EXTERNAL-STORAGE",
-      "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly."
+      "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-378-B-TARGET-AMAZONS3-SUBPATH"
+      }
     },
     {
       "member": "body:target.amazonS3.connectionId",
@@ -1371,7 +1400,11 @@
           }
         ]
       },
-      "basis": "rule:identity-name-owner"
+      "basis": "rule:identity-name-owner",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-378-B-TARGET-AMAZONS3-CONNECTIONID"
+      }
     },
     {
       "member": "body:target.adlsGen2.location",
@@ -1382,6 +1415,10 @@
       "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly.",
       "form": {
         "evidence": "The URI must be in the format https://[account-name].dfs.core.windows.net where [account-name] is the name of the target ADLS account."
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-378-B-TARGET-ADLSGEN2-LOCATION"
       }
     },
     {
@@ -1393,6 +1430,10 @@
       "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly.",
       "form": {
         "evidence": "Must be of the format [container]/[subfolder] where [container] is the name of the container that holds the files and folders; [subfolder] is the name of the subfolder within the container (optional)."
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-378-B-TARGET-ADLSGEN2-SUBPATH"
       }
     },
     {
@@ -1424,7 +1465,11 @@
           }
         ]
       },
-      "basis": "rule:identity-name-owner"
+      "basis": "rule:identity-name-owner",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-378-B-TARGET-ADLSGEN2-CONNECTIONID"
+      }
     },
     {
       "member": "body:target.googleCloudStorage.location",
@@ -1435,6 +1480,10 @@
       "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly.",
       "form": {
         "evidence": "HTTP URL that points to the target bucket in GCS."
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-378-B-TARGET-GOOGLECLOUDSTORAGE-LOCATION"
       }
     },
     {
@@ -1446,6 +1495,10 @@
       "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly.",
       "form": {
         "evidence": "For example: /folder"
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-378-B-TARGET-GOOGLECLOUDSTORAGE-SUBPATH"
       }
     },
     {
@@ -1477,7 +1530,11 @@
           }
         ]
       },
-      "basis": "rule:identity-name-owner"
+      "basis": "rule:identity-name-owner",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-378-B-TARGET-GOOGLECLOUDSTORAGE-CONNECTIONID"
+      }
     },
     {
       "member": "body:target.s3Compatible.location",
@@ -1488,6 +1545,10 @@
       "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly.",
       "form": {
         "evidence": "HTTP URL of the S3 compatible endpoint."
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-378-B-TARGET-S3COMPATIBLE-LOCATION"
       }
     },
     {
@@ -1499,6 +1560,10 @@
       "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly.",
       "form": {
         "evidence": "For example: /folder"
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-378-B-TARGET-S3COMPATIBLE-SUBPATH"
       }
     },
     {
@@ -1507,7 +1572,11 @@
       "kind": "person",
       "existing": "external-storage-location",
       "basis": "ruling:M-EXISTING-EXTERNAL-STORAGE",
-      "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly."
+      "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-378-B-TARGET-S3COMPATIBLE-BUCKET"
+      }
     },
     {
       "member": "body:target.s3Compatible.connectionId",
@@ -1538,7 +1607,11 @@
           }
         ]
       },
-      "basis": "rule:identity-name-owner"
+      "basis": "rule:identity-name-owner",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-378-B-TARGET-S3COMPATIBLE-CONNECTIONID"
+      }
     },
     {
       "member": "body:target.dataverse.environmentDomain",
@@ -1549,6 +1622,10 @@
       "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly.",
       "form": {
         "evidence": "URI that indicates the Dataverse target environment's domain name."
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-378-B-TARGET-DATAVERSE-ENVIRONMENTDOMAIN"
       }
     },
     {
@@ -1580,7 +1657,11 @@
           }
         ]
       },
-      "basis": "rule:identity-name-owner"
+      "basis": "rule:identity-name-owner",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-378-B-TARGET-DATAVERSE-CONNECTIONID"
+      }
     },
     {
       "member": "body:target.dataverse.deltaLakeFolder",
@@ -1588,7 +1669,11 @@
       "kind": "person",
       "existing": "external-storage-location",
       "basis": "ruling:M-EXISTING-EXTERNAL-STORAGE",
-      "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly."
+      "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-378-B-TARGET-DATAVERSE-DELTALAKEFOLDER"
+      }
     },
     {
       "member": "body:target.dataverse.tableName",
@@ -1596,7 +1681,11 @@
       "kind": "person",
       "existing": "external-storage-location",
       "basis": "ruling:M-EXISTING-EXTERNAL-STORAGE",
-      "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly."
+      "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-378-B-TARGET-DATAVERSE-TABLENAME"
+      }
     },
     {
       "member": "body:target.azureBlobStorage.location",
@@ -1607,6 +1696,10 @@
       "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly.",
       "form": {
         "evidence": "The URI must be in the format `https://[account-name].blob.core.windows.net` where `[account-name]` is the name of the target Azure Blob Storage account."
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-378-B-TARGET-AZUREBLOBSTORAGE-LOCATION"
       }
     },
     {
@@ -1618,6 +1711,10 @@
       "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly.",
       "form": {
         "evidence": "Must be of the format [container]/[subfolder]. [Container] is the name of the container that holds the files and folders. [Subfolder] is the name of the subfolder within the container and is optional."
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-378-B-TARGET-AZUREBLOBSTORAGE-SUBPATH"
       }
     },
     {
@@ -1649,7 +1746,11 @@
           }
         ]
       },
-      "basis": "rule:identity-name-owner"
+      "basis": "rule:identity-name-owner",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-378-B-TARGET-AZUREBLOBSTORAGE-CONNECTIONID"
+      }
     },
     {
       "member": "body:target.oneDriveSharePoint.location",
@@ -1660,6 +1761,10 @@
       "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly.",
       "form": {
         "evidence": "The URI must be in the format `https://microsoft.sharepoint.com` which is the path of the target OneDrive SharePoint account."
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-378-B-TARGET-ONEDRIVESHAREPOINT-LOCATION"
       }
     },
     {
@@ -1671,6 +1776,10 @@
       "reason": "The value names an existing location in an external store (S3, ADLS, Google Cloud Storage, Dataverse, Azure Blob, OneDrive/SharePoint). No corpus operation lists external stores; the person states it exactly.",
       "form": {
         "evidence": "Must be of the format [container]/[subfolder]. [Container] is the name of the container that holds the files and folders. [Subfolder] is the name of the subfolder within the container and is optional."
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-378-B-TARGET-ONEDRIVESHAREPOINT-SUBPATH"
       }
     },
     {
@@ -1702,7 +1811,11 @@
           }
         ]
       },
-      "basis": "rule:identity-name-owner"
+      "basis": "rule:identity-name-owner",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-378-B-TARGET-ONEDRIVESHAREPOINT-CONNECTIONID"
+      }
     },
     {
       "member": "body:target.oneDriveSharePoint.updateFabricItemSensitivity",
@@ -1714,7 +1827,12 @@
           true
         ]
       },
-      "basis": "rule:boolean"
+      "basis": "rule:boolean",
+      "if_omitted": {
+        "value": false,
+        "basis": "rule:source-default",
+        "evidence": "\"default\": false"
+      }
     }
   ]
 }

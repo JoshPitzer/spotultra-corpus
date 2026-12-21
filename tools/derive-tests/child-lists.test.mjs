@@ -75,6 +75,7 @@ function withKinds(parts) {
   const typed = { name: "type", type: "string", enum_ref: 1 };
   parts.contracts[1].response.variants[0].members[0].items.members.push(typed);
   parts.contracts[1].query_parameters = { members: [{ name: "type", type: "string", enum_ref: 1, required: false }] };
+  parts.spec.paths["/v1/workspaces/{workspaceId}/widgets"].get.parameters.push({ in: "query", name: "type", type: "string" });
   const workspace = { members: [required("workspaceId")] };
   const records = (members) => ({ variants: [{ status: 200, members: [{ name: "value", type: "array", items: { type: "object", members } }] }] });
   const one = (name) => ({ members: [required("workspaceId"), required(name)] });

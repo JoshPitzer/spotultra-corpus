@@ -668,6 +668,14 @@
       "name": "response:value[].name",
       "match_on": [
         "response:value[].name"
+      ],
+      "restates": [
+        {
+          "member": "response:value[].groupId",
+          "input": "path_parameters:groupId",
+          "basis": "ruling:RI-SCORECARD-WORKSPACE",
+          "reason": "scorecards-goals/actions/scorecards.json says the operation 'Returns a list of scorecards from a workspace.' on /groups/{groupId}/scorecards. A record's groupId is 'The ID of the workspace', the scorecard's own workspace, and the input (GroupIdParameter) is 'The unique identifier of the workspace'. Every scorecard listed is in that workspace, so its groupId is the input's value."
+        }
       ]
     }
   ],
@@ -707,7 +715,11 @@
       "required": false,
       "kind": "option",
       "basis": "ruling:N-Q-OPTIONS",
-      "reason": "Expansion, filtering, selection, ordering, result limits, definition format and included extras shape what this call returns; the caller chooses them from the goal. No operation supplies them."
+      "reason": "Expansion, filtering, selection, ordering, result limits, definition format and included extras shape what this call returns; the caller chooses them from the goal. No operation supplies them.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-216-Q-TOP"
+      }
     }
   ]
 }

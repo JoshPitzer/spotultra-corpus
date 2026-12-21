@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { codes, fixture } from "./support/fixture.mjs";
+import { codes, fixture, undocumented } from "./support/fixture.mjs";
 
 const PROSE = { id: "ST-TEST-PROSE", pattern: "[Dd]escription$", reason: "The fixture treats a description as prose a person writes, not a value a person states." };
 const NOTES = { id: "CR-TEST-NOTES", member: "notes", exclude: true, reason: "The fixture treats notes as free text a person writes, not a value a person states." };
@@ -63,6 +63,10 @@ test("offers dates and numbers as ordered conditions that are never filters", (t
         { name: "runs", type: "array", items: { type: "object", members: [{ name: "endedAt", type: "string", format: "date-time" }, { name: "rows", type: "integer" }] } },
       );
       list.query_parameters = { members: [{ name: "count", type: "integer", required: false }, { name: "createdAt", type: "string", required: false }] };
+      parts.spec.paths["/v1/workspaces/{workspaceId}/widgets"].get.parameters.push(
+        { in: "query", name: "count", required: false, type: "integer" },
+        { in: "query", name: "createdAt", required: false, type: "string" },
+      );
     },
   });
   t.after(corpus.remove);
@@ -113,6 +117,7 @@ test("never attaches a list filter to a text condition, so a filter ruling that 
   const corpus = fixture({
     change: (parts) => {
       parts.contracts[1].query_parameters = { members: [{ name: "name", type: "string", required: false }] };
+      parts.spec.paths["/v1/workspaces/{workspaceId}/widgets"].get.parameters.push({ in: "query", name: "name", required: false, type: "string" });
       parts.rulings.list_conditions.push(filter);
     },
   });
@@ -141,8 +146,9 @@ test("offers no condition on a member the list returns only when an optional que
       list.query_parameters = { members: [{ name: "$expand", type: "string", required: false }, { name: "include", type: "string", required: false, enum_ref: 1 }] };
       parts.spec.paths["/v1/workspaces/{workspaceId}/widgets"].get.parameters.push(
         { in: "query", name: "$expand", required: false, type: "string", description: "Expands related data inline. Supports `details`." },
-        { in: "query", name: "include", required: false, type: "string", description: "Properties to include." },
+        { in: "query", name: "include", required: false, type: "string" },
       );
+      parts.rulings.omissions.push(undocumented("OM-TEST-EXPAND", "fabric/1", "query_parameters:$expand", { description: "Expands related data inline. Supports `details`." }));
     },
   });
   t.after(corpus.remove);

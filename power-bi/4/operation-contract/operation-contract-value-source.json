@@ -42,6 +42,10 @@
         "max_items": 50,
         "max_items_basis": "ruling:EL-GENERATE-TOKEN-DATASETS",
         "max_items_evidence": "Maximum of 50 reports, 50 datasets, and 50 target workspaces per request."
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-4-B-DATASETS-ID"
       }
     },
     {
@@ -51,7 +55,11 @@
       "source": {
         "enum_ref": 208
       },
-      "basis": "rule:enum-ref"
+      "basis": "rule:enum-ref",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-4-B-DATASETS-XMLAPERMISSIONS"
+      }
     },
     {
       "member": "body:reports[].allowEdit",
@@ -63,7 +71,11 @@
           true
         ]
       },
-      "basis": "rule:boolean"
+      "basis": "rule:boolean",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-4-B-REPORTS-ALLOWEDIT"
+      }
     },
     {
       "member": "body:reports[].id",
@@ -94,6 +106,10 @@
         "max_items": 50,
         "max_items_basis": "ruling:EL-GENERATE-TOKEN-REPORTS",
         "max_items_evidence": "Maximum of 50 reports, 50 datasets, and 50 target workspaces per request."
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-4-B-REPORTS-ID"
       }
     },
     {
@@ -132,49 +148,82 @@
         "max_items": 50,
         "max_items_basis": "ruling:EL-GENERATE-TOKEN-WORKSPACES",
         "max_items_evidence": "Maximum of 50 reports, 50 datasets, and 50 target workspaces per request."
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-4-B-TARGETWORKSPACES-ID"
       }
     },
     {
       "member": "body:identities[].username",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-4-B-IDENTITIES-USERNAME"
+      }
     },
     {
       "member": "body:identities[].auditableContext",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "effect": "The EffectiveIdentity context is omitted from the GenerateToken audit record.",
+        "basis": "ruling:OM-AUDITABLE-CONTEXT-IDENTITIES",
+        "evidence": "If this parameter is provided and isn't empty, it will enable auditing of the EffectiveIdentity and its value will be set to the username in the audit record. Otherwise, the EffectiveIdentity context will be omitted from the GenerateToken audit record."
+      }
     },
     {
       "member": "body:identities[].datasets",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-4-B-IDENTITIES-DATASETS"
+      }
     },
     {
       "member": "body:identities[].roles",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-4-B-IDENTITIES-ROLES"
+      }
     },
     {
       "member": "body:identities[].customData",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-4-B-IDENTITIES-CUSTOMDATA"
+      }
     },
     {
       "member": "body:identities[].identityBlob.value",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-4-B-IDENTITIES-IDENTITYBLOB-VALUE"
+      }
     },
     {
       "member": "body:identities[].reports",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-4-B-IDENTITIES-REPORTS"
+      }
     },
     {
       "member": "body:lifetimeInMinutes",
@@ -183,19 +232,31 @@
       "basis": "rule:free-value",
       "form": {
         "evidence": "The maximum lifetime of the token in minutes, starting from the time it was generated."
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-EMBED-TOKEN-LIFETIME"
       }
     },
     {
       "member": "body:datasourceIdentities[].identityBlob",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-4-B-DATASOURCEIDENTITIES-IDENTITYBLOB"
+      }
     },
     {
       "member": "body:datasourceIdentities[].datasources[].datasourceType",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-4-B-DATASOURCEIDENTITIES-DATASOURCES-DATASOURCETYPE"
+      }
     },
     {
       "member": "body:datasourceIdentities[].datasources[].connectionDetails.server",
@@ -203,7 +264,11 @@
       "kind": "person",
       "existing": "dataset-data-source",
       "basis": "ruling:M-EXISTING-DATASET-DATASOURCE",
-      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly."
+      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-4-B-DATASOURCEIDENTITIES-DATASOURCES-CONNECTIONDETAILS-SERVER"
+      }
     },
     {
       "member": "body:datasourceIdentities[].datasources[].connectionDetails.database",
@@ -211,7 +276,11 @@
       "kind": "person",
       "existing": "dataset-data-source",
       "basis": "ruling:M-EXISTING-DATASET-DATASOURCE",
-      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly."
+      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-DATASOURCE-CONNECTION-DETAILS-DATABASE"
+      }
     },
     {
       "member": "body:datasourceIdentities[].datasources[].connectionDetails.url",
@@ -222,6 +291,10 @@
       "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly.",
       "form": {
         "evidence": "The connection URL"
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-4-B-DATASOURCEIDENTITIES-DATASOURCES-CONNECTIONDETAILS-URL"
       }
     },
     {
@@ -230,7 +303,11 @@
       "kind": "person",
       "existing": "dataset-data-source",
       "basis": "ruling:M-EXISTING-DATASET-DATASOURCE",
-      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly."
+      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-4-B-DATASOURCEIDENTITIES-DATASOURCES-CONNECTIONDETAILS-PATH"
+      }
     },
     {
       "member": "body:datasourceIdentities[].datasources[].connectionDetails.kind",
@@ -238,7 +315,11 @@
       "kind": "person",
       "existing": "dataset-data-source",
       "basis": "ruling:M-EXISTING-DATASET-DATASOURCE",
-      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly."
+      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-4-B-DATASOURCEIDENTITIES-DATASOURCES-CONNECTIONDETAILS-KIND"
+      }
     },
     {
       "member": "body:datasourceIdentities[].datasources[].connectionDetails.account",
@@ -246,7 +327,11 @@
       "kind": "person",
       "existing": "dataset-data-source",
       "basis": "ruling:M-EXISTING-DATASET-DATASOURCE",
-      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly."
+      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-4-B-DATASOURCEIDENTITIES-DATASOURCES-CONNECTIONDETAILS-ACCOUNT"
+      }
     },
     {
       "member": "body:datasourceIdentities[].datasources[].connectionDetails.domain",
@@ -254,7 +339,11 @@
       "kind": "person",
       "existing": "dataset-data-source",
       "basis": "ruling:M-EXISTING-DATASET-DATASOURCE",
-      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly."
+      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-4-B-DATASOURCEIDENTITIES-DATASOURCES-CONNECTIONDETAILS-DOMAIN"
+      }
     },
     {
       "member": "body:datasourceIdentities[].datasources[].connectionDetails.emailAddress",
@@ -262,7 +351,11 @@
       "kind": "person",
       "existing": "dataset-data-source",
       "basis": "ruling:M-EXISTING-DATASET-DATASOURCE",
-      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly."
+      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-4-B-DATASOURCEIDENTITIES-DATASOURCES-CONNECTIONDETAILS-EMAILADDR"
+      }
     },
     {
       "member": "body:datasourceIdentities[].datasources[].connectionDetails.loginServer",
@@ -270,7 +363,11 @@
       "kind": "person",
       "existing": "dataset-data-source",
       "basis": "ruling:M-EXISTING-DATASET-DATASOURCE",
-      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly."
+      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-4-B-DATASOURCEIDENTITIES-DATASOURCES-CONNECTIONDETAILS-LOGINSERV"
+      }
     },
     {
       "member": "body:datasourceIdentities[].datasources[].connectionDetails.classInfo",
@@ -278,7 +375,11 @@
       "kind": "person",
       "existing": "dataset-data-source",
       "basis": "ruling:M-EXISTING-DATASET-DATASOURCE",
-      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly."
+      "reason": "The value restates an existing data source of the dataset by its type and connection details. The dataset data sources list returns them, but the selector is several members of one record rather than one identity, so the person states it exactly.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-4-B-DATASOURCEIDENTITIES-DATASOURCES-CONNECTIONDETAILS-CLASSINFO"
+      }
     }
   ]
 }

@@ -506,7 +506,12 @@
       "source": {
         "enum_ref": 321
       },
-      "basis": "rule:enum-ref"
+      "basis": "rule:enum-ref",
+      "if_omitted": {
+        "value": "posix",
+        "basis": "ruling:OM-ONELAKE-RENAME-MODE",
+        "evidence": "the default value will be \"posix\"."
+      }
     },
     {
       "member": "query_parameters:continuation",
@@ -542,35 +547,55 @@
       "required": false,
       "kind": "person",
       "basis": "ruling:N-H-FILE-PROPERTIES",
-      "reason": "Properties, metadata, tags, permissions, expiry and customer-provided keys of a file are values the person decides for that file."
+      "reason": "Properties, metadata, tags, permissions, expiry and customer-provided keys of a file are values the person decides for that file.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-ONELAKE-61-H-X-MS-CACHE-CONTROL"
+      }
     },
     {
       "member": "header_parameters:x-ms-content-encoding",
       "required": false,
       "kind": "person",
       "basis": "ruling:N-H-FILE-PROPERTIES",
-      "reason": "Properties, metadata, tags, permissions, expiry and customer-provided keys of a file are values the person decides for that file."
+      "reason": "Properties, metadata, tags, permissions, expiry and customer-provided keys of a file are values the person decides for that file.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-ONELAKE-61-H-X-MS-CONTENT-ENCODING"
+      }
     },
     {
       "member": "header_parameters:x-ms-content-language",
       "required": false,
       "kind": "person",
       "basis": "ruling:N-H-FILE-PROPERTIES",
-      "reason": "Properties, metadata, tags, permissions, expiry and customer-provided keys of a file are values the person decides for that file."
+      "reason": "Properties, metadata, tags, permissions, expiry and customer-provided keys of a file are values the person decides for that file.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-ONELAKE-61-H-X-MS-CONTENT-LANGUAGE"
+      }
     },
     {
       "member": "header_parameters:x-ms-content-disposition",
       "required": false,
       "kind": "person",
       "basis": "ruling:N-H-FILE-PROPERTIES",
-      "reason": "Properties, metadata, tags, permissions, expiry and customer-provided keys of a file are values the person decides for that file."
+      "reason": "Properties, metadata, tags, permissions, expiry and customer-provided keys of a file are values the person decides for that file.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-ONELAKE-61-H-X-MS-CONTENT-DISPOSITION"
+      }
     },
     {
       "member": "header_parameters:x-ms-content-type",
       "required": false,
       "kind": "person",
       "basis": "ruling:N-H-FILE-PROPERTIES",
-      "reason": "Properties, metadata, tags, permissions, expiry and customer-provided keys of a file are values the person decides for that file."
+      "reason": "Properties, metadata, tags, permissions, expiry and customer-provided keys of a file are values the person decides for that file.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-ONELAKE-61-H-X-MS-CONTENT-TYPE"
+      }
     },
     {
       "member": "header_parameters:x-ms-rename-source",
@@ -581,6 +606,10 @@
       "reason": "The value names an existing OneLake file or directory (as a URL or path). No corpus operation lists OneLake paths, so no list can confirm it; the person states it exactly, and it is never composed or guessed.",
       "form": {
         "evidence": "The value must have the following format: \"/{filesystem}/{path}\"."
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-ONELAKE-RENAME-SOURCE"
       }
     },
     {
@@ -611,6 +640,11 @@
       "reason": "Properties, metadata, tags, permissions, expiry and customer-provided keys of a file are values the person decides for that file.",
       "form": {
         "evidence": "User-defined properties to be stored with the filesystem, in the format of a comma-separated list of name and value pairs \"n1=v1, n2=v2, ...\", where each value is a base64 encoded string."
+      },
+      "if_omitted": {
+        "effect": "All properties are removed.",
+        "basis": "ruling:OM-X-MS-PROPERTIES",
+        "evidence": "All properties are removed if the header is omitted."
       }
     },
     {
@@ -621,6 +655,11 @@
       "reason": "Properties, metadata, tags, permissions, expiry and customer-provided keys of a file are values the person decides for that file.",
       "form": {
         "evidence": "For example, if p is 0777 and u is 0057, then the resulting permission is 0720."
+      },
+      "if_omitted": {
+        "value": "0027",
+        "basis": "ruling:OM-ONELAKE-UMASK",
+        "evidence": "The default umask is 0027."
       }
     },
     {
@@ -711,35 +750,55 @@
         "evidence": "Proposed lease ID, in a GUID string format (the Path lease and create spec copies); the proposed lease ID for the lease (the Blob lease spec copies)."
       },
       "basis": "ruling:N-H-PROPOSED-LEASE-ID",
-      "reason": "A proposed lease id is a new value the caller chooses and sends, not one an earlier call returns: no operation's answer carries x-ms-proposed-lease-id. The lease calls state it as the caller's proposal: the Blob lease spec copies (onelake/27 Blob_AcquireLease, onelake/29 Blob_ChangeLease) describe it as the proposed lease ID for the lease, and the Path lease and create spec copies (onelake/52-57, 60, 61) as a proposed lease ID in a GUID string format. The service then returns the lease's id in x-ms-lease-id, which later calls take (N-H-LEASE-ID)."
+      "reason": "A proposed lease id is a new value the caller chooses and sends, not one an earlier call returns: no operation's answer carries x-ms-proposed-lease-id. The lease calls state it as the caller's proposal: the Blob lease spec copies (onelake/27 Blob_AcquireLease, onelake/29 Blob_ChangeLease) describe it as the proposed lease ID for the lease, and the Path lease and create spec copies (onelake/52-57, 60, 61) as a proposed lease ID in a GUID string format. The service then returns the lease's id in x-ms-lease-id, which later calls take (N-H-LEASE-ID).",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-ONELAKE-61-H-X-MS-PROPOSED-LEASE-ID"
+      }
     },
     {
       "member": "header_parameters:x-ms-lease-duration",
       "required": false,
       "kind": "option",
       "basis": "ruling:N-H-LEASE-TIMING",
-      "reason": "How long a lease lasts or how long a break waits is the caller's choice for this call."
+      "reason": "How long a lease lasts or how long a break waits is the caller's choice for this call.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-ONELAKE-61-H-X-MS-LEASE-DURATION"
+      }
     },
     {
       "member": "header_parameters:x-ms-expiry-option",
       "required": false,
       "kind": "option",
       "basis": "ruling:N-H-CHOICES",
-      "reason": "Storage tier, rehydrate priority, expiry mode, request intent and accepted media type are request-shaping choices of the caller; the contract does not enumerate them."
+      "reason": "Storage tier, rehydrate priority, expiry mode, request intent and accepted media type are request-shaping choices of the caller; the contract does not enumerate them.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-ONELAKE-61-H-X-MS-EXPIRY-OPTION"
+      }
     },
     {
       "member": "header_parameters:x-ms-expiry-time",
       "required": false,
       "kind": "person",
       "basis": "ruling:N-H-FILE-PROPERTIES",
-      "reason": "Properties, metadata, tags, permissions, expiry and customer-provided keys of a file are values the person decides for that file."
+      "reason": "Properties, metadata, tags, permissions, expiry and customer-provided keys of a file are values the person decides for that file.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-ONELAKE-61-H-X-MS-EXPIRY-TIME"
+      }
     },
     {
       "member": "header_parameters:x-ms-encryption-context",
       "required": false,
       "kind": "person",
       "basis": "ruling:N-H-FILE-PROPERTIES",
-      "reason": "Properties, metadata, tags, permissions, expiry and customer-provided keys of a file are values the person decides for that file."
+      "reason": "Properties, metadata, tags, permissions, expiry and customer-provided keys of a file are values the person decides for that file.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-ONELAKE-61-H-X-MS-ENCRYPTION-CONTEXT"
+      }
     }
   ]
 }

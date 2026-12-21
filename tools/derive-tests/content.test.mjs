@@ -9,6 +9,10 @@ const annotate = (id) => ({ "x-spotultra-spotultra-id": id, "x-spotultra-plane":
 const parts = (extra = {}) => ({ type: "object", members: [text("path", extra), text("payload", extra), { name: "payloadType", type: "string", enum_ref: 1, ...extra }] });
 const definition = (extra = {}) => [text("definition.format"), { name: "definition.parts", type: "array", items: parts(extra) }];
 const base = "/v1/workspaces/{workspaceId}";
+const described = (type) => ({ type });
+const partsSchema = { type: "array", items: { type: "object", properties: { path: described("string"), payload: described("string"), payloadType: described("string") } } };
+const bodyOf = (properties) => [{ in: "body", name: "body", required: true, schema: { type: "object", properties } }];
+const definitionSchema = (properties = { format: described("string"), parts: partsSchema }) => ({ type: "object", properties });
 
 function operation(id, name, method, path, extra) {
   const names = [...path.matchAll(/\{([^}]+)\}/g)].map((match) => match[1]);
@@ -19,21 +23,22 @@ const returns = (members) => ({ response: { variants: [{ status: 200, members }]
 const takes = (members) => ({ body: { required: true, root: { type: "object" }, members }, response: { variants: [{ status: 200, members: [text("id")] }] } });
 
 function withContent(fixtureParts) {
-  const add = (contract, verb) => {
+  const add = (contract, verb, parameters = []) => {
     fixtureParts.contracts[contract.spotultra_id] = contract;
-    fixtureParts.spec.paths[`${contract.path}?${contract.spotultra_id}`] = { [verb]: { ...annotate(contract.spotultra_id), parameters: [] } };
+    fixtureParts.spec.paths[`${contract.path}?${contract.spotultra_id}`] = { [verb]: { ...annotate(contract.spotultra_id), parameters } };
   };
   fixtureParts.contracts[4].body.members.push(...definition({ required: true }));
+  fixtureParts.spec.definitions.CreateWidgetRequest.properties.definition = definitionSchema();
   add(operation("10", "Get Widget Definition", "POST", `${base}/widgets/{widgetId}/getDefinition`, { effect: "read", ...returns(definition()) }), "post");
-  add(operation("11", "Update Widget Definition", "POST", `${base}/widgets/{widgetId}/updateDefinition`, takes(definition({ required: true }))), "post");
+  add(operation("11", "Update Widget Definition", "POST", `${base}/widgets/{widgetId}/updateDefinition`, takes(definition({ required: true }))), "post", bodyOf({ definition: definitionSchema() }));
   add(operation("12", "Get Gadget Definition", "POST", `${base}/gadgets/{gadgetId}/getDefinition`, { effect: "read", ...returns(definition()) }), "post");
-  add(operation("13", "Create Gadget", "POST", `${base}/gadgets`, takes([text("displayName", { required: true }), ...definition({ required: true })])), "post");
+  add(operation("13", "Create Gadget", "POST", `${base}/gadgets`, takes([text("displayName", { required: true }), ...definition({ required: true })])), "post", bodyOf({ definition: definitionSchema() }));
   add(operation("14", "List Gadgets", "GET", `${base}/gadgets`, returns([{ name: "value", type: "array", items: { type: "object", members: [text("id"), text("displayName")] } }])), "get");
   add(operation("15", "Export Widget Definitions", "POST", `${base}/widgets/bulkExportDefinitions`, { effect: "read", ...returns([{ name: "definitionParts", type: "array", items: parts() }]) }), "post");
   add(operation("16", "Import Widget Definitions", "POST", `${base}/widgets/bulkImportDefinitions`, takes([{ name: "definitionParts", type: "array", required: true, items: parts({ required: true }) }])), "post");
   add(operation("17", "Get Widget Outline", "GET", `${base}/widgets/{widgetId}/outline`, returns([text("definition.format")])), "get");
   add(operation("18", "Rewrite Widget Definition", "POST", `${base}/widgets/{widgetId}/rewriteDefinition`, returns(definition())), "post");
-  add(operation("19", "Set Widget Mode", "POST", `${base}/widgets/{widgetId}/setMode`, takes([{ name: "definition.format", type: "string", enum_ref: 1 }, { name: "definition.mode", type: "string", enum_ref: 1 }])), "post");
+  add(operation("19", "Set Widget Mode", "POST", `${base}/widgets/{widgetId}/setMode`, takes([{ name: "definition.format", type: "string", enum_ref: 1 }, { name: "definition.mode", type: "string", enum_ref: 1 }])), "post", bodyOf({ definition: definitionSchema({ format: described("string"), mode: described("string") }) }));
 }
 
 const content = (corpus, id) => JSON.parse(readFileSync(corpus.derived(id), "utf8")).content;

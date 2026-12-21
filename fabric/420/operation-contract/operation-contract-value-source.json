@@ -148,13 +148,22 @@
         ]
       },
       "basis": "ruling:M-LAKEHOUSE-MAINTENANCE-SCHEMA",
-      "reason": "Fabric has no lakehouse schema list; the OneLake table endpoint's schemas list for the same workspace and lakehouse returns each schema's name."
+      "reason": "Fabric has no lakehouse schema list; the OneLake table endpoint's schemas list for the same workspace and lakehouse returns each schema's name.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-420-B-EXECUTIONDATA-SCHEMANAME"
+      }
     },
     {
       "member": "body:executionData.optimizeSettings.zOrderBy",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "effect": "Z-Ordering isn't applied.",
+        "basis": "ruling:OM-TABLE-MAINTENANCE-Z-ORDER-BY",
+        "evidence": "If not provided, Z-Ordering isn't applied."
+      }
     },
     {
       "member": "body:executionData.optimizeSettings.vOrder",
@@ -166,7 +175,11 @@
           true
         ]
       },
-      "basis": "rule:boolean"
+      "basis": "rule:boolean",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-420-B-EXECUTIONDATA-OPTIMIZESETTINGS-VORDER"
+      }
     },
     {
       "member": "body:executionData.vacuumSettings.retentionPeriod",
@@ -176,6 +189,10 @@
       "form": {
         "evidence": "This value should follow the pattern of `d:hh:mm:ss` where d is the number of days, hh is the number of hours between 00 and 23, mm is the number of minutes between 00 and 59, and ss is the number of seconds between 00 and 59.",
         "named": "time-of-day-hh:mm"
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-VACUUM-RETENTION-PERIOD"
       }
     },
     {
@@ -188,7 +205,11 @@
           true
         ]
       },
-      "basis": "rule:boolean"
+      "basis": "rule:boolean",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-420-B-EXECUTIONDATA-PURGEDELETIONVECTORS"
+      }
     }
   ]
 }

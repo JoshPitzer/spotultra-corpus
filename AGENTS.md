@@ -20,6 +20,11 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) for how to add, change, deprecate, or re
 - When you brief another session or subagent for research, do not ask it to run tests or checks.
 - If research turns into a prototype, run only the checks for the tools or files that changed. Run the full [corpus checks](CONTRIBUTING.md#checks) only before committing a change meant for `main`, or when the user asks.
 
+## Backward compatibility
+
+- SpotUltra MCP is in major version 0. Until it reaches major version 1, do not engineer backward compatibility: no optional fallback, tolerance for an older shape, deprecation period or migration path, in the corpus content, its formats, its tools or its checks.
+- The corpus and the MCP ship together. A change that needs both lands in both repositories, and neither is designed to work with an older copy of the other.
+
 ## Merging into main
 
 - Never merge, rebase, cherry-pick, push or fast-forward anything into `main`, locally or on the remote, unless the user has explicitly approved that merge in this conversation. This includes merging a pull request.

@@ -94,6 +94,20 @@
       "name": "response:notes[].body",
       "match_on": [
         "response:notes[].body"
+      ],
+      "restates": [
+        {
+          "member": "response:notes[].goalId",
+          "input": "path_parameters:goalId",
+          "basis": "ruling:RI-GOAL-NOTE-GOAL",
+          "reason": "scorecards-goals/actions/goal-values.json says the operation 'Reads a goal value check-in by a UTC date timestamp.' on goals({goalId})/goalValues({timestamp}), with $expand fixed to notes. Each note is 'A Power BI goal value check-in note' whose valueTimestamp is 'The UTC timestamp of the goal value check-in that this note belongs to.' The notes belong to the check-in read, a check-in of the goal named by goalId, so a note's goalId ('The goal ID') is that goal."
+        },
+        {
+          "member": "response:notes[].scorecardId",
+          "input": "path_parameters:scorecardId",
+          "basis": "ruling:RI-GOAL-NOTE-SCORECARD",
+          "reason": "scorecards-goals/actions/goal-values.json says the operation 'Reads a goal value check-in by a UTC date timestamp.' on scorecards({scorecardId})/goals({goalId})/goalValues({timestamp}), with $expand fixed to notes. Each note is 'A Power BI goal value check-in note' that belongs to the check-in read ('the goal value check-in that this note belongs to'), a check-in of a goal of the scorecard named by scorecardId, so a note's scorecardId ('The scorecard ID') is that scorecard."
+        }
       ]
     }
   ],
@@ -272,7 +286,11 @@
       "source": {
         "fixed_value": "notes"
       },
-      "basis": "rule:fixed-value"
+      "basis": "rule:fixed-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-235-Q-EXPAND"
+      }
     }
   ]
 }

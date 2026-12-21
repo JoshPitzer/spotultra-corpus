@@ -8,6 +8,7 @@ import { fixture } from "./support/fixture.mjs";
 function withHeaderContinuation(parts, query = "continuation") {
   const list = parts.contracts[1];
   list.query_parameters = { members: [{ name: query, type: "string", required: false }] };
+  parts.spec.paths["/v1/workspaces/{workspaceId}/widgets"].get.parameters.push({ in: "query", name: query, required: false, type: "string" });
   delete list.response.variants[0].pagination;
   list.response.variants[0].headers = { members: [{ name: "x-ms-continuation", type: "string", always_present: false }] };
 }

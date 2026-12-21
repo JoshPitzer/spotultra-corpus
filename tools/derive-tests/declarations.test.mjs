@@ -9,10 +9,14 @@ const annotate = (id) => ({ "x-spotultra-spotultra-id": id, "x-spotultra-plane":
 const widget = "/v1/workspaces/{workspaceId}/widgets/{widgetId}";
 const derived = (corpus, id) => JSON.parse(readFileSync(corpus.derived(id), "utf8"));
 
-function add(parts, contract, verb) {
+function add(parts, contract, verb, parameters = []) {
   parts.contracts[contract.spotultra_id] = contract;
-  parts.spec.paths[`${contract.path}?${contract.spotultra_id}`] = { [verb]: { ...annotate(contract.spotultra_id), parameters: [] } };
+  parts.spec.paths[`${contract.path}?${contract.spotultra_id}`] = { [verb]: { ...annotate(contract.spotultra_id), parameters } };
 }
+
+const described = (type = "string") => ({ type });
+const bodyOf = (properties) => [{ in: "body", name: "body", required: true, schema: { type: "object", properties } }];
+const partsOf = (properties) => ({ type: "array", items: { type: "object", properties } });
 
 function operation(id, name, method, path, extra = {}) {
   const names = [...path.matchAll(/\{([^}]+)\}/g)].map((match) => match[1]);
@@ -141,8 +145,8 @@ const part = { type: "object", members: [text("path"), text("payload")] };
 const definition = [text("definition.format"), { name: "definition.parts", type: "array", items: part }];
 
 function withDefinitions(parts, { option = "format" } = {}) {
-  add(parts, operation("10", "Get Widget Definition", "POST", `${widget}/getDefinition`, { effect: "read", query_parameters: { members: [text(option, { required: false })] }, response: { variants: [{ status: 200, members: definition }] } }), "post");
-  add(parts, operation("11", "Update Widget Definition", "POST", `${widget}/updateDefinition`, { body: { required: true, root: { type: "object" }, members: definition.map((member) => ({ ...member, required: true })) }, response: { variants: [{ status: 200, members: [text("id")] }] } }), "post");
+  add(parts, operation("10", "Get Widget Definition", "POST", `${widget}/getDefinition`, { effect: "read", query_parameters: { members: [text(option, { required: false })] }, response: { variants: [{ status: 200, members: definition }] } }), "post", [{ in: "query", name: option, required: false, type: "string" }]);
+  add(parts, operation("11", "Update Widget Definition", "POST", `${widget}/updateDefinition`, { body: { required: true, root: { type: "object" }, members: definition.map((member) => ({ ...member, required: true })) }, response: { variants: [{ status: 200, members: [text("id")] }] } }), "post", bodyOf({ definition: { type: "object", properties: { format: described(), parts: partsOf({ path: described(), payload: described() }) } } }));
 }
 
 test("carries the read's own format option into the member of the copied content that the read may not return", (t) => {
@@ -159,7 +163,11 @@ test("carries the read's own format option into the member of the copied content
 
 function withEncodedParts(parts) {
   const encodedPart = { type: "object", members: [text("path"), text("payload"), { name: "payloadType", type: "string", enum_ref: 2 }, text("note"), { name: "noteType", type: "string", enum_ref: 1 }] };
-  add(parts, operation("12", "Create Widget From Parts", "POST", `${widget}/fromParts`, { body: { required: true, root: { type: "object" }, members: [{ name: "definition.parts", type: "array", required: true, items: encodedPart }, text("cover", { required: false }), { name: "coverType", type: "string", enum_ref: 2, required: false }] }, response: { variants: [{ status: 200, members: [text("id")] }] } }), "post");
+  add(parts, operation("12", "Create Widget From Parts", "POST", `${widget}/fromParts`, { body: { required: true, root: { type: "object" }, members: [{ name: "definition.parts", type: "array", required: true, items: encodedPart }, text("cover", { required: false }), { name: "coverType", type: "string", enum_ref: 2, required: false }] }, response: { variants: [{ status: 200, members: [text("id")] }] } }), "post", bodyOf({
+    definition: { type: "object", properties: { parts: partsOf({ path: described(), payload: described(), payloadType: described(), note: described(), noteType: described() }) } },
+    cover: described(),
+    coverType: described(),
+  }));
 }
 
 test("says a text input is base64 when its sibling of the same name with Type says so, at any depth, and says nothing where the sibling names no encoding", (t) => {

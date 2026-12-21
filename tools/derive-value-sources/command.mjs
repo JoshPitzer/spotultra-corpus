@@ -6,6 +6,7 @@ import { loadCorpus } from "./corpus.mjs";
 import { derive } from "./derive.mjs";
 import { serialize, verifyOutputPath, writeAll } from "./files.mjs";
 import { loadManifest } from "./manifest.mjs";
+import { reviewDigests } from "./omissions.mjs";
 import { RULES } from "./rules.mjs";
 import { loadRulings } from "./rulings.mjs";
 import { CONFIG, MANIFEST_FILE, publishedRulesName } from "./settings.mjs";
@@ -25,6 +26,10 @@ export function main() {
 
   if (args.mode === CONFIG.cli.modes.report) {
     process.stdout.write(serialize({ ...summarize(documents, rulings), failures: failures.length, failure_sample: failures.slice(0, CONFIG.failure_samples.report) }));
+    return;
+  }
+  if (args.mode === CONFIG.cli.modes.digests) {
+    process.stdout.write(serialize(reviewDigests(rulings)));
     return;
   }
   if (args.mode === CONFIG.cli.modes.dump) {

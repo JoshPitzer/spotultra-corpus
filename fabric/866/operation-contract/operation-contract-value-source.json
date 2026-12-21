@@ -344,6 +344,14 @@
       "name": "response:value[].displayName",
       "match_on": [
         "response:value[].displayName"
+      ],
+      "restates": [
+        {
+          "member": "response:value[].workspaceId",
+          "input": "path_parameters:workspaceId",
+          "basis": "ruling:RI-PLAYBOOK-WORKSPACE",
+          "reason": "playbooks/actions/playbook.json says the operation 'Lists Playbooks in the specified workspace.' Each record ('A Playbook object.', playbook.Playbook) is allOf common.Item, whose workspaceId is 'The workspace ID.', the item's own workspace, as on the other workspace item lists. The input is described as 'The workspace identifier.', the same workspace in other words, which is the only reason the rule leaves it out."
+        }
       ]
     }
   ],
@@ -387,7 +395,12 @@
           true
         ]
       },
-      "basis": "rule:boolean"
+      "basis": "rule:boolean",
+      "if_omitted": {
+        "value": true,
+        "basis": "ruling:OM-LIST-FOLDER-ITEMS-RECURSIVE",
+        "evidence": "The default value is `true`;"
+      }
     },
     {
       "member": "query_parameters:rootFolderId",
@@ -431,7 +444,12 @@
         ]
       },
       "basis": "ruling:R-FOLDER",
-      "reason": "Root, parent and target folder ids identify Fabric workspace folders; the folders collection of the workspace lists them."
+      "reason": "Root, parent and target folder ids identify Fabric workspace folders; the folders collection of the workspace lists them.",
+      "if_omitted": {
+        "effect": "The workspace is used as the root.",
+        "basis": "ruling:OM-LISTING-ROOT-FOLDER",
+        "evidence": "If not specified, the workspace is used as the root."
+      }
     }
   ]
 }

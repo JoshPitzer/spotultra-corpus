@@ -17,6 +17,18 @@ const ENUMS = {
   7: ["AnyOf", "NoneOf"],
 };
 
+function schemaOf(members) {
+  const root = { type: "object", properties: {} };
+  for (const member of members) {
+    const names = member.name.split(".");
+    let node = root;
+    for (const name of names.slice(0, -1)) node = node.properties[name] ??= { type: "object", properties: {} };
+    const items = member.items?.members ? schemaOf(member.items.members) : member.items;
+    node.properties[names.at(-1)] = { type: member.type, ...(items ? { items } : {}) };
+  }
+  return root;
+}
+
 function add(parts, id, name, collection, body) {
   parts.contracts[id] = {
     document: "operation-contract", plane: "Fabric", spotultra_id: id, operation: name, host: HOST, method: "POST", path: `/v1/workspaces/{workspaceId}/${collection}`,
@@ -24,7 +36,7 @@ function add(parts, id, name, collection, body) {
     body: { required: true, root: { type: "object" }, ...body },
     response: { variants: [{ status: 201, members: [] }] },
   };
-  parts.spec.paths[`/v1/workspaces/{workspaceId}/${collection}`] = { post: { "x-spotultra-spotultra-id": id, "x-spotultra-plane": "Fabric", parameters: [] } };
+  parts.spec.paths[`/v1/workspaces/{workspaceId}/${collection}`] = { post: { "x-spotultra-spotultra-id": id, "x-spotultra-plane": "Fabric", parameters: [{ in: "body", name: "body", required: true, schema: schemaOf(body.members) }] } };
 }
 
 const credentialScope = { path: "linkType", values: ["Personal", "Cloud"] };

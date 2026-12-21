@@ -45,7 +45,11 @@
       "member": "body:powerBIReportConfiguration.settings.locale",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-280-B-POWERBIREPORTCONFIGURATION-SETTINGS-LOCALE"
+      }
     },
     {
       "member": "body:powerBIReportConfiguration.settings.includeHiddenPages",
@@ -57,7 +61,12 @@
           true
         ]
       },
-      "basis": "rule:boolean"
+      "basis": "rule:boolean",
+      "if_omitted": {
+        "effect": "Hidden pages are excluded when the entire report is exported.",
+        "basis": "ruling:OM-EXPORT-INCLUDE-HIDDEN-PAGES",
+        "evidence": "If not provided, the default behavior is to exclude hidden pages."
+      }
     },
     {
       "member": "body:powerBIReportConfiguration.datasetToBind",
@@ -90,7 +99,11 @@
         ]
       },
       "basis": "ruling:M-PBI-EXPORT-DATASET",
-      "reason": "The dataset to bind for the export identifies a dataset in some workspace; the workspace datasets list owns it. Its workspace is not an input here and resolves through the list's own source."
+      "reason": "The dataset to bind for the export identifies a dataset in some workspace; the workspace datasets list owns it. Its workspace is not an input here and resolves through the list's own source.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-EXPORT-REPORT-DATASET-TO-BIND"
+      }
     },
     {
       "member": "body:powerBIReportConfiguration.defaultBookmark.name",
@@ -98,19 +111,31 @@
       "kind": "person",
       "existing": "report-visual-bookmark-or-parameter",
       "basis": "ruling:M-EXISTING-REPORT-OBJECT",
-      "reason": "The value names an existing visual, bookmark or report parameter of the report. No corpus operation lists them, so no list can confirm it; the person states it exactly."
+      "reason": "The value names an existing visual, bookmark or report parameter of the report. No corpus operation lists them, so no list can confirm it; the person states it exactly.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-280-B-POWERBIREPORTCONFIGURATION-DEFAULTBOOKMARK-NAME"
+      }
     },
     {
       "member": "body:powerBIReportConfiguration.defaultBookmark.state",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-280-B-POWERBIREPORTCONFIGURATION-DEFAULTBOOKMARK-STATE"
+      }
     },
     {
       "member": "body:powerBIReportConfiguration.reportLevelFilters[].filter",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-280-B-POWERBIREPORTCONFIGURATION-REPORTLEVELFILTERS-FILTER"
+      }
     },
     {
       "member": "body:powerBIReportConfiguration.pages[].pageName",
@@ -143,6 +168,10 @@
       "many": {
         "element": "each powerBIReportConfiguration.pages[] element's pageName",
         "fill": "either"
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-280-B-POWERBIREPORTCONFIGURATION-PAGES-PAGENAME"
       }
     },
     {
@@ -151,7 +180,11 @@
       "kind": "person",
       "existing": "report-visual-bookmark-or-parameter",
       "basis": "ruling:M-EXISTING-REPORT-OBJECT",
-      "reason": "The value names an existing visual, bookmark or report parameter of the report. No corpus operation lists them, so no list can confirm it; the person states it exactly."
+      "reason": "The value names an existing visual, bookmark or report parameter of the report. No corpus operation lists them, so no list can confirm it; the person states it exactly.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-280-B-POWERBIREPORTCONFIGURATION-PAGES-VISUALNAME"
+      }
     },
     {
       "member": "body:powerBIReportConfiguration.pages[].bookmark.name",
@@ -159,97 +192,165 @@
       "kind": "person",
       "existing": "report-visual-bookmark-or-parameter",
       "basis": "ruling:M-EXISTING-REPORT-OBJECT",
-      "reason": "The value names an existing visual, bookmark or report parameter of the report. No corpus operation lists them, so no list can confirm it; the person states it exactly."
+      "reason": "The value names an existing visual, bookmark or report parameter of the report. No corpus operation lists them, so no list can confirm it; the person states it exactly.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-280-B-POWERBIREPORTCONFIGURATION-PAGES-BOOKMARK-NAME"
+      }
     },
     {
       "member": "body:powerBIReportConfiguration.pages[].bookmark.state",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-280-B-POWERBIREPORTCONFIGURATION-PAGES-BOOKMARK-STATE"
+      }
     },
     {
       "member": "body:powerBIReportConfiguration.identities[].username",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "effect": "An identity whose blob is a SQL token can render the Power BI report's data, which it cannot with `username` given.",
+        "basis": "ruling:OM-EXPORT-PBI-REPORT-IDENTITY-USERNAME-PB280",
+        "evidence": "For a Power BI report, an identity whose blob is a SQL token renders the data only when `username` is left out"
+      }
     },
     {
       "member": "body:powerBIReportConfiguration.identities[].auditableContext",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "effect": "The EffectiveIdentity context is omitted from the GenerateToken audit record.",
+        "basis": "ruling:OM-AUDITABLE-CONTEXT-POWERBI-REPORT-IDENTITIES",
+        "evidence": "If this parameter is provided and isn't empty, it will enable auditing of the EffectiveIdentity and its value will be set to the username in the audit record. Otherwise, the EffectiveIdentity context will be omitted from the GenerateToken audit record."
+      }
     },
     {
       "member": "body:powerBIReportConfiguration.identities[].datasets",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-280-B-POWERBIREPORTCONFIGURATION-IDENTITIES-DATASETS"
+      }
     },
     {
       "member": "body:powerBIReportConfiguration.identities[].roles",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-280-B-POWERBIREPORTCONFIGURATION-IDENTITIES-ROLES"
+      }
     },
     {
       "member": "body:powerBIReportConfiguration.identities[].customData",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-280-B-POWERBIREPORTCONFIGURATION-IDENTITIES-CUSTOMDATA"
+      }
     },
     {
       "member": "body:powerBIReportConfiguration.identities[].identityBlob.value",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-280-B-POWERBIREPORTCONFIGURATION-IDENTITIES-IDENTITYBLOB-VALUE"
+      }
     },
     {
       "member": "body:powerBIReportConfiguration.identities[].reports",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-280-B-POWERBIREPORTCONFIGURATION-IDENTITIES-REPORTS"
+      }
     },
     {
       "member": "body:paginatedReportConfiguration.identities[].username",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "effect": "For a paginated report whose data source has single sign-on on, an export whose identity carries a token but no `username` is refused at start with 400.",
+        "basis": "ruling:OM-POWER-BI-280-B-PAGINATEDREPORTCONFIGURATION-IDENTITIES-USERNAME",
+        "evidence": "with a token but no `username` it refuses the export at start with 400, saying the effective identity requires a username."
+      }
     },
     {
       "member": "body:paginatedReportConfiguration.identities[].auditableContext",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "effect": "The EffectiveIdentity context is omitted from the GenerateToken audit record.",
+        "basis": "ruling:OM-AUDITABLE-CONTEXT-PAGINATED-REPORT-IDENTITIES",
+        "evidence": "If this parameter is provided and isn't empty, it will enable auditing of the EffectiveIdentity and its value will be set to the username in the audit record. Otherwise, the EffectiveIdentity context will be omitted from the GenerateToken audit record."
+      }
     },
     {
       "member": "body:paginatedReportConfiguration.identities[].datasets",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-280-B-PAGINATEDREPORTCONFIGURATION-IDENTITIES-DATASETS"
+      }
     },
     {
       "member": "body:paginatedReportConfiguration.identities[].roles",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-280-B-PAGINATEDREPORTCONFIGURATION-IDENTITIES-ROLES"
+      }
     },
     {
       "member": "body:paginatedReportConfiguration.identities[].customData",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-280-B-PAGINATEDREPORTCONFIGURATION-IDENTITIES-CUSTOMDATA"
+      }
     },
     {
       "member": "body:paginatedReportConfiguration.identities[].identityBlob.value",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-280-B-PAGINATEDREPORTCONFIGURATION-IDENTITIES-IDENTITYBLOB-VALUE"
+      }
     },
     {
       "member": "body:paginatedReportConfiguration.identities[].reports",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-280-B-PAGINATEDREPORTCONFIGURATION-IDENTITIES-REPORTS"
+      }
     },
     {
       "member": "body:paginatedReportConfiguration.formatSettings",
@@ -258,6 +359,10 @@
       "basis": "rule:free-value",
       "form": {
         "evidence": "A dictionary of format settings."
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-280-B-PAGINATEDREPORTCONFIGURATION-FORMATSETTINGS"
       }
     },
     {
@@ -266,19 +371,31 @@
       "kind": "person",
       "existing": "report-visual-bookmark-or-parameter",
       "basis": "ruling:M-EXISTING-REPORT-OBJECT",
-      "reason": "The value names an existing visual, bookmark or report parameter of the report. No corpus operation lists them, so no list can confirm it; the person states it exactly."
+      "reason": "The value names an existing visual, bookmark or report parameter of the report. No corpus operation lists them, so no list can confirm it; the person states it exactly.",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-280-B-PAGINATEDREPORTCONFIGURATION-PARAMETERVALUES-NAME"
+      }
     },
     {
       "member": "body:paginatedReportConfiguration.parameterValues[].value",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-280-B-PAGINATEDREPORTCONFIGURATION-PARAMETERVALUES-VALUE"
+      }
     },
     {
       "member": "body:paginatedReportConfiguration.locale",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value"
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-POWER-BI-280-B-PAGINATEDREPORTCONFIGURATION-LOCALE"
+      }
     }
   ]
 }
