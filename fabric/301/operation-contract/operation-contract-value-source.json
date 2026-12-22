@@ -15,6 +15,45 @@
       ],
       "conditions": [
         {
+          "member": "response:destinations[].id",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/301",
+            "collection": "/v1/workspaces/{workspaceId}/eventstreams/{eventstreamId}/topology",
+            "scope": "caller",
+            "records": "response:destinations[]",
+            "identity": "response:destinations[].id",
+            "name": "response:destinations[].name",
+            "match_on": [
+              "response:destinations[].name",
+              "response:destinations[].error.errorCode",
+              "response:destinations[].properties.inputSerialization.properties.fieldDelimiter",
+              "response:destinations[].properties.tableName",
+              "response:destinations[].properties.connectionName",
+              "response:destinations[].properties.mappingRuleName",
+              "response:destinations[].properties.databaseName",
+              "response:destinations[].properties.schema",
+              "response:destinations[].properties.deltaTable"
+            ],
+            "paging": {
+              "by": "none"
+            },
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from": "path_parameters:workspaceId"
+              },
+              {
+                "input": "path_parameters:eventstreamId",
+                "from": "path_parameters:eventstreamId"
+              }
+            ],
+            "basis": "rule:list-key"
+          },
+          "applied": "after-reading",
+          "basis": "rule:list-key"
+        },
+        {
           "member": "response:destinations[].type",
           "compare": "fixed_values",
           "enum_ref": 60,
@@ -239,6 +278,377 @@
       ]
     },
     {
+      "records": "response:operators[]",
+      "scope": "caller",
+      "paging": {
+        "by": "none"
+      },
+      "show": [
+        "response:operators[].name"
+      ],
+      "conditions": [
+        {
+          "member": "response:operators[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].type",
+          "compare": "fixed_values",
+          "enum_ref": 64,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].inputNodes[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].inputSchemas[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].inputSchemas[].schema.columns[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].inputSchemas[].schema.columns[].type",
+          "compare": "fixed_values",
+          "enum_ref": 58,
+          "meanings": {
+            "Any": [
+              "Unknown data type"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.aggregations[].partitionBy[].node",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.aggregations[].partitionBy[].columnName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.aggregations[].partitionBy[].columnPathSegments[]",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.aggregations[].duration.value",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.aggregations[].duration.unit",
+          "compare": "fixed_values",
+          "enum_ref": 442,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.aggregations[].aggregationFunction",
+          "compare": "fixed_values",
+          "enum_ref": 443,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.aggregations[].column.node",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.aggregations[].column.columnName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.aggregations[].column.columnPathSegments[]",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.aggregations[].alias",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.column[].node",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.column[].columnName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.column[].columnPathSegments[]",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.ignoreMissingOrEmpty",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.conditions[].column.node",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.conditions[].column.columnName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.conditions[].column.columnPathSegments[]",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.conditions[].operatorType",
+          "compare": "fixed_values",
+          "enum_ref": 444,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.conditions[].value.dataType",
+          "compare": "fixed_values",
+          "enum_ref": 58,
+          "meanings": {
+            "Any": [
+              "Unknown data type"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.conditions[].value.value",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.groupBy[].node",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.groupBy[].columnName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.groupBy[].columnPathSegments[]",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.window.type",
+          "compare": "fixed_values",
+          "enum_ref": 445,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.window.properties.hopSize.value",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.window.properties.hopSize.unit",
+          "compare": "fixed_values",
+          "enum_ref": 442,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.window.properties.duration.value",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.window.properties.duration.unit",
+          "compare": "fixed_values",
+          "enum_ref": 442,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.window.properties.offset.value",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.window.properties.offset.unit",
+          "compare": "fixed_values",
+          "enum_ref": 442,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.window.properties.maxDuration.value",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.window.properties.maxDuration.unit",
+          "compare": "fixed_values",
+          "enum_ref": 442,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.window.properties.timeout.value",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.window.properties.timeout.unit",
+          "compare": "fixed_values",
+          "enum_ref": 442,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.window.properties.partitionBy.node",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.window.properties.partitionBy.columnName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.window.properties.partitionBy.columnPathSegments[]",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.joinType",
+          "compare": "fixed_values",
+          "enum_ref": 446,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.joinOn[].left.node",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.joinOn[].left.columnName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.joinOn[].left.columnPathSegments[]",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.joinOn[].right.node",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.joinOn[].right.columnName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.joinOn[].right.columnPathSegments[]",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.duration.value",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.duration.unit",
+          "compare": "fixed_values",
+          "enum_ref": 442,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.columns[].type",
+          "compare": "fixed_values",
+          "enum_ref": 447,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.columns[].alias",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.columns[].properties.targetDataType",
+          "compare": "fixed_values",
+          "enum_ref": 58,
+          "meanings": {
+            "Any": [
+              "Unknown data type"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.columns[].properties.column.node",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.columns[].properties.column.columnName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.columns[].properties.column.columnPathSegments[]",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.columns[].properties.functionName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.query",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.advancedSettings.eventsOutOfOrderPolicy",
+          "compare": "fixed_values",
+          "enum_ref": 448,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.advancedSettings.eventsOutOfOrderMaxDelayInSeconds",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:operators[].properties.advancedSettings.eventsLateArrivalMaxDelayInSeconds",
+          "compare": "number",
+          "applied": "after-reading"
+        }
+      ],
+      "key": null,
+      "name": "response:operators[].name",
+      "match_on": [
+        "response:operators[].name",
+        "response:operators[].properties.window.properties.partitionBy.node",
+        "response:operators[].properties.window.properties.partitionBy.columnName",
+        "response:operators[].properties.query"
+      ]
+    },
+    {
       "records": "response:sources[]",
       "scope": "caller",
       "paging": {
@@ -248,6 +658,69 @@
         "response:sources[].name"
       ],
       "conditions": [
+        {
+          "member": "response:sources[].id",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/301",
+            "collection": "/v1/workspaces/{workspaceId}/eventstreams/{eventstreamId}/topology",
+            "scope": "caller",
+            "records": "response:sources[]",
+            "identity": "response:sources[].id",
+            "name": "response:sources[].name",
+            "match_on": [
+              "response:sources[].name",
+              "response:sources[].error.errorCode",
+              "response:sources[].properties.startPosition",
+              "response:sources[].properties.startTimestamp",
+              "response:sources[].properties.topic",
+              "response:sources[].properties.consumerGroupName",
+              "response:sources[].properties.tlsSettings.trustCACertificate.cipherSuites",
+              "response:sources[].properties.tlsSettings.trustCACertificate.certificateResource.certificateName",
+              "response:sources[].properties.tlsSettings.clientCertificate.certificateResource.certificateName",
+              "response:sources[].properties.containerName",
+              "response:sources[].properties.databaseName",
+              "response:sources[].properties.tableNames",
+              "response:sources[].properties.inputSerialization.properties.fieldDelimiter",
+              "response:sources[].properties.excludedColumns",
+              "response:sources[].properties.heartbeatActionQuery",
+              "response:sources[].properties.tableName",
+              "response:sources[].properties.topicOrQueueName",
+              "response:sources[].properties.subscriptionName",
+              "response:sources[].properties.requestBody",
+              "response:sources[].properties.retriableHttpStatusCodes",
+              "response:sources[].properties.responseDataJsonPointer",
+              "response:sources[].properties.pagination.initialCursor",
+              "response:sources[].properties.pagination.cursorJsonPointer",
+              "response:sources[].properties.includedDatabases",
+              "response:sources[].properties.includedCollections",
+              "response:sources[].properties.serverId",
+              "response:sources[].properties.snapshotLockingMode",
+              "response:sources[].properties.slotName",
+              "response:sources[].properties.publicationName",
+              "response:sources[].properties.absoluteOneLakePath",
+              "response:sources[].properties.refreshRate",
+              "response:sources[].properties.messageVpnName",
+              "response:sources[].properties.queue"
+            ],
+            "paging": {
+              "by": "none"
+            },
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from": "path_parameters:workspaceId"
+              },
+              {
+                "input": "path_parameters:eventstreamId",
+                "from": "path_parameters:eventstreamId"
+              }
+            ],
+            "basis": "rule:list-key"
+          },
+          "applied": "after-reading",
+          "basis": "rule:list-key"
+        },
         {
           "member": "response:sources[].type",
           "compare": "fixed_values",
@@ -1080,6 +1553,102 @@
         "response:sources[].properties.refreshRate",
         "response:sources[].properties.messageVpnName",
         "response:sources[].properties.queue"
+      ]
+    },
+    {
+      "records": "response:streams[]",
+      "scope": "caller",
+      "paging": {
+        "by": "none"
+      },
+      "show": [
+        "response:streams[].name"
+      ],
+      "conditions": [
+        {
+          "member": "response:streams[].id",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/301",
+            "collection": "/v1/workspaces/{workspaceId}/eventstreams/{eventstreamId}/topology",
+            "scope": "caller",
+            "records": "response:streams[]",
+            "identity": "response:streams[].id",
+            "name": "response:streams[].name",
+            "match_on": [
+              "response:streams[].name",
+              "response:streams[].properties.inputSerialization.properties.fieldDelimiter"
+            ],
+            "paging": {
+              "by": "none"
+            },
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from": "path_parameters:workspaceId"
+              },
+              {
+                "input": "path_parameters:eventstreamId",
+                "from": "path_parameters:eventstreamId"
+              }
+            ],
+            "basis": "rule:list-key"
+          },
+          "applied": "after-reading",
+          "basis": "rule:list-key"
+        },
+        {
+          "member": "response:streams[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:streams[].type",
+          "compare": "fixed_values",
+          "enum_ref": 65,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:streams[].inputNodes[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:streams[].properties.inputSerialization.type",
+          "compare": "fixed_values",
+          "enum_ref": 387,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:streams[].properties.inputSerialization.properties.encoding",
+          "compare": "fixed_values",
+          "enum_ref": 388,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:streams[].properties.inputSerialization.properties.fieldDelimiter",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:streams[].properties.inputSerialization.properties.format",
+          "compare": "fixed_values",
+          "enum_ref": 389,
+          "meanings": {
+            "WithHeaders": [
+              "format includes headers"
+            ]
+          },
+          "applied": "after-reading"
+        }
+      ],
+      "key": [
+        "response:streams[].id"
+      ],
+      "name": "response:streams[].name",
+      "match_on": [
+        "response:streams[].name",
+        "response:streams[].properties.inputSerialization.properties.fieldDelimiter"
       ]
     }
   ],

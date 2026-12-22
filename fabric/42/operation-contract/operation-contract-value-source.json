@@ -19,6 +19,40 @@
       ],
       "conditions": [
         {
+          "member": "response:value[].itemId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/42",
+            "collection": "/v1/deploymentPipelines/{deploymentPipelineId}/stages/{stageId}/items",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].itemId",
+            "name": "response:value[].itemDisplayName",
+            "match_on": [
+              "response:value[].itemDisplayName"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "context": [
+              {
+                "input": "path_parameters:deploymentPipelineId",
+                "from": "path_parameters:deploymentPipelineId"
+              },
+              {
+                "input": "path_parameters:stageId",
+                "from": "path_parameters:stageId"
+              }
+            ],
+            "basis": "rule:list-key"
+          },
+          "applied": "after-reading",
+          "basis": "rule:list-key"
+        },
+        {
           "member": "response:value[].itemType",
           "compare": "fixed_values",
           "enum_ref": 8,

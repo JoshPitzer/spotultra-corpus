@@ -36,14 +36,12 @@ export function validSelector(contract, flags) {
 function excludes(left, right) {
   return left.selector.conditions.some((condition) => {
     const other = right.selector.conditions.find((candidate) => slot(candidate) === slot(condition));
-    // A request cannot supply a query or header outside the other operation's contract.
     if (!other) return condition.operator !== "absent" && !member(right, condition);
     if (condition.operator === "absent" || other.operator === "absent") return condition.operator !== other.operator;
     return condition.operator === "equals" && other.operator === "equals" && condition.value !== other.value;
   });
 }
 
-// Call only after checking both declarations against their own contracts.
 export function distinctSelectors(left, right, conditional) {
   if (left.plane !== right.plane || !left.selector || !right.selector) return false;
   if (left.selector.flag || right.selector.flag) {

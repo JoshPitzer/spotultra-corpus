@@ -62,8 +62,6 @@ function selectors(group, config, sink, requests) {
 
 const routeOf = (contract) => contract.method + " " + contract.path;
 
-// Group the final staged contracts once, including both sides of a route change.
-// Only affected groups may acquire or lose selectors, and nothing is flushed on failure.
 export function reconcileSelectors(workspace, sink, operations) {
   const { config } = workspace;
   const requests = new Map(operations.map((row) => [row.plane + "/" + row.id, row]));

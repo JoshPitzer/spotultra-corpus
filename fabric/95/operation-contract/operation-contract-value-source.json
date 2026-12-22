@@ -29,6 +29,79 @@
       "basis": "contract:discriminators"
     }
   ],
+  "lists": [
+    {
+      "records": "response:tags[]",
+      "scope": "tenant",
+      "paging": {
+        "by": "none"
+      },
+      "show": [
+        "response:tags[].displayName"
+      ],
+      "conditions": [
+        {
+          "member": "response:tags[].id",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/95",
+            "collection": "/v1/admin/tags/bulkCreateTags",
+            "scope": "tenant",
+            "records": "response:tags[]",
+            "identity": "response:tags[].id",
+            "name": "response:tags[].displayName",
+            "match_on": [
+              "response:tags[].displayName"
+            ],
+            "paging": {
+              "by": "none"
+            },
+            "basis": "rule:list-key"
+          },
+          "applied": "after-reading",
+          "basis": "rule:list-key"
+        },
+        {
+          "member": "response:tags[].displayName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tags[].scope.type",
+          "compare": "fixed_values",
+          "enum_ref": 151,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tags[].scope.domainId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/62",
+            "collection": "/v1/admin/domains",
+            "scope": "tenant",
+            "records": "response:domains[]",
+            "identity": "response:domains[].id",
+            "name": "response:domains[].displayName",
+            "match_on": [
+              "response:domains[].displayName"
+            ],
+            "paging": {
+              "by": "none"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        }
+      ],
+      "key": [
+        "response:tags[].id"
+      ],
+      "name": "response:tags[].displayName",
+      "match_on": [
+        "response:tags[].displayName"
+      ]
+    }
+  ],
   "members": [
     {
       "member": "body:scope.type",

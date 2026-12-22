@@ -23,6 +23,37 @@
       ],
       "conditions": [
         {
+          "member": "response:value[].id",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/21",
+            "collection": "/v1/connections/{connectionId}/roleAssignments",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].principal.displayName",
+            "match_on": [
+              "response:value[].principal.displayName",
+              "response:value[].principal.userDetails.userPrincipalName"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "context": [
+              {
+                "input": "path_parameters:connectionId",
+                "from": "path_parameters:connectionId"
+              }
+            ],
+            "basis": "rule:list-key"
+          },
+          "applied": "after-reading",
+          "basis": "rule:list-key"
+        },
+        {
           "member": "response:value[].principal.id",
           "compare": "identity",
           "resource": {

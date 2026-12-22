@@ -145,8 +145,6 @@ test("semantic-view identity lookup consumes the corrected collection", () => {
   assert.equal(member.source.identity, "response:data[].name");
 });
 
-// A refresh starts with a child allowance already published, then learns its parent.
-// Preserve both allowances and canonicalize the merger's appended parent path.
 test("contract refresh sorts a new nullable parent before its existing child", async () => {
   const { refreshContract } = await import("../lib/contract/build.mjs");
   const base = { response: { variants: [{ status: 200, members: [], nullable_containers: ["properties.syncDetails.errorInfo"] }] } };

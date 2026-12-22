@@ -50,6 +50,82 @@
       "basis": "contract:discriminators"
     }
   ],
+  "lists": [
+    {
+      "records": "response:itemsChangeLabelStatus[]",
+      "scope": "tenant",
+      "paging": {
+        "by": "none"
+      },
+      "show": [
+        "response:itemsChangeLabelStatus[].id",
+        "response:itemsChangeLabelStatus[].type",
+        "response:itemsChangeLabelStatus[].status"
+      ],
+      "conditions": [
+        {
+          "member": "response:itemsChangeLabelStatus[].id",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/88",
+            "collection": "/v1/admin/items/bulkSetLabels",
+            "scope": "tenant",
+            "records": "response:itemsChangeLabelStatus[]",
+            "identity": "response:itemsChangeLabelStatus[].id",
+            "name": null,
+            "match_on": [],
+            "paging": {
+              "by": "none"
+            },
+            "basis": "rule:list-key"
+          },
+          "applied": "after-reading",
+          "basis": "rule:list-key"
+        },
+        {
+          "member": "response:itemsChangeLabelStatus[].type",
+          "compare": "fixed_values",
+          "enum_ref": 8,
+          "meanings": {
+            "GraphQLApi": [
+              "API for GraphQL item"
+            ],
+            "MLExperiment": [
+              "machine learning experiment"
+            ],
+            "MLModel": [
+              "machine learning model"
+            ],
+            "SQLEndpoint": [
+              "SQL analytics endpoint"
+            ],
+            "SemanticModel": [
+              "dataset"
+            ],
+            "Reflex": [
+              "Activator",
+              "Data Activator"
+            ],
+            "Warehouse": [
+              "data warehouse"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:itemsChangeLabelStatus[].status",
+          "compare": "fixed_values",
+          "enum_ref": 146,
+          "applied": "after-reading"
+        }
+      ],
+      "key": [
+        "response:itemsChangeLabelStatus[].id"
+      ],
+      "name": null,
+      "match_on": []
+    }
+  ],
   "members": [
     {
       "member": "body:items[].id",

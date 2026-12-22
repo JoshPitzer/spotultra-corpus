@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { contentProblem, getPlacesOf } from "./content.mjs";
 import { collectionKey, conditionPaths, inputsOf, isAdminPath, isParameter, recordMember, recordsFromPath, segmentsOf, successVariants } from "./contract.mjs";
 import { contractInputProblems } from "./contract-inputs.mjs";
-import { unboundReason, handoverCandidates, otherKindHandover, readsOf, sharedPath } from "./handovers.mjs";
+import { unboundReason, handoverCandidates, otherKindHandover, readsOf, refusedByRecordRules, sharedPath } from "./handovers.mjs";
 import { pagingOf, scopeOf, supplierPathParameters } from "./identity-sources.mjs";
 import { acceptsKeys, checkShapes, shapeKeys } from "./manifest.mjs";
 import { omissionProblems } from "./omissions.mjs";
@@ -14,10 +14,12 @@ import { ARRAY, CHILD, CONFIG, DOT, HEADER, PARAMETERS, RESPONSE } from "./setti
 
 let rulingById = () => undefined;
 let handoverRulingIds = new Set();
+let recordRefused = () => false;
 
 export function check(corpus, rulings, documents, manifest) {
   const byId = new Map(allRulings(rulings).map((row) => [rulingBasis(row.id), row]));
   rulingById = (basis) => byId.get(basis);
+  recordRefused = (record, entry) => refusedByRecordRules(rulings, record, entry);
   handoverRulingIds = new Set((rulings.handover_contexts ?? []).map((row) => rulingBasis(row.id)));
   const operationReferences = new Set(Object.values(manifest.objects).flatMap((definition) =>
     Object.entries(definition.keys ?? {}).filter(([, type]) => type === "~operation").map(([name]) => name.replace(/\?$/, ""))
@@ -27,6 +29,16 @@ export function check(corpus, rulings, documents, manifest) {
     failures.push({ op, member, code, ...(detail === undefined ? {} : { detail }) });
   checkListNaming(corpus, documents, problem);
   restatedProblems(corpus, rulings, documents, problem);
+  for (const row of rulings.handovers ?? []) {
+    for (const entry of row.handed_over_by) {
+      const producer = corpus.operations.get(entry.operation);
+      for (const [name, value] of Object.entries(producer ? entry.record ?? {} : {})) {
+        const returned = successVariants(producer.contract).flatMap((variant) => variant.members ?? []).find((member) => member.name === name);
+        const allowed = corpus.enumKnownValues.get(returned?.enum_ref);
+        if (!allowed?.includes(value)) problem(entry.operation, `response:${name}`, "handover_record_unknown", { ruling: row.id, value });
+      }
+    }
+  }
   for (const history of rulings.list_history) {
     const list = documents.get(history.operation)?.lists?.find((entry) => entry.records === history.records);
     for (const member of history.timestamps) {
@@ -232,7 +244,6 @@ export function check(corpus, rulings, documents, manifest) {
   return failures;
 }
 
-// Every consumer of a list names and matches its records as the list does; only its identity is its own.
 function checkListNaming(corpus, documents, problem) {
   const lists = new Map();
   for (const [key, document] of documents) for (const list of document.lists ?? []) lists.set(`${key} ${list.records}`, list);
@@ -334,6 +345,7 @@ function checkIdentity(corpus, key, record, document, manifest, problem, conditi
   for (const entry of s.handed_over_by ?? []) {
     if (!corpus.operations.has(entry.operation)) problem(key, record.member, "handover_producer_missing", entry.operation);
     checkHandover(corpus, key, corpus.operations.get(key), record, entry, manifest, problem);
+    if (recordRefused(record, entry)) problem(key, record.member, "handover_record_refused", { operation: entry.operation });
   }
   for (const narrowing of s.select_by ?? []) {
     if (!within(narrowing.member)) problem(key, record.member, "select_by_member_missing", narrowing.member);
@@ -381,9 +393,6 @@ function checkIdentity(corpus, key, record, document, manifest, problem, conditi
   }
 }
 
-// search-each stands only on a from_match binding, and only where the supplier's input it binds has an
-// identity source of its own: that list is read and the source is read once for each of its records.
-// first_value, a non-empty text, stands only beside search-each: that value is read first.
 function checkSearchEach(documents, key, member, source, problem) {
   const label = publishedLabel("when_absent", "search-each");
   for (const binding of source?.context ?? []) {
@@ -467,9 +476,6 @@ function producerReturns(contract, returns) {
   return false;
 }
 
-// A hand-over to an input that takes many identities may name a member of each element of a
-// top-level array of the producer's success response: response:<array>[].<member>. Handles never
-// take this form; producerReturns stays limited to top-level members and headers.
 const isElementReturn = (returns) => typeof returns === "string" && returns.startsWith(RESPONSE) && returns.includes(ARRAY);
 
 function producerReturnsElements(contract, returns) {
@@ -484,8 +490,6 @@ function producerReturnsElements(contract, returns) {
     member.items.members?.some((element) => element.name === memberName && element.type !== "array" && element.type !== "object")));
 }
 
-// A held_by entry names another live list whose records are this identity's records: the list
-// is the producer's only list, at the entry's records, and holds the identity and name members.
 function checkHeld(corpus, documents, key, op, record, entry, manifest, problem) {
   const allowed = shapeKeys(manifest.objects.held_records);
   for (const k of Object.keys(entry)) if (!allowed.has(k)) problem(key, record.member, "held_key_unknown", k);
@@ -514,8 +518,6 @@ function checkHeld(corpus, documents, key, op, record, entry, manifest, problem)
   if (!ruling || entry.reason !== ruling.reason) problem(key, record.member, "held_basis_invalid", entry.basis);
 }
 
-// composed names the members of the selected record whose values, joined by the separator, are
-// the value sent: at least two parts, each a member of the source's records, and a non-empty separator.
 function checkComposed(corpus, key, record, manifest, problem) {
   const composed = record.source.composed;
   const allowed = shapeKeys(manifest.objects.composed_identity);
@@ -532,9 +534,6 @@ function checkComposed(corpus, key, record, manifest, problem) {
   }
 }
 
-// identity_part says the value sent is the path of a URL member of the selected record, from one
-// path segment on: a string member of the source's records, a segment index of at least 1 and a
-// URL scheme the value must have. It replaces composed, so a source carries at most one of them.
 function checkIdentityPart(corpus, key, member, source, problem) {
   const part = source.identity_part;
   const supplier = corpus.operations.get(source.operation);
@@ -549,15 +548,9 @@ function checkIdentityPart(corpus, key, member, source, problem) {
   if (source.composed !== undefined) problem(key, member, "identity_part_with_composed");
 }
 
-// The array element a member sits in ("" outside any array): a member of a default's parts, when
-// or identity_from sits outside any array or in the defaulted member's own element.
 const elementOf = (member) => (member.includes(ARRAY) ? member.slice(0, member.lastIndexOf(ARRAY) + ARRAY.length) : "");
 const sameElement = (member, record) => elementOf(member) === "" || elementOf(member) === elementOf(record.member);
 
-// A person input's default reads one record of a list, the record whose identity is identity_from's
-// value, and joins its parts: required inputs of the request (as in from_inputs), literal texts and
-// string fields of that record, at least one of them a field. With when, it applies only once the
-// named sibling was resolved through a list of resolved_by.
 function checkPersonDefault(corpus, documents, key, record, document, inputs, manifest, problem) {
   const d = record.default;
   const source = d.record.source;
@@ -593,8 +586,6 @@ function checkPersonDefault(corpus, documents, key, record, document, inputs, ma
   if (d.separator.length === 0) problem(key, record.member, "person_default_separator_invalid");
 }
 
-// from_inputs joins other required inputs of the same request: at least two parts, none of them the
-// record's own member, each a required input of the operation, and a non-empty separator.
 function checkFromInputs(key, record, inputs, problem) {
   const parts = Array.isArray(record.source?.parts) ? record.source.parts : [];
   if (parts.length < 2) problem(key, record.member, "from_inputs_parts_too_few", parts.length);

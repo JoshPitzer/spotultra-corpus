@@ -17,7 +17,6 @@ const enumDefinition = (corpus, id) => {
   if (!corpus.enums.has(id)) corpus.enums.set(id, readJson(path.join(corpus.root, corpus.config.corpus.enumDirectory, String(id), corpus.config.corpus.enumFiles.definition)));
   return corpus.enums.get(id);
 };
-// Every value a member with the enum can hold: its values and its deprecated values, which stay valid and may still be answered.
 export const enumValues = (corpus, id) => {
   const definition = enumDefinition(corpus, id);
   return [...definition.values, ...(definition.deprecated_values ?? []).map((entry) => entry.value)];

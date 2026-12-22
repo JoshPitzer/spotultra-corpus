@@ -18,6 +18,37 @@
       ],
       "conditions": [
         {
+          "member": "response:itemEntities[].id",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/85",
+            "collection": "/v1/admin/items",
+            "scope": "tenant",
+            "records": "response:itemEntities[]",
+            "identity": "response:itemEntities[].id",
+            "name": "response:itemEntities[].name",
+            "match_on": [
+              "response:itemEntities[].name"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "select_by": [
+              {
+                "member": "response:itemEntities[].type",
+                "enum_ref": 8,
+                "filter": "query_parameters:type"
+              }
+            ],
+            "basis": "rule:list-key"
+          },
+          "applied": "after-reading",
+          "basis": "rule:list-key"
+        },
+        {
           "member": "response:itemEntities[].name",
           "compare": "value",
           "applied": "after-reading"

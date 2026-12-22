@@ -16,6 +16,43 @@
       ],
       "conditions": [
         {
+          "member": "response:value[].id",
+          "compare": "identity",
+          "resource": {
+            "operation": "microsoft-graph/1",
+            "collection": "/v1.0/users",
+            "scope": "tenant",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName",
+              "response:value[].userPrincipalName",
+              "response:value[].mail"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:@odata.nextLink"
+            },
+            "match_filter": {
+              "input": "query_parameters:$filter",
+              "between": " eq '",
+              "after": "'",
+              "escape": [
+                {
+                  "text": "'",
+                  "as": "''"
+                }
+              ],
+              "join": " and ",
+              "basis": "ruling:MF-GRAPH-DIRECTORY"
+            },
+            "basis": "rule:list-key"
+          },
+          "applied": "after-reading",
+          "basis": "rule:list-key"
+        },
+        {
           "member": "response:value[].displayName",
           "compare": "value",
           "applied": "after-reading"

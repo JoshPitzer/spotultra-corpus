@@ -30,6 +30,7 @@
         "response:value[].isDynamicAllocationEnabled",
         "response:value[].submitter.groupDetails.groupType",
         "response:value[].consumerId.groupDetails.groupType",
+        "response:value[].livyId",
         "response:value[].submitter.displayName",
         "response:value[].itemName",
         "response:value[].operationName",
@@ -53,6 +54,13 @@
           "member": "response:value[].state",
           "compare": "fixed_values",
           "enum_ref": 104,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].livyId",
+          "compare": "value",
+          "basis": "ruling:CR-OWN-IDENTITY-LIVY-SESSION",
+          "reason": "livyId is the 'ID of the Livy session or Livy batch.' (LivySessions_ListLivySessions spec copy), the session record's own ID on a workspace's Livy sessions list, which other sessions reads and Spark logs carry. It is compared for equality with the value stated, which needs no proof that it is unique or on every record: every record that carries it is selected.",
           "applied": "after-reading"
         },
         {
@@ -447,6 +455,9 @@
         }
       ],
       "key": null,
+      "own_id": [
+        "response:value[].livyId"
+      ],
       "name": "response:value[].livyName",
       "match_on": [
         "response:value[].livyName",

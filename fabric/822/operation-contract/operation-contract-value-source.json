@@ -3,6 +3,221 @@
   "plane": "Fabric",
   "spotultra_id": "822",
   "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:migrations[]",
+      "scope": "caller",
+      "paging": {
+        "by": "none"
+      },
+      "show": [
+        "response:migrations[].dataflowName",
+        "response:migrations[].assessmentStatus",
+        "response:migrations[].migrationStatus",
+        "response:migrations[].migrationError.isRetriable",
+        "response:migrations[].ownerUserName",
+        "response:migrations[].targetDataflowName",
+        "response:migrations[].workspaceName",
+        "response:migrations[].migrationError.errorCode",
+        "response:migrations[].migrationError.relatedResource.resourceType"
+      ],
+      "conditions": [
+        {
+          "member": "response:migrations[].dataflowId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/214",
+            "collection": "/v1/workspaces/{workspaceId}/dataflows",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from": "path_parameters:workspaceId"
+              }
+            ],
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:migrations[].dataflowName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:migrations[].ownerUserName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:migrations[].targetDataflowName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:migrations[].workspaceId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/106",
+            "collection": "/v1/workspaces",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:migrations[].workspaceName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:migrations[].assessmentStatus",
+          "compare": "fixed_values",
+          "enum_ref": 338,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:migrations[].requiredActions[].status",
+          "compare": "fixed_values",
+          "enum_ref": 338,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:migrations[].requiredActions[].code",
+          "compare": "fixed_values",
+          "enum_ref": 340,
+          "meanings": {
+            "HasByolAsStorage": [
+              "dataflow uses bring-your-own-lake storage"
+            ],
+            "HasIncrementalRefresh": [
+              "dataflow uses incremental refresh"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:migrations[].migrationStatus",
+          "compare": "fixed_values",
+          "enum_ref": 355,
+          "meanings": {
+            "Succeeded": [
+              "dataflow was upgraded successfully"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:migrations[].migrationEndDateTime",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:migrations[].migrationError.moreDetails[].errorCode",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:migrations[].migrationError.moreDetails[].relatedResource.resourceId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:azure-resource-manager",
+            "basis": "ruling:N-B-AZURE"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:migrations[].migrationError.moreDetails[].relatedResource.resourceType",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:migrations[].migrationError.moreDetails[].parameters[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:migrations[].migrationError.moreDetails[].parameters[].value",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:migrations[].migrationError.isRetriable",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:migrations[].migrationError.errorCode",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:migrations[].migrationError.relatedResource.resourceId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:azure-resource-manager",
+            "basis": "ruling:N-B-AZURE"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:migrations[].migrationError.relatedResource.resourceType",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:migrations[].migrationError.parameters[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:migrations[].migrationError.parameters[].value",
+          "compare": "value",
+          "applied": "after-reading"
+        }
+      ],
+      "key": [
+        "response:migrations[].dataflowId"
+      ],
+      "name": "response:migrations[].dataflowName",
+      "match_on": [
+        "response:migrations[].dataflowName",
+        "response:migrations[].ownerUserName",
+        "response:migrations[].targetDataflowName",
+        "response:migrations[].workspaceName",
+        "response:migrations[].migrationError.errorCode",
+        "response:migrations[].migrationError.relatedResource.resourceType"
+      ]
+    }
+  ],
   "members": [
     {
       "member": "path_parameters:workspaceId",

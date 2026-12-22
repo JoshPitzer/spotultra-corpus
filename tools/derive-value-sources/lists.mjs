@@ -3,7 +3,7 @@ import { rulingSource } from "./classification.mjs";
 import { fromRuling, namedIdentity } from "./classification.mjs";
 import { conditionPaths, inputsOf, isAdminPath, leafOf, leafPaths, recordMember, segmentsOf } from "./contract.mjs";
 import { copy } from "./files.mjs";
-import { conditionRuling, pagingOf, scopeOf, statedText, supplierPathParameters } from "./identity-sources.mjs";
+import { conditionRuling, identitySource, pagingOf, scopeOf, statedText, supplierPathParameters } from "./identity-sources.mjs";
 import { valueNames } from "./member-details.mjs";
 import { nameRuling, resourceRuling } from "./rulings.mjs";
 import { ARRAY, CONFIG, DOT, IDENTITY_NAME, ORDERED, PARAMETERS, SWAGGER, TEXT_COMPARE } from "./settings.mjs";
@@ -68,24 +68,33 @@ function bindSiblingScope(resource, records, entry) {
   }
 }
 
-// A list's show starts from its name (list-naming.mjs). Records that carry a name member of their own (nameMemberFor) are told apart
-// by it, so such a list is shown by its name alone. Otherwise a list is shown by its id, members with allowed values and stated text
-// outside arrays; a name stated for it by a ruling or by its consumers goes first, and those members still follow it.
 export function showOf(records, conditions, name, ownName) {
   const full = (member) => `${records.prefix}${member}`;
   if (name !== null && ownName !== null) return [full(name)];
   const outsideArrays = (role) => conditions.filter((c) => c.compare === publishedLabel("compare", role) && !c.member.slice(records.prefix.length).includes(ARRAY)).map((c) => c.member);
-  const show = [
+  const show = [...new Set([
     ...(recordMember(records, CONFIG.identity.canonical_member) ? [full(CONFIG.identity.canonical_member)] : []),
     ...outsideArrays("fixed_values"),
     ...outsideArrays("value"),
-  ];
+  ])];
   if (name !== null) return [full(name), ...show.filter((member) => member !== full(name))];
   if (!show.length) {
     const first = leafPaths(records.members).find((e) => !e.name.includes(DOT) && !["object", "array"].includes(e.member.type));
     if (first) show.push(full(first.name));
   }
   return show;
+}
+
+export function keyCondition(rulings, supplier, records, named) {
+  const [member] = named.key;
+  const basis = CONFIG.attribution.basis.list_key;
+  const context = supplierPathParameters(supplier).map((name) => ({ input: `${PARAMETERS.path}:${name}`, from: `${PARAMETERS.path}:${name}` }));
+  const source = identitySource({ rulings }, supplier, records, member.slice(records.prefix.length), context);
+  return {
+    member, compare: publishedLabel("compare", "identity"),
+    resource: { ...source, name: named.name, match_on: [...named.match_on], basis },
+    applied: publishedLabel("applied", "after-reading"), basis,
+  };
 }
 
 export function listEntry(corpus, indexes, rulings, supplier, records, specs) {

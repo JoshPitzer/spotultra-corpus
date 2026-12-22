@@ -3,6 +3,332 @@
   "plane": "OneLake",
   "spotultra_id": "73",
   "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:Blobs.BlobPrefix[]",
+      "scope": "caller",
+      "paging": {
+        "by": "first-page-only",
+        "next": "response:NextMarker"
+      },
+      "show": [
+        "response:Blobs.BlobPrefix[].Name.content",
+        "response:Blobs.BlobPrefix[].Name.Encoded"
+      ],
+      "conditions": [
+        {
+          "member": "response:Blobs.BlobPrefix[].Name.Encoded",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.BlobPrefix[].Name.content",
+          "compare": "value",
+          "applied": "after-reading"
+        }
+      ],
+      "key": null,
+      "name": "response:Blobs.BlobPrefix[].Name.content",
+      "match_on": [
+        "response:Blobs.BlobPrefix[].Name.content"
+      ]
+    },
+    {
+      "records": "response:Blobs.Blob[]",
+      "scope": "caller",
+      "paging": {
+        "by": "first-page-only",
+        "next": "response:NextMarker"
+      },
+      "show": [
+        "response:Blobs.Blob[].Name.content",
+        "response:Blobs.Blob[].Name.Encoded",
+        "response:Blobs.Blob[].IsCurrentVersion",
+        "response:Blobs.Blob[].Properties.BlobType",
+        "response:Blobs.Blob[].Properties.LeaseStatus",
+        "response:Blobs.Blob[].Properties.LeaseState",
+        "response:Blobs.Blob[].Properties.LeaseDuration",
+        "response:Blobs.Blob[].Properties.CopyStatus",
+        "response:Blobs.Blob[].Properties.ServerEncrypted",
+        "response:Blobs.Blob[].Properties.IncrementalCopy",
+        "response:Blobs.Blob[].Properties.AccessTier",
+        "response:Blobs.Blob[].Properties.AccessTierInferred",
+        "response:Blobs.Blob[].Properties.ArchiveStatus",
+        "response:Blobs.Blob[].Properties.SmartAccessTier",
+        "response:Blobs.Blob[].Properties.Sealed",
+        "response:Blobs.Blob[].Properties.RehydratePriority",
+        "response:Blobs.Blob[].Properties.ImmutabilityPolicyMode",
+        "response:Blobs.Blob[].Properties.LegalHold",
+        "response:Blobs.Blob[].HasVersionsOnly",
+        "response:Blobs.Blob[].Snapshot",
+        "response:Blobs.Blob[].Properties.Etag",
+        "response:Blobs.Blob[].Properties.Content-Type",
+        "response:Blobs.Blob[].Properties.Content-Encoding",
+        "response:Blobs.Blob[].Properties.Content-Language",
+        "response:Blobs.Blob[].Properties.Content-Disposition",
+        "response:Blobs.Blob[].Properties.Cache-Control",
+        "response:Blobs.Blob[].Properties.CopySource",
+        "response:Blobs.Blob[].Properties.CopyProgress",
+        "response:Blobs.Blob[].Properties.DestinationSnapshot",
+        "response:Blobs.Blob[].Properties.CustomerProvidedKeySha256",
+        "response:Blobs.Blob[].Properties.EncryptionScope"
+      ],
+      "conditions": [
+        {
+          "member": "response:Blobs.Blob[].Name.Encoded",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.Blob[].Name.content",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.Blob[].Snapshot",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.Blob[].VersionId",
+          "compare": "identity",
+          "resource": {
+            "gap": "no-onelake-version-list",
+            "basis": "ruling:CR-BLOB-VERSION"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.Blob[].IsCurrentVersion",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.Blob[].Properties.Etag",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.Blob[].Properties.Content-Length",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.Blob[].Properties.Content-Type",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.Blob[].Properties.Content-Encoding",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.Blob[].Properties.Content-Language",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.Blob[].Properties.Content-Disposition",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.Blob[].Properties.Cache-Control",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.Blob[].Properties.x-ms-blob-sequence-number",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.Blob[].Properties.BlobType",
+          "compare": "fixed_values",
+          "enum_ref": 367,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.Blob[].Properties.LeaseStatus",
+          "compare": "fixed_values",
+          "enum_ref": 368,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.Blob[].Properties.LeaseState",
+          "compare": "fixed_values",
+          "enum_ref": 369,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.Blob[].Properties.LeaseDuration",
+          "compare": "fixed_values",
+          "enum_ref": 370,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.Blob[].Properties.CopyStatus",
+          "compare": "fixed_values",
+          "enum_ref": 371,
+          "meanings": {
+            "success": [
+              "copy operation succeeded"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.Blob[].Properties.CopySource",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.Blob[].Properties.CopyProgress",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.Blob[].Properties.ServerEncrypted",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.Blob[].Properties.IncrementalCopy",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.Blob[].Properties.DestinationSnapshot",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.Blob[].Properties.RemainingRetentionDays",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.Blob[].Properties.AccessTier",
+          "compare": "fixed_values",
+          "enum_ref": 372,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.Blob[].Properties.AccessTierInferred",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.Blob[].Properties.ArchiveStatus",
+          "compare": "fixed_values",
+          "enum_ref": 373,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.Blob[].Properties.SmartAccessTier",
+          "compare": "fixed_values",
+          "enum_ref": 374,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.Blob[].Properties.CustomerProvidedKeySha256",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.Blob[].Properties.EncryptionScope",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.Blob[].Properties.TagCount",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.Blob[].Properties.Sealed",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.Blob[].Properties.RehydratePriority",
+          "compare": "fixed_values",
+          "enum_ref": 375,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.Blob[].Properties.ImmutabilityPolicyMode",
+          "compare": "fixed_values",
+          "enum_ref": 322,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.Blob[].Properties.LegalHold",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:Blobs.Blob[].HasVersionsOnly",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        }
+      ],
+      "key": null,
+      "name": "response:Blobs.Blob[].Name.content",
+      "match_on": [
+        "response:Blobs.Blob[].Name.content",
+        "response:Blobs.Blob[].Snapshot",
+        "response:Blobs.Blob[].Properties.Etag",
+        "response:Blobs.Blob[].Properties.Content-Type",
+        "response:Blobs.Blob[].Properties.Content-Encoding",
+        "response:Blobs.Blob[].Properties.Content-Language",
+        "response:Blobs.Blob[].Properties.Content-Disposition",
+        "response:Blobs.Blob[].Properties.Cache-Control",
+        "response:Blobs.Blob[].Properties.CopySource",
+        "response:Blobs.Blob[].Properties.CopyProgress",
+        "response:Blobs.Blob[].Properties.DestinationSnapshot",
+        "response:Blobs.Blob[].Properties.CustomerProvidedKeySha256",
+        "response:Blobs.Blob[].Properties.EncryptionScope"
+      ]
+    }
+  ],
   "members": [
     {
       "member": "path_parameters:workspaceGUID",

@@ -17,6 +17,37 @@
       ],
       "conditions": [
         {
+          "member": "response:value[].objectId",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/32",
+            "collection": "/v1.0/myorg/admin/groups/{groupId}/dataflows",
+            "scope": "tenant",
+            "records": "response:value[]",
+            "identity": "response:value[].objectId",
+            "name": "response:value[].name",
+            "match_on": [
+              "response:value[].name",
+              "response:value[].modelUrl",
+              "response:value[].configuredBy"
+            ],
+            "paging": {
+              "by": "offset",
+              "top": "query_parameters:$top",
+              "skip": "query_parameters:$skip"
+            },
+            "context": [
+              {
+                "input": "path_parameters:groupId",
+                "from": "path_parameters:groupId"
+              }
+            ],
+            "basis": "rule:list-key"
+          },
+          "applied": "after-reading",
+          "basis": "rule:list-key"
+        },
+        {
           "member": "response:value[].name",
           "compare": "value",
           "applied": "after-reading"

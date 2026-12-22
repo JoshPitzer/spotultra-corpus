@@ -1,0 +1,71 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { codes, HOST, fixture } from "./support/fixture.mjs";
+
+const uuid = (name) => ({ name, type: "string", format: "uuid" });
+const base = "/v1/workspaces/{workspaceId}/widgets";
+const SIZE = "response:value[].size";
+
+function withCreates(parts, { rule, records = [{ size: "Small" }, { size: "Large" }] } = {}) {
+  const add = (id, operation, path, extra) => {
+    const names = [...path.matchAll(/\{([^}]+)\}/g)].map((match) => match[1]);
+    parts.contracts[id] = { document: "operation-contract", plane: "Fabric", spotultra_id: id, operation, host: HOST, method: "POST", path, path_parameters: { members: names.map((name) => ({ ...uuid(name), required: true })) }, ...extra };
+    parts.spec.paths[path] = { post: { "x-spotultra-spotultra-id": id, "x-spotultra-plane": "Fabric", parameters: [] } };
+  };
+  const made = { response: { variants: [{ status: 201, members: [uuid("id"), { name: "size", type: "string", enum_ref: 1 }] }] } };
+  add("40", "Create Small Widget", `${base}/createSmall`, made);
+  add("41", "Create Large Widget", `${base}/createLarge`, made);
+  add("42", "Polish Widget", `${base}/{widgetId}/polish`, { response: { variants: [{ status: 200, members: [] }] } });
+  parts.rulings.handovers.push({
+    id: "H-TEST-SIZES", collection: `${HOST}|${base.replace("{workspaceId}", "{}")}`,
+    handed_over_by: ["fabric/40", "fabric/41"].map((operation, index) => ({ operation, returns: "response:id", ...(records[index] ? { record: records[index] } : {}) })),
+    reason: "The fixture's sized creates each return a widget of one size.",
+  });
+  if (rule) parts.rulings.record_rules.push({ id: "RR-TEST-SIZE", operation: "fabric/42", member: "path_parameters:widgetId", reason: "The fixture's polish takes widgets of some sizes only.", ...rule });
+}
+
+function run(t, options) {
+  const corpus = fixture({ change: (parts) => withCreates(parts, options) });
+  t.after(corpus.remove);
+  const result = corpus.run("build");
+  const entries = () => JSON.parse(readFileSync(corpus.derived("42"), "utf8")).members.find((member) => member.member === "path_parameters:widgetId").source.handed_over_by;
+  return { result, entries, producers: () => entries().map((entry) => entry.operation).sort() };
+}
+
+test("an input without record rules is offered every producer, and the ruled record is not published", (t) => {
+  const { result, entries, producers } = run(t);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.deepEqual(producers(), ["fabric/4", "fabric/40", "fabric/41"]);
+  assert.ok(entries().every((entry) => !Object.hasOwn(entry, "record")));
+});
+
+test("a producer whose record the input does not take is left out, and one whose record is not stated stays", (t) => {
+  for (const rule of [{ requires: [{ member: SIZE, values: ["Large"] }] }, { excludes: [{ member: SIZE, values: ["Small"] }] }]) {
+    const { result, producers } = run(t, { rule });
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.deepEqual(producers(), ["fabric/4", "fabric/41"]);
+  }
+});
+
+test("a ruled record names a value the producer can return, on every entry of its ruling", (t) => {
+  assert.deepEqual(codes(run(t, { records: [{ size: "Huge" }, { size: "Large" }] }).result), ["handover_record_unknown"]);
+  const partial = run(t, { records: [{ size: "Small" }] }).result;
+  assert.equal(partial.status, 2);
+  assert.match(partial.stdout + partial.stderr, /handover_record_invalid/u);
+});
+
+test("a producer the record rules leave out fails the check if it is offered", async (t) => {
+  const corpus = fixture({ change: (parts) => withCreates(parts, { rule: { requires: [{ member: SIZE, values: ["Large"] }] } }) });
+  t.after(corpus.remove);
+  const [{ loadManifest }, { loadCorpus }, { loadRulings }, { derive }, { check }, { loadSourceSpecs }, { MANIFEST_FILE, publishedRulesName }] = await Promise.all(
+    ["manifest.mjs", "corpus.mjs", "rulings.mjs", "derive.mjs", "validation.mjs", "source-specs.mjs", "settings.mjs"].map((name) => import(new URL(name, new URL("../derive-value-sources/", import.meta.url)))));
+  const manifest = loadManifest(MANIFEST_FILE);
+  const loaded = loadCorpus(corpus.root);
+  const rulings = loadRulings(corpus.file("tools", "rulings", "value-source-rulings.json"), manifest.vocabularies.kind);
+  const documents = derive(loaded, rulings, loadSourceSpecs(corpus.file("tools", "sources", "authoring"), loaded), publishedRulesName(manifest));
+  assert.deepEqual(check(loaded, rulings, documents, manifest), []);
+  const offered = documents.get("fabric/42").members.find((member) => member.member === "path_parameters:widgetId").source.handed_over_by;
+  offered.push({ ...offered.find((entry) => entry.operation === "fabric/41"), operation: "fabric/40" });
+  assert.deepEqual(check(loaded, rulings, documents, manifest).map((failure) => [failure.op, failure.code, failure.detail]), [["fabric/42", "handover_record_refused", { operation: "fabric/40" }]]);
+});

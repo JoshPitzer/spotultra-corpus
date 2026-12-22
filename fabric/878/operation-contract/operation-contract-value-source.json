@@ -3,6 +3,100 @@
   "plane": "Fabric",
   "spotultra_id": "878",
   "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "caller",
+      "paging": {
+        "by": "continuation",
+        "uri": "response:continuationUri",
+        "token": "response:continuationToken",
+        "token_query_parameter": "continuationToken"
+      },
+      "show": [
+        "response:value[].recipient.userPrincipalName",
+        "response:value[].recipient.type",
+        "response:value[].invitationAcceptanceStatus",
+        "response:value[].recipient.email"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].recipient.type",
+          "compare": "fixed_values",
+          "enum_ref": 89,
+          "meanings": {
+            "User": [
+              "person",
+              "people"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].invitationAcceptanceStatus",
+          "compare": "fixed_values",
+          "enum_ref": 408,
+          "meanings": {
+            "Active": [
+              "recipient accepted the invitation"
+            ],
+            "Pending": [
+              "invitation is awaiting acceptance"
+            ]
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].addedDateTime",
+          "compare": "date",
+          "basis": "ruling:ST-TIME-AS-TEXT",
+          "reason": "A timestamp declared as plain text ('The last sync date time in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.', 'Job start time in UTC') never equals the date a person states, so whole-value equality gives a wrongly empty set; it is compared as a date.",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].invitationAcceptedDateTime",
+          "compare": "date",
+          "basis": "ruling:ST-TIME-AS-TEXT",
+          "reason": "A timestamp declared as plain text ('The last sync date time in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.', 'Job start time in UTC') never equals the date a person states, so whole-value equality gives a wrongly empty set; it is compared as a date.",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].recipient.principalId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-entra",
+            "basis": "ruling:N-B-ENTRA"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].recipient.tenantId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-entra",
+            "basis": "ruling:N-B-ENTRA"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].recipient.userPrincipalName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].recipient.email",
+          "compare": "value",
+          "applied": "after-reading"
+        }
+      ],
+      "key": null,
+      "name": "response:value[].recipient.userPrincipalName",
+      "match_on": [
+        "response:value[].recipient.userPrincipalName",
+        "response:value[].recipient.email"
+      ]
+    }
+  ],
   "members": [
     {
       "member": "path_parameters:workspaceId",

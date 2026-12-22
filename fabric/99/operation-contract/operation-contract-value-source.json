@@ -3,6 +3,145 @@
   "plane": "Fabric",
   "spotultra_id": "99",
   "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:tenantSettings[]",
+      "scope": "tenant",
+      "paging": {
+        "by": "none"
+      },
+      "show": [
+        "response:tenantSettings[].title",
+        "response:tenantSettings[].delegateToWorkspace",
+        "response:tenantSettings[].delegateToCapacity",
+        "response:tenantSettings[].delegateToDomain",
+        "response:tenantSettings[].enabled",
+        "response:tenantSettings[].canSpecifySecurityGroups",
+        "response:tenantSettings[].settingName",
+        "response:tenantSettings[].tenantSettingGroup"
+      ],
+      "conditions": [
+        {
+          "member": "response:tenantSettings[].delegateToWorkspace",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tenantSettings[].delegateToCapacity",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tenantSettings[].delegateToDomain",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tenantSettings[].settingName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tenantSettings[].title",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tenantSettings[].enabled",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tenantSettings[].canSpecifySecurityGroups",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tenantSettings[].enabledSecurityGroups[].graphId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-entra",
+            "basis": "ruling:N-B-ENTRA"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tenantSettings[].enabledSecurityGroups[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tenantSettings[].excludedSecurityGroups[].graphId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-entra",
+            "basis": "ruling:N-B-ENTRA"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tenantSettings[].excludedSecurityGroups[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tenantSettings[].tenantSettingGroup",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tenantSettings[].properties[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tenantSettings[].properties[].value",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:tenantSettings[].properties[].type",
+          "compare": "fixed_values",
+          "enum_ref": 17,
+          "meanings": {
+            "Boolean": [
+              "checkbox in the UI"
+            ]
+          },
+          "applied": "after-reading"
+        }
+      ],
+      "key": [
+        "response:tenantSettings[].settingName"
+      ],
+      "name": "response:tenantSettings[].title",
+      "match_on": [
+        "response:tenantSettings[].title",
+        "response:tenantSettings[].settingName",
+        "response:tenantSettings[].tenantSettingGroup"
+      ]
+    }
+  ],
   "members": [
     {
       "member": "path_parameters:tenantSettingName",

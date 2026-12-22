@@ -188,7 +188,7 @@ test("configured identity selection, narrowing and addresses agree in the suppli
   assert.equal(record.source.name, "result:value[*]::caption");
   assert.deepEqual(record.source.select_by, [{ member: "result:value[*]::size", enum_ref: 1, filter: "queries:size" }]);
   assert.deepEqual(list.show, ["result:value[*]::caption"]);
-  assert.ok(!list.conditions.some((c) => c.member === record.source.identity));
+  assert.deepEqual(list.conditions.filter((c) => c.member === record.source.identity).map((c) => [c.resource.operation, c.resource.records]), [["fabric/1", list.records]]);
   assert.equal(record.source.records, list.records);
   assert.equal(record.source.match_on.includes(record.source.name), true);
 });

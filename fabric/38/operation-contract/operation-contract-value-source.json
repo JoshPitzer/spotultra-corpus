@@ -18,6 +18,38 @@
       ],
       "conditions": [
         {
+          "member": "response:value[].id",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/38",
+            "collection": "/v1/deploymentPipelines/{deploymentPipelineId}/stages",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName",
+              "response:value[].order",
+              "response:value[].workspaceName"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "context": [
+              {
+                "input": "path_parameters:deploymentPipelineId",
+                "from": "path_parameters:deploymentPipelineId"
+              }
+            ],
+            "basis": "rule:list-key"
+          },
+          "applied": "after-reading",
+          "basis": "rule:list-key"
+        },
+        {
           "member": "response:value[].order",
           "compare": "value",
           "basis": "ruling:CR-NUMBER-STAGE-ORDER",

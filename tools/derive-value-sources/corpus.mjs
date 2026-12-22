@@ -23,7 +23,6 @@ export function loadCorpus(root) {
   }
   const enumDirectories = readdirSync(path.join(root, LAYOUT.paths.enumDirectory)).filter((entry) => NUMERIC_NAME.test(entry));
   const definitions = enumDirectories.map((entry) => [Number(entry), readJson(path.join(root, LAYOUT.paths.enumDirectory, entry, LAYOUT.paths.enumFiles.definition))]);
-  // enumValues holds the values a person is offered; enumKnownValues adds the deprecated values, which stay valid wherever the enum is used.
   const enumValues = new Map(definitions.map(([id, definition]) => [id, definition.values]));
   const enumKnownValues = new Map(definitions.map(([id, definition]) => [id, knownValues(definition)]));
   const live = new Map([...operations].filter(([key]) => !retired.has(key)));

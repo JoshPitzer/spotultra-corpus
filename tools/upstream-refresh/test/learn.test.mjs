@@ -50,7 +50,6 @@ test("the section headings come from the configuration", () => {
   assert.deepEqual(parseLearnPage(page.replace("## Request Body", "## Body"), "widgets/get-widget", rules, renamed).signature.body, ["name!", "notes"]);
 });
 
-// Learn's Markdown since December 2026 carries no page_kind, uid or git_commit_id.
 const currentGroup = `---
 title: Widgets - REST API (Power BI Power BI REST APIs) | Microsoft Learn
 canonicalUrl: https://learn.microsoft.com/en-us/rest/api/power-bi/widgets

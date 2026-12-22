@@ -48,9 +48,6 @@ export function fromRuling(row, context, input, options = {}) {
   fail("ruling_outcome_invalid", row.id);
 }
 
-// A person input's default: the value built from parts (inputs, literals and fields of one record
-// of a list, the record whose identity is the value of identity_from), used only when the person
-// states none and, with when, only when the sibling member was resolved through the named list.
 function personDefault(row, context, input, options) {
   const spec = row.default;
   return {
@@ -61,7 +58,6 @@ function personDefault(row, context, input, options) {
   };
 }
 
-// The identity source a ruling names: an identity input's own source, or the optional lookup of a person input.
 export function rulingSource(row, spec, context, input, options = {}) {
   const { corpus, indexes, inputs } = context;
   let supplier;

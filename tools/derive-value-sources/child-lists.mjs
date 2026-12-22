@@ -1,5 +1,5 @@
 import { publishedLabel, recordKind } from "./published-labels.mjs";
-import { inputsOf, isParameter, recordsFromPath, recordsOf, segmentsOf, successVariants } from "./contract.mjs";
+import { collectionsOf, inputsOf, isParameter, recordsFromPath, recordsOf, segmentsOf, successVariants } from "./contract.mjs";
 import { supplierPathParameters } from "./identity-sources.mjs";
 import { listEntry } from "./lists.mjs";
 import { personSources } from "./record-sources.mjs";
@@ -89,6 +89,14 @@ export function attachLists(corpus, indexes, rulings, documents, sourceSpecs) {
       for (const source of Object.values(record.lookup?.sources ?? {})) want(source.operation, source.records);
       for (const source of personSources(record)) want(source.operation, source.records);
     }
+  }
+  for (const op of corpus.live.values()) {
+    for (const records of collectionsOf(op.contract)) want(op.key, records.records);
+  }
+  for (const row of rulings.list_names ?? []) {
+    const supplier = corpus.live.get(row.operation);
+    const records = supplier && recordsFromPath(supplier.contract, row.records);
+    if (records) want(row.operation, records.records);
   }
   while (pending.length) {
     const { operation, recordsPath } = pending.shift();

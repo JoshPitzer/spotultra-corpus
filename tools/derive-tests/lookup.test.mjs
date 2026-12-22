@@ -83,12 +83,13 @@ test("each directory list named by a lookup is described in its own file", (t) =
   assert.deepEqual(derived(corpus, "21").lists.map((entry) => entry.records), ["response:value[]"]);
 });
 
-test("a gap whose sibling type member does not exist carries no lookup, so its directory filter ruling is unused", (t) => {
+test("a gap whose sibling type member does not exist carries no lookup, while the directory list keeps its filter for its own key", (t) => {
   const corpus = fixture({ change: (parts) => withDirectory(parts, { sibling: "sort" }) });
   t.after(corpus.remove);
-  const result = corpus.run("build");
-  assert.deepEqual(codes(result), ["ruling_unused"]);
-  assert.deepEqual(result.json.detail[0].detail, "MF-PEOPLE");
+  const build = corpus.run("build");
+  assert.equal(build.status, 0, build.stdout + build.stderr);
+  assert.equal(derived(corpus, "22").members.find((member) => member.member === "body:principal.id").lookup, undefined);
+  assert.deepEqual(derived(corpus, "20").lists[0].conditions.find((entry) => entry.member === "response:value[].id").resource.match_filter, filter);
 });
 
 test("refuses a lookup for a value the sibling member does not allow", (t) => {

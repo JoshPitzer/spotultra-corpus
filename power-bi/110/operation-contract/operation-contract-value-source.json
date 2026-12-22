@@ -13,9 +13,17 @@
       "show": [
         "response:value[].id",
         "response:value[].refreshType",
-        "response:value[].status"
+        "response:value[].status",
+        "response:value[].requestId"
       ],
       "conditions": [
+        {
+          "member": "response:value[].id",
+          "compare": "value",
+          "basis": "ruling:CR-OWN-IDENTITY-REFRESH-ENTRY",
+          "reason": "'Numeric refresh history ID' (the refresh history spec copies): the entry's own number in the history, which the list does not prove to be on every entry. It is compared for equality with the value stated, which needs no proof that it is unique or on every record: every record that carries it is selected.",
+          "applied": "after-reading"
+        },
         {
           "member": "response:value[].refreshType",
           "compare": "fixed_values",
@@ -50,6 +58,13 @@
           "applied": "after-reading"
         },
         {
+          "member": "response:value[].requestId",
+          "compare": "value",
+          "basis": "ruling:CR-TRACE-REFRESH-REQUEST",
+          "reason": "'The identifier of the refresh request.' (the refresh history spec copies): the value that starting an enhanced refresh returns, so a caller that holds it can find that run in the history. No list of its own returns refresh requests. It is compared for equality with the value stated, which needs no proof that it is unique or on every record: every record that carries it is selected.",
+          "applied": "after-reading"
+        },
+        {
           "member": "response:value[].refreshAttempts[].startTime",
           "compare": "date",
           "applied": "after-reading"
@@ -67,6 +82,10 @@
         }
       ],
       "key": null,
+      "own_id": [
+        "response:value[].requestId",
+        "response:value[].id"
+      ],
       "name": null,
       "match_on": [
         "response:value[].status"

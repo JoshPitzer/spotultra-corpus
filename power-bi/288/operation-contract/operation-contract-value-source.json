@@ -3,6 +3,71 @@
   "plane": "PowerBI",
   "spotultra_id": "288",
   "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "caller",
+      "paging": {
+        "by": "none"
+      },
+      "show": [
+        "response:value[].id",
+        "response:value[].datasourceName",
+        "response:value[].gatewayType"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].id",
+          "compare": "identity",
+          "resource": {
+            "operation": "power-bi/288",
+            "collection": "/v2.0/myorg/me/gatewayClusterDatasources",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": null,
+            "match_on": [
+              "response:value[].datasourceName",
+              "response:value[].gatewayType"
+            ],
+            "paging": {
+              "by": "none"
+            },
+            "basis": "rule:list-key"
+          },
+          "applied": "after-reading",
+          "basis": "rule:list-key"
+        },
+        {
+          "member": "response:value[].clusterId",
+          "compare": "identity",
+          "resource": {
+            "gap": "no-list-in-corpus",
+            "basis": "ruling:CR-GATEWAY-CLUSTER"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].datasourceName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].gatewayType",
+          "compare": "value",
+          "applied": "after-reading"
+        }
+      ],
+      "key": [
+        "response:value[].id"
+      ],
+      "name": null,
+      "match_on": [
+        "response:value[].datasourceName",
+        "response:value[].gatewayType"
+      ]
+    }
+  ],
   "members": [
     {
       "member": "query_parameters:$expand",

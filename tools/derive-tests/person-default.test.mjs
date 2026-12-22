@@ -14,8 +14,6 @@ const DEFAULT = {
   separator: " - ",
 };
 
-// fabric/4's body:displayName stays a person input, with a default built from the record of the
-// workspaces list (fabric/3) whose id is the request's workspaceId.
 function withDefault(parts, { kind = "person", ...changes } = {}) {
   parts.rulings.members.push({
     id: "M-TEST-WIDGET-NAME-DEFAULT",

@@ -3,5 +3,164 @@
   "plane": "Fabric",
   "spotultra_id": "110",
   "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "tenant",
+      "paging": {
+        "by": "continuation",
+        "uri": "response:continuationUri",
+        "token": "response:continuationToken",
+        "token_query_parameter": "continuationToken"
+      },
+      "show": [
+        "response:value[].inbound.publicAccessRules.defaultAction",
+        "response:value[].outbound.publicAccessRules.defaultAction",
+        "response:value[].outbound.connections.defaultAction",
+        "response:value[].outbound.gateways.defaultAction",
+        "response:value[].outbound.git.defaultAction"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].workspaceId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/105",
+            "collection": "/v1/admin/workspaces",
+            "scope": "tenant",
+            "records": "response:workspaces[]",
+            "identity": "response:workspaces[].id",
+            "name": "response:workspaces[].name",
+            "match_on": [
+              "response:workspaces[].name"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "select_by": [
+              {
+                "member": "response:workspaces[].type",
+                "enum_ref": 15,
+                "filter": "query_parameters:type"
+              }
+            ],
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].inbound.publicAccessRules.defaultAction",
+          "compare": "fixed_values",
+          "enum_ref": 19,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].outbound.publicAccessRules.defaultAction",
+          "compare": "fixed_values",
+          "enum_ref": 19,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].outbound.connections.defaultAction",
+          "compare": "fixed_values",
+          "enum_ref": 19,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].outbound.connections.rules[].connectionType",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].outbound.connections.rules[].defaultAction",
+          "compare": "fixed_values",
+          "enum_ref": 19,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].outbound.connections.rules[].allowedEndpoints[].hostnamePattern",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].outbound.connections.rules[].allowedWorkspaces[].workspaceId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/105",
+            "collection": "/v1/admin/workspaces",
+            "scope": "tenant",
+            "records": "response:workspaces[]",
+            "identity": "response:workspaces[].id",
+            "name": "response:workspaces[].name",
+            "match_on": [
+              "response:workspaces[].name"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "select_by": [
+              {
+                "member": "response:workspaces[].type",
+                "enum_ref": 15,
+                "filter": "query_parameters:type"
+              }
+            ],
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].outbound.gateways.defaultAction",
+          "compare": "fixed_values",
+          "enum_ref": 19,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].outbound.gateways.allowedGateways[].id",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/68",
+            "collection": "/v1/gateways",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName",
+              "response:value[].version",
+              "response:value[].virtualNetworkAzureResource.resourceGroupName",
+              "response:value[].virtualNetworkAzureResource.virtualNetworkName",
+              "response:value[].virtualNetworkAzureResource.subnetName"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "basis": "ruling:CR-NETWORK-POLICY-ALLOWED-GATEWAY"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].outbound.git.defaultAction",
+          "compare": "fixed_values",
+          "enum_ref": 19,
+          "applied": "after-reading"
+        }
+      ],
+      "key": [
+        "response:value[].workspaceId"
+      ],
+      "name": null,
+      "match_on": []
+    }
+  ],
   "members": []
 }

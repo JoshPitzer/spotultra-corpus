@@ -19,8 +19,6 @@ const handover = (returns) => ({
   reason: "The fixture's bulk create returns every created tag with its id.",
 });
 
-// fabric/5 lists tags, fabric/6 creates several tags and returns them in tags[],
-// fabric/7 applies a list of tag ids to a widget.
 function withTags(parts, { returns = "response:tags[].id", single = false, created } = {}) {
   const tagRecord = { type: "object", members: [uuid("id"), text("displayName")] };
   parts.contracts[5] = {

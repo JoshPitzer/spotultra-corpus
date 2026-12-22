@@ -18,6 +18,41 @@
       ],
       "conditions": [
         {
+          "member": "response:value[].id",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/588",
+            "collection": "/v1/workspaces/{workspaceId}/snowflakeDatabases",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName",
+              "response:value[].properties.snowflakeAccountURL",
+              "response:value[].properties.snowflakeDatabaseName",
+              "response:value[].properties.onelakeTablesPath",
+              "response:value[].properties.snowflakeVolumePath",
+              "response:value[].properties.defaultSchema"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from": "path_parameters:workspaceId"
+              }
+            ],
+            "basis": "rule:list-key"
+          },
+          "applied": "after-reading",
+          "basis": "rule:list-key"
+        },
+        {
           "member": "response:value[].properties.snowflakeAccountURL",
           "compare": "value",
           "applied": "after-reading"

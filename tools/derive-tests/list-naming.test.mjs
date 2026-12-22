@@ -19,7 +19,6 @@ const listRuling = (row) => ({
   reason: "The fixture states how a widget record is identified and named, to test the list ruling.", ...row,
 });
 
-// A second consumer of the widgets list: deleting a widget takes the same path identity.
 function withDelete(parts) {
   parts.contracts[9] = {
     document: "operation-contract", plane: "Fabric", spotultra_id: "9", operation: "Delete Widget", host: HOST, method: "DELETE",
@@ -314,4 +313,75 @@ test("a condition's resource on a list its supplier's file does not describe fai
   delete documents.get("fabric/3").lists;
   const failures = check(loaded, rulings, documents, manifest).filter((failure) => failure.code === "list_entry_missing");
   assert.ok(failures.some((failure) => failure.op === "fabric/1" && failure.member === "response:value[].workspaceId" && failure.detail === "fabric/3"), JSON.stringify(failures));
+});
+
+const ownKey = (list) => list.conditions.filter((condition) => condition.compare === "identity" && condition.resource.operation === "fabric/1" && condition.resource.records === list.records);
+
+test("an operation's only list with a one-member key offers that member as an identity condition read from the list itself", (t) => {
+  const { list } = built(t, () => {});
+  assert.deepEqual(list.conditions[0], {
+    member: "response:value[].id", compare: "identity",
+    resource: {
+      operation: "fabric/1", collection: "/v1/workspaces/{workspaceId}/widgets", scope: "caller", records: "response:value[]",
+      identity: "response:value[].id", name: list.name, match_on: list.match_on, paging: list.paging, context: workspaceContext, basis: "rule:list-key",
+    },
+    applied: "after-reading", basis: "rule:list-key",
+  });
+  assert.equal(ownKey(list).length, 1);
+  const renamed = built(t, (parts) => {
+    const record = widgetRecord(parts);
+    record.splice(record.findIndex((member) => member.name === "id"), 1, { name: "widgetId", type: "string", format: "uuid" });
+    parts.rulings.condition_resources.push({ id: "CR-TEST-OWN-WIDGET", member: "widgetId", operations: ["fabric/1"], exclude: true, reason: "The fixture's widgetId is the widget record's own identity, not another resource's." });
+    parts.rulings.list_names.push(listRuling({ key: ["widgetId"], name: "displayName" }));
+  });
+  assert.deepEqual(ownKey(renamed.list).map((condition) => [condition.member, condition.resource.identity]), [["response:value[].widgetId", "response:value[].widgetId"]]);
+});
+
+test("a key member that already has a condition keeps it, and a null or composite key gains no condition", (t) => {
+  const stated = built(t, (parts) => {
+    widgetRecord(parts).push(text("code"));
+    parts.rulings.list_names.push(listRuling({ key: ["code"], name: "displayName" }));
+  });
+  assert.deepEqual(stated.list.conditions.filter((condition) => condition.member === "response:value[].code").map((condition) => condition.compare), ["value"]);
+  assert.equal(ownKey(stated.list).length, 0);
+  const undecided = built(t, (parts) => parts.rulings.list_names.push(listRuling({ key: null, name: "displayName", reason: UNDECIDED })));
+  assert.equal(ownKey(undecided.list).length, 0);
+  const composite = built(t, (parts) => {
+    widgetRecord(parts).push(text("code"));
+    parts.rulings.list_names.push(listRuling({ key: ["workspaceId", "code"], name: "displayName" }));
+  });
+  assert.equal(ownKey(composite.list).length, 0);
+});
+
+test("each of an operation's several lists gains the condition on its own key", (t) => {
+  const { read } = built(t, (parts) => {
+    withDelete(parts);
+    parts.contracts[1].response.variants[0].members.push({ name: "spares", type: "array", items: { type: "object", members: [{ name: "id", type: "string", format: "uuid" }, text("displayName")] } });
+    parts.rulings.members.push({ ...memberRuling("M-TEST-DELETE-WIDGET", "fabric/9", { records: "spares" }), reason: "The fixture deletes a spare widget, to give the widgets operation a second list." });
+  });
+  const lists = read("1").lists;
+  assert.deepEqual(lists.map((list) => [list.records, list.key, ownKey(list).length]), [
+    ["response:spares[]", ["response:spares[].id"], 1],
+    ["response:value[]", ["response:value[].id"], 1],
+  ]);
+});
+
+test("a record's own ID on a list with no proven key is offered as a value condition and left out of match_on", (t) => {
+  const ruling = (extra = {}) => ({ id: "CR-TEST-OWN-ID", member: "id", operations: ["fabric/1"], compare: "value", match: false, reason: "The fixture's widget ID is not proven to be on every record, and is compared as a value.", ...extra });
+  const change = (row) => (parts) => {
+    parts.rulings.list_names.push(listRuling({ key: null, own_id: ["id"], name: "displayName", reason: "The fixture's widget. Unknown: whether every widget has an ID. Settles it: a read of a widget without one." }));
+    parts.rulings.condition_resources.push(row);
+  };
+  const { list } = built(t, change(ruling()));
+  assert.deepEqual(list.conditions.filter((condition) => condition.member === "response:value[].id").map((condition) => [condition.compare, condition.basis]), [["value", "ruling:CR-TEST-OWN-ID"]]);
+  assert.ok(!list.match_on.includes("response:value[].id"));
+  assert.deepEqual([list.key, list.own_id], [null, ["response:value[].id"]]);
+  const keyed = fixture({ change: (parts) => parts.rulings.list_names.push(listRuling({ key: ["id"], own_id: ["id"], name: "displayName" })) });
+  t.after(keyed.remove);
+  const refusedKey = keyed.run("build");
+  assert.match(refusedKey.stdout + refusedKey.stderr, /list_own_id_ruling_invalid/u);
+  const invalid = fixture({ change: change(ruling({ compare: undefined, exclude: true })) });
+  t.after(invalid.remove);
+  const result = invalid.run("build");
+  assert.match(result.stdout + result.stderr, /condition_match_ruling_invalid/u);
 });

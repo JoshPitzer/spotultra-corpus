@@ -124,6 +124,500 @@
       "reason": "The source schema platform.CreatableShortcutTarget 'must specify exactly one of the supported destinations'; each destination's own schema lists the members it requires."
     }
   ],
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "caller",
+      "paging": {
+        "by": "none"
+      },
+      "show": [
+        "response:value[].request.name",
+        "response:value[].result.target.type",
+        "response:value[].result.target.oneDriveSharePoint.updateFabricItemSensitivity",
+        "response:value[].result.transform.type",
+        "response:value[].result.transform.includeSubfolders",
+        "response:value[].error.isRetriable",
+        "response:value[].status",
+        "response:value[].request.path",
+        "response:value[].result.path",
+        "response:value[].result.name",
+        "response:value[].result.target.oneLake.path",
+        "response:value[].result.target.amazonS3.subpath",
+        "response:value[].result.target.adlsGen2.subpath",
+        "response:value[].result.target.googleCloudStorage.subpath",
+        "response:value[].result.target.s3Compatible.subpath",
+        "response:value[].result.target.s3Compatible.bucket",
+        "response:value[].result.target.dataverse.deltaLakeFolder",
+        "response:value[].result.target.dataverse.tableName",
+        "response:value[].result.target.azureBlobStorage.subpath",
+        "response:value[].result.target.oneDriveSharePoint.subpath",
+        "response:value[].error.errorCode",
+        "response:value[].error.relatedResource.resourceType"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].request.name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].request.path",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].result.path",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].result.name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].result.target.type",
+          "compare": "fixed_values",
+          "enum_ref": 94,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].result.target.oneLake.itemId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/343",
+            "collection": "/v1/workspaces/{workspaceId}/items",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "select_by": [
+              {
+                "member": "response:value[].type",
+                "enum_ref": 8,
+                "filter": "query_parameters:type"
+              }
+            ],
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_member": "response:value[].result.target.oneLake.workspaceId"
+              }
+            ],
+            "basis": "ruling:R-ITEM"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].result.target.oneLake.workspaceId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/106",
+            "collection": "/v1/workspaces",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].result.target.oneLake.path",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].result.target.oneLake.connectionId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/15",
+            "collection": "/v1/connections",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName",
+              "response:value[].connectionDetails.path",
+              "response:value[].connectionDetails.type"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].result.target.amazonS3.subpath",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].result.target.amazonS3.connectionId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/15",
+            "collection": "/v1/connections",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName",
+              "response:value[].connectionDetails.path",
+              "response:value[].connectionDetails.type"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].result.target.adlsGen2.subpath",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].result.target.adlsGen2.connectionId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/15",
+            "collection": "/v1/connections",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName",
+              "response:value[].connectionDetails.path",
+              "response:value[].connectionDetails.type"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].result.target.googleCloudStorage.subpath",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].result.target.googleCloudStorage.connectionId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/15",
+            "collection": "/v1/connections",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName",
+              "response:value[].connectionDetails.path",
+              "response:value[].connectionDetails.type"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].result.target.s3Compatible.subpath",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].result.target.s3Compatible.bucket",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].result.target.s3Compatible.connectionId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/15",
+            "collection": "/v1/connections",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName",
+              "response:value[].connectionDetails.path",
+              "response:value[].connectionDetails.type"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].result.target.dataverse.connectionId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/15",
+            "collection": "/v1/connections",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName",
+              "response:value[].connectionDetails.path",
+              "response:value[].connectionDetails.type"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].result.target.dataverse.deltaLakeFolder",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].result.target.dataverse.tableName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].result.target.externalDataShare.connectionId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/15",
+            "collection": "/v1/connections",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName",
+              "response:value[].connectionDetails.path",
+              "response:value[].connectionDetails.type"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].result.target.azureBlobStorage.subpath",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].result.target.azureBlobStorage.connectionId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/15",
+            "collection": "/v1/connections",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName",
+              "response:value[].connectionDetails.path",
+              "response:value[].connectionDetails.type"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].result.target.oneDriveSharePoint.subpath",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].result.target.oneDriveSharePoint.connectionId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/15",
+            "collection": "/v1/connections",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName",
+              "response:value[].connectionDetails.path",
+              "response:value[].connectionDetails.type"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].result.target.oneDriveSharePoint.updateFabricItemSensitivity",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].result.transform.type",
+          "compare": "fixed_values",
+          "enum_ref": 95,
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].result.transform.includeSubfolders",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].error.moreDetails[].errorCode",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].error.moreDetails[].relatedResource.resourceType",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].error.moreDetails[].parameters[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].error.moreDetails[].parameters[].value",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].error.isRetriable",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].error.errorCode",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].error.relatedResource.resourceType",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].error.parameters[].name",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].error.parameters[].value",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].status",
+          "compare": "fixed_values",
+          "enum_ref": 92,
+          "applied": "after-reading"
+        }
+      ],
+      "key": null,
+      "name": "response:value[].request.name",
+      "match_on": [
+        "response:value[].request.name",
+        "response:value[].request.path",
+        "response:value[].result.path",
+        "response:value[].result.name",
+        "response:value[].result.target.oneLake.path",
+        "response:value[].result.target.amazonS3.subpath",
+        "response:value[].result.target.adlsGen2.subpath",
+        "response:value[].result.target.googleCloudStorage.subpath",
+        "response:value[].result.target.s3Compatible.subpath",
+        "response:value[].result.target.s3Compatible.bucket",
+        "response:value[].result.target.dataverse.deltaLakeFolder",
+        "response:value[].result.target.dataverse.tableName",
+        "response:value[].result.target.azureBlobStorage.subpath",
+        "response:value[].result.target.oneDriveSharePoint.subpath",
+        "response:value[].error.errorCode",
+        "response:value[].error.relatedResource.resourceType"
+      ]
+    }
+  ],
   "members": [
     {
       "member": "path_parameters:workspaceId",
@@ -188,6 +682,456 @@
           }
         ],
         "handed_over_by": [
+          {
+            "operation": "fabric/116",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/123",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/148",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/159",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/168",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/176",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/184",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/191",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/200",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/215",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/230",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/237",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/244",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/272",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/279",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/286",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/320",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/330",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/386",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/393",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/404",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/411",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/440",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/448",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/458",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/470",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/475",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/490",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/528",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/535",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/542",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/549",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/560",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/589",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/605",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/616",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/646",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/653",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/658",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/829",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/836",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/844",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/847",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/898",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/902",
+            "returns": "response:id",
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from_producer": "path_parameters:workspaceId"
+              }
+            ]
+          },
           {
             "operation": "fabric/344",
             "returns": "response:id",
@@ -760,6 +1704,76 @@
           }
         ],
         "handed_over_by": [
+          {
+            "operation": "fabric/393",
+            "returns": "response:id",
+            "unbound": [
+              {
+                "input": "path_parameters:workspaceId",
+                "why": "not-in-path"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/411",
+            "returns": "response:id",
+            "unbound": [
+              {
+                "input": "path_parameters:workspaceId",
+                "why": "not-in-path"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/440",
+            "returns": "response:id",
+            "unbound": [
+              {
+                "input": "path_parameters:workspaceId",
+                "why": "not-in-path"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/458",
+            "returns": "response:id",
+            "unbound": [
+              {
+                "input": "path_parameters:workspaceId",
+                "why": "not-in-path"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/581",
+            "returns": "response:id",
+            "unbound": [
+              {
+                "input": "path_parameters:workspaceId",
+                "why": "not-in-path"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/616",
+            "returns": "response:id",
+            "unbound": [
+              {
+                "input": "path_parameters:workspaceId",
+                "why": "not-in-path"
+              }
+            ]
+          },
+          {
+            "operation": "fabric/658",
+            "returns": "response:id",
+            "unbound": [
+              {
+                "input": "path_parameters:workspaceId",
+                "why": "not-in-path"
+              }
+            ]
+          },
           {
             "operation": "fabric/344",
             "returns": "response:id",

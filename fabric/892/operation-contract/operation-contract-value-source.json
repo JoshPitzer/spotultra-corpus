@@ -3,6 +3,202 @@
   "plane": "Fabric",
   "spotultra_id": "892",
   "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:results[]",
+      "scope": "caller",
+      "paging": {
+        "by": "none"
+      },
+      "show": [
+        "response:results[].lexicalMatch",
+        "response:results[].data.uri.isSeries",
+        "response:results[].identifier",
+        "response:results[].type",
+        "response:results[].data.summary",
+        "response:results[].data.uri.$type",
+        "response:results[].data.uri.pluginName",
+        "response:results[].data.uri.foundryIQService",
+        "response:results[].data.uri.knowledgeBaseName",
+        "response:results[].data.uri.apiVersion"
+      ],
+      "conditions": [
+        {
+          "member": "response:results[].identifier",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:results[].type",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:results[].score",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:results[].tokenCount",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:results[].rank",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:results[].lexicalMatch",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:results[].data.summary",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:results[].data.uri.$type",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:results[].data.uri.pluginName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:results[].data.uri.workspaceId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/106",
+            "collection": "/v1/workspaces",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].id",
+            "name": "response:value[].displayName",
+            "match_on": [
+              "response:value[].displayName"
+            ],
+            "paging": {
+              "by": "continuation",
+              "uri": "response:continuationUri",
+              "token": "response:continuationToken",
+              "token_query_parameter": "continuationToken"
+            },
+            "basis": "rule:identity-name-owner"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:results[].data.uri.itemId",
+          "compare": "identity",
+          "resource": {
+            "gap": "collection-depends-on-type",
+            "basis": "ruling:CR-IQ-ITEM"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:results[].data.uri.foundryIQService",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:results[].data.uri.knowledgeBaseName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:results[].data.uri.apiVersion",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:results[].data.uri.channelId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-365",
+            "basis": "ruling:CR-IQ-CHANNEL"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:results[].data.uri.chatId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-365",
+            "basis": "ruling:CR-IQ-CHAT"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:results[].data.uri.internetMessageId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-365",
+            "basis": "ruling:CR-IQ-MESSAGE"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:results[].data.uri.iCalUId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-365",
+            "basis": "ruling:CR-IQ-MEETING"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:results[].data.uri.isSeries",
+          "compare": "fixed_values",
+          "values": [
+            false,
+            true
+          ],
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:results[].data.uri.personId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-entra",
+            "basis": "ruling:CR-IQ-PERSON"
+          },
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:results[].data.uri.siteId",
+          "compare": "identity",
+          "resource": {
+            "gap": "external:microsoft-365",
+            "basis": "ruling:CR-IQ-SITE"
+          },
+          "applied": "after-reading"
+        }
+      ],
+      "key": [
+        "response:results[].identifier"
+      ],
+      "name": null,
+      "match_on": [
+        "response:results[].identifier",
+        "response:results[].type",
+        "response:results[].data.summary",
+        "response:results[].data.uri.$type",
+        "response:results[].data.uri.pluginName",
+        "response:results[].data.uri.foundryIQService",
+        "response:results[].data.uri.knowledgeBaseName",
+        "response:results[].data.uri.apiVersion"
+      ]
+    }
+  ],
   "members": [
     {
       "member": "body:query.text",

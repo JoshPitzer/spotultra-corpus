@@ -1,7 +1,7 @@
 import { recordKind, rulingBasis } from "./published-labels.mjs";
 import { collectionKey, inputsOf, isParameter, leafOf, parameterName, recordsFromPath, segmentsOf } from "./contract.mjs";
 import { copy, fail } from "./files.mjs";
-import { CONFIG, HEADER, LIFECYCLE, LOCATION_HEADER, PARAMETERS, PATH_BINDING, PLANE_DIRECTORY } from "./settings.mjs";
+import { CONFIG, DOT, HEADER, LIFECYCLE, LOCATION_HEADER, PARAMETERS, PATH_BINDING, PLANE_DIRECTORY } from "./settings.mjs";
 
 export function sharedPath(first, second) {
   if (first.contract.host !== second.contract.host) return [];
@@ -55,12 +55,28 @@ export function handoverCandidates(producer, consumer, member) {
   return { nested: false, at: -1, inputs: sharedPath(producer, consumer).map(([, here]) => `${PARAMETERS.path}:${here}`) };
 }
 
+export function createdRecord(rulings, { operation, returns }) {
+  return (rulings.handovers ?? []).flatMap((row) => row.handed_over_by).find((entry) => entry.operation === operation && entry.returns === returns && entry.record !== undefined)?.record;
+}
+
+export function refusedByRecordRules(rulings, record, entry) {
+  const created = createdRecord(rulings, entry);
+  if (created === undefined) return false;
+  const stated = (rule) => {
+    const name = rule.member.slice(`${record.source.records}${DOT}`.length);
+    return Object.hasOwn(created, name) ? rule.values.includes(created[name]) : undefined;
+  };
+  return (record.records?.requires ?? []).some((rule) => stated(rule) === false) || (record.records?.excludes ?? []).some((rule) => stated(rule) === true);
+}
+
 export function completeHandoverContexts(corpus, rulings, op, members) {
   const consumerInputs = inputsOf(op.contract).map((i) => i.member);
   for (const record of members) {
     if (record.kind !== recordKind("record_identity") || !record.source.handed_over_by) continue;
     const [section, name] = record.member.split(/:(.*)/s);
-    record.source.handed_over_by = record.source.handed_over_by.map(({ operation, returns }) => {
+    const taken = record.source.handed_over_by.filter((entry) => !refusedByRecordRules(rulings, record, entry));
+    if (!taken.length) { delete record.source.handed_over_by; continue; }
+    record.source.handed_over_by = taken.map(({ operation, returns }) => {
       const entry = { operation, returns };
       const producer = corpus.operations.get(operation);
       if (!producer) return entry;

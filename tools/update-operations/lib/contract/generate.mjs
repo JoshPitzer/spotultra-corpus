@@ -112,7 +112,6 @@ function variantOf(context, operation, status, statuses) {
   for (const [annotation, key] of context.rules.responseAnnotations) {
     if (response[annotation] !== undefined) variant[key] = response[annotation];
   }
-  // A binary read that delivers the artifact on this request has no later result to poll.
   const words = context.rules.vocabulary;
   if (context.effect === words.readEffect && variant.root.type === "binary" && variant.private_artifact_output &&
       variant.lifecycle.kind === words.untrackable && !operation[context.rules.trackingAnnotation]?.[String(status)]) {

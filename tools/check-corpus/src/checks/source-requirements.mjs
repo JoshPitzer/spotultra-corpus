@@ -12,8 +12,6 @@ import { failure } from "./failure.mjs";
 
 export const sourceRequirementsCheck = { name: checkNames.sourceRequirements, run };
 
-// Every value the enum accepts, current and deprecated: a discriminator's domain holds both.
-// Deprecated values (docs/formats/enums.md) are moved out of `values` and stay valid wherever the enum is used.
 function knownValues(definition, enumKeys, deprecatedSettings) {
   const values = definition[enumKeys.values];
   const deprecated = definition[deprecatedSettings.key];
