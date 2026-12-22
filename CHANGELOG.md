@@ -9,6 +9,19 @@ Each entry is headed by its date (`## YYYY-MM-DD`), opens with one or two senten
 
 Changes outside the corpus content (tools, docs, repository files) are mentioned in the opening sentences only when they matter to someone reading the corpus.
 
+## 2026-12-21
+
+Updated the value-source files of 349 operations (219 Fabric, 72 Power BI, 55 OneLake, 3 Microsoft Graph), the shared rules file and the value-source rulings. Every list a live operation returns is now declared, whether or not another operation reads it.
+
+- **Shape changes**
+  - A `lists` entry whose `key` is not one member can carry `own_id`: the members that hold the record's own ID, from a `list_names` ruling ([value-source format](docs/value-source-format.md#a-record)). It is used to filter only, never to identify, deduplicate or merge records. 18 operations carry it. An MCP that does not read `own_id` accepts the update but cannot plan those 18 operations, so the corpus and the MCP build that reads it are updated together.
+  - The shared rules file says that a condition on `id` means the record's own ID, whatever its member is called, and that condition names are matched exactly first, then ignoring case.
+- **Value changes**
+  - 341 lists are declared on 317 operations, up from 246 on 241. 12 operations declare more than one list, up from 2.
+  - A list whose key is one member offers a condition on that key.
+  - An input whose `records` rules do not take the type of item a create makes no longer names that create as a source of its ID.
+  - `restates` is declared on 83 members of 79 lists, up from 80 on 76.
+
 ## 2026-12-20
 
 Updated the value-source files of 656 operations (490 Fabric, 118 Power BI, 45 OneLake, 3 Microsoft Graph), the shared rules file and the value-source rulings. Every request member that is not required now states what the service does when it is left out.

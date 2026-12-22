@@ -2,6 +2,17 @@
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) for how to add, change, deprecate, or retire an operation, [format documentation](docs/formats/) for the corpus layout, and [compatibility guidance](docs/compatibility.md) for consumer requirements.
 
+## Before you propose or change anything
+
+Understand how the corpus and its tools are built first. Read, then propose, then build, in that order.
+
+- **Understand the established architecture.** Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [format documentation](docs/formats/), then the generator or tool that produces what you want to change, and trace it end to end. Start from what exists. If you have not read the code or source behind a claim, say it is unchecked.
+- **Respect the modules and their hierarchy.** Each module has one job: put new work in the module that owns that job, not where it is easiest to add. Generated files are changed through their inputs, never by hand.
+- **No hardcoded values.** Code holds logic, not facts. Settings and vocabularies belong in the tool's configuration and manifest, and what no rule can settle belongs in a ruling with its reason. Never name a specific operation or member in a tool's code. Solve the general problem, and check a design against every operation, not only the example that raised it.
+- **No comments in code,** tests included. Make the code clear through names and structure, and put reasons in the docs or in a ruling's `reason`.
+- **Keep it hygienic.** No duplicates, dead code, workarounds or arbitrary limits. Clean up what your work leaves behind.
+- **Do what was asked,** all the way through, and nothing extra.
+
 ## Corpus changes
 
 - Regenerate `operation-contract-value-source.json` and `value-source-rules.json` with `node tools/derive-value-sources.mjs --mode build`. Make changes in the source inputs or [value-source rulings](tools/rulings/value-source-rulings.json). Give each ruling a reason grounded in source evidence. When the maintained rules text changes, update its digest in the [derivation manifest](tools/derive-value-sources.manifest.json).
