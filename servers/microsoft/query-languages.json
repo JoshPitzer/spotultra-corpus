@@ -1,0 +1,210 @@
+{
+  "document": "query-languages",
+  "languages": {
+    "sql": {
+      "routes": [
+        {
+          "tool": {
+            "server": "microsoft/warehouse",
+            "name": "execute_query",
+            "effect": "undetermined",
+            "rejection": {
+              "codes": [
+                -32002
+              ],
+              "text": {
+                "source": "^Error (-\\d+): ",
+                "flags": "u"
+              }
+            }
+          },
+          "input": {
+            "workspaceId": {
+              "from": "workspace"
+            },
+            "itemId": {
+              "from": "resource"
+            },
+            "query": {
+              "from": "query"
+            }
+          },
+          "result": {
+            "format": "csv",
+            "block": [
+              "resource",
+              "text"
+            ]
+          }
+        }
+      ]
+    },
+    "dax": {
+      "routes": [
+        {
+          "when": {
+            "source": "\\bEVALUATE\\b[\\s\\S]*\\bEVALUATE\\b|\\bINFO\\.(?!VIEW\\.)",
+            "flags": "iu"
+          },
+          "tool": {
+            "server": "microsoft/powerbi",
+            "name": "ExecuteQuery",
+            "effect": "read"
+          },
+          "input": {
+            "artifactId": {
+              "from": "resource"
+            },
+            "daxQueries": [
+              {
+                "from": "query"
+              }
+            ],
+            "maxRows": 1000
+          },
+          "row_limit": 1000,
+          "result": {
+            "format": "tables",
+            "block": [
+              "text"
+            ],
+            "tables": [
+              "executionResult",
+              "tables"
+            ],
+            "columns": "columns",
+            "column_name": "name",
+            "column_type": "type",
+            "rows": "rows",
+            "error": [
+              "Error",
+              "Message"
+            ]
+          }
+        },
+        {
+          "operation": "power-bi/177",
+          "input": {
+            "path:groupId": {
+              "from": "workspace"
+            },
+            "path:datasetId": {
+              "from": "resource"
+            },
+            "body:queries": [
+              {
+                "query": {
+                  "from": "query"
+                }
+              }
+            ],
+            "body:serializerSettings.includeNulls": true
+          },
+          "result": {
+            "format": "records",
+            "results": [
+              "results"
+            ],
+            "tables": [
+              "tables"
+            ],
+            "rows": "rows",
+            "failure": "error",
+            "failure_code": "code",
+            "cut_codes": [
+              "DaxRowCountNotSupported"
+            ]
+          }
+        }
+      ]
+    },
+    "kql": {
+      "lookup": {
+        "operation": "fabric/395",
+        "input": {
+          "path:workspaceId": {
+            "from": "workspace"
+          },
+          "path:kqlDatabaseId": {
+            "from": "resource"
+          }
+        },
+        "returns": {
+          "address": [
+            "properties",
+            "queryServiceUri"
+          ],
+          "database": [
+            "displayName"
+          ]
+        }
+      },
+      "routes": [
+        {
+          "when": {
+            "source": "^\\s*\\.",
+            "flags": "u"
+          },
+          "operation": "kusto/2",
+          "input": {
+            "host:queryServiceUri": {
+              "from": "address"
+            },
+            "body:db": {
+              "from": "database"
+            },
+            "body:csl": {
+              "from": "query"
+            }
+          },
+          "result": {
+            "format": "tables",
+            "tables": [
+              "Tables"
+            ],
+            "columns": "Columns",
+            "column_name": "ColumnName",
+            "column_type": "ColumnType",
+            "rows": "Rows",
+            "errors": "Exceptions",
+            "contents": {
+              "kind": "Kind",
+              "ordinal": "Ordinal",
+              "result": "QueryResult"
+            }
+          }
+        },
+        {
+          "operation": "kusto/1",
+          "input": {
+            "host:queryServiceUri": {
+              "from": "address"
+            },
+            "body:db": {
+              "from": "database"
+            },
+            "body:csl": {
+              "from": "query"
+            }
+          },
+          "result": {
+            "format": "tables",
+            "tables": [
+              "Tables"
+            ],
+            "columns": "Columns",
+            "column_name": "ColumnName",
+            "column_type": "ColumnType",
+            "rows": "Rows",
+            "errors": "Exceptions",
+            "contents": {
+              "kind": "Kind",
+              "ordinal": "Ordinal",
+              "result": "QueryResult"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

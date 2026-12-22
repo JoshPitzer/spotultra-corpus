@@ -26,9 +26,10 @@ Each plane has two spellings. They are not interchangeable: every file uses exac
 | `fabric` | `Fabric` |
 | `power-bi` | `PowerBI` |
 | `onelake` | `OneLake` |
+| `kusto` | `Kusto` |
 | `microsoft-graph` | `Graph` |
 
-The **directory spelling** (`fabric`, `power-bi`, `onelake`, `microsoft-graph`) is used by:
+The **directory spelling** (`fabric`, `power-bi`, `onelake`, `kusto`, `microsoft-graph`) is used by:
 
 - the plane folders at the repository root;
 - `index.json`: the keys of `ids`;
@@ -36,21 +37,21 @@ The **directory spelling** (`fabric`, `power-bi`, `onelake`, `microsoft-graph`) 
 - value-source files: every operation reference (`source.operation`, `produced_by`, `handed_over_by[].operation`, `lists[].conditions[].resource.operation`), written `<plane-directory>/<id>` (`power-bi/9`);
 - operation references in card prose (`power-bi/187`).
 
-The **in-file spelling** (`Fabric`, `PowerBI`, `OneLake`, `Graph`) is used by:
+The **in-file spelling** (`Fabric`, `PowerBI`, `OneLake`, `Kusto`, `Graph`) is used by:
 
 - `operation-contract.json`: `plane`, `concurrency.read.plane`, and `plane` in lifecycle reads (`response.variants[].lifecycle.read.plane`, `lifecycle.reads[].plane`);
 - `operation-contract-value-directory.json`, `execution-identity.json` and `operation-contract-value-source.json`: `plane`;
 - the front matter `plane` of all six prose cards;
 - the H1 of every card (`# PowerBI 92 — Datasets_DeleteDataset`);
-- all 6,471 disambiguation `###` headings (`### Fabric 109 — …`).
+- all 6,476 disambiguation `###` headings (`### Fabric 109 — …`).
 
 Card prose uses the product name `Power BI`, with a space, throughout.
 
-The MCP maps one spelling to the other with its own provider table, `packages/server-core/config/execution/settings.json` (`providers`: `fabric` → `Fabric`, `power-bi` → `PowerBI`, `onelake` → `OneLake`, `microsoft-graph` → `Graph`). The Graph plane holds three directory lists (`microsoft-graph/1` users, `2` groups, `3` service principals). The MCP uses them in plans only when the user's Graph sign-in, made with `auth login --directory-lookup`, holds one of the scopes their contracts document, and calls them only when that sign-in was made; they are otherwise in the corpus like any other operation. An operation whose contract `plane` does not match that table cannot be described or called.
+The MCP maps one spelling to the other with its own provider table, `packages/server-core/config/execution/settings.json` (`providers`: `fabric` → `Fabric`, `power-bi` → `PowerBI`, `onelake` → `OneLake`, `kusto` → `Kusto`, `microsoft-graph` → `Graph`). The Graph plane holds three directory lists (`microsoft-graph/1` users, `2` groups, `3` service principals). The MCP uses them in plans only when the user's Graph sign-in, made with `auth login --directory-lookup`, holds one of the scopes their contracts document, and calls them only when that sign-in was made; they are otherwise in the corpus like any other operation. An operation whose contract `plane` does not match that table cannot be described or called.
 
 ## Conventions shared by every file
 
 - UTF-8, LF line endings, exactly one trailing newline.
-- Every JSON file is serialized as `JSON.stringify(value, null, 2)` plus one newline. This holds for all 11,488 JSON files of the corpus content (root files, `enum/` and the plane folders) today; it is not true of every JSON file under `cli/` or `tools/`.
+- Every JSON file is serialized as `JSON.stringify(value, null, 2)` plus one newline. This holds for all 11,496 JSON files of the corpus content (root files, `enum/` and the plane folders) today; it is not true of every JSON file under `cli/` or `tools/`.
 - An operation is identified by `<plane-directory>/<id>`, for example `power-bi/92`. `spotultra_id` inside files is the same number as a string.
 - `index.json`, `execution-identity.json` and the cards cite source specs by their path in this repository, `tools/sources/authoring/{family}/actions/{file}.json`. The MCP does not install `tools/`, so on a user's machine those citations do not resolve.

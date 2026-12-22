@@ -38,6 +38,25 @@ test("preserves plain text only for string requests with an unambiguous text/pla
   }
 });
 
+test("takes a host template's input from the parameter located in the host", () => {
+  const contract = generateContract({
+    definitions,
+    operation: operation({
+      "x-spotultra-host": "{serviceUri}",
+      parameters: [{ in: "header", name: "x-mode", type: "string", required: true }, { in: "host", name: "serviceUri", type: "string", format: "uri", required: true }],
+      responses: { 200: {} },
+    }),
+    method: "get",
+    plane: "Fabric",
+    id: "9",
+    executionIdentity: "either",
+    rules: config.contract,
+  });
+  assert.equal(contract.host, "{serviceUri}");
+  assert.deepEqual(contract.host_parameters, { members: [{ name: "serviceUri", type: "string", required: true, format: "uri" }] });
+  assert.deepEqual(contract.header_parameters.members.map((member) => member.name), ["x-mode"]);
+});
+
 test("flattens a request body, marks wrappers and closes request enums", () => {
   const contract = generateContract({
     definitions,

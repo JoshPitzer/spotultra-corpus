@@ -10,7 +10,7 @@ Locations, all derived (never edited by hand):
 | Index | `{plane}/{id}/index-dimensions.json` |
 | Resource synonyms | `synonyms/{plane}/resources.json`, an input to the index |
 
-The labelling tools live outside this repository. `tools/check-corpus` (check `file-set`, `operation.search_labels` in its `config.json`) allows a `dimensions/` folder that holds only numbered label files, and the index file, in an operation folder. Microsoft Graph operations have no labels.
+The labelling tools live outside this repository. `tools/check-corpus` (check `file-set`, `operation.search_labels` in its `config.json`) allows a `dimensions/` folder that holds only numbered label files, and the index file, in an operation folder. Microsoft Graph and Kusto operations have no labels.
 
 ## Label
 

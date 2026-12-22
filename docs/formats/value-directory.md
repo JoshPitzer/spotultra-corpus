@@ -2,17 +2,17 @@
 
 One plain-language instruction per request input of an operation, telling a client agent where the input's value should come from. The value-source layer (`operation-contract-value-source.json`, see [../value-source-format.md](../value-source-format.md)) states the same thing as structured data and takes precedence: the MCP shows these instructions only when that layer is unavailable for the operation.
 
-Location: `{plane}/{id}/operation-contract/operation-contract-value-directory.json`, one per live operation (1,267). A retired operation (see [index.md](index.md)) has none: its contract is kept only as a record, and no form is offered for it. Maintained by `tools/update-operations` (see [CONTRIBUTING.md](../../CONTRIBUTING.md)) and edited by hand where it needs judgement; not a derived file.
+Location: `{plane}/{id}/operation-contract/operation-contract-value-directory.json`, one per live operation (1,269). A retired operation (see [index.md](index.md)) has none: its contract is kept only as a record, and no form is offered for it. Maintained by `tools/update-operations` (see [CONTRIBUTING.md](../../CONTRIBUTING.md)) and edited by hand where it needs judgement; not a derived file.
 
 ## Keys
 
 | Key | Type | Meaning |
 | --- | --- | --- |
 | `document` | string | `"operation-contract-value-directory"`. |
-| `plane` | string | `Fabric`, `PowerBI`, `OneLake` or `Graph`. |
+| `plane` | string | `Fabric`, `PowerBI`, `OneLake`, `Kusto` or `Graph`. |
 | `spotultra_id` | string | The operation number; equals the folder name. |
-| `members` | array | One record per request input. Empty for the 32 operations that take no input. 5,291 records in all. |
-| `members[].member` | string | The input, as `{section}:{name}`: `path_parameters:`, `query_parameters:`, `header_parameters:` or `body:` followed by the contract member name (dotted for nested object members). A body whose root is not an object is `body:$root`. |
+| `members` | array | One record per request input. Empty for the 32 operations that take no input. 5,299 records in all. |
+| `members[].member` | string | The input, as `{section}:{name}`: `host_parameters:`, `path_parameters:`, `query_parameters:`, `header_parameters:` or `body:` followed by the contract member name (dotted for nested object members). A body whose root is not an object is `body:$root`. |
 | `members[].instruction` | string | What value to use and where it comes from, in prose. |
 
 ## Invariants
@@ -20,11 +20,11 @@ Location: `{plane}/{id}/operation-contract/operation-contract-value-directory.js
 All of these hold today.
 
 - `plane` and `spotultra_id` match the folder and the contract.
-- `members` lists the contract's top-level request members in contract order (path, query, header, body), each once, with three kinds left out:
-  - members with a `fixed_value` (123: 107 OneLake query and header members, the `resource` query member of the 12 Fabric Playbook section operations, the Graph `$select` and `power-bi/235` `$expand`);
+- `members` lists the contract's top-level request members in contract order (host, path, query, header, body), each once, with three kinds left out:
+  - members with a `fixed_value` (124: 107 OneLake query and header members, the `resource` query member of the 12 Fabric Playbook section operations, the Graph `$select`, `power-bi/235` `$expand` and `kusto/1` `x-ms-readonly`);
   - body discriminator members the contract derives itself (`ownership: derived`; 9, such as `definition.format` and `…referenceType`);
   - the binary body root of 6 OneLake uploads (see Open questions).
-- Array elements are not listed separately: the directory names `body:principals` where the value-source file names `body:principals[].id`. So the member lists of the two files agree for 1,016 operations and differ for 251.
+- Array elements are not listed separately: the directory names `body:principals` where the value-source file names `body:principals[].id`. So the member lists of the two files agree for 1,018 operations and differ for 251.
 - No record has keys other than `member` and `instruction`.
 - Every `members[].member` resolves to a member of the operation's contract. `tools/check-corpus` enforces this (check `value-directory`).
 

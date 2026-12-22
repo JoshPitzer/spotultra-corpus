@@ -11,6 +11,17 @@ The same service as `microsoft/fabric-iq` (same version, tools, schemas and repl
 | `ValueSearch` | Find the exact stored value, column and table for words the person used. |
 | `ExecuteQuery` | Run DAX and get the rows. |
 
+## Tool parameters
+
+For a tool's full details, call `spotultra_search` with `{"mode":"servers","server_id":"microsoft/fabric-iq-m365","tool":"<tool name>"}`.
+
+- `ValueSearch`: `artifactId`, `searchTerms`, `scope`
+- `ResolveFabricItem`: `fabricItemId`
+- `DiscoverArtifacts`: `searchQuery`, `artifactTypes`, `maxResults`
+- `GetReportMetadata`: `reportObjectId`, `queries`
+- `ExecuteQuery`: `artifactId`, `daxQueries`, `maxRows`
+- `GetSemanticModelSchema`: `artifactId`, `queries`
+
 ## Across tools
 
 - Order: `GetSemanticModelSchema`, then `ValueSearch` for filter values, then `ExecuteQuery`.

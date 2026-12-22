@@ -9,10 +9,10 @@ Location: `index.json` at the repository root. Maintained by `tools/update-opera
 | Key | Type | Meaning |
 | --- | --- | --- |
 | `generated_at` | string, ISO 8601 UTC | When the file was last generated. `2026-12-11T22:13:19Z`. |
-| `count` | integer | Number of operations in `ids`, across all planes. `1296`. |
-| `ids` | object | Plane directory name (`fabric`, `microsoft-graph`, `onelake`, `power-bi`) → object of operations. |
+| `count` | integer | Number of operations in `ids`, across all planes. `1298`. |
+| `ids` | object | Plane directory name (`fabric`, `kusto`, `microsoft-graph`, `onelake`, `power-bi`) → object of operations. |
 | `ids.{plane}.{id}` | object | One operation. The key is the operation number as a string. |
-| `ids.{plane}.{id}.path` | string | The source spec the operation was written from, as a path in this repository (`tools/sources/authoring/{family}/actions/{file}.json`). 295 distinct specs. |
+| `ids.{plane}.{id}.path` | string | The source spec the operation was written from, as a path in this repository (`tools/sources/authoring/{family}/actions/{file}.json`). 296 distinct specs. |
 | `ids.{plane}.{id}.last_updated` | string, ISO 8601 UTC | A last-updated time for the operation's source. See Open questions. |
 | `ids.{plane}.{id}.deprecated` | object | Present only on a deprecated operation: one Microsoft still publishes but marks deprecated, with the retirement date it states and what replaces it. 19 entries. Absent on every other operation, and never beside `retired`. See "The deprecated object". |
 | `ids.{plane}.{id}.retired` | object | Present only on a retired operation: one Microsoft no longer publishes, or one the service does not serve although Microsoft publishes it, kept as a stub that says so and names what replaces it or why nothing does. 29 entries. Absent on a live operation. See "The retired object". |
@@ -72,9 +72,9 @@ Trimmed to one entry:
 
 All of these hold today.
 
-- The keys of `ids` are exactly the plane folders at the root, in the order `fabric`, `microsoft-graph`, `onelake`, `power-bi`.
-- The id keys of each plane are exactly the numbered folders of that plane, in ascending numeric order: `fabric` 918 ids (1 to 927, with no 227, 855 to 857 or 869 to 873), `power-bi` 290 (1 to 290), `onelake` 85 (1 to 85), `microsoft-graph` 3 (1 to 3).
-- `count` equals the total number of ids (918 + 290 + 85 + 3 = 1296), retired ones included: 1,267 are live and 29 retired, 14 Fabric (`fabric/60`, `61`, `64`, `65`, `165`, `166`, `345`, `346`, `453`, `454`, `455`, `659`, `660`, `705`) and 15 OneLake (`onelake/1`, `4`, `5`, `7`, `10`, `16`, `25`, `26`, `32`, `34`, `35`, `36`, `38`, `39`, `40`).
+- The keys of `ids` are exactly the plane folders at the root, in the order `fabric`, `kusto`, `microsoft-graph`, `onelake`, `power-bi`.
+- The id keys of each plane are exactly the numbered folders of that plane, in ascending numeric order: `fabric` 918 ids (1 to 927, with no 227, 855 to 857 or 869 to 873), `power-bi` 290 (1 to 290), `onelake` 85 (1 to 85), `microsoft-graph` 3 (1 to 3), `kusto` 2 (1 and 2).
+- `count` equals the total number of ids (918 + 290 + 85 + 3 + 2 = 1298), retired ones included: 1,269 are live and 29 retired, 14 Fabric (`fabric/60`, `61`, `64`, `65`, `165`, `166`, `345`, `346`, `453`, `454`, `455`, `659`, `660`, `705`) and 15 OneLake (`onelake/1`, `4`, `5`, `7`, `10`, `16`, `25`, `26`, `32`, `34`, `35`, `36`, `38`, `39`, `40`).
 - Every entry has `path` and `last_updated`, and a deprecated one also `deprecated` or a retired one also `retired`, in that order. No entry has both.
 - Every `deprecated` object follows the rules above. `tools/check-corpus` enforces this (check `deprecation`).
 - Every `retired` object follows the rules above, its first paragraph under `## What it does` names every `replaced_by` operation, and its folder holds exactly the files above. `tools/check-corpus` enforces this (checks `retirement`, `retired-statement`, `file-set` and `retired-references`).
@@ -98,7 +98,7 @@ Trimmed to a live operation and the retired one it replaces:
 ```json
 {
   "generated_at": "2026-12-11T22:13:19Z",
-  "count": 1296,
+  "count": 1298,
   "ids": {
     "fabric": {
       "58": {

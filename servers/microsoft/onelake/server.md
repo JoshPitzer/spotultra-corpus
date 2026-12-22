@@ -10,6 +10,26 @@ Use instead: `microsoft/warehouse` or `microsoft/eventhouse` to query table data
 - Change: `onelake_create_directory`, `onelake_delete_file`, `onelake_blob_delete`, `onelake_delete_directory`, `onelake_get_upload_instructions`.
 - `onelake_get_principal_access`: not a permission check; it reported no access for a user who could read and write.
 
+## Tool parameters
+
+For a tool's full details, call `spotultra_search` with `{"mode":"servers","server_id":"microsoft/onelake","tool":"<tool name>"}`.
+
+- `onelake_list_namespaces`: `workspaceId`, `itemId`
+- `onelake_list_files`: `path`, `recursive`, `workspaceId`, `itemId`
+- `onelake_delete_file`: `path`, `workspaceId`, `itemId`
+- `onelake_get_table_config`: `tableName`, `schemaName`, `workspaceId`, `itemId`
+- `onelake_get_download_instructions`: `path`, `workspaceId`, `itemId`
+- `onelake_blob_list`: `prefix`, `maxResults`, `workspaceId`, `itemId`
+- `onelake_get_principal_access`: `workspaceId`, `itemId`
+- `onelake_get_namespace`: `namespace`, `workspaceId`, `itemId`
+- `onelake_read_file`: `path`, `workspaceId`, `itemId`
+- `onelake_create_directory`: `path`, `workspaceId`, `itemId`
+- `onelake_get_upload_instructions`: `path`, `sizeBytes`, `contentType`, `overwrite`, `workspaceId`, `itemId`
+- `onelake_download_file`: `path`, `workspaceId`, `itemId`
+- `onelake_delete_directory`: `path`, `recursive`, `workspaceId`, `itemId`
+- `onelake_blob_delete`: `path`, `workspaceId`, `itemId`
+- `onelake_list_items_data`: `workspaceId`, `itemId`
+
 ## Across tools
 
 - Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Lakehouse'"}` (or another item type): `itemId` is `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`. A SQL analytics endpoint or Activator gives empty listings; a semantic model or report fails with `upstream_discovery_failed`.

@@ -69,7 +69,7 @@ test("refuses a spec outside the authoring root or a spec that is not the operat
 test("refuses ids, planes and replacements that are not corpus names", () => {
   refused({ operations: [{ ...deprecation, id: "../../x" }] }, /id: "\.\.\/\.\.\/x" must be a string matching/);
   refused({ operations: [{ ...deprecation, id: 228 }] }, /id: 228 must be a string matching/);
-  refused({ operations: [{ ...deprecation, plane: "../fabric" }] }, /plane: "\.\.\/fabric" is not one of fabric, microsoft-graph, onelake, power-bi/);
+  refused({ operations: [{ ...deprecation, plane: "../fabric" }] }, /plane: "\.\.\/fabric" is not one of fabric, kusto, microsoft-graph, onelake, power-bi/);
   refused({ operations: [{ ...deprecation, replacedBy: ["../../etc"] }] }, /replacedBy\[0\]: "\.\.\/\.\.\/etc" is not of the form <plane>\/<id>/);
   refused({ operations: [{ ...deprecation, replacedBy: ["fabric/999"] }] }, /replacedBy\[0\]: fabric\/999 is not in index\.json/);
   refused({ operations: [{ ...deprecation, replacedBy: ["fabric/228"] }] }, /replacedBy: names the deprecated operation itself/);

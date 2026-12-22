@@ -12,6 +12,27 @@ Use instead: `microsoft/operations-agent-query` to read the agent's state, rules
 
 `get_agent_instructions`, `get_agent_knowledge_sources` and `get_agent_actions` read the current settings.
 
+## Tool parameters
+
+For a tool's full details, call `spotultra_search` with `{"mode":"servers","server_id":"microsoft/operations-agent-configure","tool":"<tool name>"}`.
+
+- `get_agent_instructions`: none
+- `get_agent_knowledge_sources`: none
+- `get_agent_actions`: none
+- `set_agent_instructions`: `instructions`
+- `add_or_update_eventhouse_knowledge_source`: `id`, `displayName`, `workspaceId`, `endpoint`, `databaseName`, `description`
+- `add_or_update_fabric_ontology_knowledge_source`: `id`, `displayName`, `workspaceId`, `description`
+- `remove_knowledge_source`: `sourceId`
+- `add_or_update_agent_action`: `id`, `displayName`, `description`, `parameters`
+- `remove_agent_action`: `actionId`
+- `get_playbook_summary`: `playbookId`
+- `get_playbook_rules`: `playbookId`
+- `get_rule_details`: `ruleId`
+- `generate_playbook`: none
+- `get_generate_playbook_status`: `playbookId`
+- `start_agent`: none
+- `stop_agent`: none
+
 ## Across tools
 
 - Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'OperationsAgent'"}`: `itemId` is `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.
