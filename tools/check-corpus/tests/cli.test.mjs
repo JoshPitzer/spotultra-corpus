@@ -36,7 +36,7 @@ describe("command line", () => {
     const result = run("--corpus", root);
     assert.equal(result.status, 0);
     const report = JSON.parse(result.stdout);
-    assert.equal(report.operations, 6);
+    assert.equal(report.operations, 7);
     assert.equal(report.failures, 0);
     assert.deepEqual(report.detail, []);
     assert.deepEqual(

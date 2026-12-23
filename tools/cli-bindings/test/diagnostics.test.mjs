@@ -17,9 +17,15 @@ test("the Microsoft envelope describes service errors without granting access to
     doc => { doc.code_headers = ["authorization"]; },
     doc => { doc.id_headers.push("set-cookie"); },
     doc => { doc.code_paths.push("constructor.name"); },
+    doc => { doc.message_paths.push("error.@@message"); },
+    doc => { doc.message_paths.push("error.@constructor"); },
     doc => { doc.id_headers.push(doc.id_headers[0]); },
     doc => { doc.detail_codes[0].list = "error..details"; },
     doc => { doc.analysis_services.detail_member = "__proto__"; },
+    doc => { doc.analysis_services.error_path = []; },
+    doc => { doc.analysis_services.error_path[0] = "__proto__"; },
+    doc => { doc.analysis_services.markup.source = "("; },
+    doc => { doc.analysis_services.markup.flags = "u"; },
     doc => { doc.message_max_bytes = 100; },
   ]) {
     const doc = JSON.parse(text);

@@ -188,10 +188,11 @@ The routing check compares every indexed contract with the method and full path 
 
 ### contract-path (`src/checks/contract-path.mjs`)
 
-The placeholders of a contract's `path` are the matches of `operation.path_placeholder` (`{name}`). They must match the `path_parameters` member names in order for every indexed operation.
+`operation.templates` lists the contract keys that are templates (`host`, `path`), each with the section that holds its members (`host_parameters`, `path_parameters`). The placeholders of a template are the matches of `operation.template_placeholder` (`{name}`). They must match the section's member names in order for every indexed operation, so a literal `host` has no `host_parameters`.
 
 | code | when |
 | --- | --- |
+| `contract_host_parameters_mismatch` | the placeholders of `host`, in order, differ from the names of the `host_parameters` members, or `host` is not a string |
 | `contract_path_parameters_mismatch` | the placeholders of `path`, in order, differ from the names of the `path_parameters` members, or `path` is not a string |
 
 ### execution-identity (`src/checks/execution-identity.mjs`)

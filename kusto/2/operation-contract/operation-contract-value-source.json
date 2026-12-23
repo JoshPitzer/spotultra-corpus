@@ -1,0 +1,42 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Kusto",
+  "spotultra_id": "2",
+  "rules": "value-source-rules.json",
+  "members": [
+    {
+      "member": "host_parameters:queryServiceUri",
+      "required": true,
+      "kind": "runtime",
+      "source": {
+        "handled_by": "query-service-address",
+        "produced_by": "fabric/395",
+        "returns": "response:properties.queryServiceUri"
+      },
+      "basis": "ruling:N-HOST-QUERY-SERVICE",
+      "reason": "The value is the address of the database's own query service, which only Fabric assigns: the read of the KQL database (fabric/395) returns it as properties.queryServiceUri. It says where the request is sent and names no record, so no list resolves it and no person is asked for it."
+    },
+    {
+      "member": "body:db",
+      "required": true,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:csl",
+      "required": true,
+      "kind": "person",
+      "basis": "rule:free-value"
+    },
+    {
+      "member": "body:properties",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-KUSTO-B-PROPERTIES"
+      }
+    }
+  ]
+}

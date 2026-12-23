@@ -1,5 +1,7 @@
 Queries one Fabric KQL database, set in `context`, and helps write KQL: table schema, and query examples.
 
+To run KQL on a Fabric KQL database, use `spotultra_query` with `"language":"kql"`: it returns more than 1,000 rows and also runs management commands. This server is for schema and query examples.
+
 Use instead: `microsoft/eventhouse` (the same tools with the database in `arguments`, no `context`); `microsoft/warehouse` for T-SQL.
 
 Needs `Item.ReadWrite.All` and `Item.Execute.All` when signed in with the user's own Entra app.
@@ -12,6 +14,15 @@ Needs `Item.ReadWrite.All` and `Item.Execute.All` when signed in with the user's
 | `getSchema` | See the tables and columns that fit a question. |
 | `getSpecificKQLExamples` | Get KQL examples from this database's own usage. |
 | `getGeneralKQLExamples` | Get public KQL examples for an operator or pattern. |
+
+## Tool parameters
+
+For a tool's full details, call `spotultra_search` with `{"mode":"servers","server_id":"microsoft/eventhouse-item","tool":"<tool name>"}`.
+
+- `executeQuery`: `kqlQuery`, `maxRecords`, `activityTitle`, `activityDescription`, `clusterUrl`, `databaseName`
+- `getGeneralKQLExamples`: `referenceText`, `activityTitle`, `activityDescription`, `clusterUrl`, `databaseName`
+- `getSpecificKQLExamples`: `referenceText`, `activityTitle`, `activityDescription`, `clusterUrl`, `databaseName`
+- `getSchema`: `referenceText`, `activityTitle`, `activityDescription`, `clusterUrl`, `databaseName`
 
 ## Across tools
 

@@ -29,7 +29,7 @@ const stateList = {
   ],
 };
 
-const pathParameters = (...names) => ({ members: names.map((name) => ({ name, type: "string", required: true })) });
+const requestParameters = (...names) => ({ members: names.map((name) => ({ name, type: "string", required: true })) });
 
 const operations = [
   {
@@ -69,7 +69,7 @@ const operations = [
     path: "/v1.0/myorg/widgets/{widgetId}",
     query: "",
     write: true,
-    path_parameters: pathParameters("widgetId"),
+    path_parameters: requestParameters("widgetId"),
     body: {
       required: true,
       root: { type: "object" },
@@ -92,7 +92,7 @@ const operations = [
     path: "/{workspace}/{item}",
     query: "",
     write: false,
-    path_parameters: pathParameters("workspace", "item"),
+    path_parameters: requestParameters("workspace", "item"),
     response: { variants: [{ status: 200 }] },
   },
   {
@@ -107,7 +107,21 @@ const operations = [
     path: "/{workspace}/{item}",
     query: "?resource=filesystem",
     write: false,
-    path_parameters: pathParameters("workspace", "item"),
+    path_parameters: requestParameters("workspace", "item"),
+    response: { variants: [{ status: 200 }] },
+  },
+  {
+    plane: "kusto",
+    name: "Kusto",
+    id: "1",
+    operation: "Statement_Run",
+    capability: "statements/statement/run",
+    method: "GET",
+    path: "/v1/statements",
+    query: "",
+    write: false,
+    host: "{serviceUri}",
+    host_parameters: requestParameters("serviceUri"),
     response: { variants: [{ status: 200 }] },
   },
   {
@@ -124,7 +138,9 @@ const operations = [
   },
 ];
 
-const host = "api.example.test";
+const literalHost = "api.example.test";
+
+const hostOf = (operation) => operation.host ?? literalHost;
 
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
@@ -145,7 +161,7 @@ const card = (operation, document) =>
     `capability: ${operation.capability}`,
     `method: ${operation.method}`,
     `path: ${operation.path}${cardQuery(operation)}`,
-    `host: ${host}`,
+    `host: ${hostOf(operation)}`,
     `is_write: ${operation.write}`,
     `document: ${document}`,
     "---",
@@ -164,8 +180,9 @@ function operationFiles(operation) {
     selector: operation.selector,
     method: operation.method,
     path: operation.path,
-    host,
+    host: hostOf(operation),
     execution_identity: "either",
+    ...(operation.host_parameters === undefined ? {} : { host_parameters: operation.host_parameters }),
     ...(operation.path_parameters === undefined ? {} : { path_parameters: operation.path_parameters }),
     ...(operation.query_parameters === undefined ? {} : { query_parameters: operation.query_parameters }),
     ...(operation.body === undefined ? {} : { body: operation.body }),
@@ -193,7 +210,7 @@ function operationFiles(operation) {
 }
 
 const indexIds = () => {
-  const ids = { fabric: {}, "power-bi": {}, onelake: {}, "microsoft-graph": {} };
+  const ids = { fabric: {}, "power-bi": {}, onelake: {}, kusto: {}, "microsoft-graph": {} };
   for (const operation of operations) ids[operation.plane][operation.id] = { path: sourceSpec, last_updated: "2026-01-01T00:00:00Z" };
   return ids;
 };

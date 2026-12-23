@@ -3,6 +3,7 @@
     { "directory": "fabric", "name": "Fabric" },
     { "directory": "power-bi", "name": "PowerBI" },
     { "directory": "onelake", "name": "OneLake" },
+    { "directory": "kusto", "name": "Kusto" },
     { "directory": "microsoft-graph", "name": "Graph" }
   ],
   "numeric_name": "^[1-9][0-9]*$",
@@ -61,11 +62,16 @@
       "method": "method",
       "host": "host",
       "effect": "effect",
+      "host_parameters": "host_parameters",
       "path_parameters": "path_parameters",
       "query_parameters": "query_parameters"
     },
     "execution_identity_keys": ["operation", "execution_identity"],
-    "path_placeholder": "\\{([^{}]*)\\}",
+    "template_placeholder": "\\{([^{}]*)\\}",
+    "templates": [
+      { "key": "host", "parameters": "host_parameters", "code": "contract_host_parameters_mismatch" },
+      { "key": "path", "parameters": "path_parameters", "code": "contract_path_parameters_mismatch" }
+    ],
     "release_flag": { "type": "boolean", "values": ["true", "false"] },
     "enum_ref_roles": ["contract", "valueDirectory"],
     "card_extension": ".md",
@@ -128,7 +134,7 @@
         "optional": { "evidence": "text" }
       }
     },
-    "patterns": { "request_address": "^(?:path_parameters|query_parameters|header_parameters|body):.+$" }
+    "patterns": { "request_address": "^(?:host_parameters|path_parameters|query_parameters|header_parameters|body):.+$" }
   },
   "principal_pointers": {
     "recorded": { "key": "sign_in_name", "operations": "operations" },

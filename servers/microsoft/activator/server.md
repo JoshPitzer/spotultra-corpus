@@ -13,6 +13,18 @@ Use instead: `microsoft/eventhouse` to test the KQL first; `microsoft/operations
 | `poll_for_new_events` | Follow a rule's activations. |
 | `get_activations_for_rule` | Read past activations (returned only `NotFound` in tests). |
 
+## Tool parameters
+
+For a tool's full details, call `spotultra_search` with `{"mode":"servers","server_id":"microsoft/activator","tool":"<tool name>"}`.
+
+- `get_activations_for_rule`: `getActivationsParams`
+- `stop_rule`: `stopRuleParams`
+- `start_rule`: `startRuleParams`
+- `poll_for_new_events`: `pollEventsParams`
+- `create_rule`: `createRuleParams`
+- `list_rules`: `listRulesParams`
+- `delete_rule`: `deleteRuleParams`
+
 ## Across tools
 
 - Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Reflex'"}`: `itemId` is `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.

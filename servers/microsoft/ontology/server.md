@@ -12,6 +12,14 @@ Needs `Item.ReadWrite.All` and `Item.Execute.All` when signed in with the user's
 | `list_ontology_rules` | See business rules and the entities they use. |
 | `ask_ontology` | Get an answer, or a query, for a business question. |
 
+## Tool parameters
+
+For a tool's full details, call `spotultra_search` with `{"mode":"servers","server_id":"microsoft/ontology","tool":"<tool name>"}`.
+
+- `ask_ontology`: `request`
+- `list_ontology_rules`: `entityNames`
+- `list_ontology_entities`: `entityName`
+
 ## Across tools
 
 - Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Ontology'"}`: `itemId` is `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.

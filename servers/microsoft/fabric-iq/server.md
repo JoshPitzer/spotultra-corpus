@@ -13,6 +13,17 @@ Use it rather than `microsoft/powerbi` for reads: the same DAX results, plus `Va
 | `ValueSearch` | Find the exact stored value, column and table for words the person used. |
 | `ExecuteQuery` | Run DAX and get the rows. |
 
+## Tool parameters
+
+For a tool's full details, call `spotultra_search` with `{"mode":"servers","server_id":"microsoft/fabric-iq","tool":"<tool name>"}`.
+
+- `ValueSearch`: `artifactId`, `searchTerms`, `scope`
+- `ResolveFabricItem`: `fabricItemId`
+- `DiscoverArtifacts`: `searchQuery`, `artifactTypes`, `maxResults`
+- `GetReportMetadata`: `reportObjectId`, `queries`
+- `ExecuteQuery`: `artifactId`, `daxQueries`, `maxRows`
+- `GetSemanticModelSchema`: `artifactId`, `queries`
+
 ## Across tools
 
 - Order: `GetSemanticModelSchema`, then `ValueSearch` for filter values, then `ExecuteQuery`.

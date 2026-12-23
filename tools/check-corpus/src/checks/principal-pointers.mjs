@@ -60,7 +60,7 @@ function section(text, label, boundary) {
 
 export function principalPairs(corpus) {
   const rule = corpus.config.principal_pointers;
-  const placeholder = new RegExp(`^${corpus.config.operation.path_placeholder}$`);
+  const placeholder = new RegExp(`^${corpus.config.operation.template_placeholder}$`);
   const retired = retiredOperations(corpus);
   const operations = corpus.operations
     .filter((operation) => !retired.has(operation.folder))

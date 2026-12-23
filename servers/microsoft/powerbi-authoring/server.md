@@ -36,6 +36,30 @@ Each takes one parameter, `request`, with an `operation`.
 | `object_translation_operations` | Translations. |
 | `dax_query_operations` | Running or validating DAX, also as a role or user. |
 
+## Tool parameters
+
+For a tool's full details, call `spotultra_search` with `{"mode":"servers","server_id":"microsoft/powerbi-authoring","tool":"<tool name>"}`.
+
+- `database_operations`: `request`
+- `named_expression_operations`: `request`
+- `measure_operations`: `request`
+- `object_translation_operations`: `request`
+- `dax_query_operations`: `request`
+- `perspective_operations`: `request`
+- `column_operations`: `request`
+- `user_hierarchy_operations`: `request`
+- `calculation_group_operations`: `request`
+- `security_role_operations`: `request`
+- `table_operations`: `request`
+- `calendar_operations`: `request`
+- `relationship_operations`: `request`
+- `model_operations`: `request`
+- `culture_operations`: `request`
+- `query_group_operations`: `request`
+- `function_operations`: `request`
+- `connection_operations`: `request`
+- `partition_operations`: `request`
+
 ## Across tools
 
 - The key is `operation`, lowercase: Microsoft's `Help` examples use `"Operation"`, which the gateway refuses.

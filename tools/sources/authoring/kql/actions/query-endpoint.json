@@ -1,0 +1,177 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — kql / query-endpoint",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for query-endpoint operations in the kql API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/rest/query": {
+      "post": {
+        "tags": [
+          "Kusto"
+        ],
+        "summary": "Runs a KQL query on one database and returns its result tables.",
+        "description": "The query runs in read-only mode, so it changes no data. A successful status means only that processing began: a failure met later, such as a result above the size limits, is written into the result document, and the whole result is then to be ignored.\n\nThe result holds one or more query result tables, tables about the query's properties and status, and a last table that lists the others with the kind of each.\n\n## Microsoft Entra supported identities\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| Service principal | Yes |\n\n## Required Scope\n\nUnresolved. Microsoft's pages for this API name no delegated scope.",
+        "operationId": "Kusto_RunQuery",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "queryServiceUri",
+            "in": "host",
+            "description": "The query service address of the KQL database: the https address Fabric gives as the database's queryServiceUri, sent as it is returned.",
+            "required": true,
+            "type": "string",
+            "format": "uri"
+          },
+          {
+            "name": "x-ms-readonly",
+            "in": "header",
+            "description": "Makes the service run the request in read-only mode.",
+            "required": true,
+            "type": "string",
+            "x-spotultra-fixed-value": "true"
+          },
+          {
+            "in": "body",
+            "name": "request",
+            "description": "The statement and the database it runs in.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/KustoQueryRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A JSON document holding the result tables in Tables, each with its Columns (ColumnName, DataType, ColumnType) and its Rows, one array per row with the values in column order. The last table lists the others.",
+            "schema": {
+              "type": "string",
+              "format": "binary"
+            },
+            "x-spotultra-private-artifact-output": {
+              "maximum_bytes": 1073741824,
+              "allowed_media_types": [
+                "application/json"
+              ],
+              "logical_filename": "kql-query.json"
+            }
+          }
+        },
+        "x-spotultra-effect": "read",
+        "x-spotultra-operation": "run-query",
+        "x-spotultra-spotultra-id": "1",
+        "x-spotultra-plane": "Kusto",
+        "x-spotultra-host": "{queryServiceUri}",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1/rest/query"
+      }
+    },
+    "/v1/rest/mgmt": {
+      "post": {
+        "tags": [
+          "Kusto"
+        ],
+        "summary": "Runs a KQL management command on one database and returns its result tables.",
+        "description": "A management command starts with a dot. Some commands only show information and others change the database, its tables or its policies; the request does not say which, so every command is treated as a change.\n\nMost commands answer with a single table.\n\n## Microsoft Entra supported identities\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| Service principal | Yes |\n\n## Required Scope\n\nUnresolved. Microsoft's pages for this API name no delegated scope.",
+        "operationId": "Kusto_RunManagementCommand",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "queryServiceUri",
+            "in": "host",
+            "description": "The query service address of the KQL database: the https address Fabric gives as the database's queryServiceUri, sent as it is returned.",
+            "required": true,
+            "type": "string",
+            "format": "uri"
+          },
+          {
+            "in": "body",
+            "name": "request",
+            "description": "The statement and the database it runs in.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/KustoManagementRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A JSON document holding the result tables in Tables, each with its Columns (ColumnName, DataType, ColumnType) and its Rows, one array per row with the values in column order.",
+            "schema": {
+              "type": "string",
+              "format": "binary"
+            },
+            "x-spotultra-private-artifact-output": {
+              "maximum_bytes": 1073741824,
+              "allowed_media_types": [
+                "application/json"
+              ],
+              "logical_filename": "kql-management.json"
+            }
+          }
+        },
+        "x-spotultra-operation": "run-management-command",
+        "x-spotultra-spotultra-id": "2",
+        "x-spotultra-plane": "Kusto",
+        "x-spotultra-host": "{queryServiceUri}",
+        "x-spotultra-base-path": "",
+        "x-spotultra-full-path": "/v1/rest/mgmt"
+      }
+    }
+  },
+  "definitions": {
+    "KustoQueryRequest": {
+      "type": "object",
+      "required": [
+        "db",
+        "csl"
+      ],
+      "properties": {
+        "db": {
+          "type": "string",
+          "description": "The database the statement runs in, by name. For a KQL database in Fabric this is its display name."
+        },
+        "csl": {
+          "type": "string",
+          "description": "The text of the KQL query."
+        },
+        "properties": {
+          "type": "string",
+          "description": "Request properties that change how the statement is processed or how its result is returned, written as the text of one JSON object."
+        }
+      }
+    },
+    "KustoManagementRequest": {
+      "type": "object",
+      "required": [
+        "db",
+        "csl"
+      ],
+      "properties": {
+        "db": {
+          "type": "string",
+          "description": "The database the statement runs in, by name. For a KQL database in Fabric this is its display name."
+        },
+        "csl": {
+          "type": "string",
+          "description": "The text of the management command, starting with a dot."
+        },
+        "properties": {
+          "type": "string",
+          "description": "Request properties that change how the statement is processed or how its result is returned, written as the text of one JSON object."
+        }
+      }
+    }
+  }
+}

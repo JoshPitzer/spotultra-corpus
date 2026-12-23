@@ -9,6 +9,19 @@ Each entry is headed by its date (`## YYYY-MM-DD`), opens with one or two senten
 
 Changes outside the corpus content (tools, docs, repository files) are mentioned in the opening sentences only when they matter to someone reading the corpus.
 
+## 2026-12-22
+
+Added two operations on a new `kusto` plane, `kusto/1` (run a KQL query) and `kusto/2` (run a management command), and changed the Microsoft service error profile. The corpus now holds 1,298 operations, 1,269 of them live. The MCP build that reads these changes ships with them: MCP 0.6.0 refuses this corpus at install and update, because it approves the previous service error profile by digest.
+
+- **Shape changes**
+  - A contract can take its host as an input: `host` is a template and `host_parameters` holds its one member ([host inputs](docs/formats/operation-contract.md#host-inputs)). The value files name it `host_parameters:{name}`. The two `kusto` operations use it.
+  - `kusto` (in-file spelling `Kusto`) is a new plane in `index.json` and a new plane folder.
+  - `servers/microsoft/query-languages.json` is a new file. For SQL, KQL and DAX it states the server tool or operation that runs a statement, how its inputs are filled and how its result is read.
+  - `servers/microsoft/service-errors.json` gains the message path `error.@message` and, for Power BI errors, `error_path`, `message_code` and `markup`, so that Kusto's and Power BI's own explanation of a failed query is read.
+- **Value changes**
+  - Every Microsoft server page lists the parameter names of its tools and how to open a tool's full page.
+  - The `powerbi` `ExecuteQuery` page states that at most 1,000 rows are returned, whatever `maxRows` asks for.
+
 ## 2026-12-21
 
 Updated the value-source files of 349 operations (219 Fabric, 72 Power BI, 55 OneLake, 3 Microsoft Graph), the shared rules file and the value-source rulings. Every list a live operation returns is now declared, whether or not another operation reads it.

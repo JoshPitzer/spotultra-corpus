@@ -10,6 +10,14 @@ Use it for how a Microsoft product, API, CLI or query language works; not for da
 | `microsoft_docs_fetch` | Read a whole page as markdown. |
 | `microsoft_code_sample_search` | Find code snippets. |
 
+## Tool parameters
+
+For a tool's full details, call `spotultra_search` with `{"mode":"servers","server_id":"microsoft/learn","tool":"<tool name>"}`.
+
+- `microsoft_docs_search`: `query`
+- `microsoft_docs_fetch`: `url`
+- `microsoft_code_sample_search`: `query`, `language`
+
 ## Across tools
 
 - Order: `microsoft_docs_search`, then `microsoft_docs_fetch` when an excerpt is not enough.
