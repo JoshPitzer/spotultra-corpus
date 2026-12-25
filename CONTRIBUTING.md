@@ -96,25 +96,35 @@ An item definition says which files a Fabric item type takes and what they hold 
 
 ## Test an item definition
 
-Test in a development workspace used for nothing else, with invented data.
+Test in a development workspace used for nothing else, with invented data. Agree with its owner first on what may be used and what may be deleted.
 
-- Never send real data, a credential or the name of a real person. Do not touch other workspaces, connections, capacities, roles or tenant settings, and do not share anything.
+- Never send real data, a credential or the name of a real person. Create or change nothing outside the test workspace, share nothing, and only read from an existing connection or source.
+- Create only what the current test needs, and delete it when no later test needs it.
 - Change one thing in each test, so that a result has one cause.
 - After each create or update, read back what the service stored. Fabric often reports success for a file or setting it ignored.
+- A stored definition is no proof that it works. Run the item, query it, or open it in the portal, and check the data it gives. Reload the page first.
+- When an accepted definition does not work, build the smallest working item in the portal, read its definition, and compare it with the entry. This settles what the article leaves open or has wrong.
+- Run few jobs at a time. A refusal for capacity or throttling, such as `CapacityLimitExceeded` or status 429, is never a result: wait, and repeat the test.
 - Read the error of every refusal, and follow a long-running operation to its end.
 - Keep a log outside the repository of what each test sent and what Fabric answered. The second audit reads it.
 
 Cover what is accepted and what is refused:
 
-- a create with only the needed settings, then a run where the item can run, checking what it produced and not only its status;
+- a create written from the entry alone, with only the needed settings, then a run where the item can run, checking what it produced and not only its status;
+- a case as people use it, with several of whatever the type can hold several of;
 - each allowed value, and a value outside the list;
 - each part and each required member left out, one at a time, and each file name rule broken;
-- the definition with `definition.format` left out, and with each value Microsoft names;
-- an update that leaves settings and parts out.
+- the definition with `definition.format` left out, and with each value Microsoft names, on the create and on the update, since a refusal on one says nothing about the other. Use a free name: Fabric can check the name before the format;
+- a display name with a space;
+- an update that leaves settings and parts out, and one that adds to what is there.
+
+Write a rule where the client writes the value it is about, and as what to send, so that the first request is right. A refusal that explains the mistake comes a turn too late.
+
+A result about an operation, and not about the definition, belongs to that operation: a refused format or value is a `service_refusals` ruling in `tools/rulings/value-source-rulings.json`, and a missing requirement, a wrong form or a reply the contract rejects is corrected in the contract's inputs. Record each in the operation's `evidence.md`. Make these changes together after the tests: a running MCP refuses an operation whose contract has changed until it is restarted.
 
 A rule that needs something you do not have, such as an external account, a connection or another region, stays under "Not tested" with exactly what it needs. If the service refuses the whole item type, record the request and the refusal, and leave every rule there.
 
-Stop every run, stream, mirror and schedule you started. Keep the test items until the second audit is done, then ask the workspace's owner before deleting them.
+Stop every run, stream, mirror and schedule you started, and leave no test item behind. The log and the read-back definitions are what the second audit needs; an item can be made again.
 
 ## Audit an item definition
 
