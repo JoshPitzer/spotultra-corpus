@@ -17,12 +17,10 @@ POST `/v1/workspaces/{workspaceId}/paginatedReports/{paginatedReportId}/updateDe
 
 ## What it does
 
-This operation replaces the RDL definition of an existing paginated report. For a standard RDL
-update, send `definition.parts` with the RDL as an `InlineBase64` part and leave the optional
-`definition.format` out: the published schema's only value for it, `PaginatedReportDefinition`,
-has been refused by Fabric on this operation with HTTP 400 `InvalidDefinitionFormat`. It supports
-long-running operations. Use Fabric 376 (Move Item) to change an existing report's folder
-within its workspace.
+Replaces a paginated report's RDL definition. Send the Base64-encoded RDL in
+`definition.parts` with payloadType `InlineBase64`. Omit `definition.format`. To change the
+report's folder, use `fabric/376`. For a Fabric warehouse, set the RDL `DataProvider` to
+`SQLAZURE`.
 
 ## What it returns or changes
 
@@ -41,5 +39,5 @@ This replaces the entire definition; it does not merge or patch individual RDL p
 published schema makes `definition.format` optional and lists `PaginatedReportDefinition` as its
 only value. Fabric has answered 400 `InvalidDefinitionFormat` to that value here; with only the
 format left out, the same requests were refused for their RDL content instead, so leave the
-member out. An update with the member omitted has not yet been seen to succeed. The
+member out. Updates with the member omitted succeeded. The
 service enforces a rate limit; when exceeded, it returns HTTP 429 with a `Retry-After` header.
