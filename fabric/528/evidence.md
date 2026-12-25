@@ -47,3 +47,9 @@ Contract members and keys that changed (+ added, - removed):
 
 - `response.variants[201].members[+properties.generation]`
 - `response.variants[201].members[+logicalId]`
+
+## Service behaviour
+
+On 2026-12-24 (UTC), in a development tenant, this operation was sent with `definition.format` `TMDL` and `JSON`. Each was refused with 400 `InvalidDefinitionFormat`. With `definition.format` left out, the create succeeded.
+
+A create with a space in `displayName` was refused on 2026-12-25 (UTC) with 400 `InvalidInput`; the message calls the name invalid for the item type and does not state the rule. The contract takes the rule of the spec copy. Only the space was tested.

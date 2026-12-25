@@ -22,3 +22,7 @@ document: evidence
 - Commit: `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10
 - Location: `monitoring/swagger.json` paths["/workspaces/{workspaceId}/monitoringItems/{monitoringId}/enableDataCollection"].post
 - https://github.com/microsoft/fabric-rest-api-specs/blob/3f8600f9cbe3105b91015db31a6cd96915eeebd4/monitoring/swagger.json
+
+## Service behaviour
+
+On 2026-12-23 (UTC), in a development tenant, enabling an item whose definition had no data collection settings was refused with HTTP 422 `WSMDataCollectionNotConfigured`.

@@ -32,4 +32,4 @@ The effect is scoped to the single mirrored database identified in the path — 
 
 ## Limitations
 
-Supports long-running operations, so a `202 Accepted` response with `Location`, `x-ms-operation-id`, and `Retry-After` headers may need to be polled to completion. A `429` response includes a `Retry-After` header. Common errors: `OperationNotSupportedForItem` — operation not supported for the requested item; `CorruptedPayload` — the provided definition payload is corrupted.
+Supports long-running operations, so a `202 Accepted` response with `Location`, `x-ms-operation-id`, and `Retry-After` headers may need to be polled to completion. A `429` response includes a `Retry-After` header. Common errors: `OperationNotSupportedForItem` — operation not supported for the requested item; `CorruptedPayload` — the provided definition payload is corrupted. While mirroring runs, an update that changes the source type, database or default schema, or leaves the default schema out, is refused with `InvalidPropertyChangeInMirroringDefinition`; its message also names the connection. After a stop (fabric/466), a default schema could be added.

@@ -32,3 +32,9 @@ Interface: `POST https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/kq
 Request body: `definition` (required, `KQLDatabaseDefinition`) — the KQL database public definition, made of `parts`, each with a `path`, a base64-encoded `payload`, and a `payloadType` of `InlineBase64`.
 200 OK indicates the request completed successfully, with no response body. 202 Accepted indicates the update definition is still in progress, with `Location`, `x-ms-operation-id`, and `Retry-After` headers for tracking.
 429 Too Many Requests returns a `Retry-After` header. Other status codes: common error codes `OperationNotSupportedForItem` — operation not supported for requested item; `CorruptedPayload` — the provided payload is corrupted.
+
+## Service behaviour
+
+On 2026-12-23 and 2026-12-24 (UTC), in a development tenant, updates whose script held only other objects succeeded, and the tables, function, materialized view, mappings and rows left out were still there. A retention or caching period left out was reset to 365000 days. Another parent eventhouse was accepted, and the database stayed where it was.
+
+On 2026-12-25 (UTC), in a development tenant, this operation was sent with `definition.format` `JSON`. It was refused with 400 `InvalidDefinitionFormat`. With `definition.format` left out, updates succeeded.

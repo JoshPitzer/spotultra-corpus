@@ -35,5 +35,8 @@ supported.
 
 ## Limitations
 
-The service enforces a rate limit; when exceeded, it returns HTTP 429 with a `Retry-After`
-header.
+With the first plan of a workspace, Fabric makes a SQL database there (`__fabric_plan_sys`), which
+all plans of the workspace share and which stays after the last plan is deleted. It takes one of
+the active SQL databases the capacity allows, three on a trial capacity. When none is free, the
+create is refused with `SqlDatabasePerCapacityLimitReached`. The service enforces a rate limit; when
+exceeded, it returns HTTP 429 with a `Retry-After` header.

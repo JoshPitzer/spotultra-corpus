@@ -51,7 +51,7 @@ Choose this operation when: you want to change a Cosmos DB database's descriptio
 
 ### Fabric 181 — Items_UpdateCosmosDBDatabaseDefinition
 
-This sibling overrides the full structural definition payload of a specific Cosmos DB database, rather than changing only its description.
+This sibling updates the structural definition of a specific Cosmos DB database, rather than changing only its description.
 
-Choose Fabric 181 when: you want to replace a Cosmos DB database's structural definition (containers, indexing policy, partition key).
+Choose Fabric 181 when: you want to change a Cosmos DB database's structural definition (containers and their settings).
 Choose this operation when: you only want to change a Cosmos DB database's description.

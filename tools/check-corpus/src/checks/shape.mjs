@@ -25,6 +25,7 @@ function typeOf(value, type, location, settings, types) {
   const head = split < 0 ? type : type.slice(0, split);
   const rest = split < 0 ? undefined : type.slice(split + types.separator.length);
   if (head === types.text || head === types.operation) return typeof value === "string" ? [] : [say("not_text", { location })];
+  if (head === types.boolean) return typeof value === "boolean" ? [] : [say("not_boolean", { location })];
   if (head === types.integer) return Number.isSafeInteger(value) ? [] : [say("not_integer", { location })];
   if (head === types.scalar) return isScalar(value) ? [] : [say("not_scalar", { location })];
   if (head === types.pattern) return typeof value === "string" && new RegExp(settings.patterns[rest], "u").test(value) ? [] : [say("invalid_form", { location, form: rest })];

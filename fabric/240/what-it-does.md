@@ -30,4 +30,4 @@ The write is scoped to the single named item, not the workspace or tenant. The c
 
 ## Limitations
 
-Digital Twin Builder is a Preview item type. A `429` response includes a `Retry-After` header. Common error codes include `ItemNotFound` and `InvalidRequest`. The display name must follow the naming rules for the item type, and the description has a maximum length of 256 characters. Service principal and managed identity callers are not supported.
+Digital Twin Builder is a Preview item type. A `429` response includes a `Retry-After` header. Common error codes include `ItemNotFound` and `InvalidRequest`. A name with a space is accepted here, although the create (fabric/237) refuses one. The description has a maximum length of 256 characters. Service principal and managed identity callers are not supported.

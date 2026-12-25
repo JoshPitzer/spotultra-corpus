@@ -51,3 +51,7 @@ The single definition part is `Configurations.json`, type `OperationsAgentDefini
 
 - This operation replaces the OperationsAgent's stored definition, a tenant state change.
 - The spec's `OperationsAgentPublicDefinition` schema only inlines the envelope (`format`, `parts`); the full nested `Configurations.json` payload shape (configuration/playbook/shouldRun, data sources, actions, message destinations, identity) is documented in a separate linked article, cited above.
+
+## Service behaviour
+
+On 2026-12-23 and 2026-12-24 (UTC), in a development tenant, updates without an identity, or with an empty one, kept the stored sponsor, and an update without a configuration kept everything. Data sources and actions sent empty were removed. An update without the actions member was refused. On creates (fabric/535), a message destination for a person and for a Teams channel was accepted and was absent when the agent was read back; no real recipient or channel was used. A create with two data sources was refused with 400 `InvalidInput`: only one is supported.

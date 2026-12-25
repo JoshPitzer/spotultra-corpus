@@ -22,3 +22,7 @@ document: evidence
 - Commit: `f9be01fed991e2cb7d96f003dbd0ca09efaf870a`, committed 2026-12-08
 - Location: `playbook/swagger.json` paths["/workspaces/{workspaceId}/playbooks"].post
 - https://github.com/microsoft/fabric-rest-api-specs/blob/f9be01fed991e2cb7d96f003dbd0ca09efaf870a/playbook/swagger.json
+
+## Service behaviour
+
+On 2026-12-24 (UTC), in a development tenant, creates whose part was named `definition.json` succeeded, and one named `PlaybookV1.json`, as in the spec copy, was refused with 400 `CorruptedPayload`. A definition with no sections made an empty Playbook. Three creates without a definition, in two workspaces, were refused with 409 `MiqPlaybookCreationDisabled`.

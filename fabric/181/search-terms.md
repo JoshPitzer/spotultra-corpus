@@ -15,12 +15,12 @@ document: search-terms
 ## Search terms
 
 1. update the definition of this Cosmos DB database
-2. override a Cosmos DB database's structure
+2. add containers to a Cosmos DB database
 3. push a new indexing policy to a Cosmos DB database
-4. replace the containers and partition key configuration for this database
+4. change the container settings of this database
 5. apply a saved definition to a Cosmos DB database
 6. restore a Cosmos DB database's structure from a definition
 7. sync a Cosmos DB database's configuration with source control
 8. change the full structural definition of a Cosmos DB database
 9. deploy an updated definition to a Cosmos DB database
-10. overwrite a Cosmos DB database's containers and indexing setup
+10. update a Cosmos DB database's containers and indexing setup

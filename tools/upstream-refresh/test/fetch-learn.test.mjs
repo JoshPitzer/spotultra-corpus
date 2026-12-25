@@ -1,7 +1,5 @@
 import assert from "node:assert/strict";
 import { existsSync, writeFileSync } from "node:fs";
-import { createServer } from "node:http";
-import { once } from "node:events";
 import path from "node:path";
 import { test } from "node:test";
 import { pageFile, sourceDirectory } from "../lib/cache/layout.mjs";
@@ -11,37 +9,12 @@ import { fetchLearn } from "../lib/fetch/learn.mjs";
 import { recordSource, requireSource } from "../lib/fetch/manifest.mjs";
 import { readText } from "../lib/files.mjs";
 import { readSources } from "../lib/upstream/sources.mjs";
-import { config, fixtures, withTemporary } from "./helpers.mjs";
+import { config, fixtures } from "./helpers.mjs";
+import { withServer } from "./local-server.mjs";
 
 const operationPage = readText(path.join(fixtures, "learn", "widgets-get-widget.md"));
 const groupPage = readText(path.join(fixtures, "learn", "widgets.md"));
 const toc = { items: [{ href: "widgets", children: [{ href: "widgets/get-widget" }] }, { href: "widgets" }] };
-
-async function withServer(run) {
-  const routes = new Map();
-  const requests = [];
-  const server = createServer((request, response) => {
-    requests.push(request.url);
-    const queue = routes.get(request.url) ?? [{ status: 404, body: "missing" }];
-    const answer = queue.length > 1 ? queue.shift() : queue[0];
-    if (answer.destroy) {
-      request.socket.destroy();
-      return;
-    }
-    response.writeHead(answer.status, { "content-type": "text/plain" });
-    response.end(answer.body);
-  });
-  server.listen(0, "127.0.0.1");
-  await once(server, "listening");
-  const base = `http://127.0.0.1:${server.address().port}`;
-  const serve = (url, ...answers) => routes.set(url, answers.map((answer) => (typeof answer === "string" ? { status: 200, body: answer } : answer)));
-  try {
-    await withTemporary((cache) => run({ base, serve, requests, cache }));
-  } finally {
-    server.closeAllConnections?.();
-    server.close();
-  }
-}
 
 function learnSource(base) {
   return { id: "learn", plane: "fabric", kind: "learn", format: "learn-markdown", match: "path", toc: `${base}/toc.json`, pageBase: `${base}/rest/`, requestIntervalMs: 0, compare: [] };

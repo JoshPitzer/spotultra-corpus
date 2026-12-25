@@ -268,6 +268,100 @@ test("keeps a branch member's enum, lifts it onto a member another branch adds p
   assert.equal(named("mode").enum, undefined);
 });
 
+const field = { type: "string" };
+const listOf = (required, properties) => ({ type: "array", items: { type: "object", required, properties } });
+
+function branchBlock(steps, presence) {
+  const definitions = {
+    "x.Node": { type: "object", discriminator: "kind", required: ["kind"], properties: { kind: { type: "string" } } },
+    ...Object.fromEntries(steps.map((entry, position) => [`x.B${position}`, { allOf: [{ $ref: "#/definitions/x.Node" }], "x-ms-discriminator-value": `B${position}`, properties: { steps: entry } }])),
+  };
+  const schema = { $ref: "#/definitions/x.Node" };
+  const request = presence === "required";
+  const extra = request ? { parameters: [{ in: "body", name: "body", required: true, schema }], responses: { 200: {} } } : { responses: { 200: { schema } } };
+  const contract = generateContract({ definitions, operation: operation(extra), method: "post", plane: "Fabric", id: "1", executionIdentity: "either", rules: config.contract });
+  return request ? contract.body : contract.response.variants[0];
+}
+
+const stepsOf = (block) => block.members.find((member) => member.name === "steps").items;
+const branchSteps = (steps, presence) => stepsOf(branchBlock(steps, presence));
+const orders = (entries) => entries.length < 2 ? [entries] : entries.flatMap((entry, position) => orders(entries.filter((_, other) => other !== position)).map((rest) => [entry, ...rest]));
+
+const presences = ["required", "always_present"];
+
+test("asks of an element that several branches list under one name only what every branch asks, at every depth", () => {
+  const first = listOf(["column", "span", "parts"], { column: field, span: field, level: { type: "string", enum: ["Low"] }, mode: { type: "string", enum: ["X"] }, id: { type: "string", format: "uuid", maxLength: 5 }, parts: listOf(["name", "size"], { name: field, size: field }) });
+  const second = listOf(["column", "alias", "parts"], { column: field, alias: { type: "string", nullable: true }, level: field, mode: { type: "string", enum: ["X"] }, id: { type: "string", format: "uuid" }, parts: listOf(["name"], { name: field, size: field }) });
+  for (const presence of presences) {
+    const { members } = branchSteps([first, second], presence);
+    const always = (list) => list.filter((member) => member[presence]).map((member) => member.name);
+    const named = (name) => members.find((member) => member.name === name);
+    assert.deepEqual(members.map((member) => member.name), ["column", "span", "level", "mode", "id", "parts", "alias"]);
+    assert.deepEqual(always(members), ["column", "parts"]);
+    assert.deepEqual(always(named("parts").items.members), ["name"]);
+    assert.equal(named("level").enum, undefined);
+    assert.deepEqual(named("mode").enum.values, ["X"]);
+    assert.deepEqual([named("id").format, named("id").max_length], ["uuid", undefined]);
+    assert.equal(named("alias").nullable, true);
+    assert.deepEqual(always(branchSteps([first], presence).members), ["column", "span", "parts"]);
+  }
+});
+
+test("describes a shared element the same way whatever the order of its branches", () => {
+  const values = (...allowed) => listOf(["m"], { m: { type: "string", ...(allowed.length ? { enum: allowed } : {}) }, inner: listOf([], { n: { type: "string", ...(allowed.length ? { enum: allowed } : {}) } }) });
+  const x = values("X");
+  const y = values("Y");
+  const free = values();
+  const without = listOf([], { other: field });
+  const sorted = (element) => ({ ...element, members: element.members.map((member) => member.items?.members ? { ...member, items: sorted(member.items) } : member).sort((left, right) => left.name < right.name ? -1 : 1) });
+  for (const presence of presences) for (const [branches, kept] of [[[x, y, x], undefined], [[x, x, y], undefined], [[x, free, x], undefined], [[x, x, x], ["X"]], [[x, without, x], ["X"]], [[x, without, y], undefined]]) {
+    const outcomes = orders(branches).map((order) => sorted(branchSteps(order, presence)));
+    for (const outcome of outcomes) assert.deepEqual(outcome, outcomes[0]);
+    const { members } = outcomes[0];
+    assert.deepEqual(members.find((member) => member.name === "m").enum?.values, kept);
+    assert.deepEqual(members.find((member) => member.name === "inner").items.members[0].enum?.values, kept);
+  }
+});
+
+test("stops where branches give a member of a shared element different types or annotations", () => {
+  const typed = (m) => listOf([], { m });
+  const credential = { type: "string", "x-spotultra-sensitivity": { kind: "credential", when: "always" } };
+  for (const presence of presences) {
+    for (const order of [[typed(field), typed({ type: "integer" })], [typed({ type: "integer" }), typed(field)]]) assert.throws(() => branchSteps(order, presence), /Fabric member steps\[\]\.m: the branches that list it differ in type/);
+    for (const order of [[typed(field), typed(credential)], [typed(credential), typed(field)]]) assert.throws(() => branchSteps(order, presence), /differ in sensitivity/);
+  }
+});
+
+test("gives the elements of a response list by branch where branches hold scalars or lists of scalars of different types, whatever their order", () => {
+  const list = (items) => ({ type: "array", maxItems: 9, items });
+  const double = { type: "number", format: "double" };
+  const branches = [
+    [list(double), { type: "array", items: double }],
+    [list({ type: "string", maxLength: 5 }), { type: "array", items: { type: "string" } }],
+    [list(double), { type: "array", items: double }],
+    [list({ type: "array", minItems: 2, items: double }), { type: "array", items: { type: "array", items: double } }],
+  ];
+  for (const order of orders(branches)) {
+    const block = branchBlock(order.map(([steps]) => steps), "always_present");
+    assert.deepEqual(stepsOf(block), { type: "discriminated_items" });
+    assert.deepEqual(block.discriminators[0].branches.map((branch) => branch.member_types), order.map(([, typed]) => [{ path: "steps", ...typed }]));
+  }
+  const same = branchBlock([list(double), list(double)], "always_present");
+  assert.deepEqual(stepsOf(same), double);
+  assert.ok(same.discriminators[0].branches.every((branch) => branch.member_types === undefined));
+});
+
+test("stops where the elements differ in type and no branch can give them: in a request, with objects, and inside another shared element", () => {
+  const texts = { type: "array", items: field };
+  const numbers = { type: "array", items: { type: "number" } };
+  const objects = listOf([], { m: field });
+  for (const order of orders([texts, numbers])) {
+    assert.throws(() => branchSteps(order, "required"), /Fabric request member steps\[\]: .* of the types number, string/);
+    for (const presence of presences) assert.throws(() => branchSteps(order.map((inner) => listOf([], { inner })), presence), /member steps\[\]\.inner\[\]: .* of the types number, string/);
+  }
+  for (const order of orders([texts, objects, numbers])) assert.throws(() => branchSteps(order, "always_present"), /of the types number, object, string/);
+});
+
 test("uses configured enum, nullable and paging keys and defaults for missing types", () => {
   const rules = structuredClone(config.contract);
   Object.assign(rules.swagger, { enumExtension: "fixture-enum", modelAsString: "open", nullableKeys: ["nullableOne", "nullableTwo"], pageable: "pages", itemName: "itemsField", nextLinkName: "nextField" });

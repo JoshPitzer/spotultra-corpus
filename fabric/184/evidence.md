@@ -47,3 +47,7 @@ Contract members and keys that changed (+ added, - removed):
 - `response.variants[201].members[+defaultIdentity.servicePrincipalProfileDetails.parentPrincipal]`
 - `response.variants[201].members[+defaultIdentity.userDetails.userPrincipalName]`
 - `response.variants[201].discriminators`
+
+## Service behaviour
+
+On 2026-12-24 (UTC), in a development tenant, this operation was sent with `definition.format` `JSON`. It was refused with 400 `InvalidDefinitionFormat`. With `definition.format` left out, the create succeeded.

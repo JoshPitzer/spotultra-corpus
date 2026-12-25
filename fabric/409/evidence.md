@@ -33,3 +33,7 @@ Request body field: `definition` (required) — the KQL queryset public definiti
 Responses: 200 OK indicates the request completed successfully with no body; 202 Accepted indicates the update is in progress and returns `Location`, `x-ms-operation-id`, and `Retry-After` headers for tracking the long-running operation.
 429 Too Many Requests: the service rate limit was exceeded; the server returns a `Retry-After` header indicating how long to wait before retrying.
 Other status codes: common error codes `OperationNotSupportedForItem` (operation not supported for the requested item), `CorruptedPayload` (the provided payload is corrupted).
+
+## Service behaviour
+
+On 2026-12-25 (UTC), in a development tenant, this operation was sent with `definition.format` `JSON`. It was refused with 400 `InvalidDefinitionFormat`. With `definition.format` left out, updates succeeded.

@@ -15,8 +15,8 @@ document: search-terms
 ## Search terms
 
 1. update custom stream connector definition
-2. replace custom stream connector content
-3. overwrite stream connector definition
+2. add a version to a custom stream connector
+3. change stream connector definition
 4. push definition to custom stream connector
 5. deploy custom stream connector content
 6. edit custom stream connector parts

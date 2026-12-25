@@ -18,7 +18,7 @@ A data engineering team starts a new project and needs a dedicated Spark environ
 
 ## 2. Provisioning an environment with libraries already staged
 
-A platform team wants new environments to come pre-loaded with a standard set of custom libraries and Spark settings rather than being configured after the fact. Supplying a `definition` with the library and settings parts in the create request produces a ready-to-use environment in one call.
+A platform team wants new environments to come pre-loaded with a standard set of custom libraries and Spark settings rather than being configured after the fact. Supplying a `definition` with the library and settings parts in the create request stages them in one call. The team then publishes the environment with fabric/264, because sessions use nothing from the definition before that.
 
 ## 3. Automating environment creation as part of workspace provisioning
 

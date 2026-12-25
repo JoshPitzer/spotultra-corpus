@@ -1,0 +1,209 @@
+{
+  "document": "item-definition-part",
+  "id": 26,
+  "on_update": "Replaces the whole file: a setting left out is cleared. While mirroring runs, changing the source type, connection, database or defaultSchema, or leaving defaultSchema out, is refused: stop mirroring first.",
+  "members": [
+    {
+      "name": "properties",
+      "type": "object",
+      "required": true,
+      "members": [
+        {
+          "name": "source",
+          "type": "object",
+          "required": true,
+          "members": [
+            {
+              "name": "type",
+              "type": "string",
+              "required": true,
+              "values": [
+                "AzureMySql",
+                "AzurePostgreSql",
+                "AzureSqlDatabase",
+                "AzureSqlMI",
+                "CosmosDb",
+                "GenericMirror",
+                "GoogleBigQuery",
+                "MSSQL",
+                "Oracle",
+                "SAP",
+                "SharePointList",
+                "Snowflake",
+                "SqlServer2025"
+              ],
+              "note": "GenericMirror is open mirroring. MSSQL is SQL Server 2016 to 2022."
+            },
+            {
+              "name": "typeProperties",
+              "type": "object",
+              "note": "Not needed when type is GenericMirror.",
+              "members": [
+                {
+                  "name": "connection",
+                  "type": "string",
+                  "note": "A connection ID. Mirroring cannot start without it, unless type is GenericMirror or SAP."
+                },
+                {
+                  "name": "database",
+                  "type": "string",
+                  "note": "Required when type is Snowflake or CosmosDb."
+                },
+                {
+                  "name": "externalStorages",
+                  "type": "array",
+                  "items": "object",
+                  "note": "Only when type is Snowflake.",
+                  "members": [
+                    {
+                      "name": "type",
+                      "type": "string",
+                      "required": true,
+                      "note": "Such as AmazonS3."
+                    },
+                    {
+                      "name": "typeProperties",
+                      "type": "object",
+                      "required": true,
+                      "members": [
+                        {
+                          "name": "connection",
+                          "type": "string",
+                          "required": true
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "subType",
+                  "type": "string",
+                  "note": "Required when type is SAP, such as Datasphere."
+                },
+                {
+                  "name": "landingZone",
+                  "type": "object",
+                  "note": "Only when type is SAP.",
+                  "members": [
+                    {
+                      "name": "type",
+                      "type": "string",
+                      "required": true,
+                      "note": "Such as Lakehouse."
+                    },
+                    {
+                      "name": "typeProperties",
+                      "type": "object",
+                      "required": true,
+                      "members": [
+                        {
+                          "name": "connection",
+                          "type": "string",
+                          "required": true
+                        },
+                        {
+                          "name": "workspaceId",
+                          "type": "string",
+                          "required": true
+                        },
+                        {
+                          "name": "artifactId",
+                          "type": "string",
+                          "required": true,
+                          "note": "ID of the landing zone item."
+                        },
+                        {
+                          "name": "rootFolder",
+                          "type": "string",
+                          "required": true,
+                          "note": "Path in that item, such as Files/test."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "target",
+          "type": "object",
+          "required": true,
+          "members": [
+            {
+              "name": "type",
+              "type": "string",
+              "required": true,
+              "values": [
+                "MountedRelationalDatabase"
+              ]
+            },
+            {
+              "name": "typeProperties",
+              "type": "object",
+              "required": true,
+              "members": [
+                {
+                  "name": "defaultSchema",
+                  "type": "string",
+                  "note": "Set it, such as dbo, to keep the source's schemas; tables without one go in it. Without it, table beta of schema sales becomes dbo.sales_beta."
+                },
+                {
+                  "name": "enableDeltaChangeDataFeed",
+                  "type": "boolean"
+                },
+                {
+                  "name": "format",
+                  "type": "string",
+                  "required": true,
+                  "values": [
+                    "Delta"
+                  ]
+                },
+                {
+                  "name": "retentionInDays",
+                  "type": "integer",
+                  "note": "1 to 30."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "mountedTables",
+          "type": "array",
+          "items": "object",
+          "note": "Leave out to mirror every table, later ones included. [] does the same.",
+          "on_update": "Tables not listed are removed with their data.",
+          "members": [
+            {
+              "name": "source",
+              "type": "object",
+              "required": true,
+              "members": [
+                {
+                  "name": "typeProperties",
+                  "type": "object",
+                  "required": true,
+                  "members": [
+                    {
+                      "name": "schemaName",
+                      "type": "string",
+                      "note": "Leave out for a table without a schema."
+                    },
+                    {
+                      "name": "tableName",
+                      "type": "string",
+                      "required": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

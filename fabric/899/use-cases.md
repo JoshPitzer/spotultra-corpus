@@ -6,7 +6,7 @@ capability: playbooks/playbook/get-playbook-definition
 method: POST
 path: /v1/workspaces/{workspaceId}/playbooks/{playbookId}/getDefinition
 host: api.fabric.microsoft.com
-is_write: true
+is_write: false
 document: use-cases
 ---
 
@@ -14,7 +14,7 @@ document: use-cases
 
 ## 1. Edit and write back
 
-An engineer reads the definition with fabric/899, adds a section to the `PlaybookV1.json` part, and sends the complete definition back with fabric/901.
+An engineer reads the definition with fabric/899, adds a section to the `definition.json` part, and sends the complete definition back with fabric/901.
 
 ## 2. Copying to another workspace
 

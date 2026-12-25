@@ -1,0 +1,127 @@
+{
+  "document": "item-definition-part",
+  "id": 34,
+  "members": [
+    {
+      "name": "$schema",
+      "type": "string",
+      "required": true,
+      "note": "visualContainer/2.0.0"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "note": "Only letters, digits, _ and -."
+    },
+    {
+      "name": "position",
+      "type": "object",
+      "required": true,
+      "note": "x, y, width and height: numbers, all required."
+    },
+    {
+      "name": "visual",
+      "type": "object",
+      "required": true,
+      "members": [
+        {
+          "name": "visualType",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "query",
+          "type": "object",
+          "members": [
+            {
+              "name": "queryState",
+              "type": "object",
+              "required": true,
+              "note": "Keyed by field role. tableEx: Values. slicer: Values, a Column. pivotTable: Rows, Values, optional Columns. cardVisual: Data. pieChart, donutChart: Category, Y. barChart, columnChart, clusteredColumnChart, lineChart, areaChart: Category, Y, optional Series.",
+              "members": [
+                {
+                  "name": "projections",
+                  "type": "array",
+                  "items": "object",
+                  "required": true,
+                  "members": [
+                    {
+                      "name": "field",
+                      "type": "object",
+                      "required": true,
+                      "note": "One of these. A Column is never totalled: for a total, and always in Y and Data, send a Measure or an Aggregation.",
+                      "members": [
+                        {
+                          "name": "Column",
+                          "type": "object",
+                          "members": [
+                            {
+                              "name": "Expression",
+                              "type": "object",
+                              "required": true,
+                              "members": [
+                                {
+                                  "name": "SourceRef",
+                                  "type": "object",
+                                  "required": true,
+                                  "members": [
+                                    {
+                                      "name": "Entity",
+                                      "type": "string",
+                                      "required": true,
+                                      "note": "The table."
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Property",
+                              "type": "string",
+                              "required": true,
+                              "note": "The column or measure."
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Measure",
+                          "type": "object",
+                          "note": "Same members as Column."
+                        },
+                        {
+                          "name": "Aggregation",
+                          "type": "object",
+                          "members": [
+                            {
+                              "name": "Expression",
+                              "type": "object",
+                              "required": true,
+                              "note": "Holds a Column."
+                            },
+                            {
+                              "name": "Function",
+                              "type": "integer",
+                              "required": true,
+                              "note": "0 sum, 1 average, 2 distinct count, 3 minimum, 4 maximum, 5 count."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "queryRef",
+                      "type": "string",
+                      "required": true,
+                      "note": "Unique in the visual."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

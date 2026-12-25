@@ -1,0 +1,31 @@
+{
+  "document": "item-definition",
+  "id": 11,
+  "note": "IDs are text: a whole number you choose for an entity type or relationship, a GUID you choose for an operation.",
+  "on_create": "Create it without a definition, then update it: Fabric then makes its lakehouse and its on-demand flow (DigitalTwinBuilderFlow). A create with a definition makes neither.",
+  "on_update": "Start from the stored definition. A mapping or relationship left out is removed, a contextualization stays, and leaving out an entity type fails. A failed update can be partly applied.",
+  "parts": [
+    {
+      "path": "definition.json",
+      "required": true,
+      "note": "LakehouseId: the lakehouse where Fabric writes the builder's own tables.",
+      "on_update": "LakehouseId cannot change: ignored."
+    },
+    {
+      "path": "EntityTypes/{id}.json",
+      "described": true
+    },
+    {
+      "path": "EntityTypeRelationships/{id}.json",
+      "note": "Id, Name, FirstEntityTypeId, SecondEntityTypeId and RelationshipCardinality: OneToMany or ManyToOne."
+    },
+    {
+      "path": "MappingOperations/{id}.json",
+      "described": true
+    },
+    {
+      "path": "ContextualizationOperations/{id}.json",
+      "note": "OperationId, EntityTypeRelationshipId and JoinColumns: { FirstColumn, SecondColumn }, each { EntityId, AttributeName }: the relationship's first and second entity type, with the Name of the property to match."
+    }
+  ]
+}

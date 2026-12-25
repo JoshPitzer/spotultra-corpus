@@ -1,0 +1,127 @@
+{
+  "document": "item-definition-part",
+  "id": 13,
+  "on_update": "Merges by id: event types, schemas and versions left out are kept. An event type that is sent replaces the stored one whole.",
+  "members": [
+    {
+      "name": "eventTypes",
+      "type": "array",
+      "items": "object",
+      "required": true,
+      "members": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "note": "Every id here takes only letters, digits, -, ., _ and ~."
+        },
+        {
+          "name": "description",
+          "type": "string"
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "required": true,
+          "note": "Such as CloudEvents/1.0."
+        },
+        {
+          "name": "envelopeMetadata",
+          "type": "object",
+          "note": "Keyed by envelope attribute, such as id, type, source and specversion.",
+          "members": [
+            {
+              "name": "type",
+              "type": "string",
+              "note": "Such as string."
+            },
+            {
+              "name": "required",
+              "type": "boolean"
+            },
+            {
+              "name": "value",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "name": "schemaUrl",
+          "type": "string",
+          "note": "#/schemas/ followed by the id of an entry in schemas. Not together with schema."
+        },
+        {
+          "name": "schema",
+          "type": "string",
+          "note": "As schema in versions."
+        },
+        {
+          "name": "schemaFormat",
+          "type": "string",
+          "note": "Required with schemaUrl or schema. As format in versions."
+        },
+        {
+          "name": "protocol",
+          "type": "string",
+          "note": "An xRegistry protocol name, such as AMQP/1.0. Needs protocolOptions."
+        },
+        {
+          "name": "protocolOptions",
+          "type": "object",
+          "note": "The xRegistry protocoloptions of the protocol."
+        }
+      ]
+    },
+    {
+      "name": "schemas",
+      "type": "array",
+      "items": "object",
+      "required": true,
+      "members": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "required": true,
+          "note": "As format in versions."
+        },
+        {
+          "name": "versions",
+          "type": "array",
+          "items": "object",
+          "required": true,
+          "note": "At least one.",
+          "members": [
+            {
+              "name": "id",
+              "type": "string",
+              "required": true,
+              "note": "Such as v1.",
+              "on_update": "Reusing an id overwrites that version's schema."
+            },
+            {
+              "name": "description",
+              "type": "string"
+            },
+            {
+              "name": "format",
+              "type": "string",
+              "required": true,
+              "note": "Avro, JsonSchema, Protobuf or XSD, always with a version: Avro/1.12.0, JsonSchema/draft-07, Protobuf/3, XSD/1.1."
+            },
+            {
+              "name": "schema",
+              "type": "string",
+              "required": true,
+              "note": "The schema as text, also when it is JSON."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

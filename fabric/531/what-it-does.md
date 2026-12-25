@@ -30,4 +30,4 @@ The effect is scoped to the single ontology named in the path, not to the worksp
 
 ## Limitations
 
-This API is part of a Preview release. A `429` response includes a `Retry-After` header. Common error codes: `ItemNotFound` and `InvalidRequest`.
+The display name starts with a letter, holds only letters, numbers and underscores, and is shorter than 100 characters. This API is part of a Preview release. A `429` response includes a `Retry-After` header. Common error codes: `ItemNotFound` and `InvalidRequest`.

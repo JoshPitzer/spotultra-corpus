@@ -40,3 +40,7 @@ Contract members and keys that changed (+ added, - removed):
 
 - `response.variants[200].members[executionPlan.steps].items.members[error.moreDetails].items.members[+parameters]`
 - `response.variants[200].members[executionPlan.steps].items.members[+error.parameters]`
+
+## Service behaviour
+
+The steps have the shape that `fabric/32` returns. On 2026-12-25 (UTC), in a development tenant, a deployment with a deployment plan succeeded, and the step that ran a job (`FabricJob`) had no `sourceAndTarget.sourceItemId`. The spec copy required the member; it no longer does, and the contract does not promise it. This operation was not read for such a deployment.

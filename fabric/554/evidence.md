@@ -34,3 +34,7 @@ URI parameters: `workspaceId` (path, required, uuid); `orgAppId` (path, required
 Request body (`UpdateOrgAppDefinitionRequest`): `definition` (required) — an `OrgAppPublicDefinition` with `format` and a `parts` array of `OrgAppPublicDefinitionPart` (`path`, `payload`, `payloadType`).
 Responses: `200 OK` when the request completes, with no body. `202 Accepted` when the definition update has been accepted and is still in progress, with `Location`, `x-ms-operation-id`, and `Retry-After` headers.
 429 Too Many Requests: rate limit exceeded, with `Retry-After` header.
+
+## Service behaviour
+
+On 2026-12-24 (UTC), in a development tenant, this operation was sent with `definition.format` `OrgAppV1`. It was refused with 400 `InvalidDefinitionFormat`. With `definition.format` left out, the update succeeded.

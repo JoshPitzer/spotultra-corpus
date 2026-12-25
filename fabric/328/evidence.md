@@ -36,3 +36,7 @@ Common error codes: OperationNotSupportedForItem - Operation not supported for r
 Microsoft Entra supported identities: User — Yes; Service principal and Managed identities — Yes.
 Interface: `POST https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/graphModels/{graphModelId}/updateDefinition`, optionally with an `updateMetadata` query parameter.
 429 Too Many Requests — rate limit exceeded, with `Retry-After` header.
+
+## Service behaviour
+
+On 2026-12-23 and 2026-12-24 (UTC), in a development tenant, an update without `stylingConfiguration.json`, and creates without any one of the four parts, were refused with `GraphItemDefinitionIncomplete`. Updates that changed the mapping started a refresh job by themselves; one that changed only the styling did not.

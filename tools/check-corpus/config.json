@@ -12,7 +12,7 @@
     "folders": ["tools/sources/live-tests/", "docs/reports/"]
   },
   "operation_reference": { "before": "(?<![A-Za-z0-9/-])", "after": "(?![0-9])" },
-  "shape_types": { "separator": ":", "text": "text", "operation": "operation", "integer": "integer", "scalar": "scalar", "pattern": "pattern", "list": "list", "distinct": "distinct" },
+  "shape_types": { "separator": ":", "text": "text", "operation": "operation", "integer": "integer", "scalar": "scalar", "boolean": "boolean", "pattern": "pattern", "list": "list", "distinct": "distinct" },
   "root": {
     "index_keys": { "ids": "ids", "count": "count", "source": "path" },
     "optional_files": []
@@ -123,6 +123,66 @@
       "status": { "used": "active", "unused": "retired" }
     }
   },
+  "items": {
+    "roles": { "index": "index", "definition": "definition", "content": "content" },
+    "headers": {
+      "index": { "document": "item-index" },
+      "definition": { "document": "item-definition" },
+      "content": { "document": "item-definition-part" }
+    },
+    "keys": {
+      "items": "items",
+      "id": "id",
+      "distinct": ["id", "name", "type", "collection"],
+      "parts": "parts",
+      "path": "path",
+      "described": "described",
+      "formats": "formats",
+      "file_names": "for_file_name_in",
+      "placeholders": "placeholders",
+      "members": "members",
+      "name": "name",
+      "content": "content",
+      "input": "input",
+      "reference": "definition_ref",
+      "format": "format",
+      "replaces": "replaces",
+      "retired": "retired",
+      "last_id": "last_id",
+      "required": "required",
+      "required_on": "required_on"
+    },
+    "cases": [
+      { "name": "create", "text": "on_create", "replaces": false },
+      { "name": "update", "text": "on_update", "replaces": true }
+    ],
+    "shapes": {
+      "index": { "required": { "document": "text", "last_id": "integer", "items": "list:item", "retired": "list:retired_item" } },
+      "item": { "required": { "id": "integer", "name": "pattern:label", "type": "text", "collection": "pattern:path", "definition_sources": "list:source" } },
+      "retired_item": { "required": { "id": "integer", "name": "pattern:label", "type": "text", "reason": "text" } },
+      "source": { "required": { "url": "pattern:url", "read_on": "pattern:date" } },
+      "definition": { "required": { "document": "text", "id": "integer", "parts": "list:part" }, "optional": { "note": "text", "on_create": "text", "on_update": "text", "placeholders": "list:placeholder" } },
+      "part": {
+        "required": { "path": "pattern:part_path" },
+        "optional": { "required": "boolean", "required_on": "pattern:case", "described": "boolean", "for_file_name_in": "text", "formats": "distinct:text", "note": "text", "on_create": "text", "on_update": "text" }
+      },
+      "placeholder": { "required": { "name": "text" }, "optional": { "pattern": "text", "refused_extensions": "distinct:text", "note": "text" } },
+      "content": { "required": { "document": "text", "id": "integer", "members": "list:member" }, "optional": { "type": "pattern:root_type", "note": "text", "on_create": "text", "on_update": "text" } },
+      "member": {
+        "required": { "name": "text", "type": "text" },
+        "optional": { "required": "boolean", "required_on": "pattern:case", "items": "text", "values": "distinct:scalar", "note": "text", "on_create": "text", "on_update": "text", "members": "list:member" }
+      }
+    },
+    "patterns": {
+      "label": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "path": "^/.+$",
+      "part_path": "^(?!.*(?:^|/)\\.{0,2}(?:/|$))(?:[^{}]|\\{[^{}/]+\\})+$",
+      "root_type": "^array$",
+      "case": "^(?:create|update)$",
+      "url": "^https://.+$",
+      "date": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    }
+  },
   "retirement_config": "../shared/retirement/config.json",
   "service_refusals": {
     "key": "service_refusals",
@@ -187,7 +247,7 @@
       "credential": "contract_control_on_credential",
       "group": "contract_member_group_invalid"
     },
-    "choose": ["exactly_one"],
+    "choose": ["exactly_one", "at_most_one"],
     "messages": {
       "unresolved": "{what} {path} names no body member",
       "credential": "{what} {path} is on a credential input",

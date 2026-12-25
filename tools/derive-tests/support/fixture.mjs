@@ -139,6 +139,7 @@ export function fixture({ change } = {}) {
   const entry = (id) => ({ path: SPEC, last_updated: "2026-01-01T00:00:00Z", ...(parts.retired[id] === undefined ? {} : { retired: parts.retired[id] }) });
   const ids = Object.fromEntries(Object.keys(parts.contracts).map((id) => [id, entry(id)]));
   writeJson(path.join(root, "index.json"), { generated_at: "2026-01-01T00:00:00Z", count: Object.keys(ids).length, ids: { fabric: ids } });
+  writeJson(path.join(root, "items", "index.json"), { items: parts.items ?? [] });
   writeJson(path.join(root, "enum", "1", "enum.json"), { id: 1, type: "string", closed: true, values: ["Small", "Large"] });
   for (const [id, value] of Object.entries(parts.contracts)) writeJson(path.join(root, "fabric", id, "operation-contract", "operation-contract.json"), value);
   for (const [id, value] of Object.entries(parts.contracts)) writeFileSync(path.join(root, "fabric", id, "evidence.md"), parts.cards[id] ?? card(value));

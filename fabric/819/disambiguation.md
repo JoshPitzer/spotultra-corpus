@@ -16,7 +16,7 @@ document: disambiguation
 
 ### Fabric 799 — Items_UpdateCustomStreamConnector
 
-fabric/799 changes only the connector's display name and description; this operation replaces its content.
+fabric/799 changes only the connector's display name and description; this operation changes its content.
 
 Choose Fabric 799 when: you only need to rename or redescribe the connector.
 

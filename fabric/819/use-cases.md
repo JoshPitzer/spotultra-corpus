@@ -18,7 +18,7 @@ A team created a connector with fabric/817 without a definition; once ready, the
 
 ## 2. Round-trip edit
 
-A developer reads the definition with fabric/818, changes one part, and sends all parts back with fabric/819.
+A developer reads the definition with fabric/818, adds a new package version, and sends it with `connector.json` and the icon through fabric/819.
 
 ## 3. Deploying from Git
 

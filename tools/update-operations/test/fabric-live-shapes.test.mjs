@@ -117,8 +117,8 @@ for (const [label, position] of [["source generation", 0], ["published contract"
     assert.equal(body.members.find((member) => member.name === "creationPayload.snapshotDateTime").required, false);
     assert.ok(body.required_wrappers.some((wrapper) => wrapper.path === "creationPayload" && wrapper.when === "always"));
   });
-  test(`policy-set creation requires one creation branch (${label})`, () => {
-    assert.deepEqual(contracts("836")[position].body.member_groups, [{ members: ["definition", "creationPayload"], choose: "exactly_one" }]);
+  test(`policy-set creation takes at most one creation branch (${label})`, () => {
+    assert.deepEqual(contracts("836")[position].body.member_groups, [{ members: ["definition", "creationPayload"], choose: "at_most_one" }]);
   });
   test(`semantic-view pagination and response use the same data collection (${label})`, () => {
     const variant = response(contracts("863")[position]);

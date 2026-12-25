@@ -37,3 +37,9 @@ Request body (`UpdateEventSchemaSetDefinitionRequest`): `definition` (required, 
 202 response indicates the update is still in progress, with `Location`, `x-ms-operation-id`, and `Retry-After` headers for tracking the long-running operation.
 429 response returns a `Retry-After` header indicating how long to wait before retrying.
 Common errors: `OperationNotSupportedForItem` — operation not supported for the requested item; `CorruptedPayload` — the provided payload is corrupted.
+
+## Service behaviour
+
+On 2026-12-23 and 2026-12-24 (UTC), in a development tenant, updates that left out event types, a schema or a schema version succeeded, and what was left out was still there. Members left out of an event type that was sent were cleared. A version sent with another schema was changed in place.
+
+On 2026-12-25 (UTC), in a development tenant, this operation was sent with `definition.format` `JSON`. It was refused with 400 `InvalidDefinitionFormat`. With `definition.format` left out, updates succeeded.

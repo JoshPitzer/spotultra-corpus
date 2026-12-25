@@ -51,7 +51,7 @@ Choose this operation when: a new KQL database, optionally seeded with an initia
 
 ### Fabric 402 — Items_UpdateKQLDatabaseDefinition
 
-Sibling 402 overwrites the full definition payload of an existing KQL database (POST updateDefinition) instead of creating a new one.
+Sibling 402 updates the definition of an existing KQL database (POST updateDefinition) instead of creating a new one.
 
-Choose Fabric 402 when: an already-existing KQL database's schema or content needs to be replaced.
+Choose Fabric 402 when: an already-existing KQL database's schema or content needs to be updated.
 Choose this operation when: the KQL database does not yet exist in the workspace and needs to be created for the first time.

@@ -21,7 +21,7 @@ Understand how the corpus and its tools are built first. Read, then propose, the
 
 ## Review and publication
 
-- Keep `enum/` and the plane folders limited to files that ship with the corpus. Keep tenant details, credentials, raw live-test output, and local notes out of Git. Follow the [identifier rules](CONTRIBUTING.md#after-an-update) for examples in corpus content.
+- Keep `enum/`, `items/` and the plane folders limited to files that ship with the corpus. Keep tenant details, credentials, raw live-test output, and local notes out of Git. Follow the [identifier rules](CONTRIBUTING.md#after-an-update) for examples in corpus content.
 - Before a development commit on a branch, run the checks for the tools or files that changed. Run the full [corpus checks](CONTRIBUTING.md#checks) before committing a change meant for `main`. Verify new checks with a deliberately invalid fixture in a scratch directory.
 - Installed copies get updates from `main` by default. Follow the [compatibility guidance](docs/compatibility.md) for format changes. Use `git revert` to undo published changes and preserve update history.
 

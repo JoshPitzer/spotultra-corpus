@@ -20,7 +20,7 @@ document: search-terms
 4. remove a Playbook section
 5. deploy Playbook definition from source control
 6. reconcile Playbook hierarchy
-7. upload PlaybookV1.json
+7. upload Playbook definition.json
 8. update Playbook with updateMetadata
 9. Items_UpdatePlaybookDefinition
 10. POST /v1/workspaces/{workspaceId}/playbooks/{playbookId}/updateDefinition

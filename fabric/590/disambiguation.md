@@ -51,7 +51,7 @@ Choose this operation when: the item itself should be deleted.
 
 ### Fabric 594 — Items_UpdateSnowflakeDatabaseDefinition
 
-This id removes the item outright; sibling 594 overwrites the definition payload of an item that continues to exist.
+This id removes the item outright; sibling 594 sends a definition to an item that continues to exist.
 
-Choose Fabric 594 when: the item should remain but its underlying definition content needs to be replaced.
+Choose Fabric 594 when: a definition needs to be sent to an existing item. In tests no update changed the item.
 Choose this operation when: the item should be deleted entirely.

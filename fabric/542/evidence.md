@@ -79,3 +79,7 @@ The spec copy was brought to `orgAppAudience/swagger.json` paths["/workspaces/{w
 Contract members and keys that changed (+ added, - removed):
 
 - `response.variants[201].members[+logicalId]`
+
+## Service behaviour
+
+On 2026-12-24 (UTC), in a development tenant, an audience created without settings was accepted and stored with null settings, and its app then crashed on opening in the portal. With empty settings, Fabric stored the default values and the app opened.

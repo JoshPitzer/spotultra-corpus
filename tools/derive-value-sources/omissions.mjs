@@ -5,6 +5,7 @@ import { fill } from "../shared/template.mjs";
 import { copy } from "./files.mjs";
 import { ARRAY, CONFIG, DOT, PARAMETERS } from "./settings.mjs";
 import { locateInput } from "./source-specs.mjs";
+import { fitsContract } from "./value-fit.mjs";
 
 const { source_default: SOURCE_DEFAULT, omission_evidence_empty: EVIDENCE_EMPTY } = CONFIG.attribution.basis;
 const { member_mention: MENTION, review_digest: REVIEW_DIGEST } = CONFIG.omissions;
@@ -138,22 +139,6 @@ export function attachOmissions(corpus, rulings, documents, specs) {
     }
   }
   return failures;
-}
-
-const JSON_TYPES = {
-  string: (value) => typeof value === "string",
-  integer: (value) => Number.isSafeInteger(value),
-  number: (value) => typeof value === "number" && Number.isFinite(value),
-  boolean: (value) => typeof value === "boolean",
-  object: (value) => value !== null && typeof value === "object" && !Array.isArray(value),
-};
-
-function fitsContract(corpus, descriptor, value) {
-  if (descriptor.type === "array") return Array.isArray(value) && value.every((element) => fitsContract(corpus, descriptor.items ?? {}, element));
-  if (!Object.hasOwn(JSON_TYPES, descriptor.type) || !JSON_TYPES[descriptor.type](value)) return false;
-  if (descriptor.enum_ref !== undefined && !(corpus.enumKnownValues.get(descriptor.enum_ref) ?? []).includes(value)) return false;
-  if (descriptor.fixed_value !== undefined && descriptor.fixed_value !== value) return false;
-  return (descriptor.minimum === undefined || value >= descriptor.minimum) && (descriptor.maximum === undefined || value <= descriptor.maximum);
 }
 
 export function omissionProblems(corpus, rulings, documents, problem) {

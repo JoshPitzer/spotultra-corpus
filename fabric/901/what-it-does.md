@@ -22,7 +22,7 @@ Replaces a Playbook's section hierarchy with the complete desired hierarchy in t
 
 ## What it returns or changes
 
-The body carries `definition`, with `format` `PlaybookV1` and `parts`: exactly one `PlaybookV1.json` part and optionally a `.platform` part, each with payload type `InlineBase64`. When `updateMetadata` is true and a `.platform` part is included, the item's standard metadata is also updated from it; this does not affect the section hierarchy. Returns 200 with no body, or 202 while the update is in progress, with `Location`, `x-ms-operation-id` and `Retry-After` headers to follow with fabric/91. Errors include `OperationNotSupportedForItem` and `CorruptedPayload`.
+The body carries `definition`, with `format` `PlaybookV1` and `parts`: exactly one `definition.json` part and optionally a `.platform` part, each with payload type `InlineBase64`. When `updateMetadata` is true and a `.platform` part is included, the item's standard metadata is also updated from it; this does not affect the section hierarchy. Returns 200 with no body, or 202 while the update is in progress, with `Location`, `x-ms-operation-id` and `Retry-After` headers to follow with fabric/91. Errors include `OperationNotSupportedForItem` and `CorruptedPayload`.
 
 ## Who can call it and at what scope
 

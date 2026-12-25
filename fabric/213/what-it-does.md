@@ -34,4 +34,4 @@ The effect is scoped to the single data pipeline identified in the request, with
 
 ## Limitations
 
-The service enforces a rate limit; when exceeded, it returns a 429 response with a `Retry-After` header. Attempting this on an item type or pipeline that doesn't support it returns an `OperationNotSupportedForItem` error; a malformed definition payload returns a `CorruptedPayload` error. The sensitivity label is never affected by this operation.
+The service enforces a rate limit; when exceeded, it returns a 429 response with a `Retry-After` header. Attempting this on an item type or pipeline that doesn't support it returns an `OperationNotSupportedForItem` error; a malformed definition payload returns a `CorruptedPayload` error. The sensitivity label is never affected by this operation. A refused update can still overwrite the pipeline: this happened when the content named a connection, copy job or semantic model that does not exist. After a refusal, read the definition back with fabric/204.

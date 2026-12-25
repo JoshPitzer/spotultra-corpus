@@ -1,0 +1,149 @@
+{
+  "document": "item-definition-part",
+  "id": 17,
+  "on_update": "Replaces everything.",
+  "members": [
+    {
+      "name": "datasources",
+      "type": "array",
+      "items": "object",
+      "required": true,
+      "members": [
+        {
+          "name": "sourceItemId",
+          "type": "string",
+          "required": true,
+          "note": "For SqlAnalyticsEndpoint, the endpoint's ID, not the lakehouse's. For SqlDbNative, the database's own ID. For AzureSql, the connection's ID."
+        },
+        {
+          "name": "sourceWorkspaceId",
+          "type": "string",
+          "required": true,
+          "note": "For AzureSql, 00000000-0000-0000-0000-000000000000."
+        },
+        {
+          "name": "connectionId",
+          "type": "string",
+          "note": "Required for AzureSql."
+        },
+        {
+          "name": "sourceType",
+          "type": "string",
+          "required": true,
+          "values": [
+            "SqlAnalyticsEndpoint",
+            "Warehouse",
+            "SqlDbNative",
+            "AzureSql"
+          ],
+          "note": "SqlDbNative is a SQL database in Fabric."
+        },
+        {
+          "name": "objects",
+          "type": "array",
+          "items": "object",
+          "required": true,
+          "note": "At least one that is not a mutation procedure.",
+          "members": [
+            {
+              "name": "graphqlType",
+              "type": "string",
+              "required": true,
+              "note": "Unique. Letters, digits and underscores, not starting with a digit."
+            },
+            {
+              "name": "sourceObject",
+              "type": "string",
+              "required": true,
+              "note": "With its schema, such as dbo.Orders. Each only once."
+            },
+            {
+              "name": "sourceObjectType",
+              "type": "string",
+              "required": true,
+              "values": [
+                "Table",
+                "View",
+                "StoredProcedure"
+              ]
+            },
+            {
+              "name": "actions",
+              "type": "object",
+              "note": "Keys: Query, Query_by_pk, Create, Update and Delete for a table, Query for a view, Execute for a stored procedure. Values: Enabled or Disabled. An action left out is enabled. A SqlAnalyticsEndpoint has no Create, Update or Delete."
+            },
+            {
+              "name": "fieldMappings",
+              "type": "object",
+              "note": "Keyed by source column, each value its GraphQL field. Left out, all columns are exposed; sent, only those listed, which must include a table's primary key."
+            },
+            {
+              "name": "relationships",
+              "type": "array",
+              "items": "object",
+              "members": [
+                {
+                  "name": "field",
+                  "type": "string"
+                },
+                {
+                  "name": "cardinality",
+                  "type": "string",
+                  "required": true,
+                  "values": [
+                    "ManyToOne",
+                    "OneToMany",
+                    "OneToOne",
+                    "ManyToMany"
+                  ]
+                },
+                {
+                  "name": "targetObject",
+                  "type": "string",
+                  "required": true,
+                  "note": "The sourceObject of an object in the same data source."
+                },
+                {
+                  "name": "sourceFields",
+                  "type": "array",
+                  "items": "string",
+                  "required": true,
+                  "note": "Columns of sourceObject, not GraphQL fields."
+                },
+                {
+                  "name": "targetFields",
+                  "type": "array",
+                  "items": "string",
+                  "required": true,
+                  "note": "Columns of targetObject."
+                },
+                {
+                  "name": "linkingObject",
+                  "type": "string",
+                  "note": "ManyToMany only, and required there with the two members below. A table with its schema; it need not be in objects."
+                },
+                {
+                  "name": "linkingSourceFields",
+                  "type": "array",
+                  "items": "string",
+                  "note": "Columns of linkingObject that match sourceFields."
+                },
+                {
+                  "name": "linkingTargetFields",
+                  "type": "array",
+                  "items": "string",
+                  "note": "Columns of linkingObject that match targetFields."
+                }
+              ]
+            },
+            {
+              "name": "IsStoredProcedureQueryNode",
+              "type": "boolean",
+              "note": "Stored procedures only: true exposes a query, otherwise a mutation."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

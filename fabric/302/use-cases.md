@@ -14,12 +14,12 @@ document: use-cases
 
 ## 1. Redeploying a corrected eventstream configuration
 
-A team found a mistake in how an eventstream was routing or transforming data and has fixed the configuration outside the live item. Updating the eventstream's definition pushes the corrected configuration into the existing item, overriding what was there.
+A team found a mistake in how an eventstream was routing or transforming data and has fixed the configuration outside the live item. Updating the eventstream's definition pushes the corrected configuration into the existing item.
 
 ## 2. Promoting a tested configuration into an existing eventstream
 
-An eventstream configuration has been validated in a lower environment and now needs to be applied to an existing eventstream elsewhere. Updating that eventstream's definition replaces its current configuration with the promoted one.
+An eventstream configuration has been validated in a lower environment and now needs to be applied to an existing eventstream elsewhere. Updating that eventstream's definition applies the promoted configuration.
 
 ## 3. Reworking an eventstream's sources and destinations
 
-An eventstream's data needs are changing and its sources, transformations, or destinations need a substantial rework. Updating the eventstream's definition applies the new full configuration in place of the old one, optionally refreshing the item's metadata from the `.platform` file at the same time.
+An eventstream's data needs are changing and its sources, transformations, or destinations need a substantial rework. Updating the eventstream's definition applies the new configuration, optionally refreshing the item's metadata from the `.platform` file at the same time.

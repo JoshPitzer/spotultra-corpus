@@ -12,6 +12,7 @@ import { executionIdentityCheck } from "./execution-identity.mjs";
 import { fileSetCheck } from "./file-set.mjs";
 import { identifiersCheck } from "./identifiers.mjs";
 import { indexCheck } from "./index-entries.mjs";
+import { itemDefinitionsCheck } from "./item-definitions.mjs";
 import { principalPointersCheck } from "./principal-pointers.mjs";
 import { retiredReferencesCheck } from "./retired-references.mjs";
 import { retiredStatementCheck } from "./retired-statement.mjs";
@@ -52,6 +53,7 @@ export const checks = [
   retiredStatementCheck,
   retiredReferencesCheck,
   serviceRefusalsCheck,
+  itemDefinitionsCheck,
   principalPointersCheck,
   identifiersCheck,
 ];

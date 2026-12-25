@@ -24,7 +24,7 @@ Retrieving a definition can take time, so this API supports long-running operati
 
 ## What it returns or changes
 
-On synchronous completion (`200 OK`) the response is a `ReflexDefinitionResponse` containing a `definition` object with a `format` (the supported format is `json`) and a `parts` array; each part has a `path`, a base64-encoded `payload`, and a `payloadType`. On asynchronous acceptance (`202 Accepted`) the response instead carries a `Location` header and an `x-ms-operation-id` header for polling. This is a read-only operation: it changes no tenant state.
+On synchronous completion (`200 OK`) the response is a `ReflexDefinitionResponse` containing a `definition` object with a `parts` array; each part has a `path`, a base64-encoded `payload`, and a `payloadType`. On asynchronous acceptance (`202 Accepted`) the response instead carries a `Location` header and an `x-ms-operation-id` header for polling. This is a read-only operation: it changes no tenant state. Leave the optional `format` query parameter out: Fabric refuses `json`.
 
 ## Who can call it and at what scope
 

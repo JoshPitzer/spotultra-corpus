@@ -20,7 +20,7 @@ POST `/v1/workspaces/{workspaceId}/graphQLApis/{graphQLApiId}/updateDefinition` 
 
 This operation overrides the public definition — the GraphQL schema content — of an existing API for GraphQL item, identified by its workspace ID and item ID.
 
-The caller supplies a new definition made up of one or more parts, each with a path, a base64-encoded payload, and a payload type. The supplied definition replaces the item's existing definition entirely.
+The caller supplies a new definition made up of one or more parts, each with a path, a base64-encoded payload, and a payload type. The supplied definition replaces the item's existing definition entirely. For a table, an action left out is stored as `Enabled`, so an update can switch on a mutation that was disabled: send every disabled action again.
 
 When the optional `updateMetadata` parameter is set to true and a `.platform` file is included among the supplied parts, the item's metadata (such as its display name) is refreshed from that file's contents at the same time.
 

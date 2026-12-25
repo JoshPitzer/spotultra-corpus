@@ -32,4 +32,4 @@ The effect is scoped to one schedule of one environment in one workspace. The ca
 
 ## Limitations
 
-`startDateTime` and `endDateTime` are given in the schedule's `localTimeZoneId`, and the end must be later than the start. `Daily`, `Weekly` and `Monthly` schedules take up to 100 `times`; a `Cron` `interval` is 1 to 5,270,400 minutes. The service enforces a rate limit and returns 429 with a `Retry-After` header, in seconds, when it is exceeded. No preview or beta status is stated.
+`startDateTime` and `endDateTime` are given in the schedule's `localTimeZoneId`, written as `YYYY-MM-DDTHH:mm:ss` without `Z` or an offset, and the end must be later than the start. `Daily`, `Weekly` and `Monthly` schedules take up to 100 `times`; a `Cron` `interval` is 1 to 5,270,400 minutes. The service enforces a rate limit and returns 429 with a `Retry-After` header, in seconds, when it is exceeded. No preview or beta status is stated.

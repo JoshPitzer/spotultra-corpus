@@ -1,0 +1,88 @@
+{
+  "document": "item-definition-part",
+  "id": 46,
+  "members": [
+    {
+      "name": "properties",
+      "type": "object",
+      "required": true,
+      "members": [
+        {
+          "name": "typeProperties",
+          "type": "object",
+          "required": true,
+          "members": [
+            {
+              "name": "airflowProperties",
+              "type": "object",
+              "required_on": "update",
+              "members": [
+                {
+                  "name": "airflowEnvironment",
+                  "type": "string",
+                  "required_on": "update",
+                  "values": [
+                    "FabricAirflowJob-1.0.0"
+                  ]
+                },
+                {
+                  "name": "airflowRequirements",
+                  "type": "array",
+                  "items": "string",
+                  "note": "Python packages, such as name==1.2.3. A dags/requirements.txt part is dropped without an error."
+                },
+                {
+                  "name": "airflowConfigurationOverrides",
+                  "type": "object",
+                  "note": "Keyed by AIRFLOW__{SECTION}__{KEY}, values are strings.",
+                  "members": []
+                },
+                {
+                  "name": "environmentVariables",
+                  "type": "object",
+                  "note": "Keyed by variable name, values are strings.",
+                  "members": []
+                },
+                {
+                  "name": "enableTriggerers",
+                  "type": "boolean"
+                },
+                {
+                  "name": "enableAADIntegration",
+                  "type": "boolean",
+                  "on_create": "Ignored: it becomes true.",
+                  "on_update": "Send it back as read: left out, it becomes false."
+                }
+              ]
+            },
+            {
+              "name": "computeProperties",
+              "type": "object",
+              "required": true,
+              "on_create": "poolId or poolName is enough. With a pool template, create the job without dags/ and plugins/ parts, then add each file with PUT .../files/{filePath}.",
+              "on_update": "Send it back as read.",
+              "members": [
+                {
+                  "name": "poolId",
+                  "type": "string",
+                  "note": "Starter pool: 00000000-0000-0000-0000-000000000000."
+                },
+                {
+                  "name": "poolName",
+                  "type": "string",
+                  "note": "Of an Airflow pool template."
+                },
+                {
+                  "name": "computePool",
+                  "type": "string",
+                  "on_create": "Not needed.",
+                  "on_update": "StarterPool for a job on the starter pool. Without it the job moves for good to a pool that never stops."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

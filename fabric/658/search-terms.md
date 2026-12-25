@@ -21,6 +21,6 @@ document: search-terms
 5. create warehouse with case-insensitive collation
 6. spin up a warehouse in a specific folder
 7. how do I make a new warehouse
-8. create a warehouse programmatically
+8. create a warehouse from a SQL project or dacpac
 9. new warehouse for a Fabric workspace
 10. build a warehouse item in a workspace

@@ -28,7 +28,7 @@ function previousSummary(previous, previousFile) {
   return { file: previousFile, sources: Object.fromEntries(Object.entries(previous.sources).map(([id, entry]) => [id, stateSummary(entry.state)])) };
 }
 
-export function buildResult({ planes, states, digests, previous, previousFile, asOf, acceptedDrops, comparison, notes }) {
+export function buildResult({ planes, states, digests, previous, previousFile, asOf, acceptedDrops, comparison, notes, pages }) {
   const { classified, fresh, excluded, exclusionReview, replacements } = comparison;
   return {
     document: documents.comparison,
@@ -47,5 +47,6 @@ export function buildResult({ planes, states, digests, previous, previousFile, a
     exclusionReview,
     replacements,
     notes,
+    pages,
   };
 }

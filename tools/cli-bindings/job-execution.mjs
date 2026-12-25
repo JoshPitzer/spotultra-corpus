@@ -58,6 +58,8 @@ function checkTypes(source, run, slots) {
         seen.has(spec.job_type) || !(spec.parameter_type === null || word(spec.parameter_type))) throw new Error("Invalid job type or parameter encoding");
     seen.add(spec.job_type);
   }
+  if (!exact(doc.inputs, ["job_type", "execution", "parameters"]) || doc.inputs.job_type !== slots.job_type || doc.inputs.execution !== slots.execution ||
+      !run.body.members.some(input => "body:" + input.name === doc.inputs.parameters && input.type === "array")) throw new Error("Invalid job inputs");
   if (!exact(doc.execution, ["parameters", "type", "value"]) || !Object.values(doc.execution).every(word) ||
       doc.execution.type === doc.execution.value) throw new Error("Invalid job parameter fields");
 }
@@ -111,7 +113,7 @@ function checkInstances(list, detail, completion, root) {
 export function checkJobExecution(root = repositoryRoot) {
   const operations = readOperations(root);
   const read = jobReader(root);
-  const run = read(operations.run_job, "run", ["job_types", "execution"], ["workspace", "item", "job_type", "execution"]);
+  const run = read(operations.run_job, "run", ["job_types", "inputs", "execution"], ["workspace", "item", "job_type", "execution"]);
   const list = read(operations.job_instances, "list", ["start", "unqualified_start_suffix"], ["workspace", "item"]);
   const detail = read(operations.job_instance, "detail", ["id", "failure_message"], ["workspace", "item", "job"]);
   const { id, slots } = operations.run_job.workspace;

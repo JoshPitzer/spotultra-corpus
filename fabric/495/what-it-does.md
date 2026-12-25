@@ -18,11 +18,11 @@ POST `/v1/workspaces/{workspaceId}/mountedDataFactories/{mountedDataFactoryId}/u
 
 ## What it does
 
-This operation overrides the full public definition of a specific mounted data factory item, replacing the underlying reference to the Azure Data Factory it points at (the `dataFactoryResourceId`, built from subscription ID, resource group, and factory name). It is a definition-level replacement, distinct from changing the item's display name or description. Updating the definition does not affect the item's sensitivity label. This is a long-running operation.
+This operation sends a definition to an existing mounted data factory. It does not change which Azure Data Factory is mounted: in tests with IDs of factories that do not exist, Fabric refused another `dataFactoryResourceId` and kept the stored one. To mount another factory, create a new item with fabric/490. Updating the definition does not affect the item's sensitivity label. This is a long-running operation.
 
 ## What it returns or changes
 
-The request body requires a `definition` object (a `MountedDataFactoryDefinition`, containing `format` and `parts`). The optional `updateMetadata` query parameter, when set to true and a `.platform` file is included in the supplied definition, causes the item's metadata to be updated from that `.platform` file's contents. On success the tenant state change is that the mounted data factory's definition is replaced with the one supplied; the call returns either 200 OK immediately or 202 Accepted with `Location`, `x-ms-operation-id`, and `Retry-After` headers if the update is still in progress and must be tracked as a long-running operation.
+The request body requires a `definition` object (a `MountedDataFactoryDefinition`, containing `parts`; leave its `format` out, because Fabric refuses `MountedDataFactoryV1`). The optional `updateMetadata` query parameter, when set to true and a `.platform` file is included in the supplied definition, causes the item's metadata to be updated from that `.platform` file's contents. The mounted factory stays the same. The call returns either 200 OK immediately or 202 Accepted with `Location`, `x-ms-operation-id`, and `Retry-After` headers if the update is still in progress and must be tracked as a long-running operation.
 
 ## Who can call it and at what scope
 

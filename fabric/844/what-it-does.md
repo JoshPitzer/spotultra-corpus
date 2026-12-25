@@ -32,4 +32,4 @@ Scoped to one workspace. The caller needs a *contributor* workspace role. Delega
 
 ## Limitations
 
-The Share item is in Preview. The workspace must be on a supported Fabric capacity. Errors include `InvalidItemDisplayName`, `ItemDisplayNameAlreadyInUse`, `CorruptedPayload`, `ShareAssetNotFound` and `InvalidShareRecipient`. No throttling limit is stated.
+The Share item is in Preview. The workspace must be on a supported Fabric capacity. Errors include `InvalidItemDisplayName`, `ItemDisplayNameAlreadyInUse`, `CorruptedPayload`, `ShareAssetNotFound` and `InvalidShareRecipient`. No throttling limit is stated. A definition needs at least one asset and one recipient: without either the create is refused with `VALIDATION_ERROR`.

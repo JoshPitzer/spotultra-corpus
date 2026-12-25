@@ -116,6 +116,7 @@
     "failure_detail": "{code}: {detail}"
   },
   "content": {
+    "definition_input": "definition",
     "carried_options": [
       "format"
     ]
@@ -141,16 +142,62 @@
       }
     ]
   },
+  "value_formats": {
+    "date-time": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+  },
   "forms": {
     "evidence": {
       "max_length": 320,
       "suffix": "..."
     },
-    "signal_pattern": "(\\bformat\\b|in the form|e\\.g\\.|for example|such as|must (begin|start) with|beginning with|including either|\\bhh:mm\\b|ISO ?8601|yyyy|time ?zone|\\bURL\\b|\\bURI\\b|\\b(minutes|seconds|hours|milliseconds)\\b)",
+    "signal_pattern": "(\\bformat\\b|in the form|e\\.g\\.|for example|such as|(must|should) (begin|start) with|beginning with|including either|\\bhh:mm\\b|ISO ?8601|yyyy|time ?zone|\\bURL\\b|\\bURI\\b|\\b(minutes|seconds|hours|milliseconds)\\b)",
+    "samples": {
+      "time-of-day-hh:mm": "07:30",
+      "time-of-day-hh:00-or-hh:30": "07:30",
+      "duration-d:hh:mm:ss": "7:00:00:00",
+      "windows-time-zone-id": "Pacific Standard Time",
+      "onelake-item-path": "Files/raw/sales.csv",
+      "/Tables/{optionalSchema}/{tableName}": "/Tables/dbo/sales",
+      "utc-YYYY-MM-DDTHH:mm:ssZ": "2026-01-15T10:00:00Z",
+      "YYYY-MM-DDTHH:mm:ss-with-Z-or-offset": "2026-01-15T10:00:00+01:00",
+      "YYYY-MM-DDTHH:mm:ss-without-Z-or-offset-in-the-zone-beside-it": "2026-01-15T10:00:00",
+      "letter-first-then-letters-digits-underscores": "Sales_2026",
+      "letters-digits-_.-only-no-__-at-either-end": "Sales-2026_v1.0",
+      "user-principal-name": "user@example.com",
+      "microsoft-entra-object-id": "00000000-0000-0000-0000-000000000000"
+    },
     "named": [
       {
+        "name": "duration-d:hh:mm:ss",
+        "text_pattern": "\\bd:hh:mm:ss\\b"
+      },
+      {
+        "name": "/Tables/{optionalSchema}/{tableName}",
+        "text_pattern": "in the form of `?/Tables/\\{optionalSchema\\}/\\{tableName\\}"
+      },
+      {
+        "name": "YYYY-MM-DDTHH:mm:ss-without-Z-or-offset-in-the-zone-beside-it",
+        "text_pattern": "YYYY-MM-DDTHH:mm:ss`? format without converting to UTC"
+      },
+      {
+        "name": "utc-YYYY-MM-DDTHH:mm:ssZ",
+        "text_pattern": "in UTC, using the YYYY-MM-DDTHH:mm:ssZ format"
+      },
+      {
+        "name": "YYYY-MM-DDTHH:mm:ss-with-Z-or-offset",
+        "text_pattern": "with `?Z`? or a numeric UTC offset"
+      },
+      {
+        "name": "letter-first-then-letters-digits-underscores",
+        "text_pattern": "should start with letter, only has numbers and letters or _"
+      },
+      {
+        "name": "time-of-day-hh:00-or-hh:30",
+        "text_pattern": "(?<![\\w:])hh:mm(?![\\w:]).*\\bminute \\(can only be \\*00\\* or \\*30\\*\\)"
+      },
+      {
         "name": "time-of-day-hh:mm",
-        "text_pattern": "\\bhh:mm\\b"
+        "text_pattern": "(?<![\\w:])hh:mm(?![\\w:])"
       },
       {
         "name": "windows-time-zone-id",
@@ -162,6 +209,12 @@
         "text_pattern": "(begin(ning|s)? with|start(ing|s)? with|including either|in the form of)[^.]*(Files|Tables)"
       }
     ],
+    "contract_formats": {
+      "date-time": {
+        "named": "YYYY-MM-DDTHH:mm:ss-with-Z-or-offset",
+        "evidence": "The contract declares the date-time format."
+      }
+    },
     "binary_root": {
       "named": "file-bytes",
       "evidence": "The contract declares the request body as a binary root: the body is the content of a file, sent as its raw bytes."

@@ -18,7 +18,7 @@ POST `/v1/workspaces/{workspaceId}/orgAppAudiences/{orgAppAudienceId}/updateDefi
 
 ## What it does
 
-This operation replaces the full public definition of one specific OrgAppAudience — its underlying file content — with the definition supplied in the request. It overrides what is currently stored, rather than merging or patching individual parts, and it is handled as a long-running operation because applying a new definition can take longer than a single request-response cycle. The item's sensitivity label is explicitly unaffected by this call.
+This operation replaces the full public definition of one specific OrgAppAudience — its underlying file content — with the definition supplied in the request. It overrides what is currently stored, rather than merging or patching individual parts. Always send `settings` in `definition.json` (`{}` is enough): left out, they are cleared, and an app with an audience without them does not open. The update is handled as a long-running operation because applying a new definition can take longer than a single request-response cycle. The item's sensitivity label is explicitly unaffected by this call.
 
 ## What it returns or changes
 

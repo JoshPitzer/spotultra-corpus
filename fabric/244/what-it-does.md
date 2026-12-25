@@ -24,7 +24,7 @@ The operation supports the long-running-operation (LRO) pattern: environment pro
 
 ## What it returns or changes
 
-On synchronous completion, the response is `201 Created` with the new `Environment` object, including its generated `id`, `displayName`, `description`, `type`, and `workspaceId`. When provisioning is asynchronous, a `202 Accepted` response is returned instead, with `Location` and `x-ms-operation-id` headers pointing to the operation status, plus a `Retry-After` header indicating how long to wait before polling. This operation changes tenant state by adding a new environment item to the target workspace (and, if a definition is supplied, staging its initial Spark libraries and settings).
+On synchronous completion, the response is `201 Created` with the new `Environment` object, including its generated `id`, `displayName`, `description`, `type`, and `workspaceId`. When provisioning is asynchronous, a `202 Accepted` response is returned instead, with `Location` and `x-ms-operation-id` headers pointing to the operation status, plus a `Retry-After` header indicating how long to wait before polling. This operation changes tenant state by adding a new environment item to the target workspace (and, if a definition is supplied, staging its initial Spark libraries and settings). What the definition holds has no effect until the environment is published with fabric/264.
 
 ## Who can call it and at what scope
 

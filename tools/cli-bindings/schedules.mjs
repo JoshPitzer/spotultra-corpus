@@ -1,9 +1,11 @@
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { loadConfig, repositoryRoot } from "../update-operations/lib/config.mjs";
 import { readJson } from "../update-operations/lib/files.mjs";
 import { readOperations } from "./operations.mjs";
 
 const { corpus } = loadConfig();
+const { schedule: { timezoneForm } } = readJson(fileURLToPath(new URL("config.json", import.meta.url)));
 const exact = (object, keys) => object && typeof object === "object" && !Array.isArray(object) &&
   Object.keys(object).length === keys.length && keys.every(key => Object.hasOwn(object, key));
 const valid = (condition, name) => {
@@ -20,7 +22,7 @@ export function checkSchedules(root = repositoryRoot) {
   valid(exact(config, ["defaults", "refreshable", "not_refreshable"]), "settings");
   const { defaults, refreshable, not_refreshable: direct } = config;
   valid(exact(defaults, ["time", "days", "enabled", "notify"]) && typeof defaults.time === "string" &&
-    /^(?:[01]\d|2[0-3]):(?:00|30)$/u.test(defaults.time) && unique(defaults.days) && defaults.enabled === true, "defaults");
+    unique(defaults.days) && defaults.enabled === true, "defaults");
   const choices = (ref, returned) => {
     valid(Number.isSafeInteger(ref) && ref > 0, "enum reference");
     const doc = readJson(path.join(root, corpus.enumDirectory, String(ref), corpus.enumFiles.definition));
@@ -61,11 +63,10 @@ export function checkSchedules(root = repositoryRoot) {
       valid(sameSet(allowed, choices(listed.items.enum_ref, true)) && (!weekdays || sameSet(weekdays, allowed)) &&
         defaults.days.every(day => allowed.includes(day)), "day choices");
       weekdays = allowed;
-      member("times", "array");
+      const [times] = member("times", "array");
+      valid(typeof times.items.pattern === "string" && new RegExp(times.items.pattern, "u").test(defaults.time), "default time");
       member("timezone", "string");
-      for (const [key, name] of [["times", "time-of-day-hh:mm"], ["timezone", "windows-time-zone-id"]]) {
-        valid(source.members.find(m => m.member === writer.slots[key])?.form?.named === name, "value source " + key);
-      }
+      valid(source.members.find(m => m.member === writer.slots.timezone)?.form?.named === timezoneForm, "value source timezone");
       if (choice === refreshable) {
         member("enabled", "boolean");
         const [input, output] = member("notify", "string");

@@ -14,7 +14,7 @@ document: use-cases
 
 ## 1. Deploying an updated pipeline configuration
 
-A team edits an Apache Airflow job's configuration outside the workspace — for example, adding new Airflow requirements or changing the compute pool — and needs the change reflected in the actual job. Overriding the definition pushes the new configuration onto the job in one call.
+A team edits an Apache Airflow job's configuration outside the workspace — for example, adding new Airflow requirements — and needs the change reflected in the actual job. Overriding the definition pushes the new configuration onto the job in one call.
 
 ## 2. Restoring a job from a saved definition
 

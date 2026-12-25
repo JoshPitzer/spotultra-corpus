@@ -27,7 +27,8 @@ export function loadCorpus(root) {
   const enumKnownValues = new Map(definitions.map(([id, definition]) => [id, knownValues(definition)]));
   const live = new Map([...operations].filter(([key]) => !retired.has(key)));
   for (const op of live.values()) op.evidenceCard = readFileSync(path.join(root, op.key, `${CONFIG.omissions.evidence_card}.md`), "utf8");
-  return { operations, live, retired, enumIds: new Set(enumValues.keys()), enumValues, enumKnownValues, enumDirectories, specPaths, planes: Object.keys(index.ids) };
+  const { items } = readJson(path.join(root, LAYOUT.paths.itemIndex));
+  return { operations, live, retired, items, enumIds: new Set(enumValues.keys()), enumValues, enumKnownValues, enumDirectories, specPaths, planes: Object.keys(index.ids) };
 }
 
 function knownValues(definition) {

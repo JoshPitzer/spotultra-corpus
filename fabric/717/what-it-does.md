@@ -17,8 +17,8 @@ POST `/v1/workspaces/{workspaceId}/plans/{planId}/updateDefinition` — Fabric p
 
 ## What it does
 
-This operation overrides the definition of an existing plan with new content. It supports
-long-running operations for larger definitions.
+This operation updates the definition of an existing plan with the content supplied. It supports
+long-running operations.
 
 ## What it returns or changes
 
@@ -33,5 +33,7 @@ identities are supported.
 
 ## Limitations
 
-This replaces the entire definition; it does not merge or patch individual parts. The service
-enforces a rate limit; when exceeded, it returns HTTP 429 with a `Retry-After` header.
+Send `definition.json` with every update. Other parts left out keep what is stored. A sheet left
+out of the list of sheets, or a column left out of a sheet's list of columns, is deleted. A
+semantic model that is stored does not change, although the update succeeds. A failed update can
+leave the plan partly changed, so read the definition again after one. The service enforces a rate limit; when exceeded, it returns HTTP 429 with a `Retry-After` header.

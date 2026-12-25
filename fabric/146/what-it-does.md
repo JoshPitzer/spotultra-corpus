@@ -36,4 +36,4 @@ The effect is scoped to the single item named in the request, not tenant-wide: t
 
 ## Limitations
 
-The operation is subject to the Fabric service's shared rate limit, returning 429 with a `Retry-After` header when exceeded. Calling this on an item type that doesn't support definition updates returns `OperationNotSupportedForItem`; supplying a malformed definition returns `CorruptedPayload`. No preview/beta flag or plan restriction is stated in the spec or documentation.
+The operation is subject to the Fabric service's shared rate limit, returning 429 with a `Retry-After` header when exceeded. Calling this on an item type that doesn't support definition updates returns `OperationNotSupportedForItem`; supplying a malformed definition returns `CorruptedPayload`. No preview/beta flag or plan restriction is stated in the spec or documentation. To keep a job on the starter pool, send `computePool` `StarterPool` in its compute properties. An update that named the pool only by `poolId` or `poolName` moved the job to an always-on pool. Fabric refused to move the job updated by `poolId` back. Another `airflowEnvironment` is refused.

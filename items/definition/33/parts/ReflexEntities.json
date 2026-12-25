@@ -1,0 +1,72 @@
+{
+  "document": "item-definition-part",
+  "id": 33,
+  "type": "array",
+  "note": "A rule needs a source, an Event view of it, a Rule view of that and, to run a Fabric item, an action: without the action it is accepted and never runs. For a condition per object or on an average, copy the entities of a rule made in Fabric.",
+  "members": [
+    {
+      "name": "uniqueIdentifier",
+      "type": "string",
+      "required": true,
+      "note": "A new GUID."
+    },
+    {
+      "name": "type",
+      "type": "string",
+      "required": true,
+      "note": "kqlSource-v1, realTimeHubSource-v1, timeSeriesView-v1 (a view) or fabricItemAction-v1 (an action). Keep the source and Event view an Eventstream made as read."
+    },
+    {
+      "name": "payload",
+      "type": "object",
+      "required": true,
+      "note": "name, and by type: kqlSource-v1: query { queryString }, eventhouseItem { itemId: the KQL database, workspaceId }, runSettings { executionIntervalInSeconds: 60 to 86400 }. Every row of every run is a new event, unless you add both eventTimeSettings { timeFieldName } and queryParameters [{ name, type, value }], one of type DURATION_START and one of type DURATION_END, each value an ISO 8601 time, such as now; rows already there do not run the rule; queryString starts with declare query_parameters(name:datetime, name:datetime); and filters on both. realTimeHubSource-v1: connection { tenantId: the signed-in account's, workspaceId, eventGroupType: Microsoft.Fabric.WorkspaceEvents }, filterSettings { eventTypes: [{ name }] }, names being Microsoft.Fabric.Item + Create, Update or Delete + Succeeded or Failed. Its events have the fields itemName and itemKind. For a new lakehouse, named or not, require itemKind IsEqualTo Lakehouse, or the rule runs twice. fabricItemAction-v1: fabricItem { itemId, workspaceId, itemType }, jobType, in pairs: Pipeline/Pipeline, SynapseNotebook/RunNotebook, SparkJobDefinition/sparkjob or DataflowFabric/Execute. timeSeriesView-v1: definition.",
+      "members": [
+        {
+          "name": "definition",
+          "type": "object",
+          "members": [
+            {
+              "name": "type",
+              "type": "string",
+              "required": true,
+              "note": "Event or Rule."
+            },
+            {
+              "name": "instance",
+              "type": "string",
+              "required": true,
+              "note": "JSON text.",
+              "members": [
+                {
+                  "name": "templateId",
+                  "type": "string",
+                  "required": true,
+                  "note": "SourceEvent for Event, EventTrigger for Rule."
+                },
+                {
+                  "name": "templateVersion",
+                  "type": "string",
+                  "required": true,
+                  "note": "1.2.4"
+                },
+                {
+                  "name": "steps",
+                  "type": "array",
+                  "items": "object",
+                  "required": true,
+                  "note": "Each { name, id: a new GUID, rows }. A row is { name, kind, arguments }, written name/kind(arguments), or name(arguments) when both are the same. An argument is { name, type: string or number, value }; one marked [] is { name, type: array, values: [{ type: string, value }] }. SourceEvent: SourceEventStep with SourceSelector/SourceReference(entityId: the source). EventTrigger: FieldsDefaultsStep with EventSelector/Event, its one argument { name: event, kind: EventReference, type: complex, arguments: [entityId: the Event view] }. EventDetectStep, one for each condition that must hold, with OnEveryValue() alone, or EventFieldSelector/EventField(fieldName: a wrong one is accepted) and one of NumberValueCondition(op: IsGreaterThan, IsLessThan, IsEqualTo, threshold), TextValueCondition(op: IsEqualTo, Contains, value) or NumberBecomes(op: BecomesGreaterThan, BecomesLessThan, value), which compares with the row before, of any object. Greater and less ops can end in OrEqualTo. ActStep with TeamsBinding/TeamsMessage(messageLocale: \"\", recipients[], headline[], optionalMessage[], additionalInformation[]), EmailBinding/EmailMessage(messageLocale: \"\", sentTo[], copyTo[], bCCTo[], subject[], headline[], optionalMessage[], additionalInformation[]) or FabricItemBinding/FabricItemInvocation(workspaceId, itemId, itemType, jobType, fabricJobConnectionDocumentId: the action, additionalInformation[], parameters[]). Send every argument listed, empty where there is nothing to say. An element of parameters is { kind: FabricItemParameter, type: complex, arguments: [parameterName, parameterType: String, { name: parameterValue, type: complexArray, values: [{ type: string, value }] }] }. A row's field in values is { kind: EventFieldReference, type: complexReference (complex in a message), arguments: [fieldName] }."
+                }
+              ]
+            },
+            {
+              "name": "settings",
+              "type": "object",
+              "note": "Rule only, required: { shouldRun }. With false, the source still queries until it is removed."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 How to find out which corpus operations Microsoft has retired, changed or deprecated, and which new operations it publishes, and how to record each pass so the next one can start from it.
 
-The corpus's contracts, indexes and cards were first written from a snapshot of Microsoft's published API surface taken in late August 2026, and on 2026-11-14 brought in line with the surface as compared on 2026-11-13; Fabric was brought in line again on 2026-12-12, with `fabric-rest-api-specs` `f9be01fe`. This process compares the corpus against what Microsoft publishes now. It **finds and classifies** differences. It does not edit the corpus: the changes a pass leads to are made with `tools/update-operations`, by the procedure in [CONTRIBUTING.md](../CONTRIBUTING.md).
+The corpus's contracts, indexes and cards were first written from a snapshot of Microsoft's published API surface taken in late August 2026, and on 2026-11-14 brought in line with the surface as compared on 2026-11-13; Fabric was brought in line again on 2026-12-12, with `fabric-rest-api-specs` `f9be01fe`. This process compares the corpus against what Microsoft publishes now. It **finds and classifies** differences. For the pages behind the [item definitions](../CONTRIBUTING.md#maintain-an-item-definition) it only says which ones changed: see [Pages behind the item definitions](#pages-behind-the-item-definitions). It does not edit the corpus: the changes a pass leads to are made with `tools/update-operations`, by the procedure in [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 The tooling is in `tools/upstream-refresh/`. It reads the corpus and never writes into the repository: its comparisons and baselines are records of a run, written to a records folder outside the repository (`<records>` below). Its [README](../tools/upstream-refresh/README.md) describes the tool itself: its commands and options, the cache and how it is verified, the configuration and the code layout. This page describes the process.
 
@@ -62,6 +62,26 @@ Run every command from the repository root. Below, `<cache>` is the cache direct
    The next pass uses this file as its `--previous`. `--source <id>` limits a baseline to some sources; that is how the snapshot baseline was made.
 
 5. Write the findings report as `<records>/upstream-refresh/findings/upstream-refresh-findings-<date>.md`, in the shape of the earlier reports there.
+
+### Pages behind the item definitions
+
+Every page in `definition_sources` of `items/index.json` is part of the pass. `fetch` reads each one once and records the SHA-256 of its text in the manifest. `baseline` stores the digests, and `compare` holds the pages of today against those of `--previous`. The result has every page with its class and the items that use it. The report counts the classes and lists the pages a person has to read again:
+
+| Class | Meaning |
+| --- | --- |
+| `changed` | The text differs from the previous baseline. |
+| `missing` | The page answered 404 or 410. |
+| `unread` | The page could not be read. The report gives the reason; fetch again. |
+| `undated` | The previous baseline has no digest of the page, because it was missing or could not be read then. There is nothing to compare with. |
+| `by-hand` | The page has no text of its own to compare, such as a folder on GitHub. |
+| `new` | The previous baseline does not have the page. Counted, not listed: it was read when the entry was written. |
+| `unchanged` | Counted, not listed. |
+
+A page of Microsoft Learn is compared without its front matter, whose dates change without the text. An unreadable page does not stop the pass.
+
+A pass without earlier digests can only record them. The first baseline with pages is taken with steps 1 and 4 above, soon after the entries were last read (`read_on`). `--source item-definition-pages` fetches or records the pages alone, but a baseline made that way holds no operations, so take the pages together with the other sources. A baseline made with `--source` for other sources holds no pages, and the next pass can then only record them.
+
+Read a listed page and judge the change by [Maintain an item definition](../CONTRIBUTING.md#maintain-an-item-definition). `read_on` is changed by hand, when a person has read the page.
 
 Run the tests with:
 

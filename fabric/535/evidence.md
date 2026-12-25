@@ -56,3 +56,7 @@ The spec copy was brought to `operationsAgent/swagger.json` paths["/workspaces/{
 Contract members and keys that changed (+ added, - removed):
 
 - `response.variants[201].members[+logicalId]`
+
+## Service behaviour
+
+On 2026-12-23 (UTC), in a development tenant, creates with a message destination for a person and for a Teams channel were accepted, and the destination was absent when the agent was read back. No real recipient or channel was used. A create with two data sources was refused with 400 `InvalidInput`: only one is supported.

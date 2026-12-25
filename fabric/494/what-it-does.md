@@ -22,7 +22,7 @@ This operation retrieves the full public definition of a specific mounted data f
 
 ## What it returns or changes
 
-The response is a `MountedDataFactoryDefinitionResponse` containing a `definition` object with a `format` (such as `MountedDataFactoryV1`) and `parts` — a list of definition parts, each with a `path` (for example `mountedDataFactory-content.json` or `.platform`), a base64-encoded `payload`, and a `payloadType`. The optional `format` query parameter lets the caller request the definition in a specific format. A successful call either returns 200 OK with the definition immediately, or 202 Accepted with `Location`, `x-ms-operation-id`, and `Retry-After` headers if retrieval is still in progress and must be tracked as a long-running operation. This is a read of definition content: it is invoked via POST as a long-running action and changes nothing.
+The response is a `MountedDataFactoryDefinitionResponse` containing a `definition` object with `parts` — a list of definition parts, each with a `path` (for example `mountedDataFactory-content.json` or `.platform`), a base64-encoded `payload`, and a `payloadType`. Leave the optional `format` query parameter out: Fabric refuses `MountedDataFactoryV1`. A successful call either returns 200 OK with the definition immediately, or 202 Accepted with `Location`, `x-ms-operation-id`, and `Retry-After` headers if retrieval is still in progress and must be tracked as a long-running operation. This is a read of definition content: it is invoked via POST as a long-running action and changes nothing.
 
 ## Who can call it and at what scope
 

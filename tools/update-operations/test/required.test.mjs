@@ -112,7 +112,7 @@ test("a credential input required inside an optional object gets no required wra
 });
 
 test("an operation's member groups are carried into its body as the spec copy states them", () => {
-  const groups = [{ members: ["concrete", "either"], choose: "exactly_one" }];
+  const groups = [{ members: ["concrete", "either"], choose: "exactly_one" }, { members: ["blob", "either"], choose: "at_most_one" }];
   const grouped = generateContract({
     definitions,
     operation: { operationId: "C_Op", "x-spotultra-full-path": "/v1/c", "x-spotultra-host": "api.fabric.microsoft.com", "x-spotultra-member-groups": groups, parameters: [{ in: "body", name: "body", required: true, schema: ref("c.Request") }], responses: { 200: {} } },

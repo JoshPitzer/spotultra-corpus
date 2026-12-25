@@ -56,3 +56,7 @@ retrieved 2026-08-26) names no format string, only that the item's definition is
 The `definition.parts` item members are **not** required here. That requirement is declared on the
 create operation fabric/542, where the service enforces the parent-app content, and it is not
 generalized to this update.
+
+## Service behaviour
+
+On 2026-12-24 (UTC), in a development tenant, an update without settings was accepted and set the stored settings to null. An app that had an audience with null settings crashed on opening in the portal (created that way with fabric/542), and one opened again after its audiences were updated with empty settings.

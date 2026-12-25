@@ -34,3 +34,9 @@ Request body field: `definition` (required) — a GraphQLApiPublicDefinition obj
 Responses: 200 OK — Request completed successfully (no response body). 202 Accepted — Update definition is in progress, with headers Location, x-ms-operation-id, and Retry-After.
 429 Too Many Requests: rate limit exceeded, with a `Retry-After` header.
 Other status codes error codes: OperationNotSupportedForItem - Operation not supported for requested item; CorruptedPayload - The provided payload is corrupted.
+
+## Service behaviour
+
+On 2026-12-23 and 2026-12-24 (UTC), in a development tenant, an API with every action but Query disabled was updated with only Query enabled and Delete disabled. Query_by_pk, Create and Update, which were left out, were stored as `Enabled`.
+
+On 2026-12-25 (UTC), in a development tenant, this operation was sent with `definition.format` `JSON`. It was refused with 400 `InvalidDefinitionFormat`. With `definition.format` left out, updates succeeded.

@@ -3,6 +3,18 @@
   "plane": "Fabric",
   "spotultra_id": "283",
   "rules": "value-source-rules.json",
+  "service_refusals": [
+    {
+      "member": "query_parameters:format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave format out.",
+      "evidence": "fabric/283 evidence.md, Service behaviour: On 2026-12-23 (UTC), in a development tenant, this operation was sent with format JSON. It was refused with 400 InvalidDefinitionFormat. With format left out, the definition was returned."
+    }
+  ],
   "members": [
     {
       "member": "path_parameters:workspaceId",
@@ -83,8 +95,9 @@
       "basis": "ruling:N-Q-OPTIONS",
       "reason": "Expansion, filtering, selection, ordering, result limits, definition format and included extras shape what this call returns; the caller chooses them from the goal. No operation supplies them.",
       "if_omitted": {
-        "documented": false,
-        "basis": "ruling:OM-FABRIC-283-Q-FORMAT"
+        "effect": "The definition is returned.",
+        "basis": "ruling:OM-EVENTHOUSE-READ-FORMAT",
+        "evidence": "With `format` left out, the definition was returned."
       }
     }
   ]

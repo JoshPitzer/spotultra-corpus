@@ -13,5 +13,5 @@ document: when-to-use
 
 ## Use this when
 
-- You are replacing a plan's content with a new version.
+- You are updating a plan's content to a new version.
 - You have the definition parts ready and want to push them to the item.

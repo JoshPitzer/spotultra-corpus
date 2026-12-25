@@ -50,3 +50,7 @@ Contract members and keys that changed (+ added, - removed):
 - `body.members[+creationPayload.restorableDeletedDatabaseName]`
 - `body.discriminators`
 - `response.variants[201].members[+logicalId]`
+
+## Service behaviour
+
+On 2026-12-23 (UTC), in a development tenant, creates in a workspace whose capacity had reached its number of SQL databases were refused with `SqlDatabasePerCapacityLimitReached`, on the request or as the result of the long-running operation.

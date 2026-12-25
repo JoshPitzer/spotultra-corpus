@@ -45,3 +45,14 @@ The spec copy was brought to `plan/swagger.json` paths["/workspaces/{workspaceId
 Contract members and keys that changed (+ added, - removed):
 
 - `response.variants[201].members[+logicalId]`
+
+## Service behaviour
+
+On 2026-12-24 (UTC), in a development tenant, a create with only a name was refused with 400
+`SqlDatabasePerCapacityLimitReached`: the capacity had reached its limit of active SQL databases.
+No plan was created.
+
+On 2026-12-25 (UTC), in the same tenant with a database free, a create with only a name succeeded.
+The first plan of the workspace came with a SQL database, `__fabric_plan_sys`, and its endpoint.
+The database was still listed after every plan was deleted, and the next create used it again. It
+counts against the capacity's active SQL databases; the trial capacity allowed three.

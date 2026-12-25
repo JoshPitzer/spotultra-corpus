@@ -51,7 +51,7 @@ Choose this operation when: the mounted data factory should be removed from the 
 
 ### Fabric 495 — Items_UpdateMountedDataFactoryDefinition
 
-Sibling 495 overwrites the full definition payload of an existing mounted data factory (POST updateDefinition), rather than removing it.
+Sibling 495 sends a definition to an existing mounted data factory (POST updateDefinition), rather than removing it.
 
-Choose Fabric 495 when: a mounted data factory should stay in the workspace but have its underlying definition replaced.
+Choose Fabric 495 when: an existing mounted data factory's stored definition needs to be sent again. In tests it did not change the mounted factory.
 Choose this operation when: the mounted data factory should be removed from the workspace entirely.

@@ -14,5 +14,5 @@ document: search-terms
 ## Search terms
 
 1. Update a plan's definition
-2. Replace a plan's content
-3. Overwrite a plan definition
+2. Change a plan's content
+3. Push a plan definition

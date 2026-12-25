@@ -33,3 +33,7 @@ Responses: 200 OK — request completed successfully. 202 Accepted means update 
 429 Too Many Requests: rate limit exceeded, with Retry-After header.
 Other status codes include the common error codes OperationNotSupportedForItem and CorruptedPayload.
 Example shows `POST /v1/workspaces/{workspaceId}/snowflakeDatabases/{snowflakeDatabaseId}/updateDefinition` with a required `definition` object whose required `parts` array holds one part, `SnowflakeDatabaseProperties.json` (optional `path` string, base64-encoded `payload` string, `payloadType` `InlineBase64`), returning either 200 or 202 with LRO tracking headers.
+
+## Service behaviour
+
+On 2026-12-23 and 2026-12-24 (UTC), in a development tenant, seven updates of four items, with either file name the type accepts and with different database names, all reported success. None changed the item when it was read back. No item had a working Snowflake connection.

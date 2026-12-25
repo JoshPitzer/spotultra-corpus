@@ -51,7 +51,7 @@ Choose this operation when: the database itself is being removed, not just inspe
 
 ### Fabric 402 — Items_UpdateKQLDatabaseDefinition
 
-Sibling 402 overwrites the full definition payload of an existing KQL database (POST updateDefinition) rather than removing the database.
+Sibling 402 updates the definition of an existing KQL database (POST updateDefinition) rather than removing the database.
 
-Choose Fabric 402 when: the database should keep existing but with a replaced schema or content.
+Choose Fabric 402 when: the database should keep existing but with a changed schema or content.
 Choose this operation when: the database itself needs to be deleted, not have its definition replaced.

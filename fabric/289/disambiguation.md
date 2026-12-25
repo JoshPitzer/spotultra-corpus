@@ -51,7 +51,7 @@ Choose this operation when: only the item's top-level display name or descriptio
 
 ### Fabric 302 — Items_UpdateEventstreamDefinition
 
-Updating a definition overwrites the item's full internal configuration payload (sources, transformations, destinations), a different scope of change than updating the top-level display name or description.
+Updating a definition changes the item's internal configuration (sources, transformations, destinations), a different scope of change than updating the top-level display name or description.
 
-Choose Fabric 302 when: an existing eventstream's full definition payload needs to be replaced.
+Choose Fabric 302 when: an existing eventstream's definition needs to be updated.
 Choose this operation when: only the eventstream's display name or description needs to change, not its underlying definition.

@@ -34,3 +34,7 @@ Request body (`UpdateEnvironmentDefinitionRequest`, required): `definition` — 
 Response `200 OK`: request completed successfully (no response body). `202 Accepted` indicates the update definition is in progress, with `Location`, `x-ms-operation-id`, and `Retry-After` headers.
 429 response returns a `Retry-After` header indicating how long to wait before retrying.
 Common error codes: `OperationNotSupportedForItem` — Operation not supported for requested item; `CorruptedPayload` — The provided payload is corrupted.
+
+## Service behaviour
+
+On 2026-12-25 (UTC), in a development tenant, this operation was sent with `definition.format` `JSON` and the parts the environment had. It was refused with 400 `InvalidDefinitionFormat`. With `definition.format` left out, updates succeeded.

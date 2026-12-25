@@ -53,5 +53,5 @@ Choose this operation when: the complete definition payload of an existing event
 
 This operation reads the current definition payload; it never overrides it.
 
-Choose Fabric 284 when: an existing eventhouse's full definition payload needs to be replaced.
+Choose Fabric 284 when: an existing eventhouse's definition needs to be sent, for example with a `.platform` file. It changes no database.
 Choose this operation when: the current definition payload needs to be read, not changed.

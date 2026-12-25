@@ -51,7 +51,7 @@ Choose this operation when: only the item's top-level properties (name, descript
 
 ### Fabric 302 — Items_UpdateEventstreamDefinition
 
-Updating a definition overwrites the item's full internal configuration payload, rather than reading its top-level properties.
+Updating a definition changes the item's internal configuration, rather than reading its top-level properties.
 
-Choose Fabric 302 when: an existing eventstream's full definition payload needs to be replaced.
+Choose Fabric 302 when: an existing eventstream's definition needs to be updated.
 Choose this operation when: an eventstream's current top-level properties need to be read, not its definition.

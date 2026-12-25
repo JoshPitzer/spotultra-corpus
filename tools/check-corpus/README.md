@@ -1,6 +1,6 @@
 # check-corpus
 
-A read-only structural check of the hand-edited corpus content: `index.json`, `enum/` and the plane folders listed in `planes` in [config.json](config.json), including `microsoft-graph/`. These files are sources of record, not derived, so this check is what keeps them consistent with each other and with the source spec copies under `tools/sources/authoring/` that they were written from.
+A read-only structural check of the hand-edited corpus content: `index.json`, `enum/`, `items/` and the plane folders listed in `planes` in [config.json](config.json), including `microsoft-graph/`. These files are sources of record, not derived, so this check is what keeps them consistent with each other and with the source spec copies under `tools/sources/authoring/` that they were written from.
 
 It does not repeat what `tools/derive-value-sources.mjs --mode check` covers. That script derives every `operation-contract-value-source.json` and `planning/value-source-rules.json` and refuses any byte that differs, so this tool only confirms that those two kinds of file exist where expected and parse as JSON, that no live operation's value source names a retired operation (check `retired-references`), and that every `service_refusals` entry has the shape Spotultra MCP reads and names a member of the operation's contract (check `service-refusals`); it does not check their headers or other contents.
 
@@ -170,21 +170,23 @@ The routing check compares every indexed contract with the method and full path 
 
 | code | when |
 | --- | --- |
-| `content_missing` | a root file, `enum/` or a plane folder is missing or of the wrong kind (a symbolic link is neither a file nor a folder) |
+| `content_missing` | a root file, `enum/`, `items/` or a plane folder is missing or of the wrong kind (a symbolic link is neither a file nor a folder) |
 | `plane_entry_unexpected` | a plane folder holds anything other than numeric folders |
 | `operation_file_missing` | an operation folder lacks one of its ten files, or a retired operation one of its eight (all but `retirement.absent_files`) |
 | `operation_entry_unexpected` | an operation folder holds any other file, folder or symbolic link. Search labels are allowed (`operation.search_labels` in `config.json`): a `dimensions/` folder holding only numbered label files such as `01.json`, and an `index-dimensions.json` file. |
 | `retired_file_present` | a retired operation's folder holds one of `retirement.absent_files`: its value directory or value source |
 | `enum_entry_unexpected` | `enum/` holds anything other than numeric folders and `index-enum.md`, or an enum folder holds anything other than `enum.json` and `mapping.json` |
 | `enum_file_missing` | `enum/index-enum.md`, or an enum folder's `enum.json` or `mapping.json`, is missing |
+| `item_file_missing` | `items/index.json`, or an item folder's `definition.json`, `evidence.md` or the file under `parts/` of a part marked `described`, is missing |
+| `item_entry_unexpected` | `items/`, `items/definition/` or an item folder holds anything else, at any depth |
 
 ### documents (`src/checks/documents.mjs`)
 
 | code | when |
 | --- | --- |
-| `json_invalid` | any `.json` file in the corpus content does not parse, derived files included |
+| `json_invalid` | any `.json` file in the corpus content, derived files included, or the file of a described part, whatever its extension, does not parse |
 | `document_header_mismatch` | a document's `document` differs from the configuration's `headers` for its kind |
-| `document_identity_mismatch` | an operation document's `plane` or `spotultra_id` (`operation.identity_keys`) disagrees with its folder, or an enum document's `id` (`enum.identity_key`) differs from its folder number |
+| `document_identity_mismatch` | an operation document's `plane` or `spotultra_id` (`operation.identity_keys`) disagrees with its folder, or the `id` of an enum document (`enum.identity_key`) or an item document (`items.keys.id`) differs from its folder number |
 
 ### contract-path (`src/checks/contract-path.mjs`)
 
@@ -349,6 +351,27 @@ Reads `service_refusals` of every operation's `service_refusals.value_source`; a
 | `service_refusal_shape` | `service_refusals` is not a list, or an entry has an unknown key, lacks a required key, or holds a value of the wrong type or form (`values` empty or repeating a value included); when an entry reports this, its member is not looked up |
 | `service_refusal_member_unknown` | an entry's `member` is not a member of the operation's contract at that address, so the MCP would never match a value to it |
 
+### item-definitions (`src/checks/item-definitions.mjs`)
+
+Reads `items/index.json`, every item folder and every `definition_ref` in a value source. The shapes are in `items.shapes` and are closed ([format](../../docs/formats/items.md)). When any shape fails, the other codes are not looked for.
+
+| code | when |
+| --- | --- |
+| `item_definition_shape` | an item document has an unknown key, lacks a required key, or holds a value of the wrong type or form (a part's `path` that is not relative included) |
+| `item_index_repeated` | two items share a value of one of `items.keys.distinct` |
+| `item_number_unrecorded` | a number from 1 to `last_id` is neither an item nor a retired one |
+| `item_number_reused` | a retired number is listed twice, or given to an item again |
+| `item_number_beyond` | an item or a retired one has a number above `last_id` |
+| `item_required_twice` | a part or a member has both `required` and `required_on` |
+| `item_case_unused` | a statement holds only for a create, or only for an update, and no operation of that case refers to the item: no plan would show it. `items.cases` pairs each case with its text key and with `replaces` in the value source |
+| `item_folder_missing` | an item in the index has no folder |
+| `item_folder_unlisted` | an item folder is not in the index |
+| `item_placeholder_repeated` | `placeholders` lists a name twice |
+| `item_placeholder_unused` | `placeholders` lists a name that no part's `path` has as `{name}` |
+| `item_part_member_unknown` | `for_file_name_in` names a member that no described part has at its top level |
+| `item_definition_unknown` | a `definition_ref` names no item |
+| `item_format_unknown` | a part names a format that an operation linked to the item does not allow |
+
 ### principal-pointers (`src/checks/principal-pointers.mjs`)
 
 Finds, by rule, each pair of live operations on different planes that make the same change, where one takes a principal only as a Microsoft Entra object ID and the other takes a user's sign-in name, and requires each card to name the other. Nothing is listed by hand. The object-ID side has an input of kind `gap` with gap `external:microsoft-entra` whose name matches `principal_pointers.object_id.member`. The sign-in-name side has no such input and has a `person` input that accepts the form `user-principal-name` or whose name matches `principal_pointers.sign_in_name.member`. Two such operations are a pair when their `method` is the same and either their cards' `capability` is the same, or their paths are the same after the version prefix is removed, placeholders are made alike and the segment names in `principal_pointers.same_change.segments` are read as one name (each row gives its reason).
@@ -376,7 +399,7 @@ Checker settings name the layout roles for expected documents, headers and enum-
 
 [diagnostics.json](diagnostics.json) owns the checker’s CLI flag, report check names and diagnostic text. The contract-controls templates remain with their check settings. The checker reads its member-address tokens from `operation.contract_keys`, its shape descriptor names from `shape_types`, and its operation-reference boundaries from `operation_reference`.
 
-`config.json` and the retirement settings it names in `retirement_config` hold the expectations the modules compare against: the planes (folder and in-file name), the numeric-name pattern, the local-only names and folders, the root files, the optional root files, the service-refusals file, key, entry shape and address form, the principal-pointer rule (which inputs make each side, the path prefix, the segment names read as one, and the cards and phrase checked), the operation files and cards, the contract keys the checks read, the operation identity keys, the keys `execution-identity.json` shares with the contract, the path placeholder pattern, the release-flag rule, the card front matter keys, quoting, capability pattern and contract-derived keys, the enum layout and keys, the `document` expected of each document kind, the files searched for `enum_ref`, the rule that makes an operation a read for the cards' `is_write`, the register's columns, key, derived values and status words, the `deprecated_values` key, entry shape, reason limit and value types, the retirement marker's fields, date form, absent files, statement card and heading and the value-source keys that name an operation, the deprecation marker's key, fields, date field, date form, code prefix and messages and the marker it may not sit beside, the source spec prefix and annotation keys, the citation pattern, and the GUID pattern, hash lengths and allowlist. Change the configuration, not the modules, when an expectation changes. The tool reads nothing outside this repository.
+`config.json` and the retirement settings it names in `retirement_config` hold the expectations the modules compare against: the planes (folder and in-file name), the numeric-name pattern, the local-only names and folders, the root files, the optional root files, the service-refusals file, key, entry shape and address form, the principal-pointer rule (which inputs make each side, the path prefix, the segment names read as one, and the cards and phrase checked), the operation files and cards, the contract keys the checks read, the operation identity keys, the keys `execution-identity.json` shares with the contract, the path placeholder pattern, the release-flag rule, the card front matter keys, quoting, capability pattern and contract-derived keys, the enum layout and keys, the item definitions' keys, shapes and patterns, the `document` expected of each document kind, the files searched for `enum_ref`, the rule that makes an operation a read for the cards' `is_write`, the register's columns, key, derived values and status words, the `deprecated_values` key, entry shape, reason limit and value types, the retirement marker's fields, date form, absent files, statement card and heading and the value-source keys that name an operation, the deprecation marker's key, fields, date field, date form, code prefix and messages and the marker it may not sit beside, the source spec prefix and annotation keys, the citation pattern, and the GUID pattern, hash lengths and allowlist. Change the configuration, not the modules, when an expectation changes. The tool reads nothing outside this repository.
 
 ## Layout
 
@@ -392,7 +415,7 @@ src/corpus/              reading the corpus: the content and source spec trees, 
                          Markdown tables and sections, retired operations, text scanning
 tools/shared/retirement/marker.mjs the rules of a retirement marker, shared with tools/update-operations
 src/checks/              one module per check, the registry that orders them, the failure shape, the closed-shape
-                         validation two checks share
+                         validation three checks share
 src/report/report.mjs    report building and formatting
 tests/                   node:test suites; tests/support builds a small corpus in a temporary directory
 ```

@@ -22,8 +22,8 @@ Choose this operation when: you want a brand-new plan in the workspace.
 
 ### Fabric 717 — Items_UpdatePlanDefinition
 
-This operation creates a new plan item; sibling Fabric 717 replaces the definition of an
+This operation creates a new plan item; sibling Fabric 717 updates the definition of an
 already-existing plan.
 
-Choose Fabric 717 when: the plan already exists and you are replacing its content.
+Choose Fabric 717 when: the plan already exists and you are updating its content.
 Choose this operation when: the plan does not exist yet.

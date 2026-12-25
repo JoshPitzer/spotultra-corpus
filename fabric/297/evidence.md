@@ -55,3 +55,5 @@ Contract members and keys that changed (+ added, - removed):
 - `response.variants[200].members[+properties.referencedColumns]`
 - `response.variants[200].members[+properties.refreshRate]`
 - `response.variants[200].discriminators`
+
+`operatorType` and `key` of an entry in `properties.filters` are not always present in the contract. The source requires them only for a BusinessEvents source; for the other source types it calls an entry an Event Grid filter and lists no members.

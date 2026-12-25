@@ -1,6 +1,6 @@
 import { effectiveConfig } from "./effective.mjs";
 import { releaseSwitchesProblem, validReleaseSwitches } from "./release.mjs";
-import { argumentRules, aspects, documentSyntax, exclusion, formats, matching, sourceKinds } from "./policy.mjs";
+import { argumentRules, aspects, documentSyntax, exclusion, formats, matching, pages as pagePolicy, readingTexts, sourceKinds } from "./policy.mjs";
 import { messages, format } from "./text.mjs";
 import { exclusionKey } from "../compare/keys.mjs";
 import { refProblem } from "../git.mjs";
@@ -12,6 +12,7 @@ const ID = new RegExp(argumentRules.sourceId);
 const DATE = new RegExp(argumentRules.date);
 const CORPUS_ID = new RegExp(exclusion.corpusId);
 const FIELDS = new Set(exclusion.fields);
+const READING_TEXTS = new Set(readingTexts);
 
 function isObject(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -46,6 +47,18 @@ function requireAll(problems, checks) {
   for (const [ok, message] of checks) if (!ok) problems.push(message);
 }
 
+function validReading(reading) {
+  if (!isObject(reading) || !isText(reading.match)) return false;
+  const { match, byHand, ...texts } = reading;
+  return (byHand === undefined || byHand === true) && Object.entries(texts).every(([key, value]) => READING_TEXTS.has(key) && isText(value));
+}
+
+function validPages(config) {
+  const { pages } = config;
+  const taken = (Array.isArray(config.sources) ? config.sources : []).some((source) => source?.id === pages?.id);
+  return ID.test(pages?.id ?? "") && !taken && pagePolicy.fields.every((name) => isText(pages.fields?.[name])) && isWhole(pages.requestIntervalMs, 0);
+}
+
 function generalProblems(config) {
   const problems = [];
   requireAll(problems, [
@@ -66,6 +79,8 @@ function generalProblems(config) {
     [isText(config.lifecycle?.datePattern) && isText(config.lifecycle?.linkPattern), messages.validate.lifecycleMatchers],
     [isWhole(config.lifecycle?.window, 1) && isWhole(config.lifecycle?.statementLength, 1), messages.validate.lifecycleLimits],
     [Array.isArray(config.sources), messages.validate.sourceList],
+    [validPages(config), messages.validate.pages],
+    [Array.isArray(config.pages?.readings) && config.pages.readings.length > 0 && config.pages.readings.every(validReading), messages.validate.pageReadings],
   ]);
   return problems;
 }

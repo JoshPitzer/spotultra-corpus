@@ -53,5 +53,5 @@ Choose this operation when: only the eventhouse's display name or description ne
 
 This operation changes item-level metadata (display name, description); it does not override the eventhouse's full definition payload.
 
-Choose Fabric 284 when: an existing eventhouse's full definition payload needs to be replaced.
+Choose Fabric 284 when: an existing eventhouse's definition needs to be sent, for example with a `.platform` file. It changes no database.
 Choose this operation when: only the eventhouse's display name or description needs to change, not its underlying definition.

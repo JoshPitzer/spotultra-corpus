@@ -16,7 +16,7 @@ document: disambiguation
 
 ### Fabric 819 — Items_UpdateCustomStreamConnectorDefinition
 
-fabric/819 replaces the connector's definition (its content); this operation changes only name and description.
+fabric/819 updates the connector's definition (its content); this operation changes only name and description.
 
 Choose Fabric 819 when: you need to change what the connector contains.
 

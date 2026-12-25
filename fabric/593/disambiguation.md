@@ -51,7 +51,7 @@ Choose this operation when: the item's definition content needs to be read, with
 
 ### Fabric 594 — Items_UpdateSnowflakeDatabaseDefinition
 
-This id reads the item's current definition; sibling 594 overwrites the item's definition with new content.
+This id reads the item's current definition; sibling 594 sends a definition to the item.
 
-Choose Fabric 594 when: the item's definition content needs to be replaced.
+Choose Fabric 594 when: a definition needs to be sent to an existing item. In tests no update changed the item.
 Choose this operation when: the item's current definition content needs to be read, not changed.

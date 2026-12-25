@@ -39,3 +39,9 @@ Other status codes return common error codes: `OperationNotSupportedForItem` —
 
 Describes the definition structure supplied to this operation.
 Definition parts: `mountedDataFactory-content.json` (required) — describes the content of the payload, containing `dataFactoryResourceId`, the resource ID for the Azure Data Factory to mount (built from `subscriptionId`, `resourceGroup`, and `factoryName`); `.platform` (optional) — describes common details of the item.
+
+## Service behaviour
+
+On 2026-12-23 (UTC), in a development tenant, this operation was sent with `definition.format` `MountedDataFactoryV1`. It was refused with 400 `InvalidDefinitionFormat`. With `definition.format` left out, the update succeeded.
+
+An update with the resource ID of another factory was refused with 400 `UnknownError`, and the stored ID stayed. The same ID was accepted. All these IDs named factories that do not exist.

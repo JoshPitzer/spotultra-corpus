@@ -51,7 +51,7 @@ Choose this operation when: you want to discover which Cosmos DB databases exist
 
 ### Fabric 181 — Items_UpdateCosmosDBDatabaseDefinition
 
-This sibling overrides the full public definition payload of one specific, already-identified Cosmos DB database, rather than reading the set of databases in a workspace.
+This sibling updates the definition of one specific, already-identified Cosmos DB database, rather than reading the set of databases in a workspace.
 
-Choose Fabric 181 when: you have a Cosmos DB database's ID and want to replace its structural definition.
+Choose Fabric 181 when: you have a Cosmos DB database's ID and want to change its structural definition.
 Choose this operation when: you want to see which Cosmos DB databases exist in a workspace, not change one's definition.

@@ -18,7 +18,7 @@ POST `/v1/workspaces/{workspaceId}/customStreamConnectors/{customStreamConnector
 
 ## What it does
 
-Replaces the definition of an existing Custom Stream Connector with the definition parts supplied in the request. It overrides the whole content, not single parts.
+Updates the definition of an existing Custom Stream Connector with the definition parts supplied in the request. `connector.json` is always needed. Stored package versions stay when they are left out and cannot be replaced: send changed code as a new version. An icon left out is removed.
 
 ## What it returns or changes
 
@@ -30,4 +30,4 @@ The change is scoped to one item in one workspace. The caller must have read and
 
 ## Limitations
 
-The Custom Stream Connector item is in Preview. The service enforces a rate limit and returns 429 with a `Retry-After` header when it is exceeded.
+The Custom Stream Connector item is in Preview. The service enforces a rate limit and returns 429 with a `Retry-After` header when it is exceeded. A stored version sent with other content is refused, but the description and icon of that request are applied.

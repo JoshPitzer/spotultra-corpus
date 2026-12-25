@@ -22,7 +22,8 @@ DataAgent, pointing at a Fabric item or specific lakehouse tables.
 
 ## What it returns or changes
 
-On success (201) the response body is the newly created staging datasource.
+On success (201) the response body is the newly created staging datasource. Its ID is in `Id`, and
+`Type` is a number: 0 for a Fabric item, 1 for a lakehouse in tables-only mode.
 
 ## Who can call it and at what scope
 

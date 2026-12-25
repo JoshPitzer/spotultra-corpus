@@ -112,7 +112,7 @@ describe("source-requirements check", () => {
     assert.deepEqual(codesOf(check(undefined, (root) => writeJson(root, exceptionsFile, exception("settings.level")))), ["source_requirement_exception_unused"]);
   });
 
-  it("reports a member group the spec copy states and the contract drops, and one the contract has that the spec copy does not state", () => {
+  it("reports a member group the spec copy states and the contract drops, one the contract has that the spec copy does not state, and one with another choice", () => {
     const groups = [{ members: ["settings", "links"], choose: "exactly_one" }];
     const annotate = (root) => editJson(root, sourceSpec, (spec) => {
       Object.values(spec.paths).map((item) => item.patch).find(Boolean)["x-spotultra-member-groups"] = groups;
@@ -121,6 +121,7 @@ describe("source-requirements check", () => {
     assert.deepEqual(codesOf(check(undefined, annotate)), ["source_member_group_mismatch"]);
     assert.deepEqual(codesOf(check((body) => ({ ...body, member_groups: groups }))), ["source_member_group_mismatch"]);
     assert.deepEqual(messages(check((body) => ({ ...body, member_groups: groups }), annotate)), []);
+    assert.deepEqual(codesOf(check((body) => ({ ...body, member_groups: [{ ...groups[0], choose: "at_most_one" }] }), annotate)), ["source_member_group_mismatch", "source_member_group_mismatch"]);
   });
 
   it("enforces an obligation across discriminator branches only under its own parent", () => {

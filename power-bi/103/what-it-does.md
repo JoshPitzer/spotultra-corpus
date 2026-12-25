@@ -32,4 +32,4 @@ The change is scoped to a single DirectQuery or LiveConnection dataset that live
 
 ## Limitations
 
-A request must contain either a set of days/times or a frequency, not both; days without times default to one time per day; setting a frequency overwrites any days/times setting. No rate limit or capacity-tier limitation is stated for this operation.
+A request must contain either a set of days/times or a frequency, not both; days without times default to one time per day; times are on the full or half hour; setting a frequency overwrites any days/times setting. No rate limit or capacity-tier limitation is stated for this operation.

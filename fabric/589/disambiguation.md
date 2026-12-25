@@ -51,7 +51,7 @@ Choose this operation when: no item exists yet and one needs to be created, whet
 
 ### Fabric 594 — Items_UpdateSnowflakeDatabaseDefinition
 
-This id creates a new item and can set its initial definition; sibling 594 replaces the definition of an item that already exists.
+This id creates a new item and can set its initial definition; sibling 594 sends a definition to an item that already exists.
 
-Choose Fabric 594 when: an existing Snowflake Database item's definition needs to be overwritten.
+Choose Fabric 594 when: a definition needs to be sent to an existing item. In tests no update changed the item.
 Choose this operation when: the item doesn't exist yet and needs to be created for the first time.

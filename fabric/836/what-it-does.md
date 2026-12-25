@@ -32,4 +32,4 @@ The effect is in one workspace. The caller must have a contributor workspace rol
 
 ## Limitations
 
-The policy set item is in Preview. The workspace must be on a supported Fabric capacity. A policy set allows at most 50 policies of each type. A 429 response carries a `Retry-After` header.
+The policy set item is in Preview. The workspace must be on a supported Fabric capacity. A policy set allows at most 50 policies of each type. A 429 response carries a `Retry-After` header. In one development tenant, on 2026-12-23, every create with a `definition` was refused with `UnsupportedItemType`, while creates with `creationPayload.scope` succeeded.

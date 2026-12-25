@@ -55,6 +55,7 @@ export function derive(corpus, rulings, sourceSpecs, rulesName) {
       if (outcome.accepts !== undefined) record.accepts = outcome.accepts;
       if (outcome.existing !== undefined) record.existing = outcome.existing;
       if (outcome.form !== undefined) record.form = outcome.form;
+      if (outcome.alone !== undefined) record.alone = outcome.alone;
       if (outcome.gap !== undefined) record.gap = outcome.gap;
       if (outcome.lookup !== undefined) record.lookup = outcome.lookup;
       if (outcome.default !== undefined) record.default = outcome.default;

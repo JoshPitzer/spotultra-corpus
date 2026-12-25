@@ -51,7 +51,7 @@ Choose this operation when: you want the item's basic properties — display nam
 
 ### Fabric 181 — Items_UpdateCosmosDBDatabaseDefinition
 
-This sibling overrides the full structural definition payload of a specific, already-identified Cosmos DB database, rather than reading its properties.
+This sibling updates the structural definition of a specific, already-identified Cosmos DB database, rather than reading its properties.
 
-Choose Fabric 181 when: you want to replace a Cosmos DB database's structural definition.
+Choose Fabric 181 when: you want to change a Cosmos DB database's structural definition.
 Choose this operation when: you want to read a Cosmos DB database's current properties without changing anything.

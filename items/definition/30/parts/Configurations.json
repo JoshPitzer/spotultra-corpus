@@ -1,0 +1,162 @@
+{
+  "document": "item-definition-part",
+  "id": 30,
+  "members": [
+    {
+      "name": "configuration",
+      "type": "object",
+      "required_on": "create",
+      "on_update": "Leaving it out keeps the stored one.",
+      "members": [
+        {
+          "name": "instructions",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "dataSources",
+          "type": "object",
+          "required": true,
+          "note": "Keyed by the entry's id; one entry at most, or {}. The value can instead be, under any key, a string naming an item reference variable in a variable library of the same workspace: $(/**/<LibraryName>/<VariableName>).",
+          "members": [
+            {
+              "name": "id",
+              "type": "string",
+              "required": true,
+              "note": "The KQL database (not its eventhouse) or ontology."
+            },
+            {
+              "name": "type",
+              "type": "string",
+              "required": true,
+              "values": [
+                "KustoDatabase",
+                "Ontology"
+              ]
+            },
+            {
+              "name": "workspaceId",
+              "type": "string",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "actions",
+          "type": "object",
+          "required": true,
+          "note": "Keyed by a new GUID for each action, which becomes its ID; {} for none.",
+          "members": [
+            {
+              "name": "displayName",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "kind",
+              "type": "string",
+              "required": true,
+              "values": [
+                "PowerAutomateAction",
+                "FabricJobAction"
+              ]
+            },
+            {
+              "name": "connection",
+              "type": "object",
+              "note": "Required when kind is FabricJobAction.",
+              "members": [
+                {
+                  "name": "jobArtifactId",
+                  "type": "string",
+                  "required": true,
+                  "note": "The item to run."
+                },
+                {
+                  "name": "jobWorkspaceId",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "itemType",
+                  "type": "string",
+                  "required": true,
+                  "note": "SynapseNotebook, Pipeline, SparkJobDefinition, CopyJob or DataflowFabric."
+                },
+                {
+                  "name": "jobType",
+                  "type": "string",
+                  "required": true,
+                  "note": "Such as RunNotebook or Pipeline."
+                },
+                {
+                  "name": "subItemId",
+                  "type": "string",
+                  "required": true,
+                  "note": "\"\" for none."
+                }
+              ]
+            },
+            {
+              "name": "parameters",
+              "type": "array",
+              "items": "object",
+              "members": [
+                {
+                  "name": "name",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "description",
+                  "type": "string"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "messageDestination",
+          "type": "object",
+          "on_update": "A read does not return it.",
+          "members": [
+            {
+              "name": "kind",
+              "type": "string",
+              "required": true,
+              "values": [
+                "Recipient",
+                "TeamsChannel"
+              ]
+            },
+            {
+              "name": "recipient",
+              "type": "string",
+              "note": "A UPN. Required when kind is Recipient."
+            },
+            {
+              "name": "teamId",
+              "type": "string",
+              "note": "Required when kind is TeamsChannel."
+            },
+            {
+              "name": "channelId",
+              "type": "string",
+              "note": "Required when kind is TeamsChannel."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "shouldRun",
+      "type": "boolean",
+      "on_create": "false when left out."
+    }
+  ]
+}

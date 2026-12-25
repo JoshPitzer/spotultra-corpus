@@ -32,4 +32,4 @@ The effect is scoped to the single workspace named in the path: the new ontology
 
 ## Limitations
 
-This API is part of a Preview release. To create an ontology, the workspace must be on a supported Fabric capacity. A `429` response includes a `Retry-After` header. Common error codes: `InvalidItemType`, `ItemDisplayNameAlreadyInUse`, `CorruptedPayload`, and `WorkspaceItemsLimitExceeded`.
+The display name starts with a letter, holds only letters, numbers and underscores, and is shorter than 100 characters. This API is part of a Preview release. To create an ontology, the workspace must be on a supported Fabric capacity. A `429` response includes a `Retry-After` header. Common error codes: `InvalidItemType`, `ItemDisplayNameAlreadyInUse`, `CorruptedPayload`, and `WorkspaceItemsLimitExceeded`.

@@ -35,3 +35,7 @@ Interface: `POST https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/di
 Request body: `definition` (required) — a `DigitalTwinBuilderDefinition` object with `format` and a `parts` array of `path`/`payload`/`payloadType`.
 Responses: `200 OK` with no body on synchronous completion; `202 Accepted` with `Location`, `x-ms-operation-id`, and `Retry-After` headers when the update is in progress.
 Common error codes: `OperationNotSupportedForItem` — Operation not supported for requested item; `CorruptedPayload` — The provided payload is corrupted.
+
+## Service behaviour
+
+On 2026-12-25 (UTC), in a development tenant, this operation was sent with `definition.format` `JSON`. It was refused with 400 `InvalidDefinitionFormat`. With `definition.format` left out, updates succeeded.

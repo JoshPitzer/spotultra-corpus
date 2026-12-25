@@ -263,6 +263,23 @@ const enumFiles = () => ({
   }),
 });
 
+const itemFiles = () => ({
+  "items/index.json": json({
+    document: "item-index",
+    last_id: 3,
+    items: [{ id: 1, name: "widget", type: "Widget", collection: "/v1/widgets", definition_sources: [{ url: "https://example.test/widget-definition", read_on: "2026-01-01" }] }],
+    retired: [{ id: 2, name: "gauge", type: "Gauge", reason: "Withdrawn." }, { id: 3, name: "dial", type: "Dial", reason: "Withdrawn." }],
+  }),
+  "items/definition/1/definition.json": json({
+    document: "item-definition",
+    id: 1,
+    parts: [{ path: "widget.json", required: true, described: true }, { path: "Main/{file_name}", for_file_name_in: "mainFile", formats: ["On"] }],
+    placeholders: [{ name: "file_name", pattern: "^[a-z.]+$", refused_extensions: [".bin"] }],
+  }),
+  "items/definition/1/evidence.md": "# Item definition 1: widget\n",
+  "items/definition/1/parts/widget.json": json({ document: "item-definition-part", id: 1, members: [{ name: "mainFile", type: "string" }] }),
+});
+
 export function writeFile(root, relative, content) {
   const target = path.join(root, relative);
   mkdirSync(path.dirname(target), { recursive: true });
@@ -282,7 +299,7 @@ export const removePath = (root, relative) => rmSync(path.join(root, relative), 
 
 export function createFixtureCorpus() {
   const root = mkdtempSync(path.join(os.tmpdir(), "check-corpus-"));
-  const files = { ...rootFiles(), ...enumFiles(), ...Object.assign({}, ...operations.map(operationFiles)) };
+  const files = { ...rootFiles(), ...enumFiles(), ...itemFiles(), ...Object.assign({}, ...operations.map(operationFiles)) };
   for (const [relative, content] of Object.entries(files)) writeFile(root, relative, content);
   return root;
 }

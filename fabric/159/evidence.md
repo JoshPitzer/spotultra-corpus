@@ -43,3 +43,7 @@ The spec copy was brought to `azureDatabricksStorage/swagger.json` paths["/works
 Contract members and keys that changed (+ added, - removed):
 
 - `response.variants[201].members[+logicalId]`
+
+## Service behaviour
+
+On 2026-12-23 (UTC), in a development tenant, this operation was sent with `definition.format` `AzureDatabricksStorageV1`. It was refused with 400 `InvalidDefinitionFormat`. With `definition.format` left out, the create succeeded.

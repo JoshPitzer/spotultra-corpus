@@ -20,7 +20,7 @@ POST `/v1/workspaces/{workspaceId}/operationsAgents/{operationsAgentId}/getDefin
 
 This operation retrieves the public definition of a specific OperationsAgent item that already exists in a Fabric workspace. The caller identifies the workspace by `workspaceId` and the OperationsAgent by `operationsAgentId`, and the service returns the item's underlying definition content rather than just its display properties.
 
-The OperationsAgent item type is currently in Preview. The definition is returned as a set of named parts (for example an `OperationsAgentV1.json` part and a `.platform` part), each base64-encoded, in the format used to support CI/CD scenarios in Fabric — the same shape used to move an OperationsAgent's definition between workspaces or source control. The sensitivity label of the item is explicitly not included as part of the definition returned by this call.
+The OperationsAgent item type is currently in Preview. The definition is returned as a set of named parts (a `Configurations.json` part and a `.platform` part), each base64-encoded, in the format used to support CI/CD scenarios in Fabric — the same shape used to move an OperationsAgent's definition between workspaces or source control. The sensitivity label of the item is explicitly not included as part of the definition returned by this call.
 
 Because assembling the definition can take time, this call supports Fabric's long-running-operation pattern: it can return the definition immediately, or it can return a 202-Accepted response while the definition is retrieved in the background, with headers the caller uses to poll for the finished result.
 

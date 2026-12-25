@@ -6,7 +6,7 @@ capability: agents/data-agent/staging-format-datasource-topic
 method: POST
 path: /v1/workspaces/{workspaceId}/dataAgents/{dataAgentId}/staging/datasources/{datasourceId}/topics/format
 host: api.fabric.microsoft.com
-is_write: true
+is_write: false
 document: search-terms
 ---
 

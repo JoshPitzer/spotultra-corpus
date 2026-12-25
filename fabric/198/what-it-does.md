@@ -20,7 +20,7 @@ POST `/v1/workspaces/{workspaceId}/dataBuildToolJobs/{dataBuildToolJobId}/update
 
 This operation overrides the full definition — the dbt content (files) — of a specific, existing DataBuildToolJob item with a new definition supplied by the caller. The caller identifies the target item by its workspace ID and item ID and provides the complete new `definition`, made up of parts with a path and a base64-encoded payload each.
 
-This replaces the entire definition rather than patching individual files within it. An optional `updateMetadata` flag lets the caller also refresh the item's metadata from a `.platform` file included among the definition's parts, if one is provided. Updating the definition does not affect the item's sensitivity label. Because applying a new definition can take time, this operation supports long-running operations: it can complete immediately or be accepted for asynchronous processing that the caller polls to completion.
+Files left out are deleted. In the content part, `dbt-content.json`, `profile` and `project` stay when they are left out. An optional `updateMetadata` flag lets the caller also refresh the item's metadata from a `.platform` file included among the definition's parts, if one is provided. Updating the definition does not affect the item's sensitivity label. Because applying a new definition can take time, this operation supports long-running operations: it can complete immediately or be accepted for asynchronous processing that the caller polls to completion.
 
 ## What it returns or changes
 

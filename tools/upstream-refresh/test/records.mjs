@@ -1,3 +1,4 @@
+import { comparePages } from "../lib/compare/pages.mjs";
 import { matchKey } from "../lib/compare/keys.mjs";
 import { runComparison } from "../lib/compare/run.mjs";
 import { buildResult } from "../lib/output/result.mjs";
@@ -49,6 +50,7 @@ export function result(options, extra = {}) {
   const comparison = compare(options);
   const ids = (options.sources ?? [fabric]).map((source) => source.id);
   return buildResult({
+    pages: comparePages([], { retrieved: "2026-11-13", pages: {} }),
     planes: ["fabric"],
     states: Object.fromEntries(ids.map((id) => [id, { kind: "git", repository: "https://example.test/specs.git", ref: "main", commit: "bbb", committed: "2026-11-10T00:00:00Z" }])),
     digests: Object.fromEntries(ids.map((id) => [id, "digest-now"])),

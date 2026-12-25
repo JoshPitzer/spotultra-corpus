@@ -35,3 +35,9 @@ Request body: `definition` (required) — the `EventhouseDefinition` object made
 200 OK indicates the request completed successfully, with no response body.
 202 Accepted indicates the update is in progress, with `Location`, `x-ms-operation-id`, and `Retry-After` headers for tracking the long-running operation.
 429 Too Many Requests is returned when the service rate limit is exceeded, with a `Retry-After` header.
+
+## Service behaviour
+
+On 2026-12-23 (UTC), in a development tenant, this operation was sent with `definition.format` `JSON`. It was refused with 400 `InvalidDefinitionFormat`. With `definition.format` left out, the update succeeded.
+
+Updates with an empty `EventhouseProperties.json`, with a member in it and with only another file all succeeded. The file read back as an empty object, and the KQL database and its rows were unchanged. An update with a `.platform` part and `updateMetadata` true renamed the eventhouse.

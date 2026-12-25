@@ -6,7 +6,7 @@ capability: microsoft-iq/microsoft-iq/am-i-in-scope
 method: POST
 path: /v1/microsoftIQ/amIInScope
 host: api.fabric.microsoft.com
-is_write: true
+is_write: false
 document: disambiguation
 ---
 

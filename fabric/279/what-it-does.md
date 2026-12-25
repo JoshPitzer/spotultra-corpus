@@ -20,7 +20,7 @@ POST `/v1/workspaces/{workspaceId}/eventhouses` — Fabric plane, `api.fabric.mi
 
 This operation creates a new eventhouse item in a specified Fabric workspace. An eventhouse is a Fabric item that hosts one or more KQL databases for real-time data ingestion and querying, and creating one provisions a new instance ready to hold that data. The caller supplies a display name and, optionally, a description, a target folder, a consumption-level creation payload, a full item definition, and sensitivity label settings.
 
-Because provisioning an eventhouse can take time, this is a long-running operation: the API may respond immediately with the created item, or it may respond that provisioning has been accepted and is still in progress, giving the caller a way to track completion. The eventhouse can be created either with a simple creation payload (for example, setting its minimum consumption level) or with a full definition made of parts — but not both in the same request.
+Because provisioning an eventhouse can take time, this is a long-running operation: the API may respond immediately with the created item, or it may respond that provisioning has been accepted and is still in progress, giving the caller a way to track completion. The eventhouse can be created either with a simple creation payload (for example, setting its minimum consumption level) or with a full definition made of parts — but not both in the same request. Without a definition, Fabric also creates a KQL database of the same name in the eventhouse; with an `EventhouseProperties.json` part it creates none.
 
 ## What it returns or changes
 

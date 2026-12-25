@@ -26,7 +26,7 @@ The database can be created empty, or with an initial schema and content supplie
 
 On synchronous success the operation returns the newly created `KQLDatabase` item, including its assigned `id`, `displayName`, `description`, `workspaceId`, and `sensitivityLabel`. When provisioning takes longer, the response instead indicates the request was accepted and is in progress, with a `Location` header and an `x-ms-operation-id` header that can be used to track and later retrieve the operation's outcome.
 
-The request body's `displayName` is required; `description`, `folderId`, `creationPayload` (or `definition`), and `sensitivityLabelSettings` are optional and shape the created database — for example, `folderId` places the new database in a specific folder instead of the workspace root, and choosing a Shortcut `creationPayload` instead of ReadWrite changes the database from one that holds its own data to one that mirrors a source database elsewhere.
+The request body needs `displayName` and exactly one of `creationPayload` and `definition`, which name the parent eventhouse; `description`, `folderId` and `sensitivityLabelSettings` are optional. They shape the created database — for example, `folderId` places the new database in a specific folder instead of the workspace root, and choosing a Shortcut `creationPayload` instead of ReadWrite changes the database from one that holds its own data to one that mirrors a source database elsewhere.
 
 ## Who can call it and at what scope
 

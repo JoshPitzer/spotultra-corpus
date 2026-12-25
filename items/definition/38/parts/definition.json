@@ -1,0 +1,125 @@
+{
+  "document": "item-definition-part",
+  "id": 38,
+  "on_update": "Data sources and libraries left out are removed.",
+  "members": [
+    {
+      "name": "$schema",
+      "type": "string",
+      "required": true,
+      "values": [
+        "https://developer.microsoft.com/json-schemas/fabric/item/userDataFunction/definition/1.1.0/schema.json"
+      ]
+    },
+    {
+      "name": "runtime",
+      "type": "string",
+      "required": true,
+      "values": [
+        "PYTHON"
+      ]
+    },
+    {
+      "name": "connectedDataSources",
+      "type": "array",
+      "items": "object",
+      "required": true,
+      "members": [
+        {
+          "name": "alias",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "artifactId",
+          "type": "string",
+          "required": true,
+          "note": "The item's ID, not its SQL endpoint's."
+        },
+        {
+          "name": "artifactType",
+          "type": "string",
+          "required": true,
+          "note": "Lakehouse, Warehouse, SqlDbNative (a SQL database in Fabric), MountedRelationalDatabase (a mirrored database) or Variables (a variable library). Not MountedWarehouse: it can reach another database without an error."
+        },
+        {
+          "name": "workspaceId",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "functions",
+      "type": "array",
+      "items": "object",
+      "required": true,
+      "note": "Every function under @udf.function(). A new one left off is added with isPublicEndpointEnabled true.",
+      "members": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "description",
+          "type": "string"
+        },
+        {
+          "name": "isPublicEndpointEnabled",
+          "type": "boolean",
+          "required": true,
+          "note": "false, unless the function is called from outside Fabric or run as an Execute job. Left out on a new function, it is true."
+        }
+      ]
+    },
+    {
+      "name": "libraries",
+      "type": "object",
+      "required": true,
+      "members": [
+        {
+          "name": "public",
+          "type": "array",
+          "items": "object",
+          "required": true,
+          "note": "fabric-user-data-functions, such as 1.0.167 (fn.FabricVariablesClient needs 1.0.38 or later), and each PyPI package the script imports. If one is missing, no function of the item runs.",
+          "members": [
+            {
+              "name": "name",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "version",
+              "type": "string",
+              "required": true,
+              "note": "Must exist: Fabric does not check it."
+            }
+          ]
+        },
+        {
+          "name": "private",
+          "type": "array",
+          "items": "object",
+          "members": [
+            {
+              "name": "name",
+              "type": "string",
+              "required": true,
+              "note": "The wheel's file name, with .whl."
+            },
+            {
+              "name": "type",
+              "type": "string",
+              "required": true,
+              "values": [
+                "WHEEL"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

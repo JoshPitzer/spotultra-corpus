@@ -36,3 +36,7 @@ Request body: `definition` (required) — a `DigitalTwinBuilderFlowPublicDefinit
 Response `200 OK` indicates the request completed successfully with no body; `202 Accepted` indicates the update is in progress, with `Location`, `x-ms-operation-id`, and `Retry-After` headers.
 429 response returns a `Retry-After` header.
 Common error codes: `OperationNotSupportedForItem`, `CorruptedPayload` — the provided payload is corrupted.
+
+## Service behaviour
+
+On 2026-12-25 (UTC), in a development tenant, this operation was sent with `definition.format` `JSON`. It was refused with 400 `InvalidDefinitionFormat`. With `definition.format` left out, updates succeeded.

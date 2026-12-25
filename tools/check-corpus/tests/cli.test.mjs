@@ -67,6 +67,7 @@ describe("command line", () => {
         "retired-statement",
         "retired-references",
       "service-refusals",
+      "item-definitions",
         "principal-pointers",
         "identifiers",
       ],

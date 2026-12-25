@@ -22,3 +22,7 @@ document: evidence
 - Commit: `f9be01fed991e2cb7d96f003dbd0ca09efaf870a`, committed 2026-12-08
 - Location: `playbook/swagger.json` paths["/workspaces/{workspaceId}/playbooks/{playbookId}/updateDefinition"].post
 - https://github.com/microsoft/fabric-rest-api-specs/blob/f9be01fed991e2cb7d96f003dbd0ca09efaf870a/playbook/swagger.json
+
+## Service behaviour
+
+On 2026-12-24 (UTC), in a development tenant, updates whose part was named `definition.json` succeeded, and one named `PlaybookV1.json`, as in the spec copy, was refused with 400 `CorruptedPayload`.

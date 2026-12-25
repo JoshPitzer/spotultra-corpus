@@ -18,7 +18,7 @@ POST `/v1/workspaces/{workspaceId}/azureDatabricksStorages/{azureDatabricksStora
 
 ## What it does
 
-This operation retrieves the full public definition of one specific, already-identified AzureDatabricksStorage item — its underlying content, expressed as a set of definition parts — rather than just its top-level properties like display name or description. AzureDatabricksStorage is a OneLake-backed storage item for Azure Databricks, and the item type is currently in Preview. The sensitivity label of the item is not included in the definition returned. An optional `format` parameter selects the definition format (currently `AzureDatabricksStorageV1`). Because retrieving the definition can take time, this operation supports long-running operations.
+This operation retrieves the full public definition of one specific, already-identified AzureDatabricksStorage item — its underlying content, expressed as a set of definition parts — rather than just its top-level properties like display name or description. AzureDatabricksStorage is a OneLake-backed storage item for Azure Databricks, and the item type is currently in Preview. The sensitivity label of the item is not included in the definition returned. Leave the optional `format` parameter out: Fabric refuses `AzureDatabricksStorageV1`, the only value its specification lists. Because retrieving the definition can take time, this operation supports long-running operations.
 
 ## What it returns or changes
 

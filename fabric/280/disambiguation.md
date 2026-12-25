@@ -53,5 +53,5 @@ Choose this operation when: a specific eventhouse, already identified by ID, nee
 
 This operation removes the eventhouse entirely; it does not replace its definition.
 
-Choose Fabric 284 when: an existing eventhouse's full definition payload needs to be replaced, and the item itself should remain.
+Choose Fabric 284 when: an existing eventhouse's definition needs to be sent, for example with a `.platform` file. It changes no database.
 Choose this operation when: a specific eventhouse, already identified by ID, needs to be permanently or soft removed.

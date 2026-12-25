@@ -51,7 +51,7 @@ Choose this operation when: only the database's basic properties, such as displa
 
 ### Fabric 402 — Items_UpdateKQLDatabaseDefinition
 
-Sibling 402 overwrites the full definition payload of a KQL database (POST updateDefinition) rather than reading its properties.
+Sibling 402 updates the definition of a KQL database (POST updateDefinition) rather than reading its properties.
 
-Choose Fabric 402 when: the database's schema or content needs to be replaced.
+Choose Fabric 402 when: the database's schema or content needs to be updated.
 Choose this operation when: the goal is only to read the database's current properties, not modify anything.

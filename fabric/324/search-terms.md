@@ -6,7 +6,7 @@ capability: graph/graph-model/execute-query
 method: POST
 path: /v1/workspaces/{workspaceId}/graphModels/{graphModelId}/executeQuery?beta=true
 host: api.fabric.microsoft.com
-is_write: true
+is_write: false
 document: search-terms
 ---
 

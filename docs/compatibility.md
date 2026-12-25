@@ -6,10 +6,10 @@ Every statement about the MCP comes from reading its source; MCP files are cited
 
 ## How a change reaches users
 
-- **What is installed.** The MCP's `setup` installs the corpus into `spotultra-data/_operations` by a git sparse checkout of `index.json`, `cli/exchange/operations.yaml`, `cli/exchange/deployment.json`, `cli/exchange/responses.json`, `cli/exchange/schedules.json`, `cli/model/queries.json`, `servers/microsoft/service-errors.json`, `planning/value-source-rules.json`, `enum/` and the plane folders named by the keys of `index.json` `ids` (`packages/servers/api-operations/src/composition/inspect.ts`, `corpusContent`). `tools/`, `docs/`, `README.md`, `CHANGELOG.md`, `AGENTS.md` and any other root file never reach users. A new top-level file or folder is not installed until the MCP adds it to that list.
+- **What is installed.** The MCP's `setup` installs the corpus into `spotultra-data/_operations` by a git sparse checkout of `index.json`, `cli/exchange/operations.yaml`, `cli/exchange/deployment.json`, `cli/exchange/responses.json`, `cli/exchange/schedules.json`, `cli/model/queries.json`, `servers/microsoft/service-errors.json`, `planning/value-source-rules.json`, `enum/`, `items/` and the plane folders named by the keys of `index.json` `ids` (`packages/servers/api-operations/src/composition/inspect.ts`, `corpusContent`). `tools/`, `docs/`, `README.md`, `CHANGELOG.md`, `AGENTS.md` and any other root file never reach users. A new top-level file or folder is not installed until the MCP adds it to that list.
 - **Which commit.** Installs follow the tip of the default branch, `main`, unless the user chose another ref with `--corpus-ref`. There are no release tags.
 - **When.** Nothing changes on a user's machine until they act. `corpus check` fetches and previews the available commit: operations added, removed, changed and newly retired. `status` reports whether an update is available and whether a check is due (weekly). `corpus update` (or `setup --update-corpus`) applies it, only when the user agrees, and refuses if the installed copy has local changes or commits. The MCP client must then be restarted, because the server reads the corpus once when it starts (`packages/servers/api-operations/src/runtime.ts` and `src/composition/corpus.ts` there; install and update: `packages/spotultra-mcp/src/data/corpus.ts`).
-- **What the preview counts.** An operation counts as changed when any file in its `{plane}/{id}/` folder changed, unless it is newly retired, which is counted on its own. Changes to `index.json`, `cli/exchange/operations.yaml`, `cli/exchange/deployment.json`, `cli/exchange/responses.json`, `cli/exchange/schedules.json`, `cli/model/queries.json`, `servers/microsoft/service-errors.json`, `planning/value-source-rules.json` or `enum/` are not counted as operation changes, although they can change operations' behaviour.
+- **What the preview counts.** An operation counts as changed when any file in its `{plane}/{id}/` folder changed, unless it is newly retired, which is counted on its own. Changes to `index.json`, `cli/exchange/operations.yaml`, `cli/exchange/deployment.json`, `cli/exchange/responses.json`, `cli/exchange/schedules.json`, `cli/model/queries.json`, `servers/microsoft/service-errors.json`, `planning/value-source-rules.json`, `enum/` or `items/` are not counted as operation changes, although they can change operations' behaviour.
 - **Checks before an update replaces anything.** The commit is checked out and validated with the reader the server uses (`inspectCorpus`): the catalog must build, the value-source rules file must load, and the in-kind reads declared on operation lists must pass relationship validation. If validation fails, the corpus returns to the previous commit. A first install applies the same checks.
 
 ## What the MCP reads, by file
@@ -27,11 +27,13 @@ Every statement about the MCP comes from reading its source; MCP files are cited
 | [`execution-identity.json`](formats/execution-identity.md) | MCP checks the identity against the catalog and reads [delegated scopes](formats/operation-permissions.md) for each live operation. Every live operation must supply a valid declaration, including operations with no documented scopes. | `src/catalog/permissions.ts`, `src/execution/scopes.ts` |
 | `enum/{n}/enum.json` | `id`, `type`, `closed`, `values`. | `src/execution/resolve.ts`, `api-operations:src/composition/planning.ts` |
 | `enum/{n}/mapping.json`, `enum/index-enum.md` | Nothing. | none |
+| [`items/definition/{n}/definition.json` and the files under its `parts/`](formats/items.md) | Whole files, against closed shapes, when an operation linked to the item is planned. If one is missing or unusable, the plan says that the definition is unavailable and why, and the operation can still be planned. | `src/sources/definitions.ts`, `config/sources/shape.json` |
+| `items/index.json`, `items/definition/{n}/evidence.md` | Nothing. | none |
 | `what-it-does.md` | Front matter `capability` and `path`; first paragraph under `## What it does`. | `src/catalog/entry.ts`, `config/catalog/markdown.json` |
 | `search-terms.md` | Numbered lines. | `src/catalog/entry.ts` |
 | `when-to-use.md`, `use-cases.md`, `evidence.md`, `disambiguation.md` | Nothing; their paths are listed in `operation_describe`. | `config/shared/corpus.json` |
 
-Paths in the last column are under `packages/server-core/` in the MCP repository; a path marked `api-operations:` is under `packages/servers/api-operations/`. The MCP also relies on two values it keeps in its own configuration rather than reading from the corpus: the plane spellings and allowed hosts per plane directory (`config/execution/settings.json`, `providers`), and the size limits (contract and value-source files 1 MiB, value directory 64 KiB, `enum.json` 16 KiB).
+Paths in the last column are under `packages/server-core/` in the MCP repository; a path marked `api-operations:` is under `packages/servers/api-operations/`. The MCP also relies on two values it keeps in its own configuration rather than reading from the corpus: the plane spellings and allowed hosts per plane directory (`config/execution/settings.json`, `providers`), and the size limits (contract and value-source files 1 MiB, value directory 64 KiB, `enum.json` 16 KiB, each file of an item definition 64 KiB).
 
 ## Retired operations
 
@@ -94,7 +96,7 @@ The catalog still lists these operations; describing, composing, sending or call
 
 ### The update is accepted and nothing changes
 
-- The `authority` evidence in `execution-identity.json`, `enum/{n}/mapping.json`, `enum/index-enum.md`, and the `when-to-use`, `use-cases`, `evidence` and `disambiguation` cards.
+- The `authority` evidence in `execution-identity.json`, `enum/{n}/mapping.json`, `enum/index-enum.md`, `items/index.json`, an item definition's `evidence.md`, and the `when-to-use`, `use-cases`, `evidence` and `disambiguation` cards.
 - Card front matter other than `capability` and `path`.
 - `index.json` `generated_at`, `count`, `path`, `last_updated` and `deprecated` (until the MCP reads `deprecated`).
 - Value-directory `document`; `enum.json` `document`, `name` and any extra key.

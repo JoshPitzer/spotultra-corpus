@@ -43,3 +43,11 @@ The spec copy was brought to `eventhouse/swagger.json` paths["/workspaces/{works
 Contract members and keys that changed (+ added, - removed):
 
 - `response.variants[201].members[+logicalId]`
+
+## Service behaviour
+
+On 2026-12-23 (UTC), in a development tenant, this operation was sent with `definition.format` `JSON`. It was refused with 400 `InvalidDefinitionFormat`. With `definition.format` left out, the create succeeded.
+
+A create without a definition also made one KQL database of the same name. Creates with an `EventhouseProperties.json` part made none.
+
+On 2026-12-23 (UTC), in the same tenant, a create with both `definition` and `creationPayload` was refused with 400 `RequestWithDefinitionAndCreationPayloadNotSupported`.

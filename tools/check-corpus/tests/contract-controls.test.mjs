@@ -61,7 +61,8 @@ describe("contract-controls check", () => {
 
   it("reports a member group with an unknown choice, too few or repeated members, members of different objects, or a member the contract always requires", () => {
     const group = (members, choose = "exactly_one", extra = (body) => body) => codesOf(check((body) => ({ ...extra(body), member_groups: [{ members, choose }] })));
-    assert.deepEqual(group(["settings", "options"], "at_most_one"), ["contract_member_group_invalid"]);
+    assert.deepEqual(group(["settings", "options"], "either"), ["contract_member_group_invalid"]);
+    assert.deepEqual(group(["settings", "options"], "at_most_one"), []);
     assert.deepEqual(group(["settings"]), ["contract_member_group_invalid"]);
     assert.deepEqual(group(["settings", "settings"]), ["contract_member_group_invalid"]);
     assert.deepEqual(group(["settings.mode", "options"]), ["contract_member_group_invalid"]);

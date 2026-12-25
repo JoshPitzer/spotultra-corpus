@@ -51,7 +51,7 @@ Choose this operation when: only the display name or description needs to change
 
 ### Fabric 594 — Items_UpdateSnowflakeDatabaseDefinition
 
-This id changes only the item's display name or description; sibling 594 overwrites the item's full definition payload (its underlying part files), leaving display name and description untouched.
+This id changes only the item's display name or description; sibling 594 sends a definition to the item, leaving display name and description untouched.
 
-Choose Fabric 594 when: the item's underlying definition content needs to be replaced.
+Choose Fabric 594 when: a definition needs to be sent to an existing item. In tests no update changed the item.
 Choose this operation when: only the display name or description needs to change, not the definition content.

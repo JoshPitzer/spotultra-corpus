@@ -30,4 +30,4 @@ The scope is one policy set item. The caller must have read and write permission
 
 ## Limitations
 
-The policy set item is in Preview. A 429 response carries a `Retry-After` header. No other limitations are stated.
+The policy set item is in Preview. A 429 response carries a `Retry-After` header. In one development tenant, on 2026-12-23, the update of a definition was refused with `OperationNotSupportedForItem`.

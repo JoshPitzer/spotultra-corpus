@@ -19,7 +19,7 @@ export function validateDerivationPolicy(config, layout) {
     if (!valid) throw new Error(diagnostic(template, "config_invalid", key));
   };
   const paths = layout?.paths;
-  requireSetting(paths && [paths.index, paths.authoring, paths.enumDirectory, paths.enumRegister, paths.enumFiles?.definition,
+  requireSetting(paths && [paths.index, paths.authoring, paths.enumDirectory, paths.enumRegister, paths.enumFiles?.definition, paths.itemDirectory, paths.itemIndex,
     paths.contract, paths.valueSource, config?.corpus_inputs?.rulings].every(relativeFile), "corpus_layout.paths");
   requireSetting(![paths.contract, paths.valueDirectory, paths.identity, ...paths.cards.map((name) => `${name}.md`)].includes(paths.valueSource), "corpus_layout.paths.valueSource");
   requireSetting(text(layout.annotations?.id) && text(layout.annotations.plane) && layout.annotations.id !== layout.annotations.plane, "corpus_layout.annotations");
@@ -44,6 +44,9 @@ export function validateDerivationPolicy(config, layout) {
   requireSetting(Array.isArray(forms.named) && forms.named.every((form) =>
     text(form?.name) && text(form.text_pattern) && (form.leaf_pattern === undefined || text(form.leaf_pattern))
   ), "forms.named");
+  requireSetting(forms.samples !== null && typeof forms.samples === "object" && Object.values(forms.samples).every(text), "forms.samples");
+  requireSetting(config.value_formats !== null && typeof config.value_formats === "object" && Object.values(config.value_formats).every(text), "value_formats");
+  requireSetting(forms.contract_formats !== null && typeof forms.contract_formats === "object" && Object.values(forms.contract_formats).every((form) => text(form?.named) && text(form.evidence)), "forms.contract_formats");
   requireSetting(text(forms.binary_root?.named) && text(forms.binary_root.evidence), "forms.binary_root");
   requireSetting(text(forms.time_zone?.member) && names(forms.time_zone.qualifies) &&
     text(forms.time_zone.excluded_evidence_pattern), "forms.time_zone");
@@ -62,6 +65,7 @@ export function validateDerivationPolicy(config, layout) {
   requireSetting(count(config.failure_samples?.report), "failure_samples.report");
   requireSetting(count(config.failure_samples?.detail), "failure_samples.detail");
   requireSetting(names(config.pagination?.next_token_members), "pagination.next_token_members");
+  requireSetting(text(config.content?.definition_input), "content.definition_input");
   const collections = config.collections;
   requireSetting(text(collections?.diagnostic?.pattern) && typeof collections.diagnostic.flags === "string" && /^[imsu]*$/.test(collections.diagnostic.flags), "collections.diagnostic");
   requireSetting(names(collections.envelope_members) && names(collections.envelope_prefixes), "collections.envelope");

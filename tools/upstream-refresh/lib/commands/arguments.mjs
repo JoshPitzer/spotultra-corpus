@@ -16,7 +16,11 @@ function unique(ids, option) {
 }
 
 export function selectedSources(config, ids = []) {
-  return ids.length ? unique(ids, optionLabel("source")).map((id) => sourceById(config, id)) : config.sources;
+  return ids.length ? unique(ids, optionLabel("source")).filter((id) => id !== config.pages.id).map((id) => sourceById(config, id)) : config.sources;
+}
+
+export function pagesSelected(config, ids = []) {
+  return !ids.length || ids.includes(config.pages.id);
 }
 
 export function refOverrides(config, values = []) {

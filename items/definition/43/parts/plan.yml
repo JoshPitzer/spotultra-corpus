@@ -1,0 +1,128 @@
+{
+  "document": "item-definition-part",
+  "id": 43,
+  "on_update": "Replaces the whole plan.",
+  "members": [
+    {
+      "name": "$schema",
+      "type": "string",
+      "required": true,
+      "values": [
+        "https://developer.microsoft.com/json-schemas/fabric/item/deploymentPlan/definition/plan/1.0.0/schema.json"
+      ]
+    },
+    {
+      "name": "version",
+      "type": "string",
+      "required": true,
+      "note": "1.0.0"
+    },
+    {
+      "name": "groups",
+      "type": "array",
+      "items": "object",
+      "required": true,
+      "note": "dependsOn sets the order, not position. No cycles.",
+      "members": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "note": "1 to 60 characters. Unique in the plan, ignoring case."
+        },
+        {
+          "name": "logicalId",
+          "type": "string",
+          "required": true,
+          "note": "Of the item to deploy: from the .platform file sent with it, or as reading the item returns it. Not its id, nor the zeros in its getDefinition. If null, set a new GUID first: PATCH /v1/workspaces/{workspaceId}/items/{itemId}/logicalId. An item can be in one group only."
+        },
+        {
+          "name": "dependsOn",
+          "type": "array",
+          "items": "object",
+          "members": [
+            {
+              "name": "groupName",
+              "type": "string",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "preActions",
+          "type": "array",
+          "items": "object",
+          "note": "At most 20. Cannot run the item of this group.",
+          "members": [
+            {
+              "name": "name",
+              "type": "string",
+              "required": true,
+              "note": "1 to 60 characters. Unique across the group's preActions and postActions, ignoring case."
+            },
+            {
+              "name": "dependsOn",
+              "type": "array",
+              "items": "object",
+              "members": [
+                {
+                  "name": "actionName",
+                  "type": "string",
+                  "required": true,
+                  "note": "Another action in the same list."
+                }
+              ]
+            },
+            {
+              "name": "job",
+              "type": "object",
+              "required": true,
+              "members": [
+                {
+                  "name": "type",
+                  "type": "string",
+                  "required": true,
+                  "values": [
+                    "Execute"
+                  ]
+                },
+                {
+                  "name": "logicalId",
+                  "type": "string",
+                  "required": true,
+                  "note": "Of a notebook, data pipeline, Dataflow Gen2, copy job or user data function, in the workspace or deployed in the same operation. Not the item of a group that depends on this one."
+                },
+                {
+                  "name": "parameters",
+                  "type": "array",
+                  "items": "object",
+                  "note": "At most 20. A user data function takes FunctionName and its own parameters; its own definition must have isPublicEndpointEnabled true for that function. A data pipeline ignores them and runs with its defaults.",
+                  "members": [
+                    {
+                      "name": "name",
+                      "type": "string",
+                      "required": true,
+                      "note": "Letters, digits, _ and -, starting with a letter or _. Unique in the action, ignoring case."
+                    },
+                    {
+                      "name": "value",
+                      "type": "string",
+                      "required": true,
+                      "note": "Or a number or boolean. $(/**/library/variable) gives a variable's value in the library's active value set."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "postActions",
+          "type": "array",
+          "items": "object",
+          "note": "At most 20, with the members of preActions."
+        }
+      ]
+    }
+  ]
+}

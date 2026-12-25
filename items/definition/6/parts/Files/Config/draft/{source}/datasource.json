@@ -1,0 +1,76 @@
+{
+  "document": "item-definition-part",
+  "id": 6,
+  "members": [
+    {
+      "name": "artifactId",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "workspaceId",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "displayName",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "type",
+      "type": "string",
+      "required": true,
+      "values": [
+        "lakehouse_tables",
+        "lakehouse",
+        "data_warehouse",
+        "kusto",
+        "semantic_model",
+        "graph",
+        "mirrored_database",
+        "mirrored_azure_databricks"
+      ],
+      "note": "Must fit the item: another is accepted, and the source not found. lakehouse_tables is a lakehouse without its files.",
+      "on_update": "Cannot change for an existing source."
+    },
+    {
+      "name": "userDescription",
+      "type": "string"
+    },
+    {
+      "name": "dataSourceInstructions",
+      "type": "string"
+    },
+    {
+      "name": "elements",
+      "type": "array",
+      "items": "object",
+      "required": true,
+      "note": "Levels, as display_name (type). Lakehouse, warehouse, mirrored database: Schemas (schema_grouping) > the schema (x.schema) > Tables (table_grouping) > the table (x.table); x is lakehouse_tables, warehouse_tables or mirrored_database. A warehouse view: Views (view_grouping) > warehouse_tables.view, under the schema. lakehouse files: Files (lakehouse_files) > the folder (lakehouse_files.directory). kusto: Tables (table_grouping) > kusto.table, Functions (function_grouping) > kusto.function, Materialized Views (materialized_view_grouping) > kusto.materialized_view. semantic_model: semantic_model.table. graph: graph.nodeType, graph.edgeType. A wrong level or name is accepted and not found. Columns and unused elements can be left out.",
+      "members": [
+        {
+          "name": "display_name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "is_selected",
+          "type": "boolean",
+          "note": "true on each element to use. In a graph, a type left out is selected: send it with false."
+        },
+        {
+          "name": "children",
+          "type": "array",
+          "items": "object",
+          "note": "The next level, in this form."
+        }
+      ]
+    }
+  ]
+}

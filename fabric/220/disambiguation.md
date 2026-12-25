@@ -16,7 +16,7 @@ document: disambiguation
 
 ### Fabric 226 — Items_UpdateDataflowDefinition
 
-This sibling replaces the Dataflow's definition rather than retrieving it: it overwrites the query metadata, mashup document, and other definition parts with a new set supplied in the request body, and it does not affect the dataflow's sensitivity label either.
+This sibling updates the Dataflow's definition rather than retrieving it, from the parts supplied in the request body, and it does not affect the dataflow's sensitivity label either.
 
 Choose Fabric 226 when: the goal is to override or replace a Dataflow's existing definition with new content.
 Choose this operation when: the goal is to read back the Dataflow's current definition without changing anything.

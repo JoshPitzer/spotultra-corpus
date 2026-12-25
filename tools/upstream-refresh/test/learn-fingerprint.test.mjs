@@ -34,7 +34,7 @@ test("Learn status reflects corpus Swagger changes, normalized contract headers,
     const corpus = readCorpus(root, config);
     assert.deepEqual(corpus[0].signature.parameters, ["metaheader:x-audit!", "metaheader:x-extra"]);
     const comparison = runComparison({ sources: config.sources, release: config.release, settings: config.comparison, corpus, upstreamBySource, previous, asOf: "2026-01-01" });
-    const output = buildResult({ planes: ["fabric"], states, digests: config.digests, previous, asOf: "2026-01-01", acceptedDrops: [], comparison, notes });
+    const output = buildResult({ planes: ["fabric"], states, digests: config.digests, previous, asOf: "2026-01-01", acceptedDrops: [], comparison, notes, pages: null });
     assert.deepEqual(output.operations[0].differences.filter((difference) => difference.aspect === "parameters"), []);
     return { baseline: buildBaseline(states, upstreamBySource, config.digests), classification: output.operations[0].class, matches: output.configuration.learn.matchesPrevious };
   }

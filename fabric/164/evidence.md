@@ -36,3 +36,7 @@ Request body (`UpdateAzureDatabricksStorageDefinitionRequest`): `definition` (re
 Response: 200 OK indicates the definition was updated, with no response body. 202 Accepted indicates the update is in progress, returning `Location`, `x-ms-operation-id`, and `Retry-After` headers for tracking.
 429 Too Many Requests responses include a `Retry-After` header.
 Common error codes: `OperationNotSupportedForItem` — operation not supported for the requested item; `CorruptedPayload` — the provided payload is corrupted.
+
+## Service behaviour
+
+On 2026-12-23 (UTC), in a development tenant, this operation was sent with `definition.format` `AzureDatabricksStorageV1`. It was refused with 400 `InvalidDefinitionFormat`. With `definition.format` left out, the update succeeded.

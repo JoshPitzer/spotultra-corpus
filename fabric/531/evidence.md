@@ -46,6 +46,8 @@ shared item update request rather than one item type, so the spec copy gives `on
 `minProperties: 1` too, and the contract's body root carries `min_properties: 1`: a request must
 send at least one of `displayName` and `description`.
 
+On 2026-12-25 (UTC), in a development tenant, a rename to a name with a space was refused with 400 `InvalidInput`; the message calls the name invalid for the item type. The spec copy states the rule only for the create (`fabric/528`): a letter first, then letters, numbers or underscores, fewer than 100 characters. The contract takes that rule here too. Only the space was tested.
+
 ## Upstream change
 
 The spec copy was brought to `ontology/swagger.json` paths["/workspaces/{workspaceId}/ontologies/{ontologyId}"].patch in https://github.com/microsoft/fabric-rest-api-specs.git at commit `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10 by tools/update-operations.

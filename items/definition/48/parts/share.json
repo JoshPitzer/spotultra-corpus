@@ -1,0 +1,126 @@
+{
+  "document": "item-definition-part",
+  "id": 48,
+  "on_update": "Replaces all assets, recipients and policies.",
+  "members": [
+    {
+      "name": "$schema",
+      "type": "string",
+      "required": true,
+      "values": [
+        "https://developer.microsoft.com/json-schemas/fabric/item/share/definition/share/1.0.0/schema.json"
+      ]
+    },
+    {
+      "name": "assets",
+      "type": "array",
+      "items": "object",
+      "required": true,
+      "note": "At least one: lakehouse, warehouse, mirrored item (not Azure Databricks catalog), Azure Databricks storage, eventhouse, KQL database, or ontology with each item it takes data from.",
+      "members": [
+        {
+          "name": "item",
+          "type": "object",
+          "required": true,
+          "members": [
+            {
+              "name": "referenceType",
+              "type": "string",
+              "values": [
+                "ById"
+              ]
+            },
+            {
+              "name": "workspaceId",
+              "type": "string",
+              "required": true,
+              "note": "The share's own workspace."
+            },
+            {
+              "name": "itemId",
+              "type": "string",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "shareAs",
+          "type": "string",
+          "values": [
+            "self",
+            "MirroredOneLake"
+          ],
+          "note": "self only for an ontology. Default: MirroredOneLake."
+        }
+      ]
+    },
+    {
+      "name": "recipients",
+      "type": "array",
+      "items": "object",
+      "required": true,
+      "note": "At least one.",
+      "members": [
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "values": [
+            "User",
+            "ServicePrincipal"
+          ]
+        },
+        {
+          "name": "userPrincipalName",
+          "type": "string",
+          "note": "For User: either this or email, not both."
+        },
+        {
+          "name": "email",
+          "type": "string"
+        },
+        {
+          "name": "principalId",
+          "type": "string",
+          "note": "Required for ServicePrincipal: its object ID."
+        },
+        {
+          "name": "tenantId",
+          "type": "string",
+          "note": "The recipient's home tenant. Required for ServicePrincipal."
+        }
+      ]
+    },
+    {
+      "name": "sharePolicies",
+      "type": "array",
+      "items": "object",
+      "required": true,
+      "note": "Exactly one.",
+      "on_update": "An expired share cannot be extended.",
+      "members": [
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "values": [
+            "ShareExpiration"
+          ]
+        },
+        {
+          "name": "properties",
+          "type": "object",
+          "required": true,
+          "members": [
+            {
+              "name": "expirationDateTime",
+              "type": "string",
+              "required": true,
+              "note": "A future UTC time ending in Z."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

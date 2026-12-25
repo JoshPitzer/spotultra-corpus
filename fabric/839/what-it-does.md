@@ -30,4 +30,4 @@ The scope is one policy set item. The caller must have read and write permission
 
 ## Limitations
 
-The policy set item is in Preview. For a policy set protected by an encrypted sensitivity label, the caller needs usage rights that allow removing the label. A 429 response carries a `Retry-After` header.
+The policy set item is in Preview. For a policy set protected by an encrypted sensitivity label, the caller needs usage rights that allow removing the label. A 429 response carries a `Retry-After` header. In one development tenant, on 2026-12-23, every read of a definition was refused with `OperationNotSupportedForItem`.

@@ -1,13 +1,13 @@
 import { checkNames, say } from "../diagnostics.mjs";
 import { compareFolder } from "../corpus/folder-contents.mjs";
-import { contentItems, enumFiles, operationFiles, registerFile } from "../corpus/layout.mjs";
+import { contentItems, enumFiles, itemFiles, operationFiles, registerFile } from "../corpus/layout.mjs";
 import { retiredOperations } from "../corpus/retired.mjs";
 import { diagnostic, failure } from "./failure.mjs";
 
 export const fileSetCheck = { name: checkNames.fileSet, run };
 
 function run(corpus) {
-  return [...contentFailures(corpus), ...planeFailures(corpus), ...enumFailures(corpus)];
+  return [...contentFailures(corpus), ...planeFailures(corpus), ...enumFailures(corpus), ...itemFailures(corpus)];
 }
 
 function contentFailures(corpus) {
@@ -80,4 +80,15 @@ function enumFailures(corpus) {
     folderFailures(compareFolder(tree, enumeration.folder, files), "enum_file_missing", "enum_entry_unexpected"),
   );
   return [...strays, ...missingRegister, ...contents];
+}
+
+function itemFailures(corpus) {
+  const { config: { items }, tree } = corpus;
+  const folders = corpus.itemDefinitions.map(({ folder }) => folder);
+  const expected = new Set([items.index, items.definitions, ...folders]);
+  return [
+    ...(tree.typeOf(items.index) === "file" ? [] : [failure("item_file_missing", items.index, say("file_missing"))]),
+    ...[items.directory, items.definitions].flatMap((directory) => tree.childrenOf(directory)).filter((entry) => !expected.has(entry.path)).map((entry) => diagnostic("item_entry_unexpected", entry.path)),
+    ...folders.flatMap((folder) => folderFailures(compareFolder(tree, folder, itemFiles(corpus, folder)), "item_file_missing", "item_entry_unexpected")),
+  ];
 }

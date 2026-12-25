@@ -33,3 +33,9 @@ Request body: the required `definition` member (`EventstreamDefinition`) carries
 `200 OK` is returned on success.
 `202 Accepted` means the update has been accepted and is still running; the response carries `Location`, `x-ms-operation-id` and `Retry-After` headers.
 Common error codes on other status codes: `OperationNotSupportedForItem` (the requested item does not support the operation) and `CorruptedPayload` (the supplied payload is corrupted).
+
+## Service behaviour
+
+On 2026-12-23 and 2026-12-24 (UTC), in a development tenant, updates without the properties file kept the stored retention and throughput, and an update with only the properties file kept the topology. An operator, a derived stream and a destination left out of `eventstream.json` were gone. Sources and destinations sent again without an ID got new ones; after that a DirectIngestion destination failed with `DataConnectionAlreadyExists` and its table stopped filling.
+
+On 2026-12-25 (UTC), in a development tenant, this operation was sent with `definition.format` `JSON`. It was refused with 400 `InvalidDefinitionFormat`. With `definition.format` left out, updates succeeded.

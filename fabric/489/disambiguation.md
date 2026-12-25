@@ -51,7 +51,7 @@ Choose this operation when: only the summary list of mounted data factories in t
 
 ### Fabric 495 — Items_UpdateMountedDataFactoryDefinition
 
-Sibling 495 overwrites the full definition payload of one specific mounted data factory (POST updateDefinition), rather than reading a set of items.
+Sibling 495 sends a definition to one specific mounted data factory (POST updateDefinition), rather than reading a set of items.
 
-Choose Fabric 495 when: the underlying data factory resource reference of one specific mounted data factory needs to be replaced.
+Choose Fabric 495 when: an existing mounted data factory's stored definition needs to be sent again. In tests it did not change the mounted factory.
 Choose this operation when: you're reading the workspace's mounted data factories, not overwriting one's definition.

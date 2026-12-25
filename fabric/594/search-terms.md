@@ -14,13 +14,13 @@ document: search-terms
 
 ## Search terms
 
-1. replace the definition of a Snowflake database item
-2. update the underlying configuration of a Snowflake Database item
+1. send a definition to a Snowflake database item
+2. Snowflake Database item definition update
 3. push a new definition to a Snowflake database item
-4. restore a Snowflake Database item's definition from backup
-5. overwrite a Snowflake database item's structure
+4. send a Snowflake Database item's saved definition
+5. Snowflake database item updateDefinition
 6. apply an edited definition to a Snowflake Database item
 7. sync a Snowflake database item's definition
-8. roll back a Snowflake Database item's configuration
+8. does a definition update change a Snowflake Database item
 9. deploy a new definition into a Snowflake database item
 10. change the part files of a Snowflake Database item

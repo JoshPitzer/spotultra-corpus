@@ -1,0 +1,45 @@
+{
+  "document": "item-definition",
+  "id": 29,
+  "note": "The files are TMDL: an object is a block, \"<keyword> <name>\", with its members one tab further in, as \"name: value\" lines or blocks. backingConfiguration has no name. A name with spaces goes in single quotes wherever it is used. A description is a line \"/// <text>\" directly above the block; a table relationship takes none.",
+  "on_update": "Replaces everything: what is left out is removed.",
+  "parts": [
+    {
+      "path": "database.tmdl",
+      "required": true,
+      "note": "database, without a name, with compatibilityLevel: 1000000."
+    },
+    {
+      "path": "expressions.tmdl",
+      "note": "One for each source of tables: expression <name> = let db = Sql.Database(\"<connectionString>\", \"<id>\") in db. For a warehouse, its properties.connectionString and its id. For a lakehouse, both from its properties.sqlEndpointProperties, not the lakehouse's id."
+    },
+    {
+      "path": "tables/{table}.tmdl",
+      "note": "table <name>, with a block \"column <name>\" (dataType, sourceColumn) for each column and a block \"partition <name> = entity\" that holds mode: directLake and a block \"source\" with entityName (the table's name in the source), schemaName (dbo in a lakehouse without schemas) and expressionSource (the expression's name)."
+    },
+    {
+      "path": "relationships.tmdl",
+      "note": "relationship <name>, for each join between two tables: fromColumn on the many side, toColumn on the one side, each as table.column."
+    },
+    {
+      "path": "entities/{entity}.tmdl",
+      "described": true
+    },
+    {
+      "path": "entityRelationships.tmdl",
+      "note": "entityRelationship <name>, for each link between two entities: fromEntity, toEntity and a block backingConfiguration with relationship: <the one in relationships.tmdl that joins their tables>. For many to many the block holds instead type: table, table: <the junction table, which can back no entity>, and fromRelationship and toRelationship: <the ones that join it to the tables of fromEntity and toEntity>."
+    },
+    {
+      "path": "namespaces/{namespace}.tmdl",
+      "note": "namespace <name>, for each used in an entity's name, <namespace>#<name>. default needs none."
+    },
+    {
+      "path": "rules/{rule}.tmdl",
+      "note": "rule <name>, with statement: <text>."
+    },
+    {
+      "path": "metrics/{metric}.tmdl",
+      "note": "metric <name>, with a block \"expression\" that holds dialect: Generic (no other) and expression: <text>."
+    }
+  ]
+}

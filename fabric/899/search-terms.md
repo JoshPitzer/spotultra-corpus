@@ -6,7 +6,7 @@ capability: playbooks/playbook/get-playbook-definition
 method: POST
 path: /v1/workspaces/{workspaceId}/playbooks/{playbookId}/getDefinition
 host: api.fabric.microsoft.com
-is_write: true
+is_write: false
 document: search-terms
 ---
 
@@ -20,7 +20,7 @@ document: search-terms
 4. read Playbook sections
 5. download Playbook definition
 6. back up Playbook to source control
-7. PlaybookV1.json definition part
+7. Playbook definition.json part
 8. Playbook PlaybookV1 format
 9. Items_GetPlaybookDefinition
 10. POST /v1/workspaces/{workspaceId}/playbooks/{playbookId}/getDefinition

@@ -19,39 +19,39 @@ document: disambiguation
 This sibling returns a list of items in a workspace with their summary properties, not the definition content of one item.
 
 Choose Fabric 271 when: the goal is to see which EventSchemaSets exist, not to change one's definition.
-Choose this operation when: the underlying definition content of a specific EventSchemaSet needs to be replaced.
+Choose this operation when: the underlying definition content of a specific EventSchemaSet needs to be updated.
 
 ### Fabric 272 — Items_CreateEventSchemaSet
 
-This sibling provisions a brand-new EventSchemaSet, optionally with an initial definition, rather than replacing the definition of an existing one.
+This sibling provisions a brand-new EventSchemaSet, optionally with an initial definition, rather than updating the definition of an existing one.
 
 Choose Fabric 272 when: the EventSchemaSet doesn't exist yet; its initial definition, if any, is supplied as part of creating it.
-Choose this operation when: the definition of an existing EventSchemaSet needs to be replaced.
+Choose this operation when: the definition of an existing EventSchemaSet needs to be updated.
 
 ### Fabric 273 — Items_DeleteEventSchemaSet
 
-This sibling removes an existing EventSchemaSet entirely rather than replacing its definition.
+This sibling removes an existing EventSchemaSet entirely rather than updating its definition.
 
 Choose Fabric 273 when: the specific EventSchemaSet should be removed entirely, not just have its definition changed.
-Choose this operation when: the definition of a specific EventSchemaSet needs to be replaced, and the item should remain.
+Choose this operation when: the definition of a specific EventSchemaSet needs to be updated, and the item should remain.
 
 ### Fabric 274 — Items_GetEventSchemaSet
 
-This sibling returns an EventSchemaSet's summary properties, such as display name and description, rather than replacing its definition content.
+This sibling returns an EventSchemaSet's summary properties, such as display name and description, rather than updating its definition content.
 
 Choose Fabric 274 when: only the item's current properties need to be read, with nothing changed.
-Choose this operation when: the underlying definition content of a specific EventSchemaSet needs to be replaced.
+Choose this operation when: the underlying definition content of a specific EventSchemaSet needs to be updated.
 
 ### Fabric 275 — Items_UpdateEventSchemaSet
 
 This sibling changes an EventSchemaSet's display name or description, not its underlying definition content.
 
 Choose Fabric 275 when: only the item's display name or description needs to change, not its definition content.
-Choose this operation when: the underlying definition content of a specific EventSchemaSet needs to be replaced.
+Choose this operation when: the underlying definition content of a specific EventSchemaSet needs to be updated.
 
 ### Fabric 276 — Items_GetEventSchemaSetDefinition
 
-This sibling retrieves (reads) the definition payload of an EventSchemaSet rather than replacing (writing) it.
+This sibling retrieves (reads) the definition payload of an EventSchemaSet rather than changing (writing) it.
 
-Choose Fabric 276 when: the underlying definition content of a specific EventSchemaSet needs to be read, not replaced.
-Choose this operation when: the underlying definition content of a specific EventSchemaSet needs to be replaced.
+Choose Fabric 276 when: the underlying definition content of a specific EventSchemaSet needs to be read, not updated.
+Choose this operation when: the underlying definition content of a specific EventSchemaSet needs to be updated.

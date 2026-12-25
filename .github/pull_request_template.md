@@ -22,5 +22,5 @@ See [CONTRIBUTING.md](https://github.com/JoshPitzer/spotultra-corpus/blob/main/C
 - [ ] [CHANGELOG.md](https://github.com/JoshPitzer/spotultra-corpus/blob/main/CHANGELOG.md) records the net corpus changes and the number of operations, inputs or files affected (changes meant for `main`).
 - [ ] [NOTICE](https://github.com/JoshPitzer/spotultra-corpus/blob/main/NOTICE) is updated for any new upstream or pinned commit.
 - [ ] No tenant details, credentials, raw live-test output, local notes, or GUIDs outside the allowlist.
-- [ ] `enum/` and the plane folders contain only files that ship with the corpus.
+- [ ] `enum/`, `items/` and the plane folders contain only files that ship with the corpus.
 - [ ] For changes under `cli/`: the CLI's `release-corpus.json` pin needs moving before its next release.
