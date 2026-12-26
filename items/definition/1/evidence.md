@@ -4,6 +4,7 @@
 
 - [Spark job definition](https://learn.microsoft.com/en-us/rest/api/fabric/articles/item-management/definitions/spark-job-definition): the formats, their parts, the settings and what an update does.
 - [spark-item-migration.md](https://github.com/microsoft/skills-for-fabric/blob/main/skills/synapse-migration/resources/spark-item-migration.md) in Microsoft's skills-for-fabric: the values of `language`.
+- [Spark connector for Fabric Data Warehouse](https://learn.microsoft.com/fabric/data-engineering/spark-data-warehouse-connector): that the connector looks for a warehouse in the workspace of the attached lakehouse, and the option that names another workspace.
 
 ## Service behaviour
 
@@ -23,6 +24,7 @@ Keep these as they are when the source is read again. Change one only on a new t
 | `retryPolicy` is an object | The source describes it both as an object and as text holding JSON. Fabric refused the text |
 | `policyType` is not in the entry | The source marks it as required. Fabric accepted a policy without it and stored `SimpleRetry`, and refused another value |
 | `policyProperties` is required | Fabric accepted a policy without it and stored no retry count, so the policy does nothing |
+| `Constants.WorkspaceId` is set when the warehouse is not in the default lakehouse's workspace | The source says where the connector looks, for a notebook. A job whose default lakehouse was in another workspace failed on its first write with `SparkFabricTdsErrorFabricSparkTDSInternalError`, which does not name the cause. The same script with only the workspace ID added wrote every table |
 
 ### Confirmed as the source states it
 
@@ -48,3 +50,4 @@ Keep these as they are when the source is read again. Change one only on a new t
 
 - `.platform` is left out. The source says `SparkJobDefinitionV1` takes exactly one part, and its example has two. No create or update needed it.
 - The format an operation uses when none is given is in its own value source (`if_omitted`), not here.
+- The script is the client's and is not described. The note on `synapsesql` is the exception, because the error for a warehouse in another workspace does not name the cause.

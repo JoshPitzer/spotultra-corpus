@@ -9,6 +9,7 @@
 - [T-SQL support in notebooks](https://learn.microsoft.com/en-us/fabric/data-engineering/author-tsql-notebook): that the warehouse is one in the notebook's workspace, and that the primary one runs the code.
 - Notebooks in Microsoft's public repositories, for the names of the kernel and warehouse members: [openrowset.ipynb](https://github.com/microsoft/fabric-samples/blob/main/features-samples/data-warehouse/openrowset.ipynb) (T-SQL on a SQL analytics endpoint), [warehouse_training_lab](https://github.com/microsoft/fabric-warehouse-training-lab/blob/main/warehouse_training_lab.Notebook/notebook-content.sql) (T-SQL on a warehouse) and [RunLoadTest.ipynb](https://github.com/microsoft/fabric-toolbox/blob/main/tools/FabricLoadTestTool/RunLoadTest.ipynb) (a Python version).
 - A [notebook in a public repository](https://github.com/ksridharbi/InspiDEV/blob/main/Notebook%202.Notebook/notebook-content.sql) that is not Microsoft's, for the value `MountedWarehouse`.
+- [Spark connector for Fabric Data Warehouse](https://learn.microsoft.com/fabric/data-engineering/spark-data-warehouse-connector): that the connector looks for a warehouse in the workspace of the attached lakehouse, and the option that names another workspace.
 - The `parameters` tag and the members of `environment` are in none of these. They rest on the tests below.
 
 ## Service behaviour
@@ -59,6 +60,10 @@ Keep these as they are when the source is read again. Change one only on a new t
 | `formats` is `ipynb` | With the format left out, an `.ipynb` part was refused with `PyToIPynbFailure`, because the default is the Git source format. An invented format was refused with `InvalidDefinitionFormat` |
 | An update replaces everything | A notebook with two cells and a default lakehouse, updated with one cell and no lakehouse, kept only that cell |
 
+### Not tested
+
+- A `synapsesql` read or write without `Constants.WorkspaceId` in a notebook whose default lakehouse is in another workspace than the warehouse. The source states it for a notebook, and a Spark job failed so ([item definition 1](../1/evidence.md)).
+
 ## Decisions
 
 - The Git source parts are left out. `ipynb` covers every language the article lists, plain Python, T-SQL, the lakehouse, the warehouse and the environment. The Git source format needs marker lines, and a file with only some of them loses its code without an error. A client that reads a notebook to change it should ask `fabric/513` for `ipynb`.
@@ -66,5 +71,5 @@ Keep these as they are when the source is read again. Change one only on a new t
 - `.platform` is left out. The article says it is not mandatory, and no create or update needed it.
 - `Datawarehouse`, the `type` of a warehouse, is left out: a warehouse needs no `known_warehouses`.
 - That Python 3.10 runs when no version is given is left out: a client that needs a version names it.
-- The code in `source` is the client's and is not described.
+- The code in `source` is the client's and is not described. The note on `synapsesql` is the exception, because the error for a warehouse in another workspace does not name the cause.
 - The format an operation uses when none is given is in its own value source (`if_omitted`), not here.
