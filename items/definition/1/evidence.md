@@ -5,10 +5,11 @@
 - [Spark job definition](https://learn.microsoft.com/en-us/rest/api/fabric/articles/item-management/definitions/spark-job-definition): the formats, their parts, the settings and what an update does.
 - [spark-item-migration.md](https://github.com/microsoft/skills-for-fabric/blob/main/skills/synapse-migration/resources/spark-item-migration.md) in Microsoft's skills-for-fabric: the values of `language`.
 - [Spark connector for Fabric Data Warehouse](https://learn.microsoft.com/fabric/data-engineering/spark-data-warehouse-connector): that the connector looks for a warehouse in the workspace of the attached lakehouse, and the option that names another workspace.
+- [Private Link support for the Spark connector](https://learn.microsoft.com/fabric/data-engineering/spark-data-warehouse-connector-private-link): the two values of `writeStrategy`, and that the connector picks the multi-threaded one by itself under Private Link.
 
 ## Service behaviour
 
-Tested on 2026-12-23 (UTC) in a development tenant, with creates, updates and runs of Spark job definitions that differed in one setting or part. Each result is what Fabric answered or stored, or how the run ended.
+Tested with creates, updates and runs of Spark job definitions that differed in one setting or part. Each result is what Fabric answered or stored, or how the run ended.
 
 ### Where the service differs from Microsoft's pages, or says more
 
@@ -24,6 +25,7 @@ Keep these as they are when the source is read again. Change one only on a new t
 | `retryPolicy` is an object | The source describes it both as an object and as text holding JSON. Fabric refused the text |
 | `policyType` is not in the entry | The source marks it as required. Fabric accepted a policy without it and stored `SimpleRetry`, and refused another value |
 | `policyProperties` is required | Fabric accepted a policy without it and stored no retry count, so the policy does nothing |
+| `writeStrategy` is left out of `synapsesql` writes | The source recommends both values and mentions no rounding. With either, decimals in columns that contain nulls were rounded to whole numbers and the write reported success. Decimal columns without nulls were exact, and so was every value without `writeStrategy`. Compared in a notebook |
 | `Constants.WorkspaceId` is set when the warehouse is not in the default lakehouse's workspace | The source says where the connector looks, for a notebook. A job whose default lakehouse was in another workspace failed on its first write with `SparkFabricTdsErrorFabricSparkTDSInternalError`, which does not name the cause. The same script with only the workspace ID added wrote every table |
 
 ### Confirmed as the source states it
@@ -45,9 +47,10 @@ Keep these as they are when the source is read again. Change one only on a new t
 
 - A run with a `retryCount` of -1.
 - The limits of `intervalBetweenRetriesInSeconds`. The source gives 0 to 86400; the entry leaves them out.
+- A `synapsesql` write under Private Link, where the connector picks the multi-threaded value by itself. It needs a tenant or workspace with Private Link.
 
 ## Decisions
 
 - `.platform` is left out. The source says `SparkJobDefinitionV1` takes exactly one part, and its example has two. No create or update needed it.
 - The format an operation uses when none is given is in its own value source (`if_omitted`), not here.
-- The script is the client's and is not described. The note on `synapsesql` is the exception, because the error for a warehouse in another workspace does not name the cause.
+- The script is the client's and is not described. The note on `synapsesql` is the exception: the loss of decimals gives no error, and the error for a warehouse in another workspace does not name the cause.

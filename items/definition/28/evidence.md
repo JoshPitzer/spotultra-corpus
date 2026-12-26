@@ -10,6 +10,7 @@
 - Notebooks in Microsoft's public repositories, for the names of the kernel and warehouse members: [openrowset.ipynb](https://github.com/microsoft/fabric-samples/blob/main/features-samples/data-warehouse/openrowset.ipynb) (T-SQL on a SQL analytics endpoint), [warehouse_training_lab](https://github.com/microsoft/fabric-warehouse-training-lab/blob/main/warehouse_training_lab.Notebook/notebook-content.sql) (T-SQL on a warehouse) and [RunLoadTest.ipynb](https://github.com/microsoft/fabric-toolbox/blob/main/tools/FabricLoadTestTool/RunLoadTest.ipynb) (a Python version).
 - A [notebook in a public repository](https://github.com/ksridharbi/InspiDEV/blob/main/Notebook%202.Notebook/notebook-content.sql) that is not Microsoft's, for the value `MountedWarehouse`.
 - [Spark connector for Fabric Data Warehouse](https://learn.microsoft.com/fabric/data-engineering/spark-data-warehouse-connector): that the connector looks for a warehouse in the workspace of the attached lakehouse, and the option that names another workspace.
+- [Private Link support for the Spark connector](https://learn.microsoft.com/fabric/data-engineering/spark-data-warehouse-connector-private-link): the two values of `writeStrategy`, and that the connector picks the multi-threaded one by itself under Private Link.
 - The `parameters` tag and the members of `environment` are in none of these. They rest on the tests below.
 
 ## Service behaviour
@@ -52,6 +53,7 @@ Keep these as they are when the source is read again. Change one only on a new t
 | Git source with only the first marker line | Accepted, and the notebook held no cells: the code was lost without an error |
 | Git source with the first line and a cell marker | Ran |
 | The spelling of the Git source format | `fabricGitSource` and `FabricGitSource` were both accepted |
+| `writeStrategy` is left out of `synapsesql` writes | The source recommends both values and mentions no rounding. With either, decimals in columns that contain nulls were rounded to whole numbers and the write reported success. Decimal columns without nulls were exact, and so was every value without `writeStrategy` |
 
 ### Confirmed as the source states it
 
@@ -63,6 +65,7 @@ Keep these as they are when the source is read again. Change one only on a new t
 ### Not tested
 
 - A `synapsesql` read or write without `Constants.WorkspaceId` in a notebook whose default lakehouse is in another workspace than the warehouse. The source states it for a notebook, and a Spark job failed so ([item definition 1](../1/evidence.md)).
+- A `synapsesql` write under Private Link, where the connector picks the multi-threaded value by itself. It needs a tenant or workspace with Private Link.
 
 ## Decisions
 
@@ -71,5 +74,5 @@ Keep these as they are when the source is read again. Change one only on a new t
 - `.platform` is left out. The article says it is not mandatory, and no create or update needed it.
 - `Datawarehouse`, the `type` of a warehouse, is left out: a warehouse needs no `known_warehouses`.
 - That Python 3.10 runs when no version is given is left out: a client that needs a version names it.
-- The code in `source` is the client's and is not described. The note on `synapsesql` is the exception, because the error for a warehouse in another workspace does not name the cause.
+- The code in `source` is the client's and is not described. The note on `synapsesql` is the exception: the loss of decimals gives no error, and the error for a warehouse in another workspace does not name the cause.
 - The format an operation uses when none is given is in its own value source (`if_omitted`), not here.

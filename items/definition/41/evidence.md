@@ -9,7 +9,7 @@
 
 ## Service behaviour
 
-Tested on 2026-12-24 (UTC) in a development tenant, with creates and updates of paginated reports that differed in the RDL, the file name or the parts, all sent without `definition.format`. Stored definitions were read back, and reports were rendered with the Power BI export (`power-bi/207`). A refused RDL got `UnknownError` on create and, except where another code is given, `PaginatedReportAuthoringError` on update. Neither names the cause, so the cause is the one change made.
+Tested with creates and updates of paginated reports that differed in the RDL, the file name or the parts, all sent without `definition.format`. Stored definitions were read back, and reports were rendered with the Power BI export (`power-bi/207`). A refused RDL got `UnknownError` on create and, except where another code is given, `PaginatedReportAuthoringError` on update. Neither names the cause, so the cause is the one change made.
 
 ### Where the service differs from Microsoft's pages, or says more
 
@@ -22,6 +22,7 @@ Keep these as they are when the source is read again. Change one only on a new t
 | A shared data source or dataset is refused | The source says only that they are not supported. An RDL with a shared data source reference, and one with a shared dataset reference, were refused on create and on update |
 | `DataProvider` is `SQLAZURE` for a Fabric warehouse or SQL analytics endpoint | Not in the source. With `SQLAZURE` and the SQL address of a warehouse or of a lakehouse's SQL analytics endpoint, create and update succeeded. The same RDL with `SQL` was refused for both, on create and on update. For the warehouse, a made-up provider was refused on create and on update, and `SQLAZUREDW` on update. On an update, `SQL` with the server `localhost` and another database was accepted, so `SQL` is not refused everywhere |
 | No data until someone signs in | The source says this of Azure SQL Database. The create succeeds without a warning. The report on the warehouse then failed to render, because its data source could not be contacted and its credentials had to be managed, and an export that carried the caller's own SQL token failed the same way. After the sign-in was set in the report's settings in the portal, the report showed the warehouse's rows there and in an export. The report on the SQL analytics endpoint failed with the same message before a sign-in |
+| `TextAlign` is in a `Paragraph`'s `Style` | Not in the source. An RDL with `TextAlign` directly in the `Paragraph` was refused, on create and on update. The same RDL with it in the `Style` was accepted |
 
 ### Confirmed as the source states it
 
@@ -46,7 +47,7 @@ Keep these as they are when the source is read again. Change one only on a new t
 ## Decisions
 
 - `.platform` is left out. The source marks it as optional, and no create or update needed it.
-- The RDL file is listed and not described: the client designs the report. The note holds the two rules on data sources whose breach is refused with an error that does not name them, and the sign-in, without which a client would report a report as finished that shows no data.
+- The RDL file is listed and not described: the client designs the report. The note holds the rules whose breach is refused with an error that does not name them (two on data sources, and the place of `TextAlign`), and the sign-in, without which a client would report a report as finished that shows no data.
 - No RDL schema version is stated, since the common ones are accepted.
 - That `definition.format` is left out is stated by the operations (`service_refusals` and `what-it-does.md`), not here. No request with a format was sent in these tests: the `evidence.md` cards of `fabric/677` and `fabric/679` record that Fabric refused `PaginatedReportDefinition` with `InvalidDefinitionFormat`.
 - That an update replaces the RDL is stated by `fabric/679`, and changes nothing a client sends.
