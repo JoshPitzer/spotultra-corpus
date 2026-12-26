@@ -9,6 +9,26 @@ Each entry is headed by its date (`## YYYY-MM-DD`), opens with one or two senten
 
 Changes outside the corpus content (tools, docs, repository files) are mentioned in the opening sentences only when they matter to someone reading the corpus.
 
+## 2026-12-26
+
+Added item definitions: what to send as the definition of each of 49 Fabric item types. Live tests of these also corrected operation contracts. The update changes files of 250 operations (236 Fabric, 13 Power BI, 1 OneLake), among them 144 contracts and 171 value-source files. The corpus still holds 1,298 operations, 1,269 of them live. The MCP build that reads these changes ships with them: MCP 0.7.0 accepts this corpus, but 104 operations stop working there (see [compatibility](docs/compatibility.md#the-update-is-accepted-and-some-operations-stop-working)).
+
+- **Shape changes**
+  - `items/` is a new folder. `items/index.json` lists the item types, and `items/definition/{n}/` states the files a definition takes, what the structured ones hold and what an update keeps or removes, with the evidence ([format](docs/formats/items.md)).
+  - A value-source `content` entry can carry `definition_ref`, the number of the item definition its input takes, and `replaces` when the operation replaces the definition of an existing record. 98 operations carry `definition_ref`, 49 of them with `replaces`.
+  - A value-source entry of kind `fixed_values` can carry `alone`: the values with which a request gives no other member of the same object. `power-bi/109` and `power-bi/182` carry it.
+  - `member_groups` takes a second `choose` value, `at_most_one`. 12 operations carry `member_groups`, up from 2: 4 with `exactly_one` and 8 with `at_most_one`.
+  - A discriminator branch's `member_types` can describe an array and its elements (`fabric/297` and `fabric/301`).
+  - `dynamic_scalar` is also the type of `parameters[].value` in `fabric/370` and `fabric/515`.
+  - `form` has new named forms for times, durations, table paths and names ([value-source format](docs/value-source-format.md)).
+- **Value changes**
+  - `service_refusals` is recorded for 59 operations, up from 7, such as definition formats that Fabric's specification lists and the service refuses.
+  - 75 `POST` operations are marked as reads, up from 67.
+  - `path`, `payload` and `payloadType` are required on every part of an item's definition.
+  - Name rules, schedule times, run parameters and reply shapes are corrected where live tests or the source showed another form.
+  - The cards of definition updates say what an update keeps and what it removes.
+  - The `onelake` server page says to list a folder once and read all the files a job needs in one turn.
+
 ## 2026-12-22
 
 Added two operations on a new `kusto` plane, `kusto/1` (run a KQL query) and `kusto/2` (run a management command), and changed the Microsoft service error profile. The corpus now holds 1,298 operations, 1,269 of them live. The MCP build that reads these changes ships with them: MCP 0.6.0 refuses this corpus at install and update, because it approves the previous service error profile by digest.
