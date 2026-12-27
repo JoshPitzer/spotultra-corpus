@@ -4601,6 +4601,90 @@
         }
       ],
       "reason": "fabric/700 creates a staging datasource and returns its identifier as Id, not as the id that the datasource reads return, so the rule that matches a producer's identity by name does not find it."
+    },
+    {
+      "id": "H-MLV-SCHEDULE",
+      "collection": "api.fabric.microsoft.com|/v1/workspaces/{}/items/{}/jobs/{}/schedules",
+      "parameter": "scheduleId",
+      "handed_over_by": [
+        {
+          "operation": "fabric/417",
+          "returns": "response:id"
+        }
+      ],
+      "reason": "A materialized lake view refresh schedule is created by fabric/417 ('Create a new Refresh MaterializedLakeViews schedule for a lakehouse.'), whose 201 response returns the schedule's id. The delete (fabric/418) and the update (fabric/419) take the schedule at the same URL, under the same workspace and lakehouse. That collection has no list of its own, so ruling C-MLV-SCHEDULE reads it through the generic item schedules list."
+    },
+    {
+      "id": "H-ADMIN-DOMAIN",
+      "collection": "api.fabric.microsoft.com|/v1/domains",
+      "parameter": "domainId",
+      "handed_over_by": [
+        {
+          "operation": "fabric/63",
+          "returns": "response:id"
+        }
+      ],
+      "reason": "A domain is created by fabric/63 through the admin path, whose 201 response is the created domain with its id. The domains list (fabric/44) returns the tenant's domains as the caller can read them, each with its id: the admin path and this one name the same domain by the same id."
+    },
+    {
+      "id": "H-ADMIN-CONNECTION",
+      "collection": "api.fabric.microsoft.com|/v1/admin/connections",
+      "parameter": "connectionId",
+      "handed_over_by": [
+        {
+          "operation": "fabric/16",
+          "returns": "response:id"
+        }
+      ],
+      "reason": "A connection is created by fabric/16, whose 201 response is the connection with its id, 'The object ID of the connection.' The admin connections list (fabric/745) returns every connection of the tenant, whether or not the caller has a role on it, as the same Connection object with that id."
+    },
+    {
+      "id": "H-ADMIN-DATASET-SEMANTIC-MODEL",
+      "collection": "api.powerbi.com|/v1.0/myorg/admin/datasets",
+      "parameter": "datasetId",
+      "handed_over_by": [
+        {
+          "operation": "fabric/581",
+          "returns": "response:id"
+        }
+      ],
+      "reason": "A semantic model is created by fabric/581, whose 201 response, also the result of its 202, returns the model's id. A semantic model's id is its Power BI dataset id (ruling M-PBI-DATASET-BY-ID-SEMANTIC-MODELS records the comparison in a development tenant). The admin datasets are tenant-wide, and the inputs that take one name it by its id alone, without a workspace."
+    },
+    {
+      "id": "H-EXPORT-DATASET-SEMANTIC-MODEL",
+      "collection": "api.powerbi.com|/v1.0/myorg/groups/{}/datasets",
+      "parameter": "datasetToBind",
+      "handed_over_by": [
+        {
+          "operation": "fabric/581",
+          "returns": "response:id"
+        }
+      ],
+      "reason": "A semantic model is created by fabric/581, whose 201 response, also the result of its 202, returns the model's id. A semantic model's id is its Power BI dataset id (ruling M-PBI-DATASET-BY-ID-SEMANTIC-MODELS records the comparison in a development tenant). datasetToBind is 'The dataset ID to export the report with.': it names a dataset in some workspace, and that workspace is not an input of the export (rulings M-PBI-EXPORT-DATASET-GROUP and M-PBI-EXPORT-DATASET)."
+    },
+    {
+      "id": "H-IMPORTED-ITEMS-MOVE",
+      "collection": "api.fabric.microsoft.com|/v1/workspaces/{}/items",
+      "parameter": "items",
+      "handed_over_by": [
+        {
+          "operation": "fabric/827",
+          "returns": "response:importItemDefinitionsDetails[].itemId"
+        }
+      ],
+      "reason": "Items are created or updated by fabric/827 (bulk import item definitions), whose 200 response, also the result of its 202, lists them in importItemDefinitionsDetails[], each with its itemId, 'The item object Id', and its display name. The workspace items list (fabric/343) returns the same items. The bulk move takes a list of item ids of any type ('The IDs of requested items to move.'), so each returned element's itemId is one of its elements."
+    },
+    {
+      "id": "H-IMPORTED-ITEMS-EXPORT",
+      "collection": "api.fabric.microsoft.com|/v1/workspaces/{}/items",
+      "parameter": "id",
+      "handed_over_by": [
+        {
+          "operation": "fabric/827",
+          "returns": "response:importItemDefinitionsDetails[].itemId"
+        }
+      ],
+      "reason": "Items are created or updated by fabric/827 (bulk import item definitions), whose 200 response, also the result of its 202, lists them in importItemDefinitionsDetails[], each with its itemId, 'The item object Id', and its display name. The workspace items list (fabric/343) returns the same items. The bulk export takes a list of items by id, and refers to the same item definition overview for its supported item types as the import does, so an item the import made from a definition is of a type the export takes."
     }
   ],
   "condition_resources": [
@@ -7254,6 +7338,25 @@
       ],
       "evidence": "fabric/910: 'Adds one or more policies to the specified share.'; fabric/911: 'Removes one or more policies from the specified share by policy identifier.'; both take the share as path_parameters:workspaceId and path_parameters:shareId (the Share spec copy, Policies_Bulk_Add_(beta) and Policies_Bulk_Remove_(beta)).",
       "reason": "A share policy belongs to one share: a policy added by fabric/910 is a policy of the share in the workspace 910 was called on, so removing it with fabric/911 names that same workspace and share."
+    },
+    {
+      "id": "HC-IMPORTED-ITEMS-WORKSPACE",
+      "producer": "fabric/827",
+      "sections": [
+        "body"
+      ],
+      "members": [
+        "items",
+        "id"
+      ],
+      "context": [
+        {
+          "input": "path_parameters:workspaceId",
+          "from_producer": "path_parameters:workspaceId"
+        }
+      ],
+      "evidence": "fabric/827: 'Bulk import item definitions into the workspace.'; fabric/826: 'Exports item definitions from multiple items in a workspace in a single operation.'; fabric/347: 'Moves multiple items to a folder.', with targetFolderId: 'The destination folder ID. If not provided, the workspace is used as the destination folder.'; all three take the workspace as path_parameters:workspaceId (the bulk item spec copy).",
+      "reason": "An item lives in one workspace: an item imported by fabric/827 is in the workspace 827 was called on, and the bulk export and the bulk move take items of the workspace in their own path, so that workspace is the same one."
     }
   ],
   "match_filters": [
