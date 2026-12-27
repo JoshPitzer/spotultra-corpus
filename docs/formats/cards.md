@@ -87,7 +87,7 @@ For a retired operation the first paragraph under `## What it does` is the retir
 - `what-it-does.md`: from the front matter only `capability` and `path`. `capability` is split on `/` into domain, area and action for `operation_hierarchy` and the search filters. The query string of `path` becomes fixed query values: the form marks those inputs as server-owned and the MCP sends that value itself. From the body, the first paragraph under `## What it does` becomes the operation's summary.
 - `search-terms.md`: every numbered line `1. …` is added to the search text.
 
-A missing or unreadable `what-it-does.md` or `search-terms.md` fails catalog creation: selection fails at launch, and install or update refuses the commit. A missing heading or key does not fail; it leaves the summary, the search terms or the category empty.
+A missing or unreadable `what-it-does.md` or `search-terms.md` fails catalog creation: selection fails at launch, and install or update refuses the version. A missing heading or key does not fail; it leaves the summary, the search terms or the category empty.
 
 The other four cards, and the front matter keys `plane`, `spotultra_id`, `operation_id`, `method`, `host`, `is_write` and `document`, are not read by any consumer code. `operation_describe` lists the six card paths under `documents` (from `packages/server-core/config/shared/corpus.json`) for a client to open, and the files are installed.
 

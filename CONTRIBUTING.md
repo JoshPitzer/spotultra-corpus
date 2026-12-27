@@ -220,7 +220,11 @@ node tools/job-tracking/cli.mjs check
 node --test tools/job-tracking/test/
 node tools/query-bindings/cli.mjs
 node --test tools/query-bindings/test/
+node tools/npm-package/cli.mjs
+node --test tools/npm-package/test/
 ```
+
+`npm-package` checks [package.json](package.json): the name, the version, that `files` lists exactly the content installed copies need, including every plane in `index.json`, and that the package depends on nothing.
 
 `job-tracking check` covers every success answer. It fails when a rule no longer holds against the contracts (a status read that is not a GET or HEAD, a handle, state, header or continuation input that is gone, an upstream long-running flag), when a spec copy's `x-spotultra-tracking` or a contract's lifecycle for a status differs from what the rules give, and when an answer that can say work remains has neither a rule nor a reviewed exception: every `202`, and every `200` or `201` of a write that carries a header in the tool's `signals.headers` or a state member whose values include one of its `signals.pendingValues`. A read is not flagged for its state: reporting it is the read's work. It also fails when a spec copy answers a success status that its contract lacks (run `regenerate`), when a state value of a member with no enum is not stated in its rule's `evidence`, when a `fabric_core_lro` answer's spec copy is not marked long-running, and when an `accepted_with_reconciliation_read` answer has no rule and does not agree with its spec copy's `x-spotultra-reconciliation-reads` (the Fabric job reads; each read is checked as a rule's read is, and each binding must come from an input the producer takes, a member or header its answer returns, or the `Location`, at the place the `Location` template gives it). A rule's state sets may not share a value, must name a success, may leave pending empty only when the read's own `202` is the pending answer, may not count a configured pending or failure word the other way, and must classify every value of the state member's enum or name it in `undecided`. A `complete` exception settles only a `terminal` answer. Settle a flagged answer in `tools/rulings/job-tracking-rulings.json`: a rule with its `statuses` and either a `read` (same-job status or the readiness of the resource the answer names, with `handle`, `completion`, and where they apply `initial`, `match` and `result`) or a `continuation` (a further request of the same operation); or an exception naming each answer it settles (`operation`, `status`, and `signals`: what the answer carried when it was reviewed, its signal headers and state members and any possible handle, a body `id`, a `Location` or a header naming an operation; an answer that gains or loses one goes back to review) with its disposition: `resource` (the member is a property of a resource, not a job), `history`, `complete` (the answer is the finished work), `other_action` (the signal belongs to another action of a shared response) or `review` (not yet settled; the check lists it under `unresolved` without failing). Evidence and reasons follow the card rule on Microsoft Learn reference pages: link them and state the fact in your own words; `card-sources check` (`ruling-quotes`) fails a quote beside such a link. Then `node tools/job-tracking/cli.mjs build` writes the annotations, and `update.mjs regenerate` or a refresh carries them into the contracts.
 
@@ -235,10 +239,49 @@ Do not weaken a check to make it pass. When the corpus legitimately grows, updat
 
 ## Before you push
 
-Installed copies follow `main`, so a push reaches every installation's next update. Complete every item before pushing.
+A push does not reach users; [publishing a version](#publish-a-version) does. Complete every item before pushing.
 
-1. **Review the diff.** Run `git status` and `git diff --staged`, and stage only the files the change needs. `enum/`, `items/` and the plane folders hold only files that ship with the corpus. Leave out tenant details, credentials, raw live-test output, local notes and dated reports, and follow the [identifier rules](#after-an-update).
+1. **Review the diff.** Run `git status` and `git diff --staged`, and stage only the files the change needs. `enum/`, `items/` and the plane folders hold only files that ship with the corpus. A new folder or file that installed copies need also goes in the `files` list of [package.json](package.json). Leave out tenant details, credentials, raw live-test output, local notes and dated reports, and follow the [identifier rules](#after-an-update).
 2. **Run every command in [Checks](#checks).** All must pass, and `update.mjs pending` must list nothing.
 3. **Record the change.** Add or extend the day's [CHANGELOG.md](CHANGELOG.md) entry with the operations, inputs or files affected, and update [NOTICE](NOTICE) for a new upstream or pinned commit.
 4. **Check consumers.** Follow the [compatibility guidance](docs/compatibility.md) for any format change. When files under `cli/` change, the CLI needs its `release-corpus.json` pin moved to the new commit before its next release.
-5. **Push and confirm.** After pushing, confirm the `check` workflow passed with `gh run list --limit 1`. Undo a published change with `git revert`, never by rewriting history. If push protection blocks the push, remove the secret from the commit and rotate it through its issuer.
+5. **Push and confirm.** After pushing, confirm the `check` workflow passed with `gh run list --limit 1`. Undo a pushed change with `git revert`, never by rewriting history. If push protection blocks the push, remove the secret from the commit and rotate it through its issuer.
+
+## Publish a version
+
+Users get the corpus from the npm package `spotultra-corpus`. Its version is the `version` in [package.json](package.json), and it is the corpus's own: it moves only when the corpus changes, and it neither names nor depends on a version of the MCP or the CLI. Raise the minor version for a release with [shape changes](docs/compatibility.md#shape-changes) and the patch version for any other. A published version is never replaced; a correction gets a new one.
+
+Each publication needs the maintainer's approval. The examples use `0.1.0`.
+
+1. **Set the version.** Set `version` in `package.json`, add it to the heading of the newest [CHANGELOG.md](CHANGELOG.md) entry, and complete [Before you push](#before-you-push).
+2. **Build.** Run the workflow on that commit with `publish` unselected. It checks, packs and signs the package:
+
+   ```sh
+   gh workflow run publish-npm.yml --ref main
+   gh run watch <run-id>
+   ```
+
+3. **Review the package.** This archive is the exact file that will be published.
+
+   ```sh
+   gh run download <run-id> --name npm-release --dir release
+   gh run download <run-id> --name release-provenance --dir release
+   tar -tzf release/spotultra-corpus-0.1.0.tgz
+   ```
+
+4. **Create the release** on the commit the run built, with the changelog entries as its notes:
+
+   ```sh
+   gh release create v0.1.0 --target <commit> --prerelease --title "SpotUltra corpus 0.1.0" --notes-file <notes.md> \
+     release/spotultra-corpus-0.1.0.tgz release/provenance.intoto.jsonl
+   ```
+
+5. **Publish.** The job checks that the tag names the package version and that the archive was built and signed from the tagged commit, then publishes that archive under `latest`:
+
+   ```sh
+   gh workflow run publish-npm.yml --ref main -f release_tag=v0.1.0 -f publish=true
+   ```
+
+6. **Confirm** that `npm view spotultra-corpus version` reports the new version.
+
+Publishing uses npm's trusted publisher for this repository, the workflow `publish-npm.yml` and the GitHub environment `npm`, with no long-lived token. When a release of the MCP needs a corpus change, publish the corpus first.

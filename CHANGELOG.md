@@ -1,8 +1,8 @@
 # Changelog
 
-Every change to corpus content is recorded here, newest first. There are no release versions or tags: installs follow `main`, so an entry describes what reached installed copies on its date.
+Every change to corpus content is recorded here, newest first. Installed copies get these changes in a published version of the npm package `spotultra-corpus`. When a version is published, its number is added to the heading of the newest entry it contains (`## YYYY-MM-DD (0.1.0)`), and it holds every entry from there down.
 
-Each entry is headed by its date (`## YYYY-MM-DD`), opens with one or two sentences on what changed and how many operations and files it touched, and then has two parts:
+Each entry is headed by its date, opens with one or two sentences on what changed and how many operations and files it touched, and then has two parts:
 
 - **Shape changes**: anything that changes a file format, a key or a behaviour-driving vocabulary, "None" when there are none.
 - **Value changes**: changes to values within the existing shapes.
@@ -11,7 +11,7 @@ Changes outside the corpus content (tools, docs, repository files) are mentioned
 
 ## 2026-12-26
 
-Added item definitions: what to send as the definition of each of 49 Fabric item types. Live tests of these also corrected operation contracts. The update changes files of 250 operations (236 Fabric, 13 Power BI, 1 OneLake), among them 144 contracts and 171 value-source files. The corpus still holds 1,298 operations, 1,269 of them live. The MCP build that reads these changes ships with them: MCP 0.7.0 accepts this corpus, but 104 operations stop working there (see [compatibility](docs/compatibility.md#the-update-is-accepted-and-some-operations-stop-working)).
+Added item definitions: what to send as the definition of each of 49 Fabric item types. Live tests of these also corrected operation contracts. The update changes files of 250 operations (236 Fabric, 13 Power BI, 1 OneLake), among them 144 contracts and 171 value-source files. The corpus still holds 1,298 operations, 1,269 of them live. The MCP build that reads these changes ships with them: MCP 0.7.0 accepts this corpus, but 104 operations stop working there (see [compatibility](docs/compatibility.md#the-update-is-accepted-and-some-operations-stop-working)). The corpus is now the npm package `spotultra-corpus`, with its own version, and the MCP installs it from npm instead of from this repository.
 
 - **Shape changes**
   - `items/` is a new folder. `items/index.json` lists the item types, and `items/definition/{n}/` states the files a definition takes, what the structured ones hold and what an update keeps or removes, with the evidence ([format](docs/formats/items.md)).
