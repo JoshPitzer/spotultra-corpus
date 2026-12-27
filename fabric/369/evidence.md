@@ -34,3 +34,7 @@ URI parameters: `itemId` (path, uuid, required), `jobInstanceId` (path, uuid, re
 ## Cancellation outcome
 
 The cancellation endpoint accepts the request asynchronously. A live cancellation and an independent read through `fabric/368` both reported `Cancelled` for the same job instance. This confirms success for the cancellation request (`fabric/369`) and an unsuccessful run for the original start request (`fabric/370`).
+
+## A finished job instance
+
+On 2026-12-27, in a development tenant, cancelling a completed dbt job instance was refused with 400 `JobAlreadyCompleted`.

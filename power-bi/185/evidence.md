@@ -29,3 +29,7 @@ Permissions: this API call can be called by a service principal profile (see Ser
 Interface: `DELETE https://api.powerbi.com/v1.0/myorg/groups/{groupId}/datasets/{datasetId}/refreshes/{refreshId}`.
 URI parameters: `groupId` (path, required, string, uuid) — the workspace ID; `datasetId` (path, required, string, uuid) — the dataset ID; `refreshId` (path, required, string, uuid) — the refresh ID.
 Response: 200 OK, no response body.
+
+## Service behaviour
+
+On 2026-12-27, in a development tenant, a running standard refresh was cancelled by the `requestId` of its history entry. A completed enhanced refresh, a completed standard refresh and a cancelled one were each refused with 409 `InvalidRequest`, saying that the refresh has that status and cannot be cancelled. While a refresh ran, its history entry had the status `Unknown`.

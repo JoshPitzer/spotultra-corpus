@@ -5603,7 +5603,7 @@
         "power-bi/110",
         "power-bi/183"
       ],
-      "reason": "'The identifier of the refresh request.' (the refresh history spec copies): the value that starting an enhanced refresh returns, so a caller that holds it can find that run in the history. No list of its own returns refresh requests. It is compared for equality with the value stated, which needs no proof that it is unique or on every record: every record that carries it is selected.",
+      "reason": "'The identifier of the refresh request.' (the refresh history spec copies): the value that starting an enhanced refresh returns, so a caller that holds it can find that run in the history. This list itself is where refreshes are found by it, so no other list resolves it. It is compared for equality with the value stated, which needs no proof that it is unique or on every record: every record that carries it is selected.",
       "compare": "value",
       "match": false
     },
@@ -6658,7 +6658,7 @@
       "operations": [
         "fabric/822"
       ],
-      "reason": "A migration error's request id identifies one service request, which no list makes selectable; it is not a set condition, as ruling CR-TRACE-LAST-REFRESH records for a refresh."
+      "reason": "A migration error's request id identifies one service request, which no list makes selectable; it is not a set condition."
     },
     {
       "id": "CR-GATEWAY-CLUSTER",
@@ -8397,6 +8397,57 @@
         }
       ],
       "reason": "Microsoft item-identity support documentation limits candidates to Lakehouse and Eventstream; Eventstreams that use Azure or Fabric Events sources are excluded. The generic item list exposes type, but not that Eventstream source qualification. This rule enforces only the type boundary; check the Eventstream definition before assignment. DataPipeline and Notebook probes returned OperationNotSupportedForItem. An already-associated Lakehouse reached an identity-state refusal, not a successful reassignment. General inventory and its item-type enum remain unchanged. Source: https://learn.microsoft.com/en-us/rest/api/fabric/articles/item-management/associate-item-identity ."
+    },
+    {
+      "id": "RR-PBI-112-REFRESH-RUNNING",
+      "operation": "power-bi/112",
+      "member": "path_parameters:refreshId",
+      "excludes": [
+        {
+          "member": "response:value[].status",
+          "values": [
+            "Completed",
+            "Failed",
+            "Cancelled",
+            "Disabled"
+          ]
+        }
+      ],
+      "reason": "Only a refresh that is still running can be cancelled. In a development tenant on 2026-12-27, power-bi/185 cancelled a running standard refresh and refused a completed enhanced refresh, a completed standard refresh and a cancelled one with 409 InvalidRequest, saying that the refresh has that status and cannot be cancelled. Failed and Disabled were not tried: the history (power-bi/110) describes them as an unsuccessful refresh and one disabled by a selective refresh, neither of which is running. A running refresh has the status Unknown there. power-bi/112 is the same request for a model addressed without its workspace; it was not tried itself."
+    },
+    {
+      "id": "RR-PBI-185-REFRESH-RUNNING",
+      "operation": "power-bi/185",
+      "member": "path_parameters:refreshId",
+      "excludes": [
+        {
+          "member": "response:value[].status",
+          "values": [
+            "Completed",
+            "Failed",
+            "Cancelled",
+            "Disabled"
+          ]
+        }
+      ],
+      "reason": "Only a refresh that is still running can be cancelled. In a development tenant on 2026-12-27, power-bi/185 cancelled a running standard refresh and refused a completed enhanced refresh, a completed standard refresh and a cancelled one with 409 InvalidRequest, saying that the refresh has that status and cannot be cancelled. Failed and Disabled were not tried: the history (power-bi/183) describes them as an unsuccessful refresh and one disabled by a selective refresh, neither of which is running. A running refresh has the status Unknown there."
+    },
+    {
+      "id": "RR-FABRIC-369-JOB-INSTANCE-RUNNING",
+      "operation": "fabric/369",
+      "member": "path_parameters:jobInstanceId",
+      "excludes": [
+        {
+          "member": "response:value[].status",
+          "values": [
+            "Completed",
+            "Deduped",
+            "Failed",
+            "Cancelled"
+          ]
+        }
+      ],
+      "reason": "Only a job instance that has not ended can be cancelled. The spec copy names the error JobAlreadyCompleted for this operation, and in a development tenant on 2026-12-27 cancelling a completed dbt job instance was refused with 400 JobAlreadyCompleted. Deduped, Failed and Cancelled were not tried: the job starts' status reads count them as ended."
     }
   ],
   "sign_in_names": [
@@ -67647,7 +67698,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/184": "5757338dd1b31dde653395e974f5e48df61fe0b432128d218148a668dac1d066"
+        "power-bi/184": "555b24acc94ab59662c1a6d6262810f374362b6bffadc5339f32bdf5bf9e8407"
       },
       "reason": "The texts say when notifyOption is allowed or must be excluded and what each value sends; none says which value applies when it is left out."
     },
@@ -67658,12 +67709,13 @@
       ],
       "member": "body:type",
       "if_omitted": {
-        "documented": false
+        "effect": "Unless another setting besides notifyOption is sent, the refresh is a standard one, and its reply gives no refresh ID to a later step."
       },
+      "evidence": "However, one or more parameters other than `notifyOption` are required.",
       "reviewed": {
         "power-bi/184": "86873235fcfb18ab45dbfbdf67b1dc2ac961e0da6d091848ac8cd77dff6f9985"
       },
-      "reason": "The texts describe what the input is and list it among the refresh request body fields; none says what happens when it is left out."
+      "reason": "The operation description says an enhanced refresh needs one or more parameters other than notifyOption, and the 202's x-ms-request-id and Location headers, which carry the refresh ID, are described as returned only then. In a development tenant on 2026-12-27, power-bi/184 sent with no body and with notifyOption alone answered 202 without either header."
     },
     {
       "id": "OM-POWER-BI-184-B-MAXPARALLELISM",
@@ -70108,12 +70160,13 @@
       ],
       "member": "body:type",
       "if_omitted": {
-        "documented": false
+        "effect": "Unless another setting besides notifyOption is sent, the refresh is a standard one, and its reply gives no refresh ID to a later step."
       },
+      "evidence": "However, one or more parameters other than `notifyOption` are required.",
       "reviewed": {
         "power-bi/111": "c13402d2c61cf82d0e533f0211350f88304b74589e6fc1b586995ca39e1f3a6c"
       },
-      "reason": "The texts describe the refresh option, its values and when it applies or must be excluded; none says what the service does when it is left out."
+      "reason": "The operation description says an enhanced refresh needs one or more parameters other than notifyOption, and the 202's x-ms-request-id and Location headers, which carry the refresh ID, are described as returned only then. In a development tenant on 2026-12-27, power-bi/184 sent with no body and with notifyOption alone answered 202 without either header."
     },
     {
       "id": "OM-POWER-BI-111-B-MAXPARALLELISM",

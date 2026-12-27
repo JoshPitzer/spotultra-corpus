@@ -50,4 +50,4 @@ Note: the corpus's spec entry for this operation previously carried a different 
 
 ## Service behaviour
 
-On 2026-12-27 a dbt job was started once in a development tenant. The `202` carried a `Location` on the generic item route, `/v1/workspaces/{workspaceId}/items/{itemId}/jobs/instances/{jobInstanceId}`, with the dbt job's ID as `itemId`, not on the dbt route of the documented example. That route is read by fabric/368. The lifecycle accepts both routes: the documented one through fabric/674 and the observed one through fabric/368.
+On 2026-12-27 a dbt job was started twice in a development tenant. The `202` of the first start carried a `Location` on the generic item route, `/v1/workspaces/{workspaceId}/items/{itemId}/jobs/instances/{jobInstanceId}`, with the dbt job's ID as `itemId`, not on the dbt route of the documented example. The second start was not on the dbt route either. The generic route is read by fabric/368. The lifecycle accepts both routes: the documented one through fabric/674 and the observed one through fabric/368.

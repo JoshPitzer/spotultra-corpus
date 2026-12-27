@@ -92,3 +92,26 @@ test("a start hands over the identity its declared Location carries, also when a
   assert.deepEqual(offered({ target, bindings: [scope, { from: "response_header:x-widget-id", to: "path:widgetId" }] }), handed);
   assert.deepEqual(offered({ bindings: [scope, { from: "response:id", to: "path:widgetId" }] }), []);
 });
+
+test("a start followed to its end is not offered to an input that takes no record in the state it ends in", (t) => {
+  const offered = (rule) => {
+    const corpus = fixture({ change: (parts) => {
+      withCreates(parts, { rule });
+      const path = "/v1/workspaces/{workspaceId}/widgetStarts";
+      const read = { plane: "Fabric", spotultra_id: "2", target: { kind: "response_location", header: "Location" }, bindings: [{ from: "path:workspaceId", to: "path:workspaceId" }],
+        completion: { path: "response:size", pending_values: [], succeeded_values: ["Large"], failed_values: ["Small"] } };
+      parts.contracts["43"] = { document: "operation-contract", plane: "Fabric", spotultra_id: "43", operation: "Start Widget", host: HOST, method: "POST", path, path_parameters: { members: [{ ...uuid("workspaceId"), required: true }] },
+        response: { variants: [{ status: 202, lifecycle: { kind: "accepted_with_reconciliation_read", read } }] } };
+      parts.spec.paths[path] = { post: { "x-spotultra-spotultra-id": "43", "x-spotultra-plane": "Fabric", parameters: [] } };
+    } });
+    t.after(corpus.remove);
+    const result = corpus.run("build");
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    return JSON.parse(readFileSync(corpus.derived("42"), "utf8")).members.find((member) => member.member === "path_parameters:widgetId").source.handed_over_by.some((entry) => entry.operation === "fabric/43");
+  };
+  assert.equal(offered(undefined), true);
+  assert.equal(offered({ excludes: [{ member: SIZE, values: ["Small"] }] }), true);
+  assert.equal(offered({ excludes: [{ member: SIZE, values: ["Large"] }] }), false);
+  assert.equal(offered({ requires: [{ member: SIZE, values: ["Large"] }] }), true);
+  assert.equal(offered({ requires: [{ member: SIZE, values: ["Small"] }] }), false);
+});

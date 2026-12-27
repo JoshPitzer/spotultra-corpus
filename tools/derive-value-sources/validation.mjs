@@ -20,7 +20,7 @@ let recordRefused = () => false;
 export function check(corpus, rulings, documents, manifest) {
   const byId = new Map(allRulings(rulings).map((row) => [rulingBasis(row.id), row]));
   rulingById = (basis) => byId.get(basis);
-  recordRefused = (record, entry) => refusedByRecordRules(rulings, record, entry);
+  recordRefused = (record, entry) => refusedByRecordRules(corpus, rulings, record, entry);
   handoverRulingIds = new Set((rulings.handover_contexts ?? []).map((row) => rulingBasis(row.id)));
   const operationReferences = new Set(Object.values(manifest.objects).flatMap((definition) =>
     Object.entries(definition.keys ?? {}).filter(([, type]) => type === "~operation").map(([name]) => name.replace(/\?$/, ""))

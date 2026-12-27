@@ -58,22 +58,25 @@
             "input": "path_parameters:datasetId",
             "from": "path_parameters:datasetId"
           }
-        ],
-        "handed_over_by": [
-          {
-            "operation": "power-bi/111",
-            "returns": "header:Location",
-            "context": [
-              {
-                "input": "path_parameters:datasetId",
-                "from_producer": "path_parameters:datasetId"
-              }
-            ]
-          }
         ]
       },
       "basis": "ruling:C-PBI-REFRESHES",
-      "reason": "The spec copy describes the x-ms-request-id header of the refresh start (power-bi/111) as the refreshId of the execution details read (power-bi/113), and the Location header as the full URI of that read, so an enhanced refresh hands its own id over. The refresh history (power-bi/110) lists the same model's refreshes with requestId, 'The identifier of the refresh request.'; its entries have no name, and requestId is optional, so an entry without one supplies no value."
+      "reason": "The spec copy describes the x-ms-request-id header of the refresh start (power-bi/111) as the refreshId of the execution details read (power-bi/113), and the Location header as the full URI of that read, so an enhanced refresh hands its own id over. The refresh history (power-bi/110) lists the same model's refreshes with requestId, 'The identifier of the refresh request.'; its entries have no name, and requestId is optional, so an entry without one supplies no value.",
+      "records": {
+        "excludes": [
+          {
+            "member": "response:value[].status",
+            "values": [
+              "Completed",
+              "Failed",
+              "Cancelled",
+              "Disabled"
+            ]
+          }
+        ],
+        "basis": "ruling:RR-PBI-112-REFRESH-RUNNING",
+        "reason": "Only a refresh that is still running can be cancelled. In a development tenant on 2026-12-27, power-bi/185 cancelled a running standard refresh and refused a completed enhanced refresh, a completed standard refresh and a cancelled one with 409 InvalidRequest, saying that the refresh has that status and cannot be cancelled. Failed and Disabled were not tried: the history (power-bi/110) describes them as an unsuccessful refresh and one disabled by a selective refresh, neither of which is running. A running refresh has the status Unknown there. power-bi/112 is the same request for a model addressed without its workspace; it was not tried itself."
+      }
     }
   ]
 }

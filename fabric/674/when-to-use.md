@@ -18,4 +18,4 @@ document: when-to-use
 - You have the job instance ID for a DataBuildToolJob run and need its current status, start time, and end time.
 - You want to poll a known DataBuildToolJob run until it reaches a terminal status.
 - You need the failure reason for one particular DataBuildToolJob run whose ID you already have.
-- An automation needs to reconcile the run it triggered, using the job instance resource the trigger's `Location` header pointed at.
+- An automation needs to reconcile the run it triggered, using the job instance ID in the trigger's `Location` header.
