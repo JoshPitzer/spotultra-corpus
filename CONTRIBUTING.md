@@ -276,7 +276,7 @@ Each publication needs the maintainer's approval. The examples use `0.1.0`.
      release/spotultra-corpus-0.1.0.tgz release/provenance.intoto.jsonl
    ```
 
-5. **Publish.** The job checks that the tag names the package version and that the archive was built and signed from the tagged commit, then publishes that archive under `latest`:
+5. **Publish.** The first version is [published by hand](#publish-the-first-version). For every later one, run the workflow with `publish` selected. The job waits until the maintainer approves it on the run's page. It then checks that the tag names the package version and that the archive was built and signed from the tagged commit, and publishes that archive under `latest`:
 
    ```sh
    gh workflow run publish-npm.yml --ref main -f release_tag=v0.1.0 -f publish=true
@@ -285,3 +285,26 @@ Each publication needs the maintainer's approval. The examples use `0.1.0`.
 6. **Confirm** that `npm view spotultra-corpus version` reports the new version.
 
 Publishing uses npm's trusted publisher for this repository, the workflow `publish-npm.yml` and the GitHub environment `npm`, with no long-lived token. When a release of the MCP needs a corpus change, publish the corpus first.
+
+### Publish the first version
+
+npm sets up a trusted publisher only for a package that already exists, so the maintainer publishes `0.1.0` by hand. Follow the steps above, with these in place of step 5:
+
+1. **Verify the release archive**, where `<commit>` is the full SHA of the commit the run built:
+
+   ```sh
+   gh release download v0.1.0 --repo JoshPitzer/spotultra-corpus --dir reviewed
+   gh attestation verify reviewed/spotultra-corpus-0.1.0.tgz --bundle reviewed/provenance.intoto.jsonl \
+     --repo JoshPitzer/spotultra-corpus \
+     --signer-workflow JoshPitzer/spotultra-corpus/.github/workflows/publish-npm.yml \
+     --source-ref refs/heads/main --source-digest <commit> --deny-self-hosted-runners
+   ```
+
+2. **Publish that archive** from an npm account with two-factor authentication:
+
+   ```sh
+   npm login
+   npm publish ./reviewed/spotultra-corpus-0.1.0.tgz --access public --tag latest --ignore-scripts
+   ```
+
+3. **Add the trusted publisher** when the release of the second version is ready to publish, because npm drops one that has not published within 2 days. In the package's settings on npmjs.com, choose GitHub Actions and enter the user `JoshPitzer`, the repository `spotultra-corpus`, the workflow `publish-npm.yml` and the environment `npm`, and allow `npm publish`.

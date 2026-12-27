@@ -9,7 +9,7 @@ Each entry is headed by its date, opens with one or two sentences on what change
 
 Changes outside the corpus content (tools, docs, repository files) are mentioned in the opening sentences only when they matter to someone reading the corpus.
 
-## 2026-12-26
+## 2026-12-26 (0.1.0)
 
 Added item definitions: what to send as the definition of each of 49 Fabric item types. Live tests of these also corrected operation contracts. The update changes files of 250 operations (236 Fabric, 13 Power BI, 1 OneLake), among them 144 contracts and 171 value-source files. The corpus still holds 1,298 operations, 1,269 of them live. The MCP build that reads these changes ships with them: MCP 0.7.0 accepts this corpus, but 104 operations stop working there (see [compatibility](docs/compatibility.md#the-update-is-accepted-and-some-operations-stop-working)). The corpus is now the npm package `spotultra-corpus`, with its own version, and the MCP installs it from npm instead of from this repository.
 
