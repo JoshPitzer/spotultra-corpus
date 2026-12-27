@@ -7,7 +7,7 @@
 
 ## Service behaviour
 
-Tested on 2026-12-23, 2026-12-24 and 2026-12-25 (UTC) in a development tenant, with creates, updates and runs that copied between a warehouse, a lakehouse without schemas, a lakehouse with schemas, and files in a lakehouse, and from an Azure SQL database, read through an existing connection, to a lakehouse without schemas. Each result is what Fabric answered or stored, or the rows and files that arrived. Fabric refuses most wrong definitions with `UnknownError` and no reason, so each cause was found by changing one thing.
+Tested on 2026-12-23, 2026-12-24, 2026-12-25 and 2026-12-27 (UTC) in a development tenant, with creates, updates and runs that copied between a warehouse, a lakehouse without schemas, a lakehouse with schemas, and files in a lakehouse, and from an Azure SQL database, read through an existing connection, to a lakehouse without schemas. Each result is what Fabric answered or stored, or the rows and files that arrived. Fabric refuses most wrong definitions with `UnknownError` and no reason, so each cause was found by changing one thing.
 
 ### Where the service differs from Microsoft's pages, or says more
 
@@ -25,7 +25,13 @@ Keep these as they are when the source is read again. Change one only on a new t
 | `Overwrite` into a warehouse appends | Two runs of three rows left six, and with no `tableOption` two runs of seven rows left 14. In a lakehouse, two runs replaced the rows |
 | `Merge` is not in the entry | The second page uses it. Fabric refused it for a lakehouse table, in both job modes. Into a warehouse, Fabric accepted a made-up value |
 | `schema` for a warehouse destination | The run failed without it. A warehouse source and both kinds of lakehouse ran without it |
-| `translator` and `typeConversionSettings` are not required | The source marks both as required. A job without them ran and copied every column |
+| `translator` is not required | The source marks it as required. A job without it ran and copied every column |
+| `typeConversionSettings` is needed from a lakehouse table to a lakehouse table | The source marks it as required for every activity. Tested on 2026-12-27 with twelve decimal sizes from `decimal(5,2)` to `decimal(38,18)` and eight columns of other types, with and without mappings, and with and without schemas at either end. Without it, `Overwrite` and `Append` completed, but every decimal except `decimal(38,18)` was written to the files as `decimal(38,18)` while the table declared the source's type, and SQL refused to read it; the other types were right. `Upsert` failed with `FailedToUpsertDataIntoDeltaTable`, and decimals too large for `decimal(38,18)` failed with `IntegralTypeOverflow`. With it, all of these gave the source's types and values. Giving `type`, `physicalType`, `precision` and `scale` for a `decimal(12,2)` column did not replace it |
+| `typeConversionSettings` may be empty | `{}`, an empty `typeConversion`, each of `allowDataTruncation` and `treatBooleanAsNumber` alone, and every true and false combination of the two gave the same result. Fabric stored `{}` as sent |
+| `typeConversionSettings` from a lakehouse table to a Parquet file | Without it the run completed with the right values, but decimals became `decimal(38,18)` and dates became timestamps. With it the types were kept |
+| `typeConversionSettings` is not needed in the other directions tested | From a lakehouse table to a warehouse, from a warehouse to a lakehouse or a warehouse, and from a Parquet file to a lakehouse table, types and values were right without it |
+| An update that leaves out `typeConversionSettings` removes it | The next run made a table unreadable that SQL could read before |
+| `physicalType` as `decimal(12,2)` | With `typeConversionSettings` and every column typed, the run failed with `DeltaNotSupportedDataType` |
 | `jobMode` can be left out | The source marks it as required. Fabric stored `Batch` |
 | `timeout` | Another form was accepted, and the run failed. A policy without a timeout was accepted and ran, although the source marks it as required |
 | `changeDataSettings` for `CDC` from a warehouse | Fabric refused a job without it, without its `columns`, with two columns, or with a column without `type`. It accepted a column without `physicalType` |
@@ -64,16 +70,17 @@ Keep these as they are when the source is read again. Change one only on a new t
 
 - `AzureBlobStorage`, its `container` and its location `type`: they come from the article alone. Connections to such an account exist, but no container with a file to read is known.
 - Azure SQL as a destination: the tests only read from it. An Azure SQL source without a connection was accepted on the create and not run. The second page uses `AzureSqlDatabase` as the outer `type` too: Fabric refused that before it looked at the connection.
-- A lakehouse end that also names a connection, as in the second page. No connection to a lakehouse exists.
+- A lakehouse end that also names a connection, as in the second page. Every lakehouse end tested ran without one.
 - An Azure SQL source without `schema`. The table read was in another schema than `dbo` and was named with it.
 - New rows in `CDC` from Azure SQL, since the source may not be changed, and `Append` in a run of it.
 - Other stores and file types. The source gives no list.
+- `typeConversionSettings` with an Azure SQL source, with delimited text files, and with decimals in a `CDC` job.
 
 ## Decisions
 
 - `.platform` is left out. No create or update needed it, and an update with only that part was refused.
 - Fabric took `Schema`, `Table` and `WriteBehavior` for the names in the entry, and a member Fabric does not know is dropped without an error. The entry uses the spelling of the source's examples.
-- The entry holds the frame every job needs and the settings that a job fails or copies wrongly without. Left out from the source: `rootFolder` (tables and files were found without it), `readMethod` (left out or made up, the job ran), `physicalType` and the other column details, `tableOption` and the partition settings, `enableStaging`, `typeConversionSettings`, `translator.type`, `retry`, `noTruncation`, the import and export settings, `policy` with its `timeout` (a job without it ran), `formatSettings` with `fileExtension` (`fileName` does the same), the interim table settings of `upsertSettings`, `storeSettings`, the compression, encoding, quote, escape, row delimiter and null settings of files, `fileSystem`, `bucketName`, and the Salesforce settings.
+- The entry holds the frame every job needs and the settings that a job fails or copies wrongly without. Left out from the source: `rootFolder` (tables and files were found without it), `readMethod` (left out or made up, the job ran), `physicalType` and the other column details, `tableOption` and the partition settings, `enableStaging`, `translator.type`, `retry`, `noTruncation`, the import and export settings, `policy` with its `timeout` (a job without it ran), `formatSettings` with `fileExtension` (`fileName` does the same), the interim table settings of `upsertSettings`, `storeSettings`, the compression, encoding, quote, escape, row delimiter and null settings of files, `fileSystem`, `bucketName`, and the Salesforce settings.
 - `workspaceId` is noted as needed for a lakehouse only: a warehouse source ran without it, and a lakehouse did not.
 - Two jobs written from the entry alone, one in each direction between a warehouse and a lakehouse, ran and copied the right rows. One of them renamed its columns.
 - `tableOption`: a missing table was created in a lakehouse and in a warehouse without it. A made-up value made the run fail.

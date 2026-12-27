@@ -8,7 +8,7 @@
 
 ## Service behaviour
 
-Tested on 2026-12-23, 2026-12-24 and 2026-12-25 (UTC) in a development tenant, with creates, updates and runs of dataflows that differed in one setting or part. Most queries held their own data, so that no connection was needed. Existing connections were used to read an Azure SQL database and to write to a warehouse. Each result is what Fabric answered or stored, how the run ended, or what a query of the dataflow returned.
+Tested on 2026-12-23, 2026-12-24, 2026-12-25 and 2026-12-27 (UTC) in a development tenant, with creates, updates and runs of dataflows that differed in one setting or part. Most queries held their own data, so that no connection was needed. Existing connections were used to read an Azure SQL database and to write to a warehouse. Each result is what Fabric answered or stored, how the run ended, or what a query of the dataflow returned.
 
 A create checks little: most mistakes are accepted and show only in a run or when the definition is read back.
 
@@ -28,6 +28,7 @@ Keep these as they are when the source is read again. Change one only on a new t
 | `connectionId` is JSON text with `ClusterId` and `DatasourceId` | Seen only in the source's example. With the `gatewayId` and the `id` that Fabric returns for the connection, a dataflow that reads an Azure SQL database ran. With the plain ID the run failed because credentials are required, and with `DatasourceId` alone a query of the dataflow failed for the same reason |
 | `path` and `kind` of a connection are not in the entry | The source lists them. Without both, the run completed, and with two such connections a query returned the right rows. A warehouse destination was written with its connection given that way too. With both, equal to the path and type that Fabric returns for the connection, it ran too. With other values and the right ID, a query failed because credentials are required |
 | A data destination works | The public APIs page says it cannot be set through a definition. A dataflow with one aimed at a warehouse, with its connection, ran, and the new table held the three rows. The destination had the kind `Manual`, a mapping for each column, a fixed schema and the update method `Replace`, and the query was staged. The same dataflow without a connection failed with a general error and wrote no table |
+| A lakehouse as a data destination works | Tested on 2026-12-27 with a lakehouse without schemas and a connection of the type `Lakehouse`. A dataflow with one query, and one with two, ran, and each query filled its own new table with the right rows. The destination had the kind `Automatic`, and the queries were not staged. In an earlier test without a connection, the run failed with a general error and wrote no table |
 | `definition.format` is left out | Fabric refused `JSON` on a create, an update and a read of the definition with `InvalidDefinitionFormat` |
 | `parametric` is not in the entry | The source lists it. Fabric accepted it as true, and did not return it |
 | `on_update` of `queryMetadata.json` | Not in the source. Settings left out were cleared |
@@ -63,7 +64,7 @@ Keep these as they are when the source is read again. Change one only on a new t
 - A connection through a gateway without `path` and `kind`. Only cloud connections were used.
 - That a mapping data flow runs. Fabric does not check the file: without `name`, `properties`, `type`, `typeProperties` or `scriptLines`, or with another `type`, it was stored. The run completed even without `properties`, so a completed run says nothing about it. What is required in the file is the source's word. It was not run with connections for a source and a sink.
 - Whether the flow runs without `sources`, `sinks` and `transformations`, or with names that differ from those in `scriptLines`, and `connection` in `externalReferences`, for the same reason. Fabric stored a file without the three lists, and one with another source name.
-- A lakehouse as a destination. Without a connection the run failed with a general error and wrote no table. No connection to a lakehouse exists.
+- A lakehouse with schemas as a destination.
 - A working gateway. With an existing one the update was accepted, and the run failed because the gateway could not be reached.
 - What `fastCombine` and `allowNativeQueries` change, which was not compared on a source with credentials, and `skipAutomaticTypeAndHeaderDetection`, which needs the editor in the portal. They were stored, and the dataflow ran with them.
 - What `isHidden` and `loadEnabled` change in the portal and in staging.
