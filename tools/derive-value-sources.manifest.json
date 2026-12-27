@@ -1,5 +1,5 @@
 {
-  "rules_sha256": "20c10d5bc40e4ba491f9dfa14c64098db0e8afb75a31135a1744b1a4b511bd82",
+  "rules_sha256": "e26f43e4597ebf28da9476aa29941da592c5cc251b0627d97d2238f56e804daa",
   "patterns": {
     "request_member": "^(host_parameters|path_parameters|query_parameters|header_parameters|body):.+$",
     "response_member": "^response:.+$",
@@ -25,7 +25,7 @@
     "ownership": ["person_owned", "derived"],
     "fill": ["either", "named"],
     "accepts_from": ["person", "gap"],
-    "form_named": ["time-of-day-hh:mm", "windows-time-zone-id", "onelake-item-path", "file-bytes"],
+    "form_named": ["time-of-day-hh:mm", "time-of-day-hh:00-or-hh:30", "duration-d:hh:mm:ss", "windows-time-zone-id", "onelake-item-path", "/Tables/{optionalSchema}/{tableName}", "file-bytes", "utc-YYYY-MM-DDTHH:mm:ssZ", "YYYY-MM-DDTHH:mm:ss-with-Z-or-offset", "YYYY-MM-DDTHH:mm:ss-without-Z-or-offset-in-the-zone-beside-it", "letter-first-then-letters-digits-underscores", "letters-digits-_.-only-no-__-at-either-end"],
     "encoding": ["base64"],
     "unbound_why": ["producer-path-differs", "not-in-path"],
     "applies_to": ["items"],
@@ -60,6 +60,8 @@
     "content": {
       "keys": {
         "input": "~request_member",
+        "definition_ref?": "integer",
+        "replaces?": "boolean",
         "handed_over_by": "[content_hand_over]"
       }
     },
@@ -105,6 +107,7 @@
         "source": "fixed_source",
         "basis": "~basis",
         "reason?": "text",
+        "alone?": "[scalar]",
         "meanings?": "{[text]}",
         "if_omitted?": "omission"
       }

@@ -47,6 +47,7 @@ test("the public checker reads shared paths, card stems, source annotations and 
   const old = layout.paths;
   const paths = { index: "catalog/ids.json", authoring: "specs.v2",
     enumDirectory: "values", enumRegister: "registry/enumerations.md", enumFiles: { definition: "definition.json", mapping: "used-by.json" },
+    itemDirectory: "kinds", itemIndex: "kinds/list.json", itemDefinitions: "kinds/forms", itemDefinition: "outline.json", itemEvidence: "basis.md", itemParts: "pieces",
     contract: "definitions/body.json", valueDirectory: "inputs/directory.json", valueSource: "published/value.json", identity: "auth/identity.json",
     cards: old.cards.map((card) => "guide-" + card) };
   const annotations = { id: "x-local-id", plane: "x-local-plane" };
@@ -59,7 +60,8 @@ test("the public checker reads shared paths, card stems, source annotations and 
   writeFileSync(manifestFile, JSON.stringify(manifest));
   retire(original);
   const spec = sourceSpec.replace(old.authoring, paths.authoring);
-  const names = [[old.enumRegister, paths.enumRegister], [old.index, paths.index],
+  const names = [[old.itemIndex, paths.itemIndex], [old.itemDefinitions + "/", paths.itemDefinitions + "/"], ["/" + old.itemDefinition, "/" + paths.itemDefinition], [paths.itemDefinitions + "/1/" + old.itemEvidence, paths.itemDefinitions + "/1/" + paths.itemEvidence], [paths.itemDefinitions + "/1/" + old.itemParts + "/", paths.itemDefinitions + "/1/" + paths.itemParts + "/"],
+    [old.enumRegister, paths.enumRegister], [old.index, paths.index],
     [old.authoring, paths.authoring], [old.enumDirectory + "/", paths.enumDirectory + "/"],
     [old.enumFiles.definition, paths.enumFiles.definition], [old.enumFiles.mapping, paths.enumFiles.mapping],
     ...["contract", "valueDirectory", "valueSource", "identity"].map((key) => [old[key], paths[key]]),

@@ -1,0 +1,106 @@
+name: Build and publish npm package
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing reviewed GitHub release tag to publish
+        type: string
+        required: false
+      publish:
+        description: Publish the package attached to the selected release
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: npm-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    if: ${{ !inputs.publish }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - name: Check the package
+        run: node tools/npm-package/cli.mjs
+      - name: Pack
+        run: |
+          mkdir -p release
+          npm pack --ignore-scripts --pack-destination release
+      - name: Check package publication against npm
+        run: npm publish ./release/*.tgz --dry-run --ignore-scripts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: npm-release
+          path: release/*.tgz
+          if-no-files-found: error
+  provenance:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: npm-release
+          path: release
+      - name: Sign the package with GitHub build provenance
+        id: attest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6  # v4.2.2
+        with:
+          subject-path: release/*.tgz
+      - name: Keep the signed bundle
+        env:
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: jq -c . "$BUNDLE" > provenance.intoto.jsonl
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: release-provenance
+          path: provenance.intoto.jsonl
+          if-no-files-found: error
+  publish:
+    if: inputs.publish && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: refs/tags/${{ inputs.release_tag }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '26'
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Require the tag to name the package version
+        run: |
+          test "$RELEASE_TAG" = "v$(node -p 'require("./package.json").version')"
+      - name: Download the reviewed release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --dir reviewed --pattern provenance.intoto.jsonl --pattern '*.tgz'
+          test "$(ls reviewed/*.tgz | wc -l)" -eq 1
+      - name: Require signed build provenance for the tagged commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify reviewed/*.tgz --bundle reviewed/provenance.intoto.jsonl \
+            --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/publish-npm.yml" \
+            --source-ref refs/heads/main --source-digest "$(git rev-parse HEAD)" --deny-self-hosted-runners
+      - name: Publish the reviewed package using OIDC
+        run: npm publish ./reviewed/*.tgz --access public --tag latest --ignore-scripts

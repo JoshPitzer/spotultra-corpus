@@ -22,7 +22,7 @@ This operation overrides the full definition of a specific graph model — repla
 
 ## What it returns or changes
 
-The request body carries the new `definition` — a `GraphModelPublicDefinition` object with a `format` and a `parts` array of base64-encoded definition parts, replacing the graph model's existing structure. An optional `updateMetadata` parameter, when set to true and a `.platform` file is included among the definition parts, also updates the item's metadata from that file. Updating the definition does not affect the graph model's sensitivity label. On success, the response is either an immediate 200 OK or a 202 Accepted with a `Location` header and an `x-ms-operation-id` for tracking the update's progress.
+The request body carries the new `definition` — a `GraphModelPublicDefinition` object with a `format` and a `parts` array of base64-encoded definition parts, replacing the graph model's existing structure. An update that changes the data mapping starts a refresh by itself. An optional `updateMetadata` parameter, when set to true and a `.platform` file is included among the definition parts, also updates the item's metadata from that file. Updating the definition does not affect the graph model's sensitivity label. On success, the response is either an immediate 200 OK or a 202 Accepted with a `Location` header and an `x-ms-operation-id` for tracking the update's progress.
 
 ## Who can call it and at what scope
 
@@ -30,4 +30,4 @@ The effect is scoped to the single graph model identified in the request path, w
 
 ## Limitations
 
-GraphModel is currently a Preview item type. Updating the definition of an item that does not support this operation fails with an OperationNotSupportedForItem error; a malformed definition payload fails with a CorruptedPayload error. The service enforces a rate limit; when exceeded, the response is a 429 with a `Retry-After` header.
+GraphModel is currently a Preview item type. Updating the definition of an item that does not support this operation fails with an OperationNotSupportedForItem error; a malformed definition payload fails with a CorruptedPayload error. The service enforces a rate limit; when exceeded, the response is a 429 with a `Retry-After` header. Send all four parts (`graphType.json`, `graphDefinition.json`, `dataSources.json` and `stylingConfiguration.json`): an update without `stylingConfiguration.json`, and creates without any one of them, were refused with `GraphItemDefinitionIncomplete`, which names all four.

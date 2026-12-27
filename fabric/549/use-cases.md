@@ -18,7 +18,7 @@ A team is rolling out a new application and needs a place in the workspace to ho
 
 ## 2. Creating an OrgApp with its definition already loaded
 
-A team has an OrgApp's packaged definition ready to go and doesn't want to create an empty item and then upload content in a second step. Supplying the `definition` in the create request produces a fully populated OrgApp in one call.
+A team has an OrgApp's packaged definition ready to go and doesn't want to create an empty item and then upload content in a second step. Supplying the `definition` in the create request loads its content in one call. They then create an audience with fabric/542, without which the app opens empty.
 
 ## 3. Placing a new OrgApp in a specific folder with a sensitivity label
 

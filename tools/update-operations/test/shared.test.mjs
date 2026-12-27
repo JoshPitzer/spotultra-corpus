@@ -41,11 +41,11 @@ test("writes nothing when a behaviour-driving annotation on a definition would b
 test("applies and reports an annotation that drives nothing when it is lost", (t) => {
   const scenario = widgetScenario({ versions: [upstreamSwagger(), withoutDisplayName()] });
   t.after(scenario.remove);
-  annotate(scenario, "x-spotultra-dynamic-scalar", true);
+  annotate(scenario, "x-spotultra-review-note", true);
   scenario.useCommit(1);
   const result = scenario.apply(refreshBoth(scenario));
   assert.equal(result.applied, true);
-  assert.deepEqual(result.operations[0].lostAnnotations.map((annotation) => annotation.key), ["x-spotultra-dynamic-scalar"]);
+  assert.deepEqual(result.operations[0].lostAnnotations.map((annotation) => annotation.key), ["x-spotultra-review-note"]);
 });
 
 test("refuses to extend a shared enum used by an operation the request does not name", (t) => {

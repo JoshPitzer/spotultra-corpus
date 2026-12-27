@@ -1,0 +1,29 @@
+{
+  "document": "item-definition",
+  "id": 22,
+  "on_create": "Refused together with creationPayload.",
+  "on_update": "Tables and files stay, and so do shortcuts and roles whose file is left out.",
+  "parts": [
+    {
+      "path": "lakehouse.metadata.json",
+      "required": true,
+      "described": true
+    },
+    {
+      "path": "shortcuts.metadata.json",
+      "note": "An array of Create Shortcut bodies, each with target.type, such as OneLake. All-zero GUIDs for both workspaceId and itemId mean this lakehouse.",
+      "on_update": "Shortcuts left out of the array are deleted."
+    },
+    {
+      "path": "data-access-roles.json",
+      "note": "Skipped unless alm.settings.json enables DataAccessRoles. An array of the roles Create Or Update Data Access Roles takes, with \"type\": \"Fabric\" added to each row constraint; all-zero GUIDs in sourcePath mean this lakehouse. Deletes the role DefaultReader, which lets everyone with ReadAll read everything, unless it is sent too.",
+      "on_update": "Roles left out of the array are deleted, but [] deletes none. Microsoft Entra members left out stay in a role of the same name."
+    },
+    {
+      "path": "alm.settings.json",
+      "described": true,
+      "note": "Without it DataAccessRoles and shortcuts to AzureBlobStorage and OneDriveSharePoint are disabled, other shortcuts enabled.",
+      "on_update": "Leaving it out restores that default. Enabling what is disabled is refused: enable it in the lakehouse settings first."
+    }
+  ]
+}

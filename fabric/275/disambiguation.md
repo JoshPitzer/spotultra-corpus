@@ -51,7 +51,7 @@ Choose this operation when: only the item's display name or description needs to
 
 ### Fabric 277 — Items_UpdateEventSchemaSetDefinition
 
-This sibling overwrites the definition payload (the item's underlying files) of a specific EventSchemaSet rather than changing its display name or description.
+This sibling updates the definition (the item's underlying files) of a specific EventSchemaSet rather than changing its display name or description.
 
-Choose Fabric 277 when: the underlying definition content of a specific EventSchemaSet needs to be replaced.
+Choose Fabric 277 when: the underlying definition content of a specific EventSchemaSet needs to be updated.
 Choose this operation when: only the item's display name or description needs to change, not its definition content.

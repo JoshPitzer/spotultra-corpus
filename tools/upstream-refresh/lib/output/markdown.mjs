@@ -1,5 +1,5 @@
 import { report, format } from "../config/text.mjs";
-import { classes, display, sourceKinds } from "../config/policy.mjs";
+import { classes, display, pages as pagePolicy, sourceKinds } from "../config/policy.mjs";
 import { CLASSES, EXCLUDED } from "../vocabulary.mjs";
 
 function cell(value) {
@@ -126,6 +126,12 @@ function replacementsSection(result) {
   return format(report.replacements, table(report.replacementColumns, rows));
 }
 
+function pagesSection({ pages }) {
+  const summary = Object.entries(pages.summary).filter(([, count]) => count > 0);
+  const rows = pagePolicy.listed.flatMap((name) => pages.entries.filter((entry) => entry.class === name)).map((entry) => [entry.class, entry.url, entry.items.join(", "), entry.detail]);
+  return format(report.pages, pages.entries.length, pages.retrieved, pages.previous ?? report.pagesUncompared, table(report.pagesSummaryColumns, summary), table(report.pagesColumns, rows));
+}
+
 export function renderMarkdown(result) {
   const parts = [
     report.title,
@@ -137,6 +143,7 @@ export function renderMarkdown(result) {
     ...CLASSES.filter((name) => name !== classes.new && name !== classes.unchanged).map((name) => operationsSection(result, name)),
     duplicatesSection(result),
     replacementsSection(result),
+    pagesSection(result),
   ];
   return parts.join("\n");
 }

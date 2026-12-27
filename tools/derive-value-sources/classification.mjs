@@ -23,7 +23,7 @@ export function fromRuling(row, context, input, options = {}) {
     return { kind: recordKind("record_same_record"), source, basis, reason };
   }
   if (row.kind === recordKind("record_from_inputs")) return { kind: recordKind("record_from_inputs"), source: copy(row.source), basis, reason };
-  if (row.kind === recordKind("record_fixed_values")) return { kind: recordKind("record_fixed_values"), source: copy(row.source), basis, reason };
+  if (row.kind === recordKind("record_fixed_values")) return { kind: recordKind("record_fixed_values"), source: copy(row.source), ...(row.alone ? { alone: copy(row.alone) } : {}), basis, reason };
   if (row.kind === recordKind("record_runtime")) {
     const source = { handled_by: row.handled_by };
     if (row.produced_by) source.produced_by = row.produced_by;

@@ -32,3 +32,9 @@ Responses: 200 OK means "Request completed successfully" (`paths["/v1/workspaces
 Microsoft Entra supported identities: User — Yes; Service principal and Managed identities — Yes.
 Request body: an `UpdateDataflowDefinitionRequest` with a required `definition` (a `DataflowDefinition` object of `format` and `parts`, each part having `path`, `payload`, and `payloadType`).
 `POST /v1/workspaces/{workspaceId}/dataflows/{dataflowId}/updateDefinition` takes an optional boolean `updateMetadata` query parameter and a required body whose required `definition.parts` array holds parts with string members `path`, `payload` and `payloadType`, where `payloadType` can only be `InlineBase64` (a Base64-encoded payload); it answers `200` or `202`. The parts in the documented request are `queryMetadata.json`, `mashup.pq`, a mapping data flow `.mdf` file and `.platform`.
+
+## Service behaviour
+
+On 2026-12-23 and 2026-12-24 (UTC), in a development tenant, an update with only `queryMetadata.json` kept the stored `mashup.pq`. Settings left out of the metadata were gone. After an update without a stored `.mdf` file that `mashup.pq` still declared, reading the definition was refused with 400, as after a create without that file. An update with only `mashup.pq` was refused with 400, and the definition was unchanged.
+
+On 2026-12-25 (UTC), in a development tenant, this operation was sent with `definition.format` `JSON`. It was refused with 400 `InvalidDefinitionFormat`. With `definition.format` left out, updates succeeded.

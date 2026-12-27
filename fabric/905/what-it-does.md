@@ -20,7 +20,7 @@ POST `/v1/workspaces/{workspaceId}/shares/{shareId}/assets/bulkAdd?beta=true` â€
 
 Adds one or more Fabric items from the share's own workspace to a Share as assets; recipients are added with fabric/908 and policies with fabric/910.
 
-The body needs `assets`, at least one, each with `item` (an item reference with `referenceType` `ById`, `itemId` and `workspaceId`) and optionally `shareAs` (`MirroredOneLake` or `Self`). The spec copy does not state a default for `shareAs`.
+The body needs `assets`, at least one, each with `item` (an item reference with `referenceType` `ById`, `itemId` and `workspaceId`) and optionally `shareAs` (`MirroredOneLake` or `Self`). The spec copy names `Self` as the default of `shareAs`, but every item type tried without it was stored as `MirroredOneLake`: lakehouse, ontology, eventhouse, warehouse, KQL database and mirrored database. `Self` is refused for a lakehouse and an eventhouse.
 
 ## What it returns or changes
 

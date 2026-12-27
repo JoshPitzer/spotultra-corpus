@@ -53,5 +53,8 @@ The `definition.parts` item members are as captured: the rule that every part ca
 members is declared on the Data Pipeline family and is not generalized to this item type.
 
 Microsoft's published article names the content part `dbtjob-content.json`, while the service
-returns and accepts `dbt-content.json`. The corpus records that mismatch and does not choose
-between the two.
+returns and accepts `dbt-content.json`. Use `dbt-content.json`.
+
+## Service behaviour
+
+On 2026-12-23 and 2026-12-24 (UTC), in a development tenant, a create (fabric/191) with the article's name for the content part was refused with 400 `UnknownError`. An update with only `dbt-content.json` deleted the dbt project files, and the next run failed. Updates without the profile or the project kept the stored one, and a command that was sent replaced the stored one.

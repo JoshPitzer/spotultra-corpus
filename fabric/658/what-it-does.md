@@ -20,7 +20,7 @@ POST `/v1/workspaces/{workspaceId}/warehouses` — Fabric plane, `api.fabric.mic
 
 This operation creates a new warehouse item inside a specified Microsoft Fabric workspace. A warehouse is a SQL-based data warehousing item in Fabric, and this call provisions a brand-new one rather than modifying or referencing anything that already exists.
 
-The caller supplies a display name for the new warehouse and, optionally, a description, a target folder within the workspace, a collation setting, and sensitivity label settings. If no folder is specified, the warehouse is created directly in the workspace rather than inside a folder. This API does not support creating a warehouse from a `definition` — only the simpler `creationPayload` approach for setting the collation is supported.
+The caller supplies a display name for the new warehouse and, optionally, a description, a target folder within the workspace, a collation setting, and sensitivity label settings. If no folder is specified, the warehouse is created directly in the workspace rather than inside a folder. To create the warehouse with its tables and views, supply a `definition` (a SQL project or a dacpac) instead of the `creationPayload` that sets the collation. A request takes one of the two, not both.
 
 Because provisioning a warehouse takes time, this operation is a long-running operation (LRO). The initial response may indicate the warehouse was created immediately, or it may indicate the request was accepted and provisioning is still in progress, in which case the caller tracks completion through the returned operation status.
 
@@ -36,4 +36,4 @@ The effect is scoped to the single workspace identified by `workspaceId` — the
 
 ## Limitations
 
-To create a warehouse, the workspace must be on a supported Fabric capacity. Creating a warehouse with a `definition` is not supported — only `creationPayload` can be used, and the two cannot be combined. The service enforces a rate limit; when exceeded, it returns a 429 response with a `Retry-After` header. The operation may complete asynchronously as a long-running operation rather than synchronously.
+To create a warehouse, the workspace must be on a supported Fabric capacity. `definition` and `creationPayload` cannot be combined: Fabric refuses both together with `RequestWithDefinitionAndCreationPayloadNotSupported`. The service enforces a rate limit; when exceeded, it returns a 429 response with a `Retry-After` header. The operation may complete asynchronously as a long-running operation rather than synchronously.

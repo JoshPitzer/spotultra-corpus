@@ -33,3 +33,14 @@ Interface: `POST https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/it
 URI parameters: `itemId` (path, uuid, required), `jobType` (path, string, required — "Job type"), `workspaceId` (path, uuid, required).
 `Parameter` fields: `name` (string, unique, max 256 chars), `type` (`ItemJobParameterType`: VariableReference, Integer, Number, Text, Boolean, DateTime, Guid, Automatic), `value` (object).
 Sample requests cover a call with no body (the body is optional), a call with `executionData` (an optional object), and calls with `parameters` (an optional array whose entries each carry the required members `name` (string), `type` (string, an `ItemJobParameterType` value) and `value` (object)).
+
+## Service behaviour
+
+The spec copy types the value of a job parameter as an object. On 2026-12-24 (UTC), in a development tenant, jobs of a user data function whose parameters were sent as plain values, texts with the type `Text` and a whole number with `Integer`, completed and used them. The contract therefore takes a plain value. Other parameter types were not tried.
+
+How a run takes its parameters depends on the job type. On 2026-12-25 (UTC), in a development tenant:
+
+- `RunNotebook`, a notebook on Spark and one in plain Python: the `parameters` list was accepted and the notebook kept its default. `executionData` with `parameters` as an object of `{value, type}` per name, the type `string`, reached the notebook. Other types were not tried.
+- `Pipeline`: the `parameters` list was refused with 403 `FeatureNotAvailable`, and no run started. `executionData` with `parameters` as an object of plain values reached the pipeline.
+- `Execute` of a user data function takes the list, as above.
+- `ExecuteOperations`, the job type that the job list shows for runs of a digital twin builder flow started in the portal, was refused with 400 `InvalidJobType`, and no run started. No source documents a value for such a flow.

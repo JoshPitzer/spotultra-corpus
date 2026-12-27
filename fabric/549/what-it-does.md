@@ -18,7 +18,7 @@ POST `/v1/workspaces/{workspaceId}/orgApps` — Fabric plane, `api.fabric.micros
 
 ## What it does
 
-This operation creates a new OrgApp item inside the specified workspace. An OrgApp is a Fabric item used to package and distribute an application definition. The caller supplies at minimum a display name; optionally, the caller can also supply a description, a target folder within the workspace, a public definition (the packaged content itself, as a set of definition parts), and sensitivity label settings to apply to the new item at creation time.
+This operation creates a new OrgApp item inside the specified workspace. An OrgApp is a Fabric item used to package and distribute an application definition. It shows nothing until an OrgAppAudience (fabric/542) refers to its elements. The caller supplies at minimum a display name; optionally, the caller can also supply a description, a target folder within the workspace, a public definition (the packaged content itself, as a set of definition parts), and sensitivity label settings to apply to the new item at creation time.
 
 Because provisioning an OrgApp can take time, this operation is a long-running operation: creation may complete immediately, or it may return an in-progress response that the caller tracks to completion.
 

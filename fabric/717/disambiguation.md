@@ -15,8 +15,8 @@ document: disambiguation
 
 ### Fabric 716 — Items_GetPlanDefinition
 
-This operation replaces the plan's definition with new content; sibling Fabric 716 only reads
+This operation updates the plan's definition with new content; sibling Fabric 716 only reads
 the current definition.
 
 Choose Fabric 716 when: you only want to read the current definition.
-Choose this operation when: you are replacing the plan's content.
+Choose this operation when: you are updating the plan's content.

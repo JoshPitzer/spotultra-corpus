@@ -2508,6 +2508,28 @@
       "reason": "Replacing the item's data access roles keeps an existing role by its id; the item's data access roles list returns them."
     },
     {
+      "id": "M-NAME-LAKEHOUSE",
+      "operation": "fabric/411",
+      "member": "body:displayName",
+      "kind": "person",
+      "reason": "The name is the person's choice within the rule the contract holds as a pattern: Fabric refused other names.",
+      "form": {
+        "named": "letter-first-then-letters-digits-underscores",
+        "evidence": "The contract's pattern: a letter, then up to 122 letters, digits or underscores."
+      }
+    },
+    {
+      "id": "M-NAME-MONITORING",
+      "operation": "fabric/829",
+      "member": "body:displayName",
+      "kind": "person",
+      "reason": "The name is the person's choice within the rule of the source, which the contract holds as a pattern.",
+      "form": {
+        "named": "letters-digits-_.-only-no-__-at-either-end",
+        "evidence": "2 to 128 ASCII letters, digits, underscores, periods and hyphens, without spaces and without a leading or trailing double underscore."
+      }
+    },
+    {
       "id": "M-LAKEHOUSE-LOAD-TABLE",
       "operation": "fabric/426",
       "member": "path_parameters:tableName",
@@ -3662,6 +3684,49 @@
         "identity": "settingName"
       },
       "reason": "The operation sets a capacity override of a tenant setting and creates the override when none exists (fabric/6 what-it-does.md), so the setting is any tenant setting from the tenant settings list (fabric/98), whose records carry settingName and delegateToCapacity, not only a setting already overridden on the capacity (fabric/4)."
+    },
+    {
+      "id": "M-REFRESH-OFF-ALONE-109",
+      "operation": "power-bi/109",
+      "member": "body:value.enabled",
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "alone": [
+        false
+      ],
+      "reason": "Microsoft's page says that a request that disables the schedule should contain no other changes, and the service refused one that did (evidence.md)."
+    },
+    {
+      "id": "M-REFRESH-OFF-ALONE-182",
+      "operation": "power-bi/182",
+      "member": "body:value.enabled",
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          false,
+          true
+        ]
+      },
+      "alone": [
+        false
+      ],
+      "reason": "Microsoft's page says that a request that disables the schedule should contain no other changes. The service refused one that did on power-bi/109, the same change without the workspace in the path."
+    },
+    {
+      "id": "M-NAME-ONTOLOGY-RENAME",
+      "operation": "fabric/531",
+      "member": "body:displayName",
+      "kind": "person",
+      "reason": "The name is the person's choice within the rule the contract holds as a pattern: a name with a space was refused. The spec copy states the rule only where it describes the create.",
+      "form": {
+        "named": "letter-first-then-letters-digits-underscores",
+        "evidence": "The naming rule of the item type, as the create states it: a letter first, then only numbers, letters or underscores, fewer than 100 characters."
+      }
     }
   ],
   "choices": [
@@ -4500,6 +4565,18 @@
         }
       ],
       "reason": "Prototype. Each of these operations creates one Fabric item of a single type in the workspace (a POST on the type's own collection, /v1/workspaces/{workspaceId}/<type>) and returns the created item with its id and a type from the item type value list (enum 8), the same record members the generic create item (fabric/344) returns. Ruling R-ITEM states that the type-specific collections list subsets of the workspace's generic items collection, so the id a typed create returns identifies an item of that collection, as the id fabric/344 returns does. Confirmed live on 2026-12-20: the id returned by fabric/411 (create lakehouse) was accepted as itemId by fabric/378 (create shortcut). Each entry's record states the type of the item its operation creates, as the operation's own summary names it, so an input that takes only some types is offered only the operations that create one of them."
+    },
+    {
+      "id": "H-DATA-AGENT-STAGING-DATASOURCE",
+      "collection": "api.fabric.microsoft.com|/v1/workspaces/{}/dataagents/{}/staging/datasources",
+      "parameter": "datasourceId",
+      "handed_over_by": [
+        {
+          "operation": "fabric/700",
+          "returns": "response:Id"
+        }
+      ],
+      "reason": "fabric/700 creates a staging datasource and returns its identifier as Id, not as the id that the datasource reads return, so the rule that matches a producer's identity by name does not find it."
     }
   ],
   "condition_resources": [
@@ -8507,6 +8584,684 @@
       "correction": "Choose another item type. Fabric no longer creates Anomaly Detector items through the public API, and there is no replacement operation.",
       "evidence": "fabric/344 evidence.md, Service behaviour: on 2026-12-17 (UTC) this operation was sent with type AnomalyDetector and a generated display name, and answered 400 with errorCode ADPublicApiOperationDisabled and the message \"AD_ART-0007: This Anomaly Detection public API operation is no longer available.\" The Anomaly Detector spec copy (tools/sources/authoring/anomaly-detectors/actions/anomaly-detector.json) lists the same error code for its own create, and fabric/116 records the item type as deprecated with no replacement.",
       "reason": "Enum 238 is shared with fabric/32, fabric/86, fabric/87 and fabric/88, where AnomalyDetector remains a type existing items can carry, so the enum keeps the value. Only creating it through this operation was observed to be refused; other item types are not changed."
+    },
+    {
+      "id": "SR-AZURE-DATABRICKS-STORAGE-CREATE-FORMAT",
+      "operation": "fabric/159",
+      "member": "body:definition.format",
+      "values": [
+        "AzureDatabricksStorageV1"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/159 evidence.md, Service behaviour: On 2026-12-23 (UTC), in a development tenant, this operation was sent with definition.format AzureDatabricksStorageV1. It was refused with 400 InvalidDefinitionFormat. With definition.format left out, the create succeeded.",
+      "reason": "This operation was seen to refuse AzureDatabricksStorageV1 and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-AZURE-DATABRICKS-STORAGE-READ-FORMAT",
+      "operation": "fabric/163",
+      "member": "query_parameters:format",
+      "values": [
+        "AzureDatabricksStorageV1"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave format out.",
+      "evidence": "fabric/163 evidence.md, Service behaviour: On 2026-12-23 (UTC), in a development tenant, this operation was sent with format AzureDatabricksStorageV1. It was refused with 400 InvalidDefinitionFormat. With format left out, the definition was returned.",
+      "reason": "This operation was seen to refuse AzureDatabricksStorageV1 and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-AZURE-DATABRICKS-STORAGE-UPDATE-FORMAT",
+      "operation": "fabric/164",
+      "member": "body:definition.format",
+      "values": [
+        "AzureDatabricksStorageV1"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/164 evidence.md, Service behaviour: On 2026-12-23 (UTC), in a development tenant, this operation was sent with definition.format AzureDatabricksStorageV1. It was refused with 400 InvalidDefinitionFormat. With definition.format left out, the update succeeded.",
+      "reason": "This operation was seen to refuse AzureDatabricksStorageV1 and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-EVENTHOUSE-CREATE-FORMAT",
+      "operation": "fabric/279",
+      "member": "body:definition.format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/279 evidence.md, Service behaviour: On 2026-12-23 (UTC), in a development tenant, this operation was sent with definition.format JSON. It was refused with 400 InvalidDefinitionFormat. With definition.format left out, the create succeeded.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-EVENTHOUSE-READ-FORMAT",
+      "operation": "fabric/283",
+      "member": "query_parameters:format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave format out.",
+      "evidence": "fabric/283 evidence.md, Service behaviour: On 2026-12-23 (UTC), in a development tenant, this operation was sent with format JSON. It was refused with 400 InvalidDefinitionFormat. With format left out, the definition was returned.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-EVENTHOUSE-UPDATE-FORMAT",
+      "operation": "fabric/284",
+      "member": "body:definition.format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/284 evidence.md, Service behaviour: On 2026-12-23 (UTC), in a development tenant, this operation was sent with definition.format JSON. It was refused with 400 InvalidDefinitionFormat. With definition.format left out, the update succeeded.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-MOUNTED-DATA-FACTORY-CREATE-FORMAT",
+      "operation": "fabric/490",
+      "member": "body:definition.format",
+      "values": [
+        "MountedDataFactoryV1"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/490 evidence.md, Service behaviour: On 2026-12-23 (UTC), in a development tenant, this operation was sent with definition.format MountedDataFactoryV1. It was refused with 400 InvalidDefinitionFormat. With definition.format left out, the create succeeded.",
+      "reason": "This operation was seen to refuse MountedDataFactoryV1 and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-MOUNTED-DATA-FACTORY-READ-FORMAT",
+      "operation": "fabric/494",
+      "member": "query_parameters:format",
+      "values": [
+        "MountedDataFactoryV1"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave format out.",
+      "evidence": "fabric/494 evidence.md, Service behaviour: On 2026-12-23 (UTC), in a development tenant, this operation was sent with format MountedDataFactoryV1. It was refused with 400 InvalidDefinitionFormat. With format left out, the definition was returned.",
+      "reason": "This operation was seen to refuse MountedDataFactoryV1 and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-MOUNTED-DATA-FACTORY-UPDATE-FORMAT",
+      "operation": "fabric/495",
+      "member": "body:definition.format",
+      "values": [
+        "MountedDataFactoryV1"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/495 evidence.md, Service behaviour: On 2026-12-23 (UTC), in a development tenant, this operation was sent with definition.format MountedDataFactoryV1. It was refused with 400 InvalidDefinitionFormat. With definition.format left out, the update succeeded.",
+      "reason": "This operation was seen to refuse MountedDataFactoryV1 and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-SNOWFLAKE-DATABASE-CREATE-FORMAT",
+      "operation": "fabric/589",
+      "member": "body:definition.format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/589 evidence.md, Service behaviour: On 2026-12-23 (UTC), in a development tenant, this operation was sent with definition.format JSON. It was refused with 400 InvalidDefinitionFormat. With definition.format left out, the create succeeded.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-DIGITAL-TWIN-BUILDER-FLOW-CREATE-FORMAT",
+      "operation": "fabric/230",
+      "member": "body:definition.format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/230 evidence.md, Service behaviour: On 2026-12-24 (UTC), in a development tenant, this operation was sent with definition.format JSON. It was refused with 400 InvalidDefinitionFormat. With definition.format left out, the create succeeded.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-DIGITAL-TWIN-BUILDER-CREATE-FORMAT",
+      "operation": "fabric/237",
+      "member": "body:definition.format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/237 evidence.md, Service behaviour: On 2026-12-24 (UTC), in a development tenant, this operation was sent with definition.format JSON. It was refused with 400 InvalidDefinitionFormat. With definition.format left out, the create succeeded.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-DATA-AGENT-CREATE-FORMAT",
+      "operation": "fabric/184",
+      "member": "body:definition.format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/184 evidence.md, Service behaviour: On 2026-12-24 (UTC), in a development tenant, this operation was sent with definition.format JSON. It was refused with 400 InvalidDefinitionFormat. With definition.format left out, the create succeeded.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-REFLEX-CREATE-FORMAT",
+      "operation": "fabric/560",
+      "member": "body:definition.format",
+      "values": [
+        "json"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/560 evidence.md, Service behaviour: On 2026-12-24 (UTC), in a development tenant, this operation was sent with definition.format json. It was refused with 400 InvalidDefinitionFormat. With definition.format left out, the create succeeded.",
+      "reason": "This operation was seen to refuse json and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-REFLEX-READ-FORMAT",
+      "operation": "fabric/564",
+      "member": "query_parameters:format",
+      "values": [
+        "json"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave format out.",
+      "evidence": "fabric/564 evidence.md, Service behaviour: On 2026-12-24 (UTC), in a development tenant, this operation was sent with format json. It was refused with 400 InvalidDefinitionFormat. With format left out, the definition was returned.",
+      "reason": "This operation was seen to refuse json and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-REFLEX-UPDATE-FORMAT",
+      "operation": "fabric/565",
+      "member": "body:definition.format",
+      "values": [
+        "json"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/565 evidence.md, Service behaviour: On 2026-12-24 (UTC), in a development tenant, this operation was sent with definition.format json. It was refused with 400 InvalidDefinitionFormat. With definition.format left out, the update succeeded.",
+      "reason": "This operation was seen to refuse json and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-ONTOLOGY-CREATE-FORMAT",
+      "operation": "fabric/528",
+      "member": "body:definition.format",
+      "values": [
+        "TMDL",
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/528 evidence.md, Service behaviour: On 2026-12-24 (UTC), in a development tenant, this operation was sent with definition.format TMDL and JSON. Each was refused with 400 InvalidDefinitionFormat. With definition.format left out, the create succeeded.",
+      "reason": "This operation was seen to refuse TMDL and JSON and to succeed without a format. The refusal covers only this operation and these values."
+    },
+    {
+      "id": "SR-ONTOLOGY-UPDATE-FORMAT",
+      "operation": "fabric/533",
+      "member": "body:definition.format",
+      "values": [
+        "TMDL",
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/533 evidence.md, Service behaviour: On 2026-12-24 (UTC), in a development tenant, this operation was sent with definition.format TMDL. It was refused with 400 InvalidDefinitionFormat. With definition.format left out, the update succeeded. On 2026-12-25 (UTC), in a development tenant, it was sent with definition.format JSON and refused with 400 InvalidDefinitionFormat.",
+      "reason": "This operation was seen to refuse TMDL and JSON and to succeed without a format. The refusal covers only this operation and these values."
+    },
+    {
+      "id": "SR-USER-DATA-FUNCTION-UPDATE-FORMAT",
+      "operation": "fabric/643",
+      "member": "body:definition.format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/643 evidence.md, Service behaviour: On 2026-12-24 (UTC), in a development tenant, this operation was sent with definition.format JSON. It was refused with 400 InvalidDefinitionFormat. With definition.format left out, the update succeeded.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-ORG-APP-UPDATE-FORMAT",
+      "operation": "fabric/554",
+      "member": "body:definition.format",
+      "values": [
+        "OrgAppV1"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/554 evidence.md, Service behaviour: On 2026-12-24 (UTC), in a development tenant, this operation was sent with definition.format OrgAppV1. It was refused with 400 InvalidDefinitionFormat. With definition.format left out, the update succeeded.",
+      "reason": "This operation was seen to refuse OrgAppV1 and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-COPY-JOB-CREATE-FORMAT",
+      "operation": "fabric/168",
+      "member": "body:definition.format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/168 evidence.md, Service behaviour: On 2026-12-25 (UTC), in a development tenant, this operation was sent with definition.format JSON. It was refused with 400 InvalidDefinitionFormat, and no item was left. With definition.format left out, creates succeeded.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-COPY-JOB-READ-FORMAT",
+      "operation": "fabric/172",
+      "member": "query_parameters:format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave format out.",
+      "evidence": "fabric/172 evidence.md, Service behaviour: On 2026-12-25 (UTC), in a development tenant, this operation was sent with format JSON. It was refused with 400 InvalidDefinitionFormat. With format left out, the definition was returned.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-COPY-JOB-UPDATE-FORMAT",
+      "operation": "fabric/174",
+      "member": "body:definition.format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/174 evidence.md, Service behaviour: On 2026-12-25 (UTC), in a development tenant, this operation was sent with definition.format JSON. It was refused with 400 InvalidDefinitionFormat. With definition.format left out, updates succeeded.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-DATA-PIPELINE-CREATE-FORMAT",
+      "operation": "fabric/200",
+      "member": "body:definition.format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/200 evidence.md, Service behaviour: On 2026-12-25 (UTC), in a development tenant, this operation was sent with definition.format JSON. It was refused with 400 InvalidDefinitionFormat, and no item was left. With definition.format left out, creates succeeded.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-DATA-PIPELINE-READ-FORMAT",
+      "operation": "fabric/204",
+      "member": "query_parameters:format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave format out.",
+      "evidence": "fabric/204 evidence.md, Service behaviour: On 2026-12-25 (UTC), in a development tenant, this operation was sent with format JSON. It was refused with 400 InvalidDefinitionFormat. With format left out, the definition was returned.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-DATA-PIPELINE-UPDATE-FORMAT",
+      "operation": "fabric/213",
+      "member": "body:definition.format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/213 evidence.md, Service behaviour: On 2026-12-25 (UTC), in a development tenant, this operation was sent with definition.format JSON. It was refused with 400 InvalidDefinitionFormat. With definition.format left out, updates succeeded.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-DATAFLOW-CREATE-FORMAT",
+      "operation": "fabric/215",
+      "member": "body:definition.format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/215 evidence.md, Service behaviour: On 2026-12-25 (UTC), in a development tenant, this operation was sent with definition.format JSON. It was refused with 400 InvalidDefinitionFormat, and no item was left. With definition.format left out, creates succeeded.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-DATAFLOW-READ-FORMAT",
+      "operation": "fabric/220",
+      "member": "query_parameters:format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave format out.",
+      "evidence": "fabric/220 evidence.md, Service behaviour: On 2026-12-25 (UTC), in a development tenant, this operation was sent with format JSON. It was refused with 400 InvalidDefinitionFormat. With format left out, the definition was returned.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-DATAFLOW-UPDATE-FORMAT",
+      "operation": "fabric/226",
+      "member": "body:definition.format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/226 evidence.md, Service behaviour: On 2026-12-25 (UTC), in a development tenant, this operation was sent with definition.format JSON. It was refused with 400 InvalidDefinitionFormat. With definition.format left out, updates succeeded.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-DIGITAL-TWIN-BUILDER-FLOW-UPDATE-FORMAT",
+      "operation": "fabric/235",
+      "member": "body:definition.format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/235 evidence.md, Service behaviour: On 2026-12-25 (UTC), in a development tenant, this operation was sent with definition.format JSON. It was refused with 400 InvalidDefinitionFormat. With definition.format left out, updates succeeded.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-DIGITAL-TWIN-BUILDER-UPDATE-FORMAT",
+      "operation": "fabric/242",
+      "member": "body:definition.format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/242 evidence.md, Service behaviour: On 2026-12-25 (UTC), in a development tenant, this operation was sent with definition.format JSON. It was refused with 400 InvalidDefinitionFormat. With definition.format left out, updates succeeded.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-ENVIRONMENT-CREATE-FORMAT",
+      "operation": "fabric/244",
+      "member": "body:definition.format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/244 evidence.md, Service behaviour: On 2026-12-25 (UTC), in a development tenant, this operation was sent with definition.format JSON and a name not in use. It was refused with 400 InvalidDefinitionFormat, and no environment was left. With definition.format left out, a create succeeded.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-ENVIRONMENT-UPDATE-FORMAT",
+      "operation": "fabric/270",
+      "member": "body:definition.format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/270 evidence.md, Service behaviour: On 2026-12-25 (UTC), in a development tenant, this operation was sent with definition.format JSON and the parts the environment had. It was refused with 400 InvalidDefinitionFormat. With definition.format left out, updates succeeded.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-EVENT-SCHEMA-SET-CREATE-FORMAT",
+      "operation": "fabric/272",
+      "member": "body:definition.format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/272 evidence.md, Service behaviour: On 2026-12-25 (UTC), in a development tenant, this operation was sent with definition.format JSON. It was refused with 400 InvalidDefinitionFormat, and no item was left. With definition.format left out, creates succeeded.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-EVENT-SCHEMA-SET-UPDATE-FORMAT",
+      "operation": "fabric/277",
+      "member": "body:definition.format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/277 evidence.md, Service behaviour: On 2026-12-25 (UTC), in a development tenant, this operation was sent with definition.format JSON. It was refused with 400 InvalidDefinitionFormat. With definition.format left out, updates succeeded.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-EVENTSTREAM-CREATE-FORMAT",
+      "operation": "fabric/286",
+      "member": "body:definition.format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/286 evidence.md, Service behaviour: On 2026-12-25 (UTC), in a development tenant, this operation was sent with definition.format JSON. It was refused with 400 InvalidDefinitionFormat, and no item was left. With definition.format left out, creates succeeded.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-EVENTSTREAM-UPDATE-FORMAT",
+      "operation": "fabric/302",
+      "member": "body:definition.format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/302 evidence.md, Service behaviour: On 2026-12-25 (UTC), in a development tenant, this operation was sent with definition.format JSON. It was refused with 400 InvalidDefinitionFormat. With definition.format left out, updates succeeded.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-GRAPHQL-API-CREATE-FORMAT",
+      "operation": "fabric/330",
+      "member": "body:definition.format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/330 evidence.md, Service behaviour: On 2026-12-25 (UTC), in a development tenant, this operation was sent with definition.format JSON. It was refused with 400 InvalidDefinitionFormat, and no item was left. With definition.format left out, creates succeeded.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-GRAPHQL-API-UPDATE-FORMAT",
+      "operation": "fabric/335",
+      "member": "body:definition.format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/335 evidence.md, Service behaviour: On 2026-12-25 (UTC), in a development tenant, this operation was sent with definition.format JSON. It was refused with 400 InvalidDefinitionFormat. With definition.format left out, updates succeeded.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-KQL-DASHBOARD-CREATE-FORMAT",
+      "operation": "fabric/386",
+      "member": "body:definition.format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/386 evidence.md, Service behaviour: On 2026-12-25 (UTC), in a development tenant, this operation was sent with definition.format JSON. It was refused with 400 InvalidDefinitionFormat, and no item was left. With definition.format left out, creates succeeded.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-KQL-DASHBOARD-UPDATE-FORMAT",
+      "operation": "fabric/391",
+      "member": "body:definition.format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/391 evidence.md, Service behaviour: On 2026-12-25 (UTC), in a development tenant, this operation was sent with definition.format JSON. It was refused with 400 InvalidDefinitionFormat. With definition.format left out, updates succeeded.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-KQL-DATABASE-CREATE-FORMAT",
+      "operation": "fabric/393",
+      "member": "body:definition.format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/393 evidence.md, Service behaviour: On 2026-12-25 (UTC), in a development tenant, this operation was sent with definition.format JSON. It was refused with 400 InvalidDefinitionFormat, and no item was left. With definition.format left out, creates succeeded.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-KQL-DATABASE-UPDATE-FORMAT",
+      "operation": "fabric/402",
+      "member": "body:definition.format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/402 evidence.md, Service behaviour: On 2026-12-25 (UTC), in a development tenant, this operation was sent with definition.format JSON. It was refused with 400 InvalidDefinitionFormat. With definition.format left out, updates succeeded.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-KQL-QUERYSET-CREATE-FORMAT",
+      "operation": "fabric/404",
+      "member": "body:definition.format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/404 evidence.md, Service behaviour: On 2026-12-25 (UTC), in a development tenant, this operation was sent with definition.format JSON. It was refused with 400 InvalidDefinitionFormat, and no item was left. With definition.format left out, creates succeeded.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-KQL-QUERYSET-UPDATE-FORMAT",
+      "operation": "fabric/409",
+      "member": "body:definition.format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/409 evidence.md, Service behaviour: On 2026-12-25 (UTC), in a development tenant, this operation was sent with definition.format JSON. It was refused with 400 InvalidDefinitionFormat. With definition.format left out, updates succeeded.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-MAP-CREATE-FORMAT",
+      "operation": "fabric/433",
+      "member": "body:definition.format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/433 evidence.md, Service behaviour: On 2026-12-25 (UTC), in a development tenant, this operation was sent with definition.format JSON. It was refused with 400 InvalidDefinitionFormat, and no item was left. With definition.format left out, creates succeeded.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-MAP-UPDATE-FORMAT",
+      "operation": "fabric/438",
+      "member": "body:definition.format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/438 evidence.md, Service behaviour: On 2026-12-25 (UTC), in a development tenant, this operation was sent with definition.format JSON. It was refused with 400 InvalidDefinitionFormat. With definition.format left out, updates succeeded.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-MIRRORED-DATABRICKS-CATALOG-CREATE-FORMAT",
+      "operation": "fabric/440",
+      "member": "body:definition.format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/440 evidence.md, Service behaviour: On 2026-12-25 (UTC), in a development tenant, this operation was sent with definition.format JSON. It was refused with 400 InvalidDefinitionFormat, and no item was left.",
+      "reason": "This operation was seen to refuse JSON. No success without a format was seen, because no item could be created. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-MIRRORED-DATABASE-CREATE-FORMAT",
+      "operation": "fabric/458",
+      "member": "body:definition.format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/458 evidence.md, Service behaviour: On 2026-12-25 (UTC), in a development tenant, this operation was sent with definition.format JSON. It was refused with 400 InvalidDefinitionFormat, and no item was left. With definition.format left out, creates succeeded.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-MIRRORED-DATABASE-UPDATE-FORMAT",
+      "operation": "fabric/467",
+      "member": "body:definition.format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/467 evidence.md, Service behaviour: On 2026-12-25 (UTC), in a development tenant, this operation was sent with definition.format JSON. It was refused with 400 InvalidDefinitionFormat. With definition.format left out, updates succeeded.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-ORG-APP-CREATE-FORMAT",
+      "operation": "fabric/549",
+      "member": "body:definition.format",
+      "values": [
+        "OrgAppV1"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/549 evidence.md, Service behaviour: On 2026-12-25 (UTC), in a development tenant, this operation was sent with definition.format OrgAppV1. It was refused with 400 InvalidDefinitionFormat, and no item was left. With definition.format left out, creates succeeded.",
+      "reason": "This operation was seen to refuse OrgAppV1 and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-USER-DATA-FUNCTION-CREATE-FORMAT",
+      "operation": "fabric/638",
+      "member": "body:definition.format",
+      "values": [
+        "JSON"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidDefinitionFormat",
+      "correction": "Leave definition.format out.",
+      "evidence": "fabric/638 evidence.md, Service behaviour: On 2026-12-25 (UTC), in a development tenant, this operation was sent with definition.format JSON. It was refused with 400 InvalidDefinitionFormat, and no item was left. With definition.format left out, creates succeeded.",
+      "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
     }
   ],
   "list_names": [
@@ -43577,7 +44332,7 @@
       },
       "evidence": "If no format is provided, `sqlproj` is used.",
       "reviewed": {
-        "fabric/658": "13626e7a4acf187d150ef3868c7a31e51388ff3305ffd1910f8d96a31e66363e",
+        "fabric/658": "7e869a4357fc37858c567f957198c673458a3b9eac98d3ab5828fe5be40925bd",
         "fabric/849": "92c8e44e5f1becd56af110ce851c1290166eeb86cc7b22ce5f5fa1eb24f88701"
       },
       "reason": "The description names the format value the service uses when none is provided."
@@ -45042,14 +45797,13 @@
       },
       "evidence": "if omitted, `PlaybookV1` is returned.",
       "reviewed": {
-        "fabric/899": "cece2e38bbf188f77332c86d723d05af6991e69c158568b1c3fbb11871c74a49"
+        "fabric/899": "30b1a60b8d2a25d61857cf0e43b6d108fe71063e36f9202d3a292c39bc6ed0b3"
       },
       "reason": "The description states that when the format is omitted the PlaybookV1 format is returned, the enum's only value."
     },
     {
       "id": "OM-SHARE-ASSET-AS",
       "operations": [
-        "fabric/905",
         "fabric/907"
       ],
       "member": "body:assets[].shareAs",
@@ -45058,7 +45812,6 @@
       },
       "evidence": "The default is `Self`.",
       "reviewed": {
-        "fabric/905": "b1e2c25e47383e1d38c2b62aa8caf362c4044c859f13f805599e2ec94751b7a7",
         "fabric/907": "a8f02ab7318c82bd33997212546187c89898120fba90c5ff65d71a0c8decce03"
       },
       "reason": "The description states the default is Self, a value of the input's enum."
@@ -45499,21 +46252,6 @@
       "reason": "The description of the enum value None states that it is the default for additionalRolesAuthorizedToChangeBranch."
     },
     {
-      "id": "OM-GRAPHQL-API-CREATE-DEFINITION-FORMAT",
-      "operations": [
-        "fabric/330"
-      ],
-      "member": "body:definition.format",
-      "if_omitted": {
-        "documented": false
-      },
-      "evidence": "`definition` — the API for GraphQL public definition (format and parts)",
-      "reviewed": {
-        "fabric/330": "c86223d96bbd684b075a2da6934ba6fe005da35aaf564d95489a6008c6b59ee8"
-      },
-      "reason": "The card names the format only as part of the definition; the omission clause in the list belongs to `folderId`."
-    },
-    {
       "id": "OM-LIST-ITEMS-TYPE",
       "operations": [
         "fabric/343"
@@ -45584,7 +46322,7 @@
       },
       "evidence": "please use the default format: \"D\"",
       "reviewed": {
-        "fabric/370": "ebd5cb34a00474df93c3573b3f1bd19bed8a1683e3b8eeb1cb2b33bc90c3d7ec"
+        "fabric/370": "19cde671189e15d8efdb6cbd02d69b97bc11473ba876b6427c88916e91b26a60"
       },
       "reason": "\"default format\" is the GUID string formatting to use for a Guid parameter's value, not a parameter type applied when the type is left out."
     },
@@ -45614,7 +46352,7 @@
       },
       "evidence": "If not specified or null, the lakehouse is created with the workspace as its folder",
       "reviewed": {
-        "fabric/411": "88e8b267f53d34107f6c7586f75f0e81b6c318dc43d066347a78a86f4e064232"
+        "fabric/411": "f01789c24bde6b00c51dd8839ffc08781044ac7a735b587c16fef152a10a5f32"
       },
       "reason": "The omission clause belongs to `folderId`; nothing in the card states what happens when a definition part's payload is left out."
     },
@@ -45629,7 +46367,7 @@
       },
       "evidence": "Everything is synced by default if no exclusion is provided.",
       "reviewed": {
-        "fabric/440": "5f3c912fd30853a0b8781d4a00c2f4ba577766c2b4ada7601eb9c7921d2c5d28"
+        "fabric/440": "8cc8e6516ac9795c61fbb954653098a0df7d03feb895bfdb4b429195d9a700f2"
       },
       "reason": "The value descriptions say what each mode syncs when that mode is sent, not which mode applies when mirroringMode is left out."
     },
@@ -46184,7 +46922,7 @@
       },
       "evidence": "If no times are specified, then Power BI will use a default single time per day.",
       "reviewed": {
-        "power-bi/109": "b0dbeb1d0f6d9bc69e45a91ea45c76e0c9d1eb7cd0e98a4818061c13fa1937d6"
+        "power-bi/109": "6c58495a946120dea0b8c586cf7b2133ad15dfeffc6d73878a3a424074e0fa3c"
       },
       "reason": "The operation description states what Power BI does when no times are specified, without naming the time, so it is an effect."
     },
@@ -46319,7 +47057,7 @@
       },
       "evidence": "If no times are specified, then Power BI will use a default single time per day.",
       "reviewed": {
-        "power-bi/182": "1bce4b07b3783bbd43835c0df905ae10840b1119b317ddde0628e027350c8379"
+        "power-bi/182": "76366e76c8d3cbd88345883433542344d77470b618d5997ae919f5782860d0db"
       },
       "reason": "The operation description states what Power BI does when no times are specified, without naming the time, so it is an effect."
     },
@@ -48985,70 +49723,6 @@
       "reason": "The texts describe the definition part or the updateMetadata flag when set to true and list the request body; none says what happens when this input is left out."
     },
     {
-      "id": "OM-FABRIC-164-B-DEFINITION-FORMAT",
-      "operations": [
-        "fabric/164",
-        "fabric/495"
-      ],
-      "member": "body:definition.format",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/164": "e467d0f9071058fc7203ae959dbcc347d4c76d4d4d69aea885668c3f7fc34cb5",
-        "fabric/495": "529056987fa1debe690eb01ce5b49c5d1c8fa74fc0086d97d90aecdf200b6852"
-      },
-      "reason": "The texts describe the definition part or the updateMetadata flag when set to true and list the request body; none says what happens when this input is left out."
-    },
-    {
-      "id": "OM-FABRIC-164-B-DEFINITION-PARTS-PATH",
-      "operations": [
-        "fabric/164",
-        "fabric/495"
-      ],
-      "member": "body:definition.parts[].path",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/164": "2e60c50ac18148a67ede79db4ca539bb32299293bd14c15bda1e4b1b09483e39",
-        "fabric/495": "f9eee6f551db12fa2e7bed09d025abc47f2d8c5b989ab1bdbf8b98c95b7106cf"
-      },
-      "reason": "The texts describe the definition part or the updateMetadata flag when set to true and list the request body; none says what happens when this input is left out."
-    },
-    {
-      "id": "OM-FABRIC-164-B-DEFINITION-PARTS-PAYLOAD",
-      "operations": [
-        "fabric/164",
-        "fabric/495"
-      ],
-      "member": "body:definition.parts[].payload",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/164": "7aece58daf1b70edc0b2faa0a48da65ab11fe1b8aeadb2749afea02e6b9e0fe2",
-        "fabric/495": "94f828499c2b0a90ef46461d1ea4eccbe118d0b8a89da791a56a700344f56799"
-      },
-      "reason": "The texts describe the definition part or the updateMetadata flag when set to true and list the request body; none says what happens when this input is left out."
-    },
-    {
-      "id": "OM-FABRIC-164-B-DEFINITION-PARTS-PAYLOADTYPE",
-      "operations": [
-        "fabric/164",
-        "fabric/495"
-      ],
-      "member": "body:definition.parts[].payloadType",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/164": "76d19b3ae2b3a911f21855b93a956de6580b90c2ff0a98552bafb77a44c73fc6",
-        "fabric/495": "a345f93d39fe53c29186b8e36e5c0ba4f3a4e25aebeb96af40f25e94ffac1d83"
-      },
-      "reason": "The texts describe the definition part or the updateMetadata flag when set to true and list the request body; none says what happens when this input is left out."
-    },
-    {
       "id": "OM-FABRIC-69-B-DISPLAYNAME",
       "operations": [
         "fabric/69"
@@ -49483,76 +50157,6 @@
         "fabric/213": "6a824e38893ded378981338a3ff56952d115a8ef85e6eb92d9662c1aacbc06ca"
       },
       "reason": "The texts describe the definition format or the updateMetadata flag when set to true; none says what happens when this input is left out."
-    },
-    {
-      "id": "OM-FABRIC-213-B-DEFINITION-FORMAT",
-      "operations": [
-        "fabric/213"
-      ],
-      "member": "body:definition.format",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/213": "a6713d6892a72f014e99934a58f07d59378ff2f9b04b927a773d705f8b93da17"
-      },
-      "reason": "The texts describe the definition format or the updateMetadata flag when set to true; none says what happens when this input is left out."
-    },
-    {
-      "id": "OM-FABRIC-467-B-DEFINITION-FORMAT",
-      "operations": [
-        "fabric/467"
-      ],
-      "member": "body:definition.format",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/467": "71e31be1f1013c6a41842d8039b3877cbc6c5f9a010fa1afd881fd39fb8a0879"
-      },
-      "reason": "The texts describe the definition part and list the required request body; none says what happens when this input is left out."
-    },
-    {
-      "id": "OM-FABRIC-467-B-DEFINITION-PARTS-PATH",
-      "operations": [
-        "fabric/467"
-      ],
-      "member": "body:definition.parts[].path",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/467": "0ffa8b89177a3270d909932fdc61d9a4f101f7bec6be00cedabbc369443dc788"
-      },
-      "reason": "The texts describe the definition part and list the required request body; none says what happens when this input is left out."
-    },
-    {
-      "id": "OM-FABRIC-467-B-DEFINITION-PARTS-PAYLOAD",
-      "operations": [
-        "fabric/467"
-      ],
-      "member": "body:definition.parts[].payload",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/467": "89d62adebe8a8c7af593e4589c6df22aeda5d09d7a33ff94e004dd8a78f472e2"
-      },
-      "reason": "The texts describe the definition part and list the required request body; none says what happens when this input is left out."
-    },
-    {
-      "id": "OM-FABRIC-467-B-DEFINITION-PARTS-PAYLOADTYPE",
-      "operations": [
-        "fabric/467"
-      ],
-      "member": "body:definition.parts[].payloadType",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/467": "8417a36088dba65f0fb0b79ad75f8c77b46327d2f6f44cda01f6970c7919977d"
-      },
-      "reason": "The texts describe the definition part and list the required request body; none says what happens when this input is left out."
     },
     {
       "id": "OM-FABRIC-542-B-DESCRIPTION",
@@ -50144,48 +50748,6 @@
       "reason": "The texts say what happens when updateMetadata is set to true with a .platform file; none says what happens when it is left out."
     },
     {
-      "id": "OM-FABRIC-198-B-DEFINITION-PARTS-PATH",
-      "operations": [
-        "fabric/198"
-      ],
-      "member": "body:definition.parts[].path",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/198": "5aa60a227aef03b3ef881abd0f91198ab3d1e2de0a1190cc2d9fd396f98d5f90"
-      },
-      "reason": "The texts describe the definition parts and the refused format member; none says what happens when this part member is left out."
-    },
-    {
-      "id": "OM-FABRIC-198-B-DEFINITION-PARTS-PAYLOAD",
-      "operations": [
-        "fabric/198"
-      ],
-      "member": "body:definition.parts[].payload",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/198": "380873fbdbd8baa7460439008fd79efabc0d8d1346c4d6a9639594b7cc409847"
-      },
-      "reason": "The texts describe the definition parts and the refused format member; none says what happens when this part member is left out."
-    },
-    {
-      "id": "OM-FABRIC-198-B-DEFINITION-PARTS-PAYLOADTYPE",
-      "operations": [
-        "fabric/198"
-      ],
-      "member": "body:definition.parts[].payloadType",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/198": "203bf5697b0c05610d7fca780eb501adcad236774b8ad9770a422da1f8622360"
-      },
-      "reason": "The texts describe the definition parts and the refused format member; none says what happens when this part member is left out."
-    },
-    {
       "id": "OM-FABRIC-237-B-DESCRIPTION",
       "operations": [
         "fabric/237",
@@ -50200,20 +50762,6 @@
         "fabric/272": "7f2591a1d5d825c88349e1b83440b712b3358f77ad83a0d683984a480185aec1"
       },
       "reason": "The texts give the description's maximum length and list it as optional; none says what happens when it is left out."
-    },
-    {
-      "id": "OM-FABRIC-237-B-DEFINITION-FORMAT",
-      "operations": [
-        "fabric/237"
-      ],
-      "member": "body:definition.format",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/237": "cf87db9e25a109ff540fc61c630b5534c59f4bd871a013078e3bac54e07530c7"
-      },
-      "reason": "The texts say this is the definition format and that definition is optional; none says what happens when the format is left out."
     },
     {
       "id": "OM-FABRIC-237-B-DEFINITION-PARTS-PATH",
@@ -50371,62 +50919,6 @@
         "fabric/438": "0a2fa06d9f9c926030bcb5021a89b3d83ffaed4d0133e5f4acd145c672b0df01"
       },
       "reason": "The evidence card says a .platform part takes effect only when the query string carries updateMetadata=true, so without the parameter it does not."
-    },
-    {
-      "id": "OM-FABRIC-438-B-DEFINITION-FORMAT",
-      "operations": [
-        "fabric/438"
-      ],
-      "member": "body:definition.format",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/438": "a73ae7f8b3a857a1e6ffa8b81c67c25d281d8fdf05db05aa028cf2ecce129fbe"
-      },
-      "reason": "The texts describe the definition format and say JSON is the required format for a Map definition; none says what happens when format is left out."
-    },
-    {
-      "id": "OM-FABRIC-438-B-DEFINITION-PARTS-PATH",
-      "operations": [
-        "fabric/438"
-      ],
-      "member": "body:definition.parts[].path",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/438": "c34321255b0c84ef47b366d241aac1abf312d8ac24131b160df222b53a87dbce"
-      },
-      "reason": "The texts describe the definition parts and the optional queries and .platform parts; none says what happens when this part member is left out."
-    },
-    {
-      "id": "OM-FABRIC-438-B-DEFINITION-PARTS-PAYLOAD",
-      "operations": [
-        "fabric/438"
-      ],
-      "member": "body:definition.parts[].payload",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/438": "a3f845bae9307359e5d565ed074b82db20a069f50fa8ea9ec6378a38cc3b102e"
-      },
-      "reason": "The texts describe the definition parts and the optional queries and .platform parts; none says what happens when this part member is left out."
-    },
-    {
-      "id": "OM-FABRIC-438-B-DEFINITION-PARTS-PAYLOADTYPE",
-      "operations": [
-        "fabric/438"
-      ],
-      "member": "body:definition.parts[].payloadType",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/438": "ce6eaae92f64a1822dd9cdbfc13f3465812a7db01ae90de29e090e80c7f4b899"
-      },
-      "reason": "The texts describe the definition parts and the optional queries and .platform parts; none says what happens when this part member is left out."
     },
     {
       "id": "OM-FABRIC-372-B-EXECUTIONDATA",
@@ -50611,20 +51103,6 @@
       "reason": "The texts say what this item ID is and when to use the other ID instead; none says what happens when it is left out."
     },
     {
-      "id": "OM-FABRIC-272-B-DEFINITION-FORMAT",
-      "operations": [
-        "fabric/272"
-      ],
-      "member": "body:definition.format",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/272": "531452bc2e5f63e1de6ebabbb7bc57a05012f0c5851195e9d984e931579f9540"
-      },
-      "reason": "The texts say this is the definition format and point to the definition article; none says what happens when it is left out."
-    },
-    {
       "id": "OM-FABRIC-272-B-DEFINITION-PARTS-PATH",
       "operations": [
         "fabric/272"
@@ -50679,62 +51157,6 @@
         "fabric/302": "81a7d69ebaaaa9c805fe8453ea19180da0a5621fe3eb6c78321e996d7f4da901"
       },
       "reason": "The texts say what true and false do for .platform metadata; none says what happens when updateMetadata is left out."
-    },
-    {
-      "id": "OM-FABRIC-302-B-DEFINITION-FORMAT",
-      "operations": [
-        "fabric/302"
-      ],
-      "member": "body:definition.format",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/302": "eb94634c8f52b5b812708c75caf81bf6d43a9cd63aabacf5c58bd23d742168f0"
-      },
-      "reason": "The texts say this is the eventstream definition format; none says what happens when it is left out."
-    },
-    {
-      "id": "OM-FABRIC-302-B-DEFINITION-PARTS-PATH",
-      "operations": [
-        "fabric/302"
-      ],
-      "member": "body:definition.parts[].path",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/302": "42c90b90c8b25d40869f6225df8d79a466a18a7e56a5246b58c8379f0cc43c91"
-      },
-      "reason": "The texts describe the eventstream definition parts; none says what happens when this part member is left out."
-    },
-    {
-      "id": "OM-FABRIC-302-B-DEFINITION-PARTS-PAYLOAD",
-      "operations": [
-        "fabric/302"
-      ],
-      "member": "body:definition.parts[].payload",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/302": "ba35844fec1f00202ea28e3c56d7d0447bec43ea1ef30ae8cd51e39416baabec"
-      },
-      "reason": "The texts describe the eventstream definition parts; none says what happens when this part member is left out."
-    },
-    {
-      "id": "OM-FABRIC-302-B-DEFINITION-PARTS-PAYLOADTYPE",
-      "operations": [
-        "fabric/302"
-      ],
-      "member": "body:definition.parts[].payloadType",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/302": "467594f0784f2b50bdf8c0723dc77e9ebfdff3baa6d6e791d9434a97d07de7d9"
-      },
-      "reason": "The texts describe the eventstream definition parts; none says what happens when this part member is left out."
     },
     {
       "id": "OM-FABRIC-36-B-PRINCIPAL-DISPLAYNAME",
@@ -51253,8 +51675,6 @@
       "operations": [
         "fabric/444",
         "fabric/248",
-        "fabric/494",
-        "fabric/204",
         "fabric/818"
       ],
       "member": "query_parameters:format",
@@ -51262,10 +51682,8 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/204": "7f4bf5ccd67a46cf777bf7a371ceb545152c3e1fbbf51900fd6a089ac8983b50",
         "fabric/248": "a75a837b49cdcdea4e9cd6d3d3e9ad3f8299bc417938a7e8ca42e97439b03366",
         "fabric/444": "8d188be9458094f8a8c23240864449d67e74c705ceb280d07820f4b4d4385270",
-        "fabric/494": "e1d4780cd751bb979b8b24e40300c7e1bbd357d63e5a29d5c57e57a435210195",
         "fabric/818": "bc8169ce9294fedf4f9f07f631742693404ce10567925f259c215601e911ffa7"
       },
       "reason": "The texts say this is the definition format and that it is an optional query parameter; none says what happens when it is left out."
@@ -51367,48 +51785,6 @@
         "fabric/842": "9cd70534b7863d8d94a2d2287ad20aa0beeb76257f7dc0daf3de00306f9be018"
       },
       "reason": "The text says what happens when updateMetadata is set to true with a .platform file; none says what happens when it is left out."
-    },
-    {
-      "id": "OM-FABRIC-842-B-DEFINITION-PARTS-PATH",
-      "operations": [
-        "fabric/842"
-      ],
-      "member": "body:definition.parts[].path",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/842": "ab9ba56a530f4d2e4c59fee58f761a72dd5e45db3356aa4ed948fd846976b16a"
-      },
-      "reason": "The texts describe the policy set definition parts; none says what happens when this part member is left out."
-    },
-    {
-      "id": "OM-FABRIC-842-B-DEFINITION-PARTS-PAYLOAD",
-      "operations": [
-        "fabric/842"
-      ],
-      "member": "body:definition.parts[].payload",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/842": "7ca772bd9bd1ab97c47a9db741831d2d5a789e59b7d000884691cafd5f907992"
-      },
-      "reason": "The texts describe the policy set definition parts; none says what happens when this part member is left out."
-    },
-    {
-      "id": "OM-FABRIC-842-B-DEFINITION-PARTS-PAYLOADTYPE",
-      "operations": [
-        "fabric/842"
-      ],
-      "member": "body:definition.parts[].payloadType",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/842": "417cfc559f2be8bcf9094cd2f5809d714b1d1d535c75cfc040c09da97b4701bf"
-      },
-      "reason": "The texts describe the policy set definition parts; none says what happens when this part member is left out."
     },
     {
       "id": "OM-POWER-BI-104-B-IMPERSONATEDUSERNAME",
@@ -51916,20 +52292,14 @@
       "id": "OM-FABRIC-540-B-DEFINITION-FORMAT",
       "operations": [
         "fabric/540",
-        "fabric/344",
-        "fabric/270",
-        "fabric/533",
-        "fabric/409"
+        "fabric/344"
       ],
       "member": "body:definition.format",
       "if_omitted": {
         "documented": false
       },
       "reviewed": {
-        "fabric/270": "72746b4c2a3ec15fce8ae1553119069ef0963e6a2a225fc67b8052c04ad1e940",
         "fabric/344": "f2c52facc759523d25f6067cd10397ec31ad536e12eb7d8728dc62d433adbdce",
-        "fabric/409": "a93adf6331d78e0da0afb59303655f45c6214cbf6961cfeea8a3d7bb19f10a2c",
-        "fabric/533": "d713dd4a53b3dc6c839daa9fde1a5ef42464359fff0090a174c49d585341cc4c",
         "fabric/540": "4321436b3934ed42a9ae32eb3fa6a7fc33e5e18ce0b6c68c6b0a564e71896a9b"
       },
       "reason": "The texts describe the definition part or format and point to the definition article; none says what happens when this input is left out."
@@ -51937,23 +52307,17 @@
     {
       "id": "OM-FABRIC-540-B-DEFINITION-PARTS-PATH",
       "operations": [
-        "fabric/540",
         "fabric/344",
         "fabric/646",
-        "fabric/330",
-        "fabric/270",
-        "fabric/409"
+        "fabric/330"
       ],
       "member": "body:definition.parts[].path",
       "if_omitted": {
         "documented": false
       },
       "reviewed": {
-        "fabric/270": "e8b481109561dbf3cde0cc714e4334ef59cea30c7478788e5e204117af24c7a3",
         "fabric/330": "566bc271f1b1c54e5ea4a656479eaab0f9e866a7b942ba00730f10a2ec6d7f5e",
         "fabric/344": "4d634ad8161bd73a07ad46ed9dfae598b1eb60c5d2fbae2103721ac3c51bc036",
-        "fabric/409": "1e6d44eed149e30a97fd41443d3c6340a75a87fc68551a6d145797ebaa5315e5",
-        "fabric/540": "1802c637c9b02d4b9521963a028e8b54f71c5f6cbb30a432adf83969ee4d2556",
         "fabric/646": "6a447632fd1dca7cba230c19e3df8005e4c6045bf60fb5f98d03400603343f7c"
       },
       "reason": "The texts describe the definition part or format and point to the definition article; none says what happens when this input is left out."
@@ -51961,23 +52325,17 @@
     {
       "id": "OM-FABRIC-540-B-DEFINITION-PARTS-PAYLOAD",
       "operations": [
-        "fabric/540",
         "fabric/344",
         "fabric/646",
-        "fabric/330",
-        "fabric/270",
-        "fabric/409"
+        "fabric/330"
       ],
       "member": "body:definition.parts[].payload",
       "if_omitted": {
         "documented": false
       },
       "reviewed": {
-        "fabric/270": "babe32861cdf92381644f627179bb8217bf5e9a7a50c60b9cf324997ab0167f5",
         "fabric/330": "8334a99d72b40e491234caa5c0bed0de1084bc1e5fb91085d1c89d51c86a7f14",
         "fabric/344": "5f48f7bb5d349ee5198403a46bee0577c64f00910e31aa849951e018f5858ad2",
-        "fabric/409": "6eaaeb08d1eeec035c33cc0c9e91df869eaa248f0f962d481de5c8fb0c73d72a",
-        "fabric/540": "2fa24eb5c746c5659dcd9d1c035beab42b3102eb02e4976a84fba5429c42cc4f",
         "fabric/646": "b75c183436bab685900f9a9cdbd25640cf79f3f4ba8c98dd72a2008f5e60817d"
       },
       "reason": "The texts describe the definition part or format and point to the definition article; none says what happens when this input is left out."
@@ -51985,23 +52343,17 @@
     {
       "id": "OM-FABRIC-540-B-DEFINITION-PARTS-PAYLOADTYPE",
       "operations": [
-        "fabric/540",
         "fabric/344",
         "fabric/646",
-        "fabric/330",
-        "fabric/270",
-        "fabric/409"
+        "fabric/330"
       ],
       "member": "body:definition.parts[].payloadType",
       "if_omitted": {
         "documented": false
       },
       "reviewed": {
-        "fabric/270": "3128dfb41542e8d7be975d5a7fb3e4dac56dd071dfe1affbacec73f3009ed64a",
         "fabric/330": "7e9d7bb5c5c4528c5d97dbdef810a7c4dfd035298480f1e6423e383497f301b3",
         "fabric/344": "9784a9139c93054ba1b833c657389d0222c7818f137071370a817f1839678f1a",
-        "fabric/409": "ac42005cea4cb2c4e68a0052f55ae738f309157e15f5bbce3573f27d73915389",
-        "fabric/540": "3115d72cb42f7ac884c9f17960e005448fb4fedee4ced5f2cd903d87bd8eb47a",
         "fabric/646": "ac4613fb33f3857310a1623e68978395e8d2bc37e21129070b34c2899faf56c6"
       },
       "reason": "The texts describe the definition part or format and point to the definition article; none says what happens when this input is left out."
@@ -52527,20 +52879,6 @@
       "reason": "The texts describe the load-table option and list it as optional; none says what happens when it is left out."
     },
     {
-      "id": "OM-FABRIC-528-B-DEFINITION-FORMAT",
-      "operations": [
-        "fabric/528"
-      ],
-      "member": "body:definition.format",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/528": "d9c1f0aa2b2d40acd4e26d267586a6e6712e68c457924017c5dc04d21e6db782"
-      },
-      "reason": "The texts say that omitting the whole definition gives generation 2, which concerns the enclosing object; none says what this member becomes when it is left out."
-    },
-    {
       "id": "OM-FABRIC-528-B-DEFINITION-PARTS-PATH",
       "operations": [
         "fabric/528"
@@ -52906,7 +53244,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/700": "68cd23e64f0ab24281faa589520b4672abcb7a8db7dc8e8f381bac582ab33c72"
+        "fabric/700": "27640594fd2af3437db5b656b4a4dd2580dad7144096426c3504660799498ca5"
       },
       "reason": "The texts describe the item reference field; none says what happens when it is left out."
     },
@@ -52920,7 +53258,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/700": "be5dd8a59d1e55a659b1f48299cf791260b915fab9aee383b4eefbe45d1a8a46"
+        "fabric/700": "46b313a4c873bb32a5321fff3a7dbe025b6a548d802dcb0471d39e056a7180c1"
       },
       "reason": "The texts describe the item reference field; none says what happens when it is left out."
     },
@@ -52934,7 +53272,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/700": "022f76ab69330aa700f58de8de7d52dfb57c388cbdfb97ec0b623126f115e419"
+        "fabric/700": "a37ed13f0f1f3e0426989420f12e69badde190d4f3b716575dcb0ce22b893ac9"
       },
       "reason": "The texts describe the item reference field; none says what happens when it is left out."
     },
@@ -52948,7 +53286,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/700": "f7fad78ee74292b7f11b86a4ba59a8f4e6562507f87d0b742899a5ceb2343bb0"
+        "fabric/700": "b8a9c7704db19667017fd84b91d65498681eaa0b118ab3b0ba1647fe85375b18"
       },
       "reason": "The texts describe the item reference field; none says what happens when it is left out."
     },
@@ -52962,7 +53300,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/700": "4f7e4c7922a7972a9f437b0c9051ce9212795270a18c255387310b54a43d4242"
+        "fabric/700": "7d92d3f1c23b8fe99c3ebe24b826c006c9f18d18d57868df37676f3195b87afa"
       },
       "reason": "The texts describe the item reference field; none says what happens when it is left out."
     },
@@ -52976,7 +53314,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/700": "c3589d3efe27a677d942e54e41e75aac4afca5299f6fc81de4b808d83744846b"
+        "fabric/700": "101fda0033eedf1be15f0039081360ed7b0f99948b5e86950b7206ef571bc894"
       },
       "reason": "The texts describe the item reference field; none says what happens when it is left out."
     },
@@ -53942,7 +54280,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/230": "6743c7093b6e0bb022a87456f6e99d54ececc2149310f4216e1a58073c80ab93"
+        "fabric/230": "990529486b6b5ffe0babecdfa1f5c4512fafedd163897c15e9bcb0c23b6e5148"
       },
       "reason": "The texts describe the Digital Twin Builder Flow create body and which members are optional or mutually exclusive; none says what happens when this input is left out."
     },
@@ -53956,7 +54294,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/230": "f17128ee8fbea35f174b10c6f9bf7a303f583f53c768b583a20e714aa7a04e37"
+        "fabric/230": "d07f5786e4246bf4ab34c3f9eb95da0fb3b1d480e5c3b94f8633f445e873809c"
       },
       "reason": "The texts describe the Digital Twin Builder Flow create body and which members are optional or mutually exclusive; none says what happens when this input is left out."
     },
@@ -53970,21 +54308,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/230": "222779e10e9e9d4c179f00239bb8fd1e1f72df02dfd5f12ee71b7be35921cd37"
-      },
-      "reason": "The texts describe the Digital Twin Builder Flow create body and which members are optional or mutually exclusive; none says what happens when this input is left out."
-    },
-    {
-      "id": "OM-FABRIC-230-B-DEFINITION-FORMAT",
-      "operations": [
-        "fabric/230"
-      ],
-      "member": "body:definition.format",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/230": "f56176acb97d29cfcdea45bd6e267df7b4a4f79dce96db8de65ba712654b82c9"
+        "fabric/230": "582beff211394f4d6d1919840dbcea65ecf696e6c3b03fe6a7ef44a097ca5973"
       },
       "reason": "The texts describe the Digital Twin Builder Flow create body and which members are optional or mutually exclusive; none says what happens when this input is left out."
     },
@@ -53998,7 +54322,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/230": "83328bba6ad593e919853d732e8acd12eb51bd98f82b1d847848edc18de7800c"
+        "fabric/230": "aed46e6680a8e62a02e718f8157705eb25ab022ac2faa4c2c3a9a9c64a187a73"
       },
       "reason": "The texts describe the Digital Twin Builder Flow create body and which members are optional or mutually exclusive; none says what happens when this input is left out."
     },
@@ -54012,7 +54336,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/230": "6a945f305ca4a3174d51adaed38ca12f1215a6567475cd1702f668ae3790ba71"
+        "fabric/230": "01db7458d0e4dfd0fd7e9a664175410acaefd0b0df5eb9d9153c0bc8079e8a88"
       },
       "reason": "The texts describe the Digital Twin Builder Flow create body and which members are optional or mutually exclusive; none says what happens when this input is left out."
     },
@@ -54026,7 +54350,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/230": "f0d1f012ececb5cd8c772af69d9ab2ef03d8c83de24c6d08dfafdff61d3cb975"
+        "fabric/230": "81cf3dcc0b65719aa171e1d35920bb96ef2ce257f67a9b442fef4ea115968a0d"
       },
       "reason": "The texts describe the Digital Twin Builder Flow create body and which members are optional or mutually exclusive; none says what happens when this input is left out."
     },
@@ -54405,20 +54729,6 @@
       },
       "reviewed": {
         "fabric/560": "8700eb80cb4eb771ef554180980b16135e26315c1933d6adf3880454c6f0fb41"
-      },
-      "reason": "The texts describe the Reflex create body and its definition; the only omission statement concerns folderId, not this input."
-    },
-    {
-      "id": "OM-FABRIC-560-B-DEFINITION-FORMAT",
-      "operations": [
-        "fabric/560"
-      ],
-      "member": "body:definition.format",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/560": "28ef7e0e21a3fd2d1a387ed6542adc9c99bf95b0c18a24643053d67e798302ec"
       },
       "reason": "The texts describe the Reflex create body and its definition; the only omission statement concerns folderId, not this input."
     },
@@ -54825,62 +55135,6 @@
       },
       "reviewed": {
         "fabric/643": "f3990ac1679ae1c22e22328c6d324b344f5009d3b734be8f1ef5f5a8dd86666a"
-      },
-      "reason": "The texts describe the update-definition request and what this input means when provided; none says what happens when it is left out."
-    },
-    {
-      "id": "OM-FABRIC-643-B-DEFINITION-FORMAT",
-      "operations": [
-        "fabric/643"
-      ],
-      "member": "body:definition.format",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/643": "ff612c5f262d8eced9ced6295c9c98bbf0054a21c644edf6df7337cd27a12d00"
-      },
-      "reason": "The texts describe the update-definition request and what this input means when provided; none says what happens when it is left out."
-    },
-    {
-      "id": "OM-FABRIC-643-B-DEFINITION-PARTS-PATH",
-      "operations": [
-        "fabric/643"
-      ],
-      "member": "body:definition.parts[].path",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/643": "b6e904d2b92294cafab98e8f190454647dec1fef3d953fafbaa12dbfd2d0fc77"
-      },
-      "reason": "The texts describe the update-definition request and what this input means when provided; none says what happens when it is left out."
-    },
-    {
-      "id": "OM-FABRIC-643-B-DEFINITION-PARTS-PAYLOAD",
-      "operations": [
-        "fabric/643"
-      ],
-      "member": "body:definition.parts[].payload",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/643": "54afbf68ceadc4c91f2e0b1c271a2bad15fafc1c60ef2c318e0fef369c403732"
-      },
-      "reason": "The texts describe the update-definition request and what this input means when provided; none says what happens when it is left out."
-    },
-    {
-      "id": "OM-FABRIC-643-B-DEFINITION-PARTS-PAYLOADTYPE",
-      "operations": [
-        "fabric/643"
-      ],
-      "member": "body:definition.parts[].payloadType",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/643": "3b08f9072e758a28bfd0198e894b21e5d208cd9db69d0da30b074260812c6b34"
       },
       "reason": "The texts describe the update-definition request and what this input means when provided; none says what happens when it is left out."
     },
@@ -55433,48 +55687,6 @@
       },
       "reviewed": {
         "fabric/594": "529d72c988fd540733a4bc2f9fdc7be79d9453987753dcf33b0cfb2778a7115b"
-      },
-      "reason": "The texts describe the Snowflake Database definition object and its parts; none says what happens when this input is left out."
-    },
-    {
-      "id": "OM-FABRIC-594-B-DEFINITION-PARTS-PATH",
-      "operations": [
-        "fabric/594"
-      ],
-      "member": "body:definition.parts[].path",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/594": "66c665403a4d6ac22eeabf85948d4dc7997cafd9da939f596bf02d81c47eb80e"
-      },
-      "reason": "The texts describe the Snowflake Database definition object and its parts; none says what happens when this input is left out."
-    },
-    {
-      "id": "OM-FABRIC-594-B-DEFINITION-PARTS-PAYLOAD",
-      "operations": [
-        "fabric/594"
-      ],
-      "member": "body:definition.parts[].payload",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/594": "79405493e50506ee8abbdfa588408962dfdfe7fee48f5a98c24ab630d4ce42e7"
-      },
-      "reason": "The texts describe the Snowflake Database definition object and its parts; none says what happens when this input is left out."
-    },
-    {
-      "id": "OM-FABRIC-594-B-DEFINITION-PARTS-PAYLOADTYPE",
-      "operations": [
-        "fabric/594"
-      ],
-      "member": "body:definition.parts[].payloadType",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/594": "c9ab22adfdfe39a20cf1c749f6abdaeba12b535de0751be6693958b15e34b54e"
       },
       "reason": "The texts describe the Snowflake Database definition object and its parts; none says what happens when this input is left out."
     },
@@ -56802,25 +57014,17 @@
       "id": "OM-FABRIC-616-B-DEFINITION-PARTS-PATH",
       "operations": [
         "fabric/616",
-        "fabric/121",
         "fabric/320",
-        "fabric/677",
-        "fabric/404",
-        "fabric/627",
-        "fabric/448"
+        "fabric/404"
       ],
       "member": "body:definition.parts[].path",
       "if_omitted": {
         "documented": false
       },
       "reviewed": {
-        "fabric/121": "ec98353e9c327d7aaf4f3c7b9362dcaba00eddb621f43e5148f65f5f18d345d2",
         "fabric/320": "f31b69eadb93c645678c09321b8867dba64cf55c43fbcf8e4b2e346fd7037afe",
         "fabric/404": "be0bd619c908f9e533bde90716ae8ac4d29794085c1c0caadb5b66b1e2ea2593",
-        "fabric/448": "4af3f79ace478e43bdfaebf5272d1b482e110acfc86c2d74368c6fcca3828acd",
-        "fabric/616": "6b5f6b4c81fe4ef1a992ceb14f5e8e10b998a9989ee2bb3a40eb2dc6d5cf3776",
-        "fabric/627": "965797b5682ddc23ad566efa73406ec1e1ca8100b33a5d46bedd30ee19da36b3",
-        "fabric/677": "a15932638ba45c41e07ee1bdbeba553b493617647c8d51fb6720503cc8eb67d8"
+        "fabric/616": "6b5f6b4c81fe4ef1a992ceb14f5e8e10b998a9989ee2bb3a40eb2dc6d5cf3776"
       },
       "reason": "The texts describe what the input is and name it among the request fields or parameters; none says what happens when it is left out."
     },
@@ -56828,25 +57032,17 @@
       "id": "OM-FABRIC-616-B-DEFINITION-PARTS-PAYLOAD",
       "operations": [
         "fabric/616",
-        "fabric/121",
         "fabric/320",
-        "fabric/677",
-        "fabric/404",
-        "fabric/627",
-        "fabric/448"
+        "fabric/404"
       ],
       "member": "body:definition.parts[].payload",
       "if_omitted": {
         "documented": false
       },
       "reviewed": {
-        "fabric/121": "c4787e629c687d40d5a13878551d3d6770976edb9501ef0746dcd89463a49f6a",
         "fabric/320": "1b727eb08ce99223bc9a0ace1c08134335251fb0715ed0c51956c54f8b02b35b",
         "fabric/404": "7c3876766dc797ee535a623d470138512af1e8e96f64053fe4d2c202760e8e61",
-        "fabric/448": "85b302bffb9becf7c0de7d723d9beb121fdbc1354950f496141191b4dadb57e1",
-        "fabric/616": "8c06d4a67a07d0f4a7350e2e5dbb6e59883be2268a059b9adb57b2745b248951",
-        "fabric/627": "1a57bac1cef6340476e2669bce03fb2e924e82c346576f75767720c496ff0b16",
-        "fabric/677": "db0e6a05c72ddd71fffd0f3147ddd11305bc5b161cb30d649e623a93c5ebbeb3"
+        "fabric/616": "8c06d4a67a07d0f4a7350e2e5dbb6e59883be2268a059b9adb57b2745b248951"
       },
       "reason": "The texts describe what the input is and name it among the request fields or parameters; none says what happens when it is left out."
     },
@@ -56854,25 +57050,17 @@
       "id": "OM-FABRIC-616-B-DEFINITION-PARTS-PAYLOADTYPE",
       "operations": [
         "fabric/616",
-        "fabric/121",
         "fabric/320",
-        "fabric/677",
-        "fabric/404",
-        "fabric/627",
-        "fabric/448"
+        "fabric/404"
       ],
       "member": "body:definition.parts[].payloadType",
       "if_omitted": {
         "documented": false
       },
       "reviewed": {
-        "fabric/121": "a8d069895c8aad3bf0a5c7d25a412a2999a9bb18418ba71d9c25c33094761569",
         "fabric/320": "04c46c14dbbda6068b805ee4c1e610c38212345d492ce8210d01900420fbb735",
         "fabric/404": "e4d6309ce57778a8267dd9808f9a4aef83da61ccfca917ef64499eaaba578225",
-        "fabric/448": "cc7f3d5a822e9f1b2108353aa3b830c34bbac401b0befcd9105b35823f54867b",
-        "fabric/616": "98e281da7d1325730311d63bb8411f1c1d020fcfb5eb6fa001cc0e376fbaf594",
-        "fabric/627": "b1a747c9e5e9ab761d8e20e97271196b4b2948e378c749673efd4c34eca7cda6",
-        "fabric/677": "d8177c67d33484aadb933c9fbca70ef445be86d056c983bca9b0138db27060e7"
+        "fabric/616": "98e281da7d1325730311d63bb8411f1c1d020fcfb5eb6fa001cc0e376fbaf594"
       },
       "reason": "The description and enum value descriptions say what the input and its values mean, and the texts list it among the request fields; none says what happens when it is left out."
     },
@@ -57479,7 +57667,6 @@
     {
       "id": "OM-FABRIC-404-B-DEFINITION-FORMAT",
       "operations": [
-        "fabric/404",
         "fabric/448"
       ],
       "member": "body:definition.format",
@@ -57487,7 +57674,6 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/404": "96d3780e5a726e0e41c2cc15f9c1297010299819069b767870c4dd3707a524d3",
         "fabric/448": "707bc4e9c964a848736c268b21d91fd95c66799818a0ed3032546f3ff2fe3e56"
       },
       "reason": "The texts describe what the input is and name it among the request fields or parameters; none says what happens when it is left out."
@@ -57877,15 +58063,13 @@
     {
       "id": "OM-FABRIC-650-Q-FORMAT",
       "operations": [
-        "fabric/650",
-        "fabric/564"
+        "fabric/650"
       ],
       "member": "query_parameters:format",
       "if_omitted": {
         "documented": false
       },
       "reviewed": {
-        "fabric/564": "19fd8c26084265417e0a51c77aeeeb2c150b46ab1cbd9526e11f77fe33c54563",
         "fabric/650": "56272a671b695d77f5f7e56a1c0efb02c185c57ec9d84308790f569b92c7a9b2"
       },
       "reason": "The texts describe what the input is and name it among the request fields or parameters; none says what happens when it is left out."
@@ -57990,7 +58174,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/515": "243574bdba540053b078b773578923309c1db595905a1f5e5dd00506d98437b8"
+        "fabric/515": "7ae1958c8d2c352b2b0486891d9813a062afd90ed633668ce35e37e6bcd9941f"
       },
       "reason": "The texts describe the run-notebook payload, its compute configuration fields and their allowed values; none says what happens when this input is left out."
     },
@@ -58256,7 +58440,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/515": "cd37eda91ca15abc78c71734ecdd35307b1f3640b86cbd18bc1135ea31531711"
+        "fabric/515": "832a5e72823264b5d2d01e1da9917d6fa247e0deab6daf66ec8483ca78135f1d"
       },
       "reason": "The texts describe the run-notebook payload, its compute configuration fields and their allowed values; none says what happens when this input is left out."
     },
@@ -58779,20 +58963,6 @@
       "reason": "The texts describe the OrgApp create request fields; none says what happens when this input is left out."
     },
     {
-      "id": "OM-FABRIC-549-B-DEFINITION-FORMAT",
-      "operations": [
-        "fabric/549"
-      ],
-      "member": "body:definition.format",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/549": "7f0aca464586739c7615a6f60c64508d1fc99709a38c053752d9ed54170a19a7"
-      },
-      "reason": "The texts describe the OrgApp create request fields; none says what happens when this input is left out."
-    },
-    {
       "id": "OM-FABRIC-549-B-DEFINITION-PARTS-PATH",
       "operations": [
         "fabric/549"
@@ -58802,7 +58972,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/549": "19859add936fa2f60c6179eba9a6a7f8bb626397f618bffe6edfd7c8649c5215"
+        "fabric/549": "b82ef3ec088c27aadfcba4406ceed5d612ab34f9b06cb82e23226f297d158227"
       },
       "reason": "The texts describe the OrgApp create request fields; none says what happens when this input is left out."
     },
@@ -58816,7 +58986,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/549": "e7176c805163d2f81c72308e5311ed3292725933c8d1a91cd3314784c6e53afb"
+        "fabric/549": "ec1434418816aba12c3ecda6a52fdfe6cdb35fbfcad77543da6991c7ff82061c"
       },
       "reason": "The texts describe the OrgApp create request fields; none says what happens when this input is left out."
     },
@@ -58830,7 +59000,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/549": "2810f497df9c5e0c937f909a27f608f9d68cc7c0c617da980117b1150169dca9"
+        "fabric/549": "6ab41955d87aa0ca71439c11506f2baeddc994510bde2391992c4040ab4d9a07"
       },
       "reason": "The texts describe the OrgApp create request fields; none says what happens when this input is left out."
     },
@@ -58859,20 +59029,6 @@
       },
       "reviewed": {
         "fabric/168": "22ce1879155cdf2f1d77719c3fbd3228654f239269d2b0730c4d07f8994bddf2"
-      },
-      "reason": "The texts describe the CopyJob create request fields; none says what happens when this input is left out."
-    },
-    {
-      "id": "OM-FABRIC-168-B-DEFINITION-FORMAT",
-      "operations": [
-        "fabric/168"
-      ],
-      "member": "body:definition.format",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/168": "76f5185c3a4e1d08fb17d907a787754092e980af503105817979aeaa622e2ba7"
       },
       "reason": "The texts describe the CopyJob create request fields; none says what happens when this input is left out."
     },
@@ -59167,66 +59323,8 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/284": "73b3efd11dc02e14358f374424f5a94eae35d23e7ed97352413662bc6f39634d",
+        "fabric/284": "5c44f3e48ce01ec3b57b777abc4007d7cfa2d1d82716714de07de14528d6c2f6",
         "fabric/335": "50fc2ec27d5c33a0d05a446ee9910f5f5dbc25d5bed984872bbf3a3ed1f1a2b6"
-      },
-      "reason": "The texts describe the definition update request and what updateMetadata does when true; none says what happens when this input is left out."
-    },
-    {
-      "id": "OM-FABRIC-335-B-DEFINITION-FORMAT",
-      "operations": [
-        "fabric/335",
-        "fabric/284"
-      ],
-      "member": "body:definition.format",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/284": "d154c09ec65de827381074171464b2e60cede0bbc80781f3a6ff1931544d90db",
-        "fabric/335": "d6d171ad2f1a6a27a2219f185acf88369abb89eb5d82466d05a28f19a4fefb60"
-      },
-      "reason": "The texts describe the definition update request and what updateMetadata does when true; none says what happens when this input is left out."
-    },
-    {
-      "id": "OM-FABRIC-335-B-DEFINITION-PARTS-PATH",
-      "operations": [
-        "fabric/335"
-      ],
-      "member": "body:definition.parts[].path",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/335": "30bd25a06942fe4084a04cdb7287d031170731dc3bcb0cdaac60eea1ee57b421"
-      },
-      "reason": "The texts describe the definition update request and what updateMetadata does when true; none says what happens when this input is left out."
-    },
-    {
-      "id": "OM-FABRIC-335-B-DEFINITION-PARTS-PAYLOAD",
-      "operations": [
-        "fabric/335"
-      ],
-      "member": "body:definition.parts[].payload",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/335": "5a9e3cd190a4a7a370e04aff8aba780f4d2eac6965f71a3eaa09eb7a32de234f"
-      },
-      "reason": "The texts describe the definition update request and what updateMetadata does when true; none says what happens when this input is left out."
-    },
-    {
-      "id": "OM-FABRIC-335-B-DEFINITION-PARTS-PAYLOADTYPE",
-      "operations": [
-        "fabric/335"
-      ],
-      "member": "body:definition.parts[].payloadType",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/335": "3591a2a408dc43967970e1a47d6f79d31df6350840d77d4b79fc38eeed75817d"
       },
       "reason": "The texts describe the definition update request and what updateMetadata does when true; none says what happens when this input is left out."
     },
@@ -60344,7 +60442,6 @@
       "id": "OM-FABRIC-568-B-DEFINITION-FORMAT",
       "operations": [
         "fabric/568",
-        "fabric/200",
         "fabric/456",
         "fabric/902"
       ],
@@ -60353,10 +60450,9 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/200": "6e212b348ca00c54bcf8aa7943e55396fcdf1f81db97edf584bbd7b1c8f5594b",
         "fabric/456": "62a5b2363c8f05d70c35ecb7294dc896fdc84185f87067ab4364ad777f8b7cd0",
         "fabric/568": "0f06a35912b825e6c40354cbe78eb53d8351849571219e5596f5b4422afe96f1",
-        "fabric/902": "c64519598acc38e0b708b17d8e425bf92e23b8179c6aa94c91c75874584f34bf"
+        "fabric/902": "d0c8f1cab9917f91c5ca02abebdf9e7ab548e429163fd35b15ec0a8b1b91fd09"
       },
       "reason": "The texts describe what the input is, its allowed values or constraints, and name it among the request's inputs; none says what happens when it is left out."
     },
@@ -60365,8 +60461,6 @@
       "operations": [
         "fabric/568",
         "fabric/200",
-        "fabric/456",
-        "fabric/519",
         "fabric/902"
       ],
       "member": "body:definition.parts[].path",
@@ -60374,11 +60468,9 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/200": "6a509f5e64b98f05d1e9236bdfa70f48492b76b6b2a474f529d9b1b45b636edb",
-        "fabric/456": "3bcdf64ee5f713422c7d70af51f11c7de4823d0cb646480c96a973f7663d156e",
-        "fabric/519": "fbdf741caf6313aa06d7b9f1a015f743412bd9ee809277fbc6cc181822970c60",
+        "fabric/200": "027f3e6d2f3b7df1fcf522cb3bf4a5b9e945eaaf9944fbdbea614060e594f6ec",
         "fabric/568": "37babcbabc029459e414db2d56960948273fa50804712bfe34af77988fe4f601",
-        "fabric/902": "15392890db73d56c4ff1e5a52a0806711d211507c06e5b9128df67a2879b676b"
+        "fabric/902": "1848dabca850f403e4983ca8deb8597649a4c3a220a2c1016a4129f8b09c9c96"
       },
       "reason": "The texts describe what the input is, its allowed values or constraints, and name it among the request's inputs; none says what happens when it is left out."
     },
@@ -60386,8 +60478,6 @@
       "id": "OM-FABRIC-568-B-DEFINITION-PARTS-PAYLOADTYPE",
       "operations": [
         "fabric/568",
-        "fabric/456",
-        "fabric/519",
         "fabric/902"
       ],
       "member": "body:definition.parts[].payloadType",
@@ -60395,10 +60485,8 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/456": "d64065726e2231c1087fc242a88a1fc135310f3dd395bdb0695eb4799ce24b31",
-        "fabric/519": "564a755d3d3de7f84968c95db9a57caf212c3713764c4e8bb714e1a92acde1f8",
         "fabric/568": "a3cc13ae43e442b9545521aa7ef03894cd7b09eaee8a495e469a11bb15629955",
-        "fabric/902": "04ed591ad708a40aeb3d292caf231c3793da6c13a18d1efcdbee4cfc839001ff"
+        "fabric/902": "a2f9dde8507a3292c0708f1d09a197eb68490f1a6a9e869d0826813bc0c92a8f"
       },
       "reason": "The texts describe what the input is, its allowed values or constraints, and name it among the request's inputs; none says what happens when it is left out."
     },
@@ -60722,8 +60810,6 @@
       "id": "OM-FABRIC-200-B-DEFINITION-PARTS-PAYLOAD",
       "operations": [
         "fabric/200",
-        "fabric/456",
-        "fabric/519",
         "fabric/902"
       ],
       "member": "body:definition.parts[].payload",
@@ -60731,10 +60817,8 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/200": "e37a43654d964fef85aacd4d3680c2057731c8c09f204e825e99dd25892414c8",
-        "fabric/456": "eadc8208026eca20b9279d7307796cedd4f2655943f85765aa14283df8bf3fa3",
-        "fabric/519": "f6eae9472ffdf7e1af47076d748367af51e4526eff806b533ab3f37b32c18cfe",
-        "fabric/902": "cfdbbc7a1f39d43efd940cd89070b56b0c4566f725d51e2d5cddefcdfd9747ae"
+        "fabric/200": "1d9e9f5c3574dc1c9f0fd6cfb27372ba57dd209868c15b0db2836edfa027d531",
+        "fabric/902": "2240670e241ae9fa58d79d2a628754a5c9ba18e6a1b78e715d3ed345008d73c2"
       },
       "reason": "The texts describe what the input is, its allowed values or constraints, and name it among the request's inputs; none says what happens when it is left out."
     },
@@ -60749,7 +60833,7 @@
       },
       "evidence": "Microsoft refuses a `definition.parts` element that lacks `payloadType`: `400`, `InvalidInput`",
       "reviewed": {
-        "fabric/200": "87a85320e9eb682701057a26a2e6f9329f56cf25cdd4689fbfbe591b196b6815"
+        "fabric/200": "0bb545c6a8e18cb6d66e387fc0c985def8c49231c637c27d8f2ef35af4ed9495"
       },
       "reason": "The evidence card states that a definition part sent without payloadType is refused with 400 InvalidInput."
     },
@@ -61292,12 +61376,10 @@
     {
       "id": "OM-FABRIC-220-Q-FORMAT",
       "operations": [
-        "fabric/220",
         "fabric/195",
         "fabric/325",
         "fabric/408",
         "fabric/188",
-        "fabric/163",
         "fabric/593",
         "fabric/824"
       ],
@@ -61306,10 +61388,8 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/163": "a30673571ed3f185a3ee7d342ce287e8759981cd2935a7f4b5afb27d8a1df216",
         "fabric/188": "dfca08dbf7d9ea4d5a7fe636c1a77ee492f7b7ea610ce6ae9e968811bd22d01e",
         "fabric/195": "f69a48f7a3b3b7a263684463237c3fc248d34e5514d65b0e5ec011da203a81cc",
-        "fabric/220": "ebf9a3c7e6fd11b1fde441d78847a27d08f50cdb1e3e06feabb10eb918fce259",
         "fabric/325": "b015f6b30480d6f57d690993fbd7e196ba7a55462afa50ffef8e06695a78b9ad",
         "fabric/408": "6d048e32c0ef58bdf1b6f65f2607c2dd85cbcbff2cc2c64cb6621f4c03da455a",
         "fabric/593": "da52882561c1e85bd9a04c9b302365e3b69c2a783bec586abe4ffbff79632279",
@@ -62276,9 +62356,6 @@
       "operations": [
         "fabric/535",
         "fabric/440",
-        "fabric/235",
-        "fabric/277",
-        "fabric/565",
         "fabric/819"
       ],
       "member": "body:definition.format",
@@ -62286,11 +62363,8 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/235": "d49c189bcdf84ccf4ce07878375ec7b2cf3092de9e50221c9418c7b2b3a39034",
-        "fabric/277": "02b8b51deff5b9e0a6bb282c1a95e9bf209c09a11aafebc0a810d61f403b6fd7",
-        "fabric/440": "401f7a909d94afc2c3a34c4e0c588e29e4996cd404c8332ea76406c21bb75ee0",
+        "fabric/440": "81cd9679613b8fccc13fee4d19d9b8e6be23defc7678a59e9647dc3f337296a6",
         "fabric/535": "4ada1172517ee75d069c7cbfaea7061f3f2a914a3f9af9e8b1de8e77c426e0df",
-        "fabric/565": "7630d33e3e824558b971ddc8033436302596bf31b816c0fbaaddb5cdf599ade6",
         "fabric/819": "1b1dcd8d4edd6571b85e8896285d58ece554f132b0c80cac7008afbd38f29a89"
       },
       "reason": "The texts describe what the input is, its format or allowed values, and list it among the request fields; none says what happens when it is left out."
@@ -62299,11 +62373,7 @@
       "id": "OM-FABRIC-535-B-DEFINITION-PARTS-PATH",
       "operations": [
         "fabric/535",
-        "fabric/614",
         "fabric/440",
-        "fabric/235",
-        "fabric/277",
-        "fabric/565",
         "fabric/844"
       ],
       "member": "body:definition.parts[].path",
@@ -62311,13 +62381,9 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/235": "406d8da555e1b12605606f50d5e7a482a6fd357dba5be11407ebde14603e26e0",
-        "fabric/277": "095555627e4980e3f848217a00dbe6e94813e25cbff0ad66e51c471786b20195",
-        "fabric/440": "3c9adab52bef2b01198e31999d8b89df267965c09addc641023270d769792bce",
+        "fabric/440": "efdcf82ddb54bf884e752471f149078ad198a7243a8b4d9a654da354bbf954fb",
         "fabric/535": "8b74145b40db2e1ea540c937c704948410e77b87094b7d5d11fdbac60414aa06",
-        "fabric/565": "fbf6f9780bc35e1c5ab7f98e0275ce87098311d3fcc2c902b02b859c2bfa7a65",
-        "fabric/614": "82eefb03cd64b60bf831061e8f5db2ede72cc5e1dba34c28fc776f6bbceb0751",
-        "fabric/844": "0ea56cd6166317d6b1a2fd9325b98f5e491fddb4b9cda33aa93230a7f7ed2521"
+        "fabric/844": "b571f62348c5527a9ad14e948b730444ea278bb7571c7869077d0c7d619a2cbc"
       },
       "reason": "The texts describe what the input is, its format or allowed values, and list it among the request fields; none says what happens when it is left out."
     },
@@ -62325,11 +62391,7 @@
       "id": "OM-FABRIC-535-B-DEFINITION-PARTS-PAYLOAD",
       "operations": [
         "fabric/535",
-        "fabric/614",
         "fabric/440",
-        "fabric/235",
-        "fabric/277",
-        "fabric/565",
         "fabric/844"
       ],
       "member": "body:definition.parts[].payload",
@@ -62337,13 +62399,9 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/235": "38076f5c397a6e8f343047da1cc74dc4c418b9f9946200ff0fd6fcb7c3457d1e",
-        "fabric/277": "3228f0fbae0d2457b1b5039cee949c437d05014203208aaa6bf7706942482742",
-        "fabric/440": "2a18fc5e8b969c1a2077ee91e94b955d22e004790c981045419a7866a4f8af96",
+        "fabric/440": "542d4f73083ca5bca670a023c497804c6f83781e297dc2c9d7b332d908aebb5d",
         "fabric/535": "80fc634866784259a8198390ac8b3017f78c788e1a9aa182f2909ad50460501e",
-        "fabric/565": "5d48f83a10dcb1afb4071151d8edaa874cb968cf9cba2693735f125d2f5d5152",
-        "fabric/614": "cfc83b6b8891dd073f53647f959d7e0bb25567c011176cd197e8048318bc77d1",
-        "fabric/844": "08158b5929d7bbffd0f7d70d95bcc574624e60e993641c9de00bd55392c89462"
+        "fabric/844": "bbb2cae181f4d9007be7ef1ce1c0ef10affaba147a49df8330c5f7e5e9569e21"
       },
       "reason": "The texts describe what the input is, its format or allowed values, and list it among the request fields; none says what happens when it is left out."
     },
@@ -62351,11 +62409,7 @@
       "id": "OM-FABRIC-535-B-DEFINITION-PARTS-PAYLOADTYPE",
       "operations": [
         "fabric/535",
-        "fabric/614",
         "fabric/440",
-        "fabric/235",
-        "fabric/277",
-        "fabric/565",
         "fabric/844"
       ],
       "member": "body:definition.parts[].payloadType",
@@ -62363,13 +62417,9 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/235": "40bca0f359a4903f981b7f5342d46c3d01c68df550443c8433f3628a8e13e70a",
-        "fabric/277": "688d9c0a0fecc48deed3eca86d5daa120f9ea983af780658c523f2bcb157a142",
-        "fabric/440": "b4a902ff77f7d7b4f97df736dc33850d9e138949679430a427f11f7ae280a306",
+        "fabric/440": "89d23420d2129e240e085577782936fc199a3d9fa97511a2741dd5af4079a8c4",
         "fabric/535": "d0ed9075e324782bb4cde2af9564b3e34562bc89e3a5565484dbcbdbb4025e5b",
-        "fabric/565": "e2493a8a754fafc530707b8c7f789646be96b70bea09d3c79f60888fa18b48b0",
-        "fabric/614": "e76f0915269221bb3c64d1c361cbeed9ab2dac45c598fad56cb2c06b887ab2ce",
-        "fabric/844": "98666856191d11bde9535257873f2cc0d0dd217beed3bfb3a3fe107cb803fef9"
+        "fabric/844": "fb24c41bfc9193e37077918120f35f722c1ace320a762fc10dafd2fe1ab824b0"
       },
       "reason": "The texts describe what the input is, its format or allowed values, and list it among the request fields; none says what happens when it is left out."
     },
@@ -62423,7 +62473,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/440": "3545ca576f15efa4975e44aaa6bb4815b3b7bc0f1c8794238687315a58ffc766"
+        "fabric/440": "cd06c41037bf57e2f3fcca62bcf1146948d89167463c83bf51b600780b17daee"
       },
       "reason": "The texts describe what the input is, its format or allowed values, and list it among the request fields; none says what happens when it is left out."
     },
@@ -62437,7 +62487,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/440": "29491d4b0e750505bdd7edea3cc71e3fc33031f3c15151d6a88ac52542742eec"
+        "fabric/440": "6f03d679fc859fcc4b3c7add8959e3b07cc10eb74ae5a4db4704f7dc2182f58e"
       },
       "reason": "The texts describe what the input is, its format or allowed values, and list it among the request fields; none says what happens when it is left out."
     },
@@ -62451,7 +62501,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/440": "03a0257d6ba928401d7f02103fbe0f4f3f277e3e16c5812f438097daa69d7f70"
+        "fabric/440": "fbbba2c2245e547434f97834450348d4a8ddf9d0879d4e010f04fe5f73562be4"
       },
       "reason": "The texts describe what the input is, its format or allowed values, and list it among the request fields; none says what happens when it is left out."
     },
@@ -62845,7 +62895,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/109": "9aca965bf2b4bef0b68028f39f20031e9a1f9a8e795065f968a1884228c1d5e2"
+        "power-bi/109": "bf30f1d5d3631f9b11e50ad0014bb9658042dc327ffb0911b941834b81f12c95"
       },
       "reason": "The texts describe what the input is, its format or allowed values, and list it among the request fields; none says what happens when it is left out."
     },
@@ -62856,12 +62906,13 @@
       ],
       "member": "body:value.enabled",
       "if_omitted": {
-        "documented": false
+        "effect": "The schedule stays on or off; while it is off, new days and times are accepted but not kept."
       },
       "reviewed": {
-        "power-bi/109": "e73ee4188014cacb4a64803255ad6b7f6afb9a631f426a610af01896d9c9e33b"
+        "power-bi/109": "00fe3d0d88754f5bac3943d94e81ba9b88b39997598dcaeb11c391c80a18a9df"
       },
-      "reason": "The texts describe what the input is, its format or allowed values, and list it among the request fields; none says what happens when it is left out."
+      "reason": "The evidence card records that new days and times sent without this input to a schedule that was off did not show in a later read.",
+      "evidence": "On a schedule that was off, new days and times without `enabled` were accepted, but a read afterwards showed the old times and the schedule still off."
     },
     {
       "id": "OM-POWER-BI-109-B-VALUE-LOCALTIMEZONEID",
@@ -64189,7 +64240,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/411": "8dc15a504f0c7e5ba166da7aee496ccae097558b930ab8ccf71e453365e0d796"
+        "fabric/411": "62dc5258d894212b40f4948afd30890887033e611b7fc70d6c74fb7292da8aed"
       },
       "reason": "The texts describe the create-lakehouse request fields, definition and error codes; none says what happens when this input is left out."
     },
@@ -64203,7 +64254,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/411": "8cd77e48f4c72d0c24a80881075bc43be9a238eac75d7290932d3ba67d50ea18"
+        "fabric/411": "1b70f62407990496aa714bddf93b7064609d95c1ef8f185f09c98db3b462736e"
       },
       "reason": "The texts describe the create-lakehouse request fields, definition and error codes; none says what happens when this input is left out."
     },
@@ -64217,7 +64268,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/411": "10f79a4f67012ef62af0c0fdc7075731572cc323dbb9458f5c2c15de1d9dab0a"
+        "fabric/411": "bc5e24591b5d8656a9671c5d9938508b3c00066bddd2f5d237866bee74503a32"
       },
       "reason": "The texts describe the create-lakehouse request fields, definition and error codes; none says what happens when this input is left out."
     },
@@ -64404,20 +64455,6 @@
       "reason": "The texts describe the create-eventhouse request fields and responses; none says what happens when this input is left out."
     },
     {
-      "id": "OM-FABRIC-279-B-DEFINITION-FORMAT",
-      "operations": [
-        "fabric/279"
-      ],
-      "member": "body:definition.format",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/279": "a439e64a68f748a73147814f672078f14cce9f7c28c47506fa1f537588ea3b79"
-      },
-      "reason": "The texts describe the create-eventhouse request fields and responses; none says what happens when this input is left out."
-    },
-    {
       "id": "OM-FABRIC-279-B-DEFINITION-PARTS-PATH",
       "operations": [
         "fabric/279"
@@ -64427,7 +64464,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/279": "671d6857d0f05f81fa47a5bdc034e930186f43b66ba24ed51017219925ef49db"
+        "fabric/279": "208e98a899e7732d4c569b64aa480f0d6ddab453313e5adbb65f635651e5a77e"
       },
       "reason": "The texts describe the create-eventhouse request fields and responses; none says what happens when this input is left out."
     },
@@ -64441,7 +64478,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/279": "b9483d0e759c26d9ee93e66145e0de9cfac3b5cff998b9980cccae56f0dd3f12"
+        "fabric/279": "636339b0de05ea234493c96a96ed2b087bf6630d5e4196b80722248047db8785"
       },
       "reason": "The texts describe the create-eventhouse request fields and responses; none says what happens when this input is left out."
     },
@@ -64455,7 +64492,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/279": "0b9767743d82094d58e0606ed75df747664ee2334c87e4ca4632748bc4641b3b"
+        "fabric/279": "7c0d5423c36fe5ce50312b7f6905e96811a98a77d0e833c2ad8fa9e12df9a068"
       },
       "reason": "The texts describe the create-eventhouse request fields and responses; none says what happens when this input is left out."
     },
@@ -64554,20 +64591,6 @@
       },
       "reviewed": {
         "fabric/286": "40e75070d0e7653ba18e8d58854893e891c1c5fc313525c1813b0e80c6a065bf"
-      },
-      "reason": "The texts describe the create-eventstream request fields and definition; none says what happens when this input is left out."
-    },
-    {
-      "id": "OM-FABRIC-286-B-DEFINITION-FORMAT",
-      "operations": [
-        "fabric/286"
-      ],
-      "member": "body:definition.format",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/286": "1865f9f4513bfb6043851eaa011d99cccf966f275657457155e40f08ae08a8a5"
       },
       "reason": "The texts describe the create-eventstream request fields and definition; none says what happens when this input is left out."
     },
@@ -64680,20 +64703,6 @@
       },
       "reviewed": {
         "fabric/215": "3c37ffbb9eae86ab261f693076b3a565aaa7069533a013e8ff506649642f2099"
-      },
-      "reason": "The texts describe the create-Dataflow request fields and definition; none says what happens when this input is left out."
-    },
-    {
-      "id": "OM-FABRIC-215-B-DEFINITION-FORMAT",
-      "operations": [
-        "fabric/215"
-      ],
-      "member": "body:definition.format",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/215": "7df83cf85abee9010d7171616a940a1c2bac169dbbbe477758d09382104c779e"
       },
       "reason": "The texts describe the create-Dataflow request fields and definition; none says what happens when this input is left out."
     },
@@ -64880,48 +64889,6 @@
       "reason": "The texts describe the update-definition request and definition parts; none says what happens when this input is left out."
     },
     {
-      "id": "OM-FABRIC-679-B-DEFINITION-PARTS-PATH",
-      "operations": [
-        "fabric/679"
-      ],
-      "member": "body:definition.parts[].path",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/679": "cb5345523aae4f58ba92f2579c30aaf3d4862aad2513b9ef034b9fff2d454e13"
-      },
-      "reason": "The texts describe the update-definition request and definition parts; none says what happens when this input is left out."
-    },
-    {
-      "id": "OM-FABRIC-679-B-DEFINITION-PARTS-PAYLOAD",
-      "operations": [
-        "fabric/679"
-      ],
-      "member": "body:definition.parts[].payload",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/679": "2197ae0737aaf64b0cf868335a29ccc900ac85bcaece93fdadae010a90bf96d6"
-      },
-      "reason": "The texts describe the update-definition request and definition parts; none says what happens when this input is left out."
-    },
-    {
-      "id": "OM-FABRIC-679-B-DEFINITION-PARTS-PAYLOADTYPE",
-      "operations": [
-        "fabric/679"
-      ],
-      "member": "body:definition.parts[].payloadType",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/679": "86bc4b0dbe3828c815905ca4bf1bcbcb2c6e94e04f9b553ef94a1ff5d59d03d8"
-      },
-      "reason": "The texts describe the update-definition request and definition parts; none says what happens when this input is left out."
-    },
-    {
       "id": "OM-FABRIC-573-Q-UPDATEMETADATA",
       "operations": [
         "fabric/573"
@@ -64946,48 +64913,6 @@
       },
       "reviewed": {
         "fabric/573": "ec3f3926b117eb3632895839de4fc38ef6799f4e10bc052595edce193fd08b2e"
-      },
-      "reason": "The texts describe the update-report-definition request, its query parameter and definition parts; none says what happens when this input is left out."
-    },
-    {
-      "id": "OM-FABRIC-573-B-DEFINITION-PARTS-PATH",
-      "operations": [
-        "fabric/573"
-      ],
-      "member": "body:definition.parts[].path",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/573": "e9bb3f88120692a2db5df25131a3ed9791630e4fef2aa1d8c91127161e946282"
-      },
-      "reason": "The texts describe the update-report-definition request, its query parameter and definition parts; none says what happens when this input is left out."
-    },
-    {
-      "id": "OM-FABRIC-573-B-DEFINITION-PARTS-PAYLOAD",
-      "operations": [
-        "fabric/573"
-      ],
-      "member": "body:definition.parts[].payload",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/573": "7f90783a8108be7ea7c2c893308a0062d9fc47bf6a5befa5ce1bddbe833f00bb"
-      },
-      "reason": "The texts describe the update-report-definition request, its query parameter and definition parts; none says what happens when this input is left out."
-    },
-    {
-      "id": "OM-FABRIC-573-B-DEFINITION-PARTS-PAYLOADTYPE",
-      "operations": [
-        "fabric/573"
-      ],
-      "member": "body:definition.parts[].payloadType",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/573": "24881359788fa3d175f960592c023a85f7176a0606baedcf00f262be9528f344"
       },
       "reason": "The texts describe the update-report-definition request, its query parameter and definition parts; none says what happens when this input is left out."
     },
@@ -65085,7 +65010,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/182": "5cca88d2c5d3d668807ee96858b266fdb1a83fd55439339b687a8b90a1c2cbd9"
+        "power-bi/182": "ee104536685b0f070fe95a9a8188331597a0f06a5625a91c1c7f8d1cd71e1782"
       },
       "reason": "The texts name this field in the refresh schedule object; only `times` has an omission statement, and none says what happens when this input is left out."
     },
@@ -65096,12 +65021,13 @@
       ],
       "member": "body:value.enabled",
       "if_omitted": {
-        "documented": false
+        "effect": "The schedule stays on or off; while it is off, new days and times are accepted but not kept."
       },
       "reviewed": {
-        "power-bi/182": "0c9bc4d3589ddedc1de8bac701ddce35e850b2c10298808f03d4d29892cec7ae"
+        "power-bi/182": "77c0a2e44ea239bdd0e6ed276d504d1dd211559518ad9662a4f2d5b5b40b1d85"
       },
-      "reason": "The texts name this field in the refresh schedule object; only `times` has an omission statement, and none says what happens when this input is left out."
+      "reason": "The evidence card records that new days and times sent without this input to a schedule that was off did not show in a later read, on power-bi/109, the same change without the workspace in the path.",
+      "evidence": "There, on a schedule that was off, new days and times without `enabled` were accepted, but a read afterwards showed the old times and the schedule still off."
     },
     {
       "id": "OM-POWER-BI-182-B-VALUE-LOCALTIMEZONEID",
@@ -65789,10 +65715,7 @@
       "operations": [
         "fabric/116",
         "fabric/581",
-        "fabric/226",
-        "fabric/458",
         "fabric/587",
-        "fabric/589",
         "fabric/823"
       ],
       "member": "body:definition.format",
@@ -65801,11 +65724,8 @@
       },
       "reviewed": {
         "fabric/116": "de69896d482a83921cfdc02387c20f80b4ddabe655f3349519ad0430e6573285",
-        "fabric/226": "95de270014bfa6ab8aa09ad0aec6235cf02c2406494f27d05ab5f0f9f00a891e",
-        "fabric/458": "ca82d5e0310b04989f4f3e1ab6165165caf165d56207fa3c6a4e91a5586a37a5",
         "fabric/581": "b856095f6d27edbc7d00731fad8043221a63d7206f4484087b201091d63ea96f",
         "fabric/587": "3447a2b67702a5ff73d9bf85976957aa1556de5def87051cccaefc6ae1e29541",
-        "fabric/589": "d3c927ac85b1eb21885cebcfe5591d1ef26788a78408327b0f0ec4a181e3c27c",
         "fabric/823": "010b2daa7b87bb24117ded1ec947b4265cb85f8687794d94445ed77fdc94b3a3"
       },
       "reason": "The texts describe the definition and its parts and what happens with or without a whole definition; none says what happens when this member is left out."
@@ -65815,9 +65735,6 @@
       "operations": [
         "fabric/116",
         "fabric/581",
-        "fabric/226",
-        "fabric/458",
-        "fabric/587",
         "fabric/589",
         "fabric/823"
       ],
@@ -65827,11 +65744,8 @@
       },
       "reviewed": {
         "fabric/116": "f3f39203c3e677f79ce38885efcb8ac99b0b2ac42754dbddbd3073d0f58ff8eb",
-        "fabric/226": "7fb35f4c43ce4a6d427ea81bb366d57e5ccc8c301e6bf82a721c31ed219ca4d3",
-        "fabric/458": "cfa9e22d81d19a7dbd9b397c8298fdf65ddf7209efb090cbdd880acff2b4cfc7",
         "fabric/581": "9c573bbe20cce6d8cf9678610a533f1f3be33c2bc86821afb50c80a2fac2e8dc",
-        "fabric/587": "2f7d21f89b437aa4bcdf4293d244939aced68e388d6db07c787a65b240e8f945",
-        "fabric/589": "578c23c097d387b77429ec67ddc6a2b6d1540e4f95e5a8111285424cb1599d73",
+        "fabric/589": "e6a9d5193253dcc8c9fbb4f10ac89469d3ecd0411c59fe1f98fb82cf8751040e",
         "fabric/823": "3ec57d67d10d5b6889fd13a43722dff0bb2de7b68eb06f5f086282fad97e96ea"
       },
       "reason": "The texts describe the definition and its parts and what happens with or without a whole definition; none says what happens when this member is left out."
@@ -65841,9 +65755,6 @@
       "operations": [
         "fabric/116",
         "fabric/581",
-        "fabric/226",
-        "fabric/458",
-        "fabric/587",
         "fabric/589",
         "fabric/823"
       ],
@@ -65853,11 +65764,8 @@
       },
       "reviewed": {
         "fabric/116": "ac167ed5f046dabeb74ef1b8cc6c66694c3231bf18ad419a8e4360e9de90ecd7",
-        "fabric/226": "24eccc47f9d7ad6515ec1caafbf918b1489eb776d5abbaf9eabd0e1e9e2cabb2",
-        "fabric/458": "d3a73b2e0862ef8c461b77fb937ac36ddb2bad4604adc9fe7213c80731d216e8",
         "fabric/581": "394995afdba7d07df394b1aa37bef61e2e7d2a1c60a8edec5fa6f41312c91b76",
-        "fabric/587": "b24a800c3548d4996a5a92f5eefaafd5130045a8be79ec36a7fe269ff521bba2",
-        "fabric/589": "c0a80bee2dfae78e43915822ab7b540eef2664624bb1428389be74d0c69b8015",
+        "fabric/589": "42fb6d98423b81593ebfa36d88d4d236526f2a2d11c83bcc44486a6e75764a2a",
         "fabric/823": "98e2b64cfdf05f1862c894a56ef10b75c5e1637c3ccb300e064b939a51f82354"
       },
       "reason": "The texts describe the definition and its parts and what happens with or without a whole definition; none says what happens when this member is left out."
@@ -65867,9 +65775,6 @@
       "operations": [
         "fabric/116",
         "fabric/581",
-        "fabric/226",
-        "fabric/458",
-        "fabric/587",
         "fabric/589",
         "fabric/823"
       ],
@@ -65879,11 +65784,8 @@
       },
       "reviewed": {
         "fabric/116": "4c6b1485db924f1191e848905c24885905a05c9da71980b4e9b3e62fccc036e9",
-        "fabric/226": "6f5d7bc1b45ce0d259d4347036f3b47d6ad7f377189594c45be4675c7c4d0bb9",
-        "fabric/458": "e4762f6fd8ce2b44e00316f58335cf8440100ecabcc073f11a1694305361be85",
         "fabric/581": "f19c7c50ea7ecba806a23911bb156af0bdd5a2121037ffefb231acf07ac61ea6",
-        "fabric/587": "fcfffec96fdfd123d46a543260dd9ceae9901ca06df54ab568d610b23fdcbcf3",
-        "fabric/589": "7a6f5061c7857f14f715d12ae1e7cd4bc3a2382860b78fd275785db88948f61d",
+        "fabric/589": "a70fba277eef4be4b7fcd3ee9b72e6aefba0d52a73abdc69942f6cf373b59fa3",
         "fabric/823": "3a3e2b884d16b6258243fb4396ad226187e984b0b14fda010e335f7f56c700bd"
       },
       "reason": "The texts describe the definition and its parts and what happens with or without a whole definition; none says what happens when this member is left out."
@@ -65968,7 +65870,7 @@
       },
       "reviewed": {
         "fabric/224": "10d9106636700e643bf94704988dbd43e1f3ed144a74e5dcf53aaaed4806562c",
-        "fabric/370": "869a30f1ea27f12199cdffca7905aac833ee2e770a013be0d954457bb29fb136"
+        "fabric/370": "a8edd1f7aca4c0be693ec73701306f78ec1032722d1d41c2ced6ed4262f36487"
       },
       "reason": "The texts describe what the input is and name it in the request's field lists; none says what happens when it is left out."
     },
@@ -65982,7 +65884,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/370": "4e59b5a1de58727f5f87240b58465e31c046d4d9a160ebbf9bd8632706615ebd"
+        "fabric/370": "7fb95a9f4d2fb078dd6a3dbbcddbaeab28a378498d12932b488c3454c541a009"
       },
       "reason": "The texts describe what the input is and name it in the request's field lists; none says what happens when it is left out."
     },
@@ -65996,7 +65898,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/370": "f2e1168256a5eb93cc169773e2eb115887dde5e40de7c7bfe42604b8ee204ffd"
+        "fabric/370": "7638db182623c49ee14e885d5bc6620e9a346858a1e4851b1a3ba021122ec13d"
       },
       "reason": "The texts describe what the input is and name it in the request's field lists; none says what happens when it is left out."
     },
@@ -66044,7 +65946,7 @@
       },
       "reviewed": {
         "fabric/224": "91e4e3fedb99d5ab32d343df6421c395ced7aac469317342c7f923a3272ff8ac",
-        "fabric/894": "bb6ae25332acf494196db2f68ee7ea6571e22ecf7af3cc884d13267f76cf211c"
+        "fabric/894": "7ca866f9a96ecb866da0f56af8260dbe00830e979e6a90ba96232f96da8ecbdd"
       },
       "reason": "The texts describe what the input is and name it in the request's field lists; none says what happens when it is left out."
     },
@@ -66364,7 +66266,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/589": "6561c21010332e2fe779b22214f7930a73ece23d050a16002bbd9b38af69e090"
+        "fabric/589": "69ea9e6df91c5a0ff17ab1289b6de777fbeb220979fff677853a230394a6357e"
       },
       "reason": "The texts describe what the input is and name it in the request's field lists; none says what happens when it is left out."
     },
@@ -66378,23 +66280,9 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/589": "7015344b4fa51a65277432a44c91fdb23c4164e72ca7d9c0b1df826e823b51d2"
+        "fabric/589": "e910b354f9f0ce1a4714542242a097327617151f3393309ac0b44ea2cfefc6ca"
       },
       "reason": "The texts describe what the input is and name it in the request's field lists; none says what happens when it is left out."
-    },
-    {
-      "id": "OM-FABRIC-490-B-DEFINITION-FORMAT",
-      "operations": [
-        "fabric/490"
-      ],
-      "member": "body:definition.format",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/490": "3266b3dccda788572ad617b4fda905598f2ebf0bbecb3764be5720058ddf3a26"
-      },
-      "reason": "The texts give the supported definition format and say the definition is optional; none says what happens when `format` is left out."
     },
     {
       "id": "OM-FABRIC-823-B-SENSITIVITYLABELSETTINGS-SENSITIVITYLABELAPPLYSTRATEGY",
@@ -66706,16 +66594,14 @@
     {
       "id": "OM-FABRIC-120-Q-FORMAT",
       "operations": [
-        "fabric/120",
-        "fabric/172"
+        "fabric/120"
       ],
       "member": "query_parameters:format",
       "if_omitted": {
         "documented": false
       },
       "reviewed": {
-        "fabric/120": "cf21d4f2115c18010e1c524952bc0ee2527cc06538706faa4afad4933a7ca572",
-        "fabric/172": "7071585921eb8c5d4fb2e4a5977f80b2bfba678f37392a8f2be4be23ca95d594"
+        "fabric/120": "cf21d4f2115c18010e1c524952bc0ee2527cc06538706faa4afad4933a7ca572"
       },
       "reason": "The texts describe what the input is and name it in the request's field lists; none says what happens when it is left out."
     },
@@ -67863,7 +67749,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/393": "3c72dfb3fc57d24f5fbb496bd74787fdb961b81f20e159e63055c212ca1a29ae"
+        "fabric/393": "8cb89d8ed68503b07c0305d2f49e75dacaf797704c2597c7e919f94d93471dba"
       },
       "reason": "The texts describe what the input is and list it in the CreateKQLDatabaseRequest body; none says what happens when it is left out."
     },
@@ -67877,21 +67763,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/393": "12bb56a55441c85647545a65bcfd192cc4a5e6e10a872e08df159a7b10727853"
-      },
-      "reason": "The texts describe what the input is and list it in the CreateKQLDatabaseRequest body; none says what happens when it is left out."
-    },
-    {
-      "id": "OM-FABRIC-393-B-DEFINITION-FORMAT",
-      "operations": [
-        "fabric/393"
-      ],
-      "member": "body:definition.format",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/393": "028bc488c41a7509336db692d848477e03a693be0fcd16fe9b45fd94fe5ee129"
+        "fabric/393": "6681d37ad8c761438b3acfdd80b068f1a6bb439635f03c25c58469ae336bd235"
       },
       "reason": "The texts describe what the input is and list it in the CreateKQLDatabaseRequest body; none says what happens when it is left out."
     },
@@ -67905,7 +67777,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/393": "ed82c7294f2dd6ea712fa4451726d7c7e205fb48876caf7c439321823c654618"
+        "fabric/393": "8fc2ce027080b042540dc3281fb19486829df3c2095c46de932c4beeaf968659"
       },
       "reason": "The texts describe what the input is and list it in the CreateKQLDatabaseRequest body; none says what happens when it is left out."
     },
@@ -67919,7 +67791,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/393": "f10722564b2b09fd2979b150d65d04970eab8584921d1b4a7ee93bb1dec71ccb"
+        "fabric/393": "fe15f8eb5889a38d81bc1c96447f94779a9b1374af1051d2a7b5a886841a5147"
       },
       "reason": "The texts describe what the input is and list it in the CreateKQLDatabaseRequest body; none says what happens when it is left out."
     },
@@ -67933,7 +67805,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/393": "ea34b80ab8c3183e9e866af9e029a9d5f450b64f615080043451449818a90d25"
+        "fabric/393": "a7a2b2f9e88f01b10e8ec97e0b31d86c1af8226cc8d768f121dfd5e07df168e8"
       },
       "reason": "The texts describe what the input is and list it in the CreateKQLDatabaseRequest body; none says what happens when it is left out."
     },
@@ -67961,7 +67833,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/393": "0d9cb17595fabb3c63f89b3b033c1cfa7846789957e7df196416d4860739d847"
+        "fabric/393": "444a707b31448b481ccd2808d0ced2777b28fe6d068d9dd8892dea205c791f42"
       },
       "reason": "The texts describe what the input is and list it in the CreateKQLDatabaseRequest body; none says what happens when it is left out."
     },
@@ -67975,7 +67847,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/393": "64fe4c36f346050c04a262ced7b86b8f6e50c5a0beff540eb243c5297160f3b6"
+        "fabric/393": "eff3e2935ac23d963bb1e418690b4551377deaf772aa19cd38c040036cb2c717"
       },
       "reason": "The texts describe what the input is and list it in the CreateKQLDatabaseRequest body; none says what happens when it is left out."
     },
@@ -67989,7 +67861,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/393": "9b7d366137cdded92df66e071180e2b3164f6581d8c4064289468bf1ec4c6101"
+        "fabric/393": "8692b22d526c44b42fe4cf2ddefceed35fd16be08bf0e1329d3d7d5d7755d0d4"
       },
       "reason": "The texts describe what the input is and list it in the CreateKQLDatabaseRequest body; none says what happens when it is left out."
     },
@@ -68374,48 +68246,6 @@
       "reason": "The texts describe the lakehouse definition request and the input's meaning when set; none says what happens when it is left out."
     },
     {
-      "id": "OM-FABRIC-427-B-DEFINITION-PARTS-PATH",
-      "operations": [
-        "fabric/427"
-      ],
-      "member": "body:definition.parts[].path",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/427": "6920d0427902adfe2542fc62fae515563cc31973b171dbd3d6413c10179e9021"
-      },
-      "reason": "The texts describe the lakehouse definition request and the input's meaning when set; none says what happens when it is left out."
-    },
-    {
-      "id": "OM-FABRIC-427-B-DEFINITION-PARTS-PAYLOAD",
-      "operations": [
-        "fabric/427"
-      ],
-      "member": "body:definition.parts[].payload",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/427": "ae6d6405c53f66a72b34268e970aceb3974828d2234e1ca1d2c93807bf3f1bca"
-      },
-      "reason": "The texts describe the lakehouse definition request and the input's meaning when set; none says what happens when it is left out."
-    },
-    {
-      "id": "OM-FABRIC-427-B-DEFINITION-PARTS-PAYLOADTYPE",
-      "operations": [
-        "fabric/427"
-      ],
-      "member": "body:definition.parts[].payloadType",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/427": "e0fe7d9cef15532892fc31951b5868259bf57c36ec932a37ed6f6c269ccac7a1"
-      },
-      "reason": "The texts describe the lakehouse definition request and the input's meaning when set; none says what happens when it is left out."
-    },
-    {
       "id": "OM-FABRIC-159-B-DESCRIPTION",
       "operations": [
         "fabric/159"
@@ -68426,20 +68256,6 @@
       },
       "reviewed": {
         "fabric/159": "759344d0bbd65f78d1df1d8c50508f4be58174e2a94343d6946064ce0afe3bd2"
-      },
-      "reason": "The texts describe what the input is and list it in the CreateAzureDatabricksStorageRequest body; none says what happens when it is left out."
-    },
-    {
-      "id": "OM-FABRIC-159-B-DEFINITION-FORMAT",
-      "operations": [
-        "fabric/159"
-      ],
-      "member": "body:definition.format",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/159": "b97751534fdb686a984706ade7d7b3ef3241cc8b3be214599b7dd7ef2db10c79"
       },
       "reason": "The texts describe what the input is and list it in the CreateAzureDatabricksStorageRequest body; none says what happens when it is left out."
     },
@@ -68510,20 +68326,6 @@
       },
       "reviewed": {
         "fabric/386": "93604177f6230f51f0dc1e7385fbcfbf481ae3c76a756d977ba2a538214a929c"
-      },
-      "reason": "The texts describe what the input is and list it in the KQL dashboard create request; none says what happens when it is left out."
-    },
-    {
-      "id": "OM-FABRIC-386-B-DEFINITION-FORMAT",
-      "operations": [
-        "fabric/386"
-      ],
-      "member": "body:definition.format",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/386": "4b966e828c0f037bbc6a5438f0f853eaad7e7e6ea145052c56d7a9db7b958cdf"
       },
       "reason": "The texts describe what the input is and list it in the KQL dashboard create request; none says what happens when it is left out."
     },
@@ -68622,48 +68424,6 @@
       },
       "reviewed": {
         "fabric/547": "58b47221c45eb344f452c77e8a9bd46b6cd35bd6e0643fd9040cb3e0095c9f50"
-      },
-      "reason": "The texts describe the OrgAppAudience definition request and what the input means when set; none says what happens when it is left out."
-    },
-    {
-      "id": "OM-FABRIC-547-B-DEFINITION-PARTS-PATH",
-      "operations": [
-        "fabric/547"
-      ],
-      "member": "body:definition.parts[].path",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/547": "a5503571d0e7dbabac85d4481c9f26e7e467de9ce021412796262d33d463aee2"
-      },
-      "reason": "The texts describe the OrgAppAudience definition request and what the input means when set; none says what happens when it is left out."
-    },
-    {
-      "id": "OM-FABRIC-547-B-DEFINITION-PARTS-PAYLOAD",
-      "operations": [
-        "fabric/547"
-      ],
-      "member": "body:definition.parts[].payload",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/547": "6225301c5c9af5122087e818afe29ba049df514c96afcb454bc02c13f4b522fa"
-      },
-      "reason": "The texts describe the OrgAppAudience definition request and what the input means when set; none says what happens when it is left out."
-    },
-    {
-      "id": "OM-FABRIC-547-B-DEFINITION-PARTS-PAYLOADTYPE",
-      "operations": [
-        "fabric/547"
-      ],
-      "member": "body:definition.parts[].payloadType",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/547": "b1492a019c81cf8247a05274a232df08c62e6ee944195cd03f5f41c1b6e56121"
       },
       "reason": "The texts describe the OrgAppAudience definition request and what the input means when set; none says what happens when it is left out."
     },
@@ -68804,20 +68564,6 @@
       },
       "reviewed": {
         "fabric/391": "3b638bb25522635a804633400bff78bf2fe77fd0e637768851b64e2c6ea2ccb7"
-      },
-      "reason": "The texts describe the KQL dashboard update definition request and what the input means when set; none says what happens when it is left out."
-    },
-    {
-      "id": "OM-FABRIC-391-B-DEFINITION-FORMAT",
-      "operations": [
-        "fabric/391"
-      ],
-      "member": "body:definition.format",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/391": "bda246ddeed42d632bcf8079a12cf0cc5e48da65466079b3fea0cdb493acabce"
       },
       "reason": "The texts describe the KQL dashboard update definition request and what the input means when set; none says what happens when it is left out."
     },
@@ -69266,20 +69012,6 @@
         "power-bi/28": "53448eaaa549115f14126e399d5b16e3190edc13969be087f5d87d5e5e60ea04"
       },
       "reason": "The texts describe what the query parameter accepts; none says what happens when it is left out."
-    },
-    {
-      "id": "OM-FABRIC-283-Q-FORMAT",
-      "operations": [
-        "fabric/283"
-      ],
-      "member": "query_parameters:format",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/283": "7d92116e6d364e33dd74bdec0b57cbd072616a926d834cbb0235f4083b0f54b3"
-      },
-      "reason": "The texts say only that the parameter is the format of the eventhouse public definition; none says what happens when it is left out."
     },
     {
       "id": "OM-POWER-BI-206-Q-DOWNLOADTYPE",
@@ -70556,20 +70288,6 @@
       "reason": "The texts describe the Map create field and its format and examples; none says what happens when this input is left out."
     },
     {
-      "id": "OM-FABRIC-433-B-DEFINITION-FORMAT",
-      "operations": [
-        "fabric/433"
-      ],
-      "member": "body:definition.format",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/433": "2386dbea5d5b56317da07f271346402b693c5b4fae51eb48fda70f5f71c2f615"
-      },
-      "reason": "The texts describe the Map create field and its format and examples; none says what happens when this input is left out."
-    },
-    {
       "id": "OM-FABRIC-433-B-DEFINITION-PARTS-PATH",
       "operations": [
         "fabric/433"
@@ -70696,62 +70414,6 @@
       "reason": "The texts describe the definition update request and its parts; none says what happens when this input is left out."
     },
     {
-      "id": "OM-FABRIC-242-B-DEFINITION-FORMAT",
-      "operations": [
-        "fabric/242"
-      ],
-      "member": "body:definition.format",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/242": "8e67d032d8ade64138c54684838136d2f53a3a7ddf348c7f4f28886425eaa1b1"
-      },
-      "reason": "The texts describe the definition update request and its parts; none says what happens when this input is left out."
-    },
-    {
-      "id": "OM-FABRIC-242-B-DEFINITION-PARTS-PATH",
-      "operations": [
-        "fabric/242"
-      ],
-      "member": "body:definition.parts[].path",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/242": "bbfb67805ccd58a9ec5de0184d0a5d24ce3728e3759b24a61a29e8861099d0da"
-      },
-      "reason": "The texts describe the definition update request and its parts; none says what happens when this input is left out."
-    },
-    {
-      "id": "OM-FABRIC-242-B-DEFINITION-PARTS-PAYLOAD",
-      "operations": [
-        "fabric/242"
-      ],
-      "member": "body:definition.parts[].payload",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/242": "d460c6cda98e13265e867bee5878a0d530e777e1eff5c0f4884debd021b94e1d"
-      },
-      "reason": "The texts describe the definition update request and its parts; none says what happens when this input is left out."
-    },
-    {
-      "id": "OM-FABRIC-242-B-DEFINITION-PARTS-PAYLOADTYPE",
-      "operations": [
-        "fabric/242"
-      ],
-      "member": "body:definition.parts[].payloadType",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/242": "468d844466fad5c36cb98ebbe04d31a240e40db65862b3e7a7c0aa25b749e518"
-      },
-      "reason": "The texts describe the definition update request and its parts; none says what happens when this input is left out."
-    },
-    {
       "id": "OM-FABRIC-342-Q-UPDATEMETADATA",
       "operations": [
         "fabric/342"
@@ -70776,48 +70438,6 @@
       },
       "reviewed": {
         "fabric/342": "f2d51e3716966b15844c77bc4c5bf55a77b5a838d4fd01eafedb49469f55be10"
-      },
-      "reason": "The texts describe the GraphQuerySet definition update request and its parts; none says what happens when this input is left out."
-    },
-    {
-      "id": "OM-FABRIC-342-B-DEFINITION-PARTS-PATH",
-      "operations": [
-        "fabric/342"
-      ],
-      "member": "body:definition.parts[].path",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/342": "e0c6cdd47e226457fe8c82daa3c593c9e4ea22a7227b2d391329ef0877010640"
-      },
-      "reason": "The texts describe the GraphQuerySet definition update request and its parts; none says what happens when this input is left out."
-    },
-    {
-      "id": "OM-FABRIC-342-B-DEFINITION-PARTS-PAYLOAD",
-      "operations": [
-        "fabric/342"
-      ],
-      "member": "body:definition.parts[].payload",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/342": "cbfcb46ade7ad299438bf3a73fa424ba6008dd14b50a56f318f45618a588fad5"
-      },
-      "reason": "The texts describe the GraphQuerySet definition update request and its parts; none says what happens when this input is left out."
-    },
-    {
-      "id": "OM-FABRIC-342-B-DEFINITION-PARTS-PAYLOADTYPE",
-      "operations": [
-        "fabric/342"
-      ],
-      "member": "body:definition.parts[].payloadType",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/342": "39fd0caf2f6a4ce329e82e257c1b6e1d29e16c9ac3631b86d45dbdf7a784a3e2"
       },
       "reason": "The texts describe the GraphQuerySet definition update request and its parts; none says what happens when this input is left out."
     },
@@ -70962,62 +70582,6 @@
       "reason": "The texts describe the CopyJob definition update request and its parts; none says what happens when this input is left out."
     },
     {
-      "id": "OM-FABRIC-174-B-DEFINITION-FORMAT",
-      "operations": [
-        "fabric/174"
-      ],
-      "member": "body:definition.format",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/174": "e95f036cb501e52cb9aaac3c9f412e788b8dc0600f68f5602f3ecf00ce3da156"
-      },
-      "reason": "The texts describe the CopyJob definition update request and its parts; none says what happens when this input is left out."
-    },
-    {
-      "id": "OM-FABRIC-174-B-DEFINITION-PARTS-PATH",
-      "operations": [
-        "fabric/174"
-      ],
-      "member": "body:definition.parts[].path",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/174": "301844354153c2688233e7d467e12bcfa7e4c99287a6a753c21ee5f31a86e091"
-      },
-      "reason": "The texts describe the CopyJob definition update request and its parts; none says what happens when this input is left out."
-    },
-    {
-      "id": "OM-FABRIC-174-B-DEFINITION-PARTS-PAYLOAD",
-      "operations": [
-        "fabric/174"
-      ],
-      "member": "body:definition.parts[].payload",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/174": "fdb988bff3b09dd490fd90005f6e301a5afc1f9b5e60de21eacdfe7340f73c09"
-      },
-      "reason": "The texts describe the CopyJob definition update request and its parts; none says what happens when this input is left out."
-    },
-    {
-      "id": "OM-FABRIC-174-B-DEFINITION-PARTS-PAYLOADTYPE",
-      "operations": [
-        "fabric/174"
-      ],
-      "member": "body:definition.parts[].payloadType",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/174": "89991f13d89dd4322f67ca1f299f7bae344f4c98e830177bbd9f040f18bfa20d"
-      },
-      "reason": "The texts describe the CopyJob definition update request and its parts; none says what happens when this input is left out."
-    },
-    {
       "id": "OM-FABRIC-148-B-DESCRIPTION",
       "operations": [
         "fabric/148"
@@ -71069,9 +70633,9 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/898": "10dadc85bf496f95c9fa9a93309d4e0cbdfc4db4b35b316c83aa35ab6e92b5ab"
+        "fabric/898": "7221f1100a4ab24bde813bf6fcc349e9a8bfe5c8c5d1e088c361f62a92ce115e"
       },
-      "reason": "The texts say an empty Playbook is created when the whole definition is omitted and describe this field, but none says what this input becomes when it is left out."
+      "reason": "The texts say what a create without the whole definition gives (an empty Playbook by the spec copy, a refusal in the recorded tests) and describe this field, but none says what this input becomes when it is left out."
     },
     {
       "id": "OM-FABRIC-898-B-DEFINITION-PARTS-PATH",
@@ -71083,9 +70647,9 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/898": "e33ce9ade8a9e59b2d972cd5eada77443c7cce10403fd0371506ab285c4325f0"
+        "fabric/898": "411ec252e70d6a935043bad10fd5437a68ab8e00c627c4c9143b8be4e73d2a17"
       },
-      "reason": "The texts say an empty Playbook is created when the whole definition is omitted and describe this field, but none says what this input becomes when it is left out."
+      "reason": "The texts say what a create without the whole definition gives (an empty Playbook by the spec copy, a refusal in the recorded tests) and describe this field, but none says what this input becomes when it is left out."
     },
     {
       "id": "OM-FABRIC-898-B-DEFINITION-PARTS-PAYLOAD",
@@ -71097,9 +70661,9 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/898": "8be3a0bb46d3fb3f33ce283515a9d3ef8f45bde92b56b5cc02568c4b4576af89"
+        "fabric/898": "46d9b99e5af05601146f160d948d5ce056cb0874b1dd74d0d23aeca697a49c52"
       },
-      "reason": "The texts say an empty Playbook is created when the whole definition is omitted and describe this field, but none says what this input becomes when it is left out."
+      "reason": "The texts say what a create without the whole definition gives (an empty Playbook by the spec copy, a refusal in the recorded tests) and describe this field, but none says what this input becomes when it is left out."
     },
     {
       "id": "OM-FABRIC-898-B-DEFINITION-PARTS-PAYLOADTYPE",
@@ -71111,9 +70675,9 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/898": "829b9a343bf02feb713988019d4cb7f6b99ef25aa9b2a439448389d8833dd382"
+        "fabric/898": "e2172d0c024d243463c3d17ca47bdbf877ec048dfcb0555faaa6c6068bc88b28"
       },
-      "reason": "The texts say an empty Playbook is created when the whole definition is omitted and describe this field, but none says what this input becomes when it is left out."
+      "reason": "The texts say what a create without the whole definition gives (an empty Playbook by the spec copy, a refusal in the recorded tests) and describe this field, but none says what this input becomes when it is left out."
     },
     {
       "id": "OM-FABRIC-898-B-SENSITIVITYLABELSETTINGS-LABELID",
@@ -71172,48 +70736,6 @@
       "reason": "The texts describe the Apache Airflow job definition update request and its parts; none says what happens when this input is left out."
     },
     {
-      "id": "OM-FABRIC-146-B-DEFINITION-PARTS-PATH",
-      "operations": [
-        "fabric/146"
-      ],
-      "member": "body:definition.parts[].path",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/146": "42063e9fae8f5721685a011b30b7ddccd7403f11cd452c6339dadea490d21ef5"
-      },
-      "reason": "The texts describe the Apache Airflow job definition update request and its parts; none says what happens when this input is left out."
-    },
-    {
-      "id": "OM-FABRIC-146-B-DEFINITION-PARTS-PAYLOAD",
-      "operations": [
-        "fabric/146"
-      ],
-      "member": "body:definition.parts[].payload",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/146": "723e00baa9be69f173f014ec34b842c65e2aee86d8f4ad1e5a00c4ce75d4cff1"
-      },
-      "reason": "The texts describe the Apache Airflow job definition update request and its parts; none says what happens when this input is left out."
-    },
-    {
-      "id": "OM-FABRIC-146-B-DEFINITION-PARTS-PAYLOADTYPE",
-      "operations": [
-        "fabric/146"
-      ],
-      "member": "body:definition.parts[].payloadType",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "fabric/146": "bd7a15f5ce24c661b530397679275786ee2e8d483ded7a75f0071058c22a46a6"
-      },
-      "reason": "The texts describe the Apache Airflow job definition update request and its parts; none says what happens when this input is left out."
-    },
-    {
       "id": "OM-FABRIC-836-B-DESCRIPTION",
       "operations": [
         "fabric/836"
@@ -71237,7 +70759,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/836": "7cc7918b156e825b45cbe1be08caa664f37d46ce0074034bb68c308e18a15e70"
+        "fabric/836": "d01558794762327ebf38891e4b2fc757e730718de76cd46c079ebda39dbcae61"
       },
       "reason": "The texts describe the policy set create field and that definition and creationPayload are exclusive; none says what happens when this input is left out."
     },
@@ -71251,7 +70773,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/836": "bd2cb77c697b67ce1b709434372261d926ff73915951cbe465b3bbacc748559d"
+        "fabric/836": "46ed0e3b43ef45af5237d6f801283dd34d1186cb6fd6a92dcd39b9f099538336"
       },
       "reason": "The texts describe the policy set create field and that definition and creationPayload are exclusive; none says what happens when this input is left out."
     },
@@ -71265,7 +70787,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/836": "92266eaa2c3b6ca3d3f8c847c9b1f46e2b8b05a4216d78856c3e1cc0a60e1d98"
+        "fabric/836": "c78bb96baf856db128c34823ed439f119364cadc7deaccf6397728ffd4129c3f"
       },
       "reason": "The texts describe the policy set create field and that definition and creationPayload are exclusive; none says what happens when this input is left out."
     },
@@ -71279,7 +70801,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/836": "5df764522a68bd267a1908f82de18cc6ecd9ad2c552c8df7319be500ccd4eaf1"
+        "fabric/836": "0af1db25a9f3d63735bfe116fb8b9df32bde434a01749f99d7fa2903b4fac975"
       },
       "reason": "The texts describe the policy set create field and that definition and creationPayload are exclusive; none says what happens when this input is left out."
     },
@@ -71293,7 +70815,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/836": "11cc4fca2a1ce4ab8c72e5c39d3ddaafcec253b49bd0bb209b81f8152d04aefd"
+        "fabric/836": "00a1e1476f5fd3e1d5712808de61a718c4a67bc05e4f493cdbabf71d393d79ec"
       },
       "reason": "The texts describe the policy set create field and that definition and creationPayload are exclusive; none says what happens when this input is left out."
     },
@@ -71307,7 +70829,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/836": "ad7e67cb87ed10c3aefee02d9f715ac98c5ae120f4a3486746f20026331f5c0e"
+        "fabric/836": "d279a597ddf5bc022e09336c26b1f96c92479393e0b1c4c1f8a0778cfe2e17a6"
       },
       "reason": "The texts describe the policy set create field and that definition and creationPayload are exclusive; none says what happens when this input is left out."
     },
@@ -73125,10 +72647,6 @@
       "id": "OM-FABRIC-651-B-DEFINITION-FORMAT",
       "operations": [
         "fabric/651",
-        "fabric/554",
-        "fabric/184",
-        "fabric/244",
-        "fabric/402",
         "fabric/825"
       ],
       "member": "body:definition.format",
@@ -73136,10 +72654,6 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/184": "e7dbed991649c849f9a710b5492a55dd99b2a017e8c27a69d3d2d36d8988687c",
-        "fabric/244": "63cabf011cb394a9ae88f00eb25896f87c5ca4c3aa2c0cfe68aa656914dc1330",
-        "fabric/402": "c0af0da3a29f797e3699ed0754d57f6891d5d794a3a27675ef37a6d538428867",
-        "fabric/554": "be5b5dbcc4bfe871db4484e7b68a6f1e49894efa5bcf848f08fcb2fd33397824",
         "fabric/651": "ba886d51b29a22cc151eb58f0517b353246005d1de16cac738441219b6938519",
         "fabric/825": "0730d1f249679d2161fdac8a6bf9bf37c82a01975294706eed53ba1f50cf9510"
       },
@@ -73148,10 +72662,8 @@
     {
       "id": "OM-FABRIC-554-B-DEFINITION-PARTS-PATH",
       "operations": [
-        "fabric/554",
         "fabric/184",
-        "fabric/244",
-        "fabric/402"
+        "fabric/244"
       ],
       "member": "body:definition.parts[].path",
       "if_omitted": {
@@ -73159,19 +72671,15 @@
       },
       "reviewed": {
         "fabric/184": "113d09c4f13db7f4bf90cd0797fe1c860f76b42a5f78ee1ba8508a1ac3b3d499",
-        "fabric/244": "6b4bb91c02fe11363a09a89339ba6fed5c6f0c1e972f7e2823ca5cb831a57e3d",
-        "fabric/402": "bff34e2c257d2ac57055c065ddb6630e0a76190aab1586fe7fb760a688c87143",
-        "fabric/554": "626530da140b3945dd37ddde0ec827b34c97e03e9db9ccdbeedec75ba23deeff"
+        "fabric/244": "6b4bb91c02fe11363a09a89339ba6fed5c6f0c1e972f7e2823ca5cb831a57e3d"
       },
       "reason": "The texts describe what the input is and name it in the operation's request field list; none says what happens when it is left out."
     },
     {
       "id": "OM-FABRIC-554-B-DEFINITION-PARTS-PAYLOAD",
       "operations": [
-        "fabric/554",
         "fabric/184",
-        "fabric/244",
-        "fabric/402"
+        "fabric/244"
       ],
       "member": "body:definition.parts[].payload",
       "if_omitted": {
@@ -73179,19 +72687,15 @@
       },
       "reviewed": {
         "fabric/184": "4fb79cd688c31f1b3155f9a2d45b6783814378d15950d1e87fea14ab7b000f6b",
-        "fabric/244": "c84239d49ad1337f9e73a53069abfc299daabd261420edfd16fa1f5ef208ace5",
-        "fabric/402": "d99f595030bbf8bac81ac766eb64069c607fb1af36557d933fafe2532b6e40dd",
-        "fabric/554": "ba6e96f1e8910404afbb9fa6333dbea380e1393bc8c559bf97db7fe6c50a8a74"
+        "fabric/244": "c84239d49ad1337f9e73a53069abfc299daabd261420edfd16fa1f5ef208ace5"
       },
       "reason": "The texts describe what the input is and name it in the operation's request field list; none says what happens when it is left out."
     },
     {
       "id": "OM-FABRIC-554-B-DEFINITION-PARTS-PAYLOADTYPE",
       "operations": [
-        "fabric/554",
         "fabric/184",
-        "fabric/244",
-        "fabric/402"
+        "fabric/244"
       ],
       "member": "body:definition.parts[].payloadType",
       "if_omitted": {
@@ -73199,9 +72703,7 @@
       },
       "reviewed": {
         "fabric/184": "10d2423710810aeae77b0c76723bf4d08b129882aeec1a5181c2974438e3e764",
-        "fabric/244": "1511d23e52c6c217e4d7b32e68be4f7dcc5fddc3d0f08a89f80444edc073f85a",
-        "fabric/402": "4ecc0e8f05991d94c5f10dbc9fcf2d27287dbb089a5a9a30c4c5e0bfaca0b8ee",
-        "fabric/554": "4e7327454bf568587be1e124a0632d4e385eb7cde8a664b2af872397bd9efbbe"
+        "fabric/244": "1511d23e52c6c217e4d7b32e68be4f7dcc5fddc3d0f08a89f80444edc073f85a"
       },
       "reason": "The texts describe what the input is and name it in the operation's request field list; none says what happens when it is left out."
     },
@@ -74743,7 +74245,6 @@
       "id": "OM-FABRIC-328-B-DEFINITION-FORMAT",
       "operations": [
         "fabric/328",
-        "fabric/638",
         "fabric/189",
         "fabric/181"
       ],
@@ -74754,68 +74255,55 @@
       "reviewed": {
         "fabric/181": "807653ddd8976086922b660def120a5278562a7e0c3e82d1cb0d5d05b1af2ad8",
         "fabric/189": "ba4ad049cf0cac5ce3cfc00dd0d4dfb1c62136d6ce013cd30270fbd20b0ef7f4",
-        "fabric/328": "705b99c84a9e360c0f642434b346ebe3f491c6dc5fb39392bcddc4e149205343",
-        "fabric/638": "27180d1ba5e1e5788a5ac3b6be5036457fb0ee678e125b3380cabec58c84e4f3"
+        "fabric/328": "705b99c84a9e360c0f642434b346ebe3f491c6dc5fb39392bcddc4e149205343"
       },
       "reason": "The texts describe what the input is and name it in the request's field list or enclosing objects; none says what happens when it is left out."
     },
     {
       "id": "OM-FABRIC-328-B-DEFINITION-PARTS-PATH",
       "operations": [
-        "fabric/328",
         "fabric/658",
-        "fabric/638",
-        "fabric/189"
+        "fabric/638"
       ],
       "member": "body:definition.parts[].path",
       "if_omitted": {
         "documented": false
       },
       "reviewed": {
-        "fabric/189": "2a4b19716cea6ad3ca5e20bada1492dfcb0b41c7a898f4912406404d3d6619c6",
-        "fabric/328": "a0c2f93eded110543f10c601bc5589a1426b1afccecda78dc004233aa2d99f8c",
         "fabric/638": "697c01fc2c631941c68523d5f55f751c464d7c36dbfb34e2c893567c73ad711e",
-        "fabric/658": "6e5fbd0aab39776aef5a3b997d4ca93e901b626ec0d61910596531d1855fdd90"
+        "fabric/658": "6e28bbe3fd0b37c0f20407957a15b7988de36aeb2eaeca7a934677bf52ca76fb"
       },
       "reason": "The texts describe what the input is and name it in the request's field list or enclosing objects; none says what happens when it is left out."
     },
     {
       "id": "OM-FABRIC-328-B-DEFINITION-PARTS-PAYLOAD",
       "operations": [
-        "fabric/328",
         "fabric/658",
-        "fabric/638",
-        "fabric/189"
+        "fabric/638"
       ],
       "member": "body:definition.parts[].payload",
       "if_omitted": {
         "documented": false
       },
       "reviewed": {
-        "fabric/189": "49ac6cfb9d270dfb4ed516922b586e884dccaf374723b6c802a52b45943ffc71",
-        "fabric/328": "760b06f1da5c6ff2a139c91b59fca50c03110e00a4b4e1dd5f237492e0c2a624",
         "fabric/638": "901eb4f4904a435ba384f62f63eba2aabc3d3b033d58cfc44c50762cc56851fa",
-        "fabric/658": "9b4e629602f18ab742a79f320ad0c5ed96be9435955a198ef29c3da7a50a2b1d"
+        "fabric/658": "472c536a268ec5fae7ba03259d8051a449f8f807b63ed496347085592754c28e"
       },
       "reason": "The texts describe what the input is and name it in the request's field list or enclosing objects; none says what happens when it is left out."
     },
     {
       "id": "OM-FABRIC-328-B-DEFINITION-PARTS-PAYLOADTYPE",
       "operations": [
-        "fabric/328",
         "fabric/658",
-        "fabric/638",
-        "fabric/189"
+        "fabric/638"
       ],
       "member": "body:definition.parts[].payloadType",
       "if_omitted": {
         "documented": false
       },
       "reviewed": {
-        "fabric/189": "9f285e926b5640298166ecb79128d6605ef678c321276fec4c795d77c8e638de",
-        "fabric/328": "a367fe266d2afceabdf74cf7f954cd6e500bb42431f8b0c553b1157bad90759b",
         "fabric/638": "13b1cb9268bd21d20c344b27320e185ae5782148fc07c5868999da6616c23e77",
-        "fabric/658": "0ccae9d04898681e86ccc1658df09cc9221685bb0309cc84339cdde53ef23b17"
+        "fabric/658": "c046bb4a265e00466f8e7f386d0f8b3f92b401903f1754b91f7ea6cfdfadf77f"
       },
       "reason": "The texts describe what the input is and name it in the request's field list or enclosing objects; none says what happens when it is left out."
     },
@@ -75422,6 +74910,786 @@
         "kusto/2": "8fdad8e633a90a5ea7b5f8e261307a23db2bb483a6c18abc14066ee1bc74a117"
       },
       "reason": "The spec copy and the evidence card say what the request properties change and in which form they are written; neither says what the service does when they are left out."
+    },
+    {
+      "id": "OM-AZURE-DATABRICKS-STORAGE-CREATE-FORMAT",
+      "operations": [
+        "fabric/159"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The create succeeds."
+      },
+      "evidence": "With `definition.format` left out, the create succeeded.",
+      "reviewed": {
+        "fabric/159": "d49d39b145a3891029ef5dbd9300faaf56304797aca1f228ddaf85d42e23d94f"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-AZURE-DATABRICKS-STORAGE-READ-FORMAT",
+      "operations": [
+        "fabric/163"
+      ],
+      "member": "query_parameters:format",
+      "if_omitted": {
+        "effect": "The definition is returned."
+      },
+      "evidence": "With `format` left out, the definition was returned.",
+      "reviewed": {
+        "fabric/163": "9e29429ddcfe530f54f2a56c38df3f66d7f6d1e7a49fd77c3e5d6aabc95c8ad1"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-AZURE-DATABRICKS-STORAGE-UPDATE-FORMAT",
+      "operations": [
+        "fabric/164"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The update succeeds."
+      },
+      "evidence": "With `definition.format` left out, the update succeeded.",
+      "reviewed": {
+        "fabric/164": "c919be40074ba0bc725e0f0e23d0436c21e6a898bf37c5ed0e280b4ddbd947a5"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-EVENTHOUSE-CREATE-FORMAT",
+      "operations": [
+        "fabric/279"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The create succeeds."
+      },
+      "evidence": "With `definition.format` left out, the create succeeded.",
+      "reviewed": {
+        "fabric/279": "f40fbdb422bc3c1d75f4cf73e1945aed055993de42e58063c7452611ffa43da6"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-EVENTHOUSE-READ-FORMAT",
+      "operations": [
+        "fabric/283"
+      ],
+      "member": "query_parameters:format",
+      "if_omitted": {
+        "effect": "The definition is returned."
+      },
+      "evidence": "With `format` left out, the definition was returned.",
+      "reviewed": {
+        "fabric/283": "168d1084a90d4c556a705c94d122017992cc40c80dce888de588317b52a5bb2c"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-EVENTHOUSE-UPDATE-FORMAT",
+      "operations": [
+        "fabric/284"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The update succeeds."
+      },
+      "evidence": "With `definition.format` left out, the update succeeded.",
+      "reviewed": {
+        "fabric/284": "b6b233e0a795f944d2ff95be4f4ebb4487dd1227497c9f5fb85eac46be95fa82"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-MOUNTED-DATA-FACTORY-CREATE-FORMAT",
+      "operations": [
+        "fabric/490"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The create succeeds."
+      },
+      "evidence": "With `definition.format` left out, the create succeeded.",
+      "reviewed": {
+        "fabric/490": "02e4c6a763095cfd6a79e33bb5f291a0d9fb49da0ca7ba40e260b280c2b3027f"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-MOUNTED-DATA-FACTORY-READ-FORMAT",
+      "operations": [
+        "fabric/494"
+      ],
+      "member": "query_parameters:format",
+      "if_omitted": {
+        "effect": "The definition is returned."
+      },
+      "evidence": "With `format` left out, the definition was returned.",
+      "reviewed": {
+        "fabric/494": "d1070a3ae068f764335bec5cc801ca6e402e19128884991502df1797cccb815f"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-MOUNTED-DATA-FACTORY-UPDATE-FORMAT",
+      "operations": [
+        "fabric/495"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The update succeeds."
+      },
+      "evidence": "With `definition.format` left out, the update succeeded.",
+      "reviewed": {
+        "fabric/495": "47a1c60b15a9267692dfee3db2e5b46ee95eb1e762f7ebe535d57f5463e71762"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-SNOWFLAKE-DATABASE-CREATE-FORMAT",
+      "operations": [
+        "fabric/589"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The create succeeds."
+      },
+      "evidence": "With `definition.format` left out, the create succeeded.",
+      "reviewed": {
+        "fabric/589": "a92083448558c8abfb3e3d20ab6ae4ec064b73cedb08b0316a5813873e432c22"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-DIGITAL-TWIN-BUILDER-FLOW-CREATE-FORMAT",
+      "operations": [
+        "fabric/230"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The create succeeds."
+      },
+      "evidence": "With `definition.format` left out, the create succeeded.",
+      "reviewed": {
+        "fabric/230": "37e284de8b3ff35f4679e002140c3336587a1f0de450c913205ce585fb1edc1c"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-DIGITAL-TWIN-BUILDER-CREATE-FORMAT",
+      "operations": [
+        "fabric/237"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The create succeeds."
+      },
+      "evidence": "With `definition.format` left out, the create succeeded.",
+      "reviewed": {
+        "fabric/237": "47c7b410b3ae33ebd40157a5cdc0d123df3f3019708efec1f999b3a3e8fc50a2"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-DATA-AGENT-CREATE-FORMAT",
+      "operations": [
+        "fabric/184"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The create succeeds."
+      },
+      "evidence": "With `definition.format` left out, the create succeeded.",
+      "reviewed": {
+        "fabric/184": "4087a2101fb64a55594354ab12a7dc15d0bc6ec73ef03bfa59996c2c27c4d7dd"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-REFLEX-CREATE-FORMAT",
+      "operations": [
+        "fabric/560"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The create succeeds."
+      },
+      "evidence": "With `definition.format` left out, the create succeeded.",
+      "reviewed": {
+        "fabric/560": "4db158292367093c4dfe733b8d7a8053a8d5319400a0380f6ec76a04f9bd75e4"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-REFLEX-READ-FORMAT",
+      "operations": [
+        "fabric/564"
+      ],
+      "member": "query_parameters:format",
+      "if_omitted": {
+        "effect": "The definition is returned."
+      },
+      "evidence": "With `format` left out, the definition was returned.",
+      "reviewed": {
+        "fabric/564": "8cfa7a9874d78cc7448d99016cc9dfdb9075483c3b5ecd7a7a8113fad5725d9c"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-REFLEX-UPDATE-FORMAT",
+      "operations": [
+        "fabric/565"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The update succeeds."
+      },
+      "evidence": "With `definition.format` left out, the update succeeded.",
+      "reviewed": {
+        "fabric/565": "a793dc84b12cb26c3eec8c05467c987530d766b1826cc6d91fe530a4715b0f54"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-ONTOLOGY-CREATE-FORMAT",
+      "operations": [
+        "fabric/528"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The create succeeds."
+      },
+      "evidence": "With `definition.format` left out, the create succeeded.",
+      "reviewed": {
+        "fabric/528": "3f7503d0a36d105a8decf2276fd417728863c49c190dce8e011e52122d2a75ba"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-ONTOLOGY-UPDATE-FORMAT",
+      "operations": [
+        "fabric/533"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The update succeeds."
+      },
+      "evidence": "With `definition.format` left out, the update succeeded.",
+      "reviewed": {
+        "fabric/533": "fa7f273af558056fd51b897abb06c613c831329a2d67ce4b1dccecdaa6af7e27"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-USER-DATA-FUNCTION-UPDATE-FORMAT",
+      "operations": [
+        "fabric/643"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The update succeeds."
+      },
+      "evidence": "With `definition.format` left out, the update succeeded.",
+      "reviewed": {
+        "fabric/643": "f86ac317ee9807b84821ffa32d5d782ed5fe36f2f736fb55f05c6245190ac9af"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-ORG-APP-UPDATE-FORMAT",
+      "operations": [
+        "fabric/554"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The update succeeds."
+      },
+      "evidence": "With `definition.format` left out, the update succeeded.",
+      "reviewed": {
+        "fabric/554": "66e6b7474b728e11d6ad29caa6b858d2849523096a53e5dcbf6bce88a56c0c52"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-SHARE-ASSET-ADD-AS",
+      "operations": [
+        "fabric/905"
+      ],
+      "member": "body:assets[].shareAs",
+      "if_omitted": {
+        "value": "MirroredOneLake"
+      },
+      "evidence": "With `shareAs` left out, each was stored as `MirroredOneLake`.",
+      "reviewed": {
+        "fabric/905": "8ea31d2018f65a402300c50aa37a9d7655d5fc89199d1645e28d2c0e120ba51b"
+      },
+      "reason": "The spec copy gives Self as the default, but the service stored MirroredOneLake for each of the six item types added without the member. fabric/907 was not tried and keeps the statement of its spec copy."
+    },
+    {
+      "id": "OM-COPY-JOB-CREATE-FORMAT",
+      "operations": [
+        "fabric/168"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The create succeeds."
+      },
+      "evidence": "With `definition.format` left out, creates succeeded.",
+      "reviewed": {
+        "fabric/168": "8e41c6bfae1076bcb5bb060751fcdf403886b0a5fe69ed7960a0cfc155a2e163"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-COPY-JOB-READ-FORMAT",
+      "operations": [
+        "fabric/172"
+      ],
+      "member": "query_parameters:format",
+      "if_omitted": {
+        "effect": "The definition is returned."
+      },
+      "evidence": "With `format` left out, the definition was returned.",
+      "reviewed": {
+        "fabric/172": "4c0a324327f9d0540b14ecf1ff6d6dde70d42dd3ae8a0025cead0a061bba4bcd"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-COPY-JOB-UPDATE-FORMAT",
+      "operations": [
+        "fabric/174"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The update succeeds."
+      },
+      "evidence": "With `definition.format` left out, updates succeeded.",
+      "reviewed": {
+        "fabric/174": "c1c4257564379740d9c34220fd662efba82aafa88a99bfc25c350a61615299a8"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-DATA-PIPELINE-CREATE-FORMAT",
+      "operations": [
+        "fabric/200"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The create succeeds."
+      },
+      "evidence": "With `definition.format` left out, creates succeeded.",
+      "reviewed": {
+        "fabric/200": "ac6a4cf52249555fd74a6cc3e7799daeae7d19a23e273d01b21c715fdcec8bbe"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-DATA-PIPELINE-READ-FORMAT",
+      "operations": [
+        "fabric/204"
+      ],
+      "member": "query_parameters:format",
+      "if_omitted": {
+        "effect": "The definition is returned."
+      },
+      "evidence": "With `format` left out, the definition was returned.",
+      "reviewed": {
+        "fabric/204": "7a887b494bcd4664d3b57f5544f5d995a6d150a7ebe1a9507fea8a0262bfcd1c"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-DATA-PIPELINE-UPDATE-FORMAT",
+      "operations": [
+        "fabric/213"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The update succeeds."
+      },
+      "evidence": "With `definition.format` left out, updates succeeded.",
+      "reviewed": {
+        "fabric/213": "b595bb0953b642e8ba847248b969b4379ea830c9668a46c75dd517cee52b7c77"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-DATAFLOW-CREATE-FORMAT",
+      "operations": [
+        "fabric/215"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The create succeeds."
+      },
+      "evidence": "With `definition.format` left out, creates succeeded.",
+      "reviewed": {
+        "fabric/215": "b62bec2f2dbbaacdfb0a7c85f7583eed709af314f46d32212882d405b2b23673"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-DATAFLOW-READ-FORMAT",
+      "operations": [
+        "fabric/220"
+      ],
+      "member": "query_parameters:format",
+      "if_omitted": {
+        "effect": "The definition is returned."
+      },
+      "evidence": "With `format` left out, the definition was returned.",
+      "reviewed": {
+        "fabric/220": "61afdda70e722ef430ac7c9d74937a8d35a9046d8fd780380dc7046d786961f6"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-DATAFLOW-UPDATE-FORMAT",
+      "operations": [
+        "fabric/226"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The update succeeds."
+      },
+      "evidence": "With `definition.format` left out, updates succeeded.",
+      "reviewed": {
+        "fabric/226": "a45577b23caafeb7a925ab350596e8c87bc1677949ce811c642b1c46d50e950d"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-DIGITAL-TWIN-BUILDER-FLOW-UPDATE-FORMAT",
+      "operations": [
+        "fabric/235"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The update succeeds."
+      },
+      "evidence": "With `definition.format` left out, updates succeeded.",
+      "reviewed": {
+        "fabric/235": "1cef64933acb820a3bae28dd31ebab05749f224e6057ce1bec2f3504cf5314ea"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-DIGITAL-TWIN-BUILDER-UPDATE-FORMAT",
+      "operations": [
+        "fabric/242"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The update succeeds."
+      },
+      "evidence": "With `definition.format` left out, updates succeeded.",
+      "reviewed": {
+        "fabric/242": "17827912cdb3b7e85990b89e758de6f43917c540b37e990247dd70e79cf2ff73"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-ENVIRONMENT-CREATE-FORMAT",
+      "operations": [
+        "fabric/244"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The create succeeds."
+      },
+      "evidence": "With `definition.format` left out, a create succeeded.",
+      "reviewed": {
+        "fabric/244": "e0d9d9e850f1ad8162713df89ac8e641d6645362abf34678927edc9457eda6de"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-ENVIRONMENT-UPDATE-FORMAT",
+      "operations": [
+        "fabric/270"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The update succeeds."
+      },
+      "evidence": "With `definition.format` left out, updates succeeded.",
+      "reviewed": {
+        "fabric/270": "a45820b4f60e2516c2bbc14f509639de48a7bc98db4c79c1aafcb895b8a279a6"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-EVENT-SCHEMA-SET-CREATE-FORMAT",
+      "operations": [
+        "fabric/272"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The create succeeds."
+      },
+      "evidence": "With `definition.format` left out, creates succeeded.",
+      "reviewed": {
+        "fabric/272": "60993000538198a4071fee5cc97190673dbf2b700b31b631baf42ade9693f0db"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-EVENT-SCHEMA-SET-UPDATE-FORMAT",
+      "operations": [
+        "fabric/277"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The update succeeds."
+      },
+      "evidence": "With `definition.format` left out, updates succeeded.",
+      "reviewed": {
+        "fabric/277": "4dc7db31848a1d920687b741f93e09c6ffc3e74e8680dcbdae5c3c34eb0fa30c"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-EVENTSTREAM-CREATE-FORMAT",
+      "operations": [
+        "fabric/286"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The create succeeds."
+      },
+      "evidence": "With `definition.format` left out, creates succeeded.",
+      "reviewed": {
+        "fabric/286": "5f80b98537f27ed8f882b2749ccee2ab600189cc518e3217e635c7e4003ef4d0"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-EVENTSTREAM-UPDATE-FORMAT",
+      "operations": [
+        "fabric/302"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The update succeeds."
+      },
+      "evidence": "With `definition.format` left out, updates succeeded.",
+      "reviewed": {
+        "fabric/302": "c5fbf93e68148b43a097a2926985cd048f01ba95dfe31c935bafe1f5184fa426"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-GRAPHQL-API-CREATE-FORMAT",
+      "operations": [
+        "fabric/330"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The create succeeds."
+      },
+      "evidence": "With `definition.format` left out, creates succeeded.",
+      "reviewed": {
+        "fabric/330": "21b73d42f130033679939e4c3c01cebada2889c642971fe4ac7e36d3410e1257"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-GRAPHQL-API-UPDATE-FORMAT",
+      "operations": [
+        "fabric/335"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The update succeeds."
+      },
+      "evidence": "With `definition.format` left out, updates succeeded.",
+      "reviewed": {
+        "fabric/335": "106dedd6fca10521bf01d3038ec2a62dd832c7dcc68ed371d462e6950ef1cd60"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-KQL-DASHBOARD-CREATE-FORMAT",
+      "operations": [
+        "fabric/386"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The create succeeds."
+      },
+      "evidence": "With `definition.format` left out, creates succeeded.",
+      "reviewed": {
+        "fabric/386": "bce1758585ab6301aaba90b10a8432a9ddbf32e48f64878f84a4a5dbeded3429"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-KQL-DASHBOARD-UPDATE-FORMAT",
+      "operations": [
+        "fabric/391"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The update succeeds."
+      },
+      "evidence": "With `definition.format` left out, updates succeeded.",
+      "reviewed": {
+        "fabric/391": "6586fc7057c233dc71b9a848aeaec90972110dc919c45bd0e2a40b563a4d6cd1"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-KQL-DATABASE-CREATE-FORMAT",
+      "operations": [
+        "fabric/393"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The create succeeds."
+      },
+      "evidence": "With `definition.format` left out, creates succeeded.",
+      "reviewed": {
+        "fabric/393": "fddc17d6044826db31c502c12df99b0b1fd7573a95994980a6458b78be199565"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-KQL-DATABASE-UPDATE-FORMAT",
+      "operations": [
+        "fabric/402"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The update succeeds."
+      },
+      "evidence": "With `definition.format` left out, updates succeeded.",
+      "reviewed": {
+        "fabric/402": "5aa5e481fcb5452de50c932e62c866ccaa568d0830370137bfd94216f2de2579"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-KQL-QUERYSET-CREATE-FORMAT",
+      "operations": [
+        "fabric/404"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The create succeeds."
+      },
+      "evidence": "With `definition.format` left out, creates succeeded.",
+      "reviewed": {
+        "fabric/404": "71eaa8c622d94fc8422e56434ee77535b6046b5b30ee6d1b7fd53a8edfc74f68"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-KQL-QUERYSET-UPDATE-FORMAT",
+      "operations": [
+        "fabric/409"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The update succeeds."
+      },
+      "evidence": "With `definition.format` left out, updates succeeded.",
+      "reviewed": {
+        "fabric/409": "db097c4cb57ec8e1df218abd303079418f1bec810b22a9d75e8e4c199e032e8c"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-MAP-CREATE-FORMAT",
+      "operations": [
+        "fabric/433"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The create succeeds."
+      },
+      "evidence": "With `definition.format` left out, creates succeeded.",
+      "reviewed": {
+        "fabric/433": "7bf5b82c048533c27dc18da6ad426273e2393ed8f93449e51fca3af06595c887"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-MAP-UPDATE-FORMAT",
+      "operations": [
+        "fabric/438"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The update succeeds."
+      },
+      "evidence": "With `definition.format` left out, updates succeeded.",
+      "reviewed": {
+        "fabric/438": "7f1e76ffd53df5ba56c24c13a0f16115a200741c78033600b80db767eab66972"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-MIRRORED-DATABASE-CREATE-FORMAT",
+      "operations": [
+        "fabric/458"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The create succeeds."
+      },
+      "evidence": "With `definition.format` left out, creates succeeded.",
+      "reviewed": {
+        "fabric/458": "821cdc3178c3ac3a123428c172dba687991992722dcd371146949dbb6465b2bd"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-MIRRORED-DATABASE-UPDATE-FORMAT",
+      "operations": [
+        "fabric/467"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The update succeeds."
+      },
+      "evidence": "With `definition.format` left out, updates succeeded.",
+      "reviewed": {
+        "fabric/467": "372451144d9e230fa7d622938395c7482bd32aafbfe79ff64dfa620903d53e20"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-ORG-APP-CREATE-FORMAT",
+      "operations": [
+        "fabric/549"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The create succeeds."
+      },
+      "evidence": "With `definition.format` left out, creates succeeded.",
+      "reviewed": {
+        "fabric/549": "216e955ebd0db78c6eb13cd68359bc1a5b735b2d11cfac0b1ad739add37ceab1"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-USER-DATA-FUNCTION-CREATE-FORMAT",
+      "operations": [
+        "fabric/638"
+      ],
+      "member": "body:definition.format",
+      "if_omitted": {
+        "effect": "The create succeeds."
+      },
+      "evidence": "With `definition.format` left out, creates succeeded.",
+      "reviewed": {
+        "fabric/638": "f6cc825365ccbc31b48d2df0afbb5f221d2888e2a4a4ec4fb514d58ad26d3179"
+      },
+      "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
     }
   ]
 }

@@ -50,3 +50,9 @@ The spec copy was brought to `mirroredAzureDatabricksCatalog/swagger.json` paths
 Contract members and keys that changed (+ added, - removed):
 
 - `response.variants[201].members[+logicalId]`
+
+## Service behaviour
+
+That a request takes at most one of `definition` and `creationPayload` is stated on Microsoft's create page (above). It was not tested against the service.
+
+On 2026-12-25 (UTC), in a development tenant, this operation was sent with `definition.format` `JSON`. It was refused with 400 `InvalidDefinitionFormat`, and no item was left.

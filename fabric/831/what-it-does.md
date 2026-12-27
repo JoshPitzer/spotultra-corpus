@@ -30,4 +30,4 @@ The call is scoped to one Monitoring item in a workspace. The caller needs write
 
 ## Limitations
 
-The Monitoring item is in Preview. Only one Monitoring item in a workspace can collect data: if another item is already enabled, the call fails with `WSMDataCollectionAlreadyEnabledInWorkspace` (HTTP 409), the other item stays enabled, and that item must be disabled first. `ItemNotFound` means the item was not found. A 429 response carries a `Retry-After` header.
+The Monitoring item is in Preview. Only one Monitoring item in a workspace can collect data: if another item is already enabled, the call fails with `WSMDataCollectionAlreadyEnabledInWorkspace` (HTTP 409), the other item stays enabled, and that item must be disabled first. An item without data collection settings in its definition is refused with `WSMDataCollectionNotConfigured` (HTTP 422). `ItemNotFound` means the item was not found. A 429 response carries a `Retry-After` header.

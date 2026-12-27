@@ -1,0 +1,60 @@
+{
+  "document": "item-definition-part",
+  "id": 31,
+  "on_update": "Replaces everything: a setting or reference left out is removed.",
+  "members": [
+    {
+      "name": "parentAppId",
+      "type": "string",
+      "required": true,
+      "note": "The item ID of an org app in the same workspace.",
+      "on_update": "Cannot change."
+    },
+    {
+      "name": "elementReferences",
+      "type": "array",
+      "items": "object",
+      "required": true,
+      "note": "The app's elements the audience gets, with read access to the items and to a report's semantic model. Refused if all are newtab links. For a section, list the elements in it, not the section.",
+      "members": [
+        {
+          "name": "elementId",
+          "type": "string",
+          "required": true,
+          "note": "As in the org app's definition. An unknown ID is dropped without an error."
+        },
+        {
+          "name": "isElementHidden",
+          "type": "boolean",
+          "note": "To withhold an element, leave out its reference, with hasAccessToHiddenContent false in every audience of the app. true here only takes it out of sight, and the reference is dropped unless hasAccessToHiddenContent is true."
+        },
+        {
+          "name": "itemType",
+          "type": "string",
+          "note": "Required with itemId when the element is an item, both as in the app."
+        },
+        {
+          "name": "itemId",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "settings",
+      "type": "object",
+      "required": true,
+      "note": "At least {}. Without it Fabric accepts the audience, but the whole app no longer opens.",
+      "members": [
+        {
+          "name": "hasAccessToHiddenContent",
+          "type": "boolean",
+          "note": "true opens every item of the app to the users of all its audiences, and adds the elements not listed as hidden references. Only when the user asks for that."
+        },
+        {
+          "name": "tabOrder",
+          "type": "integer"
+        }
+      ]
+    }
+  ]
+}

@@ -46,3 +46,7 @@ The spec copy was brought to `lakehouse/swagger.json` paths["/workspaces/{worksp
 Contract members and keys that changed (+ added, - removed):
 
 - `response.variants[201].members[+logicalId]`
+
+## Service behaviour
+
+On 2026-12-24 (UTC), in a development tenant, a create with a definition and a creation payload that enabled schemas was refused with 400 `RequestWithDefinitionAndCreationPayloadNotSupported`.

@@ -30,4 +30,6 @@ Requires `Dataset.ReadWrite.All` and the necessary access to the selected resour
 
 ## Limitations
 
-The limit on the number of time slots allowed per day depends on whether the dataset is on a Premium or Shared capacity. A request that disables the schedule should contain no other changes; at least one day must be specified; unspecified times default to one time per day.
+The limit on the number of time slots allowed per day depends on whether the dataset is on a Premium or Shared capacity. A request that disables the schedule should contain no other changes; at least one day must be specified; unspecified times default to one time per day. Times are on the full or half hour.
+
+On a schedule that is off, new days and times without `enabled` are accepted, but a later read still shows the old times. To set them, send `enabled` true with them.

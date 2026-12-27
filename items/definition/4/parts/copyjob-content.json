@@ -1,0 +1,266 @@
+{
+  "document": "item-definition-part",
+  "id": 4,
+  "on_update": "Replaces everything: a setting or activity left out is removed.",
+  "members": [
+    {
+      "name": "properties",
+      "type": "object",
+      "required": true,
+      "members": [
+        {
+          "name": "jobMode",
+          "type": "string",
+          "values": [
+            "Batch",
+            "CDC"
+          ],
+          "note": "CDC is incremental copy."
+        },
+        {
+          "name": "source",
+          "type": "object",
+          "required": true,
+          "members": [
+            {
+              "name": "type",
+              "type": "string",
+              "required": true,
+              "note": "LakehouseTable, DataWarehouseTable or AzureSqlTable. For files, such as DelimitedText or Parquet."
+            },
+            {
+              "name": "connectionSettings",
+              "type": "object",
+              "required": true,
+              "members": [
+                {
+                  "name": "type",
+                  "type": "string",
+                  "required": true,
+                  "note": "Lakehouse (tables and files), DataWarehouse, AzureSqlDatabase or AzureBlobStorage."
+                },
+                {
+                  "name": "typeProperties",
+                  "type": "object",
+                  "members": [
+                    {
+                      "name": "workspaceId",
+                      "type": "string",
+                      "note": "Needed for Lakehouse."
+                    },
+                    {
+                      "name": "artifactId",
+                      "type": "string",
+                      "note": "Needed for Lakehouse and DataWarehouse: its ID."
+                    },
+                    {
+                      "name": "endpoint",
+                      "type": "string",
+                      "note": "Needed for DataWarehouse: its connectionString."
+                    },
+                    {
+                      "name": "database",
+                      "type": "string",
+                      "note": "Not needed: an AzureSqlDatabase connection names it."
+                    }
+                  ]
+                },
+                {
+                  "name": "externalReferences",
+                  "type": "object",
+                  "note": "Needed for AzureSqlDatabase and AzureBlobStorage.",
+                  "members": [
+                    {
+                      "name": "connection",
+                      "type": "string",
+                      "required": true,
+                      "note": "A connection ID."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "destination",
+          "type": "object",
+          "required": true,
+          "note": "Same members as source."
+        }
+      ]
+    },
+    {
+      "name": "activities",
+      "type": "array",
+      "items": "object",
+      "required": true,
+      "note": "One for each table or set of files.",
+      "members": [
+        {
+          "name": "id",
+          "type": "string",
+          "note": "A GUID.",
+          "on_update": "With CDC, send the stored id: without it the next run copies every row again."
+        },
+        {
+          "name": "properties",
+          "type": "object",
+          "required": true,
+          "members": [
+            {
+              "name": "source",
+              "type": "object",
+              "required": true,
+              "members": [
+                {
+                  "name": "datasetSettings",
+                  "type": "object",
+                  "required": true,
+                  "members": [
+                    {
+                      "name": "schema",
+                      "type": "string",
+                      "note": "Needed for a warehouse destination."
+                    },
+                    {
+                      "name": "table",
+                      "type": "string",
+                      "note": "Needed for tables. A missing destination table is created."
+                    },
+                    {
+                      "name": "location",
+                      "type": "object",
+                      "note": "For files.",
+                      "members": [
+                        {
+                          "name": "type",
+                          "type": "string",
+                          "note": "AzureBlobStorageLocation for AzureBlobStorage."
+                        },
+                        {
+                          "name": "container",
+                          "type": "string",
+                          "note": "AzureBlobStorage only."
+                        },
+                        {
+                          "name": "folderPath",
+                          "type": "string"
+                        },
+                        {
+                          "name": "fileName",
+                          "type": "string",
+                          "note": "Needed for a destination. A source without it reads the whole folder."
+                        }
+                      ]
+                    },
+                    {
+                      "name": "columnDelimiter",
+                      "type": "string"
+                    },
+                    {
+                      "name": "firstRowAsHeader",
+                      "type": "boolean",
+                      "note": "True when left out."
+                    }
+                  ]
+                },
+                {
+                  "name": "changeDataSettings",
+                  "type": "object",
+                  "note": "Needed for CDC, but not for files. Leave it out for a lakehouse table, which needs delta.enableChangeDataFeed set to true.",
+                  "members": [
+                    {
+                      "name": "columns",
+                      "type": "array",
+                      "items": "object",
+                      "required": true,
+                      "note": "Exactly one: the column whose rising value marks new rows.",
+                      "members": [
+                        {
+                          "name": "name",
+                          "type": "string",
+                          "required": true
+                        },
+                        {
+                          "name": "type",
+                          "type": "string",
+                          "required": true,
+                          "note": "Such as Int32 or DateTime."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "destination",
+              "type": "object",
+              "required": true,
+              "members": [
+                {
+                  "name": "datasetSettings",
+                  "type": "object",
+                  "required": true,
+                  "note": "Same members as in source."
+                },
+                {
+                  "name": "writeBehavior",
+                  "type": "string",
+                  "note": "Append, Overwrite or Upsert; a lakehouse table needs one. Overwrite into a warehouse appends. With CDC, a lakehouse source needs Upsert, and a warehouse source into a lakehouse table needs Append."
+                },
+                {
+                  "name": "upsertSettings",
+                  "type": "object",
+                  "members": [
+                    {
+                      "name": "keys",
+                      "type": "array",
+                      "items": "string",
+                      "required": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "translator",
+              "type": "object",
+              "members": [
+                {
+                  "name": "mappings",
+                  "type": "array",
+                  "items": "object",
+                  "note": "Columns not listed are not copied.",
+                  "members": [
+                    {
+                      "name": "source",
+                      "type": "object",
+                      "members": [
+                        {
+                          "name": "name",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    {
+                      "name": "destination",
+                      "type": "object",
+                      "members": [
+                        {
+                          "name": "name",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

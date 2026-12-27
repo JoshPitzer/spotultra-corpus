@@ -1,0 +1,76 @@
+{
+  "document": "item-definition-part",
+  "id": 1,
+  "on_update": "Replaces everything: a setting left out is cleared, and every file named must be sent again.",
+  "members": [
+    {
+      "name": "executableFile",
+      "type": "string",
+      "note": "A file name (SparkJobDefinitionV2 only) or an abfss:// path.",
+      "on_update": "With SparkJobDefinitionV2, leaving it out deletes the stored file."
+    },
+    {
+      "name": "language",
+      "type": "string",
+      "values": [
+        "Python",
+        "Scala/Java",
+        "R"
+      ],
+      "note": "Must match the extension of executableFile: .py, .jar or .R, in that order."
+    },
+    {
+      "name": "defaultLakehouseArtifactId",
+      "type": "string",
+      "note": "The job cannot run without it."
+    },
+    {
+      "name": "environmentArtifactId",
+      "type": "string"
+    },
+    {
+      "name": "additionalLakehouseIds",
+      "type": "array",
+      "items": "string",
+      "note": "Not the default lakehouse."
+    },
+    {
+      "name": "additionalLibraryUris",
+      "type": "array",
+      "items": "string",
+      "note": "File names (SparkJobDefinitionV2 only) or abfss:// paths.",
+      "on_update": "With SparkJobDefinitionV2, stored files left off it are deleted. Leaving it out is refused once a list was set: send [] to remove all."
+    },
+    {
+      "name": "commandLineArguments",
+      "type": "string"
+    },
+    {
+      "name": "mainClass",
+      "type": "string"
+    },
+    {
+      "name": "retryPolicy",
+      "type": "object",
+      "members": [
+        {
+          "name": "policyProperties",
+          "type": "object",
+          "members": [
+            {
+              "name": "retryCount",
+              "type": "integer",
+              "required": true,
+              "note": "1 or more, or -1."
+            },
+            {
+              "name": "intervalBetweenRetriesInSeconds",
+              "type": "integer"
+            }
+          ],
+          "required": true
+        }
+      ]
+    }
+  ]
+}

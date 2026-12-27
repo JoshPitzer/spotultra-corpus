@@ -62,3 +62,13 @@ Contract members and keys that changed (+ added, - removed):
 - `response.variants[200].members[destinations].items.members[+properties.businessEventTypeId]`
 - `response.variants[200].members[destinations].items.members[+properties.inputSerialization.type]`
 - `response.variants[200].discriminators`
+
+## Service behaviour
+
+The spec copy described the column of an Expand operator as a list, and the path segments of a nested column as texts. On 2026-12-23 and 2026-12-24 (UTC), in a development tenant, this operation returned one column object for an Expand operator, and for a nested column in a Filter condition a list of objects that each hold the name of one field. The spec copy and the contract now describe what was returned. Path segments were seen only in Filter conditions; the other operators use the same column reference.
+
+The spec copy named the function of an aggregation `aggregationFunction`. In the same tests this operation returned `aggregateFunction`, which is also the only name a create accepted ([item 15](../../items/definition/15/evidence.md)). The spec copy and the contract now use that name.
+
+The source marks `advancedSettings` of an SQL operator and `offset` of a GroupBy window as optional and does not mention null. One topology returned both as null: `advancedSettings` in each of its seven SQL operators, and `offset` in its one GroupBy operator, a tumbling window. The spec copy and the contract now accept null there, and for `offset` of a hopping window, which has the same path in the contract. No null was seen for `duration`, `hopSize`, `maxDuration` or `timeout`, which the source requires.
+
+An aggregation of a GroupBy operator has no `duration`; only one of an Aggregate operator does. The contract describes both under one path, so `duration` is not always present there.

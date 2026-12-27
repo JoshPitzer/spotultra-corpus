@@ -41,3 +41,9 @@ The spec copy was brought to `kqlDatabase/swagger.json` paths["/workspaces/{work
 Contract members and keys that changed (+ added, - removed):
 
 - `response.variants[201].members[+logicalId]`
+
+## Service behaviour
+
+That a request takes at most one of `definition` and `creationPayload` is stated on Microsoft's create page (above); sending both was not tested. On 2026-12-25 (UTC), in a development tenant, a create with neither was refused with 400 `KustoDatabaseWithoutEventhouseNotSupported`: the database needs an eventhouse, and only these two can name one. The contract therefore asks for exactly one.
+
+On 2026-12-25 (UTC), in a development tenant, this operation was sent with `definition.format` `JSON`. It was refused with 400 `InvalidDefinitionFormat`, and no item was left. With `definition.format` left out, creates succeeded.

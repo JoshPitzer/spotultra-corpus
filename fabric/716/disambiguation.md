@@ -23,7 +23,7 @@ Choose this operation when: you need the actual plan definition content.
 
 ### Fabric 717 — Items_UpdatePlanDefinition
 
-This operation reads the current definition; sibling Fabric 717 replaces it with a new one.
+This operation reads the current definition; sibling Fabric 717 updates it.
 
 Choose Fabric 717 when: you are changing the plan's content.
 Choose this operation when: you want to read the plan's current definition.

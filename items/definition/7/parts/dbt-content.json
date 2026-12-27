@@ -1,0 +1,186 @@
+{
+  "document": "item-definition-part",
+  "id": 7,
+  "on_update": "project, profile and command are each kept when left out and replaced whole when sent.",
+  "members": [
+    {
+      "name": "project",
+      "type": "object",
+      "required_on": "create",
+      "members": [
+        {
+          "name": "projectType",
+          "type": "string",
+          "required": true,
+          "note": "OneLake: files in the Code/ parts. Lakehouse: files under Files in a lakehouse. Or GitHub or AzureDevOps."
+        },
+        {
+          "name": "folderPath",
+          "type": "string",
+          "note": "The folder that holds dbt_project.yml, such as dbt for Code/dbt/dbt_project.yml or Files/dbt/dbt_project.yml. Needed with OneLake and Lakehouse. The root of Files is \".\"; the root of Code cannot be used."
+        },
+        {
+          "name": "connectionSettings",
+          "type": "object",
+          "note": "Needed when projectType is Lakehouse. Same members as connectionSettings in profile, without endPoint."
+        },
+        {
+          "name": "branch",
+          "type": "string",
+          "note": "For GitHub or AzureDevOps."
+        },
+        {
+          "name": "externalReferences",
+          "type": "object",
+          "note": "For GitHub or AzureDevOps.",
+          "members": [
+            {
+              "name": "connection",
+              "type": "string",
+              "required": true,
+              "note": "A connection ID."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "profile",
+      "type": "object",
+      "required_on": "create",
+      "members": [
+        {
+          "name": "profileType",
+          "type": "string",
+          "required": true,
+          "note": "Such as DataWarehouse, Lakehouse, PostgreSql, Snowflake or SqlServer (Azure SQL Database)."
+        },
+        {
+          "name": "schema",
+          "type": "string",
+          "note": "Needed for a lakehouse with schemas. Leave out for one without."
+        },
+        {
+          "name": "database",
+          "type": "string",
+          "note": "Needed for Snowflake."
+        },
+        {
+          "name": "connectionSettings",
+          "type": "object",
+          "note": "Needed for DataWarehouse and Lakehouse.",
+          "members": [
+            {
+              "name": "name",
+              "type": "string",
+              "required": true,
+              "note": "The warehouse's or lakehouse's own name."
+            },
+            {
+              "name": "properties",
+              "type": "object",
+              "required": true,
+              "members": [
+                {
+                  "name": "type",
+                  "type": "string",
+                  "required": true,
+                  "values": [
+                    "DataWarehouse",
+                    "Lakehouse"
+                  ]
+                },
+                {
+                  "name": "typeProperties",
+                  "type": "object",
+                  "required": true,
+                  "members": [
+                    {
+                      "name": "workspaceId",
+                      "type": "string",
+                      "note": "Needed for a lakehouse."
+                    },
+                    {
+                      "name": "artifactId",
+                      "type": "string",
+                      "required": true
+                    },
+                    {
+                      "name": "endPoint",
+                      "type": "string",
+                      "note": "Needed for a warehouse: its connectionString."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "externalReferences",
+          "type": "object",
+          "note": "For the other profile types.",
+          "members": [
+            {
+              "name": "connection",
+              "type": "string",
+              "required": true,
+              "note": "A connection ID. For SqlServer, a connection with basic or service principal sign-in, not OAuth2."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "command",
+      "type": "object",
+      "members": [
+        {
+          "name": "operation",
+          "type": "string",
+          "values": [
+            "run",
+            "build",
+            "show",
+            "seed",
+            "compile",
+            "test",
+            "snapshot"
+          ]
+        },
+        {
+          "name": "arguments",
+          "type": "object",
+          "members": [
+            {
+              "name": "select",
+              "type": "string",
+              "note": "dbt selection syntax: a space adds, a comma keeps only what matches both. show needs it."
+            },
+            {
+              "name": "exclude",
+              "type": "string"
+            },
+            {
+              "name": "fullRefresh",
+              "type": "boolean"
+            },
+            {
+              "name": "failFast",
+              "type": "boolean"
+            },
+            {
+              "name": "threads",
+              "type": "integer"
+            },
+            {
+              "name": "selectorName",
+              "type": "string",
+              "note": "A selector in the project's selectors.yml."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

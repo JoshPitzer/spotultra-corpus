@@ -58,3 +58,7 @@ evidence; it is never inferred from the HTTP method, and no other POST is reclas
 
 Nothing else about this operation changes. The method, path, host, execution identity, request
 members, response variants, lifecycle and pagination are all exactly as they were.
+
+## Service behaviour
+
+On 2026-12-23 (UTC), in a development tenant, a create (fabric/535) whose part was named `OperationsAgentV1.json` was refused with 400 `InvalidInput` for missing content. Creates with `Configurations.json` succeeded.

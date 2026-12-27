@@ -15,8 +15,8 @@ document: when-to-use
 ## Use this when
 
 - I need to change the sources, transformations, or destinations inside an existing eventstream.
-- I've reworked an eventstream's configuration elsewhere and need to push the full new definition to replace what's there now.
+- I've reworked an eventstream's configuration elsewhere and need to push the new definition.
 - I want to redeploy a corrected eventstream definition after fixing a problem in its structure.
 - I'm promoting a tested eventstream configuration from one environment and need to apply it as the definition of the target eventstream.
-- I need to overwrite an eventstream's entire internal configuration with a new version.
-- I want the item's metadata refreshed from the `.platform` file at the same time its definition is replaced.
+- I need to replace an eventstream's sources, operators and destinations with a new version of `eventstream.json`.
+- I want the item's metadata refreshed from the `.platform` file at the same time its definition is updated.

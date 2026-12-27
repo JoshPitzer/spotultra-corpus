@@ -26,7 +26,7 @@ Limitations: "To create a warehouse the workspace must be on a supported Fabric 
 
 ### https://learn.microsoft.com/en-us/rest/api/fabric/warehouse/items/create-warehouse
 
-Creates a warehouse in the specified workspace. This API supports long running operations (LRO). This API does not support creating a warehouse with a `definition`.
+Creates a warehouse in the specified workspace. This API supports long running operations (LRO).
 Supported identities: User — Yes; Service principal and Managed identities — Yes.
 Interface: `POST https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/warehouses`.
 Request body fields: `displayName` (required), the warehouse's display name, which has to obey the naming rules for its item type; `description` (optional, max length 256 characters); `folderId` (optional), where omitting it or passing null makes the workspace itself the warehouse's folder; `creationPayload` (optional, `WarehouseCreationPayload`), which cannot be combined with `definition` in one request and contains a `collationType` of either `Latin1_General_100_BIN2_UTF8` (default, case-sensitive) or `Latin1_General_100_CI_AS_KS_WS_SC_UTF8` (case-insensitive); `sensitivityLabelSettings` (optional).
@@ -43,3 +43,7 @@ Contract members and keys that changed (+ added, - removed):
 - `body.members[+definition.format]`
 - `body.members[+definition.parts]`
 - `response.variants[201].members[+logicalId]`
+
+## Service behaviour
+
+On 2026-12-23 and 2026-12-24 (UTC), in a development tenant, creates with a SQL project and with a dacpac succeeded, and SQL queries found their tables and views. A create with a collation and a definition together was refused with 400 `RequestWithDefinitionAndCreationPayloadNotSupported`.

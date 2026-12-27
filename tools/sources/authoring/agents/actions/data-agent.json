@@ -1860,7 +1860,7 @@
           "201": {
             "description": "Successfully created.",
             "schema": {
-              "$ref": "#/definitions/dataAgent.DataAgentDatasourceResponse"
+              "$ref": "#/definitions/dataAgent.CreatedDataAgentDatasource"
             }
           },
           "202": {
@@ -3296,7 +3296,8 @@
         "x-spotultra-plane": "Fabric",
         "x-spotultra-host": "api.fabric.microsoft.com",
         "x-spotultra-base-path": "/v1",
-        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/dataAgents/{dataAgentId}/staging/datasources/{datasourceId}/topics/format"
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/dataAgents/{dataAgentId}/staging/datasources/{datasourceId}/topics/format",
+        "x-spotultra-effect": "read"
       }
     }
   },
@@ -3961,6 +3962,11 @@
     "dataAgent.DataAgentPublicDefinitionPart": {
       "description": "DataAgent definition part object.",
       "type": "object",
+      "required": [
+        "path",
+        "payload",
+        "payloadType"
+      ],
       "properties": {
         "path": {
           "description": "The DataAgent public definition part path.",
@@ -4289,6 +4295,82 @@
         },
         "description": {
           "description": "The description of the datasource.",
+          "type": "string"
+        }
+      }
+    },
+    "dataAgent.CreatedDataAgentDatasource": {
+      "description": "A datasource as the create operation returns it. Its member names and its numeric type differ from the ones the datasource reads return.",
+      "type": "object",
+      "required": [
+        "Id",
+        "Type",
+        "DisplayName",
+        "selectionState"
+      ],
+      "properties": {
+        "Id": {
+          "description": "The datasource ID.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "Type": {
+          "description": "The datasource type: 0 for a supported Fabric item, 1 for a lakehouse in tables-only mode.",
+          "type": "integer"
+        },
+        "DisplayName": {
+          "description": "The display name of the datasource.",
+          "type": "string"
+        },
+        "ItemReference": {
+          "description": "The Fabric item behind the datasource, null for a lakehouse in tables-only mode.",
+          "type": "object",
+          "x-nullable": true,
+          "properties": {
+            "ReferenceType": {
+              "description": "The kind of reference.",
+              "type": "string"
+            },
+            "ItemId": {
+              "description": "The ID of the item.",
+              "type": "string",
+              "format": "uuid"
+            },
+            "WorkspaceId": {
+              "description": "The workspace ID of the item.",
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "FabricItemType": {
+          "description": "The type of the Fabric item, null for a lakehouse in tables-only mode.",
+          "type": "string",
+          "x-nullable": true
+        },
+        "LakehouseReference": {
+          "description": "The lakehouse of a datasource in tables-only mode, null for a Fabric item.",
+          "type": "object",
+          "x-nullable": true,
+          "properties": {
+            "ReferenceType": {
+              "description": "The kind of reference.",
+              "type": "string"
+            },
+            "ItemId": {
+              "description": "The ID of the item.",
+              "type": "string",
+              "format": "uuid"
+            },
+            "WorkspaceId": {
+              "description": "The workspace ID of the item.",
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "selectionState": {
+          "description": "Whether elements of the datasource are selected.",
           "type": "string"
         }
       }

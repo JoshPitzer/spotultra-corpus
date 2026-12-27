@@ -51,7 +51,7 @@ Choose this operation when: only the set of eventstreams in a workspace is neede
 
 ### Fabric 302 — Items_UpdateEventstreamDefinition
 
-Updating a definition overwrites the full underlying configuration of one specific eventstream, rather than enumerating items.
+Updating a definition changes the configuration of one specific eventstream, rather than enumerating items.
 
-Choose Fabric 302 when: an existing eventstream's full definition payload needs to be replaced.
+Choose Fabric 302 when: an existing eventstream's definition needs to be updated.
 Choose this operation when: the eventstreams present in a workspace need to be listed, not modified.

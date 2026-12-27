@@ -14,7 +14,7 @@ document: use-cases
 
 ## 1. Deploying schema changes from source control
 
-A team keeps their KQL database's table and function definitions in a repository and wants to push the latest version out to the live database. Updating the database's definition applies the new schema in place of the old one.
+A team keeps their KQL database's table and function definitions in a repository and wants to push the latest version out to the live database. Updating the database's definition applies the new definitions. Objects removed from the repository must be dropped separately.
 
 ## 2. Redeploying a database structure through a pipeline
 

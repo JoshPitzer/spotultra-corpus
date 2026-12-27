@@ -32,4 +32,4 @@ The write is scoped to the workspace named in the path. The caller must have at 
 
 ## Limitations
 
-The target workspace must be on a supported Fabric capacity to create a digitaltwinbuilder. Digital Twin Builder is a Preview item type. A `429` response includes a `Retry-After` header. Common error codes include `InvalidItemType`, `ItemDisplayNameAlreadyInUse`, `CorruptedPayload`, and `WorkspaceItemsLimitExceeded`. Service principal and managed identity callers are not supported.
+The display name starts with a letter, holds only letters, numbers and underscores, and is shorter than 90 characters. The target workspace must be on a supported Fabric capacity to create a digitaltwinbuilder. Digital Twin Builder is a Preview item type. A `429` response includes a `Retry-After` header. Common error codes include `InvalidItemType`, `ItemDisplayNameAlreadyInUse`, `CorruptedPayload`, and `WorkspaceItemsLimitExceeded`. Service principal and managed identity callers are not supported.

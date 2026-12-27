@@ -58,7 +58,7 @@ All of these hold today unless listed under Open questions.
 - `packages/server-core/src/requests/slots.ts` gives each request input its `permitted_values` and `values_closed`, and refuses the form (`request_enum_unavailable`) if the enum's `type` differs from the member's.
 - `packages/server-core/src/responses/scalars.ts`: for a `closed` enum, a response value outside `values` is a contract violation and the response is refused. For an open enum, unknown values pass.
 - `packages/servers/api-operations/src/composition/planning.ts` reads `values` to offer the allowed values of a `fixed_values` input in a plan.
-- `mapping.json` and `index-enum.md` are never read. They are installed (the whole `enum/` folder is checked out) but no consumer code opens them.
+- `mapping.json` and `index-enum.md` are never read. They are installed (the package ships the whole `enum/` folder) but no consumer code opens them.
 - Size limit: 16 KiB per `enum.json` (`enum_max_bytes` in `packages/server-core/config/execution/settings.json`). The largest today is `enum/220`, 4,322 bytes.
 
 ## Example

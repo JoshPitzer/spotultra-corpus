@@ -1,13 +1,13 @@
 # Contributing
 
-How to add, change, deprecate and retire a corpus operation. The standing rules in [AGENTS.md](AGENTS.md) apply throughout; the formats are in [docs/formats/](docs/formats/README.md) and [docs/value-source-format.md](docs/value-source-format.md).
+How to add, change, deprecate and retire a corpus operation, and how to add, test, audit and maintain an item definition. The standing rules in [AGENTS.md](AGENTS.md) apply throughout; the formats are in [docs/formats/](docs/formats/README.md) and [docs/value-source-format.md](docs/value-source-format.md).
 
 Two tools do the mechanical work:
 
 - [tools/upstream-refresh](tools/upstream-refresh/) compares the corpus with Microsoft's published API surface and records a pass ([docs/upstream-refresh.md](docs/upstream-refresh.md)).
 - [tools/update-operations](tools/update-operations/README.md) applies a request to the corpus: spec copy, contract, value directory, execution identity, card front matter, index, routing and enums. Its README gives every request field and every refusal; this page gives the procedure.
 
-By hand you write only what no tool can decide: prose cards, rulings, the judgements in a request (where a new operation's spec copy goes, its label, which upstream operations to admit), and the changelog.
+By hand you write only what no tool can decide: prose cards, item definitions, rulings, the judgements in a request (where a new operation's spec copy goes, its label, which upstream operations to admit), and the changelog.
 
 ## Before you start
 
@@ -79,6 +79,111 @@ An operation Microsoft no longer publishes is not deleted. It becomes a retired 
 5. Rebuild the value-source layer. A live operation whose value source named the retired operation (as a source, producer, hand-over, state, result or condition resource) is re-derived without it; where the rules then cannot settle an input, add a ruling with a reason from evidence (for example, that the replacement now supplies it). A ruling only the retired operation used becomes unused and fails the check: remove it or, if the replacement takes the same input in the same sense, move it there. Compare a dump before and after, and explain every difference.
 6. Run the checks, add the CHANGELOG entry, commit. Never reuse a retired operation's id; it stays in the index.
 
+## Add an item definition
+
+An item definition says which files a Fabric item type takes and what they hold ([docs/formats/items.md](docs/formats/items.md)). Microsoft states this in articles, not in the API specifications, and the articles can be incomplete or wrong. So every entry is tested against the service. `items/definition/1/` is the example to follow.
+
+1. **Read the source.** Use the definition article the operation's spec copy links to, where it has one, and any schema it points to. Where there is none, use Microsoft's reference pages, schemas and samples. Follow the [sourcing rule](docs/formats/cards.md#sources-and-quotation): state the facts in your own words, and do not copy the article's text or samples.
+2. **Write the entry.** Add the item to `items/index.json`, numbered one above its `last_id`, and raise `last_id`. Write `definition.json` in `items/definition/{n}/`, a file for each described part in its `parts/` folder, and an `evidence.md` that lists every rule under "Not tested". [What an entry holds](docs/formats/items.md#what-an-entry-holds) says what belongs in it.
+3. **Have it [audited](#audit-an-item-definition)** before testing, and apply the findings.
+4. **[Test it](#test-an-item-definition)**, every rule in it.
+5. **Correct the entry from the results.** Where the service and the article differ, the service decides.
+6. **Complete `evidence.md`**: the sources, the UTC date of the tests, each result, where the service differs from the source, what was not tested and why, and the decisions made.
+7. **Have it audited again**, now against the test results.
+8. **Link it.** Run `node tools/derive-value-sources.mjs --mode build`. Read the diff: only the operations of that item type may change, each by `definition_ref`, and by `replaces` where it updates an existing item.
+9. **Run the [checks](#checks).** `check-corpus` checks the files, their shapes and every reference, not whether a rule is true.
+10. **Look at the plan.** Start the MCP with this repository as its corpus (`--corpus-root <directory>`). It reads a definition once, so restart it after a change. Call `operation_plan` with the type's create and then with its `updateDefinition`; planning sends nothing. The reply's `definitions` must show the entry, with `on_create` only for the create and `on_update` only for the update. A `status` of `unavailable` comes with the reason.
+
+## Test an item definition
+
+Test in a development workspace used for nothing else, with invented data. Agree with its owner first on what may be used and what may be deleted.
+
+- Never send real data, a credential or the name of a real person. Create or change nothing outside the test workspace, share nothing, and only read from an existing connection or source.
+- Create only what the current test needs, and delete it when no later test needs it.
+- Change one thing in each test, so that a result has one cause.
+- After each create or update, read back what the service stored. Fabric often reports success for a file or setting it ignored.
+- A stored definition is no proof that it works. Run the item, query it, or open it in the portal, and check the data it gives. Reload the page first.
+- When an accepted definition does not work, build the smallest working item in the portal, read its definition, and compare it with the entry. This settles what the article leaves open or has wrong.
+- Run few jobs at a time. A refusal for capacity or throttling, such as `CapacityLimitExceeded` or status 429, is never a result: wait, and repeat the test.
+- Read the error of every refusal, and follow a long-running operation to its end.
+- Keep a log outside the repository of what each test sent and what Fabric answered. The second audit reads it.
+
+Cover what is accepted and what is refused:
+
+- a create written from the entry alone, with only the needed settings, then a run where the item can run, checking what it produced and not only its status;
+- a case as people use it, with several of whatever the type can hold several of;
+- each allowed value, and a value outside the list;
+- each part and each required member left out, one at a time, and each file name rule broken;
+- the definition with `definition.format` left out, and with each value Microsoft names, on the create and on the update, since a refusal on one says nothing about the other. Use a free name: Fabric can check the name before the format;
+- a display name with a space;
+- an update that leaves settings and parts out, and one that adds to what is there.
+
+Write a rule where the client writes the value it is about, and as what to send, so that the first request is right. A refusal that explains the mistake comes a turn too late.
+
+A result about an operation, and not about the definition, belongs to that operation: a refused format or value is a `service_refusals` ruling in `tools/rulings/value-source-rulings.json`, and a missing requirement, a wrong form or a reply the contract rejects is corrected in the contract's inputs. Record each in the operation's `evidence.md`. Make these changes together after the tests: a running MCP refuses an operation whose contract has changed until it is restarted.
+
+A rule that needs something you do not have, such as an external account, a connection or another region, stays under "Not tested" with exactly what it needs. If the service refuses the whole item type, record the request and the refusal, and leave every rule there.
+
+Stop every run, stream, mirror and schedule you started, and leave no test item behind. The log and the read-back definitions are what the second audit needs; an item can be made again.
+
+## Audit an item definition
+
+The auditor did not write the entry and, for the audit after testing, did not test it. A subagent can do it. The auditor changes nothing and reports each finding with the file, the member, the exact correction and the evidence.
+
+**Before testing**
+
+1. From `definition.json` and `parts/` alone, before opening `evidence.md` or a source, write a complete create request and an update. Mark every guess.
+2. Read every page in `definition_sources` in full and compare rule by rule. Report what is:
+   - **missing**: without it a request or a run would fail, data would be lost, or the client would have to go back to the article;
+   - **wrong**: it differs from the source;
+   - **not needed**: it could go without harm.
+3. Name the doubts that only a test can settle.
+4. Check that `evidence.md` claims no result and records every gap and contradiction you met.
+
+**After testing**
+
+1. Every result in `evidence.md` is in the test log. Every rule in the entry has a result or is under "Not tested".
+2. Everything under "Not tested" needs something outside the test workspace. Inconvenience is not a reason.
+3. Nothing in the entry or `evidence.md` names a workspace, tenant or person, or holds an ID from the tenant, raw output or text copied from Microsoft.
+4. Nothing can still be cut or said shorter without a request failing.
+5. Every page that gave a fact is in `definition_sources` and linked in `evidence.md`.
+6. The files follow [docs/formats/items.md](docs/formats/items.md).
+
+**Across all entries**, after adding entries and on each upstream pass:
+
+1. No item type is missing. After a build, this lists the operations that take a definition and are linked to no entry:
+
+   ```bash
+   grep -l '"member": "body:definition\.parts' fabric/*/operation-contract/operation-contract-value-source.json | xargs grep -L '"definition_ref"'
+   ```
+
+   The operations on `/items`, which take any type, always stay in the list, and so do those of an item type under `retired`.
+2. All entries use the format alike: the same kind of fact stands in the same key and is worded the same way.
+
+**Findings.** Whoever maintains the entry checks each finding against its evidence before applying it. Note a rejected finding in the audit's record, with the reason. A rule changed after its test is tested again.
+
+**An entry is complete** when both audits have no open finding, every rule has a result or stands under "Not tested" with what it needs, the checks pass and the plan shows it.
+
+## Maintain an item definition
+
+Look at an entry again when:
+
+- **an upstream pass is made.** `tools/upstream-refresh` lists the pages in `definition_sources` that [changed, are missing or need a person](docs/upstream-refresh.md#pages-behind-the-item-definitions). Read each listed page again. If nothing that matters changed, only update `read_on`.
+- **an operation of the type changes**: its `definition` input, or the values of its `definition.format`. Where the contract lists the formats, `check-corpus` reports a part whose format is no longer allowed, but not a new format.
+- **a type or a definition operation is added.** Find a type without an entry with the command under [Audit an item definition](#audit-an-item-definition), and add one.
+- **a request made from the entry fails, or someone reports it wrong.** Repeat the request in a test before changing anything.
+
+To change an entry:
+
+1. [Test](#test-an-item-definition) the difference first, and change the entry from the result. Never change it back to what an article says where `evidence.md` records that the service differs.
+2. Test as much as the change touches. For a member, a value or a note: that rule, accepted and refused, and an update that leaves it out. For a new part or format: everything under [Test an item definition](#test-an-item-definition) for that part or format. New wording with the same meaning needs no test.
+3. Add only what a client would otherwise get wrong, and remove what the change makes unneeded.
+4. Update `evidence.md`. Give the new result its date. Move a rule out of "Not tested" once it has a result, and replace a result that a newer test contradicts. Keep the other results and the decisions.
+5. Have a new or changed rule [audited](#audit-an-item-definition), before and after its test. A new part or format gets both audits in full. New wording or a new `read_on` needs none.
+6. Follow steps 8 to 10 of [Add an item definition](#add-an-item-definition). The build changes operations only when `items/index.json` gained or lost an item or a `collection` changed.
+
+When a type's operations are [retired](#retire-an-operation), the build fails with `item_definition_unlinked`. If other operations replace them on a new path, change the item's `collection` and test the entry against them. If nothing replaces them, delete its folder and move the item from `items` to `retired` in `items/index.json`, with the reason; its number is never used again.
+
 ## CLI operation bindings
 
 When changing [CLI settings or Microsoft error mappings](docs/formats/cli-operation-bindings.md#request-and-response-mappings), review the owning contracts and run the binding check and its focused tests. Keep the [compiled CLI conventions](docs/formats/cli-operation-bindings.md#shared-cli-conventions) in sync with the MCP package.
@@ -115,7 +220,11 @@ node tools/job-tracking/cli.mjs check
 node --test tools/job-tracking/test/
 node tools/query-bindings/cli.mjs
 node --test tools/query-bindings/test/
+node tools/npm-package/cli.mjs
+node --test tools/npm-package/test/
 ```
+
+`npm-package` checks [package.json](package.json): the name, the version, that `files` lists exactly the content installed copies need, including every plane in `index.json`, and that the package depends on nothing.
 
 `job-tracking check` covers every success answer. It fails when a rule no longer holds against the contracts (a status read that is not a GET or HEAD, a handle, state, header or continuation input that is gone, an upstream long-running flag), when a spec copy's `x-spotultra-tracking` or a contract's lifecycle for a status differs from what the rules give, and when an answer that can say work remains has neither a rule nor a reviewed exception: every `202`, and every `200` or `201` of a write that carries a header in the tool's `signals.headers` or a state member whose values include one of its `signals.pendingValues`. A read is not flagged for its state: reporting it is the read's work. It also fails when a spec copy answers a success status that its contract lacks (run `regenerate`), when a state value of a member with no enum is not stated in its rule's `evidence`, when a `fabric_core_lro` answer's spec copy is not marked long-running, and when an `accepted_with_reconciliation_read` answer has no rule and does not agree with its spec copy's `x-spotultra-reconciliation-reads` (the Fabric job reads; each read is checked as a rule's read is, and each binding must come from an input the producer takes, a member or header its answer returns, or the `Location`, at the place the `Location` template gives it). A rule's state sets may not share a value, must name a success, may leave pending empty only when the read's own `202` is the pending answer, may not count a configured pending or failure word the other way, and must classify every value of the state member's enum or name it in `undecided`. A `complete` exception settles only a `terminal` answer. Settle a flagged answer in `tools/rulings/job-tracking-rulings.json`: a rule with its `statuses` and either a `read` (same-job status or the readiness of the resource the answer names, with `handle`, `completion`, and where they apply `initial`, `match` and `result`) or a `continuation` (a further request of the same operation); or an exception naming each answer it settles (`operation`, `status`, and `signals`: what the answer carried when it was reviewed, its signal headers and state members and any possible handle, a body `id`, a `Location` or a header naming an operation; an answer that gains or loses one goes back to review) with its disposition: `resource` (the member is a property of a resource, not a job), `history`, `complete` (the answer is the finished work), `other_action` (the signal belongs to another action of a shared response) or `review` (not yet settled; the check lists it under `unresolved` without failing). Evidence and reasons follow the card rule on Microsoft Learn reference pages: link them and state the fact in your own words; `card-sources check` (`ruling-quotes`) fails a quote beside such a link. Then `node tools/job-tracking/cli.mjs build` writes the annotations, and `update.mjs regenerate` or a refresh carries them into the contracts.
 
@@ -130,10 +239,72 @@ Do not weaken a check to make it pass. When the corpus legitimately grows, updat
 
 ## Before you push
 
-Installed copies follow `main`, so a push reaches every installation's next update. Complete every item before pushing.
+A push does not reach users; [publishing a version](#publish-a-version) does. Complete every item before pushing.
 
-1. **Review the diff.** Run `git status` and `git diff --staged`, and stage only the files the change needs. `enum/` and the plane folders hold only files that ship with the corpus. Leave out tenant details, credentials, raw live-test output, local notes and dated reports, and follow the [identifier rules](#after-an-update).
+1. **Review the diff.** Run `git status` and `git diff --staged`, and stage only the files the change needs. `enum/`, `items/` and the plane folders hold only files that ship with the corpus. A new folder or file that installed copies need also goes in the `files` list of [package.json](package.json). Leave out tenant details, credentials, raw live-test output, local notes and dated reports, and follow the [identifier rules](#after-an-update).
 2. **Run every command in [Checks](#checks).** All must pass, and `update.mjs pending` must list nothing.
 3. **Record the change.** Add or extend the day's [CHANGELOG.md](CHANGELOG.md) entry with the operations, inputs or files affected, and update [NOTICE](NOTICE) for a new upstream or pinned commit.
 4. **Check consumers.** Follow the [compatibility guidance](docs/compatibility.md) for any format change. When files under `cli/` change, the CLI needs its `release-corpus.json` pin moved to the new commit before its next release.
-5. **Push and confirm.** After pushing, confirm the `check` workflow passed with `gh run list --limit 1`. Undo a published change with `git revert`, never by rewriting history. If push protection blocks the push, remove the secret from the commit and rotate it through its issuer.
+5. **Push and confirm.** After pushing, confirm the `check` workflow passed with `gh run list --limit 1`. Undo a pushed change with `git revert`, never by rewriting history. If push protection blocks the push, remove the secret from the commit and rotate it through its issuer.
+
+## Publish a version
+
+Users get the corpus from the npm package `spotultra-corpus`. Its version is the `version` in [package.json](package.json), and it is the corpus's own: it moves only when the corpus changes, and it neither names nor depends on a version of the MCP or the CLI. Raise the minor version for a release with [shape changes](docs/compatibility.md#shape-changes) and the patch version for any other. A published version is never replaced; a correction gets a new one.
+
+Each publication needs the maintainer's approval. The examples use `0.1.0`.
+
+1. **Set the version.** Set `version` in `package.json`, add it to the heading of the newest [CHANGELOG.md](CHANGELOG.md) entry, and complete [Before you push](#before-you-push).
+2. **Build.** Run the workflow on that commit with `publish` unselected. It checks, packs and signs the package:
+
+   ```sh
+   gh workflow run publish-npm.yml --ref main
+   gh run watch <run-id>
+   ```
+
+3. **Review the package.** This archive is the exact file that will be published.
+
+   ```sh
+   gh run download <run-id> --name npm-release --dir release
+   gh run download <run-id> --name release-provenance --dir release
+   tar -tzf release/spotultra-corpus-0.1.0.tgz
+   ```
+
+4. **Create the release** on the commit the run built, with the changelog entries as its notes:
+
+   ```sh
+   gh release create v0.1.0 --target <commit> --prerelease --title "SpotUltra corpus 0.1.0" --notes-file <notes.md> \
+     release/spotultra-corpus-0.1.0.tgz release/provenance.intoto.jsonl
+   ```
+
+5. **Publish.** The first version is [published by hand](#publish-the-first-version). For every later one, run the workflow with `publish` selected. The job waits until the maintainer approves it on the run's page. It then checks that the tag names the package version and that the archive was built and signed from the tagged commit, and publishes that archive under `latest`:
+
+   ```sh
+   gh workflow run publish-npm.yml --ref main -f release_tag=v0.1.0 -f publish=true
+   ```
+
+6. **Confirm** that `npm view spotultra-corpus version` reports the new version.
+
+Publishing uses npm's trusted publisher for this repository, the workflow `publish-npm.yml` and the GitHub environment `npm`, with no long-lived token. When a release of the MCP needs a corpus change, publish the corpus first.
+
+### Publish the first version
+
+npm sets up a trusted publisher only for a package that already exists, so the maintainer publishes `0.1.0` by hand. Follow the steps above, with these in place of step 5:
+
+1. **Verify the release archive**, where `<commit>` is the full SHA of the commit the run built:
+
+   ```sh
+   gh release download v0.1.0 --repo JoshPitzer/spotultra-corpus --dir reviewed
+   gh attestation verify reviewed/spotultra-corpus-0.1.0.tgz --bundle reviewed/provenance.intoto.jsonl \
+     --repo JoshPitzer/spotultra-corpus \
+     --signer-workflow JoshPitzer/spotultra-corpus/.github/workflows/publish-npm.yml \
+     --source-ref refs/heads/main --source-digest <commit> --deny-self-hosted-runners
+   ```
+
+2. **Publish that archive** from an npm account with two-factor authentication:
+
+   ```sh
+   npm login
+   npm publish ./reviewed/spotultra-corpus-0.1.0.tgz --access public --tag latest --ignore-scripts
+   ```
+
+3. **Add the trusted publisher** when the release of the second version is ready to publish, because npm drops one that has not published within 2 days. In the package's settings on npmjs.com, choose GitHub Actions and enter the user `JoshPitzer`, the repository `spotultra-corpus`, the workflow `publish-npm.yml` and the environment `npm`, and allow `npm publish`.

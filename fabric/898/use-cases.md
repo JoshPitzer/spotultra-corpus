@@ -14,7 +14,7 @@ document: use-cases
 
 ## 1. Starting empty
 
-A team creates an empty Playbook with fabric/898, then defines its sections with fabric/901 and grants Curators with fabric/900.
+A team creates an empty Playbook with fabric/898 and a definition whose `sections` list is empty, then defines its sections with fabric/901 and grants Curators with fabric/900.
 
 ## 2. Copying a Playbook
 

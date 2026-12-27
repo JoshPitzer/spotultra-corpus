@@ -1,13 +1,33 @@
 # Changelog
 
-Every change to corpus content is recorded here, newest first. There are no release versions or tags: installs follow `main`, so an entry describes what reached installed copies on its date.
+Every change to corpus content is recorded here, newest first. Installed copies get these changes in a published version of the npm package `spotultra-corpus`. When a version is published, its number is added to the heading of the newest entry it contains (`## YYYY-MM-DD (0.1.0)`), and it holds every entry from there down.
 
-Each entry is headed by its date (`## YYYY-MM-DD`), opens with one or two sentences on what changed and how many operations and files it touched, and then has two parts:
+Each entry is headed by its date, opens with one or two sentences on what changed and how many operations and files it touched, and then has two parts:
 
 - **Shape changes**: anything that changes a file format, a key or a behaviour-driving vocabulary, "None" when there are none.
 - **Value changes**: changes to values within the existing shapes.
 
 Changes outside the corpus content (tools, docs, repository files) are mentioned in the opening sentences only when they matter to someone reading the corpus.
+
+## 2026-12-26 (0.1.0)
+
+Added item definitions: what to send as the definition of each of 49 Fabric item types. Live tests of these also corrected operation contracts. The update changes files of 250 operations (236 Fabric, 13 Power BI, 1 OneLake), among them 144 contracts and 171 value-source files. The corpus still holds 1,298 operations, 1,269 of them live. The MCP build that reads these changes ships with them: MCP 0.7.0 accepts this corpus, but 104 operations stop working there (see [compatibility](docs/compatibility.md#the-update-is-accepted-and-some-operations-stop-working)). The corpus is now the npm package `spotultra-corpus`, with its own version, and the MCP installs it from npm instead of from this repository.
+
+- **Shape changes**
+  - `items/` is a new folder. `items/index.json` lists the item types, and `items/definition/{n}/` states the files a definition takes, what the structured ones hold and what an update keeps or removes, with the evidence ([format](docs/formats/items.md)).
+  - A value-source `content` entry can carry `definition_ref`, the number of the item definition its input takes, and `replaces` when the operation replaces the definition of an existing record. 98 operations carry `definition_ref`, 49 of them with `replaces`.
+  - A value-source entry of kind `fixed_values` can carry `alone`: the values with which a request gives no other member of the same object. `power-bi/109` and `power-bi/182` carry it.
+  - `member_groups` takes a second `choose` value, `at_most_one`. 12 operations carry `member_groups`, up from 2: 4 with `exactly_one` and 8 with `at_most_one`.
+  - A discriminator branch's `member_types` can describe an array and its elements (`fabric/297` and `fabric/301`).
+  - `dynamic_scalar` is also the type of `parameters[].value` in `fabric/370` and `fabric/515`.
+  - `form` has new named forms for times, durations, table paths and names ([value-source format](docs/value-source-format.md)).
+- **Value changes**
+  - `service_refusals` is recorded for 59 operations, up from 7, such as definition formats that Fabric's specification lists and the service refuses.
+  - 75 `POST` operations are marked as reads, up from 67.
+  - `path`, `payload` and `payloadType` are required on every part of an item's definition.
+  - Name rules, schedule times, run parameters and reply shapes are corrected where live tests or the source showed another form.
+  - The cards of definition updates say what an update keeps and what it removes.
+  - The `onelake` server page says to list a folder once and read all the files a job needs in one turn.
 
 ## 2026-12-22
 

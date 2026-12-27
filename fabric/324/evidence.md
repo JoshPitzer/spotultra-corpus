@@ -6,7 +6,7 @@ capability: graph/graph-model/execute-query
 method: POST
 path: /v1/workspaces/{workspaceId}/graphModels/{graphModelId}/executeQuery?beta=true
 host: api.fabric.microsoft.com
-is_write: true
+is_write: false
 document: evidence
 ---
 
@@ -36,3 +36,10 @@ Microsoft Entra supported identities: User — Yes; Service principal and Manage
 Interface: `POST https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/graphModels/{graphModelId}/executeQuery?beta={beta}`.
 The request body carries the required string `query` (a GQL query), and the 200 response is a file (root type `binary` in the contract) that holds the query results in JSON format; the contract defines no members for it. The documented sample shows the JSON holding a `status` block and a `result` block that gives the data's `kind` (for example `TABLE`), its `columns` and its `data` rows.
 429 Too Many Requests — rate limit exceeded, with `Retry-After` header.
+
+### https://learn.microsoft.com/fabric/graph/gql-query-api, https://learn.microsoft.com/fabric/graph/limitations and https://learn.microsoft.com/fabric/graph/gql-conformance
+
+Read on 2026-12-24. Nothing here was tested against the service.
+The query is written in GQL, the only language this operation takes. The page of this API says that every statement supported today returns a table, and reserves the reply without rows for statements that change data or the schema, in a later release. The limitations page says that neither kind is supported.
+The conformance page lists `CREATE GRAPH` as partly supported (feature GC04), and refers to a schema example for it. That does not decide the matter for this operation: it describes the language, while the page of this API says what the operation answers today, and a graph that already exists is what the request names. A viewer role and a read scope are enough to call it.
+So the operation is a read today. Look at the three pages again when any of them changes.

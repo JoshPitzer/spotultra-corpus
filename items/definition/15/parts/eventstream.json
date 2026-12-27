@@ -1,0 +1,154 @@
+{
+  "document": "item-definition-part",
+  "id": 15,
+  "note": "Every name in the file is unique.",
+  "on_update": "What is left out is removed. A source or destination sent without its stored id is replaced by a new one, and a DirectIngestion destination then fails.",
+  "members": [
+    {
+      "name": "sources",
+      "type": "array",
+      "items": "object",
+      "required": true,
+      "members": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "note": "SampleData, RealTimeWeather, CustomEndpoint, or another, such as AzureEventHub."
+        },
+        {
+          "name": "properties",
+          "type": "object",
+          "required": true,
+          "note": "SampleData: type, one of Bicycles, YellowTaxi, StockMarket, Buses, SP500Stocks or SemanticModelLogs. RealTimeWeather: latitude and longitude. CustomEndpoint: {}."
+        }
+      ]
+    },
+    {
+      "name": "streams",
+      "type": "array",
+      "items": "object",
+      "required": true,
+      "note": "With sources, exactly one DefaultStream.",
+      "members": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "values": [
+            "DefaultStream",
+            "DerivedStream"
+          ]
+        },
+        {
+          "name": "properties",
+          "type": "object",
+          "required": true,
+          "note": "{}, or for a DerivedStream inputSerialization {type, properties}: Json or Avro with {}, Csv with {fieldDelimiter}."
+        },
+        {
+          "name": "inputNodes",
+          "type": "array",
+          "items": "object",
+          "required": true,
+          "note": "DefaultStream: the sources. DerivedStream: an operator.",
+          "members": [
+            {
+              "name": "name",
+              "type": "string",
+              "required": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "operators",
+      "type": "array",
+      "items": "object",
+      "members": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "note": "3 to 64 characters."
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "properties",
+          "type": "object",
+          "required": true,
+          "note": "By type. Filter: conditions [{column, operatorType, value: {dataType, value}}], such as GreaterThan, BigInt and \"5\", or DoesNotContain, Nvarchar(max) and \"x\". GroupBy: aggregations [{aggregateFunction, column, alias}], such as Sum, groupBy [column], window {type, properties: {duration}}, such as Tumbling. Aggregate: aggregations as in GroupBy, each with partitionBy [column] and duration. ManageFields: columns [{type, alias, properties: {column}}], type being Rename, or Cast with properties.targetDataType; other columns are dropped. Join: joinType, such as Inner, joinOn [{left, right}] (columns with node, the input's name), duration. Expand: column. Union: {}. SQL: query, as SELECT ... INTO [destination name] FROM [input name]; it reads exactly one stream, and no destination may follow a DerivedStream it feeds. A column is {columnName}, for a nested field also columnPathSegments [{field}]. A duration is {value, unit}, such as 30 and Second."
+        },
+        {
+          "name": "inputNodes",
+          "type": "array",
+          "items": "object",
+          "required": true,
+          "note": "Streams or operators, as in streams."
+        },
+        {
+          "name": "inputSchemas",
+          "type": "array",
+          "items": "object",
+          "note": "Needed on the operators that feed a Union: [{name, schema: {columns: [{name, type}]}}], the input's name and its columns, type such as BigInt, Float or Nvarchar(max)."
+        }
+      ]
+    },
+    {
+      "name": "destinations",
+      "type": "array",
+      "items": "object",
+      "members": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "note": "Activator, CustomEndpoint, Eventhouse, Lakehouse, or another, such as Notebook."
+        },
+        {
+          "name": "properties",
+          "type": "object",
+          "required": true,
+          "note": "CustomEndpoint: {}. Activator, Eventhouse and Lakehouse: workspaceId, itemId and, except with DirectIngestion, inputSerialization {type, properties}: Json and {} for JSON events; with a type that is not the events' own no row arrives. Lakehouse: also deltaTable (created if missing) and, with schemas, schema (dbo if left out). Eventhouse: itemId is the KQL database's, not the eventhouse's; dataIngestionMode ProcessedIngestion with databaseName and tableName (created if missing), or DirectIngestion with an existing tableName and mappingRuleName, and connectionName, a new name of at most 40 characters."
+        },
+        {
+          "name": "inputNodes",
+          "type": "array",
+          "items": "object",
+          "required": true,
+          "note": "As in operators; for DirectIngestion only a stream."
+        }
+      ]
+    },
+    {
+      "name": "compatibilityLevel",
+      "type": "string",
+      "required": true,
+      "values": [
+        "1.0",
+        "1.1"
+      ],
+      "on_update": "1.0 cannot become 1.1."
+    }
+  ]
+}

@@ -6,7 +6,7 @@ capability: graph/graph-model/execute-query
 method: POST
 path: /v1/workspaces/{workspaceId}/graphModels/{graphModelId}/executeQuery?beta=true
 host: api.fabric.microsoft.com
-is_write: true
+is_write: false
 document: what-it-does
 ---
 
@@ -14,7 +14,7 @@ document: what-it-does
 
 ## Operation
 
-POST `/v1/workspaces/{workspaceId}/graphModels/{graphModelId}/executeQuery?beta=true` — fabric plane, `api.fabric.microsoft.com`.
+POST `/v1/workspaces/{workspaceId}/graphModels/{graphModelId}/executeQuery?beta=true` — Fabric plane, `api.fabric.microsoft.com`.
 
 ## What it does
 

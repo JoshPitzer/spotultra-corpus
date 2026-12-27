@@ -18,11 +18,11 @@ POST `/v1/workspaces/{workspaceId}/snowflakeDatabases/{snowflakeDatabaseId}/upda
 
 ## What it does
 
-This operation overrides the full public definition of an existing Snowflake Database item, replacing its underlying structural content — the set of definition parts — with the content supplied in the request. It is issued as a POST because applying a new definition can require processing on the server side, and this operation supports long-running operations: the server can complete the update immediately or accept the request and let the caller poll for completion.
+This operation sends a new definition to an existing Snowflake Database item. Its spec says that it overrides the stored definition, but in tests without a Snowflake connection every update reported success and changed nothing. Read the item back with fabric/593 after an update. It is issued as a POST because applying a new definition can require processing on the server side, and this operation supports long-running operations: the server can complete the update immediately or accept the request and let the caller poll for completion.
 
 ## What it returns or changes
 
-The target item's definition is overwritten with the `definition` object supplied in the request body, which consists of a `format` and a `parts` array, each part carrying a `path`, a base64-encoded `payload`, and a `payloadType`. A 200 response means the update completed successfully; a 202 response means the update is still in progress, with `Location`, `x-ms-operation-id`, and `Retry-After` headers for tracking. This operation changes the item's definition content only — it does not change the item's display name or description.
+The request body supplies a `definition` object, which consists of a `format` and a `parts` array, each part carrying a `path`, a base64-encoded `payload`, and a `payloadType`. A 200 response means Fabric accepted the update, not that the item changed; a 202 response means the update is still in progress, with `Location`, `x-ms-operation-id`, and `Retry-After` headers for tracking. This operation does not change the item's display name or description.
 
 ## Who can call it and at what scope
 

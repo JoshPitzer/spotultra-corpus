@@ -38,3 +38,9 @@ Sample requests send a partial `value` object (the required wrapper, whose membe
 ## Observed write scope
 
 An independent actual request through this individual route succeeded against an accessible named-workspace resource, with separate group ownership checks and a fresh state readback. The scope guidance reflects that write-specific evidence. It does not infer write access from related GET behavior or establish arbitrary workspace access.
+
+## Service behaviour
+
+On 2026-12-25 (UTC), in a development tenant, a request that set `enabled` to false together with days, times and a time zone was refused with 400 `InvalidRequest`: "Refresh schedule disable should not modify other settings". The time 09:15 was refused with "Refresh schedule time must be full or half hour (HH:00 or HH:30)", and 09:30 was accepted.
+
+On a schedule that was off, new days and times without `enabled` were accepted, but a read afterwards showed the old times and the schedule still off. With `enabled` true in the same request the read showed the new time.

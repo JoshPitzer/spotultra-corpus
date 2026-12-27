@@ -12,14 +12,14 @@ document: use-cases
 
 # Fabric 495 — Items_UpdateMountedDataFactoryDefinition
 
-## 1. Repointing a mount after an Azure resource move
+## 1. Refreshing metadata from a `.platform` file
 
-An organization moves its Azure Data Factory to a new resource group as part of a cloud reorganization. To keep the Fabric mount working, someone calls this operation with a new definition pointing at the updated `dataFactoryResourceId`.
+A release pipeline sends the item's stored definition with a changed `.platform` file and `updateMetadata` set to true, so the item's metadata follows the file.
 
-## 2. Correcting a mount created with the wrong resource
+## 2. Sending an unchanged definition
 
-A mounted data factory was created pointing at the wrong Azure Data Factory by mistake. Rather than deleting and recreating the item, the caller calls this operation with the corrected definition, so any references to the Fabric item's ID elsewhere remain valid.
+A pipeline sends the definition of every item in a repository on each run. For a mounted data factory the same `dataFactoryResourceId` is accepted and the item stays as it is.
 
-## 3. Restoring a mounted data factory's definition from backup
+## 3. Mounting another factory
 
-After an unwanted change, an administrator wants to restore a mounted data factory to a previously saved definition. They call this operation, supplying the saved definition payload to replace the current one.
+A mount points at the wrong Azure Data Factory. This operation refused another resource ID in tests, so the team creates a new item with fabric/490 and removes the old one with fabric/491.

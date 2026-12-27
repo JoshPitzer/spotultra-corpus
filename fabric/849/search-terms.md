@@ -17,10 +17,10 @@ document: search-terms
 1. update warehouse definition
 2. deploy warehouse sqlproj
 3. apply dacpac to warehouse
-4. overwrite warehouse schema definition
+4. change warehouse tables and views from a definition
 5. updateDefinition for warehouse
 6. push warehouse definition from source control
 7. sync warehouse structure between environments
 8. update warehouse metadata from platform file
-9. replace warehouse definition parts
+9. update warehouse definition parts
 10. Fabric warehouse CI/CD deploy

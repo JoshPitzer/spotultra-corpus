@@ -51,7 +51,7 @@ Choose this operation when: the OperationsAgent doesn't exist yet, whether or no
 
 ### Fabric 540 — Items_UpdateOperationsAgentDefinition
 
-This sibling replaces the definition payload of an already-existing OperationsAgent — its instructions, data sources, actions, message destination, or run state — rather than creating the item.
+This sibling replaces the definition payload of an already-existing OperationsAgent — its instructions, data sources, actions or run state — rather than creating the item.
 
 Choose Fabric 540 when: an OperationsAgent already exists and its configuration (instructions, data sources, actions, or whether it should run) needs to change.
 Choose this operation when: the OperationsAgent itself doesn't exist yet; you can also supply an initial definition as part of creation.

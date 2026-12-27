@@ -11,6 +11,12 @@ export function readManifest(cache) {
   return manifest;
 }
 
+export function requirePages(cache, id) {
+  const { pages } = readManifest(cache);
+  if (!pages) throw new Error(format(messages.fetchPages.missingPages, id, cache));
+  return pages;
+}
+
 export function requireSource(cache, id) {
   const state = readManifest(cache).sources[id];
   if (!state) throw new Error(format(messages.cacheManifest.missingSource, id, cache));

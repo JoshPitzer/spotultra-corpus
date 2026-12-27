@@ -29,5 +29,6 @@ export function readCorpus(root, config) {
       numericFolders(plane.directory).map((entry) => ({ plane, id: entry.name, folder: entry.path })),
     ),
     enums: numericFolders(config.enum.directory).map((entry) => ({ id: entry.name, folder: entry.path })),
+    itemDefinitions: numericFolders(config.items.definitions).map((entry) => ({ id: entry.name, folder: entry.path })),
   };
 }

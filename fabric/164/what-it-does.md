@@ -22,7 +22,7 @@ This operation overrides the full public definition of one already-existing Azur
 
 ## What it returns or changes
 
-The request body must supply a `definition` — its `format` and `parts`, where each part carries a `path`, a base64-encoded `payload`, and a `payloadType`. This replaces the item's existing definition content. An optional `updateMetadata` query parameter, when set to `true` and a `.platform` file is included among the supplied parts, also updates the item's metadata (such as display name or description) from that file's contents. A synchronous success returns 200 OK with no response body; if the update is still in progress, the service responds 202 Accepted with `Location` and `x-ms-operation-id` headers for tracking completion.
+The request body must supply a `definition` with its `parts`, where each part carries a `path`, a base64-encoded `payload`, and a `payloadType`. Leave `definition.format` out: Fabric refuses `AzureDatabricksStorageV1`, the only value its specification lists. This replaces the item's existing definition content. An optional `updateMetadata` query parameter, when set to `true` and a `.platform` file is included among the supplied parts, also updates the item's metadata (such as display name or description) from that file's contents. A synchronous success returns 200 OK with no response body; if the update is still in progress, the service responds 202 Accepted with `Location` and `x-ms-operation-id` headers for tracking completion.
 
 ## Who can call it and at what scope
 

@@ -33,6 +33,42 @@ test("refuses a person ruling with an unknown named form", (t) => {
   assert.deepEqual(failureOf(result, "shape_vocabulary_unknown").detail, { at: "members[1].form.named", vocabulary: "form_named", value: "martian-date" });
 });
 
+test("refuses a named form whose sample the input's contract does not take, and takes one it does", (t) => {
+  const named = (form, constraint) => refused(t, (parts) => {
+    Object.assign(parts.contracts[4].body.members[0], constraint);
+    parts.rulings.members.push({ id: "M-WIDGET-NAME", operation: "fabric/4", member: "body:displayName", kind: "person", form: { evidence: "The fixture states the form of the name.", named: form }, reason: "The fixture gives the widget name a form its contract may refuse." });
+  });
+  const duration = { pattern: "^\\d+:\\d{2}:\\d{2}:\\d{2}$" };
+  const short = "time-of-day-hh:mm";
+  for (const constraint of [duration, { max_length: 4 }, { min_length: 6 }, { format: "date-time" }, { type: "integer" }, { type: "array", items: { type: "string", ...duration } }]) {
+    assert.deepEqual(failureOf(named(short, constraint), "form_sample_refused"), { op: "fabric/4", member: "body:displayName", code: "form_sample_refused", detail: { named: short, sample: "07:30" } }, JSON.stringify(constraint));
+  }
+  assert.equal(failureOf(named("duration-d:hh:mm:ss", duration), "form_sample_refused"), undefined);
+  assert.equal(failureOf(named("utc-YYYY-MM-DDTHH:mm:ssZ", { format: "date-time" }), "form_sample_refused"), undefined);
+});
+
+test("publishes the values an input takes alone, and refuses one it does not have, an empty list and another kind", (t) => {
+  const alone = (change) => refused(t, (parts) => {
+    parts.rulings.members.push({ id: "M-WIDGET-ALONE", operation: "fabric/4", member: "body:enabled", kind: "fixed_values", source: { values: [false, true] }, alone: [false], reason: "The fixture states that a widget is switched off alone.", ...change });
+  });
+  assert.equal(failureOf(alone({ alone: ["off"] }), "alone_value_unknown").detail, "off");
+  assert.equal(failureOf(alone({}), "alone_value_unknown"), undefined);
+  for (const change of [{ alone: [] }, { alone: [false, false] }, { kind: "option", source: undefined }]) assert.match(alone(change).stderr, /alone_ruling_invalid/, JSON.stringify(change));
+});
+
+test("refuses a named form of the vocabulary that has no sample", (t) => {
+  const corpus = fixture({ change: (parts) => {
+    parts.rulings.members.push({ id: "M-WIDGET-NAME", operation: "fabric/4", member: "body:displayName", kind: "person", form: { evidence: "The fixture states the form of the name.", named: "time-of-day-hh:mm" }, reason: "The fixture gives the widget name a form without a sample." });
+  } });
+  t.after(corpus.remove);
+  const { script, configFile } = generatorFixture(t);
+  const config = JSON.parse(readFileSync(configFile, "utf8"));
+  delete config.forms.samples["time-of-day-hh:mm"];
+  writeFileSync(configFile, JSON.stringify(config));
+  const result = run(script, corpus.root, "check");
+  assert.equal(failureOf(result, "form_sample_missing").detail, "time-of-day-hh:mm");
+});
+
 test("refuses a ruling that adds a key to a published object, and build writes nothing", (t) => {
   const corpus = fixture({
     change: (parts) => {

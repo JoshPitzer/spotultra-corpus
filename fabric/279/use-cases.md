@@ -22,4 +22,4 @@ An operations team is setting up a highly time-sensitive monitoring system and w
 
 ## 3. Recreating an eventhouse from an exported definition
 
-A person has a previously exported eventhouse definition and wants to bring it into a different workspace as a new item, preserving its structure. Supplying that definition on creation produces a new eventhouse built from those definition parts rather than starting from a blank one.
+A person has a previously exported eventhouse definition and wants a new eventhouse from it in a different workspace. Supplying that definition on creation produces an eventhouse without a KQL database, so they create its databases separately with fabric/393.

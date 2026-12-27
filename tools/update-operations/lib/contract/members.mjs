@@ -29,8 +29,17 @@ export function objectConstraints(context, schema) {
   return detail;
 }
 
+function requestOnly(context, schema, mode) {
+  if (mode !== "request") return [];
+  return context.rules.requestAnnotations.flatMap(([annotation, key, replaced]) => {
+    const value = firstOf(context.definitions, schema, annotation);
+    return value === undefined ? [] : [{ key, value, replaced }];
+  });
+}
+
 function scalarDetail(context, schema, mode) {
   const detail = {};
+  const stated = requestOnly(context, schema, mode);
   const format = firstOf(context.definitions, schema, "format");
   if (format && context.rules.formats.includes(format)) detail.format = format;
   const values = enumOf(context.definitions, schema, context.rules.swagger);
@@ -38,7 +47,9 @@ function scalarDetail(context, schema, mode) {
     detail.enum = { values: values.values, closed: mode === "request" ? true : values.closed, type: schemaType(context.definitions, schema) ?? context.rules.defaultTypes.member };
     if (values.definition) detail.enum.definition = values.definition;
   }
-  return { ...detail, ...constraints(context, schema) };
+  const declared = { ...detail, ...constraints(context, schema) };
+  for (const { replaced } of stated) delete declared[replaced];
+  return { ...declared, ...Object.fromEntries(stated.map(({ key, value }) => [key, value])) };
 }
 
 function isRecord(context, schema) {
@@ -54,8 +65,14 @@ function annotations(context, property) {
   return extra;
 }
 
+function annotatedType(context, schema) {
+  return context.rules.memberTypeAnnotations.find(([annotation]) => (schema?.[annotation] ?? deref(context.definitions, schema)[annotation]) === true)?.[1];
+}
+
 function itemsOf(context, schema, mode, stack, owner) {
   const items = firstOf(context.definitions, schema, "items") ?? {};
+  const annotated = annotatedType(context, items);
+  if (annotated) return { type: annotated };
   const type = schemaType(context.definitions, items) ?? context.rules.defaultTypes.item;
   const name = refName(items);
   if (type === "object" && isRecord(context, items) && !(name && stack.includes(name))) {
@@ -73,6 +90,8 @@ function itemsOf(context, schema, mode, stack, owner) {
 }
 
 function leaf(context, mode, name, schema, present, stack, path) {
+  const annotated = annotatedType(context, schema);
+  if (annotated) return { name, type: annotated, [presenceKey(mode)]: present, ...annotations(context, schema) };
   const type = schemaType(context.definitions, schema) ?? context.rules.defaultTypes.member;
   const nullable = context.rules.swagger.nullableKeys.some((key) => schema?.[key] === true) ? { nullable: true } : {};
   const member = { name, type, [presenceKey(mode)]: present, ...nullable, ...annotations(context, schema) };
@@ -90,6 +109,62 @@ function withoutEnum(member) {
 
 function enumKey(values) {
   return JSON.stringify({ type: values.type, closed: values.closed, values: [...values.values].map(String).sort(codeUnitCompare) });
+}
+
+function agreed(context, path, left, right) {
+  const differing = [...new Set([...Object.keys(left), ...Object.keys(right)])].filter((key) => JSON.stringify(left[key]) !== JSON.stringify(right[key]));
+  const unsettled = differing.filter((key) => key === "type" || context.rules.memberAnnotations.some(([, annotated]) => annotated === key));
+  if (unsettled.length) throw new Error(fill(diagnostics.unsettledElement, { plane: context.plane, name: path, keys: unsettled.join(", ") }));
+  return Object.fromEntries(Object.entries(left).filter(([key]) => !differing.includes(key)));
+}
+
+function elementType(element) {
+  return element.items ? `${element.type} of ${elementType(element.items)}` : element.type;
+}
+
+function untypedElements(context, mode, path, elements) {
+  const types = [...new Set(elements.map(elementType))].sort(codeUnitCompare);
+  return new Error(fill(diagnostics.untypedElements, { plane: context.plane, mode, name: path, types: types.join(", ") }));
+}
+
+function sharedElement(context, mode, path, left, right) {
+  if (elementType(left) !== elementType(right)) throw untypedElements(context, mode, path, [left, right]);
+  const { members: ownMembers, items, ...ownRest } = left;
+  const { members: otherMembers, items: otherItems, ...otherRest } = right;
+  const element = { ...agreed(context, path, ownRest, otherRest), ...(items && otherItems ? { items: sharedElement(context, mode, `${path}[]`, items, otherItems) } : {}) };
+  if ((ownMembers ?? otherMembers) === undefined) return element;
+  const own = ownMembers ?? [];
+  const others = otherMembers ?? [];
+  const optional = (member) => ({ ...member, [presenceKey(mode)]: false });
+  return {
+    ...element,
+    members: [
+      ...own.map((member) => {
+        const other = others.find((candidate) => candidate.name === member.name);
+        return other ? sharedMember(context, mode, `${path}.${member.name}`, member, other) : optional(member);
+      }),
+      ...others.filter((member) => !own.some((known) => known.name === member.name)).map(optional),
+    ],
+  };
+}
+
+function sharedMember(context, mode, path, left, right) {
+  const presence = presenceKey(mode);
+  const { [presence]: ownPresence, nullable, enum: own, items, ...rest } = left;
+  const { [presence]: otherPresence, nullable: otherNullable, enum: other, items: otherItems, ...others } = right;
+  return {
+    ...agreed(context, path, rest, others),
+    [presence]: ownPresence && otherPresence,
+    ...(nullable || otherNullable ? { nullable: true } : {}),
+    ...(own && other && enumKey(own) === enumKey(other) ? { enum: own } : {}),
+    ...(items && otherItems ? { items: sharedElement(context, mode, `${path}[]`, items, otherItems) } : {}),
+  };
+}
+
+function addBranchMember(context, mode, path, branchMembers, member, typedLater = false) {
+  const at = branchMembers.findIndex((existing) => existing.name === member.name);
+  if (at < 0) branchMembers.push(member);
+  else if (branchMembers[at].items && member.items && !typedLater) branchMembers[at] = { ...branchMembers[at], items: sharedElement(context, mode, `${path}${member.name}[]`, branchMembers[at].items, member.items) };
 }
 
 function settleEnums(branchMembers, carried) {
@@ -154,10 +229,10 @@ function branchesOf(context, schema, mode, { prefix, stack, path }, knownMembers
     const own = extra.members.filter((member) => !inherited.has(member.name.slice(prefix.length).split(".")[0]));
     for (const member of own) {
       if (known.has(member.name)) continue;
-      if (!branchMembers.some((existing) => existing.name === member.name)) branchMembers.push(member);
+      addBranchMember(context, mode, path, branchMembers, member, elementsDiffer(sameMember([...owned, own], member.name)));
       if (member.enum) carried.set(member.name, [...(carried.get(member.name) ?? []), member.enum]);
     }
-    for (const member of extra.branchMembers) if (!known.has(member.name) && !branchMembers.some((existing) => existing.name === member.name)) branchMembers.push(member);
+    for (const member of extra.branchMembers) if (!known.has(member.name)) addBranchMember(context, mode, path, branchMembers, member);
     scoped(nested, extra.discriminators, self, subtype.value);
     context.containers.push(...extra.containers);
     owned.push(own);
@@ -188,24 +263,45 @@ function dropShadowed(path, branches, branchMembers, known) {
   }
 }
 
-function typeByBranch(context, mode, path, branches, owned, branchMembers) {
+function sameMember(owned, name) {
+  return owned.flatMap((own) => own.find((candidate) => candidate.name === name) ?? []);
+}
+
+function elementsDiffer(carried) {
+  return carried.every((candidate) => candidate.items) && new Set(carried.map((candidate) => elementType(candidate.items))).size > 1;
+}
+
+function typed(context, descriptor) {
+  const kept = Object.fromEntries(context.rules.branchTypeKeys.map((key) => [key, descriptor[key]]).filter(([, value]) => value !== undefined));
+  return descriptor.items ? { ...kept, items: typed(context, descriptor.items) } : kept;
+}
+
+function typedMember(context, mode, path, member, carried) {
   const scalar = new Set(context.rules.scalarTypes);
-  const unfit = context.rules.branchTypedUnfit[mode];
+  const types = carried.map((candidate) => candidate.type);
+  if (elementsDiffer(carried)) {
+    const elements = carried.map((candidate) => candidate.items);
+    const plain = (element) => element.items ? plain(element.items) : scalar.has(element.type);
+    if (mode !== "response" || !elements.every(plain)) throw untypedElements(context, mode, `${path}${member.name}[]`, elements);
+    return { ...member, items: { type: context.rules.vocabulary.branchTypedItems } };
+  }
+  if (!types.every((type) => scalar.has(type)) || new Set(types).size < 2) return undefined;
+  if (carried.some((candidate) => context.rules.branchTypedUnfit[mode].some((key) => candidate[key] !== undefined))) return undefined;
+  return Object.fromEntries(
+    context.rules.branchTypedKeys[mode]
+      .map((key) => [key, key === "type" ? context.rules.vocabulary.branchTypedScalar : member[key]])
+      .filter(([, value]) => value !== undefined),
+  );
+}
+
+function typeByBranch(context, mode, path, branches, owned, branchMembers) {
   for (const [index, member] of branchMembers.entries()) {
-    const carried = owned.map((own) => own.find((candidate) => candidate.name === member.name)).filter((candidate) => candidate !== undefined);
-    const types = carried.map((candidate) => candidate.type);
-    if (!types.every((type) => scalar.has(type)) || new Set(types).size < 2) continue;
-    if (carried.some((candidate) => unfit.some((key) => candidate[key] !== undefined))) continue;
-    branchMembers[index] = Object.fromEntries(
-      context.rules.branchTypedKeys[mode]
-        .map((key) => [key, key === "type" ? context.rules.vocabulary.branchTypedScalar : member[key]])
-        .filter(([, value]) => value !== undefined),
-    );
+    const settled = typedMember(context, mode, path, member, sameMember(owned, member.name));
+    if (settled === undefined) continue;
+    branchMembers[index] = settled;
     owned.forEach((own, position) => {
-      const carrier = own.find((candidate) => candidate.name === member.name);
-      if (carrier === undefined) return;
-      const typed = Object.fromEntries(context.rules.branchTypeKeys.map((key) => [key, carrier[key]]).filter(([, value]) => value !== undefined));
-      (branches[position].member_types ??= []).push({ path: `${path}${member.name}`, ...typed });
+      const [carrier] = sameMember([own], member.name);
+      if (carrier !== undefined) (branches[position].member_types ??= []).push({ path: `${path}${member.name}`, ...typed(context, carrier) });
     });
   }
 }

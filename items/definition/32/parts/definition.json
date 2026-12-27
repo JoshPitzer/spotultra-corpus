@@ -1,0 +1,205 @@
+{
+  "document": "item-definition-part",
+  "id": 32,
+  "on_update": "Replaces everything: a setting or element left out is removed.",
+  "members": [
+    {
+      "name": "$schema",
+      "type": "string",
+      "required": true,
+      "values": [
+        "https://developer.microsoft.com/json-schemas/fabric/item/orgapp/definition/orgAppDefinition/2.0.0/schema.json"
+      ]
+    },
+    {
+      "name": "settings",
+      "type": "object",
+      "members": [
+        {
+          "name": "logo",
+          "type": "string",
+          "note": "data:image/png;base64,... or data:image/jpeg;base64,..., at most 60032 characters."
+        },
+        {
+          "name": "theme",
+          "type": "object",
+          "note": "Colors as #RRGGBB.",
+          "members": [
+            {
+              "name": "background",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "foreground",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "backgroundHover",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "backgroundSelected",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "backgroundPressed",
+              "type": "string",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "experienceSettings",
+          "type": "object",
+          "members": [
+            {
+              "name": "navigationPane",
+              "type": "object",
+              "members": [
+                {
+                  "name": "isHidden",
+                  "type": "boolean"
+                },
+                {
+                  "name": "isCollapsed",
+                  "type": "boolean"
+                },
+                {
+                  "name": "independentPageNavigation",
+                  "type": "boolean",
+                  "note": "true lists report pages apart from the navigation pane."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "itemTypeSettings",
+          "type": "object",
+          "members": [
+            {
+              "name": "report",
+              "type": "object",
+              "members": [
+                {
+                  "name": "hidePagePane",
+                  "type": "boolean",
+                  "note": "For every report in the app, and only with independentPageNavigation. true removes the list of report pages: nothing on screen leads past the first page, but the others are not protected."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "audienceSettings",
+          "type": "object",
+          "members": [
+            {
+              "name": "hideAudienceTabs",
+              "type": "boolean"
+            },
+            {
+              "name": "hideAllTab",
+              "type": "boolean"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "elements",
+      "type": "array",
+      "items": "object",
+      "required": true,
+      "members": [
+        {
+          "name": "elementType",
+          "type": "string",
+          "required": true,
+          "values": [
+            "overview",
+            "link",
+            "section",
+            "item"
+          ]
+        },
+        {
+          "name": "elementId",
+          "type": "string",
+          "required": true,
+          "note": "A GUID the client makes up, unique in the app.",
+          "on_update": "Keep it: the app's audiences refer to it."
+        },
+        {
+          "name": "displayName",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "isHidden",
+          "type": "boolean",
+          "note": "Not for section. true only takes the element off the overview. To hide it, leave its reference out of every audience of the app, whose definition says what access remains."
+        },
+        {
+          "name": "header",
+          "type": "object",
+          "note": "overview only. title and body at most 2500 characters.",
+          "members": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "body",
+              "type": "string"
+            },
+            {
+              "name": "showTheme",
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "url",
+          "type": "string",
+          "note": "link only, required. https:// only."
+        },
+        {
+          "name": "linkType",
+          "type": "string",
+          "values": [
+            "embedded",
+            "newtab"
+          ],
+          "note": "link only."
+        },
+        {
+          "name": "elements",
+          "type": "array",
+          "items": "object",
+          "note": "section only, required. Same form as the outer elements, but no section."
+        },
+        {
+          "name": "itemType",
+          "type": "string",
+          "note": "item only, required. Fabric's type name in its exact case, such as Report or Notebook."
+        },
+        {
+          "name": "itemId",
+          "type": "string",
+          "note": "item only, required. A wrong ID is not refused."
+        },
+        {
+          "name": "folderObjectId",
+          "type": "string",
+          "note": "item only. The ID of the item's workspace, even when the item is in a folder. Filled in only for an item in the app's own workspace."
+        }
+      ]
+    }
+  ]
+}

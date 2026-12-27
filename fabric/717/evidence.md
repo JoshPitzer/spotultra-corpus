@@ -38,3 +38,12 @@ Microsoft's own published interface, captured verbatim from the pinned specifica
 plane/id allocation, the derived `x-spotultra-operation` slug, the execution-identity
 classification, and any decision listed above are application-owned, grounded in the pinned
 source and recorded here rather than left implicit.
+
+## Service behaviour
+
+On 2026-12-25 (UTC), in a development tenant:
+
+- An update with only `definition.json` kept the other parts. An update without it was refused.
+- A sheet left out was deleted, an empty list of sheets deleted all of them, and a column left out was deleted.
+- Updates that named another semantic model, or none, succeeded, and the stored one was unchanged.
+- An update that failed on a comment without its ID had already replaced the sheets; it was not rolled back.

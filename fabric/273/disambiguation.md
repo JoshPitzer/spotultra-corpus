@@ -51,7 +51,7 @@ Choose this operation when: the specific EventSchemaSet should be removed from t
 
 ### Fabric 277 — Items_UpdateEventSchemaSetDefinition
 
-This sibling overwrites the definition payload of a specific EventSchemaSet rather than removing the item.
+This sibling updates the definition of a specific EventSchemaSet rather than removing the item.
 
-Choose Fabric 277 when: the definition of a specific EventSchemaSet needs to be replaced, and the item should remain.
+Choose Fabric 277 when: the definition of a specific EventSchemaSet needs to be updated, and the item should remain.
 Choose this operation when: the specific EventSchemaSet should be removed entirely, not just have its definition changed.

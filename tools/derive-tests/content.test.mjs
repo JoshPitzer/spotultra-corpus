@@ -71,3 +71,25 @@ test("leaves the member records under a paired input as they were", (t) => {
     ["body:definition.parts[].payloadType", "fixed_values", undefined],
   ]);
 });
+
+const item = (id, collection) => ({ id, name: `item-${id}`, type: `Item${id}`, collection, definition_sources: [] });
+
+test("links the definition input of every operation on an item's collection to that item, and no other input", (t) => {
+  const corpus = fixture({ change: (fixtureParts) => { withContent(fixtureParts); fixtureParts.items = [item(1, `${base}/widgets`)]; } });
+  t.after(corpus.remove);
+  const build = corpus.run("build");
+  assert.equal(build.status, 0, build.stdout + build.stderr);
+  assert.deepEqual(content(corpus, "4"), [{ input: "body:definition", definition_ref: 1, handed_over_by: [{ operation: "fabric/10", returns: "response:definition" }] }]);
+  assert.deepEqual([content(corpus, "11")[0].definition_ref, content(corpus, "11")[0].replaces], [1, true]);
+  assert.equal(content(corpus, "13")[0].definition_ref, undefined);
+  assert.equal(content(corpus, "16")[0].definition_ref, undefined);
+  assert.equal(corpus.run("check").status, 0);
+});
+
+test("refuses an item whose collection no operation's definition belongs to", (t) => {
+  const corpus = fixture({ change: (fixtureParts) => { withContent(fixtureParts); fixtureParts.items = [item(1, `${base}/widgets`), item(2, `${base}/gizmos`)]; } });
+  t.after(corpus.remove);
+  const build = corpus.run("build");
+  assert.equal(build.status, 1);
+  assert.deepEqual(build.json.detail.map(({ code, detail }) => [code, detail]), [["item_definition_unlinked", 2]]);
+});

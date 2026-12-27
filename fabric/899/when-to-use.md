@@ -6,7 +6,7 @@ capability: playbooks/playbook/get-playbook-definition
 method: POST
 path: /v1/workspaces/{workspaceId}/playbooks/{playbookId}/getDefinition
 host: api.fabric.microsoft.com
-is_write: true
+is_write: false
 document: when-to-use
 ---
 

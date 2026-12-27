@@ -38,7 +38,7 @@ Other status codes: common error codes `OperationNotSupportedForItem` (operation
 
 Microsoft refuses a `definition.parts` element that lacks `payloadType`: `400`, `InvalidInput` /
 `InvalidParameter` — "Required property 'payloadType' not found in JSON.", naming the path of the
-incomplete part. The same request with `payloadType` on that part returns `200`. The spec declares
+incomplete part. The same request with `payloadType` on that part returns `200`. Microsoft's spec declares
 `path`, `payload` and `payloadType` all optional on the part object.
 
 `path`, `payload` and `payloadType` are therefore required on every `body:definition.parts` item,
@@ -48,5 +48,11 @@ https://learn.microsoft.com/en-us/rest/api/fabric/datapipeline/items/update-data
 (retrieved 2026-08-26) supply all three on every part.
 
 The array and the `definition` wrapper are as captured, and `definition` is required on this
-operation. The requirement is declared on a request-only copy of the captured part object, so
-fabric/204's response shape is not affected, and it is not generalized to another item type.
+operation. The requirement is declared on the part object itself, as for every item type
+([contract format](../../docs/formats/operation-contract.md#request-member)).
+
+## Service behaviour
+
+On 2026-12-23 and 2026-12-24 (UTC), in a development tenant, updates that named a connection, a copy job or a semantic model that does not exist were refused with 400, and reading back returned the new content. Refusals for a missing member, an invalid value or a child pipeline that could not be found left the earlier content in place. A refused create left no item.
+
+On 2026-12-25 (UTC), in a development tenant, this operation was sent with `definition.format` `JSON`. It was refused with 400 `InvalidDefinitionFormat`. With `definition.format` left out, updates succeeded.

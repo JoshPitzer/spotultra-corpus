@@ -34,3 +34,7 @@ Interface: `POST https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/kq
 429 response returns a `Retry-After` header indicating how long to wait before retrying.
 Common error codes: `OperationNotSupportedForItem` — operation not supported for requested item; `CorruptedPayload` — the provided payload is corrupted.
 The example request sends the required `definition` with its required `parts` array (each part a string `path`, a base64-encoded string `payload` and `payloadType` `InlineBase64`, the only allowed value) together with the optional boolean `updateMetadata` query parameter, returning status code 200.
+
+## Service behaviour
+
+On 2026-12-25 (UTC), in a development tenant, this operation was sent with `definition.format` `JSON`. It was refused with 400 `InvalidDefinitionFormat`. With `definition.format` left out, updates succeeded.

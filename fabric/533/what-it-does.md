@@ -20,7 +20,7 @@ POST `/v1/workspaces/{workspaceId}/ontologies/{ontologyId}/updateDefinition` —
 
 This operation replaces the full definition of one specific ontology — its entity types, properties, relationships, and other definition parts — with a new definition supplied in the request. The update overrides the current definition entirely rather than merging changes into it. It does not affect the ontology's basic metadata such as its display name or description, and it does not affect its sensitivity label. This operation supports the long-running-operation (LRO) pattern, since applying a large definition can take time.
 
-The request requires a `definition` object (the ontology's public definition, made of a `format` and a `parts` array of base64-encoded content). An optional `updateMetadata` query parameter controls whether the item's metadata is also updated if it's provided in the definition's `.platform` file.
+The request requires a `definition` object (the ontology's public definition, made of a `parts` array of base64-encoded content; leave its `format` out, because Fabric refuses `TMDL`). An optional `updateMetadata` query parameter controls whether the item's metadata is also updated if it's provided in the definition's `.platform` file.
 
 ## What it returns or changes
 

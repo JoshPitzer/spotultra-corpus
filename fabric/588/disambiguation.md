@@ -51,7 +51,7 @@ Choose this operation when: you only need the item's basic properties as part of
 
 ### Fabric 594 — Items_UpdateSnowflakeDatabaseDefinition
 
-This id is read-only and lists items; sibling 594 overwrites the full definition payload of one specific Snowflake Database item.
+This id is read-only and lists items; sibling 594 sends a definition to one specific Snowflake Database item.
 
-Choose Fabric 594 when: a specific item's underlying definition content needs to be replaced.
+Choose Fabric 594 when: a definition needs to be sent to an existing item. In tests no update changed the item.
 Choose this operation when: you are only browsing or enumerating items, not modifying any of them.

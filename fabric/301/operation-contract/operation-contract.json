@@ -424,13 +424,13 @@
                       {
                         "name": "operatorType",
                         "type": "string",
-                        "always_present": true,
+                        "always_present": false,
                         "enum_ref": 329
                       },
                       {
                         "name": "key",
                         "type": "string",
-                        "always_present": true
+                        "always_present": false
                       },
                       {
                         "name": "value",
@@ -443,8 +443,7 @@
                         "always_present": false,
                         "max_items": 25,
                         "items": {
-                          "type": "number",
-                          "format": "double"
+                          "type": "discriminated_items"
                         }
                       }
                     ]
@@ -1109,7 +1108,14 @@
                               "type": "array",
                               "always_present": false,
                               "items": {
-                                "type": "string"
+                                "type": "object",
+                                "members": [
+                                  {
+                                    "name": "field",
+                                    "type": "string",
+                                    "always_present": true
+                                  }
+                                ]
                               }
                             }
                           ]
@@ -1118,16 +1124,16 @@
                       {
                         "name": "duration.value",
                         "type": "integer",
-                        "always_present": true
+                        "always_present": false
                       },
                       {
                         "name": "duration.unit",
                         "type": "string",
-                        "always_present": true,
+                        "always_present": false,
                         "enum_ref": 442
                       },
                       {
-                        "name": "aggregationFunction",
+                        "name": "aggregateFunction",
                         "type": "string",
                         "always_present": true,
                         "enum_ref": 443
@@ -1155,7 +1161,14 @@
                         "type": "array",
                         "always_present": false,
                         "items": {
-                          "type": "string"
+                          "type": "object",
+                          "members": [
+                            {
+                              "name": "field",
+                              "type": "string",
+                              "always_present": true
+                            }
+                          ]
                         }
                       },
                       {
@@ -1167,29 +1180,26 @@
                   }
                 },
                 {
-                  "name": "properties.column",
+                  "name": "properties.column.node",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "properties.column.columnName",
+                  "type": "string",
+                  "always_present": false
+                },
+                {
+                  "name": "properties.column.columnPathSegments",
                   "type": "array",
                   "always_present": false,
                   "items": {
                     "type": "object",
                     "members": [
                       {
-                        "name": "node",
-                        "type": "string",
-                        "always_present": false
-                      },
-                      {
-                        "name": "columnName",
+                        "name": "field",
                         "type": "string",
                         "always_present": true
-                      },
-                      {
-                        "name": "columnPathSegments",
-                        "type": "array",
-                        "always_present": false,
-                        "items": {
-                          "type": "string"
-                        }
                       }
                     ]
                   }
@@ -1221,7 +1231,14 @@
                         "type": "array",
                         "always_present": false,
                         "items": {
-                          "type": "string"
+                          "type": "object",
+                          "members": [
+                            {
+                              "name": "field",
+                              "type": "string",
+                              "always_present": true
+                            }
+                          ]
                         }
                       },
                       {
@@ -1266,7 +1283,14 @@
                         "type": "array",
                         "always_present": false,
                         "items": {
-                          "type": "string"
+                          "type": "object",
+                          "members": [
+                            {
+                              "name": "field",
+                              "type": "string",
+                              "always_present": true
+                            }
+                          ]
                         }
                       }
                     ]
@@ -1348,7 +1372,14 @@
                   "type": "array",
                   "always_present": false,
                   "items": {
-                    "type": "string"
+                    "type": "object",
+                    "members": [
+                      {
+                        "name": "field",
+                        "type": "string",
+                        "always_present": true
+                      }
+                    ]
                   }
                 },
                 {
@@ -1379,7 +1410,14 @@
                         "type": "array",
                         "always_present": false,
                         "items": {
-                          "type": "string"
+                          "type": "object",
+                          "members": [
+                            {
+                              "name": "field",
+                              "type": "string",
+                              "always_present": true
+                            }
+                          ]
                         }
                       },
                       {
@@ -1397,7 +1435,14 @@
                         "type": "array",
                         "always_present": false,
                         "items": {
-                          "type": "string"
+                          "type": "object",
+                          "members": [
+                            {
+                              "name": "field",
+                              "type": "string",
+                              "always_present": true
+                            }
+                          ]
                         }
                       }
                     ]
@@ -1453,7 +1498,14 @@
                         "type": "array",
                         "always_present": false,
                         "items": {
-                          "type": "string"
+                          "type": "object",
+                          "members": [
+                            {
+                              "name": "field",
+                              "type": "string",
+                              "always_present": true
+                            }
+                          ]
                         }
                       },
                       {
@@ -1511,6 +1563,8 @@
         ],
         "nullable_containers": [
           "destinations[].error",
+          "operators[].properties.advancedSettings",
+          "operators[].properties.window.properties.offset",
           "sources[].error"
         ],
         "discriminators": [
@@ -1582,6 +1636,16 @@
                 ],
                 "required": [
                   "sources[].properties.filters[].values"
+                ],
+                "member_types": [
+                  {
+                    "path": "sources[].properties.filters[].values",
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "format": "double"
+                    }
+                  }
                 ]
               },
               {
@@ -1591,6 +1655,19 @@
                 ],
                 "required": [
                   "sources[].properties.filters[].values"
+                ],
+                "member_types": [
+                  {
+                    "path": "sources[].properties.filters[].values",
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "format": "double"
+                      }
+                    }
+                  }
                 ]
               },
               {
@@ -1632,6 +1709,16 @@
                 ],
                 "required": [
                   "sources[].properties.filters[].values"
+                ],
+                "member_types": [
+                  {
+                    "path": "sources[].properties.filters[].values",
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "format": "double"
+                    }
+                  }
                 ]
               },
               {
@@ -1641,6 +1728,19 @@
                 ],
                 "required": [
                   "sources[].properties.filters[].values"
+                ],
+                "member_types": [
+                  {
+                    "path": "sources[].properties.filters[].values",
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "format": "double"
+                      }
+                    }
+                  }
                 ]
               },
               {
@@ -1650,6 +1750,15 @@
                 ],
                 "required": [
                   "sources[].properties.filters[].values"
+                ],
+                "member_types": [
+                  {
+                    "path": "sources[].properties.filters[].values",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
                 ]
               },
               {
@@ -1659,6 +1768,15 @@
                 ],
                 "required": [
                   "sources[].properties.filters[].values"
+                ],
+                "member_types": [
+                  {
+                    "path": "sources[].properties.filters[].values",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
                 ]
               },
               {
@@ -1668,6 +1786,15 @@
                 ],
                 "required": [
                   "sources[].properties.filters[].values"
+                ],
+                "member_types": [
+                  {
+                    "path": "sources[].properties.filters[].values",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
                 ]
               },
               {
@@ -1677,6 +1804,15 @@
                 ],
                 "required": [
                   "sources[].properties.filters[].values"
+                ],
+                "member_types": [
+                  {
+                    "path": "sources[].properties.filters[].values",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
                 ]
               },
               {
@@ -1686,6 +1822,15 @@
                 ],
                 "required": [
                   "sources[].properties.filters[].values"
+                ],
+                "member_types": [
+                  {
+                    "path": "sources[].properties.filters[].values",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
                 ]
               },
               {
@@ -1695,6 +1840,15 @@
                 ],
                 "required": [
                   "sources[].properties.filters[].values"
+                ],
+                "member_types": [
+                  {
+                    "path": "sources[].properties.filters[].values",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
                 ]
               },
               {
@@ -1704,6 +1858,15 @@
                 ],
                 "required": [
                   "sources[].properties.filters[].values"
+                ],
+                "member_types": [
+                  {
+                    "path": "sources[].properties.filters[].values",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
                 ]
               },
               {
@@ -1713,6 +1876,15 @@
                 ],
                 "required": [
                   "sources[].properties.filters[].values"
+                ],
+                "member_types": [
+                  {
+                    "path": "sources[].properties.filters[].values",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
                 ]
               }
             ]
@@ -2576,8 +2748,8 @@
             "scope": {
               "path": "destinations[].type",
               "values": [
-                "BusinessEvents",
                 "Activator",
+                "BusinessEvents",
                 "Lakehouse"
               ]
             },
@@ -2785,11 +2957,13 @@
               {
                 "value": "Expand",
                 "members": [
-                  "operators[].properties.column",
-                  "operators[].properties.ignoreMissingOrEmpty"
+                  "operators[].properties.ignoreMissingOrEmpty",
+                  "operators[].properties.column.node",
+                  "operators[].properties.column.columnName",
+                  "operators[].properties.column.columnPathSegments"
                 ],
                 "required": [
-                  "operators[].properties.column"
+                  "operators[].properties.column.columnName"
                 ]
               },
               {

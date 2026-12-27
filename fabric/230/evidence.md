@@ -49,3 +49,9 @@ The spec copy was brought to `digitalTwinBuilderFlow/swagger.json` paths["/works
 Contract members and keys that changed (+ added, - removed):
 
 - `response.variants[201].members[+logicalId]`
+
+## Service behaviour
+
+On 2026-12-24 (UTC), in a development tenant, this operation was sent with `definition.format` `JSON`. It was refused with 400 `InvalidDefinitionFormat`. With `definition.format` left out, the create succeeded.
+
+That a request takes at most one of `definition` and `creationPayload` is stated on Microsoft's create page (above); sending both was not tested. On 2026-12-25 (UTC), in a development tenant, a create with neither was refused with 400 `BadArtifactCreateRequest`, and one with only `creationPayload` succeeded. The contract therefore asks for exactly one.

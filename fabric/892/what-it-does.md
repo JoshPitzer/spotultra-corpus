@@ -6,7 +6,7 @@ capability: microsoft-iq/microsoft-iq/retrieve
 method: POST
 path: /v1/microsoftIQ/retrieve
 host: api.fabric.microsoft.com
-is_write: true
+is_write: false
 document: what-it-does
 ---
 

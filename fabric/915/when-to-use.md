@@ -6,7 +6,7 @@ capability: sql/sql-endpoint/preflight-sql-endpoint-metadata-sync-upgrade
 method: POST
 path: /v1/workspaces/{workspaceId}/sqlEndpoints/{itemId}/preflightMetadataSyncUpgrade
 host: api.fabric.microsoft.com
-is_write: true
+is_write: false
 document: when-to-use
 ---
 

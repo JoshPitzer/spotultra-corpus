@@ -69,3 +69,7 @@ Contract members and keys that changed (+ added, - removed):
 - `body.members[+executionData.computeConfiguration.highConcurrencyModeOptions.enabled]`
 - `body.members[+executionData.computeConfiguration.highConcurrencyModeOptions.sessionTag]`
 - `body.discriminators`
+
+## Service behaviour
+
+The spec copy types the value of a notebook parameter as an object, with the same definition as the general item job run (fabric/370). There, plain texts and whole numbers were accepted on 2026-12-24 (UTC), in a development tenant, for jobs of a user data function. The contract therefore takes a plain value. No parameter was sent through this operation itself.

@@ -19,6 +19,8 @@ export function applyCorpusLayout(config, { paths, annotations }, rulesFiles) {
     directory: paths.enumDirectory, register: paths.enumRegister,
     headers: headersByFile(config.enum.header_roles, paths.enumFiles),
   });
+  Object.assign(config.items, { directory: paths.itemDirectory, index: paths.itemIndex, definitions: paths.itemDefinitions, definition: paths.itemDefinition, evidence: paths.itemEvidence, part_directory: paths.itemParts });
+  operation.value_source = paths.valueSource;
   sources.prefix = paths.authoring + "/";
   sources.id_key = annotations.id;
   sources.plane_key = annotations.plane;

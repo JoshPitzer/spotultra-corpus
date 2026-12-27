@@ -33,3 +33,7 @@ Microsoft Entra supported identities: User — Yes; Service principal and Manage
 Request body: `definition` (required `CosmosDBDatabaseDefinition`, made of `parts`, each with `path`, `payload`, and `payloadType`).
 Default error codes: `OperationNotSupportedForItem - Operation not supported for requested item.`, `CorruptedPayload - The provided payload is corrupted.`
 429 response returns a `Retry-After` header for rate limiting.
+
+## Service behaviour
+
+On 2026-12-24 (UTC), in a development tenant, an update that held one of two containers left the other in place with its document. A default time to live, a vector policy, a full-text policy and an indexing policy left out of a container that was sent were cleared or went back to the default. Changing or leaving out the partition key, and changing, adding or leaving out unique keys, was refused with `ContainerOperationFailure`.

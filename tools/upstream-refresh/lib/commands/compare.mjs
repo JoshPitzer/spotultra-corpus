@@ -1,7 +1,10 @@
 import { messages, format } from "../config/text.mjs";
 import path from "node:path";
+import { requirePages } from "../cache/manifest.mjs";
+import { comparePages } from "../compare/pages.mjs";
 import { runComparison } from "../compare/run.mjs";
 import { operationDrops } from "../compare/drops.mjs";
+import { readItemPages } from "../corpus/item-pages.mjs";
 import { readCorpus } from "../corpus/read.mjs";
 import { writeJson, writeText } from "../files.mjs";
 import { cacheDirectory, outputFile, repositoryRoot } from "../locations.mjs";
@@ -31,8 +34,9 @@ export function compareCommand(options, config, write) {
   const corpus = readCorpus(repositoryRoot, config);
   const asOf = given ?? asOfDate(states);
   const comparison = runComparison({ sources: config.sources, release: config.release, settings: config.comparison, corpus, upstreamBySource, previous: previous?.document ?? null, asOf });
+  const pages = comparePages(readItemPages(repositoryRoot, config.pages), requirePages(cache, config.pages.id), previous?.document.pages);
   const previousFile = previous ? path.basename(previous.file) : null;
-  const result = buildResult({ planes: Object.keys(config.planes), states, digests: config.digests, previous: previous?.document ?? null, previousFile, asOf, acceptedDrops, comparison, notes });
+  const result = buildResult({ planes: Object.keys(config.planes), states, digests: config.digests, previous: previous?.document ?? null, previousFile, asOf, acceptedDrops, comparison, notes, pages });
   if (options.out) writeJson(outputFile(options.out), result);
   const markdown = renderMarkdown(result);
   if (options.markdown) writeText(outputFile(options.markdown), markdown);

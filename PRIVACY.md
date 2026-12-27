@@ -1,6 +1,6 @@
 # SpotUltra Corpus Privacy Policy
 
-Last updated: December 1, 2026
+Last updated: December 26, 2026
 
 This Privacy Policy explains how information is handled when you access the SpotUltra corpus, use its resources with an AI agent, or execute the tools and profiling assets it contains.
 
@@ -8,7 +8,7 @@ Accessing the repository does not give the project maintainer access to your Mic
 
 ## Repository access and public contributions
 
-GitHub processes repository visits, downloads, account activity and contributions under its [privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+GitHub processes repository visits, downloads, account activity and contributions under its [privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). npm processes downloads of the `spotultra-corpus` package under its own policies.
 
 Issues, pull requests, comments and commits are public, including the information you submit and associated GitHub or commit-author information. Public content may be copied or forked. Do not submit credentials, tenant or customer data, or private diagnostic output. The repository's [contribution rules](CONTRIBUTING.md) explain what belongs in public contributions.
 

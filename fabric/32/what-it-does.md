@@ -38,4 +38,4 @@ Supported Microsoft Entra identities: a user identity is fully supported. A serv
 
 ## Limitations
 
-Maximum 300 deployed items per request.
+Maximum 300 deployed items per request. A step that runs a job of a deployment plan has no source item ID.

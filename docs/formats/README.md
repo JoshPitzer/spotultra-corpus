@@ -10,6 +10,7 @@ One page per file type in the corpus. Each page gives the file's purpose, locati
 | [value-directory.md](value-directory.md) | `{plane}/{id}/operation-contract/operation-contract-value-directory.json`, live operations only |
 | [execution-identity.md](execution-identity.md) | `{plane}/{id}/execution-identity.json`, including [delegated scopes](operation-permissions.md) for live operations |
 | [enums.md](enums.md) | `enum/{n}/enum.json`, `enum/{n}/mapping.json`, `enum/index-enum.md` |
+| [items.md](items.md) | `items/index.json`, `items/definition/{n}/` |
 | [cards.md](cards.md) | `{plane}/{id}/{what-it-does,when-to-use,use-cases,search-terms,evidence,disambiguation}.md` |
 | [search-labels.md](search-labels.md) | `{plane}/{id}/dimensions/{nn}.json`, `{plane}/{id}/index-dimensions.json`, `synonyms/{plane}/resources.json` |
 
@@ -52,6 +53,6 @@ The MCP maps one spelling to the other with its own provider table, `packages/se
 ## Conventions shared by every file
 
 - UTF-8, LF line endings, exactly one trailing newline.
-- Every JSON file is serialized as `JSON.stringify(value, null, 2)` plus one newline. This holds for all 11,496 JSON files of the corpus content (root files, `enum/` and the plane folders) today; it is not true of every JSON file under `cli/` or `tools/`.
+- Every JSON file is serialized as `JSON.stringify(value, null, 2)` plus one newline. This holds for every JSON file of the corpus content (root files, `enum/`, `items/` and the plane folders) today; it is not true of every JSON file under `cli/` or `tools/`.
 - An operation is identified by `<plane-directory>/<id>`, for example `power-bi/92`. `spotultra_id` inside files is the same number as a string.
 - `index.json`, `execution-identity.json` and the cards cite source specs by their path in this repository, `tools/sources/authoring/{family}/actions/{file}.json`. The MCP does not install `tools/`, so on a user's machine those citations do not resolve.

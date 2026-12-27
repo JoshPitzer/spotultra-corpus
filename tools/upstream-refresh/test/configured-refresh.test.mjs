@@ -9,6 +9,7 @@ import { checkoutProblems } from "../lib/cache/git.mjs";
 import { verifiedState } from "../lib/cache/verify.mjs";
 import { download } from "../lib/fetch/http.mjs";
 import { runGit } from "../lib/git.mjs";
+import { comparePages } from "../lib/compare/pages.mjs";
 import { discriminators } from "../lib/compare/keys.mjs";
 import { configurationDigests } from "../lib/config/digest.mjs";
 import { stateSummary } from "../lib/output/inputs.mjs";
@@ -85,7 +86,7 @@ test("transport uses the configured Git buffer and retry schedule", async (t) =>
 
 test("rendering a shortened digest preserves its stored value", (t) => {
   const source = stateSummary({ kind: "learn", toc: "toc", retrieved: "today", pages: { a: "value" } });
-  const result = { inputs: { sources: { learn: source } }, operations: [], summary: {}, asOf: "today", new: [], replacements: [] };
+  const result = { pages: comparePages([], { retrieved: "2026-01-01", pages: {} }), inputs: { sources: { learn: source } }, operations: [], summary: {}, asOf: "today", new: [], replacements: [] };
   assert.ok(renderMarkdown(result).includes("digest " + source.digest.slice(0, 12) + ")"));
   change(t, display, "digestCharacters", 5);
   assert.ok(renderMarkdown(result).includes("digest " + source.digest.slice(0, 5) + ")"));

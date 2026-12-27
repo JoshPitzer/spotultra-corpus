@@ -36,4 +36,4 @@ This operation is scoped to a single workspace named in the request; it creates 
 
 ## Limitations
 
-OperationsAgent is currently in Preview. The workspace must be on a supported Fabric capacity to create an OperationsAgent. The description field, if supplied, is limited to 256 characters. Requests are subject to service rate limiting, which returns a 429 response with a `Retry-After` header. Common failure conditions include an invalid item type, a display name already in use in the workspace, a corrupted request payload, and the workspace's item limit being exceeded.
+OperationsAgent is currently in Preview. The workspace must be on a supported Fabric capacity to create an OperationsAgent. The description field, if supplied, is limited to 256 characters. Requests are subject to service rate limiting, which returns a 429 response with a `Retry-After` header. Common failure conditions include an invalid item type, a display name already in use in the workspace, a corrupted request payload, and the workspace's item limit being exceeded. An agent takes only one data source: a create with two was refused with `InvalidInput`.

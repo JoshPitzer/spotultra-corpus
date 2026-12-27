@@ -51,7 +51,7 @@ Choose this operation when: the summary properties (name, connection, SQL endpoi
 
 ### Fabric 594 — Items_UpdateSnowflakeDatabaseDefinition
 
-This id is a read of the item's properties; sibling 594 overwrites the item's full definition payload.
+This id is a read of the item's properties; sibling 594 sends a definition to the item.
 
-Choose Fabric 594 when: the item's underlying definition content needs to be replaced.
+Choose Fabric 594 when: a definition needs to be sent to an existing item. In tests no update changed the item.
 Choose this operation when: you only need to read the item's properties, not change them.

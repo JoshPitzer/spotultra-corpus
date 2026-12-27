@@ -1,0 +1,220 @@
+{
+  "document": "item-definition-part",
+  "id": 5,
+  "members": [
+    {
+      "name": "$schema",
+      "type": "string",
+      "required": true,
+      "values": [
+        "https://developer.microsoft.com/json-schemas/fabric/item/CosmosDB/definition/CosmosDB/2.0.0/schema.json"
+      ]
+    },
+    {
+      "name": "containers",
+      "type": "array",
+      "items": "object",
+      "required": true,
+      "on_update": "A container left out stays, with its data. In one sent, a setting left out returns to its default.",
+      "members": [
+        {
+          "name": "options",
+          "type": "object",
+          "required": true,
+          "members": [
+            {
+              "name": "autoscaleSettings",
+              "type": "object",
+              "required": true,
+              "members": [
+                {
+                  "name": "maxThroughput",
+                  "type": "integer",
+                  "required": true,
+                  "note": "RU/s, a multiple of 1000."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "resource",
+          "type": "object",
+          "required": true,
+          "members": [
+            {
+              "name": "id",
+              "type": "string",
+              "required": true,
+              "note": "Its name."
+            },
+            {
+              "name": "partitionKey",
+              "type": "object",
+              "required": true,
+              "on_update": "Cannot change: send it as it is.",
+              "members": [
+                {
+                  "name": "paths",
+                  "type": "array",
+                  "items": "string",
+                  "required": true,
+                  "note": "Such as /customerId."
+                },
+                {
+                  "name": "kind",
+                  "type": "string",
+                  "note": "Hash, the default, or MultiHash for two or three paths."
+                },
+                {
+                  "name": "version",
+                  "type": "integer",
+                  "required": true,
+                  "note": "2."
+                }
+              ]
+            },
+            {
+              "name": "defaultTtl",
+              "type": "integer",
+              "note": "Seconds from an item's last change to its deletion. -1: only items with their own ttl. Not 0."
+            },
+            {
+              "name": "uniqueKeyPolicy",
+              "type": "object",
+              "on_update": "As partitionKey.",
+              "members": [
+                {
+                  "name": "uniqueKeys",
+                  "type": "array",
+                  "items": "object",
+                  "required": true,
+                  "note": "Each has paths, an array such as [\"/sku\"]."
+                }
+              ]
+            },
+            {
+              "name": "indexingPolicy",
+              "type": "object",
+              "members": [
+                {
+                  "name": "indexingMode",
+                  "type": "string",
+                  "note": "consistent or none. With none, send automatic false, includedPaths [] and no defaultTtl."
+                },
+                {
+                  "name": "includedPaths",
+                  "type": "array",
+                  "items": "object",
+                  "note": "Each has path: /a/? for one value, /a/* for all below. /* must be here or in excludedPaths."
+                },
+                {
+                  "name": "excludedPaths",
+                  "type": "array",
+                  "items": "object",
+                  "note": "As includedPaths."
+                },
+                {
+                  "name": "compositeIndexes",
+                  "type": "array",
+                  "items": "array",
+                  "note": "Each is an array of two or more { path, order }: /a, ascending or descending."
+                },
+                {
+                  "name": "spatialIndexes",
+                  "type": "array",
+                  "items": "object",
+                  "note": "Each has path, ending in /* or /?, and types: [Point, LineString, Polygon, MultiPolygon]. With Geometry also boundingBox: { xmin, ymin, xmax, ymax }."
+                },
+                {
+                  "name": "vectorIndexes",
+                  "type": "array",
+                  "items": "object",
+                  "note": "Each has path, one in vectorEmbeddingPolicy, and type: flat (up to 505 dimensions), quantizedFlat or diskANN."
+                },
+                {
+                  "name": "fullTextIndexes",
+                  "type": "array",
+                  "items": "object",
+                  "note": "Each has path, one in fullTextPolicy."
+                }
+              ]
+            },
+            {
+              "name": "vectorEmbeddingPolicy",
+              "type": "object",
+              "members": [
+                {
+                  "name": "vectorEmbeddings",
+                  "type": "array",
+                  "items": "object",
+                  "required": true,
+                  "on_update": "The dataType and dimensions of a path cannot change.",
+                  "members": [
+                    {
+                      "name": "path",
+                      "type": "string",
+                      "required": true
+                    },
+                    {
+                      "name": "dataType",
+                      "type": "string",
+                      "values": [
+                        "float32",
+                        "uint8",
+                        "int8"
+                      ]
+                    },
+                    {
+                      "name": "dimensions",
+                      "type": "integer",
+                      "required": true,
+                      "note": "Up to 4096."
+                    },
+                    {
+                      "name": "distanceFunction",
+                      "type": "string",
+                      "values": [
+                        "euclidean",
+                        "cosine",
+                        "dotproduct"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "fullTextPolicy",
+              "type": "object",
+              "members": [
+                {
+                  "name": "defaultLanguage",
+                  "type": "string",
+                  "note": "Such as en-US, not en."
+                },
+                {
+                  "name": "fullTextPaths",
+                  "type": "array",
+                  "items": "object",
+                  "note": "Each has path and language."
+                }
+              ]
+            },
+            {
+              "name": "geospatialConfig",
+              "type": "object",
+              "note": "{ type: Geography or Geometry }."
+            },
+            {
+              "name": "computedProperties",
+              "type": "array",
+              "items": "object",
+              "note": "Each has name and query, such as SELECT VALUE LOWER(c.name) FROM c."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

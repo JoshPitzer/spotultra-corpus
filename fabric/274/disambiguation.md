@@ -51,7 +51,7 @@ Choose this operation when: only the item's properties, such as display name, de
 
 ### Fabric 277 — Items_UpdateEventSchemaSetDefinition
 
-This sibling overwrites the definition payload of a specific EventSchemaSet rather than reading its properties.
+This sibling updates the definition of a specific EventSchemaSet rather than reading its properties.
 
-Choose Fabric 277 when: the definition of a specific EventSchemaSet needs to be replaced.
+Choose Fabric 277 when: the definition of a specific EventSchemaSet needs to be updated.
 Choose this operation when: only the item's current properties need to be read, with nothing changed.

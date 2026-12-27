@@ -1,0 +1,71 @@
+{
+  "document": "item-definition-part",
+  "id": 11,
+  "members": [
+    {
+      "name": "OperationId",
+      "type": "string",
+      "required": true,
+      "note": "Without it the mapping is silently dropped."
+    },
+    {
+      "name": "EntityTypeId",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "MappingOperationProperties",
+      "type": "object",
+      "required": true,
+      "members": [
+        {
+          "name": "MappingType",
+          "type": "string",
+          "required": true,
+          "values": [
+            "NonTimeSeries",
+            "TimeSeries"
+          ]
+        },
+        {
+          "name": "MappedProperties",
+          "type": "array",
+          "items": "object",
+          "required": true,
+          "note": "Each { SourceColumn, EntityTypePropertyName }."
+        },
+        {
+          "name": "ProcessingType",
+          "type": "string",
+          "required": true,
+          "values": [
+            "Iterative",
+            "Incremental"
+          ]
+        },
+        {
+          "name": "EntityInstanceIdSchema",
+          "type": "array",
+          "items": "string",
+          "note": "Required for NonTimeSeries: the source columns that identify an entity."
+        },
+        {
+          "name": "TimeseriesEntityLinkProperties",
+          "type": "object",
+          "note": "Required for TimeSeries: { EntityProperty, TimeseriesProperty }, a property filled by a NonTimeSeries mapping and the source column whose values equal it."
+        }
+      ]
+    },
+    {
+      "name": "SourceTableProperties",
+      "type": "object",
+      "required": true,
+      "note": "{ SourceType: LakehouseTables, WorkspaceId, ItemId, SourceTableName }, and SourceSchema in a lakehouse with schemas."
+    },
+    {
+      "name": "Filters",
+      "type": "object",
+      "note": "{ type: comparison, SourceColumn, ComparisonOperatorKind, Value, ValueType } or { type: logical, LogicalOperatorKind: And or Or, FilterOperations: [filters of either form] }, type always first. ComparisonOperatorKind: Ge, Gt, Le, Lt, Eq, NotEq, Contains, NotContains, and without Value IsNull, IsNotNull. Value is text. ValueType: as in EntityTypes."
+    }
+  ]
+}

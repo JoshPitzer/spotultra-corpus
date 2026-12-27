@@ -41,3 +41,7 @@ Common error codes: `OperationNotSupportedForItem` — Operation not supported f
 JSON is the required format for a Map item's definition.
 Only `map.json` is required; it carries schema, basemap, dataSources, iconSources, layerSources and layerSettings. Two other parts may be added: `queries`, a directory with one `.kql` file per layer source, each named `layerSource-<layerSourceId>.kql`, and `.platform`, which holds environment metadata.
 For `updateMetadata`, this Map operation behaves like every item type's definition update: a `.platform` part in the body takes effect only when the query string carries `updateMetadata=true`, a parameter added recently.
+
+## Service behaviour
+
+On 2026-12-25 (UTC), in a development tenant, this operation was sent with `definition.format` `JSON`. It was refused with 400 `InvalidDefinitionFormat`. With `definition.format` left out, updates succeeded.

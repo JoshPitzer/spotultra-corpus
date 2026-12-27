@@ -14,13 +14,13 @@ document: search-terms
 
 ## Search terms
 
-1. change which Azure Data Factory a mount points to
+1. send the definition of a mounted data factory again
 2. update the definition of a mounted data factory
-3. repoint a mounted data factory to a different factory
-4. replace the underlying resource reference of a mounted data factory
-5. fix a mounted data factory that points to the wrong resource
-6. restore a mounted data factory's definition from backup
-7. override a mounted data factory's configuration
+3. mounted data factory updateDefinition
+4. can I change the factory behind a mounted data factory
+5. mounted data factory points to the wrong resource
+6. apply a saved definition to the same mounted data factory
+7. update a mounted data factory from source control
 8. update the mountedDataFactory-content.json for an item
-9. swap the Azure Data Factory behind a mounted item
+9. mounted data factory refuses another dataFactoryResourceId
 10. refresh a mounted data factory's platform metadata

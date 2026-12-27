@@ -53,5 +53,5 @@ Choose this operation when: a new eventhouse needs to be provisioned, optionally
 
 This operation creates a new eventhouse; it does not override the definition of one that already exists.
 
-Choose Fabric 284 when: an existing eventhouse's full definition payload needs to be replaced.
+Choose Fabric 284 when: an existing eventhouse's definition needs to be sent, for example with a `.platform` file. It changes no database.
 Choose this operation when: no eventhouse with the intended identity exists yet, and a new one needs to be provisioned.

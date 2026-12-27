@@ -14,4 +14,4 @@ document: use-cases
 ## 1. Publishing a revised plan
 
 After editing a plan's content, an engineer pushes the new definition to the existing workspace
-item, overriding what was there before.
+item.

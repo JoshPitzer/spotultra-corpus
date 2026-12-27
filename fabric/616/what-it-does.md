@@ -32,4 +32,4 @@ The new database is created within the single workspace named in the path. The c
 
 ## Limitations
 
-To create a SQL database, the workspace must be on a supported Fabric capacity. Point-in-time restore from a previously deleted database is currently in Preview. Possible errors include an invalid item type, a display name already in use, a corrupted payload, or the workspace's item limit being exceeded. A 429 response includes a `Retry-After` header.
+To create a SQL database, the workspace must be on a supported Fabric capacity. Point-in-time restore from a previously deleted database is currently in Preview. Possible errors include an invalid item type, a display name already in use, a corrupted payload, or the workspace's item limit being exceeded. A 429 response includes a `Retry-After` header. A capacity also limits the number of SQL databases: at the limit a create is refused with `SqlDatabasePerCapacityLimitReached`.

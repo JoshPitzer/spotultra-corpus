@@ -33,3 +33,7 @@ Request body (`UpdateApacheAirflowJobDefinitionRequest`): `definition` (required
 Responses: 200 OK means the request completed successfully with no body shown; 202 Accepted means the update is in progress, returned with `Location`, `x-ms-operation-id`, and `Retry-After` headers.
 429 Too Many Requests is returned when the service rate limit is exceeded, with a `Retry-After` header.
 Other status codes include the common error codes `OperationNotSupportedForItem` and `CorruptedPayload`.
+
+## Service behaviour
+
+On 2026-12-23 and 2026-12-24 (UTC), in a development tenant, updates of jobs on the starter pool that sent only an all-zero pool ID, or only the starter pool's name, were accepted, and the compute settings then showed an always-on pool. For the job updated by pool ID, sending the original compute settings back was refused with 400 `ErrorUpdatingAirflowIntegrationRuntime`, which says that going from a custom pool to the starter pool is not supported. An update with the compute pool given as `StarterPool` kept the starter pool. Another Airflow environment was refused with the same error code.

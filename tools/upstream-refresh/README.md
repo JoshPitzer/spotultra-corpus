@@ -16,9 +16,9 @@ node tools/upstream-refresh/refresh.mjs baseline --cache <dir> --out <baseline.j
 
 Each command accepts only its own options and names a missing required option.
 
-- **fetch** downloads every source (or each `--source`) into the cache and records it in the cache manifest. Git sources are fetched at their configured ref, or at `--ref <id>=<ref>` (a branch, tag or commit; refs that could be read as an option or are not valid ref names are refused, and the ref is passed after `--`). The only command that uses the network.
+- **fetch** downloads every source (or each `--source`) into the cache and records it in the cache manifest. The pages behind the item definitions (`item-definition-pages`) are read with them, or alone when `--source` names them. Git sources are fetched at their configured ref, or at `--ref <id>=<ref>` (a branch, tag or commit; refs that could be read as an option or are not valid ref names are refused, and the ref is passed after `--`). The only command that uses the network.
 - **compare** verifies the cache, reads the corpus and every source, and writes the comparison (`--out`, JSON) and its report (`--markdown`, or standard output). `--previous` must be a baseline document; baselines written by earlier versions load. `--as-of` must be a calendar date; by default it is the latest commit or retrieval date among the inputs. If a source has lost more than `comparison.maximumDropShare` of its operations since `--previous`, compare stops, because that pattern almost always means a broken input; `--accept-drop <id>` lets it continue for that source and the result records the accepted drop.
-- **baseline** verifies the cache and records every source's operations, for the next pass's `--previous`.
+- **baseline** verifies the cache and records every source's operations and the digests of the pages, for the next pass's `--previous`.
 
 ## The cache
 
@@ -33,6 +33,8 @@ The cache directory must lie outside the repository.
 
 - **Git sources** are blobless clones (sparse where `config.json` says so). Every git call runs without prompting for credentials and stops after `fetch.gitTimeoutMs`. An existing clone is reused only if its origin is the configured repository; its sparse set is brought in line with the configuration and the fetched commit is checked out with `--force`. The manifest records the repository, ref, commit and commit date.
 - **Learn** is downloaded into `.<id>.partial/` and replaces the source directory only when every page has arrived and is a recognised page, so a failed fetch leaves the previous pages and manifest entry untouched. Table-of-contents hrefs with a scheme, a host, an absolute path, a backslash, a query, a fragment or an empty, `.` or `..` segment are refused, and every page URL must stay under `pageBase`. Requests are retried on network errors and the statuses selected in [http-retry.config.json](http-retry.config.json) up to `fetch.retries` attempts with exponential backoff from `fetch.backoffMs`, each limited to `fetch.requestTimeoutMs`. The manifest records the retrieval date and every page's SHA-256.
+
+- **Pages behind the item definitions** are not kept. The manifest's `pages` holds the retrieval date and, for each page, the SHA-256 of its text, the status that says it is missing, the reason it could not be read, or that it is read by hand.
 
 Before `compare` and `baseline` read a source they verify it, and refuse with a reason and "fetch again" when:
 
@@ -86,6 +88,7 @@ The main configuration includes these sections.
 - `formats.learn-markdown`: recognised page kinds and the section headings read from operation pages;
 - `fetch`: retries, backoff, request timeout, git timeout;
 - `comparison`: `rulesVersion`, the status from which responses count as errors, and `maximumDropShare`;
+- `pages`: the pages behind the item definitions: the `id` that `--source` takes, the names of the fields of `items/index.json`, the pause between requests, and `readings`. The first reading whose `match` fits a page's address says how it is read: `accept`, the media type asked for; `drop`, a part of the text that is left out of the comparison and must be there; `address`, where the text is, made from `match`; or `byHand`;
 - `sources[]`: one entry per upstream, as described in docs/upstream-refresh.md; `compare` lists the aspects compared (`method`, `parameters`, `body`, `responses`, `subtypes`, `longRunning`, `preview`, `notice`); `exclusions` lists the reviewed upstream operations that are not reported as `new` (see "Exclusions" above; the bases and the review reasons are in `policy.json` → `exclusion`);
 - `lifecycle`: deprecation, notice, preview, date and link patterns, and how much of a statement to keep.
 
@@ -95,7 +98,7 @@ The main configuration includes these sections.
 node --test tools/upstream-refresh/test/
 ```
 
-They run offline. Fetch tests clone from a bare repository created in a temporary directory and download from an HTTP server on 127.0.0.1 started by the test; git tests use an empty git configuration. The locale test runs the comparison in child processes under two locales.
+They run offline. Fetch tests clone from a bare repository created in a temporary directory and download from an HTTP server on 127.0.0.1 started by the test (`test/local-server.mjs`); git tests use an empty git configuration. The locale test runs the comparison in child processes under two locales.
 
 ## Layout
 
@@ -105,10 +108,10 @@ lib/cli.mjs                argument parsing and dispatch
 lib/commands/              fetch, compare, baseline, and argument validation
 lib/config.mjs, config/    loading, validation, pattern compilation, configuration digest
 lib/cache/                 cache layout, manifest, table of contents, git state, verification
-lib/fetch/                 git and Learn fetching, HTTP retry, manifest writing
+lib/fetch/                 git, Learn and page fetching, HTTP retry, manifest writing
 lib/upstream/              swagger, Learn and docs readers, signatures, subtypes, lifecycle, loaders
-lib/corpus/read.mjs        corpus operations from the cited specs and contracts
-lib/compare/               keys, matching, differences, classes, exclusions, replacements, drop guard
+lib/corpus/                corpus operations from the cited specs and contracts, and the pages of the item index
+lib/compare/               keys, matching, differences, classes, exclusions, replacements, drop guard, pages
 lib/output/                result, Markdown report, baseline, input summaries
 lib/vocabulary.mjs         class names and match labels shared by compare/ and output/
 lib/files.mjs, glob.mjs, json.mjs, digest.mjs, order.mjs, paths.mjs, locations.mjs, git.mjs

@@ -7,7 +7,7 @@ const markup = CONFIG.prose.evidence_markup.map(({ pattern, replacement }) => ({
 const numericMeaning = new RegExp(CONFIG.prose.numeric_meaning, "g");
 const sentenceBoundary = new RegExp(CONFIG.prose.sentence_boundary);
 
-const { evidence, named, signal_pattern, time_zone, binary_root } = CONFIG.forms;
+const { evidence, named, signal_pattern, time_zone, binary_root, contract_formats } = CONFIG.forms;
 const { max_length: evidenceLimit, suffix } = evidence;
 const formSignal = new RegExp(signal_pattern, "i");
 const namedForms = named.map((form) => ({
@@ -49,7 +49,8 @@ export function completePersons(spec, inputs, members) {
       if (record.member === `body:${CONFIG.addresses.root_member}` && (input.descriptor.format === SWAGGER.binaryFormat || input.descriptor.type === "binary")) {
         record.form = { ...binary_root };
       } else {
-        const form = formOf(spec, input);
+        const declared = contract_formats[input.descriptor.format];
+        const form = formOf(spec, input) ?? (declared && { ...declared });
         if (form) record.form = form;
       }
     }

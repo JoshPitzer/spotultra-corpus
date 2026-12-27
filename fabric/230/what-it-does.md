@@ -34,4 +34,4 @@ The effect is scoped to the single workspace named in the request — this creat
 
 ## Limitations
 
-Digital Twin Builder Flow item is currently in Preview. The workspace must be on a supported Fabric capacity to create this item type. `creationPayload` and `definition` are mutually exclusive — only one can be supplied per request. A `429` response includes a `Retry-After` header. Common errors: `InvalidItemType`, `ItemDisplayNameAlreadyInUse`, `CorruptedPayload`, `WorkspaceItemsLimitExceeded`.
+Digital Twin Builder Flow item is currently in Preview. The workspace must be on a supported Fabric capacity to create this item type. A request holds exactly one of `creationPayload` and `definition`: both are not allowed, and a create with neither is refused. A `429` response includes a `Retry-After` header. Common errors: `InvalidItemType`, `ItemDisplayNameAlreadyInUse`, `CorruptedPayload`, `WorkspaceItemsLimitExceeded`.

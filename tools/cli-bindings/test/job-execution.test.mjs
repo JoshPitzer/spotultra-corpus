@@ -21,6 +21,7 @@ test("the CLI uses typed notebook strings and plain pipeline arguments with the 
   assert.deepEqual(read(file(370)).job, {
     role: "run",
     job_types: { Notebook: { job_type: "RunNotebook", parameter_type: "string" }, DataPipeline: { job_type: "Pipeline", parameter_type: null } },
+    inputs: { job_type: "path:jobType", execution: "body:executionData", parameters: "body:parameters" },
     execution: { parameters: "parameters", type: "type", value: "value" },
   });
   assert.deepEqual(read(file(367)).job, { role: "list", start: "startTimeUtc", unqualified_start_suffix: "Z" });

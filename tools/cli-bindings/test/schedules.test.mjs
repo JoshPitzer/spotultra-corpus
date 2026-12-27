@@ -35,7 +35,8 @@ test("invalid defaults, another write role, unmatched reads or inconsistent fiel
     [contract(108), p => { p.response.variants[0].members.find(m => m.name === "days").items.type = "integer"; }],
     [definition(267), p => { p.values.pop(); }],
     [definition(277), p => { p.values = ["MailOnFailure"]; }],
-    [source(103), p => { p.members.find(m => m.member === "body:value.times").form.named = "other"; }],
+    [contract(103), p => { delete p.body.members.find(m => m.name === "value.times").items.pattern; }],
+    [source(103), p => { p.members.find(m => m.member === "body:value.localTimeZoneId").form.named = "other"; }],
   ]) {
     const original = readFileSync(join(root, path));
     const changed = JSON.parse(original);

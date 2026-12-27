@@ -6,7 +6,7 @@ capability: playbooks/playbook/get-playbook-definition
 method: POST
 path: /v1/workspaces/{workspaceId}/playbooks/{playbookId}/getDefinition
 host: api.fabric.microsoft.com
-is_write: true
+is_write: false
 document: what-it-does
 ---
 
@@ -18,7 +18,7 @@ POST `/v1/workspaces/{workspaceId}/playbooks/{playbookId}/getDefinition` — Fab
 
 ## What it does
 
-Returns the public definition of a Playbook: its complete current section hierarchy, in the `PlaybookV1.json` definition part, for export, review or reuse.
+Returns the public definition of a Playbook: its complete current section hierarchy, in the `definition.json` definition part, for export, review or reuse.
 
 ## What it returns or changes
 

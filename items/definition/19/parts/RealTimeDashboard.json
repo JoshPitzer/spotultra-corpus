@@ -1,0 +1,366 @@
+{
+  "document": "item-definition-part",
+  "id": 19,
+  "on_update": "Replaces everything.",
+  "members": [
+    {
+      "name": "schema_version",
+      "type": "string",
+      "required": true,
+      "values": [
+        "52"
+      ],
+      "on_update": "Keep the stored one."
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "pages",
+      "type": "array",
+      "items": "object",
+      "required": true,
+      "note": "At least one.",
+      "members": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "note": "A UUID, unique in its array. So is every other id."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "dataSources",
+      "type": "array",
+      "items": "object",
+      "required": true,
+      "members": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "required": true,
+          "note": "kusto-trident for a KQL database in Fabric."
+        },
+        {
+          "name": "scopeId",
+          "type": "string",
+          "required": true,
+          "note": "kusto-trident for that kind."
+        },
+        {
+          "name": "clusterUri",
+          "type": "string",
+          "required": true,
+          "note": "The query service URI."
+        },
+        {
+          "name": "database",
+          "type": "string",
+          "required": true,
+          "note": "The KQL database ID."
+        },
+        {
+          "name": "workspace",
+          "type": "string",
+          "note": "Required for kusto-trident: the database's workspace ID."
+        }
+      ]
+    },
+    {
+      "name": "queries",
+      "type": "array",
+      "items": "object",
+      "required": true,
+      "members": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "note": "Used exactly once across tiles, baseQueries and parameters: repeat the query under a new id to use it again."
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "note": "KQL, using variables by their bare names."
+        },
+        {
+          "name": "dataSource",
+          "type": "object",
+          "required": true,
+          "members": [
+            {
+              "name": "kind",
+              "type": "string",
+              "required": true,
+              "note": "inline for an entry in dataSources."
+            },
+            {
+              "name": "dataSourceId",
+              "type": "string",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "usedVariables",
+          "type": "array",
+          "items": "string",
+          "required": true,
+          "note": "The variables named in text."
+        }
+      ]
+    },
+    {
+      "name": "baseQueries",
+      "type": "array",
+      "items": "object",
+      "required": true,
+      "note": "Can be []."
+    },
+    {
+      "name": "tiles",
+      "type": "array",
+      "items": "object",
+      "required": true,
+      "members": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "pageId",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "layout",
+          "type": "object",
+          "required": true,
+          "note": "In units of a 24-column grid. A multistat with {} as visualOptions needs 12 by 6 or more.",
+          "members": [
+            {
+              "name": "x",
+              "type": "integer",
+              "required": true
+            },
+            {
+              "name": "y",
+              "type": "integer",
+              "required": true
+            },
+            {
+              "name": "width",
+              "type": "integer",
+              "required": true,
+              "note": "2 or more."
+            },
+            {
+              "name": "height",
+              "type": "integer",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "visualType",
+          "type": "string",
+          "required": true,
+          "note": "Such as line, timechart, area, stackedarea, column, stackedcolumn, bar, stackedbar, pie, card (one number), multistat, table or map."
+        },
+        {
+          "name": "visualOptions",
+          "type": "object",
+          "required": true,
+          "note": "Settings of the visualType, or {}."
+        },
+        {
+          "name": "queryRef",
+          "type": "object",
+          "required": true,
+          "members": [
+            {
+              "name": "kind",
+              "type": "string",
+              "required": true,
+              "note": "query for an entry in queries."
+            },
+            {
+              "name": "queryId",
+              "type": "string",
+              "required": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "parameters",
+      "type": "array",
+      "items": "object",
+      "required": true,
+      "members": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "required": true,
+          "note": "duration (a time range), string, int, long, real, decimal, bool or datetime. duration takes beginVariableName and endVariableName; the others take variableName and selectionType."
+        },
+        {
+          "name": "displayName",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "beginVariableName",
+          "type": "string"
+        },
+        {
+          "name": "endVariableName",
+          "type": "string"
+        },
+        {
+          "name": "variableName",
+          "type": "string"
+        },
+        {
+          "name": "selectionType",
+          "type": "string",
+          "values": [
+            "freetext",
+            "scalar",
+            "array"
+          ],
+          "note": "scalar and array also require includeAllOption and dataSource."
+        },
+        {
+          "name": "includeAllOption",
+          "type": "boolean"
+        },
+        {
+          "name": "dataSource",
+          "type": "object",
+          "note": "The choices offered.",
+          "members": [
+            {
+              "name": "kind",
+              "type": "string",
+              "required": true,
+              "note": "static takes values; query takes queryRef and columns."
+            },
+            {
+              "name": "values",
+              "type": "array",
+              "items": "object",
+              "members": [
+                {
+                  "name": "value",
+                  "type": "string",
+                  "required": true,
+                  "note": "Text for string, datetime, decimal (such as \"2.5\") and long. A number for int and real, a boolean for bool."
+                }
+              ]
+            },
+            {
+              "name": "queryRef",
+              "type": "object",
+              "note": "As in tiles."
+            },
+            {
+              "name": "columns",
+              "type": "object",
+              "members": [
+                {
+                  "name": "value",
+                  "type": "string",
+                  "required": true,
+                  "note": "The result column that holds the values."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "defaultValue",
+          "type": "object",
+          "required": true,
+          "members": [
+            {
+              "name": "kind",
+              "type": "string",
+              "required": true,
+              "note": "For duration, dynamic: the last count units. Otherwise value or all."
+            },
+            {
+              "name": "count",
+              "type": "integer"
+            },
+            {
+              "name": "unit",
+              "type": "string",
+              "values": [
+                "minutes",
+                "hours",
+                "days",
+                "weeks",
+                "months"
+              ]
+            },
+            {
+              "name": "value",
+              "type": "string",
+              "note": "Typed as value in dataSource."
+            }
+          ]
+        },
+        {
+          "name": "showOnPages",
+          "type": "object",
+          "required": true,
+          "members": [
+            {
+              "name": "kind",
+              "type": "string",
+              "required": true,
+              "note": "all for every page."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -18,7 +18,7 @@ POST `/v1/workspaces/{workspaceId}/orgAppAudiences` — Fabric plane, `api.fabri
 
 ## What it does
 
-This operation creates a new OrgAppAudience in a Fabric workspace. The Spotultra contract requires a display name and `definition.parts`. Supply a `definition.json` part with the existing parent Org App's `parentAppId` and the audience's `elementReferences`. Microsoft's create reference lists the definition as optional, but the service requires the parent app identifier from the definition.
+This operation creates a new OrgAppAudience in a Fabric workspace. The Spotultra contract requires a display name and `definition.parts`. Supply a `definition.json` part with the existing parent Org App's `parentAppId`, the audience's `elementReferences`, and `settings`, which may be `{}`. Fabric accepts an audience without `settings`, but the whole app then no longer opens. Microsoft's create reference lists the definition as optional, but the service requires the parent app identifier from the definition.
 
 ## What it returns or changes
 

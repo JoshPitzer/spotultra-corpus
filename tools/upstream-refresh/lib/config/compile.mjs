@@ -18,6 +18,15 @@ export function compileRelease(release) {
   };
 }
 
+export function compilePages(pages) {
+  const readings = pages.readings.map((reading, index) => ({
+    ...reading,
+    match: expression(reading.match, "", `pages.readings[${index}].match`),
+    ...(reading.drop === undefined ? {} : { drop: expression(reading.drop, "", `pages.readings[${index}].drop`) }),
+  }));
+  return { ...pages, readings };
+}
+
 export function compileLifecycle(lifecycle, release) {
   const expand = (pattern) => pattern.split("{release}").join(release.names);
   const list = (name, flags) => lifecycle[name].map((pattern, index) => expression(expand(pattern), flags, `lifecycle.${name}[${index}]`));

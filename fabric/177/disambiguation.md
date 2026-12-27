@@ -51,7 +51,7 @@ Choose this operation when: you want the Cosmos DB database removed.
 
 ### Fabric 181 — Items_UpdateCosmosDBDatabaseDefinition
 
-This sibling overrides the full public definition payload of an existing Cosmos DB database, leaving the item itself in place, rather than removing it.
+This sibling updates the definition of an existing Cosmos DB database, leaving the item itself in place, rather than removing it.
 
-Choose Fabric 181 when: you want to replace a Cosmos DB database's structural definition but keep the item.
+Choose Fabric 181 when: you want to change a Cosmos DB database's structural definition but keep the item.
 Choose this operation when: you want the Cosmos DB database removed entirely.

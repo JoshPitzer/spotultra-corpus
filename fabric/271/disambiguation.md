@@ -51,7 +51,7 @@ Choose this operation when: the goal is to see which EventSchemaSets exist in th
 
 ### Fabric 277 — Items_UpdateEventSchemaSetDefinition
 
-This sibling overwrites the definition payload of one specific, already-known EventSchemaSet rather than listing items.
+This sibling updates the definition of one specific, already-known EventSchemaSet rather than listing items.
 
-Choose Fabric 277 when: the underlying definition content of a specific EventSchemaSet needs to be replaced.
+Choose Fabric 277 when: the underlying definition content of a specific EventSchemaSet needs to be updated.
 Choose this operation when: the goal is to see which EventSchemaSets exist, not to change one's definition.

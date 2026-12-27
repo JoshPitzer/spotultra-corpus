@@ -16,7 +16,7 @@ function baselineRecord(record) {
   };
 }
 
-export function buildBaseline(states, upstreamBySource, digests) {
+export function buildBaseline(states, upstreamBySource, digests, pages) {
   const sources = {};
   const configuration = {};
   for (const id of [...upstreamBySource.keys()].sort(byCodeUnit)) {
@@ -25,5 +25,5 @@ export function buildBaseline(states, upstreamBySource, digests) {
     sources[id] = { state: states[id], operations };
     configuration[id] = digests[id];
   }
-  return { document: BASELINE_DOCUMENT, configuration, sources };
+  return { document: BASELINE_DOCUMENT, configuration, sources, ...(pages ? { pages } : {}) };
 }

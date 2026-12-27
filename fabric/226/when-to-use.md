@@ -19,4 +19,4 @@ document: when-to-use
 - You want to deploy a Dataflow definition built or edited outside the service (for example, in a CI/CD pipeline) into a target workspace.
 - You need the Dataflow's item metadata, such as its display name, updated to match what's in a `.platform` file included with the definition.
 - You're propagating an approved change to a Dataflow's mashup document or query metadata into the live item.
-- You want to overwrite a Dataflow's current definition entirely with a new one, without changing its sensitivity label.
+- You want to replace a Dataflow's current definition by sending all of its parts, without changing its sensitivity label.

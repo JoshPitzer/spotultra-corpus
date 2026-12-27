@@ -30,4 +30,4 @@ The change is scoped to the single named item within its workspace. The caller m
 
 ## Limitations
 
-The item's description is capped at 256 characters, and its display name must conform to the naming rules for its item type. The service also enforces a rate limit, returning a `Retry-After` header on `429` responses.
+The item's description is capped at 256 characters, and its display name must conform to the naming rules for its item type. Some types take no space: the rename of an ontology (`fabric/531`) refuses one, while a digital twin builder (`fabric/240`) takes it. The service also enforces a rate limit, returning a `Retry-After` header on `429` responses.

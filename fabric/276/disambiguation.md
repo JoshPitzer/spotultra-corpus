@@ -51,7 +51,7 @@ Choose this operation when: the underlying definition content of a specific Even
 
 ### Fabric 277 — Items_UpdateEventSchemaSetDefinition
 
-This sibling replaces (writes) the definition payload of an EventSchemaSet rather than retrieving (reading) it.
+This sibling changes (writes) the definition payload of an EventSchemaSet rather than retrieving (reading) it.
 
-Choose Fabric 277 when: the underlying definition content of a specific EventSchemaSet needs to be replaced.
+Choose Fabric 277 when: the underlying definition content of a specific EventSchemaSet needs to be updated.
 Choose this operation when: the underlying definition content of a specific EventSchemaSet needs to be read, not replaced.

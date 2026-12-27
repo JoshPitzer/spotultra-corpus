@@ -33,3 +33,9 @@ Response `200 OK` — request completed successfully, no response body.
 `202 Accepted` — update definition is in progress, with `Location`, `x-ms-operation-id`, and `Retry-After` headers for tracking the long-running operation.
 `429 Too Many Requests` returns a `Retry-After` header.
 Common error codes: `OperationNotSupportedForItem` — operation not supported for requested item; `CorruptedPayload` — the provided payload is corrupted.
+
+## Service behaviour
+
+On 2026-12-23 and 2026-12-24 (UTC), in a development tenant, updates of a running mirror that changed or left out the default schema, changed the source type or added a database were refused with 400 `InvalidPropertyChangeInMirroringDefinition`; the message names source type, connection, database and default schema. After a stop, adding a default schema was accepted. Other settings left out of an accepted update were gone.
+
+On 2026-12-25 (UTC), in a development tenant, this operation was sent with `definition.format` `JSON`. It was refused with 400 `InvalidDefinitionFormat`. With `definition.format` left out, updates succeeded.

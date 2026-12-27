@@ -22,3 +22,7 @@ document: evidence
 - Commit: `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10
 - Location: `policySet/swagger.json` paths["/workspaces/{workspaceId}/policySets/{policySetId}/getDefinition"].post
 - https://github.com/microsoft/fabric-rest-api-specs/blob/3f8600f9cbe3105b91015db31a6cd96915eeebd4/policySet/swagger.json
+
+## Service behaviour
+
+On 2026-12-23 (UTC), in a development tenant, reads of the definition of a policy set created from a scope were refused with 400 `OperationNotSupportedForItem`. Only this tenant was tried.

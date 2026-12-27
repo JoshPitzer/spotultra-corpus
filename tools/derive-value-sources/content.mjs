@@ -61,13 +61,27 @@ export function contentProblem(corpus, getPlaces, op, members, entry) {
   return undefined;
 }
 
+function definitionOf(corpus, op, collection, target) {
+  if (target.top !== CONTENT.definition_input) return undefined;
+  const id = corpus.items.find((item) => collectionKey(op.contract.host, segmentsOf(item.collection)) === collection)?.id;
+  if (id === undefined) return undefined;
+  const replaces = collectionKey(op.contract.host, segmentsOf(op.contract.path)) !== collection;
+  return { definition_ref: id, ...(replaces ? { replaces } : {}) };
+}
+
+export function unlinkedDefinitions(corpus, documents) {
+  const linked = new Set([...documents.values()].flatMap((document) => (document.content ?? []).map((entry) => entry.definition_ref)));
+  return corpus.items.filter((item) => !linked.has(item.id));
+}
+
 export function contentPairings(corpus, getPlaces, op, members) {
   const collection = contentCollection(corpus, getPlaces, op);
   const out = [];
   for (const target of contentInputs(op, members)) {
     const producers = [...corpus.live.values()].filter((producer) => producer.key !== op.key && isContentRead(producer.contract)
       && contentCollection(corpus, getPlaces, producer) === collection && contentReturned(producer, target.top, target.under));
-    if (producers.length) out.push({ input: target.input, handed_over_by: producers.map((producer) => {
+    const definition = definitionOf(corpus, op, collection, target);
+    if (producers.length) out.push({ input: target.input, ...definition, handed_over_by: producers.map((producer) => {
       const carries = contentCarries(producer, target);
       return { operation: producer.key, returns: `${RESPONSE}${target.top}`, ...(carries.length ? { carries } : {}) };
     }) });

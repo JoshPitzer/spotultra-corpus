@@ -1,0 +1,127 @@
+{
+  "document": "item-definition-part",
+  "id": 45,
+  "members": [
+    {
+      "name": "$schema",
+      "type": "string",
+      "required": true,
+      "values": [
+        "https://developer.microsoft.com/json-schemas/fabric/item/policySet/definition/1.0.0/schema.json"
+      ]
+    },
+    {
+      "name": "properties",
+      "type": "object",
+      "required": true,
+      "members": [
+        {
+          "name": "scope",
+          "type": "object",
+          "required": true,
+          "members": [
+            {
+              "name": "type",
+              "type": "string",
+              "required": true,
+              "values": [
+                "Tenant",
+                "Capacity"
+              ],
+              "note": "Tenant for ExternalDataSharing rules, Capacity for ItemCreation rules."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "policyRules",
+      "type": "array",
+      "items": "object",
+      "required": true,
+      "note": "Once the set is active, a policy with any rule blocks every action that none of its rules allows.",
+      "members": [
+        {
+          "name": "displayName",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "description",
+          "type": "string"
+        },
+        {
+          "name": "policy",
+          "type": "string",
+          "required": true,
+          "values": [
+            "ExternalDataSharing",
+            "ItemCreation"
+          ]
+        },
+        {
+          "name": "conditions",
+          "type": "array",
+          "items": "object",
+          "required": true,
+          "note": "At least one, each with a different targetProperty. All must match.",
+          "members": [
+            {
+              "name": "type",
+              "type": "string",
+              "required": true,
+              "values": [
+                "Dynamic"
+              ]
+            },
+            {
+              "name": "targetProperty",
+              "type": "string",
+              "required": true,
+              "note": "Either policy: principal.groups.id, workspace.id. ItemCreation: item.type. ExternalDataSharing: item.sensitivityLabel.id, externalDataShareRecipient.emailDomain."
+            },
+            {
+              "name": "predicate",
+              "type": "object",
+              "required": true,
+              "members": [
+                {
+                  "name": "operator",
+                  "type": "string",
+                  "required": true,
+                  "values": [
+                    "AnyOf",
+                    "NoneOf"
+                  ]
+                },
+                {
+                  "name": "values",
+                  "type": "array",
+                  "items": "string",
+                  "required": true,
+                  "note": "1 to 50. Item types by API name (DataPipeline), email domains as @domain.tld, all others by ID."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "effects",
+          "type": "array",
+          "items": "object",
+          "required": true,
+          "members": [
+            {
+              "name": "type",
+              "type": "string",
+              "required": true,
+              "values": [
+                "Allow"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

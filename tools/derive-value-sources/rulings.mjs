@@ -2,6 +2,10 @@ import { publishedLabel, recordKind } from "./published-labels.mjs";
 import { fail, readJson } from "./files.mjs";
 import { CONFIG, ORDERED, RULING_GROUPS, RULING_REPORT_ORDER } from "./settings.mjs";
 
+function distinctScalars(values) {
+  return Array.isArray(values) && values.length > 0 && values.every((value) => ["string", "number", "boolean"].includes(typeof value)) && new Set(values.map((value) => JSON.stringify(value))).size === values.length;
+}
+
 export function loadRulings(file, kinds) {
   const rulings = readJson(file);
   if (rulings.document !== "operation-contract-value-source-rulings") fail("rulings_document", file);
@@ -60,6 +64,10 @@ export function loadRulings(file, kinds) {
         && (d.when === undefined || (typeof d.when?.member === "string" && typeof d.when?.resolved_by === "string"));
       if (!fits) fail("person_default_ruling_invalid", row.id);
     }
+  }
+  for (const row of rulings.members ?? []) {
+    if (row.alone === undefined) continue;
+    if (row.kind !== recordKind("record_fixed_values") || !distinctScalars(row.alone)) fail("alone_ruling_invalid", row.id);
   }
   for (const row of rulings.resources ?? []) {
     if (row.lookup === undefined) continue;
@@ -125,8 +133,7 @@ export function loadRulings(file, kinds) {
   }
   for (const row of rulings.service_refusals ?? []) {
     const texts = [row.operation, row.member, row.error_code, row.correction, row.evidence];
-    const values = Array.isArray(row.values) && row.values.length > 0 && row.values.every((value) => ["string", "number", "boolean"].includes(typeof value)) && new Set(row.values.map((value) => JSON.stringify(value))).size === row.values.length;
-    if (texts.some((text) => typeof text !== "string" || text.length === 0) || !values || !Number.isSafeInteger(row.http_status)) fail("service_refusal_ruling_invalid", row.id);
+    if (texts.some((text) => typeof text !== "string" || text.length === 0) || !distinctScalars(row.values) || !Number.isSafeInteger(row.http_status)) fail("service_refusal_ruling_invalid", row.id);
   }
   const sentence = new RegExp(CONFIG.prose.sentence_boundary);
   const statementForms = {

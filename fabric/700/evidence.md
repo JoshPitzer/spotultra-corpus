@@ -34,8 +34,12 @@ and Service principal/Managed identities `Yes`.
 
 ## Source truth versus application policy
 
-The method, path, operation ID, parameters, request body, and response shape above are
+The method, path, operation ID, parameters and request body above are
 Microsoft's own published interface, captured verbatim from the pinned specification. The
 plane/id allocation, the derived `x-spotultra-operation` slug, the execution-identity
 classification, and any decision listed above are application-owned, grounded in the pinned
 source and recorded here rather than left implicit.
+
+## Service behaviour
+
+Microsoft's specification describes the answer with the member names the datasource reads use. On 2026-12-24 (UTC), in a development tenant, ten creates answered 201 with other names: the ID as `Id`, the type as a number (0 for a Fabric item, 1 for a lakehouse in tables-only mode), and `DisplayName`, `ItemReference`, `FabricItemType` and `LakehouseReference`. The reference that does not apply is null, and so is the item type of a tables-only lakehouse. The spec copy and the contract describe this answer, and only for this operation. The members that were null in every answer are left out.

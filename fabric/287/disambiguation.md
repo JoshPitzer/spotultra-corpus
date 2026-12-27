@@ -51,7 +51,7 @@ Choose this operation when: that eventstream needs to be removed from the worksp
 
 ### Fabric 302 — Items_UpdateEventstreamDefinition
 
-Updating a definition overwrites the full configuration payload of an eventstream while leaving the item itself in place, rather than removing it.
+Updating a definition changes the configuration of an eventstream while leaving the item itself in place, rather than removing it.
 
-Choose Fabric 302 when: an existing eventstream's full definition payload needs to be replaced.
+Choose Fabric 302 when: an existing eventstream's definition needs to be updated.
 Choose this operation when: the eventstream itself needs to be removed from the workspace.

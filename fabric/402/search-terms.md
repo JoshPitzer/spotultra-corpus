@@ -14,10 +14,10 @@ document: search-terms
 
 ## Search terms
 
-1. replace the schema of this KQL database
+1. change the schema of this KQL database
 2. deploy new table definitions to a KQL database
 3. push a KQL database definition update
-4. overwrite a KQL database's structure
+4. add tables and functions to a KQL database from a definition
 5. redeploy a database's schema from source control
 6. update a KQL database's definition through a pipeline
 7. apply a saved definition to a KQL database

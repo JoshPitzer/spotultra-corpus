@@ -14,9 +14,9 @@ document: when-to-use
 
 ## Use this when
 
-- You need to replace the schema files inside an existing EventSchemaSet with a new version.
+- You need to add or change event types, schemas or schema versions in an existing EventSchemaSet.
 - You're deploying an updated definition to an EventSchemaSet as part of a release pipeline.
-- You want to overwrite an EventSchemaSet's content after making changes to its files outside the workspace.
-- You need to restore an EventSchemaSet's definition from a previously exported backup.
-- You want the item's metadata refreshed from a `.platform` file included in the new definition, at the same time its content is replaced.
-- You're syncing an EventSchemaSet's content with the version tracked in source control.
+- You want to apply changes to an EventSchemaSet that were made to its files outside the workspace.
+- You need to bring back an event type or schema from a previously exported definition.
+- You want the item's metadata refreshed from a `.platform` file included in the new definition, at the same time its content is updated.
+- You're adding what is new in source control to an EventSchemaSet.

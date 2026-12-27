@@ -32,3 +32,7 @@ Interface: `POST https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/us
 URI parameters: `userDataFunctionId` (path, required, uuid) identifies the UserDataFunction and `workspaceId` (path, required, uuid) the workspace; `updateMetadata` (query, optional, boolean), when true and the definition includes a `.platform` file, refreshes the item's metadata from the metadata in that file.
 Request body: `definition` (required, UserDataFunctionPublicDefinition) — the UserDataFunction public definition object, consisting of a `format` string and a `parts` array of definition parts (each with `path`, `payload`, and `payloadType`, e.g. `InlineBase64`).
 Responses: 200 OK on success; 202 Accepted when the request was taken and the definition update is still running, with `Location`, `x-ms-operation-id` and `Retry-After` headers to track the long-running operation; 429 Too Many Requests when the service rate limit is hit, with a `Retry-After` header; any other status carries an `ErrorResponse`, common codes being `OperationNotSupportedForItem` and `CorruptedPayload`.
+
+## Service behaviour
+
+On 2026-12-24 (UTC), in a development tenant, this operation was sent with `definition.format` `JSON`. It was refused with 400 `InvalidDefinitionFormat`. With `definition.format` left out, the update succeeded.

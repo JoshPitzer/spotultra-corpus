@@ -1,0 +1,34 @@
+{
+  "document": "item-definition",
+  "id": 37,
+  "note": "Choose one definition.format, sqlproj unless you have a built dacpac, and send only its files.",
+  "on_update": "Creates and alters what is sent and keeps tables and views left out, but deletes every shared query left out. Send every object that a sent one refers to. A column left out of a sent table is dropped; if the table has rows, the update is refused.",
+  "parts": [
+    {
+      "path": "sqldb.dacpac",
+      "required": true,
+      "formats": [
+        "dacpac"
+      ],
+      "note": "From a project with the DSP Microsoft.Data.Tools.Schema.Sql.SqlDbFabricDatabaseSchemaProvider."
+    },
+    {
+      "path": "sqldb.sqlproj",
+      "required": true,
+      "formats": [
+        "sqlproj"
+      ],
+      "note": "<Project><Sdk Name=\"Microsoft.Build.Sql\" Version=\"2.4.0\"/><PropertyGroup><DSP>Microsoft.Data.Tools.Schema.Sql.SqlDbFabricDatabaseSchemaProvider</DSP></PropertyGroup></Project>. With a shared query, also <ItemGroup><Build Remove=\".sharedqueries/**\"/></ItemGroup> in Project, or the build fails. Version 1.0.0 does not build."
+    },
+    {
+      "path": "{file_name}.sql",
+      "formats": [
+        "sqlproj"
+      ],
+      "note": "In the root or any folder. A schema other than dbo needs its CREATE SCHEMA in a file."
+    },
+    {
+      "path": ".sharedqueries/{file_name}.sql"
+    }
+  ]
+}

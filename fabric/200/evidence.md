@@ -37,7 +37,7 @@ Other status codes: common error codes `InvalidItemType` (item type is invalid),
 
 Microsoft refuses a `definition.parts` element that lacks `payloadType`: `400`, `InvalidInput` /
 `InvalidParameter` — "Required property 'payloadType' not found in JSON.", naming the path of the
-incomplete part. The spec declares `path`, `payload` and `payloadType` all optional on the part
+incomplete part. Microsoft's spec declares `path`, `payload` and `payloadType` all optional on the part
 object. This operation and its sibling fabric/213 share that part object.
 
 `path`, `payload` and `payloadType` are therefore required on every `body:definition.parts` item,
@@ -47,8 +47,8 @@ https://learn.microsoft.com/en-us/rest/api/fabric/datapipeline/items/update-data
 (retrieved 2026-08-26) supply all three on every part.
 
 The array and the `definition` wrapper are as captured. `definition` itself is **not** required on
-this create. The requirement is declared on a request-only copy of the captured part object, so
-fabric/204's response shape is not affected, and it is not generalized to another item type.
+this create. The requirement is declared on the part object itself, as for every item type
+([contract format](../../docs/formats/operation-contract.md#request-member)).
 
 ## Upstream change
 
@@ -57,3 +57,7 @@ The spec copy was brought to `dataPipeline/swagger.json` paths["/workspaces/{wor
 Contract members and keys that changed (+ added, - removed):
 
 - `response.variants[201].members[+logicalId]`
+
+## Service behaviour
+
+On 2026-12-25 (UTC), in a development tenant, this operation was sent with `definition.format` `JSON`. It was refused with 400 `InvalidDefinitionFormat`, and no item was left. With `definition.format` left out, creates succeeded.

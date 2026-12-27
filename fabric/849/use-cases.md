@@ -18,7 +18,7 @@ A pipeline encodes the SQL project files from the repository as parts and calls 
 
 ## 2. Syncing test with development
 
-An engineer exports the development warehouse with fabric/848 and sends the same parts to the test warehouse with this operation.
+An engineer exports the development warehouse with fabric/848 and sends the same parts to the test warehouse with this operation. Objects that only the test warehouse has stay there.
 
 ## 3. Updating metadata too
 

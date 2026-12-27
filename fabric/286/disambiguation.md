@@ -51,7 +51,7 @@ Choose this operation when: a new eventstream needs to be provisioned, optionall
 
 ### Fabric 302 — Items_UpdateEventstreamDefinition
 
-Updating a definition overwrites the full configuration payload of an eventstream that already exists, rather than provisioning a new item.
+Updating a definition changes the configuration of an eventstream that already exists, rather than provisioning a new item.
 
-Choose Fabric 302 when: an existing eventstream's full definition payload needs to be replaced.
+Choose Fabric 302 when: an existing eventstream's definition needs to be updated.
 Choose this operation when: the eventstream does not exist yet and needs to be created, whether empty or with an initial definition.

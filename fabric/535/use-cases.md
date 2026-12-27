@@ -18,7 +18,7 @@ A workspace contributor wants an automated watcher on a KQL database so that nob
 
 ## 2. Alerting a Teams channel on operational anomalies
 
-An analytics team wants operational alerts to land directly in a Teams channel instead of relying on someone checking dashboards. They create an OperationsAgent whose definition sets the message destination to a specific Teams channel, so the team gets notified as soon as the configured conditions are met.
+An analytics team wants operational alerts to land directly in a Teams channel instead of relying on someone checking dashboards. They create an OperationsAgent whose definition sets the message destination to a specific Teams channel, so the team gets notified as soon as the configured conditions are met. In tests the destination was accepted but was missing when the agent was read back, so they check that an alert arrives.
 
 ## 3. Provisioning a placeholder agent for later configuration
 

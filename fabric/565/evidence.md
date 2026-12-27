@@ -34,3 +34,7 @@ A `200` response means the request finished, with no body. A `202` response mean
 The sample request sets the optional boolean `updateMetadata` query parameter to `true` and sends the required `definition` object with its required `parts` array, a `ReflexEntities.json` part and a `.platform` part, each carrying a string `path`, a base64 string `payload` and a `payloadType` (`InlineBase64`).
 429 response: the service rate limit was exceeded; `Retry-After` header included.
 Other error codes: `OperationNotSupportedForItem` — operation not supported for requested item; `CorruptedPayload` — the provided payload is corrupted.
+
+## Service behaviour
+
+On 2026-12-24 (UTC), in a development tenant, this operation was sent with `definition.format` `json`. It was refused with 400 `InvalidDefinitionFormat`. With `definition.format` left out, the update succeeded.

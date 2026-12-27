@@ -6,7 +6,7 @@ capability: connections/connections/test
 method: POST
 path: /v1/connections/{connectionId}/testConnection
 host: api.fabric.microsoft.com
-is_write: true
+is_write: false
 document: evidence
 ---
 

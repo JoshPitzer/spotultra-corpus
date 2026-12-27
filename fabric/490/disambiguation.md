@@ -51,7 +51,7 @@ Choose this operation when: the mounted data factory item itself does not yet ex
 
 ### Fabric 495 — Items_UpdateMountedDataFactoryDefinition
 
-Sibling 495 overwrites the full definition payload of an existing mounted data factory (POST updateDefinition), rather than creating a new item.
+Sibling 495 sends a definition to an existing mounted data factory (POST updateDefinition), rather than creating a new item.
 
-Choose Fabric 495 when: an already-mounted data factory's definition needs to be replaced.
+Choose Fabric 495 when: an existing mounted data factory's stored definition needs to be sent again. In tests it did not change the mounted factory.
 Choose this operation when: the mounted data factory does not exist yet and needs to be created for the first time.

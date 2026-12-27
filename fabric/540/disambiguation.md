@@ -47,7 +47,7 @@ Choose this operation when: you want to change the agent's actual configuration 
 This sibling updates the OperationsAgent item's own metadata — its display name and/or description — and does not touch the agent's definition (instructions, data sources, actions, playbook, or run state).
 
 Choose Fabric 538 when: you only want to rename the operations agent or change its description.
-Choose this operation when: you want to change what the agent actually does — its instructions, data sources, actions, message destination, or whether it runs — by replacing its definition.
+Choose this operation when: you want to change what the agent actually does — its instructions, data sources, actions, or whether it runs — by replacing its definition.
 
 ### Fabric 539 — Items_GetOperationsAgentDefinition
 

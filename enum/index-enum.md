@@ -53,7 +53,7 @@
 | 49 | Execute Option 01 | string | true | 2 | 1 | 1 | active |
 | 50 | Type 09 | string | true | 1 | 1 | 1 | active |
 | 51 | Type 10 | string | false | 9 | 1 | 1 | active |
-| 52 | Reference Type 01 | string | false | 2 | 20 | 30 | active |
+| 52 | Reference Type 01 | string | false | 2 | 19 | 28 | active |
 | 53 | State 04 | string | false | 6 | 7 | 21 | active |
 | 54 | Library Type 02 | string | false | 2 | 2 | 2 | active |
 | 55 | Driver Cores 01 | integer | false | 5 | 0 | 0 | retired |
@@ -394,7 +394,7 @@
 | 390 | Security Protocol 390 | string | false | 4 | 4 | 4 | active |
 | 391 | Event Scope 391 | string | false | 5 | 2 | 2 | active |
 | 392 | Session Source 392 | string | false | 2 | 1 | 1 | active |
-| 393 | Fabric Item Type 393 | string | false | 10 | 6 | 6 | active |
+| 393 | Fabric Item Type 393 | string | false | 10 | 5 | 5 | active |
 | 394 | Operator 394 | string | false | 2 | 6 | 6 | active |
 | 395 | Operator 395 | string | true | 2 | 3 | 3 | active |
 | 396 | Reference Type 396 | string | false | 1 | 1 | 2 | active |

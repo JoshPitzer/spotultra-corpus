@@ -33,3 +33,7 @@ Interface: `PATCH https://api.powerbi.com/v1.0/myorg/groups/{groupId}/datasets/{
 URI parameters: `groupId` (path, required, string, uuid) — the workspace ID; `datasetId` (path, required, string) — the dataset ID.
 Request body: `value` (required, `RefreshSchedule`) — an object containing the details of a refresh schedule (`days`, `times`, `enabled`, `localTimeZoneId`, `notifyOption`).
 Response: 200 OK, no response body.
+
+## Service behaviour
+
+Not tested through this operation. On 2026-12-25 (UTC), in a development tenant, `power-bi/109` was, which makes the same change without the workspace in the path. There, on a schedule that was off, new days and times without `enabled` were accepted, but a read afterwards showed the old times and the schedule still off. With `enabled` true in the same request the read showed the new time.

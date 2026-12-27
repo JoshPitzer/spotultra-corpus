@@ -53,5 +53,5 @@ Choose this operation when: the eventstream's full definition payload needs to b
 
 Updating a definition writes a new definition payload to the eventstream, the opposite of reading the current one.
 
-Choose Fabric 302 when: an existing eventstream's full definition payload needs to be replaced.
+Choose Fabric 302 when: an existing eventstream's definition needs to be updated.
 Choose this operation when: an existing eventstream's current full definition payload needs to be read.

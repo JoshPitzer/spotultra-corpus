@@ -51,7 +51,7 @@ Choose this operation when: only the basic properties of every KQL database in a
 
 ### Fabric 402 — Items_UpdateKQLDatabaseDefinition
 
-Sibling 402 overwrites the full definition payload of one specific KQL database (POST updateDefinition) instead of listing databases.
+Sibling 402 updates the definition of one specific KQL database (POST updateDefinition) instead of listing databases.
 
-Choose Fabric 402 when: the schema or content of an existing KQL database needs to be replaced.
+Choose Fabric 402 when: the schema or content of an existing KQL database needs to be updated.
 Choose this operation when: the task is to discover or enumerate KQL databases, not modify any of them.

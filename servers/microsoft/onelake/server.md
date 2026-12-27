@@ -5,7 +5,7 @@ Use instead: `microsoft/warehouse` or `microsoft/eventhouse` to query table data
 ## Tools
 
 - Browse: `onelake_list_files` (one folder level), `onelake_blob_list` (everything under a prefix), `onelake_list_items_data`.
-- Read: `onelake_read_file` (text), `onelake_download_file` (up to 4 MB, binary as base64), `onelake_get_download_instructions` (larger files).
+- Read: `onelake_read_file` (text), `onelake_download_file` (up to 4 MB, binary as base64), `onelake_get_download_instructions` (larger files). To read several files, list the folder once, choose every file the job needs, and send all the reads in one turn.
 - Tables: `onelake_list_namespaces`, `onelake_get_namespace`, `onelake_get_table_config`.
 - Change: `onelake_create_directory`, `onelake_delete_file`, `onelake_blob_delete`, `onelake_delete_directory`, `onelake_get_upload_instructions`.
 - `onelake_get_principal_access`: not a permission check; it reported no access for a user who could read and write.

@@ -1,0 +1,269 @@
+{
+  "document": "item-definition-part",
+  "id": 23,
+  "on_update": "Replaces everything: a member or query file left out is removed.",
+  "members": [
+    {
+      "name": "$schema",
+      "type": "string",
+      "required": true,
+      "values": [
+        "https://developer.microsoft.com/json-schemas/fabric/item/map/definition/2.1.0/schema.json"
+      ],
+      "note": "Lists the view and style members left out here. Fabric accepts most wrong names and values without an error."
+    },
+    {
+      "name": "basemap",
+      "type": "object",
+      "members": [
+        {
+          "name": "options",
+          "type": "object",
+          "members": [
+            {
+              "name": "center",
+              "type": "array",
+              "items": "number",
+              "note": "[longitude, latitude]"
+            },
+            {
+              "name": "zoom",
+              "type": "number",
+              "note": "0 to 24."
+            },
+            {
+              "name": "style",
+              "type": "string",
+              "note": "Such as road, satellite, grayscale_light or night."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dataSources",
+      "type": "array",
+      "items": "object",
+      "note": "Each has exactly one of item and connection.",
+      "members": [
+        {
+          "name": "datasourceId",
+          "type": "string",
+          "required": true,
+          "note": "Any unique text."
+        },
+        {
+          "name": "item",
+          "type": "object",
+          "note": "A Lakehouse or KQLDatabase. Or a string: a variable library reference, as in $(/**/<library>/<variable>).",
+          "members": [
+            {
+              "name": "workspaceId",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "itemId",
+              "type": "string",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "connection",
+          "type": "object",
+          "members": [
+            {
+              "name": "connectionId",
+              "type": "string",
+              "required": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "layerSources",
+      "type": "array",
+      "items": "object",
+      "members": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "note": "Any unique text."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "note": "geojson (a Lakehouse file), kusto (a KQL database query) or connection."
+        },
+        {
+          "name": "datasourceId",
+          "type": "string",
+          "note": "The datasourceId of an entry in dataSources."
+        },
+        {
+          "name": "relativePath",
+          "type": "string",
+          "note": "The file's path in the data source, as in Files/<file>."
+        },
+        {
+          "name": "connectionResourceId",
+          "type": "string",
+          "note": "The layer or asset the connection provides."
+        },
+        {
+          "name": "refreshIntervalMs",
+          "type": "integer"
+        },
+        {
+          "name": "options",
+          "type": "object",
+          "members": [
+            {
+              "name": "cluster",
+              "type": "boolean",
+              "note": "Clusters points."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "layerSettings",
+      "type": "array",
+      "items": "object",
+      "members": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "note": "Any text."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "sourceId",
+          "type": "string",
+          "required": true,
+          "note": "The id of an entry in layerSources."
+        },
+        {
+          "name": "latitudeColumnName",
+          "type": "string",
+          "note": "A kusto layer needs this and longitudeColumnName, or geometryColumnName: without them nothing is drawn."
+        },
+        {
+          "name": "longitudeColumnName",
+          "type": "string"
+        },
+        {
+          "name": "geometryColumnName",
+          "type": "string",
+          "note": "A column of GeoJSON geometries."
+        },
+        {
+          "name": "filters",
+          "type": "array",
+          "items": "object",
+          "members": [
+            {
+              "name": "id",
+              "type": "string",
+              "required": true,
+              "note": "A GUID."
+            },
+            {
+              "name": "type",
+              "type": "string",
+              "required": true,
+              "values": [
+                "text",
+                "boolean",
+                "number",
+                "datetime"
+              ],
+              "note": "text and boolean need value, number needs min and max, datetime needs start and end."
+            },
+            {
+              "name": "field",
+              "type": "string",
+              "required": true,
+              "note": "A feature property."
+            },
+            {
+              "name": "locked",
+              "type": "boolean",
+              "required": true,
+              "note": "true stops viewers from changing it."
+            },
+            {
+              "name": "value",
+              "type": "array",
+              "items": "string",
+              "note": "Or a boolean, when type is boolean."
+            },
+            {
+              "name": "min",
+              "type": "number"
+            },
+            {
+              "name": "max",
+              "type": "number"
+            },
+            {
+              "name": "start",
+              "type": "string",
+              "note": "ISO 8601, as is end."
+            },
+            {
+              "name": "end",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "name": "options",
+          "type": "object",
+          "members": [
+            {
+              "name": "type",
+              "type": "string",
+              "note": "vector for features, raster for imagery."
+            },
+            {
+              "name": "visible",
+              "type": "boolean"
+            },
+            {
+              "name": "color",
+              "type": "string",
+              "note": "A CSS color. To color by value, set bubbleOptions.color, markerOptions.fillColor, lineOptions.strokeColor or polygonOptions.fillColor to a style expression, as in [\"match\", [\"get\", \"<property>\"], \"<value>\", \"<color>\", \"<other color>\"]."
+            },
+            {
+              "name": "tooltipKeys",
+              "type": "array",
+              "items": "string",
+              "note": "Property names."
+            },
+            {
+              "name": "pointLayerType",
+              "type": "string",
+              "note": "bubble, heatmap or marker."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

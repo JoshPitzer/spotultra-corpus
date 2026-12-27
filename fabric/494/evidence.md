@@ -51,3 +51,7 @@ evidence; it is never inferred from the HTTP method, and no other POST is reclas
 
 Nothing else about this operation changes. The method, path, host, execution identity, request
 members, response variants, lifecycle and pagination are all exactly as they were.
+
+## Service behaviour
+
+On 2026-12-23 (UTC), in a development tenant, this operation was sent with `format` `MountedDataFactoryV1`. It was refused with 400 `InvalidDefinitionFormat`. With `format` left out, the definition was returned.

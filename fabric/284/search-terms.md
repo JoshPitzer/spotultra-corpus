@@ -15,12 +15,12 @@ document: search-terms
 ## Search terms
 
 1. update an eventhouse's definition
-2. overwrite an eventhouse's configuration
+2. send an eventhouse's definition
 3. push a new definition to an eventhouse
-4. restore an eventhouse from a saved definition
-5. replace the parts that make up an eventhouse
+4. apply a saved definition to an eventhouse
+5. send the parts that make up an eventhouse definition
 6. sync an eventhouse with a source-controlled definition
 7. apply a new configuration to an eventhouse
-8. override eventhouse definition payload
+8. send eventhouse definition payload
 9. update eventhouse metadata from a .platform file
 10. deploy a definition to an existing eventhouse

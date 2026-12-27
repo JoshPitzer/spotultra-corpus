@@ -32,4 +32,4 @@ The change is scoped to one workspace. The caller needs at least the *contributo
 
 ## Limitations
 
-The PostgreSQL database item is in Preview. The workspace must be on a supported Fabric capacity. The display name can be at most 63 characters, including one given in the `.platform` part. All definition parts together must not exceed 128 MB. The service enforces a rate limit and returns 429 with a `Retry-After` header, in seconds, when it is exceeded.
+The PostgreSQL database item is in Preview. The workspace must be on a supported Fabric capacity. The display name can be at most 63 characters, including one given in the `.platform` part. All definition parts together must not exceed 128 MB. The service enforces a rate limit and returns 429 with a `Retry-After` header, in seconds, when it is exceeded. In one development tenant every create was refused with 403 `FeatureNotAvailable`; the feature is not offered in every region.

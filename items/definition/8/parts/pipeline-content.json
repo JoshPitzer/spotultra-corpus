@@ -1,0 +1,188 @@
+{
+  "document": "item-definition-part",
+  "id": 8,
+  "on_update": "Replaces everything: what is left out is removed. An update refused over a connection, copy job or semantic model has still replaced the content.",
+  "members": [
+    {
+      "name": "properties",
+      "type": "object",
+      "required": true,
+      "members": [
+        {
+          "name": "parameters",
+          "type": "object",
+          "note": "Keyed by parameter name.",
+          "members": [
+            {
+              "name": "type",
+              "type": "string",
+              "required": true,
+              "note": "Such as string, int, float, bool, array, object or secureString."
+            },
+            {
+              "name": "defaultValue",
+              "type": "string",
+              "note": "Or any JSON value of the given type."
+            }
+          ]
+        },
+        {
+          "name": "variables",
+          "type": "object",
+          "note": "Keyed by variable name. Holds every variable an activity sets. defaultValue as in parameters.",
+          "members": [
+            {
+              "name": "type",
+              "type": "string",
+              "required": true,
+              "values": [
+                "String",
+                "Integer",
+                "Boolean",
+                "Array",
+                "Object"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "activities",
+          "type": "array",
+          "items": "object",
+          "required": true,
+          "members": [
+            {
+              "name": "name",
+              "type": "string",
+              "required": true,
+              "note": "Unique in the whole pipeline, nested activities included."
+            },
+            {
+              "name": "type",
+              "type": "string",
+              "required": true,
+              "values": [
+                "Copy",
+                "AzureHDInsight",
+                "InvokeCopyJob",
+                "ExecuteSSISPackage",
+                "SqlServerStoredProcedure",
+                "InvokePipeline",
+                "ExecutePipeline",
+                "Delete",
+                "KustoQueryLanguage",
+                "Lookup",
+                "WebActivity",
+                "GetMetadata",
+                "IfCondition",
+                "Switch",
+                "ForEach",
+                "AzureMLExecutePipeline",
+                "DataLakeAnalyticsScope",
+                "Wait",
+                "Fail",
+                "Until",
+                "Filter",
+                "TridentNotebook",
+                "DatabricksNotebook",
+                "SetVariable",
+                "AppendVariable",
+                "AzureFunction",
+                "Custom",
+                "WebHook",
+                "RefreshDataFlow",
+                "Script",
+                "Office365Email",
+                "Email",
+                "MicrosoftTeams",
+                "Teams",
+                "PBISemanticModelRefresh"
+              ]
+            },
+            {
+              "name": "typeProperties",
+              "type": "object",
+              "required": true,
+              "note": "Activities nested in it have this same form. ForEach and Until can hold IfCondition and Switch, but no ForEach or Until; IfCondition and Switch can hold none of the four. An expression is text that starts with @, but items, condition, expression and on (in ForEach, Filter, IfCondition, Until and Switch) take only {\"type\": \"Expression\", \"value\": \"@...\"}. ExecutePipeline takes the ID of a pipeline in the same workspace in pipeline.referenceName; InvokePipeline reaches other workspaces. TridentNotebook: notebookId, workspaceId, parameters as {\"x\": {\"value\": \"1\", \"type\": \"string\"}}. Script: database, scripts as [{\"type\": \"Query\", \"text\": \"...\"}]. WebActivity: method, relativeUrl (follows the connection's URL).",
+              "members": [
+                {
+                  "name": "datasetSettings",
+                  "type": "object",
+                  "note": "For Lookup and GetMetadata; Copy has one in source and one in sink. A lakehouse table: {\"type\": \"LakehouseTable\", \"typeProperties\": {\"table\": \"t\"}, \"linkedService\": {\"name\": \"lh\", \"properties\": {\"type\": \"Lakehouse\", \"typeProperties\": {\"workspaceId\": \"...\", \"artifactId\": \"...\", \"rootFolder\": \"Tables\"}}}}, with LakehouseTableSource and LakehouseTableSink as source.type and sink.type."
+                }
+              ]
+            },
+            {
+              "name": "dependsOn",
+              "type": "array",
+              "items": "object",
+              "members": [
+                {
+                  "name": "activity",
+                  "type": "string",
+                  "required": true
+                },
+                {
+                  "name": "dependencyConditions",
+                  "type": "array",
+                  "items": "string",
+                  "required": true,
+                  "note": "Succeeded, Failed, Skipped, or Completed alone."
+                }
+              ]
+            },
+            {
+              "name": "state",
+              "type": "string",
+              "values": [
+                "Active",
+                "Inactive"
+              ]
+            },
+            {
+              "name": "policy",
+              "type": "object",
+              "members": [
+                {
+                  "name": "timeout",
+                  "type": "string",
+                  "note": "As d.hh:mm:ss."
+                },
+                {
+                  "name": "retry",
+                  "type": "integer"
+                },
+                {
+                  "name": "retryIntervalInSeconds",
+                  "type": "integer",
+                  "note": "30 to 86400."
+                },
+                {
+                  "name": "secureInput",
+                  "type": "boolean"
+                },
+                {
+                  "name": "secureOutput",
+                  "type": "boolean"
+                }
+              ]
+            },
+            {
+              "name": "externalReferences",
+              "type": "object",
+              "note": "Required for InvokeCopyJob, InvokePipeline, PBISemanticModelRefresh, Script, KustoQueryLanguage, SqlServerStoredProcedure and, as a rule, types that call a service outside Fabric. Copy, Lookup, GetMetadata and Delete take it in datasetSettings instead; a lakehouse needs none.",
+              "members": [
+                {
+                  "name": "connection",
+                  "type": "string",
+                  "required": true,
+                  "note": "A connection ID."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

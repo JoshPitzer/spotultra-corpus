@@ -37,3 +37,9 @@ Response `200 OK`: request completed successfully, with no described body.
 Response `202 Accepted`: update definition is in progress, with `Location`, `x-ms-operation-id`, and `Retry-After` headers for tracking the long-running operation.
 429 response returns a `Retry-After` header indicating how long to wait before retrying.
 Common error codes: `OperationNotSupportedForItem` — operation not supported for requested item; `CorruptedPayload` — the provided payload is corrupted.
+
+## Service behaviour
+
+On 2026-12-24 (UTC), in a development tenant, this operation was sent with `definition.format` `TMDL`. It was refused with 400 `InvalidDefinitionFormat`. With `definition.format` left out, the update succeeded.
+
+On 2026-12-25 (UTC), in a development tenant, it was sent with `definition.format` `JSON` and refused with 400 `InvalidDefinitionFormat`.

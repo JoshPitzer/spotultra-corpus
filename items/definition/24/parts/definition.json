@@ -1,0 +1,100 @@
+{
+  "document": "item-definition-part",
+  "id": 24,
+  "members": [
+    {
+      "name": "$schema",
+      "type": "string",
+      "required": true,
+      "values": [
+        "https://developer.microsoft.com/json-schemas/fabric/item/mirroredAzureDatabricksCatalog/definition/mirroredAzureDatabricksCatalogDefinition/1.0.0/schema.json"
+      ]
+    },
+    {
+      "name": "catalogName",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "databricksWorkspaceConnectionId",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "storageConnectionId",
+      "type": "string",
+      "note": "An ADLS Gen2 connection to the catalog's storage. Needed when that storage is behind a firewall."
+    },
+    {
+      "name": "autoSync",
+      "type": "string",
+      "values": [
+        "Enabled",
+        "Disabled"
+      ]
+    },
+    {
+      "name": "mirroringMode",
+      "type": "string",
+      "required": true,
+      "values": [
+        "Full",
+        "Partial"
+      ],
+      "note": "Full mirrors all but the schemas and tables set to Exclude. Partial mirrors only what is listed in schemas."
+    },
+    {
+      "name": "mirrorConfiguration",
+      "type": "object",
+      "members": [
+        {
+          "name": "schemas",
+          "type": "array",
+          "items": "object",
+          "members": [
+            {
+              "name": "name",
+              "type": "string",
+              "required": true,
+              "note": "Without the catalog name."
+            },
+            {
+              "name": "mirroringMode",
+              "type": "string",
+              "required": true,
+              "values": [
+                "Full",
+                "Partial",
+                "Exclude"
+              ],
+              "note": "Works the same way for its tables. Exclude only when the catalog's mode is Full."
+            },
+            {
+              "name": "tables",
+              "type": "array",
+              "items": "object",
+              "members": [
+                {
+                  "name": "name",
+                  "type": "string",
+                  "required": true,
+                  "note": "Without the schema name."
+                },
+                {
+                  "name": "mirroringMode",
+                  "type": "string",
+                  "required": true,
+                  "values": [
+                    "Full",
+                    "Exclude"
+                  ],
+                  "note": "Exclude only when the schema's mode is Full."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

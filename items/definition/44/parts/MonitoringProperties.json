@@ -1,0 +1,110 @@
+{
+  "document": "item-definition-part",
+  "id": 44,
+  "members": [
+    {
+      "name": "dataCollectionSettings",
+      "type": "array",
+      "items": "object",
+      "note": "Exactly one. Collects nothing until the enable data collection operation is called.",
+      "members": [
+        {
+          "name": "sources",
+          "type": "object",
+          "required": true,
+          "members": [
+            {
+              "name": "workspaceDiagnostics",
+              "type": "object",
+              "required": true,
+              "members": [
+                {
+                  "name": "mode",
+                  "type": "string",
+                  "required": true,
+                  "values": [
+                    "All"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "destinations",
+          "type": "object",
+          "required": true,
+          "members": [
+            {
+              "name": "eventhouse",
+              "type": "object",
+              "required": true,
+              "on_update": "Once set, must be sent again unchanged.",
+              "members": [
+                {
+                  "name": "mode",
+                  "type": "string",
+                  "required": true,
+                  "values": [
+                    "Auto",
+                    "Linked"
+                  ],
+                  "note": "Auto creates an Eventhouse. Linked adds a database to the one an Auto Monitoring item owns."
+                },
+                {
+                  "name": "parentMonitoringItem",
+                  "type": "object",
+                  "note": "Only for Linked, and required there.",
+                  "members": [
+                    {
+                      "name": "itemId",
+                      "type": "string",
+                      "required": true,
+                      "note": "Of the Monitoring item, not its Eventhouse."
+                    },
+                    {
+                      "name": "workspaceId",
+                      "type": "string",
+                      "required": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "eventStream",
+              "type": "object",
+              "members": [
+                {
+                  "name": "customEndpoint",
+                  "type": "object",
+                  "required": true,
+                  "members": [
+                    {
+                      "name": "enabled",
+                      "type": "boolean",
+                      "required": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "operationsAgent",
+      "type": "object",
+      "note": "Requires dataCollectionSettings.",
+      "on_update": "Once enabled, must be sent again with enabled true.",
+      "members": [
+        {
+          "name": "enabled",
+          "type": "boolean",
+          "required": true
+        }
+      ]
+    }
+  ]
+}

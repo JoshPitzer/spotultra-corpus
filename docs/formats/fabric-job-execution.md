@@ -4,7 +4,7 @@ The [CLI bindings](cli-operation-bindings.md) select three live Fabric scheduler
 
 | Contract | Role | Fields |
 | --- | --- | --- |
-| [Fabric 370](../../fabric/370/operation-contract/operation-contract.json) | `run` | `job_types` and `execution` map item types to scheduler inputs and encode parameters. |
+| [Fabric 370](../../fabric/370/operation-contract/operation-contract.json) | `run` | `job_types` and `execution` map item types to scheduler inputs and encode parameters. `inputs` names the request inputs that hold the job type, the execution object and the list of parameters. |
 | [Fabric 367](../../fabric/367/operation-contract/operation-contract.json) | `list` | `start` names the timestamp used to identify a run. `unqualified_start_suffix` supplies UTC when the timestamp has no zone. |
 | [Fabric 368](../../fabric/368/operation-contract/operation-contract.json) | `detail` | `id` identifies a job instance. `failure_message` locates the service error message. |
 
@@ -19,7 +19,7 @@ Both reads must expose compatible ID, timestamp, status and failure fields. The 
 | Notebook | `RunNotebook` | `{"parameters":{"region":{"value":"west","type":"string"}}}` |
 | DataPipeline | `Pipeline` | `{"parameters":{"region":"west"}}` |
 
-A null `parameter_type` selects a plain value. Otherwise the handler wraps each value with the declared type. The CLI still decides which item types its tools support and validates the supplied arguments.
+For these job types the generic run takes parameters only here: the `parameters` list of the request is refused for a pipeline and dropped for a notebook. A null `parameter_type` selects a plain value. Otherwise the handler wraps each value with the declared type. The CLI still decides which item types its tools support and validates the supplied arguments.
 
 ## Tracking a job
 
