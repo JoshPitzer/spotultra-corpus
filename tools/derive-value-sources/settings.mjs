@@ -17,6 +17,7 @@ const tracking = JSON.parse(readFileSync(JOB_CONFIG_FILE, "utf8"));
 export const LIFECYCLE = tracking.lifecycle;
 export const LOCATION_HEADER = tracking.target.header;
 export const PATH_BINDING = tracking.addresses.scope + tracking.addresses.separator;
+export const HEADER_BINDING = tracking.addresses.header;
 export const PUBLISHED_CONTRACT = JSON.parse(readFileSync(UPDATER_CONFIG_FILE, "utf8")).contract;
 export const TEMPLATE_FILE = fileURLToPath(new URL("../shared/template.mjs", import.meta.url));
 export const SWAGGER = JSON.parse(readFileSync(SWAGGER_FILE, "utf8"));

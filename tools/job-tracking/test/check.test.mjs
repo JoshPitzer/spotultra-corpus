@@ -201,13 +201,13 @@ const fabricRead = (loaded, key) => {
 
 test("a hand-written Fabric read whose binding is lost, comes from nothing the producer has, or is moved to another input, is caught even where contract and source agree", () => {
   for (const [change, pattern] of [
-    [({ read, source }) => { read.bindings.pop(); source.bindings.pop(); }, /fabric\/196: fabric\/674 requires path:dataBuildToolJobId, which no binding gives/u],
-    [({ operation }) => { operation.contract.path_parameters.members.find((member) => member.name === "dataBuildToolJobId").name = "renamedJobId"; }, /fabric\/196: its 202 gives no path:dataBuildToolJobId for its read's binding/u],
-    [({ read, source }) => { for (const entry of [read, source]) entry.bindings[0] = { from: "path:noSuchInput", to: entry.bindings[0].to }; }, /fabric\/196: its 202 gives no path:noSuchInput for its read's binding/u],
-    [({ read, source }) => { for (const entry of [read, source]) entry.bindings[0] = { from: "path:dataBuildToolJobId", to: entry.bindings[0].to }; }, /fabric\/196: its 202 read binds path:workspaceId from path:dataBuildToolJobId, where the Location places path:workspaceId/u],
+    [({ read, source }) => { read.bindings.pop(); source.bindings.pop(); }, /fabric\/206: fabric\/368 requires path:itemId, which no binding gives/u],
+    [({ operation }) => { operation.contract.path_parameters.members.find((member) => member.name === "dataPipelineId").name = "renamedJobId"; }, /fabric\/206: its 202 gives no path:dataPipelineId for its read's binding/u],
+    [({ read, source }) => { for (const entry of [read, source]) entry.bindings[0] = { from: "path:noSuchInput", to: entry.bindings[0].to }; }, /fabric\/206: its 202 gives no path:noSuchInput for its read's binding/u],
+    [({ read, source }) => { for (const entry of [read, source]) entry.bindings[0] = { from: "path:dataPipelineId", to: entry.bindings[0].to }; }, /fabric\/206: its 202 read binds path:workspaceId from path:dataPipelineId, where the Location places path:workspaceId/u],
   ]) {
     const loaded = corpus();
-    change(fabricRead(loaded, "fabric/196"));
+    change(fabricRead(loaded, "fabric/206"));
     assert.equal(matching(check(loaded), pattern).length, 1, String(pattern));
   }
 });

@@ -69,3 +69,26 @@ test("a producer the record rules leave out fails the check if it is offered", a
   offered.push({ ...offered.find((entry) => entry.operation === "fabric/41"), operation: "fabric/40" });
   assert.deepEqual(check(loaded, rulings, documents, manifest).map((failure) => [failure.op, failure.code, failure.detail]), [["fabric/42", "handover_record_refused", { operation: "fabric/40" }]]);
 });
+
+test("a start hands over the identity its declared Location carries, also when a response header states it, and not one it only takes from its answer's body", (t) => {
+  const following = (read) => (parts) => {
+    withCreates(parts);
+    const path = "/v1/workspaces/{workspaceId}/widgetStarts";
+    parts.contracts["43"] = { document: "operation-contract", plane: "Fabric", spotultra_id: "43", operation: "Start Widget", host: HOST, method: "POST", path, path_parameters: { members: [{ ...uuid("workspaceId"), required: true }] },
+      response: { variants: [{ status: 202, lifecycle: { kind: "accepted_with_reconciliation_read", read: { plane: "Fabric", spotultra_id: "2", ...read } } }] } };
+    parts.spec.paths[path] = { post: { "x-spotultra-spotultra-id": "43", "x-spotultra-plane": "Fabric", parameters: [] } };
+  };
+  const target = { kind: "response_location", header: "Location" };
+  const scope = { from: "path:workspaceId", to: "path:workspaceId" };
+  const offered = (read) => {
+    const corpus = fixture({ change: following(read) });
+    t.after(corpus.remove);
+    const result = corpus.run("build");
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    return JSON.parse(readFileSync(corpus.derived("42"), "utf8")).members.find((member) => member.member === "path_parameters:widgetId").source.handed_over_by.filter((entry) => entry.operation === "fabric/43");
+  };
+  const handed = [{ operation: "fabric/43", returns: "header:Location", context: [{ input: "path_parameters:workspaceId", from_producer: "path_parameters:workspaceId" }] }];
+  assert.deepEqual(offered({ target, bindings: [scope] }), handed);
+  assert.deepEqual(offered({ target, bindings: [scope, { from: "response_header:x-widget-id", to: "path:widgetId" }] }), handed);
+  assert.deepEqual(offered({ bindings: [scope, { from: "response:id", to: "path:widgetId" }] }), []);
+});

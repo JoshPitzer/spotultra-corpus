@@ -1,5 +1,5 @@
 import { collectionKey, isParameter, parameterName, recordsOf, segmentsOf, successVariants } from "./contract.mjs";
-import { CONFIG, DOT, HEADER, LIFECYCLE, PATH_BINDING, PLANE_DIRECTORY, PREVIEW_MARK, RESPONSE } from "./settings.mjs";
+import { CONFIG, DOT, HEADER, HEADER_BINDING, LIFECYCLE, PATH_BINDING, PLANE_DIRECTORY, PREVIEW_MARK, RESPONSE } from "./settings.mjs";
 
 export function buildIndexes(corpus) {
   const lists = new Map();
@@ -35,7 +35,8 @@ export function buildIndexes(corpus) {
       for (const read of lifecycle.read ? [lifecycle.read] : lifecycle.reads ?? []) {
         const target = corpus.operations.get(`${PLANE_DIRECTORY[read.plane]}/${read.spotultra_id}`);
         if (!target) continue;
-        const bound = new Set(read.bindings.filter((b) => b.to.startsWith(PATH_BINDING)).map((b) => b.to.slice(PATH_BINDING.length)));
+        const located = (binding) => read.target !== undefined && binding.from.startsWith(HEADER_BINDING);
+        const bound = new Set(read.bindings.filter((b) => b.to.startsWith(PATH_BINDING) && !located(b)).map((b) => b.to.slice(PATH_BINDING.length)));
         const segments = segmentsOf(target.contract.path);
         segments.forEach((segment, index) => {
           if (!isParameter(segment) || index === 0 || isParameter(segments[index - 1]) || bound.has(parameterName(segment))) return;

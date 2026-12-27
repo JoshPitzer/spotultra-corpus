@@ -1378,17 +1378,41 @@
       "id": "C-PBI-REFRESHES",
       "collection": "api.powerbi.com|/v1.0/myorg/datasets/{}/refreshes",
       "parameter": "refreshId",
-      "kind": "gap",
-      "reason": "A refresh is listed by the refresh history only by its request id, times and status: no name a person could match, and the refresh request (power-bi/111, power-bi/184) is accepted untrackable with no request id captured in its contract, so no earlier call hands it over.",
-      "gap": "unselectable-identity"
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/110",
+        "identity": "requestId",
+        "name": null,
+        "context": [
+          {
+            "input": "path_parameters:datasetId",
+            "from": "path_parameters:datasetId"
+          }
+        ]
+      },
+      "reason": "The spec copy describes the x-ms-request-id header of the refresh start (power-bi/111) as the refreshId of the execution details read (power-bi/113), and the Location header as the full URI of that read, so an enhanced refresh hands its own id over. The refresh history (power-bi/110) lists the same model's refreshes with requestId, 'The identifier of the refresh request.'; its entries have no name, and requestId is optional, so an entry without one supplies no value."
     },
     {
       "id": "C-PBI-GROUP-REFRESHES",
       "collection": "api.powerbi.com|/v1.0/myorg/groups/{}/datasets/{}/refreshes",
       "parameter": "refreshId",
-      "kind": "gap",
-      "reason": "A refresh is listed by the refresh history only by its request id, times and status: no name a person could match, and the refresh request (power-bi/111, power-bi/184) is accepted untrackable with no request id captured in its contract, so no earlier call hands it over.",
-      "gap": "unselectable-identity"
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/183",
+        "identity": "requestId",
+        "name": null,
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "path_parameters:groupId"
+          },
+          {
+            "input": "path_parameters:datasetId",
+            "from": "path_parameters:datasetId"
+          }
+        ]
+      },
+      "reason": "The spec copy describes the x-ms-request-id header of the refresh start (power-bi/184) as the refreshId of the execution details read (power-bi/186), and the Location header as the full URI of that read, so an enhanced refresh hands its own id over. The refresh history (power-bi/183) lists the same model's refreshes with requestId, 'The identifier of the refresh request.'; its entries have no name, and requestId is optional, so an entry without one supplies no value."
     },
     {
       "id": "C-PBI-DATASOURCE-USERS",
@@ -4761,7 +4785,7 @@
       "id": "CR-TRACE-LAST-REFRESH",
       "member": "lastRefresh.requestId",
       "exclude": true,
-      "reason": "The last refresh's request id identifies one refresh run, which no list makes selectable (refreshes are unselectable identities); it is not a set condition."
+      "reason": "The last refresh's request id identifies one refresh run. The refresh history that lists refreshes is read for one model at a time, and this member belongs to records of many models, so no single list resolves it; it is not a set condition."
     },
     {
       "id": "CR-SHORTCUT-TARGET-TABLE-PATH",
