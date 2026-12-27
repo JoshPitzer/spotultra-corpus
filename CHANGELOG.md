@@ -9,6 +9,21 @@ Each entry is headed by its date, opens with one or two sentences on what change
 
 Changes outside the corpus content (tools, docs, repository files) are mentioned in the opening sentences only when they matter to someone reading the corpus.
 
+## 2026-12-27
+
+A plan can now use the run or refresh it started in its next step for a dbt job and for any Power BI refresh, also one started without settings. Live tests also corrected three item definitions. The update changes files of 12 operations (4 Fabric, 8 Power BI) and 3 item definitions. The MCP build that reads these changes ships with them: MCP 0.8.0 accepts this corpus, but the four refresh operations `power-bi/111`, `113`, `184` and `186` stop working there (see [compatibility](docs/compatibility.md#the-update-is-accepted-and-some-operations-stop-working)).
+
+- **Shape changes**
+  - A contract's `lifecycle.read` can carry `poll_delay_seconds`: the wait before each status read when the service states none. `power-bi/111`, `113`, `184` and `186` carry it, with 15 ([operation contract](docs/formats/operation-contract.md)).
+  - A `read` whose `Location` has `origin` `contracted` is also followed when the reply has no `Location`, from its `bindings` alone.
+  - The `hand_over` rules text says what a `header:Location` hand-over gives when the reply has no `Location` (`rules_sha256` updated).
+- **Value changes**
+  - `power-bi/111` and `184` declare the `RequestId` response header and take the refresh ID from it instead of from `x-ms-request-id`. Microsoft's reference does not list this header. In live tests every accepted refresh returned it, and a refresh without settings returned neither `x-ms-request-id` nor a `Location`.
+  - `refreshId` of `power-bi/112`, `113`, `185` and `186` was a gap that blocked a plan. It is now an identity from the refresh history (`power-bi/110`, `183`), and the refresh starts hand it over to the two details reads.
+  - `fabric/196` (run a dbt job) also accepts the generic job address, which the service returned in live tests, and is followed through `fabric/368` or `674`. It hands its run over to both.
+  - The cancels `fabric/369`, `power-bi/112` and `185` leave out jobs and refreshes that have ended, which the service refuses to cancel. A start that a plan follows to its end is no longer handed over to a cancel: 11 links to `fabric/369` are removed.
+  - Item definitions: a copy job from a lakehouse table needs `typeConversionSettings`, an environment's limits depend on the node size of its pool, and a dataflow can write to a lakehouse through a `Lakehouse` connection.
+
 ## 2026-12-26 (0.1.0)
 
 Added item definitions: what to send as the definition of each of 49 Fabric item types. Live tests of these also corrected operation contracts. The update changes files of 250 operations (236 Fabric, 13 Power BI, 1 OneLake), among them 144 contracts and 171 value-source files. The corpus still holds 1,298 operations, 1,269 of them live. The MCP build that reads these changes ships with them: MCP 0.7.0 accepts this corpus, but 104 operations stop working there (see [compatibility](docs/compatibility.md#the-update-is-accepted-and-some-operations-stop-working)). The corpus is now the npm package `spotultra-corpus`, with its own version, and the MCP installs it from npm instead of from this repository.
