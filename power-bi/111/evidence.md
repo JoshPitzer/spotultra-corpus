@@ -34,3 +34,7 @@ Response: 202 Accepted, with headers `x-ms-request-id` (the `refreshId`, returne
 ## Cancelled enhanced refresh
 
 Independent live verification on a separate disposable one-row import model found HTTP 200 execution details with `status: Cancelled`, `extendedStatus: Cancelled`, and an end time after cancelling the newly started job. The refreshed source status enum includes this observed terminal value. The producer and pending-read lifecycle classify `Cancelled` as a terminal failure, while retaining `Completed` as success and `Disabled` and `Unknown` as undecided.
+
+## Standard refresh
+
+On 2026-12-27, in a development tenant, two refreshes sent with no body were each answered 202 with neither `x-ms-request-id` nor `Location`, but with a `RequestId` header, which Microsoft's reference does not list. It was the `requestId` of the refresh's own history entry, and the execution details read (power-bi/113) answered for it. The model was in a workspace and was addressed by its ID alone; one in My workspace was not tried.

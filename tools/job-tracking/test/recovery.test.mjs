@@ -15,7 +15,7 @@ test("only opted-in writes recover, using their own scoped tracking bindings", (
       if (!lifecycle.read?.recover_uncertain_write) continue;
       const { read } = lifecycle;
       enabled.push([key, status, read.spotultra_id]);
-      assert.deepEqual(read.bindings.at(-1), { from: "response_header:x-ms-request-id", to: "path:refreshId" });
+      assert.deepEqual(read.bindings.at(-1), { from: "response_header:requestid", to: "path:refreshId" });
     }
   }
   assert.deepEqual(enabled.sort(), [["power-bi/111", "202", "113"], ["power-bi/184", "202", "186"]]);
