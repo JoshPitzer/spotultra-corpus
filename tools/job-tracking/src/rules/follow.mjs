@@ -49,6 +49,8 @@ function recoveryAllowed(corpus, rule, producer, read, bindings) {
     scope.every(address => bindings.some(binding => binding.from === address && binding.to === address));
 }
 
+const pollDelay = (rule) => rule.poll_delay_seconds === undefined ? {} : { poll_delay_seconds: rule.poll_delay_seconds };
+
 export function followed(corpus, rule, producer, problems) {
   const read = checkRead(corpus, rule.id, rule.read, problems);
   if (read === undefined) return undefined;
@@ -69,6 +71,7 @@ export function followed(corpus, rule, producer, problems) {
     bindings,
     ...(rule.recover_uncertain_write ? { recover_uncertain_write: true } : {}),
     completion: rule.completion,
+    ...pollDelay(rule),
     ...(rule.initial === undefined ? {} : { initial: rule.initial }),
     ...(rule.match === undefined ? {} : { match: rule.match }),
     ...resultOf(corpus, rule, read, problems),
@@ -76,7 +79,7 @@ export function followed(corpus, rule, producer, problems) {
   return { read, lifecycle: { kind: settings.lifecycle.kind, read: body } };
 }
 
-export function itself(corpus, read, completion) {
+export function itself(corpus, read, rule) {
   const bindings = scopeNames(corpus, read.contract).map((name) => ({ from: scopeAddress(name), to: scopeAddress(name) }));
-  return { kind: settings.lifecycle.kind, read: { ...reference(read), bindings, completion } };
+  return { kind: settings.lifecycle.kind, read: { ...reference(read), bindings, completion: rule.completion, ...pollDelay(rule) } };
 }

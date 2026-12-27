@@ -42,3 +42,14 @@ test("unsafe recovery rulings block generation before the source copy is written
     assert.ok(result.problems.some(p => p.includes("JT-REFRESH-GROUP") && p.includes("UUID")), JSON.stringify(result));
   }
 });
+
+test("a stated poll delay reaches the start and its own status read, and one that is not a whole number of seconds is refused", () => {
+  const corpus = loadCorpus();
+  const rule = corpus.rulings.rules.find((row) => row.id === "JT-REFRESH-GROUP");
+  const read = (key) => deriveTracking(corpus).annotations.get(key).lifecycles["202"].read;
+  assert.deepEqual([rule.producer, rule.read].map((key) => read(key).poll_delay_seconds), [rule.poll_delay_seconds, rule.poll_delay_seconds]);
+  for (const delay of [0, -5, 1.5, "15", null]) {
+    rule.poll_delay_seconds = delay;
+    assert.ok(deriveTracking(corpus).problems.some((problem) => problem.includes("JT-REFRESH-GROUP") && problem.includes("poll delay")), String(delay));
+  }
+});
