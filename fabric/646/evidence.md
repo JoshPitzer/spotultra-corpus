@@ -38,6 +38,8 @@ The VariableLibrary object returned includes `id`, `displayName`, `description`,
 
 On 2026-12-27 and 2026-12-28 (UTC), in a development tenant, a `description` of 256 characters was accepted. One of 257 was refused with 400 `InvalidInput`, whose detail `InvalidParameter` gives 256 as the most. The spec copy therefore gives the `description` of `variableLibrary.CreateVariableLibraryRequest` `maxLength: 256`.
 
+A create whose definition held the `.platform` part of another library took the description from that part, and the name from the request.
+
 ## Upstream change
 
 The spec copy was brought to `variableLibrary/swagger.json` paths["/workspaces/{workspaceId}/variableLibraries"].post in https://github.com/microsoft/fabric-rest-api-specs.git at commit `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10 by tools/update-operations.

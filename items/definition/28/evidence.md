@@ -55,7 +55,7 @@ Keep these as they are when the source is read again. Change one only on a new t
 | Git source with only the first marker line | Accepted, and the notebook held no cells: the code was lost without an error |
 | Git source with the first line and a cell marker | Ran |
 | The spelling of the Git source format | `fabricGitSource` and `FabricGitSource` were both accepted |
-| A reference read from a variable library is a dict | The examples call `.value()` on its members. On runtimes 1.3 and 2.0 and in plain Python, `get` returned a dict with `workspaceId` and `itemId`, or with `connectionId`, whose values are text, so `.value()` failed. The job named only a failed statement. The other types came back as `str`, `int`, `float` and `bool`. A name with a hyphen was read. In Scala on runtime 1.3 an item reference was a `Map` |
+| A reference read from a variable library is a dict | The examples call `.value()` on its members. On runtimes 1.3 and 2.0 and in plain Python, `get` returned a dict with `workspaceId` and `itemId`, or with `connectionId`, whose values are text, so `.value()` failed. The job named only a failed statement. The other types came back as `str`, `int`, `float` and `bool`. A name with a hyphen was read. An item reference was a `Map` in Scala on runtime 1.3, and an environment with the same two names in R |
 | `writeStrategy` is left out of `synapsesql` writes | The source recommends both values and mentions no rounding. With either, decimals in columns that contain nulls were rounded to whole numbers and the write reported success. Decimal columns without nulls were exact, and so was every value without `writeStrategy` |
 
 ### Confirmed as the source states it
@@ -68,7 +68,8 @@ Keep these as they are when the source is read again. Change one only on a new t
 ### Not tested
 
 - A `synapsesql` read or write without `Constants.WorkspaceId` in a notebook whose default lakehouse is in another workspace than the warehouse. The source states it for a notebook, and a Spark job failed so ([item definition 1](../1/evidence.md)).
-- A variable library read in R, or from another workspace. The source says that only the notebook's own workspace works.
+- A variable library in another workspace. The source says that only the notebook's own works. This needs a second workspace.
+- A variable library read in a run that a service principal starts. The source says that it is not supported. This needs a service principal.
 - A `synapsesql` write under Private Link, where the connector picks the multi-threaded value by itself. It needs a tenant or workspace with Private Link.
 
 ## Decisions
@@ -79,4 +80,5 @@ Keep these as they are when the source is read again. Change one only on a new t
 - `Datawarehouse`, the `type` of a warehouse, is left out: a warehouse needs no `known_warehouses`.
 - That Python 3.10 runs when no version is given is left out: a client that needs a version names it.
 - The code in `source` is the client's and is not described. The notes on `synapsesql` and on variable libraries are the exceptions: the loss of decimals gives no error, and the errors for a warehouse in another workspace and for Microsoft's example of a reference do not name the cause.
+- That the names of a library and a variable are case-sensitive is left out: a client writes them as they are.
 - The format an operation uses when none is given is in its own value source (`if_omitted`), not here.

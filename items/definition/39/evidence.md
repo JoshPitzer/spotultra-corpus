@@ -55,7 +55,6 @@ Keep these as they are when the source is read again. Change one only on a new t
 | Variable names are unique, ignoring case | `ab` with `AB` was refused with `DuplicateItems` |
 | `valueSetsOrder` | Can be left out: the update stored both value sets, in alphabetical order. A name with no value set was refused with `SettingsFileValueSetInvalid`. With only `test` listed, a create and an update stored `test`, `alpha`, `prod`. Without `settings.json` both stored `alpha`, `prod`, `test` |
 | The values are read | A notebook read all eight variables of the seven types with their default values and, after another value set was made active, with that set's values. A variable the set does not override kept its default. Pipelines and notebooks read `ConnectionReference` too ([item definition 8](../8/evidence.md), [item definition 28](../28/evidence.md)) |
-| A type can be changed | An update that gave a variable another type and matching values was stored |
 
 ## Decisions
 
