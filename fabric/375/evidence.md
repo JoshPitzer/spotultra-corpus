@@ -39,6 +39,8 @@ The schedule of a notebook was changed to hold such a list with the type `String
 
 `ApplyChanges` is an allowed job type because fabric/370 to fabric/373 took it for a dataflow on 2026-12-28 (UTC). It was not tried on this operation. On that day two schedules of a copy job were changed with `Execute`.
 
+On 2026-12-28 (UTC), in a development tenant, the schedule of a Spark job definition was changed twice. An update without `executionData` kept the settings the schedule had. One that sent `{"commandLineArguments": …}` stored it; no run was started from it.
+
 ## Operation note
 
 What the note says about a notebook is recorded in the evidence of item definition 28. The types `Integer`, `Number` and `Boolean` were sent when a schedule was created (Fabric 372). What it says about a notebook in SQL was seen for schedules made with Fabric 372.

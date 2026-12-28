@@ -8,7 +8,7 @@ path: /v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/schedules/{sche
 host: api.fabric.microsoft.com
 is_write: true
 document: what-it-does
-note: Notebook: a parameter without a cell tagged `parameters` is ignored and the run still completes. Send none to a notebook in SQL: it makes the run fail or is ignored. The types are `String`, `Integer`, `Number` and `Boolean`. Copy job: `jobType` is `Execute`.
+note: Notebook: a parameter without a cell tagged `parameters` is ignored and the run still completes. Send none to a notebook in SQL: it makes the run fail or is ignored. The types are `String`, `Integer`, `Number` and `Boolean`. Copy job: `jobType` is `Execute`. Spark job definition: `jobType` is `sparkjob`, and `executionData` takes the arguments of its runs as `{"commandLineArguments": "--country Italy"}`.
 ---
 
 # Fabric 375 — JobScheduler_UpdateItemSchedule
@@ -23,7 +23,7 @@ This operation changes the settings of an existing schedule on an item, identifi
 
 ## What it returns or changes
 
-On success the schedule's stored settings are replaced with the values supplied in the request, and the response returns the updated `ItemSchedule`: its `id`, `enabled` flag, `createdDateTime`, the new `configuration`, any `executionData`, and `owner`. This is a write operation: it changes the settings of the one existing schedule named by `scheduleId`; it does not create a new schedule or affect any other schedule on the item.
+On success the schedule's stored settings are replaced with the values supplied in the request, and the response returns the updated `ItemSchedule`: its `id`, `enabled` flag, `createdDateTime`, the new `configuration`, any `executionData`, and `owner`. Run settings (`executionData`) that the request leaves out stay as they are. This is a write operation: it changes the settings of the one existing schedule named by `scheduleId`; it does not create a new schedule or affect any other schedule on the item.
 
 ## Who can call it and at what scope
 

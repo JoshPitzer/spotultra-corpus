@@ -41,6 +41,12 @@ A notebook takes a list there. Schedules created with `{"parameters": [{"name": 
 
 On 2026-12-28 (UTC), in a development tenant, a disabled schedule for `ApplyChanges` was created for a dataflow. Two schedules of a copy job were created with `Execute`.
 
+On 2026-12-28 (UTC), in a development tenant, schedules of Spark job definitions were created with the job type `sparkjob`. `DefaultJob` was refused with 400 `InvalidJobType`.
+
+Two of them held `{"commandLineArguments": …}` as `executionData`, and their runs used these arguments and the job's own other settings. No other setting was tried.
+
+A schedule of the type `Cron` with ten minutes from 05:30 to 06:00 started runs at 05:30, 05:40, 05:50 and 06:00. One from 05:24 to 05:33 started one, at 05:24. Both starts were in the future, and the time zone was UTC.
+
 ## Operation note
 
 What the note says about a notebook is recorded in the evidence of item definition 28. The type `String` was sent when a schedule was changed (Fabric 375). What it says about a notebook in SQL was seen for schedules made with this operation.
