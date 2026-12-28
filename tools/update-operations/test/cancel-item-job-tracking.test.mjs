@@ -30,7 +30,8 @@ test("fabric/369 succeeds only when the requested job instance is Cancelled", ()
     path: "response:status",
     pending_values: ["NotStarted", "InProgress"],
     succeeded_values: ["Cancelled"],
-    failed_values: ["Completed", "Failed", "Deduped"],
+    failed_values: ["Failed", "Deduped"],
+    ended_values: ["Completed"],
   });
 });
 

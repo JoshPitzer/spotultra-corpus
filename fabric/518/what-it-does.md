@@ -24,7 +24,7 @@ Unlike the stable listing contract, this beta contract additionally accepts opti
 
 ## What it returns or changes
 
-Each entry in the returned list is a Livy session record with the same shape as the stable list operation: Spark application ID, session `state`, `livyId`, job `origin`, attempt counters, session/batch name, submitting principal, item and creator-item references, item type and name, job type, submitted/start/end timestamps, queued/running/total duration, job instance ID, high-concurrency flag, cancellation reason, capacity ID, operation name, runtime version, and driver/executor sizing fields. On the request side, this operation accepts optional `submittedDateTime`, `endDateTime`, `submitter.Id`, and `state` filters to narrow the returned sessions, plus `continuationToken` to page through results. This operation performs no changes to tenant state.
+Each entry in the returned list is a Livy session record with the same shape as the stable list operation: Spark application ID, session `state`, `livyId`, job `origin`, attempt counters, session/batch name, submitting principal, item and creator-item references, item type and name, job type, submitted/start/end timestamps, queued/running/total duration, job instance ID, high-concurrency flag, cancellation reason, capacity ID, operation name and runtime version. The memory and cores of a session are not in the list; fabric/517 returns them for one session. On the request side, this operation accepts optional `submittedDateTime`, `endDateTime`, `submitter.Id`, and `state` filters to narrow the returned sessions, plus `continuationToken` to page through results. This operation performs no changes to tenant state.
 
 ## Who can call it and at what scope
 

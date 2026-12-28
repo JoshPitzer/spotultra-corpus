@@ -72,4 +72,10 @@ Contract members and keys that changed (+ added, - removed):
 
 ## Service behaviour
 
-The spec copy types the value of a notebook parameter as an object, with the same definition as the general item job run (fabric/370). There, plain texts and whole numbers were accepted on 2026-12-24 (UTC), in a development tenant, for jobs of a user data function. The contract therefore takes a plain value. No parameter was sent through this operation itself.
+The spec copy types the value of a notebook parameter as an object, with the same definition as the general item job run (fabric/370). There, plain texts and whole numbers were accepted on 2026-12-24 (UTC), in a development tenant, for jobs of a user data function. The contract therefore takes a plain value.
+
+This operation took parameters on 2026-12-28 (UTC), in a development tenant, for notebooks on Spark and in plain Python: `Text`, `Integer`, `Number` and `Boolean`, each as a plain value. `Automatic` was refused at the start with 400 `InvalidJobParameters`. With `DateTime` and with `Guid` the start was accepted and the run failed with `InvalidRequest`, whose text names those four types as the only ones supported. `VariableReference` works all the same: with `$(/**/<library>/<variable>)` for a text variable, a notebook in plain Python got the variable's text. A text that is no reference was refused. This type was not tried on Spark. In plain Python, a parameter whose spelling differs from the variable in upper or lower case was ignored, and the run completed.
+
+Without `compute`, each run used the notebook's own kernel: Spark, plain Python or T-SQL.
+
+On a pool of Medium nodes, `driverCores` 16 was refused with `SparkSettingsInvalidDriverCores` and the upper limit 8. On a pool of Large nodes it ran, with 112g. `driverMemory` 112g on a pool of Medium nodes, sent without cores, was accepted at the start, and the run then failed with `SparkSettingsInvalidDriverMemory` and the upper limit 56.

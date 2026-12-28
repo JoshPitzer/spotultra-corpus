@@ -46,3 +46,7 @@ Contract members and keys that changed (+ added, - removed):
 
 - `response.variants[200].members[value].items.members[+item.variableReference]`
 - `response.variants[200].members[value].items.members[+creatorItem.variableReference]`
+
+## Service behaviour
+
+The page lists driver and executor sizing fields and dynamic-allocation settings for a session. On 2026-12-28 (UTC), in a development tenant, the stable list, Fabric 516, returned none of them, and Fabric 517 did. This operation returns the same record by its page and lists the same sessions, so its card says the same. Its own rows were not examined for these fields.

@@ -9337,6 +9337,33 @@
       "correction": "Leave definition.format out.",
       "evidence": "fabric/638 evidence.md, Service behaviour: On 2026-12-25 (UTC), in a development tenant, this operation was sent with definition.format JSON. It was refused with 400 InvalidDefinitionFormat, and no item was left. With definition.format left out, creates succeeded.",
       "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-NOTEBOOK-RUN-PARAMETER-TYPE",
+      "operation": "fabric/515",
+      "member": "body:parameters[].type",
+      "values": [
+        "DateTime",
+        "Guid"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidRequest",
+      "correction": "Send it as Text. With this type the start is accepted, but the run then fails.",
+      "evidence": "fabric/515 evidence.md, Service behaviour: on 2026-12-28 (UTC), in a development tenant, each type was sent for a notebook on Spark and for one in plain Python. The start itself was accepted. The run then failed with InvalidRequest, and http_status is the BadRequest that the error of the run reports, not the answer to the start. That error names Text, Boolean, Integer and Number as the only types supported.",
+      "reason": "The run of a notebook refuses these two of the types that enum 93 lists. Its error leaves VariableReference out of the supported ones too, but a live test ran with it, so that type is still offered. The general item run, fabric/370, shares the enum for other items, so the enum stays and the refusal is bound to fabric/515."
+    },
+    {
+      "id": "SR-NOTEBOOK-RUN-PARAMETER-AUTOMATIC",
+      "operation": "fabric/515",
+      "member": "body:parameters[].type",
+      "values": [
+        "Automatic"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidJobParameters",
+      "correction": "Name the type: Text, Integer, Number or Boolean.",
+      "evidence": "fabric/515 evidence.md, Service behaviour: on 2026-12-28 (UTC), in a development tenant, a text and a number were each sent with this type for a notebook in plain Python, and a number for one on Spark. Every start was refused with 400 InvalidJobParameters, because the type is not supported for this job type.",
+      "reason": "The start of a notebook run refuses this type, while enum 93 lists it for the general item run, fabric/370. The enum stays and the refusal is bound to fabric/515."
     }
   ],
   "list_names": [
@@ -44297,13 +44324,13 @@
       ],
       "member": "query_parameters:format",
       "if_omitted": {
-        "value": "fabricGitSource"
+        "effect": "The notebook comes as Git source, not as ipynb, and one with a raw cell cannot be read."
       },
       "evidence": "If no format is provided, `fabricGitSource` is used.",
       "reviewed": {
-        "fabric/513": "f23b2bdc6ffe8c409ac59d1e6d81ac5b12f724d7534f7b8c17005e24cae2eb53"
+        "fabric/513": "3e06db972ab160f170197f07febd5640025f25c05e17e55f144807c8490bb373"
       },
-      "reason": "The description names the format value the service uses when none is provided."
+      "reason": "The description names the format used when none is provided, which is the Git source format. The evidence card records that a read without a format failed for a notebook with a raw cell, and that ipynb read it."
     },
     {
       "id": "OM-CREATE-ORG-APP-AUDIENCE-FOLDER-ID",
@@ -45281,7 +45308,6 @@
         "fabric/471",
         "fabric/476",
         "fabric/491",
-        "fabric/510",
         "fabric/529",
         "fabric/536",
         "fabric/561",
@@ -45329,7 +45355,6 @@
         "fabric/471": "1281fa60dd0fe7fa98ccfca8823fbbf937ac861113ab47e1cc682cc74cd60842",
         "fabric/476": "490e1f54daa48090a41b555c778763c15fbb1a58d35b9613db1a92b0dbd218ef",
         "fabric/491": "5df5cd6250c327471de425772ad66e6f47c284646a6e779ad5b4d36fe92a9e50",
-        "fabric/510": "199c82b6d7835942d7e5cc03c3b90de5cb90bf6ca6cea15cef4fe86f0b52a7c5",
         "fabric/529": "3268d7e1c3ed85fc114c3c198babb3e837623b928690369fecfb171936ab4cdb",
         "fabric/536": "8ebea13c257043e08da540e2b5f8f533634fd07b757c0ac59872a5a6d487a8f8",
         "fabric/561": "125f0344b15acf63317ce56c22d33e5c68fae15238845275af9cfceee75e3652",
@@ -45344,6 +45369,21 @@
         "fabric/739": "a1d55042c8b994658d5b9deea91bf7e68224a3c459b81a44ff5f00d1911bdd15"
       },
       "reason": "The description gives the same behaviour for false and for not specified, so leaving it out applies false."
+    },
+    {
+      "id": "OM-FABRIC-510-Q-HARDDELETE",
+      "operations": [
+        "fabric/510"
+      ],
+      "member": "query_parameters:hardDelete",
+      "if_omitted": {
+        "effect": "The notebook can be recovered until its retention ends, which fabric/725 lists, unless the tenant admin has turned soft deletion off."
+      },
+      "evidence": "a notebook deleted without `hardDelete` was listed by Fabric 725 with the time its retention ends.",
+      "reviewed": {
+        "fabric/510": "5d336096c35d98f4f7a2a641a4efa52b46702b2ea35e06064016fecdfcc3ed42"
+      },
+      "reason": "The description soft-deletes the item only if its type supports it. The evidence card records that a notebook deleted without hardDelete was listed as recoverable, so this type does."
     },
     {
       "id": "OM-FABRIC-647-Q-HARDDELETE",
@@ -46500,7 +46540,7 @@
       },
       "evidence": "default lakehouse",
       "reviewed": {
-        "fabric/515": "999a3decbe4308de191de0a89c1d93f10fb1421275308c5bcfb14df6a893dbfc"
+        "fabric/515": "8e9789f16f3abdd4d2c89ca6dff26d982ce595bccfe279a3194fad9f3a905c8f"
       },
       "reason": "\"default lakehouse\" is one of the compute configuration settings listed; nothing states what happens when a parameter's name is left out."
     },
@@ -46515,7 +46555,7 @@
       },
       "evidence": "please use the default format: \"D\"",
       "reviewed": {
-        "fabric/515": "7cc8d15c9000275ab8992795916a8dfe6452d4367cc670f3e9bad339288c1a50"
+        "fabric/515": "a032a299684036b820f0b8d78786b4ab01e7bf21d66ccd2f04acf7d307d8aeac"
       },
       "reason": "\"default format\" is the GUID string formatting to use for a Guid parameter's value, not a parameter type applied when the type is left out."
     },
@@ -46545,7 +46585,7 @@
       },
       "evidence": "default lakehouse",
       "reviewed": {
-        "fabric/515": "a0566608299841e01253a94bc152ec5a6c026ad5fea58989ffe02371a002ad35"
+        "fabric/515": "bb923659099f8dd1d12ba8c7eafd9cfebb4a0d1e712a598c075aafa6dfcab2a1"
       },
       "reason": "\"default lakehouse\" is another compute configuration setting listed beside `driverMemory`; nothing states what happens when the driver memory is left out."
     },
@@ -58258,12 +58298,13 @@
       ],
       "member": "body:executionData.compute",
       "if_omitted": {
-        "documented": false
+        "effect": "The run uses the notebook's own kernel."
       },
+      "evidence": "Without `compute`, each run used the notebook's own kernel",
       "reviewed": {
-        "fabric/515": "84eed745f7daee7ec0c8f3ec1fdd87a8fb128d968cb7f273a3a0f36353550880"
+        "fabric/515": "64f64e7531715339201d17ccd5872442eb06e550ee5a468163fbe9a9153ce4f8"
       },
-      "reason": "The texts describe the run-notebook payload, its compute configuration fields and their allowed values; none says what happens when this input is left out."
+      "reason": "The evidence card records runs without compute of a Spark, a plain Python and a T-SQL notebook, each on the kernel its definition names."
     },
     {
       "id": "OM-FABRIC-515-B-PARAMETERS-VALUE",
@@ -58275,7 +58316,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/515": "7ae1958c8d2c352b2b0486891d9813a062afd90ed633668ce35e37e6bcd9941f"
+        "fabric/515": "7ddf595c63ca59ba45a3548328b14b4c73a9c7808b77927c4fb3634b40f5fb08"
       },
       "reason": "The texts describe the run-notebook payload, its compute configuration fields and their allowed values; none says what happens when this input is left out."
     },
@@ -58415,7 +58456,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/515": "6488ee8a631580bc13983315d65af35195e926b6e5d5a4388c2b5e0eaf4421df"
+        "fabric/515": "f977fcd38231ec490f3d1f79618979b4a3e7e530c66eec1b596c8da62650d551"
       },
       "reason": "The texts describe the run-notebook payload, its compute configuration fields and their allowed values; none says what happens when this input is left out."
     },
@@ -58541,7 +58582,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/515": "832a5e72823264b5d2d01e1da9917d6fa247e0deab6daf66ec8483ca78135f1d"
+        "fabric/515": "48c2d3627ae3bc25bdde764eab95e91f1ce792e886c08685dac9485b9a9cbea4"
       },
       "reason": "The texts describe the run-notebook payload, its compute configuration fields and their allowed values; none says what happens when this input is left out."
     },
@@ -58555,7 +58596,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/515": "4f73ca82d96afba9009b598768fa2caeb1ee1d6309b95c64372555af5011789e"
+        "fabric/515": "368ff638d7c432b81850ea352d5d3295edbde7cc91fec672419f98d94c45648a"
       },
       "reason": "The texts describe the run-notebook payload, its compute configuration fields and their allowed values; none says what happens when this input is left out."
     },
