@@ -34,6 +34,10 @@ Request body fields: `displayName` (required) — the VariableLibrary display na
 Responses: 201 Created returns a VariableLibrary object (with `displayName`, `description`, `type`, `workspaceId`, `id`, and optionally `sensitivityLabel`); 202 Accepted means the request was accepted and provisioning is in progress, returning `Location`, `x-ms-operation-id`, and `Retry-After` headers; 429 Too Many Requests is returned when the service rate limit is exceeded, with a `Retry-After` header; other status codes return common error codes InvalidItemType, ItemDisplayNameAlreadyInUse, and CorruptedPayload.
 The VariableLibrary object returned includes `id`, `displayName`, `description`, `type`, `workspaceId`, `folderId`, `tags`, `defaultIdentity`, `sensitivityLabel`, and a `properties` object of type VariableLibraryProperties containing `activeValueSetName` — the VariableLibrary's current active value set.
 
+## Service behaviour
+
+On 2026-12-27 and 2026-12-28 (UTC), in a development tenant, a `description` of 256 characters was accepted. One of 257 was refused with 400 `InvalidInput`, whose detail `InvalidParameter` gives 256 as the most. The spec copy therefore gives the `description` of `variableLibrary.CreateVariableLibraryRequest` `maxLength: 256`.
+
 ## Upstream change
 
 The spec copy was brought to `variableLibrary/swagger.json` paths["/workspaces/{workspaceId}/variableLibraries"].post in https://github.com/microsoft/fabric-rest-api-specs.git at commit `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10 by tools/update-operations.
