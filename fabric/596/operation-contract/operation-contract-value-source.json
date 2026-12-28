@@ -53,11 +53,8 @@
         {
           "member": "response:value[].state",
           "compare": "fixed_values",
-          "enum_ref": 104,
-          "filter": {
-            "input": "query_parameters:state"
-          },
-          "applied": "filter"
+          "enum_ref": 462,
+          "applied": "after-reading"
         },
         {
           "member": "response:value[].livyId",
@@ -555,9 +552,16 @@
       "required": false,
       "kind": "fixed_values",
       "source": {
-        "enum_ref": 104
+        "values": [
+          "Cancelled",
+          "Failed",
+          "InProgress",
+          "Succeeded",
+          "Unknown"
+        ]
       },
-      "basis": "rule:list-filter-enum(response:value[].state)",
+      "basis": "ruling:M-LIVY-STATE-FILTER",
+      "reason": "The filter does not take every state a session can have. A waiting session has the state Not Started; all four lists refused this value as the filter with 400. NotStarted, which the specification lists for it, found a waiting session on fabric/423, fabric/596 and fabric/613 only in the first seconds of its wait and returned nothing later; on fabric/518 it was tried only with no session waiting (evidence.md). So the two spellings are left out, and a waiting session is found by comparing the sessions after they are read.",
       "if_omitted": {
         "documented": false,
         "basis": "ruling:OM-FABRIC-596-Q-STATE"

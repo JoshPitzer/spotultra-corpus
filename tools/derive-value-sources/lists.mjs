@@ -97,7 +97,16 @@ export function keyCondition(rulings, supplier, records, named) {
   };
 }
 
-export function listEntry(corpus, indexes, rulings, supplier, records, specs) {
+const knownValues = (corpus, { enum_ref: enumRef, values }) => (enumRef === undefined ? values : corpus.enumKnownValues.get(enumRef)) ?? [];
+
+function takesEveryValue(corpus, inputs, filter, condition) {
+  const record = inputs.find((input) => input.member === filter);
+  if (condition.compare !== publishedLabel("compare", "fixed_values") || record?.kind !== recordKind("record_fixed_values")) return true;
+  const taken = new Set(knownValues(corpus, record.source));
+  return knownValues(corpus, condition).every((value) => taken.has(value));
+}
+
+export function listEntry(corpus, indexes, rulings, supplier, records, specs, members) {
   const spec = specs.get(supplier.key);
   const context = {
     corpus, indexes, rulings, specs, op: supplier, inputs: inputsOf(supplier.contract),
@@ -147,7 +156,7 @@ export function listEntry(corpus, indexes, rulings, supplier, records, specs) {
     }
     const ordered = ORDERED.compare.some((role) => publishedLabel("compare", role) === condition.compare);
     const ruled = inArray || ordered || condition.compare === publishedLabel("compare", TEXT_COMPARE) ? undefined : (rulings.list_conditions ?? []).find(
-      (row) => row.member === entry.name && row.query_inputs.every((q) => query.has(q)),
+      (row) => row.member === entry.name && row.query_inputs.every((q) => query.has(q)) && takesEveryValue(corpus, members, row.filter, condition),
     );
     if (ruled) {
       ruled.used += 1;
@@ -156,7 +165,8 @@ export function listEntry(corpus, indexes, rulings, supplier, records, specs) {
       condition.reason = ruled.reason;
     } else if (condition.compare !== publishedLabel("compare", "value") && !ordered && !inArray) {
       const camel = entry.name.split(DOT).map((part, index) => (index === 0 ? part : part[0].toUpperCase() + part.slice(1))).join("");
-      if (query.has(camel)) condition.filter = { input: `${PARAMETERS.query}:${camel}` };
+      const input = `${PARAMETERS.query}:${camel}`;
+      if (query.has(camel) && takesEveryValue(corpus, members, input, condition)) condition.filter = { input };
     }
     condition.applied = publishedLabel("applied", condition.filter ? "filter" : "after-reading");
     conditions.push(condition);

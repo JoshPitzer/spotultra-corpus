@@ -33,6 +33,12 @@ Microsoft Entra supported identities: User — Yes; Service principal and Manage
 This version's query parameters additionally include `submittedDateTime`, `endDateTime`, `state` (with values such as NotStarted, InProgress, Cancelled, Failed, Succeeded, Unknown), and `submitter.Id`, alongside `continuationToken` — filters not present on the stable version.
 Response schema is the same `LivySessions` paginated `value` array of `LivySession` objects as the stable version.
 
+## Service behaviour
+
+On 2026-12-28 (UTC), in a development tenant, the session of a Spark job that waited for its start had the `state` `Not Started`, with a space. The specification writes `NotStarted`, which was not seen.
+
+The filter `state` does not find such a session reliably. With `Not Started` the request was refused with 400 `BadRequest`. With `NotStarted` the list held the session in the first seconds of its wait, and came back empty later.
+
 ## Upstream change
 
 The spec copy was brought to `sparkjobdefinition/swagger.json` paths["/workspaces/{workspaceId}/sparkJobDefinitions/{sparkJobDefinitionId}/livySessions?beta=true"].get in https://github.com/microsoft/fabric-rest-api-specs.git at commit `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10 by tools/update-operations.

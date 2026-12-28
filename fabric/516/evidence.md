@@ -33,6 +33,12 @@ URI parameters: `notebookId` (path, required, uuid) — the notebook ID; `worksp
 The `LivySession` object returned per item includes `sparkApplicationId`, `state`, `livyId`, `origin`, `attemptNumber`, `maxNumberOfAttempts`, `livyName`, `submitter`, `item` (workspace/item reference), `itemName`, `itemType`, `jobType`, `submittedDateTime`, `startDateTime`, `endDateTime`, queued/running/total duration, `jobInstanceId`, `creatorItem`, `isHighConcurrency`, `cancellationReason`, `capacityId`, `operationName`, `runtimeVersion`. The page also lists driver and executor sizing fields and dynamic-allocation settings, which the service leaves out (see Service behaviour).
 The documented request/response shape carries no `beta` query parameter and no filter query parameters (no `submittedDateTime`, `endDateTime`, `submitter.Id`, or `state` filters) — only `continuationToken`.
 
+## Service behaviour
+
+On 2026-12-28 (UTC), in a development tenant, the session of a notebook that waited for its start had the `state` `Not Started`, with a space. The specification writes `NotStarted`, which was not seen.
+
+On 2026-12-28 (UTC), in a development tenant, the list held none of `driverMemory`, `driverCores`, `executorMemory`, `executorCores` and `numExecutors`, nor the settings of dynamic allocation, for sessions of two notebooks on Spark. Fabric 517 returned the first five for the same sessions.
+
 ## Upstream change
 
 The spec copy was brought to `notebook/swagger.json` paths["/workspaces/{workspaceId}/notebooks/{notebookId}/livySessions"].get in https://github.com/microsoft/fabric-rest-api-specs.git at commit `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10 by tools/update-operations.
@@ -41,7 +47,3 @@ Contract members and keys that changed (+ added, - removed):
 
 - `response.variants[200].members[value].items.members[+item.variableReference]`
 - `response.variants[200].members[value].items.members[+creatorItem.variableReference]`
-
-## Service behaviour
-
-On 2026-12-28 (UTC), in a development tenant, the list held none of `driverMemory`, `driverCores`, `executorMemory`, `executorCores` and `numExecutors`, nor the settings of dynamic allocation, for sessions of two notebooks on Spark. Fabric 517 returned the first five for the same sessions.

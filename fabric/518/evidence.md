@@ -38,6 +38,14 @@ The returned `LivySessions.value` array contains the same `LivySession` object s
 
 Both the stable ([list-livy-sessions](https://learn.microsoft.com/en-us/rest/api/fabric/notebook/livy-sessions/list-livy-sessions)) and this beta contract return the identical `LivySessions` response schema and the identical `LivySession` item shape — there is no difference in what comes back per session. The genuine difference is on the request side: this beta contract requires the `beta=true` query parameter and additionally exposes four optional server-side filter parameters — `submittedDateTime`, `endDateTime`, `submitter.Id`, and `state` — that the stable, non-beta contract does not accept at all (the stable contract's only query parameter is `continuationToken`). Unlike the beta publish-environment contract seen elsewhere in this series, this beta list page carries no documented deprecation date or default-value transition note for its `beta` parameter, and it introduces no change to HTTP response codes (both variants use a synchronous `200 OK` with no long-running-operation pattern).
 
+## Service behaviour
+
+On 2026-12-28 (UTC), in a development tenant, Fabric 516 returned the `state` `Not Started`, with a space, for a session that waited for its start, where the specification writes `NotStarted`. This operation returns the same record. It was not read while a session waited.
+
+The filter `state` refused `Not Started` with 400 `BadRequest`. `NotStarted` was accepted and returned an empty list, with no session waiting.
+
+The page lists driver and executor sizing fields and dynamic-allocation settings for a session. On 2026-12-28 (UTC), in a development tenant, the stable list, Fabric 516, returned none of them, and Fabric 517 did. This operation returns the same record by its page and lists the same sessions, so its card says the same. Its own rows were not examined for these fields.
+
 ## Upstream change
 
 The spec copy was brought to `notebook/swagger.json` paths["/workspaces/{workspaceId}/notebooks/{notebookId}/livySessions?beta=true"].get in https://github.com/microsoft/fabric-rest-api-specs.git at commit `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10 by tools/update-operations.
@@ -46,7 +54,3 @@ Contract members and keys that changed (+ added, - removed):
 
 - `response.variants[200].members[value].items.members[+item.variableReference]`
 - `response.variants[200].members[value].items.members[+creatorItem.variableReference]`
-
-## Service behaviour
-
-The page lists driver and executor sizing fields and dynamic-allocation settings for a session. On 2026-12-28 (UTC), in a development tenant, the stable list, Fabric 516, returned none of them, and Fabric 517 did. This operation returns the same record by its page and lists the same sessions, so its card says the same. Its own rows were not examined for these fields.

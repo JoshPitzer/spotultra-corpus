@@ -6,7 +6,7 @@
     {
       "name": "executableFile",
       "type": "string",
-      "note": "A file name (SparkJobDefinitionV2 only) or an abfss:// path.",
+      "note": "A file name (SparkJobDefinitionV2 only), uploaded with the definition, or an abfss:// path, read again at each run: abfss://<workspace ID>@onelake.dfs.fabric.microsoft.com/<lakehouse ID>/Files/<folder>/<file>. The file name at the end of a path follows the pattern of {file_name} too. A .jar goes only by path: upload it to a lakehouse with onelake/15.",
       "on_update": "With SparkJobDefinitionV2, leaving it out deletes the stored file."
     },
     {
@@ -26,7 +26,9 @@
     },
     {
       "name": "environmentArtifactId",
-      "type": "string"
+      "type": "string",
+      "note": "Spark properties, compute sizes and libraries from a package index come from this environment, once it is published: no member here takes them. The memory of an executor is the environment's executor_memory: spark.executor.memory under spark_conf is ignored.",
+      "on_update": "null, or leaving it out, takes the job off its environment."
     },
     {
       "name": "additionalLakehouseIds",
@@ -38,20 +40,23 @@
       "name": "additionalLibraryUris",
       "type": "array",
       "items": "string",
-      "note": "File names (SparkJobDefinitionV2 only) or abfss:// paths.",
+      "note": "File names (SparkJobDefinitionV2 only) or abfss:// paths, as for executableFile and with its extension: .py for Python, .jar for Scala/Java, .R for R. A package (.whl, or a .jar for Python) goes into the environment as a custom library. Put any other file in a lakehouse and have the script read it by path.",
       "on_update": "With SparkJobDefinitionV2, stored files left off it are deleted. Leaving it out is refused once a list was set: send [] to remove all."
     },
     {
       "name": "commandLineArguments",
-      "type": "string"
+      "type": "string",
+      "note": "Split at every space, and quotes are passed on as characters, so a value cannot contain a space. Send a stand-in such as %20, which arrives unchanged, and have the script replace it."
     },
     {
       "name": "mainClass",
-      "type": "string"
+      "type": "string",
+      "note": "Needed for a .jar: the job is created without it, but a run without it fails."
     },
     {
       "name": "retryPolicy",
       "type": "object",
+      "note": "A Python script that fails after Spark has started is started a second time within each attempt, also without a retry policy. To prevent it, attach a published environment whose Setting/Sparkcompute.yml has spark.yarn.maxAppAttempts: \"1\" under spark_conf.",
       "members": [
         {
           "name": "policyProperties",
@@ -61,11 +66,12 @@
               "name": "retryCount",
               "type": "integer",
               "required": true,
-              "note": "1 or more, or -1."
+              "note": "1 or more, or -1 for no limit."
             },
             {
               "name": "intervalBetweenRetriesInSeconds",
-              "type": "integer"
+              "type": "integer",
+              "note": "0 to 86400. Left out, the next attempt follows without a pause."
             }
           ],
           "required": true

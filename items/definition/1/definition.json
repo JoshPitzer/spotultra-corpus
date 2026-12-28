@@ -13,7 +13,7 @@
       "formats": [
         "SparkJobDefinitionV2"
       ],
-      "note": "Leave writeStrategy out of synapsesql writes: both of its values silently round decimals in columns that contain nulls. synapsesql looks for the warehouse in the default lakehouse's workspace: for one in another workspace, set .option(Constants.WorkspaceId, \"<workspace ID>\") on each read and write."
+      "note": "A script names a table of the default lakehouse as <table> where the lakehouse has no schemas (fabric/413 then returns no properties.defaultSchema): dbo.<table>, its name in SQL, fails there. Where it has schemas, the name is <schema>.<table>. The full path reaches any lakehouse, also one in another workspace or one that is not in additionalLakehouseIds: abfss://<workspace ID>@onelake.dfs.fabric.microsoft.com/<lakehouse ID>/Tables/<table>, with <schema>/ before the table where the lakehouse has schemas. In Python, synapsesql needs import com.microsoft.spark.fabric and from com.microsoft.spark.fabric.Constants import Constants, then spark.read.synapsesql(\"<warehouse>.<schema>.<table>\") or df.write.mode(\"append\").synapsesql(\"<warehouse>.<schema>.<table>\"). A read can return the columns in another order than the warehouse table has them. Leave writeStrategy out of synapsesql writes: both of its values silently round decimals in columns that contain nulls. synapsesql looks for the warehouse in the default lakehouse's workspace: for one in another workspace, set .option(Constants.WorkspaceId, \"<workspace ID>\") on each read and write."
     },
     {
       "path": "Libs/{file_name}",
@@ -21,12 +21,17 @@
       "formats": [
         "SparkJobDefinitionV2"
       ]
+    },
+    {
+      "path": ".schedules",
+      "on_create": "Makes every schedule in it, on or off as sent, so a copy with it runs on the same schedules.",
+      "on_update": "Left out, the schedules stay. Sent, it replaces them all: each gets a new ID, and one missing from it is deleted."
     }
   ],
   "placeholders": [
     {
       "name": "file_name",
-      "pattern": "^[A-Za-z0-9._~-]+$",
+      "pattern": "^[A-Za-z0-9._~-]+\\.(py|jar|[Rr])$",
       "refused_extensions": [
         ".jar"
       ]
