@@ -16,9 +16,9 @@ document: use-cases
 
 A data engineer wants to see all the Spark sessions and batch runs that have executed against a particular notebook recently, to check which ones succeeded and which failed. Listing the notebook's Livy sessions surfaces every recorded run with its state, timestamps, and duration, without needing to know any individual session's ID in advance.
 
-## 2. Investigating slow or resource-heavy notebook runs
+## 2. Investigating slow notebook runs
 
-Someone troubleshooting performance wants to compare the driver and executor memory/core allocations and the queued versus running durations across a notebook's past sessions. Listing all Livy sessions for the notebook returns these resource-sizing and timing fields for every session, making it possible to spot patterns without opening each run individually.
+Someone troubleshooting performance wants to compare the queued and running durations across a notebook's past sessions. Listing all Livy sessions for the notebook returns these times for every session. The memory and cores of a session that stands out are then read with fabric/517.
 
 ## 3. Auditing who has run a notebook and when
 

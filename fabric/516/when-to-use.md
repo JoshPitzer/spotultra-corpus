@@ -16,7 +16,7 @@ document: when-to-use
 
 - Someone wants to see every Spark session or Spark batch run that has been executed against a specific notebook.
 - A recent notebook run needs to be found among that notebook's session history to check whether it succeeded, failed, or is still in progress.
-- Someone is troubleshooting a notebook and needs to review the resource sizing (driver/executor memory and cores, number of executors) that recent sessions used.
+- Someone needs the `livyId` of a recent session, to read its memory and cores with fabric/517.
 - A caller needs to page through the complete history of a notebook's Livy sessions, following the continuation token until no more pages remain.
 - Someone wants to know how long a notebook's sessions typically spend queued versus running, using the duration fields on each session record.
 - An audit or monitoring task needs the submitter identity and submission time recorded for each session run against this notebook.

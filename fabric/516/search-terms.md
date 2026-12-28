@@ -23,4 +23,4 @@ document: search-terms
 7. show notebook's spark session states
 8. who ran this notebook and when
 9. page through a notebook's Livy session history
-10. view driver and executor sizing for notebook runs
+10. how long notebook sessions were queued and running
