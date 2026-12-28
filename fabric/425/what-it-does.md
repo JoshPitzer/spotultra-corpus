@@ -18,7 +18,7 @@ GET `/v1/workspaces/{workspaceId}/lakehouses/{lakehouseId}/tables` — Fabric pl
 
 ## What it does
 
-Returns the list of tables that exist in a specified lakehouse without schemas; a lakehouse with schemas refuses it. Each entry describes one table — its name, its type (Managed or External), where it's physically located in OneLake, and the storage format it's stored in (such as Delta). This is a pure read: it inspects and returns metadata about existing tables and loads or changes no table data itself.
+Returns the list of tables that exist in a specified lakehouse without schemas; a lakehouse with schemas refuses it: use OneLake 62 and OneLake 64 there. Each entry describes one table — its name, its type (Managed or External), where it's physically located in OneLake, and the storage format it's stored in (such as Delta). This is a pure read: it inspects and returns metadata about existing tables and loads or changes no table data itself.
 
 Because a lakehouse can hold many tables, the response is paginated: the `maxResults` query parameter caps how many tables come back per page (1 to 100), and a `continuationToken` (with a corresponding `continuationUri`) is returned when more tables remain, so the caller can fetch the next page.
 
