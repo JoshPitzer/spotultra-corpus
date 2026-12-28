@@ -36,5 +36,5 @@ supported.
 ## Limitations
 
 Only items still within their retention window appear; once retention expires, an item is gone
-regardless of this list. The service enforces a rate limit; when exceeded, it returns HTTP 429
+regardless of this list. A paginated report is deleted for good and never appears here. The service enforces a rate limit; when exceeded, it returns HTTP 429
 with a `Retry-After` header.

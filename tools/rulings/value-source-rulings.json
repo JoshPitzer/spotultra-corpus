@@ -3227,10 +3227,60 @@
         "power-bi/207",
         "power-bi/280"
       ],
-      "member_pattern": "^body:(powerBIReportConfiguration\\.(pages\\[\\]\\.visualName|defaultBookmark\\.name|pages\\[\\]\\.bookmark\\.name)|paginatedReportConfiguration\\.parameterValues\\[\\]\\.name)$",
+      "member_pattern": "^body:powerBIReportConfiguration\\.(pages\\[\\]\\.visualName|defaultBookmark\\.name|pages\\[\\]\\.bookmark\\.name)$",
       "kind": "person",
       "existing": "report-visual-bookmark-or-parameter",
       "reason": "The value names an existing visual, bookmark or report parameter of the report. No corpus operation lists them, so no list can confirm it; the person states it exactly."
+    },
+    {
+      "id": "M-EXISTING-REPORT-PARAMETER",
+      "operations": [
+        "power-bi/207",
+        "power-bi/280"
+      ],
+      "member": "body:paginatedReportConfiguration.parameterValues[].name",
+      "kind": "person",
+      "existing": "report-visual-bookmark-or-parameter",
+      "reason": "The value names a parameter of the paginated report. No list returns the parameters: read the names, defaults and allowed values in the report's RDL (fabric/678)."
+    },
+    {
+      "id": "M-REPORT-PARAMETER-VALUE",
+      "operations": [
+        "power-bi/207",
+        "power-bi/280"
+      ],
+      "member": "body:paginatedReportConfiguration.parameterValues[].value",
+      "kind": "person",
+      "form": {
+        "evidence": "One value for each entry: a parameter with several values has an entry, with its name, for each. A date is YYYY-MM-DD."
+      },
+      "reason": "Tests recorded in the evidence card of power-bi/207 show both forms, and a date in another form that was refused."
+    },
+    {
+      "id": "M-REPORT-FORMAT-SETTINGS",
+      "operations": [
+        "power-bi/207",
+        "power-bi/280"
+      ],
+      "member": "body:paginatedReportConfiguration.formatSettings",
+      "kind": "person",
+      "form": {
+        "evidence": "Texts keyed by the format's device information settings, such as StartPage and EndPage, PageWidth and PageHeight (8.5in), and OutputFormat for IMAGE."
+      },
+      "reason": "Microsoft's page on the export of paginated reports gives these keys, and tests recorded in the evidence cards used them."
+    },
+    {
+      "id": "M-REPORT-LOCALE",
+      "operations": [
+        "power-bi/207",
+        "power-bi/280"
+      ],
+      "member": "body:paginatedReportConfiguration.locale",
+      "kind": "person",
+      "form": {
+        "evidence": "A culture such as de-DE. It has an effect only where the report's Language follows the user (=User!Language)."
+      },
+      "reason": "The specification only says that the locale is applied; tests of a report whose Language follows the user showed where it has an effect."
     },
     {
       "id": "M-EXISTING-DATAFLOW-QUERY",
@@ -3367,10 +3417,21 @@
         "power-bi/195",
         "power-bi/249"
       ],
-      "member_pattern": "^body:(filePath|fileUrl)$",
+      "member": "body:filePath",
       "kind": "person",
       "existing": "onedrive-file",
       "reason": "The value names an existing file in OneDrive for Business or SharePoint. No corpus operation lists those files; the person states the path or URL exactly."
+    },
+    {
+      "id": "M-IMPORT-TEMPORARY-LOCATION",
+      "operations": [
+        "power-bi/195",
+        "power-bi/249"
+      ],
+      "member": "body:fileUrl",
+      "kind": "person",
+      "existing": "external-storage-location",
+      "reason": "The value is the address of a large .pbix file in the temporary blob storage that Microsoft gives for the import. No list returns it; the person states it exactly."
     },
     {
       "id": "M-EXISTING-EXTERNAL-DATABASE",
@@ -44799,8 +44860,8 @@
       },
       "evidence": "If not provided, the default behavior is to exclude hidden pages.",
       "reviewed": {
-        "power-bi/207": "63cdd6ec5719211a6884b2365ecc4fcd0584c88798b05156904610aa3e512a22",
-        "power-bi/280": "63cdd6ec5719211a6884b2365ecc4fcd0584c88798b05156904610aa3e512a22"
+        "power-bi/207": "ac632fcf66141fc679ec06a1b33164ba780eb4d47971cf63d5f30f11214eea37",
+        "power-bi/280": "ac632fcf66141fc679ec06a1b33164ba780eb4d47971cf63d5f30f11214eea37"
       },
       "reason": "The description states the default behaviour when the setting is not provided as an action, not as a value of the boolean."
     },
@@ -46078,7 +46139,7 @@
       "evidence": "If this parameter isn't provided, the new report will be cloned within the same workspace as the source report.",
       "reviewed": {
         "power-bi/202": "e1008dc287351bb5fce7625e981087c5fc5d60ed35fe95169c4e56d53a14614a",
-        "power-bi/276": "07aaa453316cb29dbc25bef07e20b2655c9d52ed44b57f819f38ce2d30e4f582"
+        "power-bi/276": "08cc1b04451fafc2f6493d3a54f1e64dc812ac7c99bdcb834afd154f07adc580"
       },
       "reason": "The description states that when the target workspace is not provided the report is cloned within the source report's workspace."
     },
@@ -46828,13 +46889,13 @@
       ],
       "member": "body:definition.format",
       "if_omitted": {
-        "documented": false
+        "effect": "With valid RDL parts, the update succeeds."
       },
-      "evidence": "it does not show that an update with the member omitted succeeds",
+      "evidence": "Updates with valid RDL and the member omitted succeeded in later tests",
       "reviewed": {
-        "fabric/679": "aa50f0634d82b70c2fcaa74753e477730796764d63488f36ccfba6322875ab76"
+        "fabric/679": "6a96479fcee64059d7301f49ed183c82b9f3184d6e1b67c855eaa72c77854f3f"
       },
-      "reason": "The card says the observed 400 with the member left out came with RDL not known to be valid and does not establish the omission result; the enum's \"default format\" is a value the service refused when sent, so no value is given."
+      "reason": "The evidence card records updates that succeeded with the format left out."
     },
     {
       "id": "OM-GIT-CONNECTION-SETTINGS-ADDITIONAL-ROLES",
@@ -50149,16 +50210,30 @@
       "reviewed": {
         "fabric/247": "194fd059a1d192ccf586ac8233ff0b465b65279befa5df8b7c6673ec43097080",
         "fabric/473": "a42f494d63dad49577800d29a0669acc453f543c6949f8c641ea702868addd4e",
-        "fabric/556": "10bd9605e10dda9f6603c54f7752d2e6ab74ca938ed923f37df5ac57046bc15d",
+        "fabric/556": "ea6dcbad6aeeb3aa2028952e174600d3e55d468ebb3d91d286f15b2e39e5afa2",
         "fabric/584": "dbbef4b9bf788d4e558d2519e1d9f4878c33472b23641107529499caf480d271",
         "fabric/641": "9c8ecc495a3ec0b41bde0614a3d0248bd33c2920a6c0d7890a85d7f1f20077f7"
       },
       "reason": "The texts describe the property and state that at least one of displayName and description must be sent; none says what happens when this input alone is left out."
     },
     {
+      "id": "OM-PAGINATED-REPORT-UPDATE-B-DESCRIPTION",
+      "operations": [
+        "fabric/556"
+      ],
+      "member": "body:description",
+      "if_omitted": {
+        "effect": "The stored description is emptied: send the current one with a new name to keep it."
+      },
+      "evidence": "When `description` is left out, the stored description is emptied.",
+      "reviewed": {
+        "fabric/556": "d80e33e78496186005c42dbc0902673831b55e078be8598dd05d2e56d9ce9ca1"
+      },
+      "reason": "The evidence card records that a name sent alone emptied the description on every report tried."
+    },
+    {
       "id": "OM-FABRIC-556-B-DESCRIPTION",
       "operations": [
-        "fabric/556",
         "fabric/641",
         "fabric/473",
         "fabric/584",
@@ -50171,7 +50246,6 @@
       "reviewed": {
         "fabric/247": "0742889ace67109bf9aeaf5fcef1f54e6f26f6de777bfa547d59307c51758c96",
         "fabric/473": "ff770a6113cacc78b44b9866a2fa3f86d3ca83d42cc74ca3f6edc144ea416515",
-        "fabric/556": "1c6ebef1ef74bb0e57f5ed7d475ab2f8edebca41003a887edede5723a7eaa717",
         "fabric/584": "00db57e2dc1442089026d5ee63279101e7bcf9c45bf3d505557afc3f9e22c73e",
         "fabric/641": "b9c1d6a7f249c2965da8b89c7d12db2ef7d9a8796215c6583857a6980f6252a9"
       },
@@ -62730,7 +62804,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/249": "113659e34ecf5207f1f66191961902dfb7af03caafe432a2bd3cca109ce5c6a4"
+        "power-bi/249": "ced726b412c13c60d702acb9fee9ee1269ee88430181301626fd91e6357ab59d"
       },
       "reason": "The texts describe what the input is, its format or allowed values, and list it among the request fields; none says what happens when it is left out."
     },
@@ -62758,7 +62832,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/249": "d484996abc6f2edd876f1810f2912b35b4b41ce38b48525c614dfa6390192c55"
+        "power-bi/249": "f0f5a018356aa24432c6c9347eb359908ff1567e7331aba1027504f360581d26"
       },
       "reason": "The texts describe what the input is, its format or allowed values, and list it among the request fields; none says what happens when it is left out."
     },
@@ -63516,7 +63590,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/207": "d04fc888d06d005e2d29d6b5a748e91cf6d927dad9d16c290fd51ede46738aaa"
+        "power-bi/207": "307f86c718d1150531becbe080b62c0e7c4f8f1da5eb7ff33bd0f4fea2c56e24"
       },
       "reason": "The texts describe the export request body, its identity rules and status tracking; none says what happens when this input is left out."
     },
@@ -63530,7 +63604,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/207": "4590162eabd0703b240b6146a7b9952645439fd747db1ff313a52b8783bc6e6b"
+        "power-bi/207": "f8aa63849df3ad15e953641dbd2473c1266d6bf36f2378efe2df0c81dae26572"
       },
       "reason": "The texts describe the export request body, its identity rules and status tracking; none says what happens when this input is left out."
     },
@@ -63600,7 +63674,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/207": "0d82d29969ff9f7181297f9fe3c1fa48377cfa546618280ed00239801da3cd66"
+        "power-bi/207": "6836a7d8cf517af6b14bd71fd22842f64b49a34659e6f6bb350f552d1be4b504"
       },
       "reason": "The texts describe the export request body, its identity rules and status tracking; none says what happens when this input is left out."
     },
@@ -63670,7 +63744,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/207": "26d130b24a40bf417dc6b9c49c78d1a7d7aebefe694b9e6af72a075e73826a60"
+        "power-bi/207": "c18bce58e7b582e02d2540fe880d8d0eb0e2513ed64cc380b4602362a789aa77"
       },
       "reason": "The texts describe the export request body, its identity rules and status tracking; none says what happens when this input is left out."
     },
@@ -63684,7 +63758,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/207": "6c44047c2fc60ad9b80cce875dac95080b187bfa2bb5313cdf976df297136dfd"
+        "power-bi/207": "f2f25b6730da02535678c1c93b3b694bd29e33e7b0002149bec5d014e1b1b7a1"
       },
       "reason": "The texts describe the export request body, its identity rules and status tracking; none says what happens when this input is left out."
     },
@@ -63755,7 +63829,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/207": "e8031a6fff3ce0922e66446282250e62343c8c2758d259c25fd7dde85c303112"
+        "power-bi/207": "639d8a95615c07e87f196e49b13938c9ada2d8486dde0212ffdc4c0670cf83a9"
       },
       "reason": "The texts describe the export request body, its identity rules and status tracking; none says what happens when this input is left out."
     },
@@ -63769,7 +63843,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/207": "77d585c4e7c42aa051c01e183cd0d717a5b5b964324fdbb7fe0ac34c32494da0"
+        "power-bi/207": "fd5724017b30ea368e7aec296ebec792608c7a1b2696bef5007b54063056963b"
       },
       "reason": "The texts describe the export request body, its identity rules and status tracking; none says what happens when this input is left out."
     },
@@ -63783,7 +63857,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/207": "b2ba7611faca7cf33128b5ce3860a9f7e5e66a4e7b48f0730c2802fef49cb4ad"
+        "power-bi/207": "83d85fc03a834d395d9ebd443d9891d3a10b34eaf43e313a4bde9a4e29ae9f2e"
       },
       "reason": "The texts describe the export request body, its identity rules and status tracking; none says what happens when this input is left out."
     },
@@ -63794,12 +63868,13 @@
       ],
       "member": "body:paginatedReportConfiguration.parameterValues[].name",
       "if_omitted": {
-        "documented": false
+        "effect": "The report uses its parameters' own defaults."
       },
+      "evidence": "When `parameterValues` is left out, the report uses its parameters' own defaults.",
       "reviewed": {
-        "power-bi/207": "70b505e2ad139f27580af6b0b05ff068a1bfc099a67949efa8234c29ed469bf1"
+        "power-bi/207": "d6b79fbd09e7bcbeb50a9dde035eda0120b920245ab931e8b6de60299c9d7698"
       },
-      "reason": "The texts describe the export request body, its identity rules and status tracking; none says what happens when this input is left out."
+      "reason": "The evidence card records exports without parameter values, which used the defaults stated in the report."
     },
     {
       "id": "OM-POWER-BI-207-B-PAGINATEDREPORTCONFIGURATION-PARAMETERVALUES-VALUE",
@@ -63808,12 +63883,13 @@
       ],
       "member": "body:paginatedReportConfiguration.parameterValues[].value",
       "if_omitted": {
-        "documented": false
+        "effect": "The report uses its parameters' own defaults."
       },
+      "evidence": "When `parameterValues` is left out, the report uses its parameters' own defaults.",
       "reviewed": {
-        "power-bi/207": "8d869ca714ed5f7de3abe8427f16e4e3b26c7d3633018b522be8590fd067db46"
+        "power-bi/207": "ff6a1e44d6c686e4954c9ea35505e27054c6d4eb618a80022bfa7d1fda5331c3"
       },
-      "reason": "The texts describe the export request body, its identity rules and status tracking; none says what happens when this input is left out."
+      "reason": "The evidence card records exports without parameter values, which used the defaults stated in the report."
     },
     {
       "id": "OM-POWER-BI-207-B-PAGINATEDREPORTCONFIGURATION-LOCALE",
@@ -63825,7 +63901,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/207": "9df7146abbf647b636b1f8de5cf5ce270e494b038869eab9d394fe9c1f5a52fb"
+        "power-bi/207": "5fdccb0765e66e83794c51afa5e5386acc47b512d372871cad6e0022c6980648"
       },
       "reason": "The texts describe the export request body, its identity rules and status tracking; none says what happens when this input is left out."
     },
@@ -64956,12 +65032,13 @@
       ],
       "member": "query_parameters:updateMetadata",
       "if_omitted": {
-        "documented": false
+        "effect": "A `.platform` part in the body does not take effect."
       },
+      "evidence": "With `updateMetadata` left out, the part was accepted and changed neither.",
       "reviewed": {
-        "fabric/679": "910641201553a853f55948ae3230d5d21267bab706db295addf30971d31f96fa"
+        "fabric/679": "3220e6e863c1966e13db48ebfbc0bc2008a50eae0f4d7f563058be9ec5d0244d"
       },
-      "reason": "The texts describe the update-definition request and definition parts; none says what happens when this input is left out."
+      "reason": "The evidence card records that a .platform part with another name and description changed neither without the parameter."
     },
     {
       "id": "OM-FABRIC-573-Q-UPDATEMETADATA",
@@ -65314,7 +65391,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/205": "ae15321acafd573d335a2e3bdacb30ce3d031175156c4cca7f83762a6426b792"
+        "power-bi/205": "53c4d6235c0534e8eaf8d06287d4fb4ba1b10210fe8c1623543cbacdfd33df4d"
       },
       "reason": "The texts describe the paginated data source update body and limitations; none says what happens when this input is left out."
     },
@@ -65440,7 +65517,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/280": "d04fc888d06d005e2d29d6b5a748e91cf6d927dad9d16c290fd51ede46738aaa"
+        "power-bi/280": "36aeaf33779f2655308365737a3830602211e6b911bc9711d3d997eb339bfa7e"
       },
       "reason": "The texts describe what the input is and name it in the request's field lists; none says what happens when it is left out."
     },
@@ -65707,7 +65784,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/280": "b2ba7611faca7cf33128b5ce3860a9f7e5e66a4e7b48f0730c2802fef49cb4ad"
+        "power-bi/280": "b48bc097e4a006abce5ceb6272cac57c300f5f40078baec9f97300ecc8cf9532"
       },
       "reason": "The texts describe what the input is and name it in the request's field lists; none says what happens when it is left out."
     },
@@ -65718,12 +65795,13 @@
       ],
       "member": "body:paginatedReportConfiguration.parameterValues[].name",
       "if_omitted": {
-        "documented": false
+        "effect": "The report uses its parameters' own defaults."
       },
+      "evidence": "When `parameterValues` is left out, the report uses its parameters' own defaults.",
       "reviewed": {
-        "power-bi/280": "70b505e2ad139f27580af6b0b05ff068a1bfc099a67949efa8234c29ed469bf1"
+        "power-bi/280": "fe22c7ac5e415df289b360065873c5b1aaffc5cd19d3d1c58f7bba8ff168af86"
       },
-      "reason": "The texts describe what the input is and name it in the request's field lists; none says what happens when it is left out."
+      "reason": "The evidence card records exports without parameter values, which used the defaults stated in the report."
     },
     {
       "id": "OM-POWER-BI-280-B-PAGINATEDREPORTCONFIGURATION-PARAMETERVALUES-VALUE",
@@ -65732,12 +65810,13 @@
       ],
       "member": "body:paginatedReportConfiguration.parameterValues[].value",
       "if_omitted": {
-        "documented": false
+        "effect": "The report uses its parameters' own defaults."
       },
+      "evidence": "When `parameterValues` is left out, the report uses its parameters' own defaults.",
       "reviewed": {
-        "power-bi/280": "dccec444abcc13cda90c182b5b4d6daf001174703e98c00dc07e0939a4227a4a"
+        "power-bi/280": "58eb428f99638e50eacc4313d7daba692262b1c0a35c2f215d168146e67a5b85"
       },
-      "reason": "The texts describe what the input is and name it in the request's field lists; none says what happens when it is left out."
+      "reason": "The evidence card records exports without parameter values, which used the defaults stated in the report."
     },
     {
       "id": "OM-POWER-BI-280-B-PAGINATEDREPORTCONFIGURATION-LOCALE",
@@ -65749,7 +65828,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/280": "9df7146abbf647b636b1f8de5cf5ce270e494b038869eab9d394fe9c1f5a52fb"
+        "power-bi/280": "7cc8d0b207378b17f06446fefa446d39e6e9f6a637ce212fe063b9c1c56a9757"
       },
       "reason": "The texts describe what the input is and name it in the request's field lists; none says what happens when it is left out."
     },
@@ -66844,7 +66923,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/725": "d209bc201caab9458b5b0eb068b67d1dd332c4a14de0b9f55a5503584796115a"
+        "fabric/725": "bc72bedf96dbfd7282a9ebcf8b0f79ac77d1d3f0f88b991c32507e7c9dfd791a"
       },
       "reason": "The texts describe what the input is and name it in the request's field lists; none says what happens when it is left out."
     },
@@ -67978,7 +68057,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/195": "741d148863ec76078fa2d1b2c4b67fc4923420425c584f338b12b838996037aa"
+        "power-bi/195": "d1b5c3e5fc87cdfd831127e0ad24a5669f70e4ca4c4f1cef58798a49148663b8"
       },
       "reason": "The texts describe what the input is and list it as an optional import parameter or ImportInfo field; none says what happens when it is left out."
     },
@@ -68006,7 +68085,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/195": "fc63edecc0f80e6bcbab64bbf90f3ef31d7e42181b4e84f2d0c9a65729c191bf"
+        "power-bi/195": "2b6579bbb22aa66374fdd95cf025c09ed7bdaa5dadce51a35239729dd2286012"
       },
       "reason": "The texts describe what the input is and list it as an optional import parameter or ImportInfo field; none says what happens when it is left out."
     },

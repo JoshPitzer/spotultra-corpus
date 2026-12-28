@@ -33,3 +33,12 @@ Interface: `POST https://api.powerbi.com/v1.0/myorg/imports?datasetDisplayName={
 Request body — `ImportInfo`: `connectionType`, `filePath`, `fileUrl`.
 Responses: 200 OK or 202 Accepted, both returning an `Import` object.
 Sample: `POST .../imports?datasetDisplayName={datasetDisplayName}&nameConflict={nameConflict}` returns 202 Accepted with an `Import` body carrying only `id` (uuid, always present per the contract).
+
+## Request body
+
+The JSON body names a file that is already in the cloud: `filePath` for a workbook in OneDrive
+for Business, or `fileUrl` for a large .pbix file in the temporary upload location. The spec
+record marks every member optional. A request with neither was refused on PowerBI 195, which
+takes the same body; it was not sent here. The spec copy therefore gives `ImportInfo`
+`minProperties: 1`, and a request must send at least one member. A file sent as
+`multipart/form-data` is not part of the contract.

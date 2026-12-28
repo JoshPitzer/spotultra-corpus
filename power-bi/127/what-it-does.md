@@ -39,4 +39,4 @@ Effects are scoped to the single data source named in the path, not tenant-wide.
 
 ## Limitations
 
-When OAuth credentials are set through this API, no refresh token is incorporated, so the credentials remain usable for only one hour. Virtual network (VNet) gateways aren't supported. SAS Token credentials are supported only with AzureBlobStorage and AzureDataLakeStorage data sources.
+When OAuth credentials are set through this API, no refresh token is incorporated, so a token stored that way remains usable for only one hour. The caller's own identity (`useCallerAADIdentity` `true`) stores no token and is not bound to that hour. Virtual network (VNet) gateways aren't supported. SAS Token credentials are supported only with AzureBlobStorage and AzureDataLakeStorage data sources.

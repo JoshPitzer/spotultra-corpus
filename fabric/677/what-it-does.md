@@ -19,8 +19,8 @@ POST `/v1/workspaces/{workspaceId}/paginatedReports` — Fabric plane, `api.fabr
 
 Creates a paginated report from an RDL definition. Send `displayName` and one
 `definition.parts` entry: path `<displayName>.rdl`, the Base64-encoded RDL as payload,
-payloadType `InlineBase64`. Omit `definition.format`. For a Fabric warehouse, set the RDL
-`DataProvider` to `SQLAZURE`.
+payloadType `InlineBase64`. Omit `definition.format`. For a Fabric warehouse or SQL
+analytics endpoint, set the RDL `DataProvider` to `SQLAZURE`.
 
 The create contract accepts an optional `folderId` to specify a destination in the workspace.
 Microsoft documents the workspace root as the default when the field is omitted.

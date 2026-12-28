@@ -30,4 +30,4 @@ The effect is scoped to a single report in the caller's own My workspace. The ca
 
 ## Limitations
 
-None stated.
+Microsoft states none for this operation. For PowerBI 209, the same change in a named workspace, it states that paginated reports are not supported.

@@ -31,3 +31,12 @@ Limitations: only supports paginated reports; changing the data source type isn'
 Interface: `POST https://api.powerbi.com/v1.0/myorg/groups/{groupId}/reports/{reportId}/Default.UpdateDatasources`.
 Request body (`UpdateRdlDatasourcesRequest`): `updateDetails` (required, an array of `UpdateRdlDatasourceDetails`, each with `datasourceName` and `connectionDetails` — a `RdlDatasourceConnectionDetails` object with `server` and `database`).
 Response: `200 OK` with no body.
+
+## Service behaviour
+
+On 2026-12-28 (UTC), in a development tenant, the operation was called on paginated reports whose
+data source was a Fabric warehouse or a semantic model. For the semantic model only `database` was
+sent, with another model of the same workspace. Each call answered 200, PowerBI 211 showed the new
+source, and an export of a report on a semantic model held the new model's rows. The stored RDL
+kept the old source each time. When that RDL was sent back through Fabric 679, PowerBI 211 showed
+the old source again, on both reports tried.

@@ -63,3 +63,10 @@ Called on 2026-12-13 in scratch Fabric workspaces, with a user token:
 - All four recoveries answered `202`; none returned the result synchronously.
 
 The spec gives the `200` body as `platform.Items`, an object with a `value` list, and no object came back. The spec copy now gives the `200` body as an array of `common.Item`, and the contract's `200` has an array root whose entries carry the members of `common.Item`, all optional except `type`. The contract has no discriminator on `defaultIdentity.type`: Spotultra MCP accepts discriminators only below an object root, so the identity members are plain optional members. The request ids are kept with the audit records outside this repository; the corpus holds no GUIDs.
+
+## Paginated reports
+
+On 2026-12-27 (UTC), in a development tenant, two paginated reports were deleted with Fabric 675,
+and the list of recoverable items (Fabric 725) stayed empty. Microsoft's
+[page on retention and recovery](https://learn.microsoft.com/fabric/admin/retention-recovery)
+does not name the type among those that can be recovered.

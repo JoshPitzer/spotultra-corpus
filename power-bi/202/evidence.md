@@ -32,3 +32,9 @@ Permissions: the user must have Write permission on the specified report, and Bu
 Interface: `POST https://api.powerbi.com/v1.0/myorg/groups/{groupId}/reports/{reportId}/Clone`.
 Request body (`CloneReportRequest`): `name` (required, the new report name), `targetModelId` (optional, the target associated dataset ID; if omitted the clone keeps the source report's dataset), `targetWorkspaceId` (optional; an empty GUID indicates My workspace; if omitted the clone stays in the same workspace as the source report).
 Response: `200 OK` with a `Report` object.
+
+## Service behaviour
+
+On 2026-12-28 (UTC), in a development tenant, a paginated report was cloned with `name` alone. The
+call answered 200 with `reportType` `PaginatedReport`, and the copy's RDL was the original's byte
+for byte.
