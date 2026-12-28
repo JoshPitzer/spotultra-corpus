@@ -29,3 +29,7 @@ Common error codes: "InsufficientPrivileges - The caller does not have sufficien
 
 Microsoft Entra supported identities: User — Yes; Service principal and Managed identities — Yes.
 Interface: `DELETE https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/schedules/{scheduleId}`.
+
+## Service behaviour
+
+On 2026-12-28 (UTC), in a development tenant, a schedule of a dataflow made for `ApplyChanges` was deleted under `ApplyChanges`.

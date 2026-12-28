@@ -36,3 +36,9 @@ ExecuteOption values: SkipApplyChanges (default value, apply changes operation i
 202 Accepted response: request accepted, job execution is in progress; returns a Location header with the URL to the job instance resource, and a Retry-After header with the number of seconds the client should wait before the first status poll.
 429 Too Many Requests: the service rate limit was exceeded, with a Retry-After header indicating how long to wait.
 Other status codes / common error codes: InsufficientPrivileges — the caller does not have sufficient permissions to run job instance; InvalidJobType — the requested job type is invalid; TooManyRequestsForJobs — the caller requests too many on-demand job requests; ItemNotFound — requested item ID not found.
+
+## Service behaviour
+
+On 2026-12-28 (UTC), in a development tenant, a dataflow wrote the version of its definition into a table at each run. With `executeOption` left out, the run used the newest definition, 3 of 3 times. With `SkipApplyChanges` it used the one applied before the last update, 2 of 2 times. With `ApplyChangesIfNeeded` it used the newest, once.
+
+Six runs of dataflows with a mapping data flow completed and wrote no table.

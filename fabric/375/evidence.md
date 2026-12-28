@@ -30,3 +30,7 @@ Microsoft Entra supported identities: User — Yes; Service principal and Manage
 Interface: `PATCH https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/schedules/{scheduleId}`.
 Request body (`UpdateScheduleRequest`): `enabled` (boolean, required) — whether the schedule is enabled; `configuration` (required) — the recurrence settings (Cron, Daily, Weekly, or Monthly); `executionData` (optional) — fixed static data defined by the item's job type.
 Response 200 returns the updated `ItemSchedule` reflecting the new settings.
+
+## Service behaviour
+
+`ApplyChanges` is an allowed job type because fabric/370 to fabric/373 took it for a dataflow on 2026-12-28 (UTC). It was not tried on this operation.

@@ -30,3 +30,7 @@ Microsoft Entra supported identities: User — Yes; Service principal and Manage
 Interface: `POST https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/schedules`.
 Request body (`CreateScheduleRequest`): `enabled` (boolean, required) — whether the schedule is enabled; `configuration` (required) — the recurrence settings (Cron, Daily, Weekly, or Monthly, each with start/end time and time zone); `executionData` (optional) — fixed static data defined by the item's job type.
 Response 201 returns the created `ItemSchedule` and a `Location` header pointing to the new schedule's URL.
+
+## Service behaviour
+
+On 2026-12-28 (UTC), in a development tenant, a disabled schedule for `ApplyChanges` was created for a dataflow.

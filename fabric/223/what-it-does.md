@@ -18,9 +18,9 @@ POST `/v1/workspaces/{workspaceId}/dataflows/{dataflowId}/jobs/execute/instances
 
 ## What it does
 
-This operation triggers an on-demand execute job instance for a specific dataflow, running immediately rather than on a schedule. It starts data refresh of the dataflow's queries and writes their output to the dataflow's configured destination.
+This operation triggers an on-demand execute job instance for a specific dataflow, running immediately rather than on a schedule. It starts data refresh of the dataflow's queries and writes their output to the dataflow's configured destination. It does not run a mapping data flow in the dataflow.
 
-By default the execute job skips the apply-changes step (SkipApplyChanges), meaning it runs the dataflow's queries as they were last saved. The caller can instead pass `ApplyChangesIfNeeded` in the request body so that pending changes are applied immediately before the execute job runs, ensuring the latest query definitions are used.
+With `executeOption` left out, pending changes are applied first and the run uses the newest definition, as with `ApplyChangesIfNeeded`. `SkipApplyChanges` runs the last applied definition and ignores any update sent since.
 
 If the dataflow has parameterization enabled, the caller can supply a list of parameters in the request body to override specific parameter values for this run only, without altering the dataflow's saved definition.
 

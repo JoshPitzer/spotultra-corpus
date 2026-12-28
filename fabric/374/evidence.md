@@ -29,3 +29,7 @@ Common error codes: "InsufficientPrivileges - The caller does not have sufficien
 Microsoft Entra supported identities: User — Yes; Service principal and Managed identities — Yes.
 Interface: `GET https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/schedules/{scheduleId}`.
 Response 200 returns the `ItemSchedule` object: `id`, `enabled`, `createdDateTime`, `configuration` (recurrence details), optional `executionData`, and `owner`.
+
+## Service behaviour
+
+`ApplyChanges` is an allowed job type because fabric/370 to fabric/373 took it for a dataflow on 2026-12-28 (UTC). It was not tried on this operation.
