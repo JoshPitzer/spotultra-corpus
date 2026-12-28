@@ -33,4 +33,8 @@ Response 200 returns the updated `ItemSchedule` reflecting the new settings.
 
 ## Service behaviour
 
+On 2026-12-28 (UTC), in a development tenant, the schedule of a pipeline was changed to hold its values as a list of names, types and values. The change was accepted, and all five scheduled runs failed. A pipeline takes an object with one entry for each name; that form was sent only when a schedule was created (fabric/372), not here.
+
+The schedule of a notebook was changed to hold such a list with the type `String`, and the scheduled run had the value. With the type `Text` or `string` the change was accepted and the run failed.
+
 `ApplyChanges` is an allowed job type because fabric/370 to fabric/373 took it for a dataflow on 2026-12-28 (UTC). It was not tried on this operation.

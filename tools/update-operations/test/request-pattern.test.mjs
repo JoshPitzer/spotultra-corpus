@@ -21,9 +21,11 @@ const refreshTime = { takes: ["00:00", "07:30", "23:00"], refuses: ["09:15", "24
 const windowsZone = { takes: ["UTC", "W. Europe Standard Time"], refuses: ["Europe/Zurich", "Etc/UTC", ""] };
 const itemName = (longest) => ({ longest, takes: ["a", "Sales_2026"], refuses: ["tb twin", "1a", "_a", "a-b", ""] });
 
+const schedules = ["197", "209", "212", "222", "224", "372", "375", "417", "419", "798", "816", "884", "894"];
+
 const cases = [
-  ...["884", "894"].map((id) => ({ plane: "Fabric", id, names: ["configuration.startDateTime", "configuration.endDateTime"], returned: "date-time", ...localTime })),
-  ...["197", "209", "212", "222", "224", "372", "375", "417", "419", "798", "816", "884", "894"].map((id) => ({ plane: "Fabric", id, names: ["configuration.times"], ...scheduleTime })),
+  ...schedules.map((id) => ({ plane: "Fabric", id, names: ["configuration.startDateTime", "configuration.endDateTime"], returned: "date-time", ...localTime })),
+  ...schedules.map((id) => ({ plane: "Fabric", id, names: ["configuration.times"], ...scheduleTime })),
   ...["798", "816"].map((id) => ({ plane: "Fabric", id, names: ["configuration.localTimeZoneId"], ...windowsZone })),
   ...["103", "109", "155", "176", "182"].map((id) => ({ plane: "PowerBI", id, names: ["value.times"], ...refreshTime })),
   { plane: "Fabric", id: "237", names: ["displayName"], ...itemName(89) },

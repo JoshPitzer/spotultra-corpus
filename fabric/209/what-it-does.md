@@ -18,7 +18,7 @@ POST `/v1/workspaces/{workspaceId}/dataPipelines/{dataPipelineId}/jobs/execute/s
 
 ## What it does
 
-This operation creates a brand-new execute schedule for a data pipeline, setting up a recurring trigger — cron, daily, weekly, or monthly — so the data pipeline runs automatically on that cadence without a person starting it each time. A data pipeline can hold at most 20 schedulers at once.
+This operation creates a brand-new execute schedule for a data pipeline, setting up a recurring trigger — cron, daily, weekly, or monthly — so the data pipeline runs automatically on that cadence without a person starting it each time. A data pipeline can hold at most 20 schedulers at once. A schedule made here passes no values to the pipeline's parameters; one made with fabric/372 can.
 
 The caller supplies whether the new schedule starts out enabled and the recurrence configuration describing when it fires. On success, Fabric creates the schedule and returns it, including a `Location` header pointing at the new schedule's URL.
 

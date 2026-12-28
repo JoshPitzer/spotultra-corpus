@@ -46,3 +46,5 @@ Contract members and keys that changed (+ added, - removed):
 ## Service behaviour
 
 On 2026-12-28 (UTC), in a development tenant, four failed runs of one dataflow were listed with the same `failureReason.requestId`. For another dataflow the ID differed at each read of the same runs. `rootActivityId` differed for each run and stayed the same.
+
+On 2026-12-28 (UTC), in a development tenant, a pipeline was started twice by another one with `ExecutePipeline`, and neither run was in the list.

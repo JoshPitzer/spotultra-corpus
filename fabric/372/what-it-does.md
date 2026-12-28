@@ -18,7 +18,7 @@ POST `/v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/schedules` — 
 
 ## What it does
 
-This operation creates a new automatic run schedule for a specific job type on a specific Fabric item, so the job runs on its own timing instead of only being triggered on demand. The caller supplies the recurrence — a Cron interval, or a Daily, Weekly, or Monthly pattern — along with a start and end time, a time zone, and whether the schedule starts out enabled. An item is limited to a maximum of 20 schedules.
+This operation creates a new automatic run schedule for a specific job type on a specific Fabric item, so the job runs on its own timing instead of only being triggered on demand. The caller supplies the recurrence — a Cron interval, or a Daily, Weekly, or Monthly pattern — along with a start and end time, a time zone, and whether the schedule starts out enabled. An item is limited to a maximum of 20 schedules. A pipeline takes the values of its parameters in `executionData`, as `{"parameters": {"<name>": <value>}}`.
 
 Some item job types also accept execution data: fixed static data specific to that job type that travels with the schedule and is used each time the job runs.
 

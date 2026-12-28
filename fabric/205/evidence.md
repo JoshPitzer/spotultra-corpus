@@ -40,3 +40,7 @@ Contract members and keys that changed (+ added, - removed):
 
 - `response.variants[200].members[value].items.members[failureReason.moreDetails].items.members[+parameters]`
 - `response.variants[200].members[value].items.members[+failureReason.parameters]`
+
+## Service behaviour
+
+On 2026-12-28 (UTC), in a development tenant, this list answered 404 `NotFound` twice for one pipeline that exists, while fabric/367 listed its runs. It answered the same for a second pipeline, whose runs had all been refused at their start. A pipeline that was run once directly and twice by another one with `ExecutePipeline` had only the direct run in the list.

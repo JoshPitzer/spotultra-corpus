@@ -45,3 +45,7 @@ Contract members and keys that changed (+ added, - removed):
 - `response.variants[201].members[+owner.servicePrincipalProfileDetails.parentPrincipal]`
 - `response.variants[201].members[+owner.userDetails.userPrincipalName]`
 - `response.variants[201].discriminators[+owner.type]`
+
+## Service behaviour
+
+On 2026-12-28 (UTC), in a development tenant, two schedules were created with `localTimeZoneId` `Central Standard Time`, one with its window written in UTC and one in local time. Only the second ran. The replies gave both back without the `Z`.

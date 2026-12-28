@@ -34,4 +34,4 @@ The effect is scoped to the single workspace named in the request — a new item
 
 ## Limitations
 
-The workspace must be on a supported Fabric capacity for the creation to succeed. The service enforces a rate limit; when exceeded, it returns a 429 response with a `Retry-After` header. Common failure conditions include an invalid item type, a display name already in use within the workspace, a corrupted definition payload, or the workspace's item limit being exceeded.
+The workspace must be on a supported Fabric capacity for the creation to succeed. The service enforces a rate limit; when exceeded, it returns a 429 response with a `Retry-After` header. Common failure conditions include an invalid item type, a display name already in use within the workspace, a corrupted definition payload, or the workspace's item limit being exceeded. After a refused create the name can stay taken for a short time: a new create then gets `409` `ItemDisplayNameNotAvailableYet`. Wait and send it again.

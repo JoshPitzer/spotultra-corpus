@@ -12,7 +12,7 @@ Every operation has a `{plane}/{id}/execution-identity.json` file. The [operatio
 | `plane` | string | `Fabric`, `PowerBI`, `OneLake`, `Kusto` or `Graph`. |
 | `spotultra_id` | string | The operation number; equals the folder name. |
 | `operation` | string | The contract's `operation` name. |
-| `execution_identity` | string | `either` (1,056), `delegated_only` (236: a signed-in user only) or `application_only` (6: a service principal or managed identity only). |
+| `execution_identity` | string | `either` (1,057), `delegated_only` (236: a signed-in user only) or `application_only` (6: a service principal or managed identity only). |
 | `authority` | array | Optional. The statements the value rests on; 1 or 2 entries. Present in 1,249 files. |
 | `authority[].source` | string | Where the statement comes from, normally the source spec path in this repository. |
 | `authority[].source_locator` | string | Where in the source: a JSON path into the spec plus the section, for example `paths["/v1.0/myorg/datasets/{datasetId}"]["delete"].description § "## Required Scope"`. |
@@ -66,5 +66,5 @@ MCP reads the calling identity from the operation contract. At catalog load it c
 
 ## Open questions
 
-- 49 files have no `authority`: `fabric/675`, `678` to `704`, `706` to `711` and `716` to `728`, and `power-bi/289`, `power-bi/290`. What their `execution_identity` rests on is not recorded here.
+- 50 files have no `authority`: `fabric/675`, `678` to `704`, `706` to `711`, `716` to `728` and `928`, and `power-bi/289`, `power-bi/290`. What their `execution_identity` rests on is not recorded here.
 - 86 `authority[].source` values are not paths in this repository: all 85 OneLake files cite a documentation page that is not held here, and the second entry of `power-bi/187` has the source `corpus`: its `delegated_only` is a fail-closed restriction the corpus sets, stated in the entry. Only the statement text is available for these. The spec `power-bi/187` was written from does not support `delegated_only` by itself: its `## Required Scope` section is empty and it states no identity.

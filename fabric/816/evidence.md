@@ -26,3 +26,5 @@ document: evidence
 ## Service behaviour
 
 On 2026-12-28 (UTC), in a development tenant, `America/New_York` and `Etc/UTC` as the time zone were refused with 400 `InvalidConfiguration`, as `Europe/Zurich` was before, and the message did not name the member. The same request with `Eastern Standard Time` was accepted.
+
+On 2026-12-28 (UTC), in a development tenant, two schedules started at the clock time sent, read in their `localTimeZoneId`, one east and one west of UTC. The `Z` that was sent had no effect.
