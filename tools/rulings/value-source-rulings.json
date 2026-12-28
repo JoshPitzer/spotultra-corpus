@@ -1632,17 +1632,20 @@
       "id": "C-PIPELINE-RUN",
       "collection": "api.fabric.microsoft.com|/v1/workspaces/{}/datapipelines/pipelineruns",
       "parameter": "jobInstanceId",
-      "kind": "identity",
-      "source": {
-        "operation": "fabric/205",
-        "identity": "id",
-        "name": null,
-        "context": [
-          {
-            "input": "path_parameters:workspaceId",
-            "from": "path_parameters:workspaceId"
-          }
-        ]
+      "kind": "person",
+      "existing": "pipeline-run",
+      "lookup": {
+        "source": {
+          "operation": "fabric/205",
+          "identity": "id",
+          "name": null,
+          "context": [
+            {
+              "input": "path_parameters:workspaceId",
+              "from": "path_parameters:workspaceId"
+            }
+          ]
+        }
       },
       "handed_over_by": [
         {
@@ -1650,7 +1653,7 @@
           "returns": "header:Location"
         }
       ],
-      "reason": "Microsoft's page says that the ID in this path is the one the Job Scheduler API uses, and live tests read runs by their job instance ID. The path does not name the pipeline, so the list's pipeline is resolved through the list's own source. The list of the pipeline's own runs is taken and not the generic one (fabric/367), because the run of another item, tried with a notebook and a copy job, gives an empty answer here and no error. fabric/370 starts a pipeline with values for its parameters."
+      "reason": "Microsoft's page says that the ID in this path is the one the Job Scheduler API uses, and live tests read runs by their job instance ID. The person may state the ID, and it is sent as stated: this operation read runs that ExecutePipeline started and a run of a pipeline whose list answered 404, and fabric/205 lists neither. A run may instead be named as a record of the pipeline's own runs, whose pipeline is resolved through the list's own source. That list is taken and not the generic one (fabric/367), because the run of another item, tried with a notebook and a copy job, gives an empty answer here and no error. fabric/370 starts a pipeline with values for its parameters."
     }
   ],
   "members": [

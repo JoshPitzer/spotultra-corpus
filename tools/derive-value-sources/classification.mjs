@@ -79,7 +79,7 @@ export function rulingSource(row, spec, context, input, options = {}) {
   const source = identitySource(context, supplier, records, wanted, bindings);
   if (spec?.match) source.match = copy(spec.match);
   if (row.scope_limitation) source.scope_limitation = row.scope_limitation;
-  if (row.handed_over_by && spec === row.source) source.handed_over_by = copy(row.handed_over_by);
+  if (row.handed_over_by && (spec === row.source || spec === row.lookup?.source)) source.handed_over_by = copy(row.handed_over_by);
   if (spec?.composed) source.composed = copy(spec.composed);
   if (spec?.identity_part) source.identity_part = copy(spec.identity_part);
   return source;

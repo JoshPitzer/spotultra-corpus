@@ -51,7 +51,7 @@ Tested on 2026-12-28 (UTC) in a development tenant with a signed-in user, on 20 
 | Failed activity | `error` had a code, a message and the failure type `UserError`. A container whose inner activity failed had `ActionFailed`. A notebook stopped by its time limit had an empty code and message |
 | Retried activity | Three attempts gave three entries, each with its own `activityRunId` |
 | Loop | The entries of one pass shared an `iterationHash`. Outside a loop it was empty |
-| Called pipeline | The entry of `ExecutePipeline` gave the called run's ID, and reading that ID gave its activities. fabric/367 did not list that run. The planner refused its ID, because fabric/205 does not list it either; a direct call took it |
+| Called pipeline | The entry of `ExecutePipeline` gave the called run's ID, and reading that ID gave its activities. fabric/367 did not list that run. fabric/205 does not list it either |
 | `input` | It held the settings of the activity, with a value where the pipeline has an expression |
 | Null | `output`, `executionDetails`, `integrationRuntimeNames` and `continuationToken` |
 
@@ -63,7 +63,7 @@ Tested on 2026-12-28 (UTC) in a development tenant with a signed-in user, on 20 
 - **`either`.** Neither the page nor the test says whether a service principal can call this. The value is the one that excludes nobody.
 - **`operator`.** The contract offers the four comparisons that worked and takes others, because the refusal of an unknown one names none.
 - **`recoveryStatus`, `executionDetails` and `integrationRuntimeNames`.** The page does not say what they mean, so the spec copy does not either.
-- **Where the run ID comes from.** The value source takes the pipeline's own run list, fabric/205, so that the run of another item is not offered. A plan therefore needs the pipeline as well and finds the run in that list. For one pipeline the list answered 404 while fabric/367 listed its runs. Then, and for a run that the list does not hold, the ID goes into a direct call of this operation.
+- **Where the run ID comes from.** A run ID that is given is sent as it is, because this operation read runs that fabric/205 does not list: those that `ExecutePipeline` started, and a run of a pipeline for which that list answered 404 while fabric/367 listed its runs. To choose a run, the value source offers the pipeline's own run list, fabric/205, so that the run of another item is not offered.
 
 ## Unresolved
 

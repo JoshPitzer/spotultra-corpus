@@ -14,17 +14,21 @@ const directories = { Fabric: "fabric", PowerBI: "power-bi" };
 
 const localTime = {
   takes: ["2027-12-01T09:00:00", "2028-02-29T09:00:00", "2027-01-31T23:59:59"],
-  refuses: ["2027-12-01T09:00:00Z", "2027-12-01T09:00:00+09:00", "2027-13-01T09:00:00", "2027-02-31T09:00:00", "2027-02-29T09:00:00", "2027-04-31T09:00:00", "2027-12-01 09:00"],
+  refuses: ["2027-12-01T09:00:00+09:00", "2027-13-01T09:00:00", "2027-02-31T09:00:00", "2027-02-29T09:00:00", "2027-04-31T09:00:00", "2027-12-01 09:00"],
 };
+const zoned = "2027-12-01T09:00:00Z";
+const zonedTime = { ...localTime, takes: [...localTime.takes, zoned] };
+const unzonedTime = { ...localTime, refuses: [...localTime.refuses, zoned] };
 const scheduleTime = { takes: ["00:00", "07:31", "23:59"], refuses: ["24:00", "7:30", "07:60", "07:30:00"] };
 const refreshTime = { takes: ["00:00", "07:30", "23:00"], refuses: ["09:15", "24:00", "7:30", "07:30:00"] };
 const windowsZone = { takes: ["UTC", "W. Europe Standard Time"], refuses: ["Europe/Zurich", "Etc/UTC", ""] };
 const itemName = (longest) => ({ longest, takes: ["a", "Sales_2026"], refuses: ["tb twin", "1a", "_a", "a-b", ""] });
 
-const schedules = ["197", "209", "212", "222", "224", "372", "375", "417", "419", "798", "816", "884", "894"];
+const environmentSchedules = ["884", "894"];
+const schedules = ["197", "209", "212", "222", "224", "372", "375", "417", "419", "798", "816", ...environmentSchedules];
 
 const cases = [
-  ...schedules.map((id) => ({ plane: "Fabric", id, names: ["configuration.startDateTime", "configuration.endDateTime"], returned: "date-time", ...localTime })),
+  ...schedules.map((id) => ({ plane: "Fabric", id, names: ["configuration.startDateTime", "configuration.endDateTime"], returned: "date-time", ...(environmentSchedules.includes(id) ? unzonedTime : zonedTime) })),
   ...schedules.map((id) => ({ plane: "Fabric", id, names: ["configuration.times"], ...scheduleTime })),
   ...["798", "816"].map((id) => ({ plane: "Fabric", id, names: ["configuration.localTimeZoneId"], ...windowsZone })),
   ...["103", "109", "155", "176", "182"].map((id) => ({ plane: "PowerBI", id, names: ["value.times"], ...refreshTime })),

@@ -29,7 +29,7 @@ By hand you write only what no tool can decide: prose cards, item definitions, r
    - Microsoft Learn REST reference pages have no open licence. Link them, but never quote or closely paraphrase them, and do not copy their sample requests or responses: state the facts in your own words.
    - `node tools/card-sources/cli.mjs check` must pass.
 5. Rebuild the value-source layer: `node tools/derive-value-sources.mjs --mode build`. Where it reports an input it cannot settle (`gap_not_reviewed`, `condition_resource_missing`), add a ruling to `tools/rulings/value-source-rulings.json` with a reason taken from the source, quoted where it binds a value, and build again.
-6. Run the checks (below), add the CHANGELOG entry, commit.
+6. Run the [checks](#checks) for what changed and commit.
 
 An operation whose spec copy you write by hand (no swagger upstream, as for the OneLake table APIs) is added with a `derive` entry instead: write the spec copy with its `x-spotultra-*` keys first, commit it, then apply a request naming the operation, its `spec` and its `provenance` (repository, commit, commit date, file, location, URL of the documentation it was written from). An operation that shares its method and path with others is routed by `conditions`: state them in the entry (`location`, `name`, `operator`, and `value` except for `absent` and `present`), or they are made from its fixed values only, and a sibling's absent parameter is lost.
 
@@ -46,7 +46,7 @@ An upstream operation that cannot be represented without a new key or vocabulary
    - `duplicateOperations`: a spec copy would hold two operations with the same plane and id. Correct the spec copy or the request's `spec` so that each operation is annotated once, and commit.
 3. Read the contract diffs. Mark new secret-bearing members with `sensitivity` by hand, as the corpus does for keys and connection strings. Where an applied operation's report lists `lostAnnotations`, those annotations were not carried over; put back by hand any that still apply.
 4. Fix the prose of any card the change makes wrong (a removed parameter, a field the card lists, a preview statement). Leave cards that remain true.
-5. Build the value-source layer, add rulings where needed, run the checks, add the CHANGELOG entry, commit.
+5. Build the value-source layer, add rulings where needed, run the [checks](#checks) for what changed and commit.
 
 Re-running a `refresh`, `derive` or `deprecate` request on its own result writes nothing. An `add` entry is refused once its id is in `index.json`.
 
@@ -58,7 +58,7 @@ A change to how contracts are generated from spec copies (`tools/update-operatio
 2. Regenerate: `node tools/update-operations/update.mjs regenerate --since <the commit before the change>`. It writes nothing when it reports `conflicts` (a contract value both edited by hand and changed by the generator); resolve each by hand in the contract, commit, and run it again. A second run writes nothing.
 3. Read the contract diffs and the report's `enums` (`added`, `extended`). Mark new secret-bearing members with `sensitivity` as in "Change an operation", preferably by annotating the spec copy so the generator carries it.
 4. Where `node tools/check-corpus/cli.mjs` reports a `source-requirements` failure in a contract the merge kept as it was (a hand-made omission), make the contract enforce the requirement, or record the reviewed difference with its reason in `tools/rulings/source-requirement-exceptions.json`.
-5. Rebuild the value-source layer, add rulings where needed, run the checks, add the CHANGELOG entry (operations and files touched), commit.
+5. Rebuild the value-source layer, add rulings where needed, run the [checks](#checks) for what changed and commit.
 
 ## Deprecate an operation
 
@@ -77,7 +77,7 @@ An operation Microsoft no longer publishes is not deleted. It becomes a retired 
 3. Apply: `node tools/update-operations/update.mjs apply --request <request>` (no cache is needed). The tool refuses an entry the marker rules refuse, naming the field; it writes the marker, removes the value directory and value-source file, reduces the cards and pins the operation from now on. A retired operation can then be named only by `retire` (to correct its marker; its cards are left alone).
 4. Complete `evidence.md` by hand: the "Last published at" line (the upstream file, location and commit where it was last published, with its URL) and what the spec copy said about the operation's status, in your own words under the sourcing rule. Check the reduced cards read well; keep `search-terms.md`, adding the operation's old name and its method and path if they are missing. `pending` must list nothing.
 5. Rebuild the value-source layer. A live operation whose value source named the retired operation (as a source, producer, hand-over, state, result or condition resource) is re-derived without it; where the rules then cannot settle an input, add a ruling with a reason from evidence (for example, that the replacement now supplies it). A ruling only the retired operation used becomes unused and fails the check: remove it or, if the replacement takes the same input in the same sense, move it there. Compare a dump before and after, and explain every difference.
-6. Run the checks, add the CHANGELOG entry, commit. Never reuse a retired operation's id; it stays in the index.
+6. Run the [checks](#checks) for what changed and commit. Never reuse a retired operation's id; it stays in the index.
 
 ## Add an item definition
 
@@ -200,7 +200,7 @@ After changing a source description, execution identity, request shape or invent
 
 ## Checks
 
-Before every commit:
+Before a development commit on a branch, run the checks for the tools or files that changed. Before committing a change meant for `main`, run them all:
 
 ```bash
 node tools/derive-value-sources.mjs --mode check
@@ -232,18 +232,18 @@ Do not weaken a check to make it pass. When the corpus legitimately grows, updat
 
 ## After an update
 
-- Add one CHANGELOG entry per day of work, in the format its header gives, listing operations and files touched per class.
+- Leave [CHANGELOG.md](CHANGELOG.md) alone on a development branch. It is updated once, when [preparing a merge into `main`](#before-you-push).
 - Record a new upstream-refresh pass and baseline (see [docs/upstream-refresh.md](docs/upstream-refresh.md)), so the next comparison starts from the updated corpus.
 - When you draw on a new upstream or a new pinned commit, update [NOTICE](NOTICE).
 - No GUID may enter corpus content unless it is on the allowlist in `tools/check-corpus/config.json`, which holds only publicly documented Microsoft sample ids.
 
 ## Before you push
 
-A push does not reach users; [publishing a version](#publish-a-version) does. Complete every item before pushing.
+A push does not reach users; [publishing a version](#publish-a-version) does. Complete every item before pushing to `main`.
 
 1. **Review the diff.** Run `git status` and `git diff --staged`, and stage only the files the change needs. `enum/`, `items/` and the plane folders hold only files that ship with the corpus. A new folder or file that installed copies need also goes in the `files` list of [package.json](package.json). Leave out tenant details, credentials, raw live-test output, local notes and dated reports, and follow the [identifier rules](#after-an-update).
 2. **Run every command in [Checks](#checks).** All must pass, and `update.mjs pending` must list nothing.
-3. **Record the change.** Add or extend the day's [CHANGELOG.md](CHANGELOG.md) entry with the operations, inputs or files affected, and update [NOTICE](NOTICE) for a new upstream or pinned commit.
+3. **Record the change.** Add a [CHANGELOG.md](CHANGELOG.md) entry, in the format its header gives, for the net change the merge brings, with the number of operations, inputs or files affected. Leave out intermediate steps and reverts. Update [NOTICE](NOTICE) for a new upstream or pinned commit.
 4. **Check consumers.** Follow the [compatibility guidance](docs/compatibility.md) for any format change. When files under `cli/` change, the CLI needs its `release-corpus.json` pin moved to the new commit before its next release.
 5. **Push and confirm.** After pushing, confirm the `check` workflow passed with `gh run list --limit 1`. Undo a pushed change with `git revert`, never by rewriting history. If push protection blocks the push, remove the secret from the commit and rotate it through its issuer.
 

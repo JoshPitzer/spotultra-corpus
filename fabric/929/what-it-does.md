@@ -8,7 +8,7 @@ path: /v1/workspaces/{workspaceId}/notebooks/{notebookId}/livySessions/{livyId}/
 host: api.fabric.microsoft.com
 is_write: false
 document: what-it-does
-note: Spark only: a plain Python notebook has no log, and its error can be read only if the code catches it and returns it with `notebookutils.notebook.exit`, read by fabric/514. Take `livyId` from the session whose `jobInstanceId` is the ID of the run; `appId` is the `sparkApplicationId` of the same session. Read `stdout` first: the error of Python code is near its end. The error of a SQL cell is only in `stderr`: search it for `Error: [`, with which the line begins.
+note: Spark only: a plain Python notebook has no log, and its error can be read only if the code catches it and returns it with `notebookutils.notebook.exit`, read by fabric/514. Some Spark runs have no log either: the reply is then a 404. Take `livyId` from the session whose `jobInstanceId` is the ID of the run; `appId` is the `sparkApplicationId` of the same session. Read `stdout` first: the error of Python code is near its end. The error of a SQL cell is only in `stderr`: search it for `Error: [`, with which the line begins.
 ---
 
 # Fabric 929 — LivySessions_GetNotebookDriverLog

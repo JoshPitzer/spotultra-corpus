@@ -203,56 +203,59 @@
     {
       "member": "path_parameters:jobInstanceId",
       "required": true,
-      "kind": "identity",
-      "source": {
-        "operation": "fabric/205",
-        "collection": "/v1/workspaces/{workspaceId}/dataPipelines/{dataPipelineId}/jobs/execute/instances",
-        "scope": "caller",
-        "records": "response:value[]",
-        "identity": "response:value[].id",
-        "name": null,
-        "match_on": [
-          "response:value[].jobType",
-          "response:value[].failureReason.errorCode",
-          "response:value[].failureReason.relatedResource.resourceType"
-        ],
-        "paging": {
-          "by": "continuation",
-          "uri": "response:continuationUri",
-          "token": "response:continuationToken",
-          "token_query_parameter": "continuationToken"
-        },
-        "context": [
-          {
-            "input": "path_parameters:workspaceId",
-            "from": "path_parameters:workspaceId"
-          }
-        ],
-        "handed_over_by": [
-          {
-            "operation": "fabric/206",
-            "returns": "header:Location",
-            "context": [
-              {
-                "input": "path_parameters:workspaceId",
-                "from_producer": "path_parameters:workspaceId"
-              }
-            ]
+      "kind": "person",
+      "existing": "pipeline-run",
+      "lookup": {
+        "source": {
+          "operation": "fabric/205",
+          "collection": "/v1/workspaces/{workspaceId}/dataPipelines/{dataPipelineId}/jobs/execute/instances",
+          "scope": "caller",
+          "records": "response:value[]",
+          "identity": "response:value[].id",
+          "name": null,
+          "match_on": [
+            "response:value[].jobType",
+            "response:value[].failureReason.errorCode",
+            "response:value[].failureReason.relatedResource.resourceType"
+          ],
+          "paging": {
+            "by": "continuation",
+            "uri": "response:continuationUri",
+            "token": "response:continuationToken",
+            "token_query_parameter": "continuationToken"
           },
-          {
-            "operation": "fabric/370",
-            "returns": "header:Location",
-            "context": [
-              {
-                "input": "path_parameters:workspaceId",
-                "from_producer": "path_parameters:workspaceId"
-              }
-            ]
-          }
-        ]
+          "context": [
+            {
+              "input": "path_parameters:workspaceId",
+              "from": "path_parameters:workspaceId"
+            }
+          ],
+          "handed_over_by": [
+            {
+              "operation": "fabric/206",
+              "returns": "header:Location",
+              "context": [
+                {
+                  "input": "path_parameters:workspaceId",
+                  "from_producer": "path_parameters:workspaceId"
+                }
+              ]
+            },
+            {
+              "operation": "fabric/370",
+              "returns": "header:Location",
+              "context": [
+                {
+                  "input": "path_parameters:workspaceId",
+                  "from_producer": "path_parameters:workspaceId"
+                }
+              ]
+            }
+          ]
+        }
       },
       "basis": "ruling:C-PIPELINE-RUN",
-      "reason": "Microsoft's page says that the ID in this path is the one the Job Scheduler API uses, and live tests read runs by their job instance ID. The path does not name the pipeline, so the list's pipeline is resolved through the list's own source. The list of the pipeline's own runs is taken and not the generic one (fabric/367), because the run of another item, tried with a notebook and a copy job, gives an empty answer here and no error. fabric/370 starts a pipeline with values for its parameters."
+      "reason": "Microsoft's page says that the ID in this path is the one the Job Scheduler API uses, and live tests read runs by their job instance ID. The person may state the ID, and it is sent as stated: this operation read runs that ExecutePipeline started and a run of a pipeline whose list answered 404, and fabric/205 lists neither. A run may instead be named as a record of the pipeline's own runs, whose pipeline is resolved through the list's own source. That list is taken and not the generic one (fabric/367), because the run of another item, tried with a notebook and a copy job, gives an empty answer here and no error. fabric/370 starts a pipeline with values for its parameters."
     },
     {
       "member": "body:filters[].operand",

@@ -1,6 +1,7 @@
 import { recordKind, rulingBasis } from "./published-labels.mjs";
 import { collectionKey, inputsOf, isParameter, leafOf, parameterName, recordsFromPath, segmentsOf } from "./contract.mjs";
 import { copy, fail } from "./files.mjs";
+import { identityRecords } from "./record-sources.mjs";
 import { CONFIG, DOT, HEADER, LIFECYCLE, LOCATION_HEADER, PARAMETERS, PATH_BINDING, PLANE_DIRECTORY, RESPONSE } from "./settings.mjs";
 
 export function sharedPath(first, second) {
@@ -88,8 +89,8 @@ export function refusedByRecordRules(corpus, rulings, record, entry) {
 
 export function completeHandoverContexts(corpus, rulings, op, members) {
   const consumerInputs = inputsOf(op.contract).map((i) => i.member);
-  for (const record of members) {
-    if (record.kind !== recordKind("record_identity") || !record.source.handed_over_by) continue;
+  for (const record of identityRecords(members)) {
+    if (!record.source.handed_over_by) continue;
     const [section, name] = record.member.split(/:(.*)/s);
     const taken = record.source.handed_over_by.filter((entry) => !refusedByRecordRules(corpus, rulings, record, entry));
     if (!taken.length) { delete record.source.handed_over_by; continue; }
@@ -164,8 +165,7 @@ export function otherKindHandover(corpus, producer, consumer, record) {
 }
 
 export function completeIdentities(corpus, indexes, rulings, op, members) {
-  for (const record of members) {
-    if (record.kind !== recordKind("record_identity")) continue;
+  for (const record of identityRecords(members)) {
     const supplier = corpus.operations.get(record.source.operation);
     const collection = collectionKey(supplier.contract.host, segmentsOf(supplier.contract.path));
     const parameter = leafOf(record.member.split(/:(.*)/s)[1]);

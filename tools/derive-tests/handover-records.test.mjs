@@ -115,3 +115,22 @@ test("a start followed to its end is not offered to an input that takes no recor
   assert.equal(offered({ requires: [{ member: SIZE, values: ["Large"] }] }), true);
   assert.equal(offered({ requires: [{ member: SIZE, values: ["Small"] }] }), false);
 });
+
+test("an input that a person may state or look up takes the ID from the same producers, unless the value sent is not the ID", (t) => {
+  const member = "path_parameters:widgetId";
+  const offered = run(t).producers();
+  for (const [source, expected] of [[{}, offered], [{ composed: { parts: ["response:value[].workspaceId", "response:value[].id"], separator: "/" } }, undefined]]) {
+    const corpus = fixture({
+      change: (parts) => {
+        withCreates(parts);
+        parts.rulings.members.push({ id: "M-TEST-WIDGET-STATED", operation: "fabric/42", member, kind: "person", lookup: { source: { operation: "fabric/1", identity: "id", ...source } }, reason: "The fixture's widget may be stated, or looked up in the widgets list." });
+      },
+    });
+    t.after(corpus.remove);
+    const result = corpus.run("build");
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    const input = JSON.parse(readFileSync(corpus.derived("42"), "utf8")).members.find((candidate) => candidate.member === member);
+    assert.equal(input.kind, "person");
+    assert.deepEqual(input.lookup.source.handed_over_by?.map((entry) => entry.operation).sort(), expected);
+  }
+});

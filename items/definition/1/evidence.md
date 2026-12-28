@@ -49,7 +49,7 @@ Keep these as they are when the source is read again. Change one only on a new t
 | --- | --- |
 | Settings can be left out | A job created with only `executableFile`, `language`, `defaultLakehouseArtifactId` and `additionalLibraryUris` ran. Fabric stored the others as `null` or an empty list |
 | `Main/` and `Libs/` parts | The script ran and imported the library. A file name in `executableFile` without its part was refused with `NoMainFilePartProvided`, on create and on update |
-| `file_name` | A name with a space was refused with `SparkJobDefinitionInvalidExecutableOrLibFileName`, and a `.jar` part with `UnsupportedFileExtension` |
+| `file_name` | A name with a space was refused with `SparkJobDefinitionInvalidExecutableOrLibFileName`, and a `.jar` part with `UnsupportedFileExtension`. A create with a bracket in the name, and one with an accent, each failed in its long-running operation; `a~b..c.py` was accepted. Fabric accepted an ending in capitals and could not use the file: a job whose script ended in `.PY` failed, and a library that ended in `.PY` was not found by the import |
 | `language` matches the extension | `Scala/Java` with a `.py` file was refused |
 | `abfss://` paths | A script and a library ran from them, and so did a `.jar` with `Scala/Java` and `mainClass` |
 | `R` | A `.R` script ran |
