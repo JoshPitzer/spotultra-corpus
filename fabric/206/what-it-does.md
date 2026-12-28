@@ -18,7 +18,7 @@ POST `/v1/workspaces/{workspaceId}/dataPipelines/{dataPipelineId}/jobs/execute/i
 
 ## What it does
 
-This operation starts an immediate, on-demand run of a Fabric data pipeline item, instead of waiting for the pipeline's next scheduled trigger. The call takes no request body — it starts a run of the pipeline as it is currently configured.
+This operation starts an immediate, on-demand run of a Fabric data pipeline item, instead of waiting for the pipeline's next scheduled trigger. The call takes no request body — it starts a run of the pipeline as it is currently configured. It takes no values for the pipeline's parameters; fabric/370 with the job type `Pipeline` does.
 
 ## What it returns or changes
 

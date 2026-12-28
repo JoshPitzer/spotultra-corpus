@@ -18,7 +18,7 @@ GET `/v1/workspaces/{workspaceId}/dataPipelines/{dataPipelineId}/jobs/execute/in
 
 ## What it does
 
-This operation returns the list of execute job instances that have been run for one specific data pipeline in a Fabric workspace. Each entry in the list is one run of that pipeline, whether it was triggered manually or by a schedule — it does not run or trigger anything itself, it only reports on runs that already happened or are happening.
+This operation returns the list of execute job instances that have been run for one specific data pipeline in a Fabric workspace. Each entry in the list is one run of that pipeline, whether it was triggered manually or by a schedule — it does not run or trigger anything itself, it only reports on runs that already happened or are happening. Runs that another pipeline starts with `ExecutePipeline` are not listed.
 
 The list covers both in-flight and completed runs: each returned job instance carries a status such as NotStarted, InProgress, Completed, Failed, Cancelled, or Deduped, along with start and end timestamps and, when a run failed, the failure reason. This makes the operation the way to check the run history and current run state of a data pipeline's execute jobs.
 
@@ -34,4 +34,4 @@ Results are scoped to the single data pipeline identified by `dataPipelineId` wi
 
 ## Limitations
 
-The service enforces a rate limit; when exceeded it returns a 429 response with a `Retry-After` header indicating how long to wait. Results are paginated rather than returned all at once. No plan restrictions or preview/beta flags are stated for this operation.
+The service enforces a rate limit; when exceeded it returns a 429 response with a `Retry-After` header indicating how long to wait. Results are paginated rather than returned all at once. No plan restrictions or preview/beta flags are stated for this operation. It can answer `404` for a pipeline that exists; fabric/367 then lists the runs.

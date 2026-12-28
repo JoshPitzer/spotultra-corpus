@@ -30,3 +30,9 @@ Microsoft Entra supported identities: User — Yes; Service principal and Manage
 Interface: `PATCH https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/schedules/{scheduleId}`.
 Request body (`UpdateScheduleRequest`): `enabled` (boolean, required) — whether the schedule is enabled; `configuration` (required) — the recurrence settings (Cron, Daily, Weekly, or Monthly); `executionData` (optional) — fixed static data defined by the item's job type.
 Response 200 returns the updated `ItemSchedule` reflecting the new settings.
+
+## Service behaviour
+
+On 2026-12-28 (UTC), in a development tenant, the schedule of a pipeline was changed to hold its values as a list of names, types and values. The change was accepted, and all five scheduled runs failed. A pipeline takes an object with one entry for each name; that form was sent only when a schedule was created (fabric/372), not here.
+
+The schedule of a notebook was changed to hold such a list with the type `String`, and the scheduled run had the value. With the type `Text` or `string` the change was accepted and the run failed.

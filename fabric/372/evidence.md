@@ -30,3 +30,11 @@ Microsoft Entra supported identities: User — Yes; Service principal and Manage
 Interface: `POST https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/schedules`.
 Request body (`CreateScheduleRequest`): `enabled` (boolean, required) — whether the schedule is enabled; `configuration` (required) — the recurrence settings (Cron, Daily, Weekly, or Monthly, each with start/end time and time zone); `executionData` (optional) — fixed static data defined by the item's job type.
 Response 201 returns the created `ItemSchedule` and a `Location` header pointing to the new schedule's URL.
+
+## Service behaviour
+
+On 2026-12-28 (UTC), in a development tenant, two pipeline schedules were created with `localTimeZoneId` `Eastern Standard Time`, one with its window written in UTC and one in local time, both with a `Z`. Only the second ran, and it stopped at its end. The replies gave both back without the `Z`.
+
+The second passed its `executionData` `{"parameters": {…}}` to each run; parameters it left out had their defaults.
+
+A notebook takes a list there. Schedules created with `{"parameters": [{"name": …, "type": …, "value": …}]}` and the type `Integer`, `Number` or `Boolean` gave each scheduled run its value; with `Int`, `Float` or `Bool` the runs failed. An object with one entry for each name was accepted for a notebook, and the scheduled run failed. The types for text were sent when a schedule was changed (fabric/375).

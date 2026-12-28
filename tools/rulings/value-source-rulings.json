@@ -1594,6 +1594,30 @@
       ],
       "kind": "person",
       "reason": "The create-or-replace operations take the path the written resource is to have: Contexts_CreateOrUpdateContext (fabric/925) 'Creates the context, or replaces an existing context entirely. The section and group must already exist.'; Groups_CreateOrUpdateGroup (fabric/926) and Sections_CreateOrUpdateSection (fabric/927) create or replace the group or section 'when x-ms-rename-source is omitted' and rename it when the header is supplied, path then being its new path (the Playbook spec copy). The path may name a resource that does not exist yet, so no list confirms it; the person states the path, rooted at the Playbook display name."
+    },
+    {
+      "id": "C-PIPELINE-RUN",
+      "collection": "api.fabric.microsoft.com|/v1/workspaces/{}/datapipelines/pipelineruns",
+      "parameter": "jobInstanceId",
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/205",
+        "identity": "id",
+        "name": null,
+        "context": [
+          {
+            "input": "path_parameters:workspaceId",
+            "from": "path_parameters:workspaceId"
+          }
+        ]
+      },
+      "handed_over_by": [
+        {
+          "operation": "fabric/370",
+          "returns": "header:Location"
+        }
+      ],
+      "reason": "Microsoft's page says that the ID in this path is the one the Job Scheduler API uses, and live tests read runs by their job instance ID. The path does not name the pipeline, so the list's pipeline is resolved through the list's own source. The list of the pipeline's own runs is taken and not the generic one (fabric/367), because the run of another item, tried with a notebook and a copy job, gives an empty answer here and no error. fabric/370 starts a pipeline with values for its parameters."
     }
   ],
   "members": [
@@ -6700,6 +6724,42 @@
       "compare": "value",
       "reason": "'The unique id for the Data access role.' (OneLakeDataAccessSecurity_ListDataAccessRoles spec copy): the record's own ID, which the schema marks optional. It is compared for equality with the value stated, which needs no proof that it is unique or on every record: every record that carries it is selected.",
       "match": false
+    },
+    {
+      "id": "CR-ACTIVITY-RUN-ACTIVITYRUN-ID",
+      "member": "activityRunId",
+      "operations": [
+        "fabric/928"
+      ],
+      "exclude": true,
+      "reason": "activityRunId is the entry's own identity on this list; selecting by it is matching, not a condition."
+    },
+    {
+      "id": "CR-ACTIVITY-RUN-PIPELINERUN-ID",
+      "member": "pipelineRunId",
+      "operations": [
+        "fabric/928"
+      ],
+      "exclude": true,
+      "reason": "Every entry holds the ID of the run that was asked for, so it narrows nothing."
+    },
+    {
+      "id": "CR-ACTIVITY-RUN-PIPELINE-ID",
+      "member": "pipelineId",
+      "operations": [
+        "fabric/928"
+      ],
+      "exclude": true,
+      "reason": "Every entry holds the ID of the pipeline whose run was asked for, so it narrows nothing."
+    },
+    {
+      "id": "CR-ACTIVITY-RUN-OUTPUT-PIPELINERUN-ID",
+      "member": "output.pipelineRunId",
+      "operations": [
+        "fabric/928"
+      ],
+      "exclude": true,
+      "reason": "It names the run that an ExecutePipeline activity started. It is read to follow that run, not stated to narrow this list."
     }
   ],
   "stated_text": [
@@ -10783,6 +10843,16 @@
       ],
       "name": "name",
       "reason": "An item whose endpoints were discovered, listed beside the discovery's own metadata. id is the 'Resolved item GUID.' (OneLakeTable_DiscoverEndpoints spec copy), which the service assigns, and name is the 'Item name.'"
+    },
+    {
+      "id": "L-FABRIC-928",
+      "operation": "fabric/928",
+      "records": "response:value[]",
+      "key": [
+        "activityRunId"
+      ],
+      "name": "activityName",
+      "reason": "Each attempt of an activity has its own activityRunId: three attempts of one activity gave three entries with different IDs. activityName is what a person calls the activity, and it repeats for attempts and for the passes of a loop."
     }
   ],
   "held_records": [
@@ -51005,7 +51075,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/372": "b109aaba537231915627aefdbfc36121d634e591ea23b05767799ba6f0d4178b"
+        "fabric/372": "4c4d82c3e94984acc89a794325c00f2eb2b7684aa59a01f1f120e1e0effce23f"
       },
       "reason": "The texts say executionData is optional fixed static data defined by the job type; none says what happens when it is left out."
     },
@@ -75765,6 +75835,95 @@
         "fabric/638": "f6cc825365ccbc31b48d2df0afbb5f221d2888e2a4a4ec4fb514d58ad26d3179"
       },
       "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-FABRIC-928-B-FILTERS-OPERAND",
+      "operations": [
+        "fabric/928"
+      ],
+      "member": "body:filters[].operand",
+      "if_omitted": {
+        "effect": "Fabric refuses a filter without it."
+      },
+      "evidence": "Fabric refused a filter without its `operand`, `operator` or `values`",
+      "reviewed": {
+        "fabric/928": "e2d54b62a127cafcd3680f704b294c7286544b5b71b6e53f279713b2f95d5c57"
+      },
+      "reason": "Live tests sent the entry without this member, and each request was refused."
+    },
+    {
+      "id": "OM-FABRIC-928-B-FILTERS-OPERATOR",
+      "operations": [
+        "fabric/928"
+      ],
+      "member": "body:filters[].operator",
+      "if_omitted": {
+        "effect": "Fabric refuses a filter without it."
+      },
+      "evidence": "Fabric refused a filter without its `operand`, `operator` or `values`",
+      "reviewed": {
+        "fabric/928": "8a8666f7b3adb9af234cad82b40429aa410263ce3a853925508595daec09c677"
+      },
+      "reason": "Live tests sent the entry without this member, and each request was refused."
+    },
+    {
+      "id": "OM-FABRIC-928-B-FILTERS-VALUES",
+      "operations": [
+        "fabric/928"
+      ],
+      "member": "body:filters[].values",
+      "if_omitted": {
+        "effect": "Fabric refuses a filter without it."
+      },
+      "evidence": "Fabric refused a filter without its `operand`, `operator` or `values`",
+      "reviewed": {
+        "fabric/928": "e1d5a9143f2e44bc79825e389912579a7b2520e08cf0840312e964d2dbc3a102"
+      },
+      "reason": "Live tests sent the entry without this member, and each request was refused."
+    },
+    {
+      "id": "OM-FABRIC-928-B-ORDERBY-ORDERBY",
+      "operations": [
+        "fabric/928"
+      ],
+      "member": "body:orderBy[].orderBy",
+      "if_omitted": {
+        "effect": "Fabric refuses an order without it."
+      },
+      "evidence": "Fabric refused an order without its `orderBy` or `order`",
+      "reviewed": {
+        "fabric/928": "b91cf66ea87f38c6c3646375ddab3fd910196a2b687a5c56bc47fbaa6db4ed5b"
+      },
+      "reason": "Live tests sent the entry without this member, and each request was refused."
+    },
+    {
+      "id": "OM-FABRIC-928-B-ORDERBY-ORDER",
+      "operations": [
+        "fabric/928"
+      ],
+      "member": "body:orderBy[].order",
+      "if_omitted": {
+        "effect": "Fabric refuses an order without it."
+      },
+      "evidence": "Fabric refused an order without its `orderBy` or `order`",
+      "reviewed": {
+        "fabric/928": "13af07d24959bbde56bd878ecc8d1e5a307230fd1fcd85ebe1c79f49a07224fa"
+      },
+      "reason": "Live tests sent the entry without this member, and each request was refused."
+    },
+    {
+      "id": "OM-FABRIC-928-B-LASTUPDATEDAFTER",
+      "operations": [
+        "fabric/928"
+      ],
+      "member": "body:lastUpdatedAfter",
+      "if_omitted": {
+        "documented": false
+      },
+      "reviewed": {
+        "fabric/928": "278772480a827c476c092b051bce2363c652d76955ba275126c320b72760222e"
+      },
+      "reason": "The evidence card says that what leaving it out does for an old run is not known."
     }
   ]
 }

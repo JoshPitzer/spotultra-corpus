@@ -1,0 +1,438 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Microsoft REST API reference — data-factory / pipeline-activity-runs",
+    "version": "1.0.0",
+    "description": "OpenAPI 2.0 reference for pipeline-activity-runs operations in the data-factory API family. Each path lists its operations and the schemas they use."
+  },
+  "paths": {
+    "/v1/workspaces/{workspaceId}/datapipelines/pipelineruns/{jobInstanceId}/queryactivityruns": {
+      "post": {
+        "summary": "Returns the activity runs of one pipeline run, with the status, error, input and output of each activity.",
+        "description": "The run is named by its job instance ID. The list has one entry for each attempt, so an activity that was retried or that stands in a loop has several. Activities that were skipped are not in it.\n\n## Required Delegated Scopes\n\nUnresolved. Microsoft's page for this API names no delegated scope.\n\n## Interface",
+        "tags": [
+          "PipelineRuns"
+        ],
+        "operationId": "PipelineRuns_QueryActivityRuns",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "jobInstanceId",
+            "description": "The job instance ID of the pipeline run.",
+            "type": "string",
+            "format": "uuid",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "query",
+            "description": "Which activity runs to return.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PipelineActivityRunsQuery"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The activity runs. The list is also empty when the workspace has no such run, or when Fabric refused the run before its first activity.",
+            "schema": {
+              "$ref": "#/definitions/PipelineActivityRuns"
+            }
+          },
+          "default": {
+            "description": "Common error codes:\n\n* DiBadWebRequest - The body is missing or is not valid.\n\n* BadRequest - A member of a filter or of an order is missing.\n\n* EntityNotFound - The workspace was not found.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-effect": "read",
+        "x-spotultra-pagination": {
+          "collection_path": "value",
+          "continuation_token_path": "continuationToken",
+          "token_body_member": "continuationToken"
+        },
+        "x-spotultra-operation": "query-activity-runs",
+        "x-spotultra-spotultra-id": "928",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/datapipelines/pipelineruns/{jobInstanceId}/queryactivityruns"
+      }
+    }
+  },
+  "definitions": {
+    "PipelineActivityRunsQuery": {
+      "description": "Which activity runs to return, and in which order.",
+      "type": "object",
+      "required": [
+        "lastUpdatedBefore"
+      ],
+      "properties": {
+        "filters": {
+          "description": "Conditions that an activity run must all meet. Without it, or with an empty list, every activity run is returned.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PipelineActivityRunFilter"
+          }
+        },
+        "orderBy": {
+          "description": "The order of the activity runs.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PipelineActivityRunOrder"
+          }
+        },
+        "lastUpdatedAfter": {
+          "type": "string",
+          "description": "Leaves out activity runs that were last updated before this time. The time is in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.",
+          "format": "date-time"
+        },
+        "lastUpdatedBefore": {
+          "type": "string",
+          "description": "Leaves out activity runs that were last updated after this time. Send a time in UTC, using the YYYY-MM-DDTHH:mm:ssZ format, that is certain to come after the end of the run, such as a date next year.",
+          "format": "date-time"
+        }
+      }
+    },
+    "PipelineActivityRunFilter": {
+      "description": "One condition on a member of an activity run.",
+      "type": "object",
+      "required": [
+        "operand",
+        "operator",
+        "values"
+      ],
+      "properties": {
+        "operand": {
+          "type": "string",
+          "description": "The member that is compared.",
+          "enum": [
+            "ActivityName",
+            "Status",
+            "ActivityRunStart",
+            "ActivityRunEnd",
+            "ActivityType",
+            "IntegrationRuntimeNames"
+          ],
+          "x-ms-enum": {
+            "name": "PipelineActivityRunFilterOperand",
+            "modelAsString": false
+          }
+        },
+        "operator": {
+          "type": "string",
+          "description": "How it is compared.",
+          "enum": [
+            "Equals",
+            "NotEquals",
+            "In",
+            "NotIn"
+          ],
+          "x-ms-enum": {
+            "name": "PipelineActivityRunFilterOperator",
+            "modelAsString": true
+          }
+        },
+        "values": {
+          "description": "The values it is compared with.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "PipelineActivityRunOrder": {
+      "description": "One member to order by.",
+      "type": "object",
+      "required": [
+        "orderBy",
+        "order"
+      ],
+      "properties": {
+        "orderBy": {
+          "type": "string",
+          "description": "The member to order by.",
+          "enum": [
+            "ActivityRunStart",
+            "ActivityName",
+            "Status",
+            "ActivityRunEnd"
+          ],
+          "x-ms-enum": {
+            "name": "PipelineActivityRunOrderField",
+            "modelAsString": false
+          }
+        },
+        "order": {
+          "type": "string",
+          "description": "The direction.",
+          "enum": [
+            "ASC",
+            "DESC"
+          ],
+          "x-ms-enum": {
+            "name": "PipelineActivityRunOrderDirection",
+            "modelAsString": false
+          }
+        }
+      }
+    },
+    "PipelineActivityRuns": {
+      "description": "The activity runs of one pipeline run.",
+      "type": "object",
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "description": "The activity runs.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PipelineActivityRun"
+          }
+        },
+        "continuationToken": {
+          "type": "string",
+          "description": "The token for the next page, or null when there is none.",
+          "x-nullable": true
+        }
+      }
+    },
+    "PipelineActivityRun": {
+      "description": "One attempt of one activity.",
+      "type": "object",
+      "required": [
+        "activityName",
+        "activityRunId",
+        "activityType",
+        "pipelineRunId",
+        "status"
+      ],
+      "properties": {
+        "activityName": {
+          "type": "string",
+          "description": "The name of the activity in the pipeline."
+        },
+        "activityType": {
+          "type": "string",
+          "description": "The type of the activity."
+        },
+        "activityRunId": {
+          "type": "string",
+          "description": "The ID of this attempt.",
+          "format": "uuid"
+        },
+        "pipelineRunId": {
+          "type": "string",
+          "description": "The ID of the pipeline run, which is its job instance ID.",
+          "format": "uuid"
+        },
+        "pipelineId": {
+          "type": "string",
+          "description": "The ID of the pipeline.",
+          "format": "uuid"
+        },
+        "status": {
+          "type": "string",
+          "description": "How the activity ended or where it stands."
+        },
+        "activityRunStart": {
+          "type": "string",
+          "description": "When the attempt started, in UTC.",
+          "format": "date-time"
+        },
+        "activityRunEnd": {
+          "type": "string",
+          "description": "When the attempt ended, in UTC.",
+          "format": "date-time"
+        },
+        "durationInMs": {
+          "description": "How long it took, in milliseconds.",
+          "type": "integer"
+        },
+        "error": {
+          "$ref": "#/definitions/PipelineActivityRunError"
+        },
+        "input": {
+          "description": "The settings the activity ran with, after its expressions were evaluated.",
+          "type": "object"
+        },
+        "output": {
+          "description": "What the activity returned, by its type.",
+          "type": "object",
+          "x-nullable": true,
+          "properties": {
+            "pipelineRunId": {
+              "type": "string",
+              "description": "For `ExecutePipeline`: the ID of the pipeline run it started.",
+              "format": "uuid"
+            },
+            "rowsRead": {
+              "description": "For `Copy`: the rows read.",
+              "type": "integer"
+            },
+            "rowsCopied": {
+              "description": "For `Copy`: the rows written.",
+              "type": "integer"
+            },
+            "filesRead": {
+              "description": "For `Copy`: the files read.",
+              "type": "integer"
+            },
+            "filesWritten": {
+              "description": "For `Copy`: the files written.",
+              "type": "integer"
+            },
+            "filesDeleted": {
+              "description": "For `Delete`: the files deleted.",
+              "type": "integer"
+            },
+            "recordsAffected": {
+              "description": "For `Script`: the rows its statements changed.",
+              "type": "integer"
+            }
+          }
+        },
+        "iterationHash": {
+          "type": "string",
+          "description": "The same text for all activities of one pass of a loop, and empty outside a loop."
+        },
+        "recoveryStatus": {
+          "type": "string"
+        },
+        "userProperties": {
+          "description": "The user properties set on the activity.",
+          "type": "object"
+        },
+        "integrationRuntimeNames": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-nullable": true
+        },
+        "executionDetails": {
+          "type": "object",
+          "x-nullable": true
+        }
+      }
+    },
+    "PipelineActivityRunError": {
+      "description": "Why the activity failed. Its code, message and failure type are empty when it did not.",
+      "type": "object",
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "The code of the error."
+        },
+        "message": {
+          "type": "string",
+          "description": "The text of the error."
+        },
+        "failureType": {
+          "type": "string",
+          "description": "Whose error it is, such as `UserError`."
+        },
+        "target": {
+          "type": "string",
+          "description": "The name of the activity."
+        }
+      }
+    },
+    "common.ErrorResponse": {
+      "description": "The error response.",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/common.ErrorResponseDetails"
+        }
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the request associated with the error.",
+          "readOnly": true
+        },
+        "moreDetails": {
+          "description": "List of additional error details.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/common.ErrorResponseDetails"
+          },
+          "readOnly": true
+        },
+        "isRetriable": {
+          "type": "boolean",
+          "description": "When true, the request can be retried. Use the `Retry-After` response header to determine the delay, if available.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    },
+    "common.ErrorResponseDetails": {
+      "description": "The error response details.",
+      "type": "object",
+      "required": [
+        "message",
+        "errorCode"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "A specific identifier that provides information about an error condition, allowing for standardized communication between our service and its users.",
+          "readOnly": true
+        },
+        "message": {
+          "type": "string",
+          "description": "A human readable representation of the error.",
+          "readOnly": true
+        },
+        "relatedResource": {
+          "$ref": "#/definitions/common.ErrorRelatedResource"
+        }
+      }
+    },
+    "common.ErrorRelatedResource": {
+      "description": "The error related resource details object.",
+      "type": "object",
+      "required": [
+        "resourceId",
+        "resourceType"
+      ],
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The resource ID that's involved in the error.",
+          "readOnly": true
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "The type of the resource that's involved in the error.",
+          "readOnly": true
+        }
+      },
+      "readOnly": true
+    }
+  }
+}

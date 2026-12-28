@@ -42,3 +42,7 @@ Contract members and keys that changed (+ added, - removed):
 
 - `response.variants[200].members[value].items.members[failureReason.moreDetails].items.members[+parameters]`
 - `response.variants[200].members[value].items.members[+failureReason.parameters]`
+
+## Service behaviour
+
+On 2026-12-28 (UTC), in a development tenant, a pipeline was started twice by another one with `ExecutePipeline`, and neither run was in the list.

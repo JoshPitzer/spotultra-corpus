@@ -55,7 +55,7 @@
               "name": "name",
               "type": "string",
               "required": true,
-              "note": "Unique in the whole pipeline, nested activities included."
+              "note": "Unique in the whole pipeline, nested activities included. A ? in it makes every run fail."
             },
             {
               "name": "type",
@@ -97,18 +97,45 @@
                 "MicrosoftTeams",
                 "Teams",
                 "PBISemanticModelRefresh"
-              ]
+              ],
+              "note": "Do not use SparkJobDefinition: it is saved, but every run of it is refused, with a connection too."
             },
             {
               "name": "typeProperties",
               "type": "object",
               "required": true,
-              "note": "Activities nested in it have this same form. ForEach and Until can hold IfCondition and Switch, but no ForEach or Until; IfCondition and Switch can hold none of the four. An expression is text that starts with @, but items, condition, expression and on (in ForEach, Filter, IfCondition, Until and Switch) take only {\"type\": \"Expression\", \"value\": \"@...\"}. ExecutePipeline takes the ID of a pipeline in the same workspace in pipeline.referenceName; InvokePipeline reaches other workspaces. TridentNotebook: notebookId, workspaceId, parameters as {\"x\": {\"value\": \"1\", \"type\": \"string\"}}. Script: database, scripts as [{\"type\": \"Query\", \"text\": \"...\"}]. WebActivity: method, relativeUrl (follows the connection's URL).",
+              "note": "Activities nested in it have this same form. They stand in activities (ForEach, Until), in ifTrueActivities and ifFalseActivities (IfCondition), and in cases, as [{\"value\": \"x\", \"activities\": [...]}], and defaultActivities (Switch). ForEach and Until can hold IfCondition and Switch, IfCondition can hold Switch, and Switch can hold IfCondition; no other of these four can stand in another. An expression is text that starts with @, such as @pipeline().parameters.x, @variables('x'), @item() and @activity('name').output (@pipeline().TriggerType gives Manual for a start by hand and 2 for a scheduled run), but items, condition, expression and on (in ForEach, Filter, IfCondition, Until and Switch) take only {\"type\": \"Expression\", \"value\": \"@...\"}. ExecutePipeline: pipeline as {\"referenceName\": \"<ID of a pipeline in the same workspace>\", \"type\": \"PipelineReference\"}, parameters as {\"x\": \"1\"}, waitOnCompletion. InvokePipeline reaches other workspaces: operationType InvokeFabricPipeline, workspaceId, pipelineId, parameters, waitOnCompletion. InvokeCopyJob: workspaceId, copyJobId. RefreshDataFlow: workspaceId, dataflowId. TridentNotebook: notebookId, workspaceId, parameters as {\"x\": {\"value\": \"1\", \"type\": \"string\"}}. Script: scripts as [{\"type\": \"Query\", \"text\": \"...\"}], and database beside a connection. SqlServerStoredProcedure: storedProcedureName, storedProcedureParameters as {\"x\": {\"value\": \"1\", \"type\": \"String\"}}. KustoQueryLanguage: command, a management command, which starts with a dot; a query goes into one, as in .set-or-replace t <| query, which replaces the table t. WebActivity: method, relativeUrl (follows the connection's URL).",
               "members": [
                 {
                   "name": "datasetSettings",
                   "type": "object",
-                  "note": "For Lookup and GetMetadata; Copy has one in source and one in sink. A lakehouse table: {\"type\": \"LakehouseTable\", \"typeProperties\": {\"table\": \"t\"}, \"linkedService\": {\"name\": \"lh\", \"properties\": {\"type\": \"Lakehouse\", \"typeProperties\": {\"workspaceId\": \"...\", \"artifactId\": \"...\", \"rootFolder\": \"Tables\"}}}}, with LakehouseTableSource and LakehouseTableSink as source.type and sink.type."
+                  "note": "For Lookup, GetMetadata and Delete; Copy has one in source and one in sink. A lakehouse table: {\"type\": \"LakehouseTable\", \"typeProperties\": {\"table\": \"t\"}, \"linkedService\": {\"name\": \"lh\", \"properties\": {\"type\": \"Lakehouse\", \"typeProperties\": {\"workspaceId\": \"...\", \"artifactId\": \"...\", \"rootFolder\": \"Tables\"}}}}, with LakehouseTableSource and LakehouseTableSink as source.type and sink.type; in a lakehouse with schemas, typeProperties is {\"schema\": \"s\", \"table\": \"t\"}. A warehouse table: type DataWarehouseTable, typeProperties {\"schema\": \"s\", \"table\": \"t\"} and the linkedService of a warehouse, as shown at the activity's own linkedService, with DataWarehouseSource and DataWarehouseSink. The SQL endpoint of a lakehouse is a source in the same form, with its own ID and connection string. A lakehouse file: type DelimitedText or Binary, typeProperties {\"location\": {\"type\": \"LakehouseLocation\", \"folderPath\": \"f\", \"fileName\": \"x.csv\"}}, for DelimitedText with columnDelimiter, firstRowAsHeader and, for the usual CSV, which doubles quotes, \"escapeChar\": \"\\\"\" (\"encodingName\": \"UTF-8 without BOM\" writes no byte-order mark); the linkedService of a lakehouse, with rootFolder Files; with DelimitedTextSource or BinarySource and, in source, storeSettings {\"type\": \"LakehouseReadSettings\"}, or DelimitedTextSink or BinarySink and, in sink, storeSettings {\"type\": \"LakehouseWriteSettings\"}. Delete takes these read storeSettings beside datasetSettings. For all files of a folder, with Binary, leave fileName out and add \"recursive\": true, \"wildcardFileName\": \"*\" to the read storeSettings."
+                },
+                {
+                  "name": "sink",
+                  "type": "object",
+                  "members": [
+                    {
+                      "name": "tableActionOption",
+                      "type": "string",
+                      "note": "For LakehouseTableSink: Append adds rows, OverwriteSchema replaces the table."
+                    },
+                    {
+                      "name": "preCopyScript",
+                      "type": "string",
+                      "note": "For DataWarehouseSink, which adds rows to a table that must exist: SQL that runs first at every run. To replace the rows, and make the table where it is missing: IF OBJECT_ID('s.t', 'U') IS NULL CREATE TABLE s.t (c int); ELSE TRUNCATE TABLE s.t;"
+                    }
+                  ]
+                },
+                {
+                  "name": "enableStaging",
+                  "type": "boolean",
+                  "note": "Send true when Copy writes a lakehouse table or file to a warehouse."
+                },
+                {
+                  "name": "translator",
+                  "type": "object",
+                  "note": "Send {\"type\": \"TabularTranslator\", \"typeConversion\": true} when a lakehouse table or a text file is copied to a lakehouse table: without it the run can complete with values SQL cannot read, after an Append the old rows too. The columns of a text file are text: for a new table or a warehouse table with types, add \"mappings\" too, with an entry for each column, as [{\"source\": {\"name\": \"c\", \"type\": \"Decimal\", \"precision\": 12, \"scale\": 2}, \"sink\": {\"name\": \"c\"}}], the type (Int32, Decimal, Date; none for text) on the source, not on the sink. In an export to a text file, typeConversion true writes a date without its time: from a lakehouse table it also quotes every value; from a warehouse or SQL endpoint it needs \"typeConversionSettings\": {\"dateTimeFormat\": \"yyyy-MM-dd\"} too, which cuts the time from every column. To keep times, send no translator and read a query: source.sqlReaderQuery with CAST(d AS varchar(10)) AS d for each date, and typeProperties {} in its datasetSettings."
                 }
               ]
             },
@@ -116,6 +143,7 @@
               "name": "dependsOn",
               "type": "array",
               "items": "object",
+              "note": "The activities that no other waits for decide the run: when all of them succeed it ends as Completed, although an earlier one failed; when the failure leaves one of them skipped it is Failed. A Fail activity after the handler keeps it Failed.",
               "members": [
                 {
                   "name": "activity",
@@ -137,16 +165,18 @@
               "values": [
                 "Active",
                 "Inactive"
-              ]
+              ],
+              "note": "Inactive also lets the pipeline be saved before the activity's connection exists."
             },
             {
               "name": "policy",
               "type": "object",
+              "note": "IfCondition ignores retry. ExecutePipeline ignores timeout, and an Until around it does not cut it short either. To limit the wait, start it with waitOnCompletion false and, in an Until with a timeout in its typeProperties, look for something the called pipeline writes at its end. The called run goes on and cannot be cancelled.",
               "members": [
                 {
                   "name": "timeout",
                   "type": "string",
-                  "note": "As d.hh:mm:ss."
+                  "note": "As d.hh:mm:ss. A plain Python notebook that it stops is listed as Completed among its own runs."
                 },
                 {
                   "name": "retry",
@@ -170,7 +200,7 @@
             {
               "name": "externalReferences",
               "type": "object",
-              "note": "Required for InvokeCopyJob, InvokePipeline, PBISemanticModelRefresh, Script, KustoQueryLanguage, SqlServerStoredProcedure and, as a rule, types that call a service outside Fabric. Copy, Lookup, GetMetadata and Delete take it in datasetSettings instead; a lakehouse needs none.",
+              "note": "Required for InvokeCopyJob (connection type CopyJob), InvokePipeline (FabricDataPipelines), PBISemanticModelRefresh (PowerBIDatasets, with operationType SemanticModelRefresh) and, as a rule, types that call a service outside Fabric. The first three did not work with a WorkspaceIdentity connection. Script, SqlServerStoredProcedure and KustoQueryLanguage need it only outside Fabric. Copy, Lookup, GetMetadata and Delete take it in datasetSettings instead; a lakehouse and a warehouse need none.",
               "members": [
                 {
                   "name": "connection",
@@ -179,6 +209,11 @@
                   "note": "A connection ID."
                 }
               ]
+            },
+            {
+              "name": "linkedService",
+              "type": "object",
+              "note": "For Script, SqlServerStoredProcedure and KustoQueryLanguage on a warehouse or KQL database in Fabric. Leave externalReferences out: with it, a run on a warehouse fails. A warehouse: {\"name\": \"wh\", \"properties\": {\"type\": \"DataWarehouse\", \"typeProperties\": {\"workspaceId\": \"...\", \"artifactId\": \"...\", \"endpoint\": \"<its connectionString>\"}}}. A KQL database: type KustoDatabase, its queryServiceUri as endpoint, and its ID as artifactId and as database."
             }
           ]
         }
