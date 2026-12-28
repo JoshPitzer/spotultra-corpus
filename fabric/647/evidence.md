@@ -34,4 +34,4 @@ The documented examples cover a `DELETE /v1/workspaces/{workspaceId}/variableLib
 
 ## Service behaviour
 
-On 2026-12-28 (UTC), in a development tenant, a variable library was deleted with the default soft deletion. Another one deleted so was listed by Fabric 725 with the time its retention ends. The first was recovered with Fabric 729 under the same ID, and its definition was the same as before. A library deleted permanently was not listed.
+On 2026-12-28 (UTC), in a development tenant, a variable library deleted without `hardDelete` was listed by Fabric 725 with the time its retention ends. It was recovered with Fabric 729 under the same ID, and its definition was the same as before. A library deleted permanently was not listed.
