@@ -12,11 +12,16 @@ function inputs(contract) {
     .map(({ name, required }) => ({ address: location + settings.address.separator + name, required: required === true })));
 }
 
-export function operationProblems(root, where, operation, input) {
+export function livenessProblems(root, where, operation) {
   const { ids } = readJson(path.join(root, corpus.index));
-  const [plane, id] = operation.split(settings.operationSeparator);
+  const [plane, id] = String(operation).split(settings.operationSeparator);
   const entry = ids[plane]?.[id];
-  if (entry === undefined || entry[settings.retired] !== undefined) return [say("operationUnknown", { where, operation })];
+  return entry === undefined || entry[settings.retired] !== undefined ? [say("operationUnknown", { where, operation })] : [];
+}
+
+export function operationProblems(root, where, operation, input) {
+  const unknown = livenessProblems(root, where, operation);
+  if (unknown.length) return unknown;
   const taken = inputs(readJson(path.join(root, operation, corpus.contract)));
   return [
     ...Object.keys(input).filter((given) => !taken.some(({ address }) => address === given)).map((given) => say("inputUnknown", { where, operation, input: given })),

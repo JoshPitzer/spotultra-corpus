@@ -14,6 +14,8 @@ const cli = fileURLToPath(new URL("../cli.mjs", import.meta.url));
 
 const tables = () => ({ format: "tables", tables: ["tables"], columns: "columns", column_name: "name", column_type: "type", rows: "rows" });
 
+const remedy = { text: { source: "^Missing", flags: "u" }, operation: "fabric/1", reason: "It was made a short time ago" };
+
 function bindings() {
   return {
     languages: {
@@ -71,6 +73,8 @@ for (const [name, change, problem] of [
   ...[(tool) => { delete tool.rejection; }, (tool) => { tool.rejection.codes = ["-1"]; }, (tool) => { tool.rejection.text.source = "^Error"; }, (tool) => { tool.rejection.text.source = "("; }].map((change, index) => [
     `a tool of undetermined effect without usable rejection codes (${index + 1})`, ({ first }) => { change(first.routes[0].tool); }, `first.routes[0]: ${settings.messages.rejectionInvalid.replace("{where}: ", "")}`,
   ]),
+  ["a remedy without its reason", ({ first }) => { first.routes[0].remedies = [{ ...remedy, reason: "" }]; }, `first.routes[0].remedies[0]: ${settings.messages.remedyInvalid.replace("{where}: ", "")}`],
+  ["a remedy through a retired operation", ({ second }) => { second.routes[1].remedies = [remedy, { ...remedy, operation: "fabric/3" }]; }, "second.routes[1].remedies[1]: fabric/3 is not a live operation"],
   ["an unknown server", ({ first }) => { first.routes[0].tool.server = "vendor/none"; }, "first.routes[0]: vendor/none has no tool run"],
   ["an unknown tool", ({ first }) => { first.routes[0].tool.name = "walk"; }, "first.routes[0]: vendor/store has no tool walk"],
   ["an unknown tool argument", ({ first }) => { first.routes[0].input.extra = 1; }, "first.routes[0]: vendor/store run takes no argument extra"],
