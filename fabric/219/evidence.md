@@ -46,4 +46,4 @@ A query of four rows turned the texts "1", "x", an empty value and "y" into numb
 
 A request for JSON and one for CSV were refused with 400: only the Arrow format is supported.
 
-A file was read with pyarrow. Twice, the rows were read by a temporary Python notebook: it sent the same request with a token from `notebookutils.credentials.getToken('pbi')`, opened the answer with `pyarrow.ipc.open_stream`, and returned the rows as its exit value.
+A file was read with pyarrow. Twice, the rows were read by a temporary Python notebook: it sent the same request with a token from `notebookutils.credentials.getToken('pbi')`, opened the answer with `pyarrow.ipc.open_stream`, and returned the rows as its exit value. Six more notebooks did so with version 2.

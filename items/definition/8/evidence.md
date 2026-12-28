@@ -80,7 +80,8 @@ Keep these as they are when the source is read again. Change one only on a new t
 | Types known to Fabric, saved or refused and never run | The six just named and `AzureHDInsight`, by that refusal. `WebHook` and `Teams`, whose connection was checked. An invented type passed all of this |
 | `secureInput`, `secureOutput` | The same `Lookup` ran with both and without. The list of activity runs hid the input and the output of the first and showed those of the second |
 | The entry as a whole | A pipeline written from the entry alone, with the settings of each type from the source, and with parameters, variables, a loop, a condition, an inactive call of another pipeline and a whole policy, was accepted and read back as sent. It was not run |
-| An update replaces everything | The description, variables, parameters, policy and state that it left out were gone |
+| An update replaces the whole file | The description, variables, parameters, policy and state that it left out were gone |
+| `.schedules` | Not in the source. On 2026-12-28 a definition read from a pipeline with one schedule, which was off, held this part. An update without it kept the schedule, its ID and the values it passes. Sent back unchanged, the schedule got a new ID, and its times, its values and its state stayed; the old ID answered 404. A changed schedule in the part, one that is on, more than one, and a create with the part were not tried |
 
 ### Not tested
 
@@ -92,6 +93,7 @@ Keep these as they are when the source is read again. Change one only on a new t
 ## Decisions
 
 - `.platform` is left out. No create or update needed it.
+- `.schedules` is named for an update only, because a client that reads a definition gets it and has to know whether to send it back. A create with it was not tried.
 - `InvokePipeline` is in the entry, although the source marks it as deprecated in favour of `ExecutePipeline`, because `ExecutePipeline` cannot call a pipeline in another workspace.
 - Most settings of each type are left out. The client designs the activities, and the source lists the settings. The entry holds what all activities share, the points where the source misleads, the members that hold nested activities, the expressions that read a value, and the forms of a notebook, a script, a stored procedure, a KQL command, a web request, a lakehouse table or file, a warehouse table and the calls of other items: the plan does not show them otherwise, and clients that had to find them guessed or looked them up. `Wait` and `SetVariable` need no help.
 - `staging` and `connectionSettings`, which the source puts beside `typeProperties` for a few types, are left out for the same reason. `linkedService` is in the entry for the three types that need it in Fabric.

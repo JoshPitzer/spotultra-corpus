@@ -8,7 +8,7 @@ path: /v1/workspaces/{workspaceId}/dataflows/{dataflowId}/executeQuery
 host: api.fabric.microsoft.com
 is_write: true
 document: what-it-does
-note: The rows are only in the Arrow file that comes back. A query that failed also answers 200: its error is then only in the file, in the column `PQ Arrow Metadata`. With Arrow version 1, the default, a single value that failed comes back empty, without its error: to check data, send `Accept` as `application/vnd.apache.arrow.stream;pq-arrow-version=2`, which does not work for a dataflow behind an on-premises data gateway. Read the file before you report a result, with `pyarrow.ipc.open_stream`; a temporary Python notebook can send the same request and return the rows.
+note: The rows are only in the Arrow file that comes back. A query that failed also answers 200: its error is then only in the file, in the column `PQ Arrow Metadata`. With Arrow version 1, the default, a single value that failed comes back empty, without its error: to check data, send `Accept` as `application/vnd.apache.arrow.stream;pq-arrow-version=2`, which does not work for a dataflow behind an on-premises data gateway. Read the file before you report a result, with `pyarrow.ipc.open_stream`; a temporary Python notebook can send the same request, with the token from `notebookutils.credentials.getToken('pbi')`, and return the rows.
 ---
 
 # Fabric 219 — QueryExecution_ExecuteQuery
