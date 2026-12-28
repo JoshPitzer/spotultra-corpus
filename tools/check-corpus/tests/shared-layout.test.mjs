@@ -51,7 +51,7 @@ test("the public checker reads shared paths, card stems, source annotations and 
     contract: "definitions/body.json", valueDirectory: "inputs/directory.json", valueSource: "published/value.json", identity: "auth/identity.json",
     cards: old.cards.map((card) => "guide-" + card) };
   const annotations = { id: "x-local-id", plane: "x-local-plane" };
-  writeFileSync(layoutFile, JSON.stringify({ paths, annotations }));
+  writeFileSync(layoutFile, JSON.stringify({ ...layout, paths, annotations }));
   const manifestFile = path.join(installed, "derive-value-sources.manifest.json");
   const manifest = read(manifestFile);
   const [oldRules] = manifest.vocabularies.rules_file;

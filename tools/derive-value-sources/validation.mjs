@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { contentProblem, getPlacesOf, unlinkedDefinitions } from "./content.mjs";
 import { collectionKey, conditionPaths, inputsOf, isAdminPath, isParameter, recordMember, recordsFromPath, segmentsOf, successVariants } from "./contract.mjs";
 import { contractInputProblems } from "./contract-inputs.mjs";
+import { allowedValues } from "./corpus.mjs";
 import { unboundReason, handoverCandidates, otherKindHandover, readsOf, refusedByRecordRules, sharedPath } from "./handovers.mjs";
 import { pagingOf, scopeOf, supplierPathParameters } from "./identity-sources.mjs";
 import { acceptsKeys, checkShapes, shapeKeys } from "./manifest.mjs";
@@ -133,7 +134,7 @@ export function check(corpus, rulings, documents, manifest) {
         if (c.filter && !supplierInputs.has(c.filter.input)) problem(key, c.member, "condition_filter_missing", c.filter.input);
         for (const w of c.filter?.with ?? []) if (!supplierInputs.has(w.input)) problem(key, c.member, "condition_filter_missing", w.input);
         if (c.compare === publishedLabel("compare", "fixed_values") && c.enum_ref !== undefined && !corpus.enumIds.has(c.enum_ref)) problem(key, c.member, "enum_missing", c.enum_ref);
-        if (c.compare === publishedLabel("compare", "fixed_values")) for (const value of Object.keys(c.meanings ?? {})) if (!(c.enum_ref !== undefined ? corpus.enumKnownValues.get(c.enum_ref) ?? [] : c.values ?? []).some((allowed) => String(allowed) === value)) problem(key, c.member, "meaning_value_unknown", value);
+        if (c.compare === publishedLabel("compare", "fixed_values")) for (const value of Object.keys(c.meanings ?? {})) if (!allowedValues(corpus, c).some((allowed) => String(allowed) === value)) problem(key, c.member, "meaning_value_unknown", value);
       }
       for (const r of list.reach ?? []) if (!supplierInputs.has(r.input)) problem(key, list.records, "reach_input_missing", r.input);
     }
@@ -225,7 +226,7 @@ export function check(corpus, rulings, documents, manifest) {
         const s = record.source ?? {};
         const forms = ["enum_ref", "values", "fixed_value"].filter((k) => s[k] !== undefined);
         if (forms.length !== 1) problem(key, record.member, "fixed_values_source_invalid");
-        const allowed = s.values ?? corpus.enumKnownValues.get(s.enum_ref) ?? [];
+        const allowed = allowedValues(corpus, s);
         for (const value of record.alone ?? []) if (!allowed.includes(value)) problem(key, record.member, "alone_value_unknown", value);
         if (s.enum_ref !== undefined && !corpus.enumIds.has(s.enum_ref)) problem(key, record.member, "enum_missing", s.enum_ref);
         if (s.enum_ref !== undefined) for (const value of Object.keys(record.meanings ?? {})) if (!(corpus.enumKnownValues.get(s.enum_ref) ?? []).some((allowed) => String(allowed) === value)) problem(key, record.member, "meaning_value_unknown", value);

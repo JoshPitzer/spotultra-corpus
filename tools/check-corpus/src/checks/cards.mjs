@@ -14,7 +14,6 @@ function run(corpus) {
   const { config } = corpus;
   const { front_matter: frontMatter, contract_keys: contractKeys } = config.operation;
   const capabilityPattern = new RegExp(frontMatter.capability_pattern);
-  const annotatedCard = config.operation.cards[frontMatter.optional.card_index];
   return corpus.operations.flatMap((operation) => {
     const contract = corpus.json(contractFile(config, operation.folder));
     const expected = {
@@ -22,7 +21,7 @@ function run(corpus) {
       ...Object.fromEntries(Object.entries(frontMatter.from_contract).map(([key, role]) => [key, fieldOf(contract, contractKeys[role])])),
     };
     return operationCards(corpus, operation).flatMap((entry) =>
-      cardFailures({ frontMatter, capabilityPattern, optionalKeys: entry.card === annotatedCard ? frontMatter.optional.keys : [] }, entry, { ...expected, [frontMatter.document]: entry.card }),
+      cardFailures({ frontMatter, capabilityPattern, optionalKeys: entry.card === frontMatter.optional.card ? frontMatter.optional.keys : [] }, entry, { ...expected, [frontMatter.document]: entry.card }),
     );
   });
 }

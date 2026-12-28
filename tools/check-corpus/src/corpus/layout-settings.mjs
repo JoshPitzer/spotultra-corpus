@@ -3,7 +3,7 @@ import { escapePattern } from "./operation-reference.mjs";
 const headersByFile = (roles, paths) =>
   Object.fromEntries(Object.entries(roles).map(([role, header]) => [paths[role], header]));
 
-export function applyCorpusLayout(config, { paths, annotations }, rulesFiles) {
+export function applyCorpusLayout(config, { paths, frontMatter, annotations }, rulesFiles) {
   const { root, operation, sources } = config;
   root.index = paths.index;
   root.files = [paths.index, ...rulesFiles];
@@ -15,6 +15,8 @@ export function applyCorpusLayout(config, { paths, annotations }, rulesFiles) {
   operation.enum_ref_files = operation.enum_ref_roles.map((role) => paths[role]);
   operation.headers = headersByFile(operation.header_roles, paths);
   operation.cards = paths.cards;
+  const { cardIndex, keys } = frontMatter.optional;
+  Object.assign(operation.front_matter, { keys: frontMatter.keys, optional: { card: paths.cards[cardIndex], keys } });
   Object.assign(config.enum, paths.enumFiles, {
     directory: paths.enumDirectory, register: paths.enumRegister,
     headers: headersByFile(config.enum.header_roles, paths.enumFiles),

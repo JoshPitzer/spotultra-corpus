@@ -1243,39 +1243,6 @@
       "reason": "The shortcut name must be the name of the same shortcut selected for its path."
     },
     {
-      "id": "C-DRIVER-LOG-APPLICATION-929",
-      "collection": "api.fabric.microsoft.com|/v1/workspaces/{}/notebooks/{}/livysessions/{}/applications",
-      "parameter": "appId",
-      "kind": "same_record",
-      "source": {
-        "input": "path_parameters:livyId",
-        "record_member": "response:value[].sparkApplicationId"
-      },
-      "reason": "The application ID must be that of the same session selected for livyId. Fabric has no list of the applications of a session, and live tests read the log with the sparkApplicationId of the session."
-    },
-    {
-      "id": "C-DRIVER-LOG-APPLICATION-930",
-      "collection": "api.fabric.microsoft.com|/v1/workspaces/{}/sparkjobdefinitions/{}/livysessions/{}/applications",
-      "parameter": "appId",
-      "kind": "same_record",
-      "source": {
-        "input": "path_parameters:livyId",
-        "record_member": "response:value[].sparkApplicationId"
-      },
-      "reason": "The application ID must be that of the same session selected for livyId. Fabric has no list of the applications of a session, and live tests read the log with the sparkApplicationId of the session."
-    },
-    {
-      "id": "C-DRIVER-LOG-APPLICATION-931",
-      "collection": "api.fabric.microsoft.com|/v1/workspaces/{}/lakehouses/{}/livysessions/{}/applications",
-      "parameter": "appId",
-      "kind": "same_record",
-      "source": {
-        "input": "path_parameters:livyId",
-        "record_member": "response:value[].sparkApplicationId"
-      },
-      "reason": "The application ID must be that of the same session selected for livyId. Fabric has no list of the applications of a session, and live tests read the log with the sparkApplicationId of the session."
-    },
-    {
       "id": "C-SCAN-RESULT",
       "collection": "api.powerbi.com|/v1.0/myorg/admin/workspaces/scanresult",
       "parameter": "scanId",
@@ -3728,6 +3695,21 @@
         "record_member": "response:value[].id"
       },
       "reason": "Microsoft's OneLake Delta metadata API page gives the list schemas and list tables calls as .../<ItemName or ItemID>/api/2.1/unity-catalog/...?catalog_name=<ItemName or ItemID> (https://learn.microsoft.com/fabric/onelake/table-apis/delta-table-apis-overview, read on 2026-12-07): the catalog name is the data item, named the same way as in the path. The item in the path is the record selected for path_parameters:item from the items list (fabric/343), so the catalog name is that record's id. The samples page shows the other form, the item's name with its type (testlh.Lakehouse, https://learn.microsoft.com/fabric/onelake/table-apis/delta-table-apis-get-started), which would have to be composed and is not used."
+    },
+    {
+      "id": "M-DRIVER-LOG-APPLICATION",
+      "operations": [
+        "fabric/929",
+        "fabric/930",
+        "fabric/931"
+      ],
+      "member": "path_parameters:appId",
+      "kind": "same_record",
+      "source": {
+        "input": "path_parameters:livyId",
+        "record_member": "response:value[].sparkApplicationId"
+      },
+      "reason": "The application ID must be that of the same session selected for livyId. Fabric has no list of the applications of a session, and live tests read the log with the sparkApplicationId of the session."
     },
     {
       "id": "M-SHARE-PREVIEW-PRODUCER",
@@ -45660,62 +45642,23 @@
     {
       "id": "OM-FABRIC-169-Q-HARDDELETE",
       "operations": [
-        "fabric/169"
-      ],
-      "member": "query_parameters:hardDelete",
-      "if_omitted": {
-        "effect": "The copy job can be recovered until its retention ends, which fabric/725 lists, unless the tenant admin has turned soft deletion off."
-      },
-      "evidence": "a copy job deleted without `hardDelete` was listed by Fabric 725 with the time its retention ends",
-      "reviewed": {
-        "fabric/169": "28e4c1d25123862cce1f0e22ab0c880fc0cb30de1d91007ccd092934ddd867e2"
-      },
-      "reason": "The description soft-deletes the item only if its type supports it. The evidence card records that a copy job deleted without hardDelete was listed as recoverable and was recovered, so this type does."
-    },
-    {
-      "id": "OM-FABRIC-510-Q-HARDDELETE",
-      "operations": [
-        "fabric/510"
-      ],
-      "member": "query_parameters:hardDelete",
-      "if_omitted": {
-        "effect": "The notebook can be recovered until its retention ends, which fabric/725 lists, unless the tenant admin has turned soft deletion off."
-      },
-      "evidence": "a notebook deleted without `hardDelete` was listed by Fabric 725 with the time its retention ends.",
-      "reviewed": {
-        "fabric/510": "5d336096c35d98f4f7a2a641a4efa52b46702b2ea35e06064016fecdfcc3ed42"
-      },
-      "reason": "The description soft-deletes the item only if its type supports it. The evidence card records that a notebook deleted without hardDelete was listed as recoverable, so this type does."
-    },
-    {
-      "id": "OM-FABRIC-606-Q-HARDDELETE",
-      "operations": [
-        "fabric/606"
-      ],
-      "member": "query_parameters:hardDelete",
-      "if_omitted": {
-        "effect": "The Spark job definition can be recovered until its retention ends, which fabric/725 lists, unless the tenant admin has turned soft deletion off."
-      },
-      "evidence": "a Spark job definition deleted without `hardDelete` was listed by Fabric 725 with the time its retention ends.",
-      "reviewed": {
-        "fabric/606": "2bd2562a32962804054c668d24ac2715cfc222eb69959599caf0b799cb24d753"
-      },
-      "reason": "The description soft-deletes the item only if its type supports it. The evidence card records that a Spark job definition deleted without hardDelete was listed as recoverable and was recovered, so this type does."
-    },
-    {
-      "id": "OM-FABRIC-647-Q-HARDDELETE",
-      "operations": [
+        "fabric/169",
+        "fabric/510",
+        "fabric/606",
         "fabric/647"
       ],
       "member": "query_parameters:hardDelete",
       "if_omitted": {
-        "effect": "The library can be recovered until its retention ends, which fabric/725 lists, unless the tenant admin has turned soft deletion off."
+        "effect": "The item can be recovered until its retention ends, which fabric/725 lists, unless the tenant admin has turned soft deletion off."
       },
-      "evidence": "a variable library deleted without `hardDelete` was listed by Fabric 725 with the time its retention ends.",
+      "evidence": "deleted without `hardDelete` was listed by Fabric 725 with the time its retention ends",
       "reviewed": {
+        "fabric/169": "28e4c1d25123862cce1f0e22ab0c880fc0cb30de1d91007ccd092934ddd867e2",
+        "fabric/510": "5d336096c35d98f4f7a2a641a4efa52b46702b2ea35e06064016fecdfcc3ed42",
+        "fabric/606": "2bd2562a32962804054c668d24ac2715cfc222eb69959599caf0b799cb24d753",
         "fabric/647": "71be56ef49bdb343535f2d2cdc68419c5def9398b3499b70331d37e082b3ec29"
       },
-      "reason": "The description soft-deletes the item only if its type supports it. The evidence card records that a variable library deleted without hardDelete was listed as recoverable and was recovered, so this type does."
+      "reason": "The description soft-deletes the item only if its type supports it. The evidence card of each operation records that an item of its type deleted without hardDelete was listed as recoverable and was recovered, so these types do."
     },
     {
       "id": "OM-ENVIRONMENT-REQUIREMENTS-FILE-PATH",
@@ -64191,7 +64134,8 @@
     {
       "id": "OM-POWER-BI-207-B-PAGINATEDREPORTCONFIGURATION-PARAMETERVALUES-NAME",
       "operations": [
-        "power-bi/207"
+        "power-bi/207",
+        "power-bi/280"
       ],
       "member": "body:paginatedReportConfiguration.parameterValues[].name",
       "if_omitted": {
@@ -64199,14 +64143,16 @@
       },
       "evidence": "When `parameterValues` is left out, the report uses its parameters' own defaults.",
       "reviewed": {
-        "power-bi/207": "d6b79fbd09e7bcbeb50a9dde035eda0120b920245ab931e8b6de60299c9d7698"
+        "power-bi/207": "d6b79fbd09e7bcbeb50a9dde035eda0120b920245ab931e8b6de60299c9d7698",
+        "power-bi/280": "fe22c7ac5e415df289b360065873c5b1aaffc5cd19d3d1c58f7bba8ff168af86"
       },
       "reason": "The evidence card records exports without parameter values, which used the defaults stated in the report."
     },
     {
       "id": "OM-POWER-BI-207-B-PAGINATEDREPORTCONFIGURATION-PARAMETERVALUES-VALUE",
       "operations": [
-        "power-bi/207"
+        "power-bi/207",
+        "power-bi/280"
       ],
       "member": "body:paginatedReportConfiguration.parameterValues[].value",
       "if_omitted": {
@@ -64214,7 +64160,8 @@
       },
       "evidence": "When `parameterValues` is left out, the report uses its parameters' own defaults.",
       "reviewed": {
-        "power-bi/207": "ff6a1e44d6c686e4954c9ea35505e27054c6d4eb618a80022bfa7d1fda5331c3"
+        "power-bi/207": "ff6a1e44d6c686e4954c9ea35505e27054c6d4eb618a80022bfa7d1fda5331c3",
+        "power-bi/280": "58eb428f99638e50eacc4313d7daba692262b1c0a35c2f215d168146e67a5b85"
       },
       "reason": "The evidence card records exports without parameter values, which used the defaults stated in the report."
     },
@@ -66114,36 +66061,6 @@
         "power-bi/280": "b48bc097e4a006abce5ceb6272cac57c300f5f40078baec9f97300ecc8cf9532"
       },
       "reason": "The texts describe what the input is and name it in the request's field lists; none says what happens when it is left out."
-    },
-    {
-      "id": "OM-POWER-BI-280-B-PAGINATEDREPORTCONFIGURATION-PARAMETERVALUES-NAME",
-      "operations": [
-        "power-bi/280"
-      ],
-      "member": "body:paginatedReportConfiguration.parameterValues[].name",
-      "if_omitted": {
-        "effect": "The report uses its parameters' own defaults."
-      },
-      "evidence": "When `parameterValues` is left out, the report uses its parameters' own defaults.",
-      "reviewed": {
-        "power-bi/280": "fe22c7ac5e415df289b360065873c5b1aaffc5cd19d3d1c58f7bba8ff168af86"
-      },
-      "reason": "The evidence card records exports without parameter values, which used the defaults stated in the report."
-    },
-    {
-      "id": "OM-POWER-BI-280-B-PAGINATEDREPORTCONFIGURATION-PARAMETERVALUES-VALUE",
-      "operations": [
-        "power-bi/280"
-      ],
-      "member": "body:paginatedReportConfiguration.parameterValues[].value",
-      "if_omitted": {
-        "effect": "The report uses its parameters' own defaults."
-      },
-      "evidence": "When `parameterValues` is left out, the report uses its parameters' own defaults.",
-      "reviewed": {
-        "power-bi/280": "58eb428f99638e50eacc4313d7daba692262b1c0a35c2f215d168146e67a5b85"
-      },
-      "reason": "The evidence card records exports without parameter values, which used the defaults stated in the report."
     },
     {
       "id": "OM-POWER-BI-280-B-PAGINATEDREPORTCONFIGURATION-LOCALE",

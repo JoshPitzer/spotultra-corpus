@@ -2,6 +2,7 @@ import { publishedLabel, recordKind, rulingBasis } from "./published-labels.mjs"
 import { rulingSource } from "./classification.mjs";
 import { fromRuling, namedIdentity } from "./classification.mjs";
 import { conditionPaths, inputsOf, isAdminPath, leafOf, leafPaths, recordMember, segmentsOf } from "./contract.mjs";
+import { allowedValues } from "./corpus.mjs";
 import { copy } from "./files.mjs";
 import { conditionRuling, identitySource, pagingOf, scopeOf, statedText, supplierPathParameters } from "./identity-sources.mjs";
 import { valueNames } from "./member-details.mjs";
@@ -97,13 +98,11 @@ export function keyCondition(rulings, supplier, records, named) {
   };
 }
 
-const knownValues = (corpus, { enum_ref: enumRef, values }) => (enumRef === undefined ? values : corpus.enumKnownValues.get(enumRef)) ?? [];
-
 function takesEveryValue(corpus, inputs, filter, condition) {
   const record = inputs.find((input) => input.member === filter);
   if (condition.compare !== publishedLabel("compare", "fixed_values") || record?.kind !== recordKind("record_fixed_values")) return true;
-  const taken = new Set(knownValues(corpus, record.source));
-  return knownValues(corpus, condition).every((value) => taken.has(value));
+  const taken = new Set(allowedValues(corpus, record.source));
+  return allowedValues(corpus, condition).every((value) => taken.has(value));
 }
 
 export function listEntry(corpus, indexes, rulings, supplier, records, specs, members) {

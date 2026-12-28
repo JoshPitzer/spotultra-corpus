@@ -36,6 +36,7 @@ export function loadConfig(file = path.join(toolRoot, "config.json")) {
     authoring: { ...config.authoring, operationKeys, swagger, flagParameters: refresh.release.switches, elementKeys: config.contract.elementKeys, mergeReasons: config.merge.reasons, mergePolicy: config.merge.spec },
     contract: { ...contractRules(config, swagger, operationKeys), longRunningFlags: swagger.longRunning },
     valueDirectory: { ...config.valueDirectory, swagger, parameterSections: config.contract.parameterSections, derivedOwnership: config.contract.vocabulary.responseOwnership },
+    cards: { ...config.cards, frontMatter: layout.frontMatter.keys, optionalFrontMatter: layout.frontMatter.optional.keys },
     retirement: { ...config.retirement, marker: retirementSettings(path.join(repositoryRoot, config.checkConfig), readJson) },
     deprecation: { marker: deprecationSettings(path.join(repositoryRoot, config.checkConfig), readJson) },
     refresh,
