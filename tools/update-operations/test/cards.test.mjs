@@ -8,7 +8,7 @@ import { config } from "./support/fixture.mjs";
 const contract = { plane: "Fabric", spotultra_id: "7", operation: "X_Get", method: "POST", path: "/v1/x", host: "api.fabric.microsoft.com", effect: "read" };
 
 test("writes front matter from the contract", () => {
-  const text = frontMatter({ contract, capability: "x/x/get", flags: { beta: "true" }, document: "what-it-does", contractRules: config.contract, keys: config.cards.frontMatter });
+  const text = frontMatter({ contract, capability: "x/x/get", flags: { beta: "true" }, document: "what-it-does", contractRules: config.contract, keys: config.cards.frontMatter, kept: {} });
   const parsed = readFrontMatter(`${text}\n\nbody`);
   assert.equal(parsed.values.path, "/v1/x?beta=true");
   assert.equal(parsed.values.spotultra_id, '"7"');

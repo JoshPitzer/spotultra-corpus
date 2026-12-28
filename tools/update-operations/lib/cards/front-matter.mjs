@@ -10,7 +10,7 @@ export function cardPath(contract, flags) {
   return query ? `${contract.path}?${query}` : contract.path;
 }
 
-export function frontMatter({ contract, capability, flags, document, contractRules, keys, kept = {} }) {
+export function frontMatter({ contract, capability, flags, document, contractRules, keys, kept }) {
   const values = {
     plane: contract.plane,
     spotultra_id: JSON.stringify(contract.spotultra_id),
