@@ -32,3 +32,7 @@ Interface: `DELETE https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/
 200 response indicates the request completed successfully, with no response body.
 429 response returns a `Retry-After` header indicating how long to wait before retrying.
 Common errors: `ItemNotFound`, `InsufficientWorkspaceRole`, `FeatureNotAvailable`, `UnsupportedItemType`, `TenantSwitchDisabled`, `InvalidTargetItemStateForSoftDeletion`, `InvalidParentItemStateForSoftDeletion`.
+
+## Service behaviour
+
+On 2026-12-28 (UTC), in a development tenant, a Spark job definition deleted without `hardDelete` was listed by Fabric 725 with the time its retention ends. Fabric 729 recovered it with the same ID, name and content. One deleted with `hardDelete` true was not listed.

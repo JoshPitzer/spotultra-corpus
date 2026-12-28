@@ -37,6 +37,10 @@ Sample response's `value` array mixes `LivySession` entries of different `itemTy
 429 response returns a `Retry-After` header.
 Common error: `UnknownError` — an error occurred.
 
+## Service behaviour
+
+On 2026-12-28 (UTC), in a development tenant, the session of a Spark job that waited for its start had the `state` `Not Started`, with a space. The specification writes `NotStarted`, which was not seen.
+
 ## Upstream change
 
 The spec copy was brought to `spark/swagger.json` paths["/workspaces/{workspaceId}/spark/livySessions"].get in https://github.com/microsoft/fabric-rest-api-specs.git at commit `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10 by tools/update-operations.

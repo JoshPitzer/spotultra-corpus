@@ -3198,6 +3198,27 @@
       "enclosing_record": true
     },
     {
+      "id": "M-LIVY-STATE-FILTER",
+      "operations": [
+        "fabric/423",
+        "fabric/518",
+        "fabric/596",
+        "fabric/613"
+      ],
+      "member": "query_parameters:state",
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          "Cancelled",
+          "Failed",
+          "InProgress",
+          "Succeeded",
+          "Unknown"
+        ]
+      },
+      "reason": "The filter does not take every state a session can have. A waiting session has the state Not Started; all four lists refused this value as the filter with 400. NotStarted, which the specification lists for it, found a waiting session on fabric/423, fabric/596 and fabric/613 only in the first seconds of its wait and returned nothing later; on fabric/518 it was tried only with no session waiting (evidence.md). So the two spellings are left out, and a waiting session is found by comparing the sessions after they are read."
+    },
+    {
       "id": "M-EXISTING-ONELAKE-PATH",
       "operations": [
         "fabric/377",
@@ -45288,7 +45309,6 @@
         "fabric/569",
         "fabric/582",
         "fabric/590",
-        "fabric/606",
         "fabric/618",
         "fabric/639",
         "fabric/654",
@@ -45336,7 +45356,6 @@
         "fabric/569": "2c1d318468ab8a155ce282ba6acf45cf0801ebc834c4aa302b96eb477c07e138",
         "fabric/582": "35707deae68901d2d421adaf959f8880c25cb4f806a0b647a8a85067f427c354",
         "fabric/590": "d382daf9111041f2762345095e6eb99c06321a51db29ae661fec8709b9acbd15",
-        "fabric/606": "adb803781c17149939933add9757aaaa422dbe5c0f026278f75671cce10e088a",
         "fabric/618": "ebefe750e6e476ac216237d5bee8520d99e298a7fa8052de879f3e42fbde650d",
         "fabric/639": "625fdc9c89b98d432fb99d45aa5c7cad57e160c6ce6ef17a82f5cb0e4db46f91",
         "fabric/654": "6de57bee205eb584b454b813be230b3a80e02db4d806e65ae20c7b618bd86358",
@@ -45344,6 +45363,21 @@
         "fabric/739": "a1d55042c8b994658d5b9deea91bf7e68224a3c459b81a44ff5f00d1911bdd15"
       },
       "reason": "The description gives the same behaviour for false and for not specified, so leaving it out applies false."
+    },
+    {
+      "id": "OM-FABRIC-606-Q-HARDDELETE",
+      "operations": [
+        "fabric/606"
+      ],
+      "member": "query_parameters:hardDelete",
+      "if_omitted": {
+        "effect": "The Spark job definition can be recovered until its retention ends, which fabric/725 lists, unless the tenant admin has turned soft deletion off."
+      },
+      "evidence": "a Spark job definition deleted without `hardDelete` was listed by Fabric 725 with the time its retention ends.",
+      "reviewed": {
+        "fabric/606": "2bd2562a32962804054c668d24ac2715cfc222eb69959599caf0b799cb24d753"
+      },
+      "reason": "The description soft-deletes the item only if its type supports it. The evidence card records that a Spark job definition deleted without hardDelete was listed as recoverable and was recovered, so this type does."
     },
     {
       "id": "OM-FABRIC-647-Q-HARDDELETE",
@@ -46631,13 +46665,13 @@
       ],
       "member": "query_parameters:format",
       "if_omitted": {
-        "value": "SparkJobDefinitionV1"
+        "effect": "The definition comes as SparkJobDefinitionV1, without the script and the libraries: ask for SparkJobDefinitionV2 to get them."
       },
-      "evidence": "The default format for spark job definitions.",
+      "evidence": "a read without `format` of a job with a script and two libraries returned neither the script nor the libraries.",
       "reviewed": {
-        "fabric/609": "8b9d9a15afcc3b5b253065629c2c27851f3df4fa572604b2a1a1240c968f1d59"
+        "fabric/609": "12b6738e0c5fcd410279b20d6b56ce4954af0f86d1fb19ce7dd148c722bec1c2"
       },
-      "reason": "The description of the enum value SparkJobDefinitionV1 marks it as the default format for spark job definitions."
+      "reason": "The description of the enum value SparkJobDefinitionV1 marks it as the default format. The evidence card records that a read without a format left out the script and the libraries, and that SparkJobDefinitionV2 returned them."
     },
     {
       "id": "OM-SPARK-JOB-DEFINITION-RUN-EXECUTABLE-FILE",
@@ -46646,13 +46680,13 @@
       ],
       "member": "body:executionData.executableFile",
       "if_omitted": {
-        "documented": false
+        "effect": "The run uses the job's own file."
       },
-      "evidence": "ExecutionData for spark job definition run if customer wants to override default values.",
+      "evidence": "Runs without `executableFile` used the job's own file.",
       "reviewed": {
-        "fabric/610": "7e129c0a56644784502e9a08ffc23819c52e1884d3a3e2ddd8c19a0769ba30fe"
+        "fabric/610": "5aa8c229307d8cdc37a3f692bb5ff6036ce090f682333325c7122a5816c78e69"
       },
-      "reason": "The sentence describes the purpose of the executionData object as a whole; it does not state what the run uses when executableFile is left out."
+      "reason": "The evidence card records runs that sent other settings and left this one out: they used the job's own file."
     },
     {
       "id": "OM-SPARK-JOB-DEFINITION-UPDATE-DEFINITION-FORMAT",
@@ -50354,7 +50388,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/423": "942358ea40c6eee97c2ab0eb51802f20413bec08a800abc20ed2e007103cfee8"
+        "fabric/423": "690a7eb1752508eb411cffc67c34f0f5f224d494c79b075c2ac7bd00aadbc49b"
       },
       "reason": "The texts describe the session filter and list it as an optional query parameter; none says what happens when it is left out."
     },
@@ -58678,12 +58712,13 @@
       ],
       "member": "body:executionData.commandLineArguments",
       "if_omitted": {
-        "documented": false
+        "effect": "The run uses the job's own arguments."
       },
+      "evidence": "Runs without `commandLineArguments` used the job's own arguments.",
       "reviewed": {
-        "fabric/610": "40ca464cabd13d75a5eb12bcdd5de7f041d0ab152b5f4a73ffc143e5a10dc084"
+        "fabric/610": "14d965b89fce9f2c748b37bd1fa48989faa8106506834dc7733014b399c76b05"
       },
-      "reason": "The texts say omitting the whole executionData object runs with saved settings, but none says what this member becomes when it alone is left out."
+      "reason": "The evidence card records runs that sent other settings and left this one out: they used the job's own arguments."
     },
     {
       "id": "OM-FABRIC-610-B-EXECUTIONDATA-ADDITIONALLIBRARYURIS",
@@ -58692,12 +58727,13 @@
       ],
       "member": "body:executionData.additionalLibraryUris",
       "if_omitted": {
-        "documented": false
+        "effect": "The run uses the job's own libraries."
       },
+      "evidence": "Runs without `additionalLibraryUris` used the job's own libraries.",
       "reviewed": {
-        "fabric/610": "16a7f40fa2c374b38d95c55f4f73f3fd14b05ef9dc29d0e241d328cd08ae60cc"
+        "fabric/610": "10472cc6575fd4e103f9efc2dd3724796a78cd4004bf3918e4ac8f703298e15f"
       },
-      "reason": "The texts say omitting the whole executionData object runs with saved settings, but none says what this member becomes when it alone is left out."
+      "reason": "The evidence card records runs that sent other settings and left this one out: they used the job's own libraries."
     },
     {
       "id": "OM-FABRIC-610-B-EXECUTIONDATA-ENVIRONMENTID-ITEMID",
@@ -58706,12 +58742,13 @@
       ],
       "member": "body:executionData.environmentId.itemId",
       "if_omitted": {
-        "documented": false
+        "effect": "Without environmentId, the run uses the job's own environment."
       },
+      "evidence": "Runs without `environmentId` used the job's own environment.",
       "reviewed": {
-        "fabric/610": "4c470be9ba99863f62b1cab55c198e4d78923dbfb6cf4ddc4ec6ef6b23aa3558"
+        "fabric/610": "819418a4949b82047c96022652241d73ddc5c9f052145f2c3f6489d3e4bdd3c3"
       },
-      "reason": "The texts say omitting the whole executionData object runs with saved settings, but none says what this member becomes when it alone is left out."
+      "reason": "The evidence card records runs that sent other settings and left this one out: they used the job's own environment."
     },
     {
       "id": "OM-FABRIC-610-B-EXECUTIONDATA-ENVIRONMENTID-WORKSPACEID",
@@ -58723,7 +58760,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/610": "ef391271e1c1f19ca61aa659960e5a0f9138709e69085df046502558e7623692"
+        "fabric/610": "5d5a2145eef7a59b04a2910ae31f9d960b009f7856bd59eaef61d1862c06fa3d"
       },
       "reason": "The texts say omitting the whole executionData object runs with saved settings, but none says what this member becomes when it alone is left out."
     },
@@ -58737,7 +58774,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/610": "b23639bf6b4c32e42a49642cc202e289c80aee0c122f17dd62bca7a8c8e36ba0"
+        "fabric/610": "47add02af4c541e3a71a084d4c5bbe727e1ba46f5e14aa3b45b46962da829747"
       },
       "reason": "The texts say omitting the whole executionData object runs with saved settings, but none says what this member becomes when it alone is left out."
     },
@@ -58748,12 +58785,13 @@
       ],
       "member": "body:executionData.defaultLakehouseId.itemId",
       "if_omitted": {
-        "documented": false
+        "effect": "Without defaultLakehouseId, the run uses the job's own default lakehouse."
       },
+      "evidence": "Runs without `defaultLakehouseId` used the job's own default lakehouse.",
       "reviewed": {
-        "fabric/610": "bb8aa3b3ba587e2a04a2624dea6394968e26dcc53281598e9988e4a83f9a5aec"
+        "fabric/610": "1cfef531dd2fce6b50080874d443cf260d69f89dd589b93d67d809ad7748cc69"
       },
-      "reason": "The texts say omitting the whole executionData object runs with saved settings, but none says what this member becomes when it alone is left out."
+      "reason": "The evidence card records runs that sent other settings and left this one out: they used the job's own default lakehouse."
     },
     {
       "id": "OM-FABRIC-610-B-EXECUTIONDATA-DEFAULTLAKEHOUSEID-WORKSPACEID",
@@ -58765,7 +58803,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/610": "8a954b55f9ac944ded1c6cf48c94b889c830781a8de46125965d120409d953fa"
+        "fabric/610": "a07ba0741eead3e8659ea3dcf47f0bfd1461c861807c74f75d7b94b99a4c5cf4"
       },
       "reason": "The texts say omitting the whole executionData object runs with saved settings, but none says what this member becomes when it alone is left out."
     },
@@ -58779,7 +58817,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/610": "8e3c6e8b4bfbc1958c8b46bbbb8e3dd32a2990682a4cb4353763f65a2c86cb41"
+        "fabric/610": "4374a3be9d899a09f02a8057025a9fd470dddd3ebd915db6f8933d58f9502719"
       },
       "reason": "The texts say omitting the whole executionData object runs with saved settings, but none says what this member becomes when it alone is left out."
     },
@@ -61470,7 +61508,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/596": "8f5b5aeb72ebf9fb3445d06fcc57c81222af9fdfa3623eabf98961e51cee591b"
+        "fabric/596": "094b082c86405d188571cb89cd2b6bb0e3304f95e48caa47c5c8ce581cbcf452"
       },
       "reason": "The texts describe what the input is, its allowed values or constraints, and name it among the request's inputs; none says what happens when it is left out."
     },
@@ -62842,7 +62880,7 @@
       },
       "reviewed": {
         "fabric/105": "b92e7d77f577e23a849f6a0b5b753e69545b89fb6784d5c9a9a58ee78ec86d1e",
-        "fabric/518": "e81388f7640cff5549b8ff37685937a0cd94eeb14f1ecdfc2152ddcd02f24900"
+        "fabric/518": "c52c5b34e26ce63ca3672089a0f4d62eb9d741ad4d061aa151608e3576b9a8f7"
       },
       "reason": "The texts describe what the input is, its format or allowed values, and list it among the request fields; none says what happens when it is left out."
     },
@@ -66758,7 +66796,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/613": "4806f098e06be9e7b379f7d64ed56736d5c27de46cb4d8478e3765201475281f"
+        "fabric/613": "17c2263e8d093c032219f5411ea1ee00eb605f7a2bc7316706540ae2cd4f3069"
       },
       "reason": "The texts describe what the input is and name it in the request's field lists; none says what happens when it is left out."
     },

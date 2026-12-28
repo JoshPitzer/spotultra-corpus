@@ -2,7 +2,7 @@
 
 Shared value lists. A contract member (request or response) that takes one of a fixed set of values names its list with `enum_ref`; value-source files use the same numbers. Each list is stored once and reused by every operation that needs it.
 
-Location: `enum/{n}/enum.json` and `enum/{n}/mapping.json` for `n` = 1 to 456, plus the register `enum/index-enum.md`. Maintained by `tools/update-operations` (see [CONTRIBUTING.md](../../CONTRIBUTING.md)) and edited by hand where it needs judgement; not a derived file.
+Location: `enum/{n}/enum.json` and `enum/{n}/mapping.json` for `n` = 1 to 456 and 462, plus the register `enum/index-enum.md`. Maintained by `tools/update-operations` (see [CONTRIBUTING.md](../../CONTRIBUTING.md)) and edited by hand where it needs judgement; not a derived file.
 
 
 ## enum/{n}/enum.json
@@ -11,9 +11,9 @@ Location: `enum/{n}/enum.json` and `enum/{n}/mapping.json` for `n` = 1 to 456, p
 | --- | --- | --- |
 | `document` | string | `"enum"`. |
 | `id` | integer | The enum number; equals the folder name. |
-| `name` | string | A label: the member's name plus a number. Ids 1 to 221 number each name separately (`State 01`, `State 02`); ids 222 to 456 append the enum id (`Type 231`). |
-| `type` | string | `string` (450), `integer` (4) or `boolean` (2). |
-| `closed` | boolean | `true` (186): the service returns no value outside `values`. `false` (270): `values` are the known values and others may occur. |
+| `name` | string | A label: the member's name plus a number. Ids 1 to 221 number each name separately (`State 01`, `State 02`); ids from 222 append the enum id (`Type 231`). |
+| `type` | string | `string` (451), `integer` (4) or `boolean` (2). |
+| `closed` | boolean | `true` (186): the service returns no value outside `values`. `false` (271): `values` are the known values and others may occur. |
 | `values` | array | The values, each of `type`. No duplicates, never empty. |
 | `deprecated_values` | array | Optional, never empty. Values Microsoft documents as deprecated, moved out of `values`; they stay valid wherever the enum is used. Each entry is `{value, reason, replacement?}`: `value` of the enum's `type`, not in `values` and listed once; `reason`, what Microsoft says, in a sentence of at most 200 characters; `replacement`, where there is one, a value in `values`. 2 enums: `Group` in 207 and 234 (the workspace type of `power-bi/28`, `29` and `30`), replaced by `Workspace`. |
 
@@ -44,7 +44,7 @@ A Markdown register with one heading, `# The enum register`, and one table row p
 
 All of these hold today unless listed under Open questions.
 
-- Folders run from 1 to 456 with no gaps; each holds exactly `enum.json` and `mapping.json`; `id` in both equals the folder.
+- Folders run from 1 to 456 with no gaps, and 462; each holds exactly `enum.json` and `mapping.json`; `id` in both equals the folder.
 - Every `enum_ref` in every contract and value-source file names an existing enum. `tools/check-corpus` enforces this for the contracts (check `enum-refs`).
 - Every contract member that names an enum has the same `type` as the enum (check `enum-refs`).
 - `mapping.json` lists exactly the contract members that name the enum, each once. It does not list value-source references. `tools/check-corpus` enforces that every entry names an operation in the index and a member of its contract that names the enum, and that no entry repeats another (check `enum-usage`), and that every contract member that names an enum is listed in that enum's `mapping.json` (check `enum-mapping`).
@@ -100,6 +100,6 @@ Register row:
 
 ## Open questions
 
-- `usage` is in plane, id and member order in 394 of 455 files; the other 61 follow no stated order.
+- `usage` is in plane, id and member order in 396 of 457 files; the other 61 follow no stated order.
 - Two naming schemes are in use (see `name`). Nothing reads `name`, so it has no effect, but it is not a stable label.
 - A change to these shapes cannot be signalled to the MCP; see [../compatibility.md](../compatibility.md).

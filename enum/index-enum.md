@@ -105,7 +105,7 @@
 | 101 | Job Type 01 | string | false | 4 | 12 | 12 | active |
 | 102 | Origin 01 | string | false | 2 | 11 | 11 | active |
 | 103 | Time Unit 01 | string | false | 4 | 11 | 33 | active |
-| 104 | State 05 | string | false | 6 | 13 | 13 | active |
+| 104 | State 05 | string | false | 6 | 2 | 2 | active |
 | 105 | Format 05 | string | true | 2 | 2 | 2 | active |
 | 106 | Mode 02 | string | true | 2 | 2 | 2 | active |
 | 107 | Path Type 01 | string | true | 2 | 2 | 2 | active |
@@ -458,3 +458,4 @@
 | 454 | Include 454 | string | true | 3 | 1 | 1 | active |
 | 455 | Public Access 455 | string | false | 2 | 1 | 1 | active |
 | 456 | Relation Type 456 | string | true | 2 | 1 | 1 | active |
+| 462 | State 462 | string | false | 6 | 11 | 11 | active |

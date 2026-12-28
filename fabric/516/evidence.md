@@ -33,6 +33,10 @@ URI parameters: `notebookId` (path, required, uuid) — the notebook ID; `worksp
 The `LivySession` object returned per item includes `sparkApplicationId`, `state`, `livyId`, `origin`, `attemptNumber`, `maxNumberOfAttempts`, `livyName`, `submitter`, `item` (workspace/item reference), `itemName`, `itemType`, `jobType`, `submittedDateTime`, `startDateTime`, `endDateTime`, queued/running/total duration, `jobInstanceId`, `creatorItem`, `isHighConcurrency`, `cancellationReason`, `capacityId`, `operationName`, `runtimeVersion`, driver/executor resource sizing fields, and dynamic-allocation settings.
 The documented request/response shape carries no `beta` query parameter and no filter query parameters (no `submittedDateTime`, `endDateTime`, `submitter.Id`, or `state` filters) — only `continuationToken`.
 
+## Service behaviour
+
+On 2026-12-28 (UTC), in a development tenant, the session of a notebook that waited for its start had the `state` `Not Started`, with a space. The specification writes `NotStarted`, which was not seen.
+
 ## Upstream change
 
 The spec copy was brought to `notebook/swagger.json` paths["/workspaces/{workspaceId}/notebooks/{notebookId}/livySessions"].get in https://github.com/microsoft/fabric-rest-api-specs.git at commit `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10 by tools/update-operations.

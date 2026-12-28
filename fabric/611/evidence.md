@@ -32,6 +32,10 @@ Microsoft Entra supported identities: User — Yes; Service principal and Manage
 Response schema `LivySessions` is a paginated `value` array of `LivySession` objects, each carrying fields such as `sparkApplicationId`, `state`, `livyId`, `origin`, `attemptNumber`, `livyName`, `submitter`, `item`, `itemType`, `itemName`, `jobType`, `submittedDateTime`, `startDateTime`, `endDateTime`, durations, `capacityId`, `operationName`, `runtimeVersion`, and compute sizing fields (`driverMemory`, `driverCores`, `executorMemory`, `executorCores`, `numExecutors`, dynamic allocation flags).
 Only a `continuationToken` query parameter is documented for this stable version; no additional filter parameters (date range, state, submitter) are present.
 
+## Service behaviour
+
+On 2026-12-28 (UTC), in a development tenant, the session of a Spark job that waited for its start had the `state` `Not Started`, with a space. The specification writes `NotStarted`, which was not seen.
+
 ## Upstream change
 
 The spec copy was brought to `sparkjobdefinition/swagger.json` paths["/workspaces/{workspaceId}/sparkJobDefinitions/{sparkJobDefinitionId}/livySessions"].get in https://github.com/microsoft/fabric-rest-api-specs.git at commit `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10 by tools/update-operations.

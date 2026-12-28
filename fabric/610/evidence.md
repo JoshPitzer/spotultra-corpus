@@ -57,6 +57,20 @@ After a run is submitted, a new row appears under the Runs tab showing near real
 
 The job definition retains a snapshot of the state it was run with (main definition file, reference file, command-line arguments, referenced lakehouse, and Spark properties), which can be restored, opened, or saved as a new Spark job definition.
 
+## Service behaviour
+
+On 2026-12-28 (UTC), in a development tenant, several jobs were run with settings of their own for that run, some with one setting and some with several. Four of these runs were of one job that wrote down what it used, and its definition was the same before and after.
+
+- Runs without `executableFile` used the job's own file.
+- Runs without `commandLineArguments` used the job's own arguments.
+- Runs without `additionalLibraryUris` used the job's own libraries.
+- Runs without `environmentId` used the job's own environment.
+- Runs without `defaultLakehouseId` used the job's own default lakehouse.
+- Two runs differed only in the list of libraries. The one that sent a list without the modules the script imports failed. A run whose list also named the job's own two files, by their paths under `Libs/` in the job's folder in OneLake, completed. So the list replaces the job's own.
+- A plain file name as the main file was accepted, and the run failed because the path was not absolute.
+- A main class sent for a run of a `.jar` job was used in place of the job's own.
+- The arguments of a run are split at every space, quotes or not (`items/definition/1/evidence.md`).
+
 ## Upstream change
 
 The spec copy was brought to `sparkjobdefinition/swagger.json` paths["/workspaces/{workspaceId}/sparkJobDefinitions/{sparkJobDefinitionId}/jobs/sparkjob/instances"].post in https://github.com/microsoft/fabric-rest-api-specs.git at commit `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10 by tools/update-operations.

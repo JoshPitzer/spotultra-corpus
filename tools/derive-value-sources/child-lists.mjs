@@ -104,7 +104,7 @@ export function attachLists(corpus, indexes, rulings, documents, sourceSpecs) {
     if (!document) continue;
     const supplier = corpus.operations.get(operation);
     const records = recordsFromPath(supplier.contract, recordsPath);
-    const entry = listEntry(corpus, indexes, rulings, supplier, records, sourceSpecs);
+    const entry = listEntry(corpus, indexes, rulings, supplier, records, sourceSpecs, document.members);
     const history = historyOf(rulings, operation, recordsPath);
     const ownChildren = children.get(`${operation} ${recordsPath}`) ?? [];
     entry.conditions.push(...ownChildren, ...ofSameKind(operation, recordsPath, ownChildren));
