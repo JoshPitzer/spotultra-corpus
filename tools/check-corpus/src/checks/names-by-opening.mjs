@@ -2,7 +2,7 @@ import { checkNames } from "../diagnostics.mjs";
 import { fieldOf } from "../corpus/json-values.mjs";
 import { contractFile } from "../corpus/layout.mjs";
 import { diagnostic, failure, shown } from "./failure.mjs";
-import { shapeOf } from "./shape.mjs";
+import { at, typeOf } from "./shape.mjs";
 
 export const namesByOpeningCheck = { name: checkNames.namesByOpening, run };
 
@@ -21,7 +21,7 @@ function variantFailures(variant, location, file, { settings, types, keys }) {
   if (entries === undefined) return [];
   const type = fieldOf(fieldOf(variant, keys.root), keys.type);
   const root = type === settings.binary ? [] : [diagnostic("names_by_opening_root", file, { location, type: shown(type), expected: shown(settings.binary) })];
-  const shape = shapeOf({ [settings.key]: entries }, settings.holder, location, settings, types);
+  const shape = typeOf(entries, settings.entries, at(location, settings.key), settings, types);
   if (shape.length > 0) return [...root, ...shape.map((message) => failure("names_by_opening_shape", file, message))];
   const openings = entries.map((entry) => entry[settings.opening]);
   const hidden = openings.flatMap((opening, position) => {

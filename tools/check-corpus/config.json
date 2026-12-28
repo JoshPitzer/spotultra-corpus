@@ -12,7 +12,7 @@
     "folders": ["tools/sources/live-tests/", "docs/reports/"]
   },
   "operation_reference": { "before": "(?<![A-Za-z0-9/-])", "after": "(?![0-9])" },
-  "shape_types": { "separator": ":", "text": "text", "operation": "operation", "integer": "integer", "scalar": "scalar", "boolean": "boolean", "pattern": "pattern", "list": "list", "distinct": "distinct" },
+  "shape_types": { "separator": ":", "text": "text", "operation": "operation", "integer": "integer", "scalar": "scalar", "boolean": "boolean", "pattern": "pattern", "list": "list", "distinct": "distinct", "constant": "constant" },
   "root": {
     "index_keys": { "ids": "ids", "count": "count", "source": "path" },
     "optional_files": []
@@ -189,8 +189,9 @@
     "entry": "service_refusal",
     "shapes": {
       "service_refusal": {
-        "required": { "member": "pattern:request_address", "values": "distinct:scalar", "http_status": "integer", "error_code": "text", "correction": "text" },
-        "optional": { "evidence": "text" }
+        "required": { "member": "pattern:request_address", "values": "distinct:scalar", "error_code": "text", "correction": "text" },
+        "optional": { "http_status": "integer", "accepted_then_failed": "constant:true", "evidence": "text" },
+        "exactly_one_of": ["http_status", "accepted_then_failed"]
       }
     },
     "patterns": { "request_address": "^(?:host_parameters|path_parameters|query_parameters|header_parameters|body):.+$" }
@@ -199,9 +200,8 @@
     "key": "names_by_opening",
     "binary": "binary",
     "opening": "opening",
-    "holder": "named_response",
+    "entries": "distinct:name_by_opening",
     "shapes": {
-      "named_response": { "required": { "names_by_opening": "distinct:name_by_opening" } },
       "name_by_opening": { "required": { "opening": "pattern:opening", "filename": "pattern:filename" } }
     },
     "patterns": { "opening": "^\\S", "filename": "^(?=.{1,128}$)(?!.*\\.\\.)[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$" }

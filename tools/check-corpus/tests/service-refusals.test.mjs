@@ -38,11 +38,22 @@ describe("service-refusals check", () => {
       shape("service_refusals[1] has the unknown key status"),
       shape("service_refusals[2].member does not have the form request_address"),
       shape("service_refusals[2].values is empty"),
-      shape("service_refusals[2].http_status is not an integer"),
       shape("service_refusals[2].error_code is not text"),
+      shape("service_refusals[2].http_status is not an integer"),
       shape("service_refusals[3].values[1] is not a single value"),
       shape("service_refusals[3].values[2] repeats service_refusals[3].values[0]"),
       shape("service_refusals[4] is not an object"),
+    ]);
+  });
+
+  it("passes an entry whose accepted work then failed, and reports one that states both outcomes, neither, or a denied one", () => {
+    const { http_status, ...unstated } = refusal;
+    const accepted = { ...unstated, accepted_then_failed: true };
+    assert.deepEqual(checkFixture("service-refusals", refusing(accepted)), []);
+    assert.deepEqual(checkFixture("service-refusals", refusing({ ...accepted, http_status }, unstated, { ...accepted, accepted_then_failed: false })), [
+      shape('service_refusals[0] does not have exactly one of the keys ["http_status","accepted_then_failed"]'),
+      shape('service_refusals[1] does not have exactly one of the keys ["http_status","accepted_then_failed"]'),
+      shape("service_refusals[2].accepted_then_failed is not true"),
     ]);
   });
 
