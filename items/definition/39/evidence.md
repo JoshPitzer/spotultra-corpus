@@ -59,7 +59,7 @@ Keep these as they are when the source is read again. Change one only on a new t
 ## Decisions
 
 - `.platform` is left out. The article says it is optional, and no create or update needed it.
-- `definition.format` is not in the entry. Microsoft names `VariableLibraryV1`. A create and an update with it stored the content, as they did without it. A create and an update with a made-up name also succeeded, and the update's content was stored.
+- `definition.format` is not in the entry. Microsoft names `VariableLibraryV1`. A create and an update with it stored the content, as they did without it. An update with a made-up name also succeeded and was not read back.
 - The size limits are left out and were not tested, because no rule in the entry depends on them: 1,000 variables, 1,000 value sets, fewer than 10,000 overriding values, 1 MB for the item, and 2,048 characters for a note or description.
 - The pages allow 256 characters in a name and the schema 255. The entry keeps to the service's 255 for a variable, and to 245 for a value set.
 - The active value set is set on the item, not in the definition. The entry names it only for what an update refuses.

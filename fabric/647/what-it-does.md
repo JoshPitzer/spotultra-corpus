@@ -18,7 +18,7 @@ DELETE `/v1/workspaces/{workspaceId}/variableLibraries/{variableLibraryId}` — 
 
 ## What it does
 
-This operation deletes the specified variable library item from a workspace. By default the deletion is a soft delete: the library is removed from active use but can be recovered until its retention ends (`fabric/725` lists when, `fabric/729` recovers it), unless the tenant admin has turned soft deletion off. Setting the `hardDelete` query parameter to `true` instead permanently deletes the library, with no possibility of recovery.
+This operation deletes the specified variable library item from a workspace. By default the deletion is a soft delete: the library is removed from active use but can be recovered until its retention ends (`fabric/725` lists when), unless the tenant admin has turned soft deletion off. Setting the `hardDelete` query parameter to `true` instead permanently deletes the library, with no possibility of recovery.
 
 ## What it returns or changes
 

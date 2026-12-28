@@ -57,8 +57,7 @@ the contract's body root carries `min_properties: 1`: a request must send at lea
 
 On 2026-12-27 and 2026-12-28 (UTC), in a development tenant, new libraries with and without value
 sets had `Default value set` in `activeValueSetName`. With another value set active, sending that
-name was accepted, and the reply gave it as the active one. The name of no value set was refused with
-400 `DependencyNotFound`. `TEST` was accepted for a value set `test`.
+name was accepted, and the reply gave it as the active one.
 
 A `description` of 319 characters was refused with 400 `InvalidInput`, whose detail
 `InvalidParameter` gives 256 as the most. The spec copy therefore gives the `description` of
