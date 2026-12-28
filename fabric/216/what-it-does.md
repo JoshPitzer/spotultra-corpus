@@ -8,7 +8,7 @@ path: /v1/workspaces/{workspaceId}/dataflows/{dataflowId}
 host: api.fabric.microsoft.com
 is_write: true
 document: what-it-does
-note: The tables the dataflow has written stay; do not count on recovering the dataflow itself, even without `hardDelete`.
+note: A deleted dataflow could not be recovered, even without `hardDelete`: tell the person before sending, and save its definition first (fabric/220) if it may be needed again. The tables it has written stay.
 ---
 
 # Fabric 216 — Items_DeleteDataflow

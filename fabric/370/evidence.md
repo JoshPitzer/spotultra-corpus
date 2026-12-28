@@ -50,4 +50,4 @@ On 2026-12-28 (UTC), in a development tenant, the runs of a copy job were listed
 
 ## Operation note
 
-What the note says about a pipeline is recorded in the evidence card of Fabric 928, and what it says about a notebook in the evidence of item definition 28 and the card of Fabric 514.
+What the note says about a pipeline is recorded in the evidence card of Fabric 928, and what it says about a notebook in the evidence of item definition 28 and the card of Fabric 514. That a parameter makes a notebook in SQL fail was seen for runs started with Fabric 515, not with this operation.

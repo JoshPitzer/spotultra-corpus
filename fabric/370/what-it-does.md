@@ -8,7 +8,7 @@ path: /v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/instances
 host: api.fabric.microsoft.com
 is_write: true
 document: what-it-does
-note: Notebook: a parameter without a cell tagged `parameters` is ignored and the run still completes; in a notebook in SQL it makes the run fail. fabric/514 returns the exit value. Pipeline: when the run fails, fabric/928 lists its activities with the error of each; it takes the job instance ID of the run. An empty list means that Fabric refused the run before its first activity. Dataflow: `Execute` runs it and `ApplyChanges` applies its changes; the run list shows them as `Refresh` and `Publish`. Copy job: `jobType` is `Execute`; the run list shows its runs as `CopyJob`.
+note: Notebook: a parameter without a cell tagged `parameters` is ignored and the run still completes; in a notebook in SQL it makes the run fail. fabric/514 returns the exit value. Pipeline: when the run fails, fabric/928 lists its activities with the error of each; it takes the job instance ID of the run. For a failed run, an empty list means that Fabric refused it before its first activity. Dataflow: `Execute` runs it and `ApplyChanges` applies its changes. Copy job: `jobType` is `Execute`.
 ---
 
 # Fabric 370 — JobScheduler_RunOnDemandItemJob

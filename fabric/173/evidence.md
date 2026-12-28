@@ -45,3 +45,5 @@ The response root remains nullable to preserve the previously documented empty s
 ## Service behaviour
 
 On 2026-12-28 (UTC), in a development tenant, one of two activities of a copy job was reset by its `id` from the stored definition, twice. The next run copied that table from the beginning, and the other table did not start over. The destination was left as it was: where the table had not been emptied, `Append` wrote every row again. In other jobs, `Upsert` did the same into a warehouse table, and not into a lakehouse table. A reset with an ID that named no activity answered 200 and reset nothing.
+
+What the note says about `Overwrite` into a warehouse table and about the history of an `SCD2` table is recorded in the evidence of item definition 4.
