@@ -8,6 +8,7 @@ path: /v1/workspaces/{workspaceId}/dataflows/{dataflowId}/executeQuery
 host: api.fabric.microsoft.com
 is_write: true
 document: what-it-does
+note: The rows are only in the Arrow file that comes back, and a query that failed also answers 200: its error is then only in the file, in the column `PQ Arrow Metadata`. Read the file before you report a result: with `pyarrow.ipc.open_stream`, or send the same request from a temporary Python notebook that reads the answer that way and returns the rows as its exit value.
 ---
 
 # Fabric 219 — QueryExecution_ExecuteQuery
@@ -30,4 +31,4 @@ Effects and results are scoped to the single dataflow identified in the request,
 
 ## Limitations
 
-Queries can run for a maximum of 90 seconds. The service enforces a rate limit; when exceeded, it returns a 429 response with a `Retry-After` header. The common error `DataflowExecuteQueryError` can occur if the query name is invalid or empty, the custom mashup document is invalid, or the named query cannot be found. Apache Arrow is currently the only supported response format, and Arrow version 2 is unavailable for dataflows connected through an on-premises data gateway.
+A query that runs for too long ends after about 230 seconds with a 200 answer whose file holds a timeout error; Microsoft states a maximum of 90 seconds, but a query of 100 seconds returned its row. The service enforces a rate limit; when exceeded, it returns a 429 response with a `Retry-After` header. The common error `DataflowExecuteQueryError` can occur if the query name is invalid or empty, the custom mashup document is invalid, or the named query cannot be found. Apache Arrow is currently the only supported response format, and Arrow version 2 is unavailable for dataflows connected through an on-premises data gateway.

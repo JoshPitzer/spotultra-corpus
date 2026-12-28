@@ -8,7 +8,7 @@ path: /v1/workspaces/{workspaceId}/dataflows/{dataflowId}/jobs/execute/instances
 host: api.fabric.microsoft.com
 is_write: true
 document: what-it-does
-note: A mapping data flow in the dataflow is not run, although the run completes; run it with the Dataflow activity of a pipeline.
+note: A mapping data flow in the dataflow is not run, although the run completes, and no form of a request that runs it is known: tell the person. To give a planner run values for parameters, answer the list member by member, in the same order: `body:executionData.parameters[].parameterName` with {"each": [{"match": {"name": "OrderYear"}}, {"match": {"name": "MinimumAmount"}}]} and `body:executionData.parameters[].value` with {"value": [2024, 50000]}.
 ---
 
 # Fabric 223 — BackgroundJobs_RunOnDemandExecute

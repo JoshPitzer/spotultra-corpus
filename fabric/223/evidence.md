@@ -43,4 +43,8 @@ On 2026-12-28 (UTC), in a development tenant, a dataflow wrote the version of it
 
 Six runs of dataflows with a mapping data flow completed and wrote no table.
 
-Microsoft's page on [mapping data flow transforms](https://learn.microsoft.com/fabric/data-factory/dataflow-gen2-mapping-data-flows-transforms) says that only the Dataflow activity of a pipeline runs one. That was not tried.
+Microsoft's page on [mapping data flow transforms](https://learn.microsoft.com/fabric/data-factory/dataflow-gen2-mapping-data-flows-transforms) says that only the Dataflow activity of a pipeline runs one. It does not show the activity's JSON.
+
+On 2026-12-28 no pipeline ran one. The activity `RefreshDataFlow` completed and wrote no table. Most forms of the activity `ExecuteDataFlow` were refused. One was accepted and started: `typeProperties` with `"dataflow": {"referenceName": "<name>"}` and nothing else in that object, `workspaceId`, `dataflowId`, `"dataflowType": "MappingDataFlow"` and `"sparkTransformName": "<name>"`. It ended as `TimedOut` after 30 minutes and again after 25, and wrote no table. Whether the form is wrong or the compute did not start is not known.
+
+On 2026-12-28 two dataflows that take the numbers `OrderYear` and `MinimumAmount` for a run were started through the planner with 2024 and 50000, given in the form of the note, and both runs loaded the rows for these two. The planner had refused the list as one object for each of them, because the names are looked up.
