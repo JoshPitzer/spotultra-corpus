@@ -34,4 +34,4 @@ Response 200 returns `ItemSchedules`, an object whose `value` array holds each i
 
 On 2026-12-28 (UTC), in a development tenant, a schedule of a dataflow made for `ApplyChanges` was listed under `ApplyChanges`. `Publish` was refused with 400 `InvalidJobType`.
 
-On the same day, schedules of pipelines that pass values to their runs were listed without `executionData`. Fabric 374 returned it for the same schedule.
+On the same day, schedules of pipelines that pass values to their runs were listed without `executionData`. Fabric 374 returned it for the same schedule. The schedules of a copy job were listed under `Execute`; `DefaultJob` was refused with 400 `InvalidJobType`.

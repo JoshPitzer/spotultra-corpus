@@ -46,12 +46,12 @@ Tested on 2026-12-28 (UTC) in a development tenant with a signed-in user, on 20 
 | Run not found | An ID that no run has, and text that is not an ID, gave an empty list with `200`. An unknown workspace gave 404 `EntityNotFound` |
 | Run of another item | The run of a notebook gave an empty list with `200`. So did completed and failed runs of a copy job, by job instance ID and by root activity ID, while a pipeline run read as a control gave its entries |
 | Refused run | A run that Fabric refused at its start had no entries |
-| Skipped activity | Not in the list |
+| Activity that did not start | Not in the list. A failed run of a pipeline with five activities gave four entries: the fifth never started |
 | Statuses seen | `Succeeded`, `Failed`, `Cancelled`, `TimedOut`, `Inactive` |
 | Failed activity | `error` had a code, a message and the failure type `UserError`. A container whose inner activity failed had `ActionFailed`. A notebook stopped by its time limit had an empty code and message |
 | Retried activity | Three attempts gave three entries, each with its own `activityRunId` |
 | Loop | The entries of one pass shared an `iterationHash`. Outside a loop it was empty |
-| Called pipeline | The entry of `ExecutePipeline` gave the called run's ID, and reading that ID gave its activities. fabric/367 did not list that run |
+| Called pipeline | The entry of `ExecutePipeline` gave the called run's ID, and reading that ID gave its activities. fabric/367 did not list that run. The planner refused its ID, because fabric/205 does not list it either; a direct call took it |
 | `input` | It held the settings of the activity, with a value where the pipeline has an expression |
 | Null | `output`, `executionDetails`, `integrationRuntimeNames` and `continuationToken` |
 

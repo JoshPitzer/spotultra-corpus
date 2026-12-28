@@ -8,7 +8,7 @@ path: /v1/workspaces/{workspaceId}/notebooks/{notebookId}/jobs/execute/instances
 host: api.fabric.microsoft.com
 is_write: true
 document: what-it-does
-note: A parameter needs a cell tagged `parameters`; without it, it is ignored and the run still completes. Spell it exactly as the variable: in plain Python another spelling was ignored too. In a notebook in SQL a parameter makes the run fail. fabric/514 returns the exit value, the text given to notebookutils.notebook.exit. On Spark, the pool's node size limits the driver and the executor each: Small 4 cores and 28g, Medium (starter pool) 8 and 56g, Large 16 and 112g.
+note: A parameter needs a cell tagged `parameters`; without it, it is ignored and the run still completes. Spell it exactly as the variable: in plain Python another spelling was ignored too. Send none to a notebook in SQL: it makes the run fail or is ignored. fabric/514 returns the exit value, the text given to notebookutils.notebook.exit. On Spark, the pool's node size limits the driver and the executor each: Small 4 cores and 28g, Medium (starter pool) 8 and 56g, Large 16 and 112g.
 ---
 
 # Fabric 515 — BackgroundJobs_RunOnDemandNotebook

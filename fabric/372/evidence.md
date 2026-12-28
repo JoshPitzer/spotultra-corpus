@@ -39,8 +39,8 @@ The second passed its `executionData` `{"parameters": {…}}` to each run; param
 
 A notebook takes a list there. Schedules created with `{"parameters": [{"name": …, "type": …, "value": …}]}` and the type `Integer`, `Number` or `Boolean` gave each scheduled run its value; with `Int`, `Float` or `Bool` the runs failed. An object with one entry for each name was accepted for a notebook, and the scheduled run failed. The types for text were sent when a schedule was changed (fabric/375).
 
-On 2026-12-28 (UTC), in a development tenant, a disabled schedule for `ApplyChanges` was created for a dataflow.
+On 2026-12-28 (UTC), in a development tenant, a disabled schedule for `ApplyChanges` was created for a dataflow. Two schedules of a copy job were created with `Execute`.
 
 ## Operation note
 
-What the note says about a notebook is recorded in the evidence of item definition 28. The type `String` was sent when a schedule was changed (Fabric 375). That a parameter makes a notebook in SQL fail was seen for runs started with Fabric 515, not for a schedule.
+What the note says about a notebook is recorded in the evidence of item definition 28. The type `String` was sent when a schedule was changed (Fabric 375). What it says about a notebook in SQL was seen for schedules made with this operation.

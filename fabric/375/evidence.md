@@ -37,8 +37,8 @@ On 2026-12-28 (UTC), in a development tenant, the schedule of a pipeline was cha
 
 The schedule of a notebook was changed to hold such a list with the type `String`, and the scheduled run had the value. With the type `Text` or `string` the change was accepted and the run failed.
 
-`ApplyChanges` is an allowed job type because fabric/370 to fabric/373 took it for a dataflow on 2026-12-28 (UTC). It was not tried on this operation.
+`ApplyChanges` is an allowed job type because fabric/370 to fabric/373 took it for a dataflow on 2026-12-28 (UTC). It was not tried on this operation. On that day two schedules of a copy job were changed with `Execute`.
 
 ## Operation note
 
-What the note says about a notebook is recorded in the evidence of item definition 28. The types `Integer`, `Number` and `Boolean` were sent when a schedule was created (Fabric 372). That a parameter makes a notebook in SQL fail was seen for runs started with Fabric 515, not for a schedule.
+What the note says about a notebook is recorded in the evidence of item definition 28. The types `Integer`, `Number` and `Boolean` were sent when a schedule was created (Fabric 372). What it says about a notebook in SQL was seen for schedules made with Fabric 372.
