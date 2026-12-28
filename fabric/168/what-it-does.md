@@ -8,6 +8,7 @@ path: /v1/workspaces/{workspaceId}/copyJobs
 host: api.fabric.microsoft.com
 is_write: true
 document: what-it-does
+note: After a refused create, the name can stay taken for about a minute, although no item has it: the answer is then `ItemDisplayNameNotAvailableYet` with a `Retry-After`. Wait and send it again, more than once if needed.
 ---
 
 # Fabric 168 — Items_CreateCopyJob

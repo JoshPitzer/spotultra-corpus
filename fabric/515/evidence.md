@@ -79,3 +79,7 @@ This operation took parameters on 2026-12-28 (UTC), in a development tenant, for
 Without `compute`, each run used the notebook's own kernel: Spark, plain Python or T-SQL.
 
 On a pool of Medium nodes, `driverCores` 16 was refused with `SparkSettingsInvalidDriverCores` and the upper limit 8. On a pool of Large nodes it ran, with 112g. `driverMemory` 112g on a pool of Medium nodes, sent without cores, was accepted at the start, and the run then failed with `SparkSettingsInvalidDriverMemory` and the upper limit 56.
+
+## Operation note
+
+What the note says about the tagged cell and about a notebook in SQL is recorded in the evidence of item definition 28, what it says about the text a run returns in the evidence card of Fabric 514, and the limits of the three node sizes in the evidence of item definition 12.

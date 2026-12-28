@@ -8,6 +8,7 @@ path: /v1/workspaces/{workspaceId}/datapipelines/pipelineruns/{jobInstanceId}/qu
 host: api.fabric.microsoft.com
 is_write: false
 document: what-it-does
+note: For `lastUpdatedBefore`, send a date well in the future, such as next year: with a time before the run ends, entries are missing and no error says so. If fabric/205 answers 404 for the pipeline, send this operation with `operation_call` and the run ID from fabric/367. A run started by `ExecutePipeline` has its ID in `output.pipelineRunId` of the parent's entry. An empty list means that Fabric refused the run before its first activity, or that the ID is not that of a pipeline run.
 ---
 
 # Fabric 928 — PipelineRuns_QueryActivityRuns

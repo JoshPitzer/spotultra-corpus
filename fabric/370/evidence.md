@@ -47,3 +47,7 @@ How a run takes its parameters depends on the job type. On 2026-12-25 (UTC), in 
 - A dataflow, on 2026-12-28 (UTC): `Execute` and `Refresh` ran it, and both runs were listed as `Refresh`. `ApplyChanges` applied its changes, and that run was listed as `Publish`. `Publish` was refused with 400 `InvalidJobType`.
 
 On 2026-12-28 (UTC), in a development tenant, the runs of a copy job were listed by Fabric 367 as `CopyJob` and by Fabric 761 as `execute`.
+
+## Operation note
+
+What the note says about a pipeline is recorded in the evidence card of Fabric 928, and what it says about a notebook in the evidence of item definition 28 and the card of Fabric 514.

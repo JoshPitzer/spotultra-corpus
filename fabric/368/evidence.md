@@ -40,3 +40,7 @@ Contract members and keys that changed (+ added, - removed):
 
 - `response.variants[200].members[failureReason.moreDetails].items.members[+parameters]`
 - `response.variants[200].members[+failureReason.parameters]`
+
+## Operation note
+
+What the note says about a pipeline is recorded in the evidence card of Fabric 928, and what it says about a notebook in that of Fabric 514. The contract of this operation has no exit value.

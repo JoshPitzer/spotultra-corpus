@@ -42,3 +42,7 @@ Contract members and keys that changed (+ added, - removed):
 
 - `response.variants[200].members[failureReason.moreDetails].items.members[+parameters]`
 - `response.variants[200].members[+failureReason.parameters]`
+
+## Operation note
+
+The facts of the note are recorded in the evidence card of Fabric 928.

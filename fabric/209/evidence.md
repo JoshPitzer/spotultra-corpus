@@ -32,3 +32,7 @@ Response 201 Created returns a `DataPipelineExecuteSchedule` object (`id`, `enab
 Error responses: 429 Too Many Requests (rate limit, with `Retry-After` header); other codes include InsufficientPrivileges, ItemNotFound, and ScheduleExceedsLimit (the number of created schedules for the item exceeds the limit).
 
 Note: the raw spec's own `description` field for this operation is boilerplate copy-pasted from the analogous dataflow operation — it referred to "a dataflow," `dataflowId`, `Dataflow.Execute.All`/`Dataflow.ReadWrite.All` scopes, claimed no service-principal/managed-identity support, and carried a Preview-release note, none of which match this operation's actual path (`/dataPipelines/{dataPipelineId}/...`) or its own live documentation page (which is GA, carries no Preview note, and is not present on any of this file's other four operations' spec descriptions either). The content here uses the correct data-pipeline-scoped documentation instead; sibling id 212 (`BackgroundJobs_UpdateExecuteSchedule`) independently confirms the correct `(DataPipeline.Execute.All or Item.Execute.All) and (DataPipeline.ReadWrite.All or Item.ReadWrite.All)` scope shape for this same schedule family.
+
+## Operation note
+
+The facts of the note are recorded in the evidence card of Fabric 372.

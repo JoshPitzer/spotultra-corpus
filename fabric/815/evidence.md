@@ -30,3 +30,7 @@ The actual Location that caused the reported tracking stop is unavailable. The m
 ## Documented reconciliation candidates
 
 The current Microsoft run-execute reference describes a generic item-job Location in its accepted-response example: https://learn.microsoft.com/en-us/rest/api/fabric/copyjob/background-jobs/run-on-demand-execute . That route is represented by fabric/368. The success lifecycle accepts that candidate as well as the existing typed CopyJob read762. Each candidate retains workspace/item bindings and status-based completion. This documented alternative does not establish the unavailable Location of the earlier failed tracking case.
+
+## Operation note
+
+The facts of the note are recorded in the evidence card of Fabric 762.

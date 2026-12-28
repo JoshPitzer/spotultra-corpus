@@ -8,6 +8,7 @@ path: /v1/workspaces/{workspaceId}/notebooks/{notebookId}/jobs/execute/instances
 host: api.fabric.microsoft.com
 is_write: true
 document: what-it-does
+note: A parameter needs a cell tagged `parameters` and the variable's exact spelling; otherwise it is ignored and the run still completes. In a notebook in SQL it makes the run fail. fabric/514 returns the exit value, the text given to notebookutils.notebook.exit. The pool's node size limits the driver and the executor each: Small 4 cores and 28g, Medium (starter pool) 8 and 56g, Large 16 and 112g.
 ---
 
 # Fabric 515 — BackgroundJobs_RunOnDemandNotebook

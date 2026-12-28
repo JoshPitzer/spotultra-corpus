@@ -8,6 +8,7 @@ path: /v1/workspaces/{workspaceId}/dataflows/{dataflowId}/jobs/execute/instances
 host: api.fabric.microsoft.com
 is_write: true
 document: what-it-does
+note: A mapping data flow in the dataflow is not run, although the run completes; run it with the Dataflow activity of a pipeline.
 ---
 
 # Fabric 223 — BackgroundJobs_RunOnDemandExecute

@@ -8,6 +8,7 @@ path: /v1/workspaces/{workspaceId}/dataPipelines/{dataPipelineId}/jobs/execute/i
 host: api.fabric.microsoft.com
 is_write: false
 document: what-it-does
+note: Runs that another pipeline started with `ExecutePipeline` are not listed. If this answers 404 for a pipeline that exists, fabric/367 lists its runs.
 ---
 
 # Fabric 205 — BackgroundJobs_ListExecuteJobInstances

@@ -8,6 +8,7 @@ path: /v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/schedules/{sche
 host: api.fabric.microsoft.com
 is_write: true
 document: what-it-does
+note: Notebook: a parameter without a cell tagged `parameters` is ignored and the run still completes; in a notebook in SQL it makes the run fail. The types are `String`, `Integer`, `Number` and `Boolean`.
 ---
 
 # Fabric 375 — JobScheduler_UpdateItemSchedule

@@ -8,6 +8,7 @@ path: /v1/workspaces/{workspaceId}/items/{itemId}/jobs/instances/{jobInstanceId}
 host: api.fabric.microsoft.com
 is_write: false
 document: what-it-does
+note: Notebook: the exit value is not in this reply; fabric/514 returns it. Pipeline: for the activities of the run and the error of each, use fabric/928 with the same job instance ID. An empty list means that Fabric refused the run before its first activity.
 ---
 
 # Fabric 368 — JobScheduler_GetItemJobInstance

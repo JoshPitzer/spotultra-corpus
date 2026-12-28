@@ -8,6 +8,7 @@ path: /v1/workspaces/{workspaceId}/dataPipelines/{dataPipelineId}/jobs/execute/s
 host: api.fabric.microsoft.com
 is_write: true
 document: what-it-does
+note: This takes no values for the pipeline's parameters: use fabric/372 with the job type `Pipeline`.
 ---
 
 # Fabric 209 — BackgroundJobs_ScheduleExecute

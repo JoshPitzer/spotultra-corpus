@@ -8,6 +8,7 @@ path: /v1/workspaces/{workspaceId}/copyJobs/{copyJobId}/resetCopyJob
 host: api.fabric.microsoft.com
 is_write: true
 document: what-it-does
+note: `copyJobEntityId` is the `id` of an activity in the copy job's definition (fabric/172). An ID that names none is accepted and resets nothing. The destination keeps its rows: empty the table first, or the next run adds every row again. Only Upsert into a lakehouse table does not.
 ---
 
 # Fabric 173 — Items_ResetCopyJob

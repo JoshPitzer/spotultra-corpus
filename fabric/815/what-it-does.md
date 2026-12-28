@@ -8,6 +8,7 @@ path: /v1/workspaces/{workspaceId}/copyJobs/{copyJobId}/jobs/execute/instances
 host: api.fabric.microsoft.com
 is_write: true
 document: what-it-does
+note: The run's record (fabric/762) has no row counts: count the rows at the destination. For some failures it says only that an inner activity failed; fabric/928 does not give that activity's error either.
 ---
 
 # Fabric 815 — BackgroundJobs_RunOnDemandExecute

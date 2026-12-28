@@ -42,3 +42,5 @@ Other status codes / common error codes: InsufficientPrivileges — the caller d
 On 2026-12-28 (UTC), in a development tenant, a dataflow wrote the version of its definition into a table at each run. With `executeOption` left out, the run used the newest definition, 3 of 3 times. With `SkipApplyChanges` it used the one applied before the last update, 2 of 2 times. With `ApplyChangesIfNeeded` it used the newest, once.
 
 Six runs of dataflows with a mapping data flow completed and wrote no table.
+
+Microsoft's page on [mapping data flow transforms](https://learn.microsoft.com/fabric/data-factory/dataflow-gen2-mapping-data-flows-transforms) says that only the Dataflow activity of a pipeline runs one. That was not tried.

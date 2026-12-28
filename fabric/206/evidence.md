@@ -37,3 +37,7 @@ Microsoft Entra supported identities: User — Yes; Service principal and Manage
 `POST /v1/workspaces/{workspaceId}/dataPipelines/{dataPipelineId}/jobs/execute/instances` takes no request body and answers `202` with a `Location` header pointing to the job instance (`/v1/workspaces/{workspaceId}/items/{itemId}/jobs/instances/{jobInstanceId}`) and a `Retry-After` header giving the polling delay.
 
 Note: the corpus's spec entry for this operation previously carried a different item type's content verbatim (summary, permissions, `Dataflow.Execute.All` scope, "No" service-principal/managed-identity support, an optional request body, and a `dataflowId` path parameter absent from this operation's own URL) — copied from the Dataflow-service form of the same generically-named `BackgroundJobs_RunOnDemandExecute` operation. That defect has been corrected in the spec; this file is grounded on the DataPipeline-specific documentation above, which has always been this operation's true interface.
+
+## Operation note
+
+The facts of the note are recorded in the evidence cards of Fabric 370, how a run takes its parameters, and Fabric 928, the activities of a run.

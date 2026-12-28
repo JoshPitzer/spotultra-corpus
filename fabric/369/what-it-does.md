@@ -8,6 +8,7 @@ path: /v1/workspaces/{workspaceId}/items/{itemId}/jobs/instances/{jobInstanceId}
 host: api.fabric.microsoft.com
 is_write: true
 document: what-it-does
+note: Notebook: a cancelled run can end as `Completed`. On Spark and in plain Python, find its session with fabric/516, the one whose `jobInstanceId` is the ID of the run: the cancel stopped the run only if `cancellationReason` is "User cancelled the Spark session". Copy job: a cancelled copy can leave empty tables and unused files; check the destination.
 ---
 
 # Fabric 369 — JobScheduler_CancelItemJobInstance

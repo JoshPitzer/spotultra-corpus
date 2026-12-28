@@ -8,6 +8,7 @@ path: /v1/workspaces/{workspaceId}/dataflows/{dataflowId}/parameters
 host: api.fabric.microsoft.com
 is_write: false
 document: what-it-does
+note: Answers only for a dataflow with `parametric` true that has run or had its changes applied (fabric/221) since it was made.
 ---
 
 # Fabric 225 — Items_DiscoverDataflowParameters

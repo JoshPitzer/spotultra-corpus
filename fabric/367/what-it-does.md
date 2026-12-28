@@ -8,6 +8,7 @@ path: /v1/workspaces/{workspaceId}/items/{itemId}/jobs/instances
 host: api.fabric.microsoft.com
 is_write: false
 document: what-it-does
+note: Pipeline: runs that another pipeline started with `ExecutePipeline` are not listed. Read the other pipeline's run with fabric/928: `output.pipelineRunId` is the ID of the run it started.
 ---
 
 # Fabric 367 — JobScheduler_ListItemJobInstances
