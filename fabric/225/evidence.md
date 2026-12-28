@@ -33,3 +33,7 @@ Other status codes documented: "ItemNotFound - The requested item was not found"
 Microsoft Entra supported identities: User is supported; Service principal and Managed identities are also supported.
 Interface: `GET https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/dataflows/{dataflowId}/parameters`, with an optional `continuationToken` query parameter for retrieving the next page of results.
 The example response shows parameters of every supported type (String, Boolean, Integer, Number, DateTime, DateTimeZone, Date, Time, Duration), each with a `defaultValue`, confirming that discovered parameters include their current default/refresh values, not just names and types.
+
+## Service behaviour
+
+On 2026-12-28 (UTC), in a development tenant, a dataflow that was not parametric was refused with 400 `DataflowIsNotParametricError`. The spec copy names it `DataflowNotParametricError`. A parametric dataflow that had neither run nor had its changes applied was refused with 400 `DataflowNeverPublishedError`. A parameter whose record in the script had a `Description` was missing from a 200 answer.

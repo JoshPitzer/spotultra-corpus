@@ -14,7 +14,7 @@ document: when-to-use
 
 ## Use this when
 
-- You want to remove a Dataflow item from a Fabric workspace, keeping the option to recover it later through soft deletion.
+- You want to remove a Dataflow item from a Fabric workspace and do not need to recover it later.
 - You need to permanently and irrecoverably delete a Dataflow item using a hard delete.
 - You're cleaning up test or duplicate Dataflow items in a workspace.
 - You're decommissioning a Fabric workspace's data prep assets one item at a time.

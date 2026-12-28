@@ -29,3 +29,7 @@ Common error codes: "InsufficientPrivileges - The caller does not have sufficien
 Microsoft Entra supported identities: User — Yes; Service principal and Managed identities — Yes.
 Interface: `GET https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/schedules`, with an optional `continuationToken` query parameter for paging.
 Response 200 returns `ItemSchedules`, an object whose `value` array holds each item's schedules (id, enabled, createdDateTime, configuration, owner), plus `continuationToken`/`continuationUri` for the next page.
+
+## Service behaviour
+
+On 2026-12-28 (UTC), in a development tenant, a schedule of a dataflow made for `ApplyChanges` was listed under `ApplyChanges`. `Publish` was refused with 400 `InvalidJobType`.
