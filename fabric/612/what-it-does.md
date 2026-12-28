@@ -8,6 +8,7 @@ path: /v1/workspaces/{workspaceId}/sparkJobDefinitions/{sparkJobDefinitionId}/li
 host: api.fabric.microsoft.com
 is_write: false
 document: what-it-does
+note: The error of a failed session is not in this reply: read its driver log with fabric/930.
 ---
 
 # Fabric 612 — LivySessions_GetLivySession

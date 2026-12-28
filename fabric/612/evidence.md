@@ -44,3 +44,7 @@ Contract members and keys that changed (+ added, - removed):
 
 - `response.variants[200].members[+item.variableReference]`
 - `response.variants[200].members[+creatorItem.variableReference]`
+
+## Operation note
+
+What the note says about the driver log is recorded in the evidence card of Fabric 930.

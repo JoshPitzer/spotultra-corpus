@@ -12,8 +12,8 @@ Every operation has a `{plane}/{id}/execution-identity.json` file. The [operatio
 | `plane` | string | `Fabric`, `PowerBI`, `OneLake`, `Kusto` or `Graph`. |
 | `spotultra_id` | string | The operation number; equals the folder name. |
 | `operation` | string | The contract's `operation` name. |
-| `execution_identity` | string | `either` (1,057), `delegated_only` (236: a signed-in user only) or `application_only` (6: a service principal or managed identity only). |
-| `authority` | array | Optional. The statements the value rests on; 1 or 2 entries. Present in 1,249 files. |
+| `execution_identity` | string | `either` (1,060), `delegated_only` (236: a signed-in user only) or `application_only` (6: a service principal or managed identity only). |
+| `authority` | array | Optional. The statements the value rests on; 1 or 2 entries. Present in 1,252 files. |
 | `authority[].source` | string | Where the statement comes from, normally the source spec path in this repository. |
 | `authority[].source_locator` | string | Where in the source: a JSON path into the spec plus the section, for example `paths["/v1.0/myorg/datasets/{datasetId}"]["delete"].description § "## Required Scope"`. |
 | `authority[].statement` | string | The quoted source text. |
@@ -26,7 +26,7 @@ Keys appear in the order above. Run `node tools/permissions/cli.mjs build` after
 All of these hold today.
 
 - `plane`, `spotultra_id`, `operation` and `execution_identity` equal the contract's. `tools/check-corpus` enforces this: `plane` and `spotultra_id` must match the folder in both files (check `documents`), and `operation` and `execution_identity` must equal the contract's (check `execution-identity`).
-- 1,208 of the 1,294 `authority` entries cite the same spec as the operation's `index.json` `path`.
+- 1,211 of the 1,297 `authority` entries cite the same spec as the operation's `index.json` `path`.
 - Every `authority[].statement` whose `source` is a spec path in this repository occurs in that spec. `tools/card-sources` enforces this (`node tools/card-sources/cli.mjs check`, check `authority-statements`).
 
 ## What the MCP does with it

@@ -65,3 +65,7 @@ Request body: `executionData` (required, `TableMaintenanceExecutionData`) carrie
 Responses: 202 Accepted means the request was taken and the job is running; its `Location` header (string) gives the URL of the job instance resource and its `Retry-After` header (integer) gives how many seconds the client should let pass before its first poll of the job status. 429 Too Many Requests signals that the service rate limit was hit and includes a `Retry-After` header. Other status codes carry common error codes: `MissingMinimalPermissions` when the caller lacks the permissions to run a job instance, `InvalidJobType` when the job type requested is not valid, `TooManyRequestsForJobs` when the caller floods the service with on-demand job run requests, and `ItemNotFound` when the requested item ID does not exist.
 
 The request body is an `executionData` object with a required string `tableName` and optional `schemaName` (string), `optimizeSettings.vOrder` (boolean), `optimizeSettings.zOrderBy` (string array), `vacuumSettings.retentionPeriod` (string) and `purgeDeletionVectors` (boolean); it returns a 202 with a `Location` header pointing to the job instance resource and an integer `Retry-After` header.
+
+## Operation note
+
+What the note says about the driver log is recorded in the evidence card of Fabric 931.

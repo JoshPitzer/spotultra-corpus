@@ -2,7 +2,7 @@
 
 Six Markdown files per operation that describe it for a person or an agent choosing an operation: what it does, when to use it, example use cases, search phrases, the evidence behind the contract, and which operations it is confused with.
 
-Location: `{plane}/{id}/{card}.md`, six per operation (7,794 files). Maintained by `tools/update-operations` (see [CONTRIBUTING.md](../../CONTRIBUTING.md)) and edited by hand where it needs judgement; not a derived file.
+Location: `{plane}/{id}/{card}.md`, six per operation (7,812 files). Maintained by `tools/update-operations` (see [CONTRIBUTING.md](../../CONTRIBUTING.md)) and edited by hand where it needs judgement; not a derived file.
 
 | Card | Holds |
 | --- | --- |
@@ -22,7 +22,7 @@ Every card starts with the same YAML-style block between `---` lines: one `key: 
 | `plane` | text | `Fabric`, `PowerBI`, `OneLake`, `Kusto` or `Graph`. |
 | `spotultra_id` | quoted text | The operation number in double quotes (`"92"`). |
 | `operation_id` | text | The contract's `operation`. |
-| `capability` | text | `domain/area/action` (`semantic-models/semantic-model/delete`). 57 domains, 1,143 distinct values; 127 values are shared by more than one operation. |
+| `capability` | text | `domain/area/action` (`semantic-models/semantic-model/delete`). 57 domains, 1,146 distinct values; 127 values are shared by more than one operation. |
 | `method` | text | The contract's `method`. |
 | `path` | text | The contract's `path`, plus `?{flag}={value}` for each of the 100 operations whose contract has a required `beta` or `preview` query flag, giving the value the operation needs (`/v1/workspaces/{workspaceId}/environments/{environmentId}/libraries?beta=false`). |
 | `host` | text | The contract's `host`. |
@@ -46,10 +46,10 @@ Every card starts with the same YAML-style block between `---` lines: one `key: 
 
 - One H1, `# {plane} {id} — {operation_id}` (`# PowerBI 92 — Datasets_DeleteDataset`).
 - `what-it-does.md`: `## Operation`, `## What it does`, `## What it returns or changes`, `## Who can call it and at what scope`, `## Limitations`, in that order. The cards of the live operations among `onelake/2` to `onelake/71` have no `## What it returns or changes`; those of `onelake/72` to `85` and of the 15 retired OneLake operations have it.
-- `when-to-use.md`: `## Use this when`, then a bulleted list (1,287 cards) or a numbered list (`fabric/496` to `fabric/507`).
-- `use-cases.md`: numbered H2s, `## 1. {title}`, `## 2. …`; 3 in 1,150 cards, 2 in 70, 1 in 77 (the 29 retired operations among them).
-- `search-terms.md`: `## Search terms`, then a numbered list `1. …`; 10 terms in 1,112 cards, 12 in 58 (the 13 retired beta and preview operations, `fabric/347` and 44 of `fabric/851` to `916`), 2 to 5 in the rest.
-- `evidence.md`: always starts with `## Spec source`, naming the spec by its repository path; that path equals the operation's `index.json` `path`. The sections after it vary (145 different sequences of `##` headings); `## Documentation sources` appears in 969 cards. Under it, `###` headings name the sources, as [Sources and quotation](#sources-and-quotation) describes: a spec copy (`` ### `tools/sources/authoring/….json` (spec record) ``, in 950 cards), a Fabric documentation file at a pinned commit (`### https://github.com/MicrosoftDocs/fabric-docs/blob/{commit}/docs/….md`, in 36 cards, and in 2 more under `## Column type representation`), or a published page linked for reference (`### https://learn.microsoft.com/…`).
+- `when-to-use.md`: `## Use this when`, then a bulleted list (1,290 cards) or a numbered list (`fabric/496` to `fabric/507`).
+- `use-cases.md`: numbered H2s, `## 1. {title}`, `## 2. …`; 3 in 1,153 cards, 2 in 70, 1 in 77 (the 29 retired operations among them).
+- `search-terms.md`: `## Search terms`, then a numbered list `1. …`; 10 terms in 1,115 cards, 12 in 58 (the 13 retired beta and preview operations, `fabric/347` and 44 of `fabric/851` to `916`), 2 to 5 in the rest.
+- `evidence.md`: always starts with `## Spec source`, naming the spec by its repository path; that path equals the operation's `index.json` `path`. The sections after it vary (146 different sequences of `##` headings); `## Documentation sources` appears in 972 cards. Under it, `###` headings name the sources, as [Sources and quotation](#sources-and-quotation) describes: a spec copy (`` ### `tools/sources/authoring/….json` (spec record) ``, in 950 cards), a Fabric documentation file at a pinned commit (`### https://github.com/MicrosoftDocs/fabric-docs/blob/{commit}/docs/….md`, in 39 cards, and in 2 more under `## Column type representation`), or a published page linked for reference (`### https://learn.microsoft.com/…`).
 - `disambiguation.md`: `## Commonly confused with`, then one `### {plane} {id} — {operation}` per confused operation with "Choose … when:" lines. 41 cards list none and say so in a sentence.
 - A principal named by sign-in name. Some operations take a principal only as its Microsoft Entra object ID (an input that is an `external:microsoft-entra` gap, named `…principal.id`), while an operation on the other plane makes the same change and takes a user's sign-in name (a `person` input that accepts `user-principal-name`, or an `emailAddress`). The `principal-pointers` check of `tools/check-corpus` finds every such pair by rule (same method, and the same `capability` or the same path once the two planes' names for one collection are read as one) and requires that each card names the other: the object-ID side in a sentence of the first paragraph under `## What it does`, which is the summary a client sees, and both sides in a `disambiguation.md` entry that says which of the two takes the sign-in name. Five pairs today: `fabric/576` with `power-bi/245`, `fabric/36` with `power-bi/266` and `power-bi/47`, `fabric/574` with `power-bi/37`, `fabric/88` with `power-bi/44`. Their `when-to-use.md` cards carry the same pointer as a bullet. A group or a service principal is named by its object ID on both planes.
 

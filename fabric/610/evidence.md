@@ -81,3 +81,7 @@ Contract members and keys that changed (+ added, - removed):
 - `body.members[+executionData.defaultLakehouseId.variableReference]`
 - `body.discriminators[executionData.environmentId.referenceType].branches[+ByVariable]`
 - `body.discriminators[executionData.defaultLakehouseId.referenceType].branches[+ByVariable]`
+
+## Operation note
+
+What the note says about the driver log is recorded in the evidence card of Fabric 930.

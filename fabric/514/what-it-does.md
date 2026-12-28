@@ -8,6 +8,7 @@ path: /v1/workspaces/{workspaceId}/notebooks/{notebookId}/jobs/execute/instances
 host: api.fabric.microsoft.com
 is_write: false
 document: what-it-does
+note: Why a Spark run failed is in its driver log: fabric/929.
 ---
 
 # Fabric 514 — BackgroundJobs_Get_Notebook_Job_Instance_(beta)

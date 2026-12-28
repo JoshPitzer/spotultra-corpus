@@ -8,7 +8,7 @@ path: /v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/instances
 host: api.fabric.microsoft.com
 is_write: true
 document: what-it-does
-note: Notebook: a parameter without a cell tagged `parameters` is ignored and the run still completes. Send none to a notebook in SQL: it makes the run fail or is ignored. fabric/514 returns the exit value. Pipeline: when the run fails, fabric/928 lists its activities with the error of each; it takes the job instance ID of the run. For a failed run, an empty list means that Fabric refused it before its first activity. Dataflow: `Execute` runs it and `ApplyChanges` applies its changes. Copy job: `jobType` is `Execute`. Spark job definition: `jobType` is `sparkjob`.
+note: Notebook: a parameter without a cell tagged `parameters` is ignored and the run still completes. Send none to a notebook in SQL: it makes the run fail or is ignored. fabric/514 returns the exit value. Pipeline: when the run fails, fabric/928 lists its activities with the error of each; it takes the job instance ID of the run. For a failed run, an empty list means that Fabric refused it before its first activity. Dataflow: `Execute` runs it and `ApplyChanges` applies its changes. Copy job: `jobType` is `Execute`. Spark job definition: `jobType` is `sparkjob`. Why a Spark run failed is in its driver log: fabric/929 for a notebook, 930 for a Spark job definition. For table maintenance it may be in that of fabric/931.
 ---
 
 # Fabric 370 — JobScheduler_RunOnDemandItemJob

@@ -51,3 +51,7 @@ Contract members and keys that changed (+ added, - removed):
 
 - `response.variants[200].members[failureReason.moreDetails].items.members[+parameters]`
 - `response.variants[200].members[+failureReason.parameters]`
+
+## Operation note
+
+What the note says about the driver log is recorded in the evidence card of Fabric 929.

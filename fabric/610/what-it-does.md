@@ -8,7 +8,7 @@ path: /v1/workspaces/{workspaceId}/sparkJobDefinitions/{sparkJobDefinitionId}/jo
 host: api.fabric.microsoft.com
 is_write: true
 document: what-it-does
-note: `executionData` holds for this run only. `additionalLibraryUris` replaces the job's list, so name every library the run needs; the job's own are at abfss://<workspace ID>@onelake.dfs.fabric.microsoft.com/<job ID>/Libs/<file>. `executableFile` takes an abfss:// path, not a name. `commandLineArguments` is split at every space, quotes or not, so a value cannot hold a space.
+note: `executionData` holds for this run only. `additionalLibraryUris` replaces the job's list, so name every library the run needs; the job's own are at abfss://<workspace ID>@onelake.dfs.fabric.microsoft.com/<job ID>/Libs/<file>. `executableFile` takes an abfss:// path, not a name. `commandLineArguments` is split at every space, quotes or not, so a value cannot hold a space. Why a run failed is in its driver log: fabric/930.
 ---
 
 # Fabric 610 — BackgroundJobs_RunOnDemandSparkJobDefinition

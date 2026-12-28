@@ -82,4 +82,4 @@ On a pool of Medium nodes, `driverCores` 16 was refused with `SparkSettingsInval
 
 ## Operation note
 
-What the note says about the tagged cell and about a notebook in SQL is recorded in the evidence of item definition 28, what it says about the text a run returns in the evidence card of Fabric 514, and the limits of the three node sizes in the evidence of item definition 12.
+What the note says about the tagged cell and about a notebook in SQL is recorded in the evidence of item definition 28, what it says about the text a run returns in the evidence card of Fabric 514, and the limits of the three node sizes in the evidence of item definition 12. What the note says about the driver log is recorded in the evidence card of Fabric 929.

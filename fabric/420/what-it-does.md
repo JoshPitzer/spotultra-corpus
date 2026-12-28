@@ -8,6 +8,7 @@ path: /v1/workspaces/{workspaceId}/lakehouses/{lakehouseId}/jobs/tableMaintenanc
 host: api.fabric.microsoft.com
 is_write: true
 document: what-it-does
+note: If the `failureReason` of a failed run (fabric/368) does not say why, its driver log may: fabric/931.
 ---
 
 # Fabric 420 — BackgroundJobs_RunOnDemandTableMaintenance

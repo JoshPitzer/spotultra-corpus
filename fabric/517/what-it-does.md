@@ -8,6 +8,7 @@ path: /v1/workspaces/{workspaceId}/notebooks/{notebookId}/livySessions/{livyId}
 host: api.fabric.microsoft.com
 is_write: false
 document: what-it-does
+note: The error of a failed Spark session is not in this reply: read its driver log with fabric/929. A plain Python session has no log.
 ---
 
 # Fabric 517 — LivySessions_GetLivySession

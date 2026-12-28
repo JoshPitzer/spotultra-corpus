@@ -51,4 +51,4 @@ On 2026-12-28 (UTC), in a development tenant, the runs of a copy job were listed
 
 ## Operation note
 
-What the note says about a pipeline is recorded in the evidence card of Fabric 928, and what it says about a notebook in the evidence of item definition 28 and the card of Fabric 514. What it says about a notebook in SQL was seen for runs started with Fabric 515 and for runs of a schedule, not with this operation.
+What the note says about a pipeline is recorded in the evidence card of Fabric 928, and what it says about a notebook in the evidence of item definition 28 and the card of Fabric 514. What it says about a notebook in SQL was seen for runs started with Fabric 515 and for runs of a schedule, not with this operation. What the note says about the driver log is recorded in the evidence cards of Fabric 929, 930 and 931.

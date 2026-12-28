@@ -51,4 +51,4 @@ On 2026-12-28 (UTC), in a development tenant, a pipeline was started twice by an
 
 ## Operation note
 
-What the note says about the run of the other pipeline is recorded in the evidence card of Fabric 928.
+What the note says about the run of the other pipeline is recorded in the evidence card of Fabric 928. What the note says about the driver log is recorded in the evidence cards of Fabric 929, 930 and 931.

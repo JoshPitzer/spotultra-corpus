@@ -43,6 +43,6 @@ Contract members and keys that changed (+ added, - removed):
 
 ## Operation note
 
-What the note says about a pipeline is recorded in the evidence card of Fabric 928, and what it says about a notebook in that of Fabric 514. The contract of this operation has no exit value.
+What the note says about a pipeline is recorded in the evidence card of Fabric 928, and what it says about a notebook in that of Fabric 514. The contract of this operation has no exit value. What the note says about the driver log is recorded in the evidence cards of Fabric 929, 930 and 931.
 
 On 2026-12-28 (UTC), in a development tenant, a failed run of a dataflow showed one `failureReason.requestId` when it ended and another when it was read again, and in that second reading three runs showed the same one. The job instance ID and `rootActivityId` stayed the same. The evidence card of Fabric 367 has the same result from other runs.
