@@ -8,6 +8,7 @@ path: /v1/workspaces/{workspaceId}/paginatedReports
 host: api.fabric.microsoft.com
 is_write: true
 document: what-it-does
+note: Not for a copy of an existing paginated report: use power-bi/202 for that (power-bi/276 for a report in My workspace).
 ---
 # Fabric 677 — Items_CreatePaginatedReport
 

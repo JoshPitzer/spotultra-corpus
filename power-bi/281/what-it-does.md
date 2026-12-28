@@ -8,6 +8,7 @@ path: /v1.0/myorg/reports/{reportId}/Rebind
 host: api.powerbi.com
 is_write: true
 document: what-it-does
+note: Do not use it for a paginated report: its twin power-bi/209 refuses one. Change the data source in the RDL instead (fabric/679).
 ---
 
 # PowerBI 281 — Reports_RebindReport

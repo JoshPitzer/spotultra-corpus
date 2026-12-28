@@ -52,6 +52,7 @@ describe("command line", () => {
         "documents",
         "contract-path",
         "contract-controls",
+        "names-by-opening",
         "execution-identity",
         "value-directory",
         "enum-refs",

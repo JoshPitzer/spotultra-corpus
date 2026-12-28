@@ -8,6 +8,7 @@ path: /v1.0/myorg/groups/{groupId}/reports/{reportId}/Default.TakeOver
 host: api.powerbi.com
 is_write: true
 document: what-it-does
+note: Changes only who owns the report's data sources. Fabric's job scheduler takes no paginated report: tell the person if they expect a scheduled refresh to be repaired.
 ---
 
 # PowerBI 204 — Reports_TakeOverInGroup

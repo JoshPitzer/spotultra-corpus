@@ -95,3 +95,9 @@ carries the user's token (`power-bi/207`, `280`). Turning single sign-on on with
 `credentials` value is refused. The complete `credentials` value with a token is about 2,500
 bytes, within the 4,096-byte bound. The service does not check the token's audience when it
 stores it for a SQL source; a Kusto source does.
+
+## Whose access a paginated report uses
+
+The sign-in belongs to the data source: a paginated report made later on the same source showed
+its rows at once. What a viewer other than the caller sees was not tested. The note warns because
+the setting uses the calling owner's access token.

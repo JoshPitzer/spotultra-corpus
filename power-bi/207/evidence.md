@@ -73,3 +73,8 @@ An unknown name, and a value outside the allowed ones, failed with a message tha
 refused with 400 `InvalidRequest`.
 The keys of `formatSettings` are those of
 [Microsoft's page on the export](https://learn.microsoft.com/power-bi/developer/embedded/export-paginated-report).
+
+Microsoft's [page on the
+export](https://learn.microsoft.com/power-bi/developer/embedded/export-paginated-report) lists PNG
+among the `OutputFormat` values of `IMAGE`. In the tests the tenant's settings blocked `IMAGE`, so
+no image was rendered.

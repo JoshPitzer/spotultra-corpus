@@ -73,3 +73,25 @@ test("query returns its stream on 202, append still requires a separate flush", 
   assert.deepEqual(accepted(11).private_artifact_output.allowed_media_types, ["application/octet-stream", "avro/binary"]);
   assert.equal(accepted(49).lifecycle.kind, "accepted_untrackable");
 });
+
+test("names by opening come from the spec copy's response into the contract", () => {
+  let count = 0;
+  for (const [provider, entries] of Object.entries(index.ids)) {
+    for (const [id, entry] of Object.entries(entries)) {
+      if (entry.retired) continue;
+      const key = provider + "/" + id;
+      const contract = read(key + "/operation-contract/operation-contract.json");
+      const document = read(entry.path);
+      const { operation, method } = findOperation(document, contract.plane, id, config.authoring.operationKeys);
+      const declared = Object.values(operation.responses).some(response => response["x-spotultra-names-by-opening"]);
+      if (!declared && !contract.response.variants.some(variant => variant.names_by_opening)) continue;
+      const generated = generateContract({ definitions: document.definitions ?? {}, operation, method, plane: contract.plane, id, executionIdentity: contract.execution_identity, rules: config.contract });
+      for (const variant of contract.response.variants) {
+        assert.deepEqual(generated.response.variants.find(v => v.status === variant.status).names_by_opening, variant.names_by_opening, key);
+        assert.deepEqual(operation.responses[String(variant.status)]["x-spotultra-names-by-opening"], variant.names_by_opening, key);
+      }
+      count++;
+    }
+  }
+  assert.ok(count > 0);
+});

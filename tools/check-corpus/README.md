@@ -197,6 +197,16 @@ The routing check compares every indexed contract with the method and full path 
 | `contract_host_parameters_mismatch` | the placeholders of `host`, in order, differ from the names of the `host_parameters` members, or `host` is not a string |
 | `contract_path_parameters_mismatch` | the placeholders of `path`, in order, differ from the names of the `path_parameters` members, or `path` is not a string |
 
+### names-by-opening (`src/checks/names-by-opening.mjs`)
+
+Reads `names_by_opening` of every response variant of a contract. The shape in `names_by_opening.shapes` is closed, and the file name has the form Spotultra MCP takes.
+
+| code | when |
+| --- | --- |
+| `names_by_opening_root` | the variant's root type is not `names_by_opening.binary` |
+| `names_by_opening_shape` | the value is not a list, is empty or repeats an entry, or an entry has an unknown key, lacks a key, or holds a value of the wrong form |
+| `names_by_opening_hidden` | an earlier entry's opening begins this one's, so this one is never reached |
+
 ### execution-identity (`src/checks/execution-identity.mjs`)
 
 | code | when |
@@ -295,8 +305,9 @@ Front matter is read as `key: value` lines, each value being the raw text after 
 
 | code | when |
 | --- | --- |
-| `card_front_matter_invalid` | a card does not start with a `---` block of `key: value` lines separated by LF |
-| `card_keys_mismatch` | the keys are not exactly `front_matter.keys`, in that order |
+| `card_front_matter_invalid` | a card does not start with a `---` block of `key: value` lines separated by LF, each key once |
+| `card_keys_mismatch` | the keys are not exactly `front_matter.keys`, in that order, followed in the card `front_matter.optional.card_index` selects by any of `front_matter.optional.keys` |
+| `card_optional_blank` | an optional key has no text |
 | `card_field_mismatch` | `plane` or `spotultra_id` (written in double quotes, `front_matter.quoted`) disagrees with the folder; `operation_id`, `method` or `host` with the contract's `operation`, `method` or `host` (`front_matter.from_contract`); or `document` with the card's own name |
 | `card_capability_invalid` | `capability` is absent or does not match `front_matter.capability_pattern` (`domain/area/action`, no quotes) |
 

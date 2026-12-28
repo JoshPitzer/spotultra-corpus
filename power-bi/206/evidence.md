@@ -32,3 +32,16 @@ For .pbix reports, the `preferClientRouting` URL query parameter can be set to `
 Interface: `GET https://api.powerbi.com/v1.0/myorg/groups/{groupId}/reports/{reportId}/Export`, with an optional `downloadType` query parameter (`IncludeModel` or `LiveConnect`).
 Response: `200 OK`, media types `application/zip` and `application/octet-stream`, body is the exported file itself.
 The operation is not marked deprecated in either the spec or this documentation page.
+
+## File name
+
+Microsoft documents `application/zip` and `application/octet-stream` for this operation and does
+not say which kind of report gets which, so the media type is not relied on. The contract names
+the file by how it begins: `report.rdl` or `report.pbix`.
+
+A paginated report is RDL, an XML text, and begins with `<`. So did every paginated report
+downloaded with this operation in tests of 2026-12-27 and 2026-12-28 (UTC), in a development
+tenant.
+
+An interactive report is a .pbix file, a ZIP package, and begins with `PK`. So did the one interactive
+report downloaded with this operation in a test of 2026-12-28 (UTC), in a development tenant.

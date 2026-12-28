@@ -18,6 +18,10 @@ function refreshBody(body, contract, flags, card, rules) {
   return titled.replace(new RegExp(`(${rules.operationHeading}\\n\\n)[^\\n]*`), (match, lead) => `${lead}${operationLine(contract, flags, rules)}`);
 }
 
+function keptFrontMatter(values, rules) {
+  return Object.fromEntries(rules.optionalFrontMatter.filter((key) => values[key] !== undefined).map((key) => [key, values[key]]));
+}
+
 export function cardFile(folder, card, rules) {
   return path.join(folder, `${card}${rules.extension}`);
 }
@@ -26,16 +30,16 @@ export function writeCards({ folder, contract, capability, flags, evidence, card
   const outcome = { scaffolded: [], refreshed: [] };
   for (const card of cards) {
     const file = cardFile(folder, card, rules);
-    const head = frontMatter({ contract, capability, flags, document: card, contractRules, keys: rules.frontMatter });
     const original = written.read(file);
+    const parsed = original === null ? null : readFrontMatter(original);
+    if (original !== null && !parsed) throw new Error(fill(diagnostics.frontMatter, { file }));
+    const head = frontMatter({ contract, capability, flags, document: card, contractRules, keys: rules.frontMatter, kept: keptFrontMatter(parsed?.values ?? {}, rules) });
     if (original === null) {
       const body = card === rules.evidenceCard ? `${heading(contract, rules)}\n\n${evidence}` : scaffoldBody(contract, card, flags, rules);
       written.text(file, `${head}\n\n${body}\n`);
       outcome.scaffolded.push(card);
       continue;
     }
-    const parsed = readFrontMatter(original);
-    if (!parsed) throw new Error(fill(diagnostics.frontMatter, { file }));
     const next = `${head}\n${refreshBody(parsed.body, contract, flags, card, rules)}`;
     written.text(file, next);
     if (next !== original) outcome.refreshed.push(card);

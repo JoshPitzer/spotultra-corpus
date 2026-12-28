@@ -13,6 +13,7 @@ import { fileSetCheck } from "./file-set.mjs";
 import { identifiersCheck } from "./identifiers.mjs";
 import { indexCheck } from "./index-entries.mjs";
 import { itemDefinitionsCheck } from "./item-definitions.mjs";
+import { namesByOpeningCheck } from "./names-by-opening.mjs";
 import { principalPointersCheck } from "./principal-pointers.mjs";
 import { retiredReferencesCheck } from "./retired-references.mjs";
 import { retiredStatementCheck } from "./retired-statement.mjs";
@@ -38,6 +39,7 @@ export const checks = [
   documentsCheck,
   contractPathCheck,
   contractControlsCheck,
+  namesByOpeningCheck,
   executionIdentityCheck,
   valueDirectoryCheck,
   enumRefsCheck,

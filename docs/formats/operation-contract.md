@@ -131,6 +131,7 @@ Each successful response status has its own variant. A GET can also declare an `
 | `nullable_containers` | array of string | Response containers that may be `null`. |
 | `result_collection` | object | `{collection_path}`: the array that holds the result records. |
 | `private_artifact_output` | object | The body is a file: `maximum_bytes`, `allowed_media_types`, `logical_filename`. |
+| `names_by_opening` | array | `{opening, filename}`: the name a downloaded file is saved under when its content begins with `opening`, after a byte order mark and white space. The first entry that matches counts, and a name the service sends goes first. Only beside a binary `root`, for an operation whose documented media types do not tell its kinds of file apart. Written as `x-spotultra-names-by-opening` on the response in the spec copy. 2 variants: `power-bi/206` and `279`, where `<` names a paginated report and `PK` an interactive one; each `evidence.md` says what was seen (check `names-by-opening`). |
 | `wire_format`, `media_type` | string | `xml` and `application/xml` for 8 XML responses. |
 
 Request and response members address each other as `{section}:{name}` (`path:workspaceId`, `query:jobType`, `response:status`, `location:query:jobType` for a value taken from a `Location` header, `response:id` for a value taken from the accepted response body).

@@ -8,6 +8,7 @@ path: /v1.0/myorg/groups/{groupId}/reports/{reportId}/ExportTo
 host: api.powerbi.com
 is_write: true
 document: what-it-does
+note: PNG is only for interactive reports; IMAGE, XLSX, DOCX, CSV, XML, MHTML and ACCESSIBLEPDF only for paginated ones. For a PNG of a paginated report send IMAGE with OutputFormat PNG in formatSettings.
 ---
 
 # PowerBI 207 — Reports_ExportToFileInGroup

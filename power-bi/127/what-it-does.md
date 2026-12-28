@@ -8,6 +8,7 @@ path: /v1.0/myorg/gateways/{gatewayId}/datasources/{datasourceId}
 host: api.powerbi.com
 is_write: true
 document: what-it-does
+note: useCallerAADIdentity true stores the caller's own access on the data source, for every report on it. Others who open those reports may then see data through it: tell the person before sending.
 ---
 
 # PowerBI 127 — Gateways_UpdateDatasource
