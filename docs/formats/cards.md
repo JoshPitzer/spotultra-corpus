@@ -28,8 +28,19 @@ Every card starts with the same YAML-style block between `---` lines: one `key: 
 | `host` | text | The contract's `host`. |
 | `is_write` | `true` or `false` | Whether the operation changes anything: `false` when the contract's `effect` is `"read"` or, with no `effect`, its `method` is `GET` or `HEAD`; otherwise `true`. |
 | `document` | text | The card's own name without `.md` (`what-it-does`). |
+| `note` | text | Optional, and only in `what-it-does.md`. What an agent must know about the operation before it sends it ([Note](#note)). |
 
 `plane`, `spotultra_id`, `operation_id`, `capability`, `method`, `path` and `host` are identical across the six cards of an operation.
+
+### Note
+
+`note` is one line that a client is shown with the operation, before it is sent. Write one only when all of these hold:
+
+1. It changes which operation the agent chooses, what it sends, or what it tells the person before it sends.
+2. No input, `if_omitted` statement, service refusal or [item definition](items.md) can carry it.
+3. It is one line, and does not merely repeat the first paragraph under `## What it does`.
+
+`tools/check-corpus` checks only the place of the line and that it holds text (check `cards`). `tools/update-operations` keeps it when it rewrites the front matter. The facts behind a note stand in the operation's `evidence.md`, or in the source or ruling they come from.
 
 ## Body
 
@@ -70,8 +81,8 @@ Microsoft Learn REST API reference pages (`learn.microsoft.com/…/rest/api/…`
 All of these hold today unless listed under Open questions.
 
 - Each operation folder holds exactly the six cards, `execution-identity.json` and `operation-contract/`.
-- The front matter is the nine keys above, in that order, one `key: value` line each. A value is the raw text after `key: `, as the MCP reads it; the block is not read as YAML. Only `spotultra_id` is quoted.
-- Front matter `plane`, `operation_id`, `method` and `host` equal the contract's; `spotultra_id` equals the folder; `document` equals the file name; `capability` is three lower-case hyphenated segments. `tools/check-corpus` enforces the front matter (check `cards`), and that all six cards of an operation agree on every key except `document` (check `card-agreement`).
+- The front matter is the first nine keys above, in that order, one `key: value` line each, followed in `what-it-does.md` by `note` where the operation has one. A value is the raw text after `key: `, as the MCP reads it; the block is not read as YAML. Only `spotultra_id` is quoted.
+- Front matter `plane`, `operation_id`, `method` and `host` equal the contract's; `spotultra_id` equals the folder; `document` equals the file name; `capability` is three lower-case hyphenated segments. `tools/check-corpus` enforces the front matter (check `cards`), and that all six cards of an operation agree on every key they share except `document` (check `card-agreement`).
 - The front matter `path` without its query equals the contract `path`. It has a query exactly when the contract has a required `beta` or `preview` query member, and the query is that one flag with the value the operation needs. The query (or its absence) equals the flag selector in the operation contract, where it has one (no query for a `null` option), and the release-flag parameter of the `x-spotultra-full-path` annotation of its operation in the source spec copy. `fabric/32`, `fabric/317` and `fabric/827` have an optional `beta` query member that the caller sets, and no query in the front matter `path`. `tools/check-corpus` enforces this (check `card-path`).
 - `is_write` is `false` when the contract's `effect` is `"read"` or, with no `effect`, the `method` is `GET` or `HEAD`; otherwise `true`. `tools/check-corpus` enforces this (check `card-write-flag`).
 - Every operation named in a disambiguation heading exists, and the name given matches its contract. One heading adds a note after the name (`fabric/105`: `### Fabric 106 — Workspaces_ListWorkspaces (caller-scoped variant)`).
@@ -84,14 +95,14 @@ For a retired operation the first paragraph under `## What it does` is the retir
 
 `packages/server-core/src/catalog/entry.ts` reads two cards of every operation when the catalog is created, with the patterns in `packages/server-core/config/catalog/markdown.json`:
 
-- `what-it-does.md`: from the front matter only `capability` and `path`. `capability` is split on `/` into domain, area and action for `operation_hierarchy` and the search filters. The query string of `path` becomes fixed query values: the form marks those inputs as server-owned and the MCP sends that value itself. From the body, the first paragraph under `## What it does` becomes the operation's summary.
+- `what-it-does.md`: from the front matter only `capability`, `path` and `note`. `capability` is split on `/` into domain, area and action for `operation_hierarchy` and the search filters. The query string of `path` becomes fixed query values: the form marks those inputs as server-owned and the MCP sends that value itself. `note` is shown in the plan, in the run's reply, in the short search and in the form. From the body, the first paragraph under `## What it does` becomes the operation's summary.
 - `search-terms.md`: every numbered line `1. …` is added to the search text.
 
 A missing or unreadable `what-it-does.md` or `search-terms.md` fails catalog creation: selection fails at launch, and install or update refuses the version. A missing heading or key does not fail; it leaves the summary, the search terms or the category empty.
 
 The other four cards, and the front matter keys `plane`, `spotultra_id`, `operation_id`, `method`, `host`, `is_write` and `document`, are not read by any consumer code. `operation_describe` lists the six card paths under `documents` (from `packages/server-core/config/shared/corpus.json`) for a client to open, and the files are installed.
 
-The MCP parses front matter values as raw text after `key: `. Quoting `capability` or `path` would put the quotes into the value.
+The MCP parses front matter values as raw text after `key: `. Quoting `capability`, `path` or `note` would put the quotes into the value.
 
 ## Example
 

@@ -17,7 +17,7 @@ document: search-terms
 1. take over ownership of a paginated report's data sources
 2. become the owner of an RDL report's data source
 3. transfer paginated report data source ownership to me
-4. fix broken paginated report refresh by taking over ownership
+4. fix a paginated report that shows no data by taking over ownership
 5. reassign data source ownership for a workspace paginated report
 6. take ownership of a report's data sources after owner left
 7. claim ownership of a paginated report's connections

@@ -1,16 +1,19 @@
 {
   "document": "item-definition",
   "id": 41,
+  "on_create": "No other paginated report in the workspace has the displayName.",
+  "on_update": "Sets the report's data sources to those in the RDL: one changed with Default.UpdateDatasources moves back unless the RDL has the new one.",
   "parts": [
     {
       "path": "{report_name}.rdl",
       "required": true,
-      "note": "A reference to a shared data source or dataset (.rds, .rsd) is refused: embed them. For a Fabric warehouse or SQL analytics endpoint, DataProvider is SQLAZURE, and the report shows no data until someone signs in to that source in the report's settings. TextAlign goes in a Paragraph's Style, not in the Paragraph itself."
+      "note": "Embed every data source and dataset: a reference to a shared one (.rds, .rsd) is refused. For a semantic model in a workspace on a capacity, DataProvider is OLEDB-MD, ConnectString is Data Source=powerbi://api.powerbi.com/v1.0/myorg/{workspace name};Initial Catalog={model name}, IntegratedSecurity is true, CommandText is a DAX query and DataField its column name, such as [amount] or Orders[region]; it needs no sign-in. For a Fabric warehouse or SQL analytics endpoint, DataProvider is SQLAZURE, and the report shows no data until that source has a sign-in: GET /v1.0/myorg/groups/{groupId}/reports/{reportId}/datasources gives its gatewayId and datasourceId, and PATCH /v1.0/myorg/gateways/{gatewayId}/datasources/{datasourceId} sets the caller's own identity, or someone signs in in the report's settings. Either makes the source use that person's access for every report on it, whoever opens it, unless single sign-on is chosen in the settings: tell the user first. For data held in the report, DataProvider is ENTERDATA, ConnectString is empty and CommandText is, escaped, <Query><XmlData><Data><Row><Product>A</Product><Price>1.50</Price></Row></Data></XmlData><ElementPath>Data {}/Row {Product(String),Price(Decimal)}</ElementPath></Query>. TextAlign goes in a Paragraph's Style, not in the Paragraph itself. An expression that passes a CultureInfo to ToString is refused: use Format, as in Format(Parameters!From.Value, \"MMMM yyyy\")."
     }
   ],
   "placeholders": [
     {
       "name": "report_name",
+      "pattern": "^[^/]+$",
       "note": "The report's current displayName, case included."
     }
   ]

@@ -29,7 +29,7 @@ Every statement about the MCP comes from reading its source; MCP files are cited
 | `enum/{n}/mapping.json`, `enum/index-enum.md` | Nothing. | none |
 | [`items/definition/{n}/definition.json` and the files under its `parts/`](formats/items.md) | Whole files, against closed shapes, when an operation linked to the item is planned. If one is missing or unusable, the plan says that the definition is unavailable and why, and the operation can still be planned. | `src/sources/definitions.ts`, `config/sources/shape.json` |
 | `items/index.json`, `items/definition/{n}/evidence.md` | Nothing. | none |
-| `what-it-does.md` | Front matter `capability` and `path`; first paragraph under `## What it does`. | `src/catalog/entry.ts`, `config/catalog/markdown.json` |
+| `what-it-does.md` | Front matter `capability`, `path` and `note`; first paragraph under `## What it does`. | `src/catalog/entry.ts`, `config/catalog/markdown.json` |
 | `search-terms.md` | Numbered lines. | `src/catalog/entry.ts` |
 | `when-to-use.md`, `use-cases.md`, `evidence.md`, `disambiguation.md` | Nothing; their paths are listed in `operation_describe`. | `config/shared/corpus.json` |
 
@@ -89,6 +89,7 @@ The catalog still lists these operations; describing, composing, sending or call
 - Changes to a valid `delegated_scopes` declaration affect permission diagnostics and optional directory lookups.
 - Contract `effect` and `method` decide whether an operation is a read or a write; a write must be composed before it is sent.
 - The query string of the `what-it-does.md` front matter `path` becomes a fixed, server-owned input.
+- `note` in the `what-it-does.md` front matter is shown to clients with the operation.
 - `capability`, the `## What it does` paragraph and the search terms drive search and the hierarchy. A missing key or heading leaves them empty without any error.
 - Contract flags and selector conditions are shown to clients as `selector`.
 - Enum `values` and `closed` change which values are offered and accepted.
@@ -99,7 +100,7 @@ The catalog still lists these operations; describing, composing, sending or call
 ### The update is accepted and nothing changes
 
 - The `authority` evidence in `execution-identity.json`, `enum/{n}/mapping.json`, `enum/index-enum.md`, `items/index.json`, an item definition's `evidence.md`, and the `when-to-use`, `use-cases`, `evidence` and `disambiguation` cards.
-- Card front matter other than `capability` and `path`.
+- Card front matter other than `capability`, `path` and `note`.
 - `index.json` `generated_at`, `count`, `path`, `last_updated` and `deprecated` (until the MCP reads `deprecated`).
 - Value-directory `document`; `enum.json` `document`, `name` and any extra key.
 
@@ -119,7 +120,7 @@ Per file type:
 - **`operation-contract.json`**: any key added anywhere, because the MCP grammar is closed, and any new value in `lifecycle.kind`, `execution_identity`, `method`, member `type`, `ownership`, `sensitivity.kind`/`when`, `credential_input.mode`, `credential_input.sql_token` and its keys, `sql_token.encoding`, `required_wrappers[].when`, `member_groups[].choose`, `pagination.continuation_mode`/`token_transform`, `wire_format`, `name_semantics`, `coercion`, `concurrency.kind`, `apply.location`, `etag.source`, `target.kind`, `target.origin` or `reads[].disposition`, and any new address form in a lifecycle (a binding's `from` or `to`, `completion.path`, `read.initial`, `read.match`, `continuation.to`: `response:`, `response_header:`, `path:`, `query:`). A lifecycle also changes meaning without a new key or value, and that is a shape change too: an empty `pending_values` or `failed_values`, a status read's variant whose lifecycle reads that same operation (a pending answer), `accepted_with_reconciliation_read` on a status other than `202`, or a linked read that is a HEAD (`CHANGELOG.md` lists each under the change that brought it).
 - **Contract selectors** require coordinated updates for new shapes, operators, locations or value formats.
 - **`index.json`**, **`operation-contract-value-directory.json`**, **`execution-identity.json`**: keys, and for execution identity a new `execution_identity` value.
-- **Enums and cards**: the `enum.json` keys the MCP checks, the card front matter keys `capability` or `path`, and the headings `## What it does` and `## Search terms`.
+- **Enums and cards**: the `enum.json` keys the MCP checks, the card front matter keys `capability`, `path` or `note`, and the headings `## What it does` and `## Search terms`.
 
 ## Order for a breaking change
 

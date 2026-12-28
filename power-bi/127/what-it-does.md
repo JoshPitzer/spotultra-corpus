@@ -8,6 +8,7 @@ path: /v1.0/myorg/gateways/{gatewayId}/datasources/{datasourceId}
 host: api.powerbi.com
 is_write: true
 document: what-it-does
+note: useCallerAADIdentity true stores the caller's own access on the data source, for every report on it. Others who open those reports may then see data through it: tell the person before sending.
 ---
 
 # PowerBI 127 — Gateways_UpdateDatasource
@@ -39,4 +40,4 @@ Effects are scoped to the single data source named in the path, not tenant-wide.
 
 ## Limitations
 
-When OAuth credentials are set through this API, no refresh token is incorporated, so the credentials remain usable for only one hour. Virtual network (VNet) gateways aren't supported. SAS Token credentials are supported only with AzureBlobStorage and AzureDataLakeStorage data sources.
+When OAuth credentials are set through this API, no refresh token is incorporated, so the credentials remain usable for only one hour. With `useCallerAADIdentity` `true`, one export 63 minutes after the call still succeeded; a longer time was not tested. Virtual network (VNet) gateways aren't supported. SAS Token credentials are supported only with AzureBlobStorage and AzureDataLakeStorage data sources.

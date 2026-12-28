@@ -35,3 +35,9 @@ Response: `200 OK` with no body.
 ## Observed individual write scope
 
 An independent registered SpotUltra POST changed the existing named AnalysisServices data source of a separately created paginated report in a named test workspace. Group-scoped inventory and get established report ownership and type. Fresh group data-source reads showed the database changed while the server was retained. The source and destination were matching-schema synthetic one-row models. This is actual write evidence, not an inference from a related GET. The source description refers to My Workspace; scope guidance records this observed additional acceptance with caller-access and fixture limits.
+
+## The stored RDL
+
+That the RDL keeps the old source, and that a later definition update restores it, was seen on
+2026-12-28 (UTC) after PowerBI 205, which makes the same change in a named workspace. It was not
+repeated through this operation.

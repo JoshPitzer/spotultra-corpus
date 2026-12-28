@@ -43,7 +43,7 @@ describe("card-write-flag check", () => {
   it("reports a card whose is_write disagrees with its method or is missing", () => {
     const failures = checkFixture("card-write-flag", (root) => {
       setFlag("fabric/1", "evidence", "false", "is_write: true")(root);
-      setFlag("onelake/2", "use-cases", "false", "capability: paths/path/list")(root);
+      setFlag("onelake/2", "use-cases", "false", "owner: me")(root);
     });
     assert.deepEqual(
       failures.map((failure) => [failure.code, failure.file, failure.message]),

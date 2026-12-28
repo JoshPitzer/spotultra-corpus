@@ -8,6 +8,7 @@ path: /v1/workspaces/{workspaceId}/paginatedReports/{paginatedReportId}
 host: api.fabric.microsoft.com
 is_write: true
 document: what-it-does
+note: Permanent: a deleted paginated report cannot be restored. Tell the person before sending, and save its definition first (fabric/678) if it may be needed again.
 ---
 # Fabric 675 — Items_DeletePaginatedReport
 

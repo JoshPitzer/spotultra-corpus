@@ -31,3 +31,10 @@ Permissions: the user must have Write permission on the specified report and Bui
 Interface: `POST https://api.powerbi.com/v1.0/myorg/reports/{reportId}/Rebind`.
 Request body (`RebindReportRequest`): `datasetId` (required, the new dataset for the rebound report; if the dataset resides in a different workspace than the report, a shared dataset will be created in the report's workspace).
 Response: `200 OK` with no body.
+
+## Paginated reports
+
+On 2026-12-28 (UTC), in a development tenant, PowerBI 209, the same change in a named workspace,
+refused a paginated report with 400 `PowerBIOperationNotSupported`, as its spec record states. This
+operation was sent once for a paginated report of a named workspace and answered 404
+`PowerBIEntityNotFound`. It was not sent for one in My workspace.

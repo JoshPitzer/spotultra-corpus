@@ -29,3 +29,9 @@ Limitations: only supports paginated reports. (`paths["/v1.0/myorg/groups/{group
 
 Interface: `POST https://api.powerbi.com/v1.0/myorg/groups/{groupId}/reports/{reportId}/Default.TakeOver`. No request body.
 Response: `200 OK` with no body.
+
+## Service behaviour
+
+Fabric's job scheduler has no job and no schedule for a paginated report: its operations answered 404
+`ItemNotFound` for one (`tools/rulings/value-source-rulings.json`, ruling
+`RR-FABRIC-372-JOB-SCHEDULE-ITEM-TYPES`).

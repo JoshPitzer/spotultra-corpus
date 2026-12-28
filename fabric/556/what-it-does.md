@@ -20,7 +20,7 @@ PATCH `/v1/workspaces/{workspaceId}/paginatedReports/{paginatedReportId}` — Fa
 
 This operation updates the metadata of one specific paginated report (a Power BI paginated/RDL report managed as a Fabric item) identified by its workspace ID and paginated report ID. It changes only the item's own display name and/or description; it does not touch the report's underlying content, data sources, or any other paginated report in the workspace.
 
-The caller supplies a request body containing the fields to change. Fields omitted from the body are left as they are. On success, the operation returns the paginated report's updated representation.
+The caller supplies a request body containing the fields to change. A name left out stays as it is, but a description left out is emptied: to rename a report and keep its description, send the current description with the new name. On success, the operation returns the paginated report's updated representation.
 
 ## What it returns or changes
 

@@ -8,6 +8,7 @@ path: /v1.0/myorg/groups/{groupId}/reports/{reportId}/Default.UpdateDatasources
 host: api.powerbi.com
 is_write: true
 document: what-it-does
+note: Changes only the live source: the RDL keeps the old one, and a definition update that sends that RDL restores it. For a lasting change, change the source in the RDL with fabric/679 instead. For a semantic model, database is the model's name.
 ---
 
 # PowerBI 205 — Reports_UpdateDatasourcesInGroup

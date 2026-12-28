@@ -14,7 +14,7 @@ document: when-to-use
 
 ## Use this when
 
-- The original owner of a paginated report's data sources has left the team or lost access, and someone else in the workspace needs to become the owner so refreshes and credential management keep working.
+- The original owner of a paginated report's data sources has left the team or lost access, and someone else in the workspace needs to become the owner so the report keeps showing its data and the credentials can be managed.
 - You're consolidating ownership of paginated report data sources in a group workspace under a single service account or administrator.
-- A paginated report's scheduled refresh is failing because the data source owner's credentials are no longer valid, and you need to take ownership so you can supply fresh credentials.
+- A paginated report no longer shows its data because the data source owner's credentials are no longer valid, and you need to take ownership so you can supply fresh credentials.
 - You're reassigning responsibility for a paginated report's data connections as part of a workspace reorganization.

@@ -8,6 +8,7 @@ path: /v1.0/myorg/groups/{groupId}/reports/{reportId}/Clone
 host: api.powerbi.com
 is_write: true
 document: what-it-does
+note: Also copies a paginated report.
 ---
 
 # PowerBI 202 — Reports_CloneReportInGroup

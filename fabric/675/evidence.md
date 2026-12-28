@@ -38,3 +38,10 @@ Microsoft's own published interface, captured verbatim from the pinned specifica
 plane/id allocation, the derived `x-spotultra-operation` slug, the execution-identity
 classification, and any decision listed above are application-owned, grounded in the pinned
 source and recorded here rather than left implicit.
+
+## Service behaviour
+
+On 2026-12-27 and 2026-12-28 (UTC), in a development tenant, two paginated reports were deleted. The
+workspace's list of recoverable items (Fabric 725), read afterwards, was empty. Microsoft's
+[page on retention and recovery](https://learn.microsoft.com/fabric/admin/retention-recovery) does
+not name the type among those that can be recovered, and says that the others are deleted for good.

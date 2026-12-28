@@ -105,7 +105,7 @@ Used in the four parameter sections, in `body.members`, and nested under `items`
 | Key | Type | Meaning |
 | --- | --- | --- |
 | `required` | boolean | Whether a body must be sent (454 true, 18 false). |
-| `root` | object | The body's root type: `object` 457, `binary` 5, `string` 6, `array` 2, with `format` and `items` where needed. An object root may carry `min_properties`, from the spec's `minProperties`: the least number of top-level members a sent body must hold (58: 56 Fabric item updates whose request takes `displayName` and `description`, only `description`, or those with one settings object, since Fabric refuses an item update with none (seen on `fabric/151`, `194` and `275`; each evidence says which), and `fabric/794` and `fabric/885`, whose spec states it). |
+| `root` | object | The body's root type: `object` 457, `binary` 5, `string` 6, `array` 2, with `format` and `items` where needed. An object root may carry `min_properties`, from the spec's `minProperties`: the least number of top-level members a sent body must hold (60: 56 Fabric item updates whose request takes `displayName` and `description`, only `description`, or those with one settings object, since Fabric refuses an item update with none (seen on `fabric/151`, `194` and `275`; each evidence says which), `fabric/794` and `fabric/885`, whose spec states it, and the imports `power-bi/195` and `249`, whose body names the file to import). |
 | `additional_properties_allowed` | boolean | Always `false`. |
 | `members` | array | Request members of an object body (457). |
 | `discriminators` | array | Branches selected by a member value: `path`, `ownership` (`person_owned` 96, `derived` 9), `derived_value` (for `derived`: `ById` or `json`), `scope` (for a discriminator inside a branch: `{path, values}`, the enclosing discriminator, listed earlier, and the values whose branch holds this one), `branches[{value, members, required}]`. |
@@ -131,6 +131,7 @@ Each successful response status has its own variant. A GET can also declare an `
 | `nullable_containers` | array of string | Response containers that may be `null`. |
 | `result_collection` | object | `{collection_path}`: the array that holds the result records. |
 | `private_artifact_output` | object | The body is a file: `maximum_bytes`, `allowed_media_types`, `logical_filename`. |
+| `names_by_opening` | array | `{opening, filename}`: the name a downloaded file is saved under when its content begins with `opening`, after a byte order mark and white space. The first entry that matches counts, and a name the service sends goes first. Only beside a binary `root`, for an operation whose documented media types do not tell its kinds of file apart. Written as `x-spotultra-names-by-opening` on the response in the spec copy. 2 variants: `power-bi/206` and `279`, where `<` names a paginated report and `PK` an interactive one; each `evidence.md` says what was seen (check `names-by-opening`). |
 | `wire_format`, `media_type` | string | `xml` and `application/xml` for 8 XML responses. |
 
 Request and response members address each other as `{section}:{name}` (`path:workspaceId`, `query:jobType`, `response:status`, `location:query:jobType` for a value taken from a `Location` header, `response:id` for a value taken from the accepted response body).

@@ -66,6 +66,38 @@ describe("cards check", () => {
     assert.match(failures[0].message, /^keys are \["plane","spotultra_id","operation_id","capability","method","path","is_write","document"\]/);
   });
 
+  it("accepts an optional key only at the end of the card that may carry it", () => {
+    const note = "note: Permanent.\n";
+    assert.deepEqual(checkFixture("cards", replaceInCard("fabric/1/what-it-does.md", "document: what-it-does\n", `document: what-it-does\n${note}`)), []);
+    const failures = checkFixture("cards", (root) => {
+      replaceInCard("fabric/1/evidence.md", "document: evidence\n", `document: evidence\n${note}`)(root);
+      replaceInCard("fabric/2/what-it-does.md", "document: what-it-does\n", `${note}document: what-it-does\n`)(root);
+    });
+    assert.deepEqual(
+      failures.map((failure) => [failure.code, failure.file]),
+      [
+        ["card_keys_mismatch", "fabric/1/evidence.md"],
+        ["card_keys_mismatch", "fabric/2/what-it-does.md"],
+      ],
+    );
+  });
+
+  it("reports an optional key that is blank, runs over more than one line or stands twice", () => {
+    const failures = checkFixture("cards", (root) => {
+      replaceInCard("fabric/1/what-it-does.md", "document: what-it-does\n", "document: what-it-does\nnote:  \n")(root);
+      replaceInCard("fabric/2/what-it-does.md", "document: what-it-does\n", "document: what-it-does\nnote: Permanent.\nSave it first.\n")(root);
+      replaceInCard("onelake/1/what-it-does.md", "document: what-it-does\n", "document: what-it-does\nnote: Permanent.\nnote: Save it first.\n")(root);
+    });
+    assert.deepEqual(
+      failures.map((failure) => [failure.code, failure.file, failure.message]),
+      [
+        ["card_optional_blank", "fabric/1/what-it-does.md", "note is blank"],
+        ["card_front_matter_invalid", "fabric/2/what-it-does.md", "no well-formed front matter"],
+        ["card_front_matter_invalid", "onelake/1/what-it-does.md", "no well-formed front matter"],
+      ],
+    );
+  });
+
   it("reports a capability that is absent, quoted or not domain/area/action", () => {
     const failures = checkFixture("cards", (root) => {
       replaceInCards("fabric/1", "capability: things/thing/list\n", "")(root);
