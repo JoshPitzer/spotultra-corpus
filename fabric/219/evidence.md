@@ -42,6 +42,8 @@ On 2026-12-28 (UTC), in a development tenant, a query of 100 seconds answered 20
 
 Queries whose source lacked credentials answered 200, with a file of one row that held the error in the column `PQ Arrow Metadata`. Nothing outside the file showed it.
 
+A query of four rows turned the texts "1", "x", an empty value and "y" into numbers. With `application/vnd.apache.arrow.stream;pq-arrow-version=1`, the rows of "x" and "y" had an empty value and nothing in `PQ Arrow Metadata`, like the row that was really empty. With `application/vnd.apache.arrow.stream;pq-arrow-version=2`, both had their error there. Each version was sent twice, with the same result. No dataflow behind a gateway was tried.
+
 A request for JSON and one for CSV were refused with 400: only the Arrow format is supported.
 
 A file was read with pyarrow. Twice, the rows were read by a temporary Python notebook: it sent the same request with a token from `notebookutils.credentials.getToken('pbi')`, opened the answer with `pyarrow.ipc.open_stream`, and returned the rows as its exit value.

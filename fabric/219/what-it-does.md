@@ -8,7 +8,7 @@ path: /v1/workspaces/{workspaceId}/dataflows/{dataflowId}/executeQuery
 host: api.fabric.microsoft.com
 is_write: true
 document: what-it-does
-note: The rows are only in the Arrow file that comes back, and a query that failed also answers 200: its error is then only in the file, in the column `PQ Arrow Metadata`. Read the file before you report a result: with `pyarrow.ipc.open_stream`, or send the same request from a temporary Python notebook that reads the answer that way and returns the rows as its exit value.
+note: The rows are only in the Arrow file that comes back. A query that failed also answers 200: its error is then only in the file, in the column `PQ Arrow Metadata`. With Arrow version 1, the default, a single value that failed comes back empty, without its error: to check data, send `Accept` as `application/vnd.apache.arrow.stream;pq-arrow-version=2`, which does not work for a dataflow behind an on-premises data gateway. Read the file before you report a result, with `pyarrow.ipc.open_stream`; a temporary Python notebook can send the same request and return the rows.
 ---
 
 # Fabric 219 — QueryExecution_ExecuteQuery
@@ -23,7 +23,7 @@ This operation executes a single named query from a specified dataflow and strea
 
 ## What it returns or changes
 
-On success, the result is streamed in Apache Arrow format — the only response format currently offered — negotiated via the request's `Accept` header. The `Accept` header's `pq-arrow-version` parameter selects between version 1 (compatible with all dataflows, including those using an on-premises data gateway) and version 2 (better streaming performance, but not supported for gateway-connected dataflows); if omitted, version 1 is used by default. Errors encountered while executing or streaming the query are reported in an extra column named "PQ Arrow Metadata" within the returned data rather than as a separate error payload. This operation returns query results; it does not persist or change the dataflow's stored data.
+On success, the result is streamed in Apache Arrow format — the only response format currently offered — negotiated via the request's `Accept` header. The `Accept` header's `pq-arrow-version` parameter selects between version 1 (compatible with all dataflows, including those using an on-premises data gateway) and version 2 (better streaming performance, but not supported for gateway-connected dataflows); if omitted, version 1 is used by default. Errors encountered while executing or streaming the query are reported in an extra column named "PQ Arrow Metadata" within the returned data rather than as a separate error payload. With version 1, a single value that failed is null there, without its error; version 2 gives the error. This operation returns query results; it does not persist or change the dataflow's stored data.
 
 ## Who can call it and at what scope
 
