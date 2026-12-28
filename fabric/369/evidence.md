@@ -38,3 +38,7 @@ The cancellation endpoint accepts the request asynchronously. A live cancellatio
 ## A finished job instance
 
 On 2026-12-27, in a development tenant, cancelling a completed dbt job instance was refused with 400 `JobAlreadyCompleted`.
+
+## A cancelled copy job
+
+On 2026-12-28 (UTC), in a development tenant, a copy job into two new lakehouse tables was cancelled while it ran. The run ended as `Cancelled`. Both tables existed without rows, and each folder held two data files that no table version referred to. A table that already held rows was not tested.

@@ -10,7 +10,7 @@ Required: `topics`.
 
 | Parameter | Use it when | Example |
 |---|---|---|
-| `topics` | Always: one or more item types. | `["Report","SemanticModel"]` |
+| `topics` | Always: one or more of `Notebook`, `Dataflow`, `Lakehouse`, `Report`, `SemanticModel`. No other type has a guide. | `["Report","SemanticModel"]` |
 
 ## Reply → next call
 

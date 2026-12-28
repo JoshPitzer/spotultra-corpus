@@ -53,3 +53,5 @@ Contract members and keys that changed (+ added, - removed):
 ## Service behaviour
 
 On 2026-12-25 (UTC), in a development tenant, this operation was sent with `definition.format` `JSON`. It was refused with 400 `InvalidDefinitionFormat`, and no item was left. With `definition.format` left out, creates succeeded.
+
+On 2026-12-27 (UTC), in a development tenant, a create was refused with 400 `UnknownError`. About a minute later the same name was refused with 409 `ItemDisplayNameNotAvailableYet` and `Retry-After` 20, while no item had that name. On 2026-12-28, after another refused create, it took two waits of 20 seconds until the name was accepted, about a minute after the refusal.
