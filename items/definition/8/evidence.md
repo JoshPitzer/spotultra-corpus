@@ -4,10 +4,11 @@
 
 - [DataPipeline definition](https://learn.microsoft.com/en-us/rest/api/fabric/articles/item-management/definitions/datapipeline-definition): the parts, the members of the pipeline file, the activity types and their settings.
 - [Nested activities](https://learn.microsoft.com/en-us/azure/data-factory/concepts-nested-activities) of Azure Data Factory: which containers may stand in another.
+- [Variable library integration with pipelines](https://learn.microsoft.com/fabric/data-factory/variable-library-integration-with-data-pipelines): that a pipeline declares the library variables it reads, the type names it shows for them, and that a reference is read by its properties.
 
 ## Service behaviour
 
-Tested on 2026-12-23, 2026-12-24 and 2026-12-25 (UTC) in a development tenant, with creates, updates and runs of pipelines that differed in one setting. A Fail activity put computed values in the run's error, so a result shows what a run did and not only how it ended. On 2026-12-25 each activity's result was read with the [request that lists a run's activities](https://learn.microsoft.com/fabric/data-factory/pipeline-rest-api-capabilities#query-activity-runs).
+Tested on 2026-12-23, 2026-12-24, 2026-12-25, 2026-12-27 and 2026-12-28 (UTC) in a development tenant, with creates, updates and runs of pipelines that differed in one setting. A Fail activity put computed values in the run's error, so a result shows what a run did and not only how it ended. On 2026-12-25 each activity's result was read with the [request that lists a run's activities](https://learn.microsoft.com/fabric/data-factory/pipeline-rest-api-capabilities#query-activity-runs).
 
 Saving checks little. Many mistakes were saved with success, and the run was then refused as a bad request that names no cause. "The run was refused" below means this.
 
@@ -21,6 +22,8 @@ Keep these as they are when the source is read again. Change one only on a new t
 | `activities` is required | The source marks it as not required. A create without a definition, and an update without the member, were accepted. The pipeline created without a definition held no activities, and its run was refused |
 | `variables` | Not in the source. A run that set an undeclared variable was refused. `String`, `Integer`, `Boolean`, `Array` and `Object` worked, and so did `string` in lower case, unused. `Float` and `Bool` were saved and the run was refused. A variable without `type` was refused |
 | `parameters` | Not in the source. The types in the note worked with a default (`secureString` was declared and not read), and a child pipeline received a value from its parent. `Number` also worked, and an invented type did no harm while unused, so the list is not closed. Without a default or a value the parameter was empty. A parameter without `type` was refused |
+| `libraryVariables` | The definition article leaves it out, and the integration page shows only the portal steps. Runs on 2026-12-27 and 2026-12-28 read variables of all eight types, and the values followed a switch of the active value set. A create without `type`, `libraryName` or `variableName` was refused. An expression that named an undeclared one was saved, and the run failed without naming the cause. An update without the member removed it |
+| `type` in `libraryVariables` is the library's type | The integration page gives `Bool`, `Int`, and `String` for a DateTime or Guid, and says that Number is not supported. Those names worked, and `Float` read a Number. The library's own names, `Boolean`, `Integer`, `DateTime`, `Guid` and `Number`, gave the same values. An invented type was saved and a String was still read, so the list is not closed |
 | Only the Expression object works in some settings | Text was refused in each setting the note names. An object without its `type` was saved and the run was refused; one without `value` was refused. Elsewhere, text that starts with `@` and the object gave the same result (`SetVariable` and `Fail`) |
 | `pipeline.referenceName` is an ID | The source calls it a name. The name was refused as an invalid reference, and the ID ran. The ID of a pipeline in another workspace was refused in the same way |
 | `name` is unique in the whole pipeline | Not in the source. Two activities with one name on the same level were saved and the run was refused. So was one name used outside an `IfCondition` and in both its branches |
@@ -66,6 +69,7 @@ Keep these as they are when the source is read again. Change one only on a new t
 - `AzureHDInsight`, `ExecuteSSISPackage`, `AzureMLExecutePipeline`, `DataLakeAnalyticsScope`, `DatabricksNotebook`, `AzureFunction`, `Custom`, `WebHook`, `Office365Email`, `Email`, `MicrosoftTeams` and `Teams` in a run: each needs a connection to its service and permission to use it, and the last five send something. Saving did not show that Fabric knows `ExecuteSSISPackage`, `AzureFunction` and `Email`, nor whether `AzureFunction` and `Email` need their connection. These rest on the source.
 - `InvokeCopyJob`, `InvokePipeline` and `PBISemanticModelRefresh` doing their work: each needs a connection of its own kind. That `InvokePipeline` takes another workspace rests on its `workspaceId` in the source.
 - `linkedService` in place of a connection for an activity other than those on a lakehouse.
+- `libraryVariables` that name a variable library in another workspace. This needs a second workspace.
 
 ## Decisions
 
