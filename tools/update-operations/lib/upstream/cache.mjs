@@ -2,22 +2,18 @@ import diagnostics from "../diagnostics.json" with { type: "json" };
 import path from "node:path";
 import { gitState } from "../../../upstream-refresh/lib/fetch/git.mjs";
 import { requireSource } from "../../../upstream-refresh/lib/fetch/manifest.mjs";
-import { matchingFiles } from "../../../upstream-refresh/lib/files.mjs";
+import { sourceDirectory } from "../../../upstream-refresh/lib/cache/layout.mjs";
+import { pinnedFiles } from "../../../upstream-refresh/lib/upstream/source-files.mjs";
 import { createResolver, swaggerOperations } from "../../../upstream-refresh/lib/upstream/swagger.mjs";
 import { fill } from "../template.mjs";
 
-function swaggerFiles(source, directory) {
-  if (source.files.glob) return matchingFiles(directory, source.files.glob);
-  return source.files.list.map((file) => fill(file, { version: source.files.version }));
-}
-
 export function openSwaggerSource(cache, source) {
   const state = requireSource(cache, source.id);
-  const directory = path.join(cache, source.id);
+  const directory = sourceDirectory(cache, source.id);
   const current = gitState(source, directory, state.ref);
   if (current.commit !== state.commit) throw new Error(fill(diagnostics.cacheMismatch, { source: source.id, cache, actual: current.commit, expected: state.commit }));
   const resolver = createResolver();
-  const entries = swaggerFiles(source, directory).flatMap((file) => swaggerOperations(path.join(directory, file), resolver));
+  const entries = pinnedFiles(source, directory).flatMap((file) => swaggerOperations(path.join(directory, file), resolver));
   const relative = (file) => path.relative(directory, file).split(path.sep).join("/");
   const locate = ({ file, pointer }) => {
     const entry = entries.find((candidate) => relative(candidate.file) === file && candidate.pointer === pointer);

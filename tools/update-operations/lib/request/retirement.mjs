@@ -10,9 +10,8 @@ export function isRetired(index, planeId, rules) {
   return index.ids[plane]?.[id]?.[rules.key] !== undefined;
 }
 
-export function checkRetirement(problems, where, entry, { index, config, retiring }) {
-  const rules = config.retirement.marker;
-  const context = {
+export function markerContext(entry, rules, { index, config, retiring }) {
+  return {
     rules,
     self: `${entry.plane}/${entry.id}`,
     planeId: (value) => planeIdKey(value, config),
@@ -20,7 +19,11 @@ export function checkRetirement(problems, where, entry, { index, config, retirin
       const [plane, id] = planeId.split("/");
       return Boolean(index.ids[plane]?.[id]);
     },
-    isRetired: (planeId) => retiring.has(planeId) || isRetired(index, planeId, rules),
+    isRetired: (planeId) => retiring.has(planeId) || isRetired(index, planeId, config.retirement.marker),
   };
-  for (const { field, message } of markerProblems(markerOf(entry, rules.fields), context)) problems.add(where, field, message);
+}
+
+export function checkRetirement(problems, where, entry, context) {
+  const rules = context.config.retirement.marker;
+  for (const { field, message } of markerProblems(markerOf(entry, rules.fields), markerContext(entry, rules, context))) problems.add(where, field, message);
 }

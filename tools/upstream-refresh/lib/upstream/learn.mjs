@@ -1,4 +1,4 @@
-import { parameterSignature } from "./parameter.mjs";
+import { marked, parameterSignature } from "./parameter.mjs";
 import { messages, format as message } from "../config/text.mjs";
 import { requestLine } from "./request-line.mjs";
 import { documentSyntax } from "../config/policy.mjs";
@@ -65,7 +65,7 @@ export function parseLearnPage(text, href, rules, format) {
   const definitions = sections(level2.get(names.definitions) ?? "", documentSyntax.definitionLevel);
   const parameters = firstTable(level2.get(names.parameters) ?? "").map((row) => parameterSignature(row[columns.location], row[columns.name], required(row[columns.required])));
   const headers = firstTable(level2.get(names.headers) ?? "").map((row) => parameterSignature(documentSyntax.header, row[columns.name], required(row[columns.required])));
-  const bodyMembers = firstTable(level2.get(names.body) ?? "").map((row) => `${row[columns.name]}${required(row[columns.required]) ? "!" : ""}`);
+  const bodyMembers = firstTable(level2.get(names.body) ?? "").map((row) => marked(`${row[columns.name]}`, required(row[columns.required])));
   const responses = pageResponses(firstTable(level2.get(names.responses) ?? ""), definitions, href);
   const title = body.match(/^# (.+)$/m)?.[1] ?? href;
   const description = body.split("```")[0];

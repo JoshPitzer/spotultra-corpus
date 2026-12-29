@@ -2,10 +2,9 @@ import path from "node:path";
 import { loadConfig, repositoryRoot } from "../update-operations/lib/config.mjs";
 import { readJson, readText } from "../update-operations/lib/files.mjs";
 import { readOperations } from "./operations.mjs";
+import { exact } from "../shared/exact-shape.mjs";
 
 const { corpus } = loadConfig();
-const exact = (obj, keys) => obj && typeof obj === "object" && !Array.isArray(obj) &&
-  Object.keys(obj).length === keys.length && keys.every(key => Object.hasOwn(obj, key));
 const field = (members, name) => members?.find(member => member.name === name);
 const invalid = context => { throw new Error("Invalid deployment " + context); };
 

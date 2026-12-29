@@ -3,15 +3,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadConfig, repositoryRoot } from "../update-operations/lib/config.mjs";
 import { readJson } from "../update-operations/lib/files.mjs";
+import { exact, word } from "../shared/exact-shape.mjs";
 
 const { corpus } = loadConfig();
 const { annotation, analysisServices } = readJson(fileURLToPath(new URL("config.json", import.meta.url)));
 const annotated = new RegExp(annotation.source, annotation.flags);
 const keys = ["code_paths", "message_paths", "code_headers", "id_headers", "detail_codes", "analysis_services"];
-const reserved = new Set(["constructor", "__proto__", "prototype"]);
-const exact = (value, names) => value && typeof value === "object" && !Array.isArray(value) &&
-  Object.keys(value).length === names.length && names.every(name => Object.hasOwn(value, name));
-const word = value => typeof value === "string" && /^[A-Za-z_][A-Za-z0-9_]*$/u.test(value) && !reserved.has(value);
 const member = value => typeof value === "string" && value.split(".").every(segment => word(segment.replace(annotated, "")));
 const unique = (values, valid) => Array.isArray(values) && values.length && values.every(valid) &&
   new Set(values.map(value => JSON.stringify(value))).size === values.length;

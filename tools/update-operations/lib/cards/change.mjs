@@ -1,6 +1,5 @@
-import diagnostics from "../diagnostics.json" with { type: "json" };
 import { fill } from "../template.mjs";
-import { readFrontMatter } from "./front-matter.mjs";
+import { rewriteCard } from "./rewrite.mjs";
 import { replaceSection } from "./sections.mjs";
 
 export function changeSection({ provenance, differences, rules }) {
@@ -11,8 +10,5 @@ export function changeSection({ provenance, differences, rules }) {
 }
 
 export function writeChangeSection({ written, file, section, rules }) {
-  const text = written.read(file);
-  const parsed = text === null ? null : readFrontMatter(text);
-  if (!parsed) throw new Error(fill(diagnostics.missingCard, { file }));
-  written.text(file, `${text.slice(0, text.length - parsed.body.length)}${replaceSection(parsed.body, rules.changeHeading, section)}`);
+  rewriteCard(written, file, (body) => replaceSection(body, rules.changeHeading, section));
 }

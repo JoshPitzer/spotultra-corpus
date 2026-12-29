@@ -1,12 +1,9 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { fill } from "../../shared/template.mjs";
 
 const configFile = fileURLToPath(new URL("../config.json", import.meta.url));
-
-export function format(template, values) {
-  return template.replace(/\{(\w+)\}/g, (match, key) => Object.hasOwn(values, key) ? values[key] : match);
-}
 
 export function loadConfig(file = configFile) {
   const config = JSON.parse(readFileSync(file, "utf8"));
@@ -16,6 +13,7 @@ export function loadConfig(file = configFile) {
   const optionNames = Object.fromEntries(Object.entries(config.cli.valued).map(([flag, name]) => [name, flag]));
   return {
     ...config,
+    planes: layout.planes,
     cards: layout.paths.cards,
     index_file: layout.paths.index,
     execution_identity_file: layout.paths.identity,
@@ -34,15 +32,15 @@ function compile(config, authoring, paths) {
   return {
     reference: new RegExp(config.sources.reference),
     documentation: new RegExp(config.sources.documentation),
-    spec: new RegExp(format(config.sources.spec, substitutions)),
+    spec: new RegExp(fill(config.sources.spec, substitutions)),
     documentationSource: new RegExp(config.sources.documentation_source),
-    specSource: new RegExp(format(config.sources.spec_source, substitutions)),
+    specSource: new RegExp(fill(config.sources.spec_source, substitutions)),
     urlInText: new RegExp(config.url_in_text, "g"),
     urlTrailing: new RegExp(config.url_trailing),
     ellipsis: new RegExp(config.ellipsis),
     sentenceBreak: new RegExp(config.sentence_break),
-    locatorSuffix: new RegExp(format(config.locator_suffix, substitutions)),
-    locatorItem: new RegExp(format(config.locator_item_pattern, substitutions), "g"),
+    locatorSuffix: new RegExp(fill(config.locator_suffix, substitutions)),
+    locatorItem: new RegExp(fill(config.locator_item_pattern, substitutions), "g"),
     listItem: new RegExp(config.list_item),
     plainMask: new RegExp(config.plain_mask, "g"),
     pagePath: config.documentation.page_path.map((pattern) => new RegExp(pattern)),

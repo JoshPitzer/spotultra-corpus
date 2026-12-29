@@ -1,11 +1,12 @@
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { loadConfig, repositoryRoot } from "../update-operations/lib/config.mjs";
+import { operationAnnotation } from "../update-operations/lib/contract/annotations.mjs";
 import { readJson } from "../update-operations/lib/files.mjs";
 import { readOperations } from "./operations.mjs";
 
 const { corpus, contract: rules } = loadConfig();
-const annotation = rules.operationAnnotations.find(([, key]) => key === "shortcut")?.[0];
+const annotation = operationAnnotation(rules, "shortcut");
 
 export function checkShortcuts(root = repositoryRoot) {
   const { create_shortcut: create, read_shortcut: read } = readOperations(root);

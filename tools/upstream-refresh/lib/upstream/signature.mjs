@@ -1,11 +1,7 @@
-import { parameterSignature } from "./parameter.mjs";
+import { marked, parameterSignature } from "./parameter.mjs";
 import { documentSyntax } from "../config/policy.mjs";
 import { byCodeUnit } from "../order.mjs";
 import { subtypesOf } from "./subtypes.mjs";
-
-function marked(name, required) {
-  return required ? `${name}!` : name;
-}
 
 function collectMembers(node, file, resolver, seen) {
   if (!node || seen.has(node)) return { properties: {}, required: new Set(), type: undefined };

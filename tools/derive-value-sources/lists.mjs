@@ -1,7 +1,7 @@
 import { publishedLabel, recordKind, rulingBasis } from "./published-labels.mjs";
 import { rulingSource } from "./classification.mjs";
 import { fromRuling, namedIdentity } from "./classification.mjs";
-import { conditionPaths, inputsOf, isAdminPath, leafOf, leafPaths, recordMember, segmentsOf } from "./contract.mjs";
+import { conditionPaths, inputsOf, isAdminPath, leafOf, leafPaths, queryInputName, recordMember, segmentsOf } from "./contract.mjs";
 import { allowedValues } from "./corpus.mjs";
 import { copy } from "./files.mjs";
 import { conditionRuling, identitySource, pagingOf, scopeOf, statedText, supplierPathParameters } from "./identity-sources.mjs";
@@ -12,6 +12,8 @@ import { describeInput, onRequestMembers, unreturnedArrays } from "./source-spec
 
 const gapResource = (outcome) => ({ gap: outcome.gap ?? outcome.kind, ...(outcome.lookup === undefined ? {} : { lookup: outcome.lookup }), basis: outcome.basis });
 
+const outcomeResource = (outcome) => outcome.kind === recordKind("record_identity") ? { ...outcome.source, basis: outcome.basis } : gapResource(outcome);
+
 function conditionResource(context, records, entry) {
   const { rulings, op } = context;
   const input = {
@@ -19,19 +21,11 @@ function conditionResource(context, records, entry) {
     descriptor: entry.member, required: false,
   };
   const ruled = conditionRuling(rulings, op, records, entry);
-  if (ruled) {
-    const outcome = fromRuling(ruled, context, input, { records });
-    return outcome.kind === recordKind("record_identity")
-      ? { ...outcome.source, basis: outcome.basis }
-      : gapResource(outcome);
-  }
+  if (ruled) return outcomeResource(fromRuling(ruled, context, input, { records }));
   const named = nameRuling(rulings, input, op.contract.host);
   if (named && named.kind === recordKind("record_gap")) { named.used += 1; return { gap: named.gap, basis: rulingBasis(named.id) }; }
   const resource = resourceRuling(rulings, input, op.contract.host, context.admin);
-  if (resource) {
-    const outcome = fromRuling(resource, context, input, { records });
-    return outcome.kind === recordKind("record_identity") ? { ...outcome.source, basis: outcome.basis } : gapResource(outcome);
-  }
+  if (resource) return outcomeResource(fromRuling(resource, context, input, { records }));
   const derived = namedIdentity(context, input);
   if (derived.kind === recordKind("record_identity")) return { ...derived.source, basis: derived.basis };
   return { unresolved: derived.gap };
@@ -163,7 +157,7 @@ export function listEntry(corpus, indexes, rulings, supplier, records, specs, me
       condition.basis = rulingBasis(ruled.id);
       condition.reason = ruled.reason;
     } else if (condition.compare !== publishedLabel("compare", "value") && !ordered && !inArray) {
-      const camel = entry.name.split(DOT).map((part, index) => (index === 0 ? part : part[0].toUpperCase() + part.slice(1))).join("");
+      const camel = queryInputName(entry.name);
       const input = `${PARAMETERS.query}:${camel}`;
       if (query.has(camel) && takesEveryValue(corpus, members, input, condition)) condition.filter = { input };
     }

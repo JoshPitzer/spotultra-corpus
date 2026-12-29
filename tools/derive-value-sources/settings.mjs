@@ -31,7 +31,7 @@ export const CHILD = CONFIG.child_lists;
 export const CONTENT = CONFIG.content;
 export const MATCH_ON = CONFIG.match_on;
 export const TEXT_COMPARE = CONFIG.whole_value_compare;
-export const PLANE_DIRECTORY = CONFIG.planes;
+export const PLANE_DIRECTORY = Object.fromEntries(LAYOUT.planes.map(({ directory, name }) => [name, directory]));
 const REPOSITORY_ROOT = path.resolve(path.dirname(SCRIPT_FILE), "..");
 export const DEFAULT_CORPUS = REPOSITORY_ROOT;
 export const SPEC_PREFIX = `${LAYOUT.paths.authoring}/`;

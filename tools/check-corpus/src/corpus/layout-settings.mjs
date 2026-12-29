@@ -3,7 +3,8 @@ import { escapePattern } from "./operation-reference.mjs";
 const headersByFile = (roles, paths) =>
   Object.fromEntries(Object.entries(roles).map(([role, header]) => [paths[role], header]));
 
-export function applyCorpusLayout(config, { paths, frontMatter, annotations }, rulesFiles) {
+export function applyCorpusLayout(config, { planes, paths, frontMatter, annotations }, rulesFiles) {
+  config.planes = planes;
   const { root, operation, sources } = config;
   root.index = paths.index;
   root.files = [paths.index, ...rulesFiles];

@@ -46,6 +46,6 @@ export function applyRequest({ root, cache, baseCache, requestFile, config }) {
   reconcileSelectors(workspace, sink, request[config.request.sections.operations].filter((operation) =>
     changesOperation(config.request.actions[operation.action])));
   saveWorkspace(workspace, sink);
-  const files = sink.flush().map((file) => path.relative(root, file).split(path.sep).join("/"));
+  const files = sink.flush();
   return { applied: true, operations: results, files };
 }

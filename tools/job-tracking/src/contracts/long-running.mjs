@@ -1,4 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
+import { exact } from "../../../shared/exact-shape.mjs";
+import { operationAnnotation } from "../../../update-operations/lib/contract/annotations.mjs";
 import { acceptedStatus, enumValues, successVariants, vocabulary } from "../contract.mjs";
 
 const fields = new Map([
@@ -6,7 +8,6 @@ const fields = new Map([
   ["result", ["kind", "role", "transient_result_statuses", "result_status_aliases"]],
 ]);
 const record = value => value !== null && typeof value === "object" && !Array.isArray(value);
-const exact = (value, keys) => record(value) && Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
 const statusCode = value => Number.isInteger(value) && value >= 200 && value <= 599;
 
 function readTarget(contract) {
@@ -20,7 +21,7 @@ function readTarget(contract) {
 
 function trackingReads(corpus, kind, problems) {
   const reads = new Map();
-  const annotation = corpus.config.contract.operationAnnotations.find(([, field]) => field === "lifecycle_tracking")?.[0];
+  const annotation = operationAnnotation(corpus.config.contract, "lifecycle_tracking");
   if (!annotation) {
     problems.push("Missing lifecycle_tracking annotation mapping");
     return reads;

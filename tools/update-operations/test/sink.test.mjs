@@ -31,7 +31,7 @@ test("writes only the files whose content changes and reports them", (t) => {
   sink.json(path.join(root, "kept.json"), { a: 1 });
   sink.json(path.join(root, "new/deep/file.json"), { b: 2 });
   assert.equal(sink.read(path.join(root, "new/deep/file.json")), '{\n  "b": 2\n}\n');
-  assert.deepEqual(sink.flush(), [path.join(root, "new/deep/file.json")]);
+  assert.deepEqual(sink.flush(), ["new/deep/file.json"]);
   assert.equal(readFileSync(path.join(root, "new/deep/file.json"), "utf8"), '{\n  "b": 2\n}\n');
   assert.ok(!listing(root).some((name) => name.includes("staged")));
 });
@@ -100,7 +100,7 @@ test("removes a file it is told to remove, and reports nothing for one already a
   sink.remove(path.join(root, "gone.json"));
   sink.remove(path.join(root, "never.json"));
   assert.equal(sink.read(path.join(root, "gone.json")), null);
-  assert.deepEqual(sink.flush(), [path.join(root, "gone.json")]);
+  assert.deepEqual(sink.flush(), ["gone.json"]);
   assert.equal(existsSync(path.join(root, "gone.json")), false);
 });
 

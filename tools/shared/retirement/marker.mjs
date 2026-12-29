@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { isCalendarDate } from "../calendar-date.mjs";
 import { fill } from "../template.mjs";
 
 let shippedMessages;
@@ -12,12 +13,6 @@ function messagesFor(rules) {
 const isRecord = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
 
 const isBlank = (value) => typeof value !== "string" || value.trim() === "";
-
-function isCalendarDate(value, pattern) {
-  if (typeof value !== "string" || !new RegExp(pattern).test(value)) return false;
-  const time = Date.parse(`${value}T00:00:00Z`);
-  return !Number.isNaN(time) && new Date(time).toISOString().slice(0, 10) === value;
-}
 
 const unknownKeys = (value, allowed, code, prefix, problem) =>
   Object.keys(value)

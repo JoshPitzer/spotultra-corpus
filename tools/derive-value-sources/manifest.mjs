@@ -1,4 +1,5 @@
 import path from "node:path";
+import { fill } from "../shared/template.mjs";
 import { loadPublishedFormat } from "./published-labels.mjs";
 import { createHash } from "node:crypto";
 import { fail, readJson, serialize } from "./files.mjs";
@@ -144,7 +145,7 @@ export function checkShapes(manifest, documents, problem) {
   const digest = createHash("sha256").update(rulesText).digest("hex");
   if (digest !== manifest.rules_sha256) {
     problem(null, null, "rules_text_changed", {
-      message: CONFIG.messages.rules_text_changed.replace("{rules}", rulesName),
+      message: fill(CONFIG.messages.rules_text_changed, { rules: rulesName }),
       recorded: manifest.rules_sha256,
       now: digest,
     });

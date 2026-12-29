@@ -3,8 +3,6 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { canonicalJson } from "./json.mjs";
 
-export { matchingFiles } from "./glob.mjs";
-
 export function readText(file) {
   if (!existsSync(file)) throw new Error(format(messages.files.missingFile, file));
   return readFileSync(file, "utf8");

@@ -2,10 +2,9 @@ import path from "node:path";
 import { loadConfig, repositoryRoot } from "../update-operations/lib/config.mjs";
 import { readJson } from "../update-operations/lib/files.mjs";
 import { readOperations } from "./operations.mjs";
+import { exact } from "../shared/exact-shape.mjs";
 
 const { corpus } = loadConfig();
-const exact = (value, keys) => value && typeof value === "object" && !Array.isArray(value) &&
-  Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
 
 export function checkAbsence(root = repositoryRoot) {
   const { read_model, read_shortcut, item_connections, read_file } = readOperations(root);

@@ -44,7 +44,7 @@ export function retireOperation({ workspace, request, plane, written }) {
   const facts = factsOf(workspace, marker, rules);
   markIndex(workspace, plane.directory, request.id, marker);
   const folder = workspace.folder(plane.directory, request.id);
-  for (const file of config.retirement.removedFiles) written.remove(path.join(folder, config.corpus[file]));
+  for (const file of rules.absent_files) written.remove(path.join(folder, file));
   const cards = already ? [] : writeRetiredCards({ workspace, plane, id: request.id, facts, written });
   return { id: request.id, plane: plane.directory, action: config.request.actions[request.action].outcome, replacedBy: facts.replacements.map((entry) => entry.planeId), cards };
 }

@@ -2,13 +2,13 @@ import path from "node:path";
 import { readOperations } from "./operations.mjs";
 import { isDeepStrictEqual } from "node:util";
 import { loadConfig, repositoryRoot } from "../update-operations/lib/config.mjs";
+import { operationAnnotation } from "../update-operations/lib/contract/annotations.mjs";
 import { readJson, readText, serializeJson } from "../update-operations/lib/files.mjs";
 import { findOperation } from "../update-operations/lib/spec/authoring.mjs";
+import { exact } from "../shared/exact-shape.mjs";
 
 const { corpus, contract: rules, authoring } = loadConfig();
-const annotation = rules.operationAnnotations.find(([, field]) => field === "diagnostics")?.[0];
-const exact = (object, keys) => object && typeof object === "object" && !Array.isArray(object) &&
-  Object.keys(object).length === keys.length && keys.every(key => Object.hasOwn(object, key));
+const annotation = operationAnnotation(rules, "diagnostics");
 
 export function checkItemDiagnostics(root = repositoryRoot) {
   if (!annotation) throw new Error("Missing diagnostics annotation mapping");

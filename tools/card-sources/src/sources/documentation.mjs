@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
-import { format, loadConfig } from "../config.mjs";
+import { fill } from "../../../shared/template.mjs";
+import { loadConfig } from "../config.mjs";
 import { contains, joined, tokens } from "../text/tokens.mjs";
 
 export function loadDocumentation(directory, root, patterns, config = loadConfig()) {
@@ -37,7 +38,7 @@ function invert(documents) {
 export function documentForUrl(documentation, url, patterns, root, config = loadConfig()) {
   const relative = patterns.pagePath.map((pattern) => pattern.exec(url)?.[1]).find(Boolean);
   if (!relative) return null;
-  const candidates = config.documentation.page_stems.map((stem) => root + "/" + format(stem, { relative }) + config.markdown.extension);
+  const candidates = config.documentation.page_stems.map((stem) => root + "/" + fill(stem, { relative }) + config.markdown.extension);
   return documentation.documents.find((document) => candidates.includes(document.path)) ?? null;
 }
 

@@ -132,7 +132,7 @@ A retired operation keeps all six cards, reduced to the retirement statement ([d
 
 `config.json` holds every expectation:
 
-- the planes, cards and file names;
+- the cards and file names;
 - the patterns that recognise reference, documentation and spec sources, URLs, list items, ellipses, sentence breaks and locators;
 - the quotation marks and minimum quote length;
 - the shared-run length and the documentation threshold;

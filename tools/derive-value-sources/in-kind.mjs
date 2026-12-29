@@ -1,5 +1,6 @@
-import { recordMember, recordsFromPath } from "./contract.mjs";
+import { memberAt, recordsFromPath } from "./contract.mjs";
 import { fail } from "./files.mjs";
+import { hasListEntry } from "./record-sources.mjs";
 import { CONFIG, PUBLISHED_CONTRACT } from "./settings.mjs";
 
 function endpoint(corpus, documents, operation, records) {
@@ -10,7 +11,7 @@ function endpoint(corpus, documents, operation, records) {
   if (!shape || contract.method !== CONFIG.operations.list_method || list.key?.length !== 1) {
     fail("in_kind_list_invalid", { operation, records });
   }
-  const has = (member) => typeof member === "string" && member.startsWith(shape.prefix) && recordMember(shape, member.slice(shape.prefix.length));
+  const has = (member) => typeof member === "string" && memberAt(shape, member);
   return { operation, document, list, key: list.key[0], has };
 }
 
@@ -40,7 +41,7 @@ function validateRead(corpus, documents, owner, other, read) {
       const source = member.source;
       const supplier = documents.get(source?.operation);
       if (!supplier || source.context?.length || supplier.members.some((m) => m.required) ||
-          !supplier.lists?.some((list) => list.records === source.records)) invalid("in_kind_source_invalid", input);
+          !hasListEntry(documents, source.operation, source.records)) invalid("in_kind_source_invalid", input);
     }
   }
   for (const member of other.document.members) {

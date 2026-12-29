@@ -11,9 +11,8 @@ import { specStep } from "../operations/spec-step.mjs";
 import { openSwaggerSource } from "../upstream/cache.mjs";
 import { splitCamel } from "../words.mjs";
 
-function labelOf(operationId, flagNames) {
+function labelOf(operationId, flagSuffix) {
   const action = operationId.split("_").slice(1).join("_") || operationId;
-  const flagSuffix = new RegExp(`_\\((${flagNames.join("|")})\\)$`, "i");
   return splitCamel(action.replace(flagSuffix, "").replace(/_/g, "-"), "-").toLowerCase();
 }
 
@@ -64,7 +63,7 @@ export function planRequest({ root, cache, baseCache, comparisonFile, sourceId, 
       operationId: record.operationId,
       route: `${record.method} ${record.pathKey}`,
       spec: suggestSpec(record, matched),
-      label: labelOf(record.operationId, config.authoring.flagParameters),
+      label: labelOf(record.operationId, config.refresh.release.suffixPattern),
       upstream: { file: record.evidence.file, pointer: record.evidence.pointer },
     }));
   return {

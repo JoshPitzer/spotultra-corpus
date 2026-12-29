@@ -1,4 +1,4 @@
-import { parameterSignature } from "../upstream/parameter.mjs";
+import { parameterSignature, unmarked } from "../upstream/parameter.mjs";
 import { messages, format } from "../config/text.mjs";
 import { documentSyntax, formats } from "../config/policy.mjs";
 import path from "node:path";
@@ -23,8 +23,8 @@ function contractParameters(contract) {
 }
 
 function withContractParameters(signature, contract) {
-  const present = new Set(signature.parameters.map((entry) => entry.replace(/!$/, "")));
-  const missing = contractParameters(contract).filter((entry) => !present.has(entry.replace(/!$/, "")));
+  const present = new Set(signature.parameters.map(unmarked));
+  const missing = contractParameters(contract).filter((entry) => !present.has(unmarked(entry)));
   return { ...signature, parameters: [...signature.parameters, ...missing].sort(byCodeUnit) };
 }
 

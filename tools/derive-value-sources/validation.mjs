@@ -1,14 +1,14 @@
 import { isRulingBasis, publishedLabel, recordKind, rulingBasis } from "./published-labels.mjs";
 import { existsSync } from "node:fs";
 import { contentProblem, getPlacesOf, unlinkedDefinitions } from "./content.mjs";
-import { collectionKey, conditionPaths, inputsOf, isAdminPath, isParameter, recordMember, recordsFromPath, segmentsOf, successVariants } from "./contract.mjs";
+import { collectionKey, conditionPaths, inputsOf, isAdminPath, isParameter, memberAt, recordMember, recordsFromPath, segmentsOf, successVariants } from "./contract.mjs";
 import { contractInputProblems } from "./contract-inputs.mjs";
 import { allowedValues } from "./corpus.mjs";
 import { unboundReason, handoverCandidates, otherKindHandover, readsOf, refusedByRecordRules, sharedPath } from "./handovers.mjs";
 import { pagingOf, scopeOf, supplierPathParameters } from "./identity-sources.mjs";
 import { acceptsKeys, checkShapes, shapeKeys } from "./manifest.mjs";
 import { omissionProblems } from "./omissions.mjs";
-import { personSources } from "./record-sources.mjs";
+import { conditionListSources, hasListEntry, personSources, recordListSources } from "./record-sources.mjs";
 import { restatedProblems } from "./restated-inputs.mjs";
 import { allRulings } from "./rulings.mjs";
 import { formProblems } from "./form-samples.mjs";
@@ -66,7 +66,7 @@ export function check(corpus, rulings, documents, manifest) {
     for (const list of document.lists ?? []) {
       const records = recordsFromPath(op.contract, list.records);
       if (!records) { problem(key, list.records, "list_records_missing"); continue; }
-      const within = (member) => member?.startsWith(records.prefix) && recordMember(records, member.slice(records.prefix.length));
+      const within = (member) => memberAt(records, member);
       if (!list.show.length) problem(key, list.records, "list_show_empty");
       for (const m of list.key ?? []) if (!within(m)) problem(key, list.records, "list_key_member_missing", m);
       if (list.key && new Set(list.key).size !== list.key.length) problem(key, list.records, "list_key_member_repeated", list.key);
@@ -85,15 +85,15 @@ export function check(corpus, rulings, documents, manifest) {
           else {
             checkIdentity(corpus, key, looked, { members: [] }, manifest, problem, list.conditions);
             checkSearchEach(documents, key, c.member, c.lookup.source, problem);
-            if (!(documents.get(c.lookup.source.operation)?.lists ?? []).some((l) => l.records === c.lookup.source.records)) problem(key, c.member, "list_entry_missing", c.lookup.source.operation);
+            if (!hasListEntry(documents, c.lookup.source.operation, c.lookup.source.records)) problem(key, c.member, "list_entry_missing", c.lookup.source.operation);
             if (c.lookup.source.identity_part !== undefined) checkIdentityPart(corpus, key, c.member, c.lookup.source, problem);
           }
         }
         if (c.resource?.operation && !corpus.operations.has(c.resource.operation)) problem(key, c.member, "condition_resource_operation_missing");
-        if (c.resource?.operation && corpus.operations.has(c.resource.operation) && !(documents.get(c.resource.operation)?.lists ?? []).some((l) => l.records === c.resource.records)) problem(key, c.member, "list_entry_missing", c.resource.operation);
+        if (c.resource?.operation && corpus.operations.has(c.resource.operation) && !hasListEntry(documents, c.resource.operation, c.resource.records)) problem(key, c.member, "list_entry_missing", c.resource.operation);
         if (c.resource?.operation && corpus.operations.has(c.resource.operation)) {
           const supplierRecords = recordsFromPath(corpus.operations.get(c.resource.operation).contract, c.resource.records);
-          const held = (member) => supplierRecords && member?.startsWith(supplierRecords.prefix) && recordMember(supplierRecords, member.slice(supplierRecords.prefix.length));
+          const held = (member) => memberAt(supplierRecords, member);
           if (!supplierRecords) problem(key, c.member, "condition_resource_records_missing", c.resource.records);
           else {
             if (!held(c.resource.identity)) problem(key, c.member, "condition_resource_identity_missing", c.resource.identity);
@@ -116,7 +116,7 @@ export function check(corpus, rulings, documents, manifest) {
           const childDocument = corpus.live.has(c.child.operation) ? documents.get(c.child.operation) : undefined;
           if (!childDocument) problem(key, c.member, "child_operation_missing", c.child.operation);
           else {
-            if (!(childDocument.lists ?? []).some((l) => l.records === c.child.records)) problem(key, c.member, "child_list_entry_missing", c.child);
+            if (!hasListEntry(documents, c.child.operation, c.child.records)) problem(key, c.member, "child_list_entry_missing", c.child);
             const childInputs = new Set(childDocument.members.map((m) => m.member));
             const bound = new Set(c.child.context.map((b) => b.input));
             for (const m of childDocument.members) {
@@ -194,8 +194,7 @@ export function check(corpus, rulings, documents, manifest) {
           }
         }
         if (record.records !== undefined && !record.records.requires?.length && !record.records.excludes?.length) problem(key, record.member, "record_rule_empty");
-        const supplierDocument = documents.get(record.source.operation);
-        if (!(supplierDocument?.lists ?? []).some((l) => l.records === record.source.records)) problem(key, record.member, "list_entry_missing");
+        if (!hasListEntry(documents, record.source.operation, record.source.records)) problem(key, record.member, "list_entry_missing");
         for (const entry of record.source.held_by ?? []) checkHeld(corpus, documents, key, op, record, entry, manifest, problem);
         if (record.source.composed !== undefined) checkComposed(corpus, key, record, manifest, problem);
         if (record.source.identity_part !== undefined) checkIdentityPart(corpus, key, record.member, record.source, problem);
@@ -209,7 +208,7 @@ export function check(corpus, rulings, documents, manifest) {
           const looked = { member: record.member, basis: record.basis, source };
           checkIdentity(corpus, key, looked, document, manifest, problem);
           checkSearchEach(documents, key, record.member, source, problem);
-          if (!(documents.get(source.operation)?.lists ?? []).some((l) => l.records === source.records)) problem(key, record.member, "list_entry_missing");
+          if (!hasListEntry(documents, source.operation, source.records)) problem(key, record.member, "list_entry_missing");
           if (source.composed !== undefined) checkComposed(corpus, key, looked, manifest, problem);
           if (source.identity_part !== undefined) checkIdentityPart(corpus, key, record.member, source, problem);
         }
@@ -262,15 +261,10 @@ function checkListNaming(corpus, documents, problem) {
       }
     };
     for (const record of document.members) {
-      if (record.kind === recordKind("record_identity")) compare(record.member, record.source);
-      for (const source of Object.values(record.lookup?.sources ?? {})) compare(record.member, source);
-      if (record.lookup?.source) compare(record.member, record.lookup.source);
-      for (const source of record.lookup?.any_of ?? []) compare(record.member, source);
+      for (const source of recordListSources(record)) compare(record.member, source);
     }
     for (const list of document.lists ?? []) for (const c of list.conditions) {
-      if (c.resource?.operation) compare(c.member, c.resource);
-      for (const source of Object.values(c.resource?.lookup?.sources ?? {})) compare(c.member, source);
-      if (c.lookup?.source) compare(c.member, c.lookup.source);
+      for (const source of conditionListSources(c)) compare(c.member, source);
     }
   }
 }
@@ -321,12 +315,12 @@ function checkLookup(corpus, documents, key, member, lookup, sibling, problem) {
     const supplier = corpus.live.get(source.operation);
     const records = supplier && recordsFromPath(supplier.contract, source.records);
     if (!supplier || supplier.contract.method !== CONFIG.operations.list_method || !records) { problem(key, member, "lookup_source_not_list", source.operation); continue; }
-    const within = (name) => name?.startsWith(records.prefix) && recordMember(records, name.slice(records.prefix.length));
+    const within = (name) => memberAt(records, name);
     if (supplier.contract.path !== source.collection || !within(source.identity) || (source.name !== null && !within(source.name)) || source.match_on.some((name) => !within(name))) problem(key, member, "lookup_source_member_missing", source.operation);
     if (!source.match_on.length) problem(key, member, "lookup_source_unselectable", source.operation);
     if (source.scope !== scopeOf(supplier.contract) || JSON.stringify(source.paging) !== JSON.stringify(pagingOf(supplier.contract, records))) problem(key, member, "lookup_source_mismatch", source.operation);
     if (inputsOf(supplier.contract).some((input) => input.required && input.descriptor.fixed_value === undefined)) problem(key, member, "lookup_source_input_unbound", source.operation);
-    if (!(documents.get(source.operation)?.lists ?? []).some((list) => list.records === source.records)) problem(key, member, "list_entry_missing", source.operation);
+    if (!hasListEntry(documents, source.operation, source.records)) problem(key, member, "list_entry_missing", source.operation);
     checkMatchFilter(corpus, key, member, source, problem);
   }
 }
@@ -339,7 +333,7 @@ function checkIdentity(corpus, key, record, document, manifest, problem, conditi
   const records = recordsFromPath(supplier.contract, s.records);
   if (!records) return problem(key, record.member, "identity_supplier_not_list");
   if (supplier.contract.path !== s.collection) problem(key, record.member, "identity_collection_mismatch");
-  const within = (member) => member?.startsWith(records.prefix) && recordMember(records, member.slice(records.prefix.length));
+  const within = (member) => memberAt(records, member);
   if (!within(s.identity)) problem(key, record.member, "identity_member_missing");
   if (s.name !== null && !within(s.name)) problem(key, record.member, "name_member_missing");
   for (const member of s.match_on ?? []) if (!within(member)) problem(key, record.member, "match_on_member_missing", member);
@@ -506,7 +500,7 @@ function checkHeld(corpus, documents, key, op, record, entry, manifest, problem)
   const lists = documents.get(entry.operation)?.lists ?? [];
   if (lists.length !== 1 || lists[0].records !== entry.records) problem(key, record.member, "held_list_mismatch", { operation: entry.operation, records: entry.records });
   const records = recordsFromPath(holder.contract, entry.records);
-  const within = (member) => records && member?.startsWith(records.prefix) && recordMember(records, member.slice(records.prefix.length));
+  const within = (member) => memberAt(records, member);
   if (!within(entry.identity)) problem(key, record.member, "held_identity_missing", { operation: entry.operation, identity: entry.identity });
   if (entry.name !== undefined && entry.name !== null && !within(entry.name)) problem(key, record.member, "held_name_missing", { operation: entry.operation, name: entry.name });
   const consumerInputs = new Set(inputsOf(op.contract).map((i) => i.member));
@@ -534,7 +528,7 @@ function checkComposed(corpus, key, record, manifest, problem) {
   const supplier = corpus.operations.get(record.source.operation);
   const records = supplier && recordsFromPath(supplier.contract, record.source.records);
   for (const part of parts) {
-    if (typeof part !== "string" || !records || !part.startsWith(records.prefix) || !recordMember(records, part.slice(records.prefix.length))) {
+    if (typeof part !== "string" || !memberAt(records, part)) {
       problem(key, record.member, "composed_part_missing", part);
     }
   }
@@ -544,7 +538,7 @@ function checkIdentityPart(corpus, key, member, source, problem) {
   const part = source.identity_part;
   const supplier = corpus.operations.get(source.operation);
   const records = supplier && recordsFromPath(supplier.contract, source.records);
-  const named = typeof part?.member === "string" && records && part.member.startsWith(records.prefix) ? recordMember(records, part.member.slice(records.prefix.length)) : undefined;
+  const named = typeof part?.member === "string" ? memberAt(records, part.member) : undefined;
   if (named?.type !== "string") problem(key, member, "identity_part_member_missing", part?.member);
   const plain = part?.path_from !== undefined;
   if (plain === (part?.url_path_from !== undefined || part?.url_scheme !== undefined)) return problem(key, member, "identity_part_form_invalid", part);
@@ -562,7 +556,7 @@ function checkPersonDefault(corpus, documents, key, record, document, inputs, ma
   const source = d.record.source;
   checkIdentity(corpus, key, { member: record.member, basis: record.basis, source }, document, manifest, problem);
   checkSearchEach(documents, key, record.member, source, problem);
-  if (!(documents.get(source.operation)?.lists ?? []).some((l) => l.records === source.records)) problem(key, record.member, "list_entry_missing");
+  if (!hasListEntry(documents, source.operation, source.records)) problem(key, record.member, "list_entry_missing");
   if (source.composed !== undefined || source.identity_part !== undefined || source.match !== undefined) problem(key, record.member, "person_default_record_invalid");
   const from = inputs.find((input) => input.member === d.record.identity_from);
   if (!from?.required || from.member === record.member || !sameElement(from.member, record)) problem(key, record.member, "person_default_identity_from_invalid", d.record.identity_from);
@@ -584,7 +578,7 @@ function checkPersonDefault(corpus, documents, key, record, document, inputs, ma
       if (part.literal.length === 0) problem(key, record.member, "person_default_part_invalid", part);
     } else {
       fields += 1;
-      const named = records && part.field.startsWith(records.prefix) ? recordMember(records, part.field.slice(records.prefix.length)) : undefined;
+      const named = memberAt(records, part.field);
       if (named?.type !== "string") problem(key, record.member, "person_default_part_invalid", part);
     }
   }
@@ -617,7 +611,7 @@ function checkSameRecord(corpus, key, record, document, problem) {
   const supplier = corpus.operations.get(anchor.source.operation);
   const records = recordsFromPath(supplier.contract, anchor.source.records);
   const member = record.source.record_member;
-  if (!records || !member?.startsWith(records.prefix) || !recordMember(records, member.slice(records.prefix.length))) {
+  if (!memberAt(records, member)) {
     problem(key, record.member, "same_record_member_missing");
   }
 }

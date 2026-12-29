@@ -2,15 +2,14 @@ import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { findOperation } from "../update-operations/lib/spec/authoring.mjs";
 import { loadConfig, repositoryRoot } from "../update-operations/lib/config.mjs";
+import { operationAnnotation } from "../update-operations/lib/contract/annotations.mjs";
 import { readOperations } from "./operations.mjs";
 import { readJson } from "../update-operations/lib/files.mjs";
+import { exact, word } from "../shared/exact-shape.mjs";
 
 const { corpus, authoring, contract: rules } = loadConfig();
-const annotation = rules.operationAnnotations.find(([, key]) => key === "job")?.[0];
+const annotation = operationAnnotation(rules, "job");
 const provider = corpus.planes.find(p => p.name === "Fabric");
-const exact = (value, keys) => value && typeof value === "object" && !Array.isArray(value) &&
-  Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
-const word = value => typeof value === "string" && /^[A-Za-z_][A-Za-z0-9_]*$/u.test(value) && !["__proto__", "constructor", "prototype"].includes(value);
 const field = (members, name) => members?.find(member => member.name === name);
 const same = (read, operation) => read.plane === operation.plane && read.spotultra_id === operation.spotultra_id;
 

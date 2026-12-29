@@ -49,7 +49,7 @@ function sameValues(left, right) {
   return JSON.stringify(sortValues(left)) === JSON.stringify(sortValues(right));
 }
 
-function knownValues(definition) {
+export function knownValues(definition) {
   return [...definition.values, ...(definition.deprecated_values ?? []).map((entry) => entry.value)];
 }
 

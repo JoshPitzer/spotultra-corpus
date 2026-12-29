@@ -1,9 +1,10 @@
 import diagnostics from "../diagnostics.json" with { type: "json" };
+import { isCalendarDate } from "../../../shared/calendar-date.mjs";
 import { markerProblems } from "../../../shared/retirement/marker.mjs";
 import { fill } from "../template.mjs";
-import { isIsoDate, isObject, isText } from "./fields.mjs";
+import { isObject, isText } from "./fields.mjs";
 import { checkPlaneIds, planeIdKey } from "./plane-ids.mjs";
-import { isRetired } from "./retirement.mjs";
+import { isRetired, markerContext } from "./retirement.mjs";
 
 const operationOf = (item) => (isObject(item) ? item.operation : item);
 
@@ -41,7 +42,7 @@ export function checkDeprecation(problems, where, entry, context) {
   const { config, index, retiring } = context;
   const rules = config.deprecation.marker;
   const before = problems.count();
-  if (entry.date !== null && !isIsoDate(entry.date, config.request.date)) problems.add(where, "date", fill(diagnostics.invalidDate, { value: JSON.stringify(entry.date) }));
+  if (entry.date !== null && !isCalendarDate(entry.date, config.request.date)) problems.add(where, "date", fill(diagnostics.invalidDate, { value: JSON.stringify(entry.date) }));
   if (entry.noReplacement !== undefined && typeof entry.noReplacement !== "boolean") problems.add(where, "noReplacement", diagnostics.booleanRequired);
   const none = entry.noReplacement === true;
   checkReplacementObjects(problems, where, entry, rules);
@@ -57,13 +58,9 @@ export function checkDeprecation(problems, where, entry, context) {
   if (!Array.isArray(entry.sources) || !entry.sources.length || !entry.sources.every(isText)) problems.add(where, "sources", diagnostics.invalidCitations);
   if (problems.count() > before) return;
   const marker = deprecationMarkerOf(entry, rules);
-  const markerContext = {
-    rules,
-    self: `${entry.plane}/${entry.id}`,
-    planeId: (value) => planeIdKey(value, config),
-    isIndexed: (planeId) => Boolean(index.ids[planeId.split("/")[0]]?.[planeId.split("/")[1]]),
-    isRetired: (planeId) => retiring.has(planeId) || isRetired(index, planeId, config.retirement.marker),
+  const lookups = {
+    ...markerContext(entry, rules, context),
     isDeprecated: (planeId) => index.ids[planeId.split("/")[0]]?.[planeId.split("/")[1]]?.[rules.key] !== undefined,
   };
-  for (const { field, message } of markerProblems(marker, markerContext)) problems.add(where, `${rules.key}${field ? `.${field}` : ""}`, message);
+  for (const { field, message } of markerProblems(marker, lookups)) problems.add(where, `${rules.key}${field ? `.${field}` : ""}`, message);
 }

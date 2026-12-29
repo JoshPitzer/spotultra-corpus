@@ -3,12 +3,10 @@ import { isDeepStrictEqual } from "node:util";
 import { loadConfig, repositoryRoot } from "../update-operations/lib/config.mjs";
 import { readJson, readText, serializeJson } from "../update-operations/lib/files.mjs";
 import { readOperations } from "./operations.mjs";
+import { exact, word } from "../shared/exact-shape.mjs";
 
 const { corpus } = loadConfig();
 const shapes = ["tables", "columns", "measures", "relationships"];
-const exact = (value, keys) => value && typeof value === "object" && !Array.isArray(value) &&
-  Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
-const word = value => typeof value === "string" && /^[A-Za-z_]\w*$/u.test(value) && !["constructor", "__proto__", "prototype"].includes(value);
 
 function checkShape(name, query) {
   const prefix = "EVALUATE SELECTCOLUMNS(INFO.VIEW." + name.toUpperCase() + "(), ";

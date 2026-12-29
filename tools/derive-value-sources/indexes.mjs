@@ -1,5 +1,5 @@
-import { collectionKey, isParameter, parameterName, recordsOf, segmentsOf, successVariants } from "./contract.mjs";
-import { CONFIG, DOT, HEADER, HEADER_BINDING, LIFECYCLE, PATH_BINDING, PLANE_DIRECTORY, PREVIEW_MARK, RESPONSE } from "./settings.mjs";
+import { collectionKey, declaredReads, isParameter, parameterName, recordsOf, segmentsOf, successVariants } from "./contract.mjs";
+import { CONFIG, DOT, HEADER, HEADER_BINDING, PATH_BINDING, PLANE_DIRECTORY, PREVIEW_MARK, RESPONSE } from "./settings.mjs";
 
 export function buildIndexes(corpus) {
   const lists = new Map();
@@ -30,9 +30,7 @@ export function buildIndexes(corpus) {
   };
   for (const op of corpus.live.values()) {
     for (const variant of op.contract.response?.variants ?? []) {
-      const lifecycle = variant.lifecycle ?? {};
-      if (lifecycle.kind !== LIFECYCLE.kind) continue;
-      for (const read of lifecycle.read ? [lifecycle.read] : lifecycle.reads ?? []) {
+      for (const read of declaredReads(variant)) {
         const target = corpus.operations.get(`${PLANE_DIRECTORY[read.plane]}/${read.spotultra_id}`);
         if (!target) continue;
         const located = (binding) => read.target !== undefined && binding.from.startsWith(HEADER_BINDING);

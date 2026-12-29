@@ -1,13 +1,12 @@
 import { optionLabel } from "../config/commands.mjs";
-import { argumentRules, documents, sourceKinds } from "../config/policy.mjs";
+import { documents, sourceKinds } from "../config/policy.mjs";
 import { messages, format } from "../config/text.mjs";
 import path from "node:path";
+import { isCalendarDate } from "../calendar-date.mjs";
 import { sourceById } from "../config.mjs";
 import { readJson } from "../files.mjs";
 import { refProblem } from "../git.mjs";
 import { BASELINE_DOCUMENT } from "../output/baseline.mjs";
-
-const DATE = new RegExp(argumentRules.date);
 
 function unique(ids, option) {
   const repeated = ids.filter((id, index) => ids.indexOf(id) !== index);
@@ -40,9 +39,7 @@ export function refOverrides(config, values = []) {
 }
 
 export function asOfArgument(value) {
-  const match = DATE.exec(value);
-  const date = match ? new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))) : null;
-  if (!date || date.toISOString().slice(0, 10) !== value) throw new Error(format(messages.arguments.invalidDate, value));
+  if (!isCalendarDate(value)) throw new Error(format(messages.arguments.invalidDate, value));
   return value;
 }
 
