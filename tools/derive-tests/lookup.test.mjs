@@ -1,35 +1,25 @@
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { test } from "node:test";
-import { codes, HOST, fixture } from "./support/fixture.mjs";
+import { codes, contract, HOST, fixture, register } from "./support/fixture.mjs";
 
 const text = (name, extra = {}) => ({ name, type: "string", ...extra });
 const uuid = (name, extra = {}) => ({ name, type: "string", format: "uuid", ...extra });
-const annotate = (id) => ({ "x-spotultra-spotultra-id": id, "x-spotultra-plane": "Fabric" });
 const grants = "/v1/workspaces/{workspaceId}/widgets/{widgetId}/grants";
 const PEOPLE = `${HOST}|/v1/people`;
 const TEAMS = `${HOST}|/v1/teams`;
-
-function operation(id, name, method, path, extra) {
-  const names = [...path.matchAll(/\{([^}]+)\}/g)].map((match) => match[1]);
-  return { document: "operation-contract", plane: "Fabric", spotultra_id: id, operation: name, host: HOST, method, path, ...(names.length ? { path_parameters: { members: names.map((member) => uuid(member, { required: true })) } } : {}), ...extra };
-}
 
 const list = (members) => ({ response: { variants: [{ status: 200, members: [{ name: "value", type: "array", items: { type: "object", members } }] }] } });
 const kind = { name: "principal.type", type: "string", enum_ref: 1 };
 
 function withDirectory(parts, { lists = { Small: PEOPLE, Large: TEAMS }, sibling = "type", filter = "query_parameters:$filter" } = {}) {
-  const add = (contract, verb, parameters = []) => {
-    parts.contracts[contract.spotultra_id] = contract;
-    parts.spec.paths[`${contract.path}?${contract.spotultra_id}`] = { [verb]: { ...annotate(contract.spotultra_id), parameters } };
-  };
-  add(operation("20", "List People", "GET", "/v1/people", { query_parameters: { members: [text("$filter", { required: false })] }, ...list([uuid("id"), text("displayName"), text("mail")]) }), "get", [{ in: "query", name: "$filter", required: false, type: "string" }]);
-  add(operation("21", "List Teams", "GET", "/v1/teams", list([uuid("id"), text("displayName")])), "get");
-  add(operation("22", "Grant Widget", "POST", grants, {
+  register(parts, contract("20", "List People", "GET", "/v1/people", { query_parameters: { members: [text("$filter", { required: false })] }, ...list([uuid("id"), text("displayName"), text("mail")]) }), "get", [{ in: "query", name: "$filter", required: false, type: "string" }]);
+  register(parts, contract("21", "List Teams", "GET", "/v1/teams", list([uuid("id"), text("displayName")])), "get");
+  register(parts, contract("22", "Grant Widget", "POST", grants, {
     body: { required: true, root: { type: "object" }, members: [uuid("principal.id", { required: true }), { ...kind, required: true }] },
     response: { variants: [{ status: 201, members: [uuid("id")] }] },
   }), "post");
-  add(operation("23", "List Widget Grants", "GET", grants, list([uuid("id"), uuid("principal.id"), kind])), "get");
+  register(parts, contract("23", "List Widget Grants", "GET", grants, list([uuid("id"), uuid("principal.id"), kind])), "get");
   parts.rulings.resources.push({
     id: "R-GRANTEE", name_pattern: "principal\\.id$", kind: "gap", gap: "external:directory", lookup: { sibling, lists },
     reason: "The fixture's grantee is a directory object whose sibling type says which directory list holds it.",

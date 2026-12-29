@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import test from "node:test";
 import { loadConfig, repositoryRoot } from "../../update-operations/lib/config.mjs";
 import { findOperation } from "../../update-operations/lib/spec/authoring.mjs";
 import { generateContract } from "../../update-operations/lib/contract/generate.mjs";
 import { readOperations } from "../operations.mjs";
 import { checkResponses } from "../responses.mjs";
+import { corpusCopy } from "./support/fixture.mjs";
 
 const { corpus, authoring, contract: rules } = loadConfig();
 const read = path => JSON.parse(readFileSync(join(repositoryRoot, path)));
@@ -28,14 +28,9 @@ test("the workspace declaration regenerates and every CLI list maps to its own r
 });
 
 test("classification, list identity, paging and selected record fields must agree at publication", t => {
-  const root = mkdtempSync(join(tmpdir(), "cli-responses-"));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
   const files = [corpus.index, corpus.cliBindings, corpus.cliResponses, specPath, enumPath, contract(workspace), contract("fabric/107")];
   for (const id of ["fabric/1", "fabric/106", "fabric/15", "fabric/353", "fabric/367", "power-bi/101", "power-bi/174", "power-bi/110", "power-bi/183"]) files.push(contract(id), source(id));
-  for (const file of files) {
-    mkdirSync(dirname(join(root, file)), { recursive: true });
-    copyFileSync(join(repositoryRoot, file), join(root, file));
-  }
+  const { root } = corpusCopy(t, "cli-responses-", files);
   assert.equal(checkResponses(root).responseCollections, 9);
   for (const [file, change] of [
     [contract(workspace), c => { c.workspace.personal.value = "Workspace"; }],

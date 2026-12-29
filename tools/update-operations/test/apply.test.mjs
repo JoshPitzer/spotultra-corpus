@@ -14,6 +14,15 @@ function refreshBoth(commit) {
   return { source: SOURCE, commit, operations: [{ action: "refresh", plane: "fabric", id: "228", upstream: LIST }, { action: "refresh", plane: "fabric", id: "229", upstream: GET }] };
 }
 
+function configuredWith(scenario, setting, value) {
+  const settings = JSON.parse(readFileSync(new URL("../config.json", import.meta.url), "utf8"));
+  settings[setting] = path.join(scenario.work, `${setting}.json`);
+  writeFileSync(settings[setting], JSON.stringify(value));
+  const file = path.join(scenario.work, "updater.json");
+  writeFileSync(file, JSON.stringify(settings));
+  return loadConfig(file);
+}
+
 test("adds operations from upstream with every corpus file", (t) => {
   const scenario = widgetScenario({ seeded: false });
   t.after(scenario.remove);
@@ -190,13 +199,8 @@ test("publishes the same subtype fields and branches with the configured Swagger
     definitions.Blue = { allOf: [{ $ref: "#/definitions/Widget" }], [discriminatorValue]: "Blue", properties: { shade: { type: "string" } } };
     const scenario = widgetScenario({ versions: [version], seeded: false });
     t.after(scenario.remove);
-    const settings = JSON.parse(readFileSync(new URL("../config.json", import.meta.url), "utf8"));
-    const vocabulary = { ...config.authoring.swagger, discriminatorValue };
-    settings.swaggerConfig = path.join(scenario.work, "swagger.json");
-    const file = path.join(scenario.work, "updater.json");
-    writeFileSync(settings.swaggerConfig, JSON.stringify(vocabulary));
-    writeFileSync(file, JSON.stringify(settings));
-    const result = scenario.apply(addRequest(scenario.upstream.commits[0]), { config: loadConfig(file) });
+    const configured = configuredWith(scenario, "swaggerConfig", { ...config.authoring.swagger, discriminatorValue });
+    const result = scenario.apply(addRequest(scenario.upstream.commits[0]), { config: configured });
     assert.equal(result.applied, true);
     const copied = Object.values(scenario.json(SPEC).definitions).find((schema) => schema[discriminatorValue] === "Blue");
     assert.ok(copied?.properties.shade);
@@ -239,12 +243,8 @@ test("an alternate shared UUID format reaches the published parameter and its va
   });
   const scenario = widgetScenario({ versions: [version], seeded: false });
   t.after(scenario.remove);
-  const settings = JSON.parse(readFileSync(new URL("../config.json", import.meta.url), "utf8"));
-  settings.swaggerConfig = path.join(scenario.work, "swagger.json");
-  writeFileSync(settings.swaggerConfig, JSON.stringify({ ...config.authoring.swagger, uuidFormat: "fixture-id" }));
-  const file = path.join(scenario.work, "updater.json");
-  writeFileSync(file, JSON.stringify(settings));
-  assert.equal(scenario.apply(addRequest(scenario.upstream.commits[0]), { config: loadConfig(file) }).applied, true);
+  const configured = configuredWith(scenario, "swaggerConfig", { ...config.authoring.swagger, uuidFormat: "fixture-id" });
+  assert.equal(scenario.apply(addRequest(scenario.upstream.commits[0]), { config: configured }).applied, true);
   const contract = scenario.json("fabric/229/operation-contract/operation-contract.json");
   assert.equal(contract.query_parameters.members.find((member) => member.name === "owner").format, "fixture-id");
   const directory = scenario.json("fabric/229/operation-contract/operation-contract-value-directory.json");
@@ -254,7 +254,6 @@ test("an alternate shared UUID format reaches the published parameter and its va
 test("shared layout selects updater inputs, publication destinations and operation annotations", (t) => {
   const scenario = widgetScenario({ seeded: false });
   t.after(scenario.remove);
-  const settings = JSON.parse(readFileSync(new URL("../config.json", import.meta.url), "utf8"));
   const layout = JSON.parse(readFileSync(new URL("../../shared/corpus-layout/config.json", import.meta.url), "utf8"));
   const original = { ...layout.paths };
   layout.paths.index = "moved/index.json";
@@ -265,20 +264,17 @@ test("shared layout selects updater inputs, publication destinations and operati
   mkdirSync(scenario.file("moved"), { recursive: true });
   for (const key of ["index", "authoring"]) renameSync(scenario.file(original[key]), scenario.file(layout.paths[key]));
   scenario.commit();
-  settings.layoutConfig = path.join(scenario.work, "layout.json");
-  writeFileSync(settings.layoutConfig, JSON.stringify(layout));
-  const custom = path.join(scenario.work, "updater.json");
-  writeFileSync(custom, JSON.stringify(settings));
+  const configured = configuredWith(scenario, "layoutConfig", layout);
   const request = addRequest(scenario.upstream.commits[0]);
   const spec = SPEC.replace(original.authoring, layout.paths.authoring);
   for (const entry of request.operations) entry.spec = spec;
-  const result = scenario.apply(request, { config: loadConfig(custom) });
+  const result = scenario.apply(request, { config: configured });
   assert.equal(result.applied, true);
   assert.equal(scenario.json(layout.paths.index).count, 2);
   assert.equal(scenario.json("fabric/229/" + layout.paths.contract).selector, undefined);
   const operation = Object.values(scenario.json(spec).paths).map((item) => item.get).find((op) => op?.[layout.annotations.id] === "229");
   assert.equal(operation[layout.annotations.plane], "Fabric");
-  const keys = loadConfig(custom).authoring.operationKeys;
+  const keys = configured.authoring.operationKeys;
   const annotationOrder = [keys.label, layout.annotations.id, layout.annotations.plane, keys.host, keys.basePath, keys.fullPath];
   assert.deepEqual(Object.keys(operation).filter((key) => annotationOrder.includes(key)), annotationOrder);
   assert.equal(scenario.json("fabric/229/" + layout.paths.contract).operation, "Widgets_GetWidget");

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
+import { derivationOf } from "./support/derivation.mjs";
 import { HOST, codes, fixture } from "./support/fixture.mjs";
 
 const text = (name) => ({ name, type: "string" });
@@ -298,21 +299,14 @@ test("a ruling that states only a name leaves the key to the rules", (t) => {
   assert.deepEqual(list.key, ["response:value[].id"]);
 });
 
-test("a condition's resource on a list its supplier's file does not describe fails as list_entry_missing", async (t) => {
+test("a condition's resource on a list its supplier's file does not describe fails as list_entry_missing", (t) => {
   const corpus = fixture();
   t.after(corpus.remove);
-  const base = new URL("../derive-value-sources/", import.meta.url);
-  const load = (name) => import(new URL(name, base));
-  const [{ loadManifest }, { loadCorpus }, { loadRulings }, { derive }, { check }, { loadSourceSpecs }, { MANIFEST_FILE, publishedRulesName }] = await Promise.all(
-    ["manifest.mjs", "corpus.mjs", "rulings.mjs", "derive.mjs", "validation.mjs", "source-specs.mjs", "settings.mjs"].map(load));
-  const manifest = loadManifest(MANIFEST_FILE);
-  const loaded = loadCorpus(corpus.root);
-  const rulings = loadRulings(corpus.file("tools", "rulings", "value-source-rulings.json"), manifest.vocabularies.kind);
-  const documents = derive(loaded, rulings, loadSourceSpecs(corpus.file("tools", "sources", "authoring"), loaded), publishedRulesName(manifest));
-  assert.deepEqual(check(loaded, rulings, documents, manifest), []);
+  const { documents, failures } = derivationOf(corpus)();
+  assert.deepEqual(failures(), []);
   delete documents.get("fabric/3").lists;
-  const failures = check(loaded, rulings, documents, manifest).filter((failure) => failure.code === "list_entry_missing");
-  assert.ok(failures.some((failure) => failure.op === "fabric/1" && failure.member === "response:value[].workspaceId" && failure.detail === "fabric/3"), JSON.stringify(failures));
+  const missing = failures().filter((failure) => failure.code === "list_entry_missing");
+  assert.ok(missing.some((failure) => failure.op === "fabric/1" && failure.member === "response:value[].workspaceId" && failure.detail === "fabric/3"), JSON.stringify(missing));
 });
 
 const ownKey = (list) => list.conditions.filter((condition) => condition.compare === "identity" && condition.resource.operation === "fabric/1" && condition.resource.records === list.records);

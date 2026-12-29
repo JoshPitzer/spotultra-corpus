@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { codes, HOST, fixture } from "./support/fixture.mjs";
+import { derivationOf } from "./support/derivation.mjs";
+import { codes, contract, HOST, fixture } from "./support/fixture.mjs";
 
 const uuid = (name) => ({ name, type: "string", format: "uuid" });
 const base = "/v1/workspaces/{workspaceId}/widgets";
@@ -9,8 +10,7 @@ const SIZE = "response:value[].size";
 const WIDGET = "path_parameters:widgetId";
 
 function addOperation(parts, id, operation, path, extra) {
-  const names = [...path.matchAll(/\{([^}]+)\}/g)].map((match) => match[1]);
-  parts.contracts[id] = { document: "operation-contract", plane: "Fabric", spotultra_id: id, operation, host: HOST, method: "POST", path, path_parameters: { members: names.map((name) => ({ ...uuid(name), required: true })) }, ...extra };
+  parts.contracts[id] = contract(id, operation, "POST", path, extra);
   parts.spec.paths[path] = { post: { "x-spotultra-spotultra-id": id, "x-spotultra-plane": "Fabric", parameters: [] } };
 }
 
@@ -72,19 +72,14 @@ test("a ruled record names a value the producer can return, on every entry of it
   assert.match(partial.stdout + partial.stderr, /handover_record_invalid/u);
 });
 
-test("a producer the record rules leave out fails the check if it is offered", async (t) => {
+test("a producer the record rules leave out fails the check if it is offered", (t) => {
   const corpus = fixture({ change: (parts) => withCreates(parts, { rule: { requires: [{ member: SIZE, values: ["Large"] }] } }) });
   t.after(corpus.remove);
-  const [{ loadManifest }, { loadCorpus }, { loadRulings }, { derive }, { check }, { loadSourceSpecs }, { MANIFEST_FILE, publishedRulesName }] = await Promise.all(
-    ["manifest.mjs", "corpus.mjs", "rulings.mjs", "derive.mjs", "validation.mjs", "source-specs.mjs", "settings.mjs"].map((name) => import(new URL(name, new URL("../derive-value-sources/", import.meta.url)))));
-  const manifest = loadManifest(MANIFEST_FILE);
-  const loaded = loadCorpus(corpus.root);
-  const rulings = loadRulings(corpus.file("tools", "rulings", "value-source-rulings.json"), manifest.vocabularies.kind);
-  const documents = derive(loaded, rulings, loadSourceSpecs(corpus.file("tools", "sources", "authoring"), loaded), publishedRulesName(manifest));
-  assert.deepEqual(check(loaded, rulings, documents, manifest), []);
+  const { documents, failures } = derivationOf(corpus)();
+  assert.deepEqual(failures(), []);
   const offered = documents.get("fabric/42").members.find((member) => member.member === WIDGET).source.handed_over_by;
   offered.push({ ...offered.find((entry) => entry.operation === "fabric/41"), operation: "fabric/40" });
-  assert.deepEqual(check(loaded, rulings, documents, manifest).map((failure) => [failure.op, failure.code, failure.detail]), [["fabric/42", "handover_record_refused", { operation: "fabric/40" }]]);
+  assert.deepEqual(failures().map((failure) => [failure.op, failure.code, failure.detail]), [["fabric/42", "handover_record_refused", { operation: "fabric/40" }]]);
 });
 
 test("a start hands over the identity its declared Location carries, also when a response header states it, and not one it only takes from its answer's body", (t) => {

@@ -12,16 +12,22 @@ export const SPEC = "tools/sources/authoring/widgets/actions/widgets.json";
 const uuid = (name) => ({ name, type: "string", format: "uuid" });
 const text = (name) => ({ name, type: "string" });
 
-function contract(id, operation, method, pathTemplate, extra) {
-  return { document: "operation-contract", plane: "Fabric", spotultra_id: id, operation, host: HOST, method, path: pathTemplate, ...extra };
+const annotate = (id) => ({ "x-spotultra-spotultra-id": id, "x-spotultra-plane": "Fabric" });
+
+export function contract(id, operation, method, pathTemplate, extra) {
+  const names = [...pathTemplate.matchAll(/\{([^}]+)\}/g)].map((match) => match[1]);
+  const parameters = names.length ? { path_parameters: { members: names.map((name) => ({ ...uuid(name), required: true })) } } : {};
+  return { document: "operation-contract", plane: "Fabric", spotultra_id: id, operation, host: HOST, method, path: pathTemplate, ...parameters, ...extra };
 }
 
-const workspacePath = { members: [{ name: "workspaceId", type: "string", format: "uuid", required: true }] };
+export function register(parts, value, verb, parameters = []) {
+  parts.contracts[value.spotultra_id] = value;
+  parts.spec.paths[`${value.path}?${value.spotultra_id}`] = { [verb]: { ...annotate(value.spotultra_id), parameters } };
+}
 
 export function contracts() {
   return {
     1: contract("1", "List Widgets", "GET", "/v1/workspaces/{workspaceId}/widgets", {
-      path_parameters: workspacePath,
       response: {
         variants: [{
           status: 200,
@@ -35,14 +41,12 @@ export function contracts() {
       },
     }),
     2: contract("2", "Get Widget", "GET", "/v1/workspaces/{workspaceId}/widgets/{widgetId}", {
-      path_parameters: { members: [...workspacePath.members, { name: "widgetId", type: "string", format: "uuid", required: true }] },
       response: { variants: [{ status: 200, members: [uuid("id"), text("displayName"), { name: "size", type: "string", enum_ref: 1 }] }] },
     }),
     3: contract("3", "List Workspaces", "GET", "/v1/workspaces", {
       response: { variants: [{ status: 200, members: [{ name: "value", type: "array", items: { type: "object", members: [uuid("id"), text("displayName")] } }] }] },
     }),
     4: contract("4", "Create Widget", "POST", "/v1/workspaces/{workspaceId}/widgets", {
-      path_parameters: workspacePath,
       body: {
         required: true,
         root: { type: "object" },
@@ -58,7 +62,6 @@ export function contracts() {
 }
 
 export function spec() {
-  const annotate = (id) => ({ "x-spotultra-spotultra-id": id, "x-spotultra-plane": "Fabric" });
   const workspace = { in: "path", name: "workspaceId", required: true, type: "string", description: "The workspace ID." };
   return {
     swagger: "2.0",

@@ -2,23 +2,17 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { loadConfig, repositoryRoot } from "../lib/config.mjs";
-import { generateContract } from "../lib/contract/generate.mjs";
-import { findOperation } from "../lib/spec/authoring.mjs";
+import { repositoryRoot } from "../lib/config.mjs";
+import { liveOperation } from "./support/live-operations.mjs";
 
 const root = process.env.SPOTULTRA_CORPUS_TEST_ROOT ?? repositoryRoot;
 const read = (file) => JSON.parse(readFileSync(path.join(root, file), "utf8"));
-const config = loadConfig();
-const index = read("index.json").ids;
 const fields = (contract) => contract.response.variants.find((v) => v.status === 200).members.find((m) => m.name === "value").items.members;
 const capacityUser = fields(read("power-bi/16/operation-contract/operation-contract.json"));
 
-for (const [provider, plane, id] of [["power-bi", "PowerBI", "75"], ["power-bi", "PowerBI", "9"], ["fabric", "Fabric", "1"]]) {
-  const spec = read(index[provider][id].path);
-  const published = read(`${provider}/${id}/operation-contract/operation-contract.json`);
-  const { operation, method } = findOperation(spec, plane, id, config.authoring.operationKeys);
-  const generated = generateContract({ definitions: spec.definitions, operation, method, plane, id, executionIdentity: published.execution_identity, rules: config.contract });
-  for (const [label, contract] of [["source", generated], ["published", published]]) {
+for (const [provider, id] of [["power-bi", "75"], ["power-bi", "9"], ["fabric", "1"]]) {
+  const { contract: published, generate } = liveOperation(`${provider}/${id}`, root);
+  for (const [label, contract] of [["source", generate()], ["published", published]]) {
     test(`${provider}/${id} retains the correct scope for azureResourceId (${label})`, () => {
       const resource = fields(contract).filter((field) => field.name === "azureResourceId");
       if (provider === "power-bi" && id === "75") return assert.deepEqual(resource, []);

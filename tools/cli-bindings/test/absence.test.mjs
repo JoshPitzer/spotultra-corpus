@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import test from "node:test";
 import { loadConfig, repositoryRoot } from "../../update-operations/lib/config.mjs";
 import { checkAbsence } from "../absence.mjs";
+import { corpusCopy } from "./support/fixture.mjs";
 
 const { corpus } = loadConfig();
 const file = id => join(id, corpus.contract);
@@ -24,13 +24,8 @@ test("the CLI recognizes only the reviewed absences on each bound read", () => {
 });
 
 test("ambiguous, missing, improperly scoped or malformed absences block publication", t => {
-  const root = mkdtempSync(join(tmpdir(), "absence-"));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
   const files = [corpus.cliBindings, corpus.index, ...rules.map(([id]) => file(id)), file("power-bi/93"), file("onelake/43")];
-  for (const name of files) {
-    mkdirSync(dirname(join(root, name)), { recursive: true });
-    copyFileSync(join(repositoryRoot, name), join(root, name));
-  }
+  const { root } = corpusCopy(t, "absence-", files);
   assert.equal(checkAbsence(root).absenceReads, 3);
   const source = file("power-bi/164");
   for (const change of [

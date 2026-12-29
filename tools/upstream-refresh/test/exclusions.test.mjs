@@ -1,15 +1,12 @@
 import assert from "node:assert/strict";
-import path from "node:path";
 import { test } from "node:test";
 import { loadConfig } from "../lib/config.mjs";
 import { configurationDigests } from "../lib/config/digest.mjs";
 import { configurationProblems } from "../lib/config/validate.mjs";
-import { readJson } from "../lib/files.mjs";
-import { toolRoot } from "../lib/locations.mjs";
 import { renderMarkdown } from "../lib/output/markdown.mjs";
+import { shipped, variant } from "./helpers.mjs";
 import { baselineOf, corpusOperation, result, upstreamRecord } from "./records.mjs";
 
-const real = readJson(path.join(toolRoot, "config.json"));
 const date = "2026-12-12";
 
 const storageBase = { id: "storage", plane: "fabric", kind: "git", format: "swagger", match: "operation-id", compare: ["method"] };
@@ -91,12 +88,6 @@ test("a covered-by exclusion whose corpus operation is retired or missing is fla
   assert.match(renderMarkdown(output), /\| Blob_Delete \| names fabric\/9, which is not a live corpus operation \| covered-by fabric\/9, 2026-12-12 \|/);
 });
 
-function variant(change) {
-  const copy = structuredClone(real);
-  change(copy);
-  return copy;
-}
-
 const sourceIndex = (config, id) => config.sources.findIndex((source) => source.id === id);
 
 test("exclusion entries are validated: keys, identity, basis, coveredBy, date, evidence and repeats", () => {
@@ -143,7 +134,7 @@ test("two path exclusions that differ only in placeholders or case are repeats",
 });
 
 test("the shipped exclusions are valid and load", () => {
-  assert.deepEqual(configurationProblems(real), []);
+  assert.deepEqual(configurationProblems(shipped), []);
   const config = loadConfig();
   const listed = config.sources.flatMap((source) => (source.exclusions ?? []).map((entry) => entry.basis));
   assert.ok(listed.length > 0);
@@ -151,7 +142,7 @@ test("the shipped exclusions are valid and load", () => {
 });
 
 test("the configuration digest follows which operations are excluded, not the wording or order of the entries", () => {
-  const digests = configurationDigests(real);
+  const digests = configurationDigests(shipped);
   const storageId = "azure-storage-specs";
   const changedSources = (raw) => {
     const after = configurationDigests(raw);

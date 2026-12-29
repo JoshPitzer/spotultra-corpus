@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { checkCorpus } from "../src/check-corpus.mjs";
-import { createFixtureCorpus, removeFixtureCorpus } from "./support/fixture-corpus.mjs";
-import { marker, retire, setMarker } from "./support/retire.mjs";
+import { createFixtureCorpus, removeFixtureCorpus, setMarker } from "./support/fixture-corpus.mjs";
+import { marker, retire } from "./support/retire.mjs";
 import { checkFixture, codesOf } from "./support/run-check.mjs";
 
 const withMarker = (retired) => checkFixture("retirement", (root) => retire(root, "fabric/2", retired));
@@ -68,7 +68,7 @@ describe("retirement check", () => {
   it("reports a replacement that is itself retired", () => {
     const failures = checkFixture("retirement", (root) => {
       retire(root, "fabric/2");
-      setMarker(root, "fabric/1", marker({ replaced_by: [{ operation: "power-bi/1" }] }));
+      setMarker(root, "fabric/1", "retired", marker({ replaced_by: [{ operation: "power-bi/1" }] }));
     });
     assert.deepEqual(failures, [{ code: "retired_replacement_retired", file: "index.json", message: "fabric/2 retired.replaced_by[0].operation fabric/1 is itself retired" }]);
   });

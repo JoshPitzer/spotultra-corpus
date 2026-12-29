@@ -1,15 +1,9 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import test from "node:test";
-import { loadConfig, repositoryRoot } from "../lib/config.mjs";
-import { generateContract } from "../lib/contract/generate.mjs";
-import { findOperation } from "../lib/spec/authoring.mjs";
+import { repositoryRoot } from "../lib/config.mjs";
+import { liveOperation } from "./support/live-operations.mjs";
 
 const root = process.env.SPOTULTRA_CORPUS_TEST_ROOT ?? repositoryRoot;
-const read = (file) => JSON.parse(readFileSync(path.join(root, file), "utf8"));
-const config = loadConfig();
-const index = read("index.json");
 const directories = { Fabric: "fabric", PowerBI: "power-bi" };
 
 const localTime = {
@@ -37,12 +31,8 @@ const cases = [
 ];
 
 function contracts(plane, id) {
-  const directory = directories[plane];
-  const published = read(`${directory}/${id}/operation-contract/operation-contract.json`);
-  const source = read(index.ids[directory][id].path);
-  const found = findOperation(source, plane, id, config.authoring.operationKeys);
-  const generated = generateContract({ definitions: source.definitions, operation: found.operation, method: found.method, plane, id, executionIdentity: published.execution_identity, rules: config.contract });
-  return { source: generated, published };
+  const { contract, generate } = liveOperation(`${directories[plane]}/${id}`, root);
+  return { source: generate(), published: contract };
 }
 
 for (const { plane, id, names, returned, longest, takes, refuses } of cases) for (const [label, contract] of Object.entries(contracts(plane, id))) {

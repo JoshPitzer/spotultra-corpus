@@ -5,19 +5,10 @@ import { loadConfig, sourceById } from "../lib/config.mjs";
 import { configurationDigests } from "../lib/config/digest.mjs";
 import { configurationProblems } from "../lib/config/validate.mjs";
 import { readJson } from "../lib/files.mjs";
-import { toolRoot } from "../lib/locations.mjs";
-import { fixtures, withTemporary, write } from "./helpers.mjs";
-
-const real = readJson(path.join(toolRoot, "config.json"));
-
-function variant(change) {
-  const copy = structuredClone(real);
-  change(copy);
-  return copy;
-}
+import { fixtures, shipped, variant, withTemporary, write } from "./helpers.mjs";
 
 test("the shipped configuration is valid and compiles its patterns from the release vocabulary", () => {
-  assert.deepEqual(configurationProblems(real), []);
+  assert.deepEqual(configurationProblems(shipped), []);
   const config = loadConfig();
   assert.equal(config.release.names, "beta|preview");
   assert.ok(config.release.switchPattern.test("preview=false"));
@@ -82,7 +73,7 @@ test("an invalid pattern names its place", async () => {
 });
 
 test("the configuration digest follows classification settings, not fetch settings", () => {
-  const digests = configurationDigests(real);
+  const digests = configurationDigests(shipped);
   assert.deepEqual(configurationDigests(variant((config) => {
     config.sources[0].ref = "release";
     config.sources[1].requestIntervalMs = 5;

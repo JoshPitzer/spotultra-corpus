@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { test } from "node:test";
+import { derivationOf } from "./support/derivation.mjs";
 import { bundleOf, codes, fixture, reviewedFor, snapshot } from "./support/fixture.mjs";
 
 const SIZE = "body:size";
@@ -337,21 +338,15 @@ test("a reach whose whole-list text names an input the list does not take fails"
   assert.deepEqual(failure, { op: "fabric/1", member: RECURSIVE, code: "reach_whole_list_input_missing", detail: ["rootFolder"] });
 });
 
-test("the check refuses a missing, misplaced or misattributed statement and a reach on a required input", async (t) => {
+test("the check refuses a missing, misplaced or misattributed statement and a reach on a required input", (t) => {
   const corpus = fixture({ change: (parts) => { widget(parts).enabled.default = false; } });
   t.after(corpus.remove);
-  const base = new URL("../derive-value-sources/", import.meta.url);
-  const load = (name) => import(new URL(name, base));
-  const [{ loadManifest }, { loadCorpus }, { loadRulings }, { derive }, { check }, { loadSourceSpecs }, { MANIFEST_FILE, publishedRulesName }] = await Promise.all(
-    ["manifest.mjs", "corpus.mjs", "rulings.mjs", "derive.mjs", "validation.mjs", "source-specs.mjs", "settings.mjs"].map(load));
-  const manifest = loadManifest(MANIFEST_FILE);
-  const loaded = loadCorpus(corpus.root);
+  const derivation = derivationOf(corpus);
   const failures = (change) => {
-    const rulings = loadRulings(corpus.file("tools", "rulings", "value-source-rulings.json"), manifest.vocabularies.kind);
-    const documents = derive(loaded, rulings, loadSourceSpecs(corpus.file("tools", "sources", "authoring"), loaded), publishedRulesName(manifest));
+    const { documents, failures: found } = derivation();
     const record = (id, member) => documents.get(id).members.find((entry) => entry.member === member);
     change(record, documents);
-    return check(loaded, rulings, documents, manifest).map((failure) => `${failure.op} ${failure.member} ${failure.code}`);
+    return found().map((failure) => `${failure.op} ${failure.member} ${failure.code}`);
   };
   assert.deepEqual(failures(() => {}), []);
   assert.deepEqual(failures((record) => { delete record("fabric/4", SIZE).if_omitted; }), [`fabric/4 ${SIZE} omission_missing`]);

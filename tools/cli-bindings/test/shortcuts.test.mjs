@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import test from "node:test";
 import { generateContract } from "../../update-operations/lib/contract/generate.mjs";
 import { findOperation } from "../../update-operations/lib/spec/authoring.mjs";
 import { loadConfig, repositoryRoot } from "../../update-operations/lib/config.mjs";
 import { checkShortcuts } from "../shortcuts.mjs";
+import { corpusCopy } from "./support/fixture.mjs";
 
 const { corpus, authoring, contract: rules } = loadConfig();
 const read = name => JSON.parse(readFileSync(join(repositoryRoot, name)));
@@ -26,12 +26,7 @@ test("the shortcut write links to the bound read and declares a supported confli
 });
 
 test("stale mappings, wrong reads and unrecognized conflict policies block publication", t => {
-  const root = mkdtempSync(join(tmpdir(), "shortcut-rules-"));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  for (const path of [corpus.index, corpus.cliBindings, create, lookup, source, definition, join("fabric/378", corpus.valueSource)]) {
-    mkdirSync(dirname(join(root, path)), { recursive: true });
-    copyFileSync(join(repositoryRoot, path), join(root, path));
-  }
+  const { root } = corpusCopy(t, "shortcut-rules-", [corpus.index, corpus.cliBindings, create, lookup, source, definition, join("fabric/378", corpus.valueSource)]);
   assert.equal(checkShortcuts(root).shortcutOperations, 2);
   for (const [file, change] of [
     [create, c => { c.shortcut.read.spotultra_id = "378"; }],

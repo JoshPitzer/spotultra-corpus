@@ -1,30 +1,19 @@
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { test } from "node:test";
-import { codes, HOST, fixture } from "./support/fixture.mjs";
+import { codes, contract, fixture, register } from "./support/fixture.mjs";
 
 const text = (name, extra = {}) => ({ name, type: "string", ...extra });
 const required = (name) => ({ name, type: "string", format: "uuid", required: true });
-const annotate = (id) => ({ "x-spotultra-spotultra-id": id, "x-spotultra-plane": "Fabric" });
 const widget = "/v1/workspaces/{workspaceId}/widgets/{widgetId}";
 const derived = (corpus, id) => JSON.parse(readFileSync(corpus.derived(id), "utf8"));
-
-function add(parts, contract, verb, parameters = []) {
-  parts.contracts[contract.spotultra_id] = contract;
-  parts.spec.paths[`${contract.path}?${contract.spotultra_id}`] = { [verb]: { ...annotate(contract.spotultra_id), parameters } };
-}
 
 const described = (type = "string") => ({ type });
 const bodyOf = (properties) => [{ in: "body", name: "body", required: true, schema: { type: "object", properties } }];
 const partsOf = (properties) => ({ type: "array", items: { type: "object", properties } });
 
-function operation(id, name, method, path, extra = {}) {
-  const names = [...path.matchAll(/\{([^}]+)\}/g)].map((match) => match[1]);
-  return { document: "operation-contract", plane: "Fabric", spotultra_id: id, operation: name, host: HOST, method, path, path_parameters: { members: names.map(required) }, ...extra };
-}
-
 function withDelete(parts, rule) {
-  add(parts, operation("30", "Delete Widget", "DELETE", widget, { response: { variants: [{ status: 200 }] } }), "delete");
+  register(parts, contract("30", "Delete Widget", "DELETE", widget, { response: { variants: [{ status: 200 }] } }), "delete");
   parts.rulings.record_rules.push({ id: "RR-TEST-LARGE", operation: "fabric/30", member: "path_parameters:widgetId", reason: "The fixture's delete answers success for a large widget and deletes nothing.", ...rule });
 }
 
@@ -145,8 +134,8 @@ const part = { type: "object", members: [text("path"), text("payload")] };
 const definition = [text("definition.format"), { name: "definition.parts", type: "array", items: part }];
 
 function withDefinitions(parts, { option = "format" } = {}) {
-  add(parts, operation("10", "Get Widget Definition", "POST", `${widget}/getDefinition`, { effect: "read", query_parameters: { members: [text(option, { required: false })] }, response: { variants: [{ status: 200, members: definition }] } }), "post", [{ in: "query", name: option, required: false, type: "string" }]);
-  add(parts, operation("11", "Update Widget Definition", "POST", `${widget}/updateDefinition`, { body: { required: true, root: { type: "object" }, members: definition.map((member) => ({ ...member, required: true })) }, response: { variants: [{ status: 200, members: [text("id")] }] } }), "post", bodyOf({ definition: { type: "object", properties: { format: described(), parts: partsOf({ path: described(), payload: described() }) } } }));
+  register(parts, contract("10", "Get Widget Definition", "POST", `${widget}/getDefinition`, { effect: "read", query_parameters: { members: [text(option, { required: false })] }, response: { variants: [{ status: 200, members: definition }] } }), "post", [{ in: "query", name: option, required: false, type: "string" }]);
+  register(parts, contract("11", "Update Widget Definition", "POST", `${widget}/updateDefinition`, { body: { required: true, root: { type: "object" }, members: definition.map((member) => ({ ...member, required: true })) }, response: { variants: [{ status: 200, members: [text("id")] }] } }), "post", bodyOf({ definition: { type: "object", properties: { format: described(), parts: partsOf({ path: described(), payload: described() }) } } }));
 }
 
 test("carries the read's own format option into the member of the copied content that the read may not return", (t) => {
@@ -163,7 +152,7 @@ test("carries the read's own format option into the member of the copied content
 
 function withEncodedParts(parts) {
   const encodedPart = { type: "object", members: [text("path"), text("payload"), { name: "payloadType", type: "string", enum_ref: 2 }, text("note"), { name: "noteType", type: "string", enum_ref: 1 }] };
-  add(parts, operation("12", "Create Widget From Parts", "POST", `${widget}/fromParts`, { body: { required: true, root: { type: "object" }, members: [{ name: "definition.parts", type: "array", required: true, items: encodedPart }, text("cover", { required: false }), { name: "coverType", type: "string", enum_ref: 2, required: false }] }, response: { variants: [{ status: 200, members: [text("id")] }] } }), "post", bodyOf({
+  register(parts, contract("12", "Create Widget From Parts", "POST", `${widget}/fromParts`, { body: { required: true, root: { type: "object" }, members: [{ name: "definition.parts", type: "array", required: true, items: encodedPart }, text("cover", { required: false }), { name: "coverType", type: "string", enum_ref: 2, required: false }] }, response: { variants: [{ status: 200, members: [text("id")] }] } }), "post", bodyOf({
     definition: { type: "object", properties: { parts: partsOf({ path: described(), payload: described(), payloadType: described(), note: described(), noteType: described() }) } },
     cover: described(),
     coverType: described(),
@@ -188,8 +177,8 @@ test("says a text input is base64 when its sibling of the same name with Type sa
 
 test("a condition ruling offers a number code as allowed values with the names its source gives, and refuses names for a value it does not list", (t) => {
   const coded = (extra) => (parts) => {
-    add(parts, operation("13", "List Gauges", "GET", "/v1/workspaces/{workspaceId}/gauges", { effect: "read", path_parameters: { members: [required("workspaceId")] }, response: { variants: [{ status: 200, members: [{ name: "value", type: "array", always_present: true, items: { type: "object", members: [{ name: "id", type: "string", format: "uuid" }, text("displayName"), { name: "level", type: "integer" }] } }] }] } }), "get");
-    add(parts, operation("14", "Delete Gauge", "DELETE", "/v1/workspaces/{workspaceId}/gauges/{gaugeId}", { path_parameters: { members: [required("workspaceId"), required("gaugeId")] }, response: { variants: [{ status: 200, members: [] }] } }), "delete");
+    register(parts, contract("13", "List Gauges", "GET", "/v1/workspaces/{workspaceId}/gauges", { effect: "read", path_parameters: { members: [required("workspaceId")] }, response: { variants: [{ status: 200, members: [{ name: "value", type: "array", always_present: true, items: { type: "object", members: [{ name: "id", type: "string", format: "uuid" }, text("displayName"), { name: "level", type: "integer" }] } }] }] } }), "get");
+    register(parts, contract("14", "Delete Gauge", "DELETE", "/v1/workspaces/{workspaceId}/gauges/{gaugeId}", { path_parameters: { members: [required("workspaceId"), required("gaugeId")] }, response: { variants: [{ status: 200, members: [] }] } }), "delete");
     parts.rulings.condition_resources.push({ id: "CR-NUMBER-TEST-LEVEL", member: "level", reason: "The fixture's level is a code ('0 Low, 1 High'), not an amount.", ...extra });
   };
   const corpus = fixture({ change: coded({ values: [0, 1], names: { 0: ["Low"], 1: ["High"] } }) });

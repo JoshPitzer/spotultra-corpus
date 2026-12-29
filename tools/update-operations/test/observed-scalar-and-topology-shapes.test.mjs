@@ -1,23 +1,13 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import test from "node:test";
 import { loadConfig, repositoryRoot } from "../lib/config.mjs";
 import { generateContract } from "../lib/contract/generate.mjs";
-import { findOperation } from "../lib/spec/authoring.mjs";
+import { liveContract } from "./support/live-operations.mjs";
 
 const root = process.env.SPOTULTRA_CORPUS_TEST_ROOT ?? repositoryRoot;
-const read = (file) => JSON.parse(readFileSync(path.join(root, file), "utf8"));
 const config = loadConfig();
-const index = read("index.json");
 
-function contract(id, generated) {
-  const published = read(`fabric/${id}/operation-contract/operation-contract.json`);
-  if (!generated) return published;
-  const source = read(index.ids.fabric[id].path);
-  const found = findOperation(source, "Fabric", id, config.authoring.operationKeys);
-  return generateContract({ definitions: source.definitions ?? {}, operation: found.operation, method: found.method, plane: "Fabric", id, executionIdentity: published.execution_identity, rules: config.contract });
-}
+const contract = (id, generated) => liveContract(`fabric/${id}`, generated, root);
 
 const named = (members, name) => members.find((member) => member.name === name);
 const answer = (id, status, generated) => contract(id, generated).response.variants.find((variant) => variant.status === status);

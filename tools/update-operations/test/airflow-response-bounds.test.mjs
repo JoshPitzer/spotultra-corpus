@@ -2,17 +2,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { loadConfig, repositoryRoot } from "../lib/config.mjs";
-import { generateContract } from "../lib/contract/generate.mjs";
-import { findOperation } from "../lib/spec/authoring.mjs";
+import { repositoryRoot } from "../lib/config.mjs";
+import { liveOperation } from "./support/live-operations.mjs";
 const root = process.env.SPOTULTRA_CORPUS_TEST_ROOT ?? repositoryRoot;
 const read = (file) => JSON.parse(readFileSync(path.join(root, file), "utf8"));
-const source = read("tools/sources/authoring/apache-airflow-job/actions/environment.json");
-const published = read("fabric/133/operation-contract/operation-contract.json");
-const config = loadConfig();
-const found = findOperation(source, "Fabric", "133", config.authoring.operationKeys);
-const generated = generateContract({ definitions: source.definitions, operation: found.operation, method: found.method, plane: "Fabric", id: "133", executionIdentity: published.execution_identity, rules: config.contract });
-for (const [label, contract] of [["source", generated], ["published", published]]) test(`starter compute response permits three integer nodes (${label})`, () => {
+const { contract: published, generate } = liveOperation("fabric/133", root);
+for (const [label, contract] of [["source", generate()], ["published", published]]) test(`starter compute response permits three integer nodes (${label})`, () => {
   const members = contract.response.variants[0].members;
   for (const name of ["computeScalability.minNodeCount", "computeScalability.maxNodeCount"]) {
     const member = members.find((entry) => entry.name === name);
