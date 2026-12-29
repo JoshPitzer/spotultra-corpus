@@ -90,7 +90,7 @@ def file_read_plan(s, size, budget, available, *, explain_budget=True):
         target = min(budget["sample_target_bytes"], available)
         k = max(1, min(ceil_count(files, target / b), max(0, available) * files // b))
         plan.update(strategy=strategies["file_sample"], est_scan_bytes=(b * k + files - 1) // files, file_fraction=k / files)
-        plan["note"] = message("file_sample", size=fmt_bytes(b), files=files, k=k, est=fmt_bytes(plan["est_scan_bytes"]), rows=cap)
+        plan["note"] = message("file_sample", files=files, k=k, est=fmt_bytes(plan["est_scan_bytes"]), rows=cap)
     else:
         plan.update(strategy=strategies["capped"], note=message("row_sample", size=fmt_bytes(b), rows=cap))
 
