@@ -1,36 +1,23 @@
 import path from "node:path";
-import { isDeepStrictEqual } from "node:util";
-import { findOperation } from "../update-operations/lib/spec/authoring.mjs";
 import { loadConfig, repositoryRoot } from "../update-operations/lib/config.mjs";
-import { operationAnnotation } from "../update-operations/lib/contract/annotations.mjs";
 import { readOperations } from "./operations.mjs";
+import { sourceContracts } from "./source-contracts.mjs";
 import { readJson } from "../update-operations/lib/files.mjs";
 import { exact, word } from "../shared/exact-shape.mjs";
 
-const { corpus, authoring, contract: rules } = loadConfig();
-const annotation = operationAnnotation(rules, "job");
+const { corpus, contract: rules } = loadConfig();
 const provider = corpus.planes.find(p => p.name === "Fabric");
 const field = (members, name) => members?.find(member => member.name === name);
 const same = (read, operation) => read.plane === operation.plane && read.spotultra_id === operation.spotultra_id;
 
 function jobReader(root) {
-  const index = readJson(path.join(root, corpus.index)).ids[provider.directory];
-  const specs = new Map();
+  const contracts = sourceContracts(root, provider, "job");
   return (binding, role, fields, inputs) => {
     const { id, slots } = binding?.workspace ?? {};
-    const number = id?.split("/")[1];
-    const entry = index[number];
-    if (!entry || entry.retired || id !== provider.directory + "/" + number || binding.personal || !exact(slots, inputs)) {
+    if (!contracts.isLive(id) || binding.personal || !exact(slots, inputs)) {
       throw new Error("Invalid job " + role + " binding");
     }
-    const contract = readJson(path.join(root, id, corpus.contract));
-    if (!specs.has(entry.path)) specs.set(entry.path, readJson(path.join(root, entry.path)));
-    const keys = authoring.operationKeys;
-    const found = findOperation(specs.get(entry.path), provider.name, number, keys);
-    if (!found || contract.plane !== provider.name || contract.spotultra_id !== number || contract.method !== (role === "run" ? "POST" : "GET") ||
-        found.method.toUpperCase() !== contract.method || found.operation.operationId !== contract.operation ||
-        found.operation[keys.fullPath] !== contract.path || found.operation[keys.host] !== contract.host ||
-        !annotation || !isDeepStrictEqual(found.operation[annotation], contract.job)) throw new Error(id + " job source mismatch");
+    const contract = contracts.read(id, role === "run" ? "POST" : "GET");
     if (!exact(contract.job, ["role", ...fields]) || contract.job.role !== role) throw new Error("Invalid job " + role + " declaration");
     for (const input of inputs) {
       if (input === "execution") continue;
