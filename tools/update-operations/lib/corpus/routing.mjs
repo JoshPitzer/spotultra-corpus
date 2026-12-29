@@ -96,7 +96,7 @@ export function reconcileSelectors(workspace, sink, operations) {
       for (const other of group.slice(0, index)) {
         if (!distinctSelectors(other.contract, row.contract, conditional)) {
           problems.push(fill(conditional ? diagnostics.ambiguousConditions : diagnostics.ambiguousRoute, { plane, method, path, options: fill(diagnostics.operationPair, { left: other.id, right: row.id }),
-            flags: config.authoring.flagParameters.join(diagnostics.alternative), annotation: config.authoring.fixedQueryValues?.annotation }));
+            flags: config.authoring.flagParameters.join(diagnostics.alternative), annotation: config.authoring.fixedQueryValues.annotation }));
         }
       }
     }

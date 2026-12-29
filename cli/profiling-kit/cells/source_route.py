@@ -7,11 +7,11 @@ def reuse_stored(engine, req, adapter_runtime=None):
     held, skipped = stored_profile(engine, req["store"])
     if held is None:
         return skipped, None
-    if not reusable_inventory(engine, req, held):
+    if not reusable_inventory(req, held):
         return skipped, None
     proof = settings()["inventory_provenance"]
     head = {
-        proof["field"]: held["stored"].get(proof["field"], proof["current"]),
+        proof["field"]: held["stored"][proof["field"]],
         "run_id": req["run_id"],
         "request_file": request_file,
         "status": held["stored"]["status"],
