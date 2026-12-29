@@ -6,7 +6,7 @@ The deletion is sent immediately and cannot be undone: get the person's agreemen
 {"server_id":"microsoft/onelake","tool":"onelake_delete_file","arguments":{"path":"Files/raw/old.csv"},"context":{"workspaceId":"<workspace id>","itemId":"<item id>"}}
 ```
 
-Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Lakehouse' or Type eq 'Warehouse' or Type eq 'KQLDatabase'"}`: `itemId` is the item `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.
+Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Lakehouse' or Type eq 'Warehouse' or Type eq 'KQLDatabase'"}`: `itemId` is the item's `id`, `workspaceId` its `hierarchy.workspace.id`.
 
 ## Parameters
 

@@ -27,7 +27,7 @@ For a tool's full details, call `spotultra_search` with `{"mode":"servers","serv
 
 ## Across tools
 
-- Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Reflex'"}`: `itemId` is `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.
+- Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Reflex'"}`: `itemId` is the result's `id`, `workspaceId` its `hierarchy.workspace.id`.
 - Every tool's parameter object needs `artifactId` equal to `context` `itemId`; otherwise the reply is "An error occurred invoking '<tool>'."
 - A rule messages real people: in tests it first ran about 3 minutes after `create_rule`, then every interval, sending on each matching run. Get the person's agreement on recipients and condition.
 - No update tool: `delete_rule`, then `create_rule`. `delete_rule` leaves the rule's query source running in the item.

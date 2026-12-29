@@ -21,6 +21,6 @@ Required: `search`.
 
 | Reply shows | Do |
 |---|---|
-| `value[]` | Use `id` (and `hierarchy.workspace.id` as `WorkspaceId`) with the item tools. |
+| `value` `{columns, rows}` | One row for each result; an empty cell is a field that result does not have. A field beside `columns` holds for every row. A short reply can come as a list with the same fields. Use `id` (and `hierarchy.workspace.id` as `WorkspaceId`) with the item tools. |
 | `continuationToken` | More results exist: call again with it and `search: ""`. |
 | `isError: true` with `errorCode` | Read `message`; the parameter files list the codes. |

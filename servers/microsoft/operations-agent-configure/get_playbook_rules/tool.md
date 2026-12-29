@@ -6,7 +6,7 @@ For one rule's condition and action use `get_rule_details`; for the rules the ag
 {"server_id":"microsoft/operations-agent-configure","tool":"get_playbook_rules","arguments":{},"context":{"workspaceId":"<workspace id>","itemId":"<operations agent id>"}}
 ```
 
-Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'OperationsAgent'"}`: `itemId` is the Operations Agent `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.
+Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'OperationsAgent'"}`: `itemId` is the Operations Agent's `id`, `workspaceId` its `hierarchy.workspace.id`.
 
 ## Parameters
 

@@ -6,7 +6,7 @@ Saved immediately: get the person's agreement first. Read the current text with 
 {"server_id":"microsoft/operations-agent-configure","tool":"set_agent_instructions","arguments":{"instructions":"Watch table Sales by Region. Flag a Region whose Amount drops below 60."},"context":{"workspaceId":"<workspace id>","itemId":"<operations agent id>"}}
 ```
 
-Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'OperationsAgent'"}`: `itemId` is the Operations Agent `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.
+Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'OperationsAgent'"}`: `itemId` is the Operations Agent's `id`, `workspaceId` its `hierarchy.workspace.id`.
 
 ## Parameters
 

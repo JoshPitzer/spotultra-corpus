@@ -4,7 +4,7 @@ Returns a text file's content (CSV, JSON, logs) in the reply. For binary files (
 {"server_id":"microsoft/onelake","tool":"onelake_read_file","arguments":{"path":"Files/raw/regions.csv"},"context":{"workspaceId":"<workspace id>","itemId":"<item id>"}}
 ```
 
-Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Lakehouse' or Type eq 'Warehouse' or Type eq 'KQLDatabase'"}`: `itemId` is the item `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.
+Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Lakehouse' or Type eq 'Warehouse' or Type eq 'KQLDatabase'"}`: `itemId` is the item's `id`, `workspaceId` its `hierarchy.workspace.id`.
 
 ## Parameters
 

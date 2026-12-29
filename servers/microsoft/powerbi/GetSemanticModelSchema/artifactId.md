@@ -5,7 +5,7 @@ The ID (GUID) of the semantic model, or of a report: then the report's semantic 
 {"server_id":"microsoft/powerbi","tool":"GetSemanticModelSchema","arguments":{"artifactId":"<report id>"}}
 ```
 
-- Find it: `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'SemanticModel'"}` gives the semantic model as `value[].id`; its workspace is `value[].hierarchy.workspace.id`.
+- Find it: `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'SemanticModel'"}` gives the `id` of the semantic model; its workspace is `hierarchy.workspace.id`.
 - IDs only; names are refused. No workspace ID is needed.
 
 Errors (`upstream_protocol_error`):

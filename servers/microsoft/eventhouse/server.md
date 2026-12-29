@@ -26,7 +26,7 @@ For a tool's full details, call `spotultra_search` with `{"mode":"servers","serv
 
 ## Across tools
 
-- `itemId` is the KQL database, not its Eventhouse: `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'KQLDatabase'"}` gives `value[].id` and `value[].hierarchy.workspace.id`.
+- `itemId` is the KQL database, not its Eventhouse: `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'KQLDatabase'"}` gives `id` and `hierarchy.workspace.id`.
 - Order: `getSchema` (or `executeQuery` with `.show tables`), examples if needed, then `executeQuery`.
 - Read-only: management commands other than `.show` are refused.
 - `executeQuery` needs `maxRecords` (1–1000) even where the schema marks it optional; extra rows are dropped without a flag.

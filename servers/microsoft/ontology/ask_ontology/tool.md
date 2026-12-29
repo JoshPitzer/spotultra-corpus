@@ -4,7 +4,7 @@ Answers a business question in plain language from the `context` Ontology's enti
 {"server_id":"microsoft/ontology","tool":"ask_ontology","arguments":{"request":"What is the total revenue of stores in each region?"},"context":{"workspaceId":"<workspace id>","itemId":"<ontology id>"}}
 ```
 
-Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Ontology'"}`: `itemId` is the ontology `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.
+Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Ontology'"}`: `itemId` is the ontology's `id`, `workspaceId` its `hierarchy.workspace.id`.
 
 ## Parameters
 

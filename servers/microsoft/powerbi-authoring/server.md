@@ -6,7 +6,7 @@ Needs the tenant setting "Users can use the Power BI Model Context Protocol serv
 
 ## Steps
 
-1. Connect: `connection_operations` `{"request":{"operation":"ConnectFabric","workspaceId":"<workspace id>","semanticModelId":"<semantic model id>"}}`. Find both IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'SemanticModel'"}`: `value[].id` and `value[].hierarchy.workspace.id`.
+1. Connect: `connection_operations` `{"request":{"operation":"ConnectFabric","workspaceId":"<workspace id>","semanticModelId":"<semantic model id>"}}`. Find both IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'SemanticModel'"}`: `id` and `hierarchy.workspace.id`.
 2. Call the other tools: they use the last connection unless `connectionName` is given.
 3. "No connectionName provided and no last used connection available" or "Connection '<name>' not found": the gateway dropped the session. Connect again.
 

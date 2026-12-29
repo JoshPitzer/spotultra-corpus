@@ -24,5 +24,5 @@ For a tool's full details, call `spotultra_search` with `{"mode":"servers","serv
 
 ## Across tools
 
-- Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'OperationsAgent'"}`: `itemId` is `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.
+- Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'OperationsAgent'"}`: `itemId` is the result's `id`, `workspaceId` its `hierarchy.workspace.id`.
 - `query_operations` takes every filter as a string (`top` `"10"`, `countOnly` `"true"`); invalid values are not rejected.

@@ -4,7 +4,7 @@ Returns a file of the `context` item in the reply, text or binary. For text you 
 {"server_id":"microsoft/onelake","tool":"onelake_download_file","arguments":{"path":"Files/raw/sales.parquet"},"context":{"workspaceId":"<workspace id>","itemId":"<item id>"}}
 ```
 
-Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Lakehouse' or Type eq 'Warehouse' or Type eq 'KQLDatabase'"}`: `itemId` is the item `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.
+Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Lakehouse' or Type eq 'Warehouse' or Type eq 'KQLDatabase'"}`: `itemId` is the item's `id`, `workspaceId` its `hierarchy.workspace.id`.
 
 ## Parameters
 

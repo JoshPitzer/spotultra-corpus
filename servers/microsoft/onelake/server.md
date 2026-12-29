@@ -34,7 +34,7 @@ Put `workspaceId` and `itemId` in `context` only, never in `arguments`, where th
 
 ## Across tools
 
-- Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Lakehouse'"}` (or another item type): `itemId` is `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`. A SQL analytics endpoint or Activator gives empty listings; a semantic model or report fails with `upstream_discovery_failed`.
+- Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Lakehouse'"}` (or another item type): `itemId` is the result's `id`, `workspaceId` its `hierarchy.workspace.id`. A SQL analytics endpoint or Activator gives empty listings; a semantic model or report fails with `upstream_discovery_failed`.
 - Leave out an optional argument rather than sending `null`.
 - Listings take no continuation input and may stop at a limit.
 - Deletes are immediate: get the person's agreement first.

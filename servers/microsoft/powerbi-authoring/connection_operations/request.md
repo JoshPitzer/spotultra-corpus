@@ -17,7 +17,7 @@ The operation to run and its fields.
 | `Help` | – | – |
 
 - `operation` is case-insensitive. Keys are camelCase as shown; the `Help` examples' `"Operation"` key is refused by the gateway.
-- `ConnectFabric` IDs: `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'SemanticModel'"}` gives `semanticModelId` as `value[].id` and `workspaceId` as `value[].hierarchy.workspace.id`.
+- `ConnectFabric` IDs: `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'SemanticModel'"}` gives `semanticModelId` as `id` and `workspaceId` as `hierarchy.workspace.id`.
 - `ConnectFabric` refuses `connectionName`: the name is made from workspace and model.
 - After `Disconnect` of the last-used connection, other tools need `connectionName` until you use another connection.
 - `Disconnect` success returns empty `content`.

@@ -6,7 +6,7 @@ Needs a paid Fabric capacity (F2 or more) with Copilot, and a database with tabl
 {"server_id":"microsoft/eventhouse-item","tool":"getGeneralKQLExamples","context":{"workspaceId":"<workspace id>","itemId":"<kql database id>"},"arguments":{"referenceText":"summarize by bin"}}
 ```
 
-Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'KQLDatabase'"}`: `itemId` is the KQL database `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.
+Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'KQLDatabase'"}`: `itemId` is the KQL database's `id`, `workspaceId` its `hierarchy.workspace.id`.
 
 ## Parameters
 

@@ -14,6 +14,6 @@ For a tool's full details, call `spotultra_search` with `{"mode":"servers","serv
 
 ## Across tools
 
-- Find the item: `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Warehouse'"}` (or `'Lakehouse'`) gives `value[].id` and `value[].hierarchy.workspace.id`.
+- Find the item: `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Warehouse'"}` (or `'Lakehouse'`) gives `id` and `hierarchy.workspace.id`.
 - Statements run at once: a Warehouse runs DDL and DML; a Lakehouse SQL analytics endpoint refuses `CREATE TABLE`. Get the person's agreement before a write.
 - Only the first result set comes back, as CSV; there is no affected-row count.

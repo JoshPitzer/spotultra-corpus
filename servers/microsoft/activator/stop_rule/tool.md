@@ -4,7 +4,7 @@ Stops a running rule so it no longer evaluates or sends its action. The rule and
 {"server_id":"microsoft/activator","tool":"stop_rule","arguments":{"stopRuleParams":{"artifactId":"<activator id>","ruleId":"<rule id>"}},"context":{"workspaceId":"<workspace id>","itemId":"<activator id>"}}
 ```
 
-Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Reflex'"}`: `itemId` is the Activator `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.
+Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Reflex'"}`: `itemId` is the Activator's `id`, `workspaceId` its `hierarchy.workspace.id`.
 
 ## Parameters
 

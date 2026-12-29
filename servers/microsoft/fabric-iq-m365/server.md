@@ -25,7 +25,7 @@ For a tool's full details, call `spotultra_search` with `{"mode":"servers","serv
 ## Across tools
 
 - Order: `GetSemanticModelSchema`, then `ValueSearch` for filter values, then `ExecuteQuery`.
-- IDs: `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'SemanticModel'"}` (or `'Report'`) gives `value[].id`.
+- IDs: `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'SemanticModel'"}` (or `'Report'`) gives `id`.
 - Always give `ValueSearch` a `scope`: without one it found nothing in tests.
 - `queries` (up to 5 JMESPath expressions) on `GetSemanticModelSchema` and `GetReportMetadata` returns only those parts of a large reply.
 - Errors come back as tool results with `Error.Code` (e.g. `ArtifactNotFound`, `ArtifactIsNotReport`).

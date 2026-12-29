@@ -22,6 +22,6 @@ For a tool's full details, call `spotultra_search` with `{"mode":"servers","serv
 
 ## Across tools
 
-- Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Ontology'"}`: `itemId` is `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.
+- Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Ontology'"}`: `itemId` is the result's `id`, `workspaceId` its `hierarchy.workspace.id`.
 - Read the entities and rules first to use the ontology's own names in questions.
 - Each `ask_ontology` call stands alone: earlier questions are not remembered.
