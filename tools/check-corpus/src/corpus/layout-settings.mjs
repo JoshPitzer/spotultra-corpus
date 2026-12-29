@@ -8,7 +8,6 @@ export function applyCorpusLayout(config, { planes, paths, frontMatter, annotati
   const { root, operation, sources } = config;
   root.index = paths.index;
   root.files = [paths.index, ...rulesFiles];
-  root.headers = {};
   operation.contract = paths.contract;
   operation.value_directory = paths.valueDirectory;
   operation.execution_identity = paths.identity;

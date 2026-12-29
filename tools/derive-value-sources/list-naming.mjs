@@ -8,7 +8,7 @@ import { CONFIG } from "./settings.mjs";
 
 const listKey = (operation, records) => `${operation} ${records}`;
 
-export function consumingSources(documents) {
+function consumingSources(documents) {
   const out = [];
   const add = (source, basis) => out.push({ source, basis });
   for (const document of documents.values()) {

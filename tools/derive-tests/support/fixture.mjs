@@ -25,7 +25,7 @@ export function register(parts, value, verb, parameters = []) {
   parts.spec.paths[`${value.path}?${value.spotultra_id}`] = { [verb]: { ...annotate(value.spotultra_id), parameters } };
 }
 
-export function contracts() {
+function contracts() {
   return {
     1: contract("1", "List Widgets", "GET", "/v1/workspaces/{workspaceId}/widgets", {
       response: {
@@ -61,7 +61,7 @@ export function contracts() {
   };
 }
 
-export function spec() {
+function spec() {
   const workspace = { in: "path", name: "workspaceId", required: true, type: "string", description: "The workspace ID." };
   return {
     swagger: "2.0",
@@ -88,7 +88,7 @@ export function spec() {
   };
 }
 
-export function rulings() {
+function rulings() {
   return {
     document: "operation-contract-value-source-rulings",
     names: [],

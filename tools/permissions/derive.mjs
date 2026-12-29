@@ -8,7 +8,7 @@ export function scopeSection(description = "") {
   return (matches[0] ?? "").split("\n").slice(1).join(" ").replace(/<br\s*\/?>/giu, " ").replace(/\s+/gu, " ").trim();
 }
 
-export const fingerprint = section => createHash("sha256").update(section).digest("hex");
+const fingerprint = section => createHash("sha256").update(section).digest("hex");
 const scope = /^(?:[A-Za-z][A-Za-z0-9]*|\{itemType\})(?:\.[A-Za-z][A-Za-z0-9]*)+$/u;
 const group = text => ({ any_of: text.split(" or ") });
 const required = all_of => ({ kind: "required", all_of });

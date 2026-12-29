@@ -29,7 +29,6 @@ function withChildren(parts) {
     response: { variants: [{ status: 200, members: [uuid("id"), { name: "labels", type: "array", items: { type: "object", members: [text("displayName")] } }] }] },
   };
   for (const [id, suffix] of [["5", "runs"], ["7", "logs"], ["8", "parts"]]) parts.spec.paths[`${base}/${suffix}`] = { get: { ...annotate(id), parameters: [] } };
-  parts.spec.paths[`${base}/runs`].get = { ...annotate("5"), parameters: [] };
   parts.spec.paths[`${base}/runs?preview`] = { get: { ...annotate("6"), parameters: [] } };
   parts.rulings.list_names.push({ id: "L-TEST-RUNS", operation: "fabric/5", records: "response:value[]", key: ["startedAt"], name: null, reason: "The fixture's run records have no key of their own and no input takes one; a run is told apart by the time it started." });
   for (const [id, operation] of [["RUNS-PREVIEW", "fabric/6"], ["LOGS", "fabric/7"]]) parts.rulings.list_names.push({ id: `L-TEST-${id}`, operation, records: "response:value[]", key: ["startedAt"], name: null, reason: "The fixture's records have no key of their own; one is told apart by the time it started." });

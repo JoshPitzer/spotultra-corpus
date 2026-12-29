@@ -68,7 +68,7 @@ export const powerBiEvidence = [
   "",
 ].join("\n");
 
-export const referencePages = {
+const referencePages = {
   [listUrl]: "Returns a list of things the caller can access. This API supports pagination. Thing calls are limited to fifty calls per minute for every caller of the service in the tenant.",
   [deleteUrl]: "Deletes the specified thing from My workspace.",
 };

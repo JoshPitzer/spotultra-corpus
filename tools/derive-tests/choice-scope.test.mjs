@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { test } from "node:test";
 import { codes, HOST, fixture, snapshot } from "./support/fixture.mjs";
 
-const text = (name, extra = {}) => ({ name, type: "string", required: false, ...extra });
+const text = (name) => ({ name, type: "string", required: false });
 const chosen = (name, enumRef, required = false) => ({ name, type: "string", enum_ref: enumRef, required });
 const derived = (corpus, id) => JSON.parse(readFileSync(corpus.derived(id), "utf8"));
 const branch = (value, members, required = members) => ({ value, members, required });

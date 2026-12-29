@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { parseArguments } from "../src/arguments.mjs";
-import { resolveMember } from "../src/corpus/contract-members.mjs";
+import { loadConfig } from "../src/config.mjs";
+import { contractMembers } from "../src/corpus/contract-members.mjs";
 import { parseFrontMatter } from "../src/corpus/front-matter.mjs";
 import { readTable } from "../src/corpus/markdown-table.mjs";
 import { compareNatural } from "../src/order.mjs";
+
+const { resolveMember } = contractMembers(loadConfig().operation.contract_keys);
 
 const contract = {
   body: {

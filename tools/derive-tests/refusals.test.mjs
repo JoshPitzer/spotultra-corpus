@@ -4,13 +4,13 @@ import { cpSync, existsSync, linkSync, symlinkSync, mkdirSync, renameSync, readF
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { test } from "node:test";
-import { codes, fixture, HOST, run, snapshot, SPEC, undocumented } from "./support/fixture.mjs";
+import { fixture, HOST, run, snapshot, SPEC, undocumented } from "./support/fixture.mjs";
 import { generatorFixture } from "./support/generator.mjs";
 
-function refused(t, change, mode = "check") {
+function refused(t, change) {
   const corpus = fixture({ change });
   t.after(corpus.remove);
-  return corpus.run(mode);
+  return corpus.run("check");
 }
 
 const failureOf = (result, code) => (result.json?.detail ?? []).find((failure) => failure.code === code);

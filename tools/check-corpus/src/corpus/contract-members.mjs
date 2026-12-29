@@ -1,4 +1,3 @@
-import { loadConfig } from "../config.mjs";
 import { fieldOf, isRecord } from "./json-values.mjs";
 
 export function parentOf(path, keys) {
@@ -77,8 +76,4 @@ export function contractMembers(keys) {
       .filter((node) => node !== undefined);
   }
   return { enumHolders, sectionMembers, memberName, memberType, isRequired, bodyAddresses, resolveMember };
-}
-
-export function resolveMember(contract, address) {
-  return contractMembers(loadConfig().operation.contract_keys).resolveMember(contract, address);
 }

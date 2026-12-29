@@ -166,7 +166,7 @@ def protocol_step(engine, req, pipeline_round):
     if state is None:
         if not req["budget"]["size_only"]:
             raise ValueError(message("protocol_plan_required"))
-        if req["budget"]["size_only"] and not req["refresh"]:
+        if not req["refresh"]:
             _, reused = reuse_stored(engine, req, observed)
             if reused is not None:
                 return reused

@@ -8,7 +8,7 @@ const required = (name) => ({ name, type: "string", format: "uuid", required: tr
 const widget = "/v1/workspaces/{workspaceId}/widgets/{widgetId}";
 const derived = (corpus, id) => JSON.parse(readFileSync(corpus.derived(id), "utf8"));
 
-const described = (type = "string") => ({ type });
+const described = () => ({ type: "string" });
 const bodyOf = (properties) => [{ in: "body", name: "body", required: true, schema: { type: "object", properties } }];
 const partsOf = (properties) => ({ type: "array", items: { type: "object", properties } });
 

@@ -1,5 +1,3 @@
-import { documentationUrl } from "../sources/documentation.mjs";
-
 export function planMoves(passages, config) {
   const units = new Map();
   for (const passage of passages) {
@@ -19,7 +17,6 @@ function target(group, config) {
   if (!matched.every((passage) => passage.action === (passage.verdict.source === source.spec ? action.attribute_spec : action.attribute_documentation))) return null;
   const [first] = matched;
   if (!matched.every(({ verdict }) => verdict.source === first.verdict.source && verdict.spec === first.verdict.spec && verdict.document === first.verdict.document)) return null;
-  if (first.verdict.source === config.vocabulary.source.documentation && first.attribution.target === documentationUrl(first.verdict.document, config)) return null;
   return first.verdict.source === config.vocabulary.source.spec ? { kind: config.vocabulary.source.spec, path: first.verdict.spec } : { kind: config.vocabulary.source.documentation, path: first.verdict.document };
 }
 
