@@ -37,7 +37,7 @@ export function check(corpus, rulings, documents, manifest) {
       for (const [name, value] of Object.entries(producer ? entry.record ?? {} : {})) {
         const returned = successVariants(producer.contract).flatMap((variant) => variant.members ?? []).find((member) => member.name === name);
         const allowed = corpus.enumKnownValues.get(returned?.enum_ref);
-        if (!allowed?.includes(value)) problem(entry.operation, `response:${name}`, "handover_record_unknown", { ruling: row.id, value });
+        if (!allowed?.includes(value)) problem(entry.operation, `${RESPONSE}${name}`, "handover_record_unknown", { ruling: row.id, value });
       }
     }
   }
@@ -487,7 +487,7 @@ function producerReturnsElements(contract, returns) {
   if (!memberName || memberName.includes(ARRAY)) return false;
   return successVariants(contract).some((variant) => variant.members?.some((member) =>
     member.name === arrayName && member.type === "array" && member.items?.type === "object" &&
-    member.items.members?.some((element) => element.name === memberName && element.type !== "array" && element.type !== "object")));
+    member.items.members?.some((element) => element.name === memberName && !CONFIG.container_types.includes(element.type))));
 }
 
 function checkHeld(corpus, documents, key, op, record, entry, manifest, problem) {

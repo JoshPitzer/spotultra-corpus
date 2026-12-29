@@ -20,7 +20,7 @@ const unknownKeys = (value, allowed, code, prefix, problem) =>
     .map((key) => problem(code, `${prefix}${key}`));
 
 function dateProblems(marker, { rules, problem }) {
-  const role = rules.date_field ?? "removed_on";
+  const role = rules.date_field;
   const field = rules.fields[role];
   if (!Object.hasOwn(marker, field)) return [problem(`${role}_missing`, field)];
   const value = marker[field];
@@ -104,7 +104,7 @@ function replacementProblems(marker, context) {
 
 export function markerProblems(marker, context) {
   const messages = messagesFor(context.rules);
-  const prefix = context.rules.code_prefix ?? "retired";
+  const prefix = context.rules.code_prefix;
   const problem = (name, field, values = {}) => {
     const code = `${prefix}_${name}`;
     return { code, field, message: fill(messages[code], values) };

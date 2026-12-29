@@ -47,7 +47,7 @@ export function buildIndexes(corpus) {
     if (op.contract.method === CONFIG.operations.producer_method) {
       for (const variant of successVariants(op.contract)) {
         for (const member of variant.members ?? []) {
-          if (member.name.includes(DOT) || member.type === "array" || member.type === "object") continue;
+          if (member.name.includes(DOT) || CONFIG.container_types.includes(member.type)) continue;
           add(`${collectionKey(op.contract.host, segmentsOf(op.contract.path))}@${member.name}`, {
             operation: op.key, returns: `${RESPONSE}${member.name}`,
           });

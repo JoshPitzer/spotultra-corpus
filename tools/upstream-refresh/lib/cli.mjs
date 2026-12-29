@@ -22,7 +22,7 @@ export function parseCommandLine(argv) {
   const unexpected = Object.keys(values).filter((option) => !command.allowed.includes(option));
   if (unexpected.length) throw new Error(format(messages.cli.unexpectedOptions, name, unexpected.map((field) => cli.options[field].name).join(", --"), usage));
   const missing = command.required.filter((option) => !values[option]);
-  if (missing.length) throw new Error(format(messages.cli.missingOptions, name, missing.map((field) => cli.options[field].name).join(" and --"), usage));
+  if (missing.length) throw new Error(format(messages.cli.missingOptions, name, missing.map((field) => cli.options[field].name).join(messages.cli.missingOptionSeparator), usage));
   return { name: command.action, values };
 }
 

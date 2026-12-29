@@ -76,10 +76,11 @@ class SparkDatasets(SparkPaths):
         return found
 
     def format_item(self, name, kind, reserved):
-        base = spark_rules()["format_item"].format(item=name, format=kind)
+        rules = spark_rules()
+        base = rules["format_item"].format(item=name, format=kind)
         label, number = base, 1
         while safe_name(label.casefold()) in reserved:
             number += 1
-            label = f"{base} ({number})"
+            label = rules["numbered_item"].format(base=base, number=number)
         reserved.add(safe_name(label.casefold()))
         return label

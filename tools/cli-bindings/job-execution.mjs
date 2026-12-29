@@ -1,12 +1,13 @@
 import path from "node:path";
 import { loadConfig, repositoryRoot } from "../update-operations/lib/config.mjs";
+import { settings } from "./config.mjs";
 import { readOperations } from "./operations.mjs";
 import { sourceContracts } from "./source-contracts.mjs";
 import { readJson } from "../update-operations/lib/files.mjs";
 import { exact, word } from "../shared/exact-shape.mjs";
 
 const { corpus, contract: rules } = loadConfig();
-const provider = corpus.planes.find(p => p.name === "Fabric");
+const provider = corpus.planes.find(p => p.name === settings.job.plane);
 const field = (members, name) => members?.find(member => member.name === name);
 const same = (read, operation) => read.plane === operation.plane && read.spotultra_id === operation.spotultra_id;
 
@@ -37,7 +38,7 @@ function checkTypes(source, run, slots) {
   const allowed = choice?.source?.values;
   if (!same(source, run) || choice?.kind !== "fixed_values" || !Array.isArray(allowed) ||
       !run.body?.members.some(input => "body:" + input.name === slots.execution && input.type === "object")) throw new Error("Missing job type choices or execution slot");
-  if (!exact(doc.job_types, ["Notebook", "DataPipeline"])) throw new Error("Invalid Fabric job item types");
+  if (!exact(doc.job_types, settings.job.itemTypes)) throw new Error("Invalid Fabric job item types");
   const seen = new Set();
   for (const spec of Object.values(doc.job_types)) {
     if (!exact(spec, ["job_type", "parameter_type"]) || !word(spec.job_type) || !allowed.includes(spec.job_type) ||

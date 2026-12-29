@@ -6,17 +6,17 @@ import { config } from "./support/options.mjs";
 
 describe("quotes", () => {
   it("finds straight and curly quotes of at least the minimum words", () => {
-    const quotes = findQuotes("a \"one two three\" b “four five six” c \"short\"", config.quote_pairs, config.quote_min_words);
+    const quotes = findQuotes("a \"one two three\" b “four five six” c \"short\"", config.quote_pairs, config.quote_min_words, config.patterns.inlineCode);
     assert.deepEqual(quotes.map((quote) => quote.text), ["one two three", "four five six"]);
   });
 
   it("ignores quotes inside inline code", () => {
-    assert.deepEqual(findQuotes("`\"one two three\"` only", config.quote_pairs, config.quote_min_words), []);
+    assert.deepEqual(findQuotes("`\"one two three\"` only", config.quote_pairs, config.quote_min_words, config.patterns.inlineCode), []);
   });
 
   it("reports an open quote as unbalanced", () => {
-    assert.equal(balanced("an \"open quote", config.quote_pairs), false);
-    assert.equal(balanced("a \"closed quote\"", config.quote_pairs), true);
+    assert.equal(balanced("an \"open quote", config.quote_pairs, config.patterns.inlineCode), false);
+    assert.equal(balanced("a \"closed quote\"", config.quote_pairs, config.patterns.inlineCode), true);
   });
 });
 

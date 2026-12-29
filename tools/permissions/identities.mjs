@@ -4,6 +4,8 @@ import { loadConfig, planeOf } from "../update-operations/lib/config.mjs";
 import { readJson, readText, serializeJson } from "../update-operations/lib/files.mjs";
 import { findOperation } from "../update-operations/lib/spec/authoring.mjs";
 import { createSink } from "../update-operations/lib/write/sink.mjs";
+import { fill } from "../shared/template.mjs";
+import settings from "./config.json" with { type: "json" };
 import { permissionFor } from "./derive.mjs";
 
 export function syncPermissions(root, mode, rules = rulings) {
@@ -34,7 +36,7 @@ export function syncPermissions(root, mode, rules = rulings) {
       unused.delete(key);
       identity.delegated_scopes = permission;
       if (mode === "build") sink.json(file, identity);
-      else if (serializeJson(identity) !== text) throw new Error(key + " stale delegated scopes. Run node tools/permissions/cli.mjs build.");
+      else if (serializeJson(identity) !== text) throw new Error(fill(settings.messages.staleScopes, { key }));
       summary.operations++;
       summary[permission.kind] = (summary[permission.kind] ?? 0) + 1;
     }

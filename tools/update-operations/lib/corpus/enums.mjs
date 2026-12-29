@@ -66,8 +66,8 @@ export function resolveEnum(store, placeholder, memberName, hint) {
   }
   const id = Math.max(0, ...store.enums.keys()) + 1;
   store.enums.set(id, {
-    definition: { document: "enum", id, name: fill(store.config.nameTemplate, { leaf: words(memberName), id }), type: placeholder.type, closed: placeholder.closed, values: sortValues(placeholder.values) },
-    mapping: { document: "enum-mapping", id, usage: [] },
+    definition: { ...store.config.headers.definition, id, name: fill(store.config.nameTemplate, { leaf: words(memberName), id }), type: placeholder.type, closed: placeholder.closed, values: sortValues(placeholder.values) },
+    mapping: { ...store.config.headers.mapping, id, usage: [] },
     changed: true,
     allocated: true,
   });

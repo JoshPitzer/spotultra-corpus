@@ -1,6 +1,7 @@
 import path from "node:path";
 import { loadConfig, repositoryRoot } from "../update-operations/lib/config.mjs";
 import { readText } from "../update-operations/lib/files.mjs";
+import { say } from "./config.mjs";
 
 const { corpus } = loadConfig();
 const reserved = new Set(["constructor", "prototype", "__proto__"]);
@@ -16,7 +17,7 @@ export function parseOperations(text) {
   const ids = new Set();
   let i = 0;
   function invalid() {
-    throw new Error("Invalid CLI operation mapping at line " + (i + 1));
+    throw new Error(say("operationMappingInvalid", { line: i + 1 }));
   }
   function readId(column) {
     const match = operation.exec(lines[i]);

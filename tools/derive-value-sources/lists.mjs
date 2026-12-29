@@ -74,7 +74,7 @@ export function showOf(records, conditions, name, ownName) {
   ])];
   if (name !== null) return [full(name), ...show.filter((member) => member !== full(name))];
   if (!show.length) {
-    const first = leafPaths(records.members).find((e) => !e.name.includes(DOT) && !["object", "array"].includes(e.member.type));
+    const first = leafPaths(records.members).find((e) => !e.name.includes(DOT) && !CONFIG.container_types.includes(e.member.type));
     if (first) show.push(full(first.name));
   }
   return show;
@@ -115,7 +115,7 @@ export function listEntry(corpus, indexes, rulings, supplier, records, specs, me
     const top = (head.endsWith(ARRAY) ? head.slice(0, -ARRAY.length) : head).toLowerCase();
     if (requested.has(top) || unreturned.some((array) => entry.name === array || entry.name.startsWith(`${array}${DOT}`))) continue;
     const m = entry.member;
-    if (m.type === "object" || m.type === "array") continue;
+    if (CONFIG.container_types.includes(m.type)) continue;
     const leaf = leafOf(entry.name);
     const member = `${records.prefix}${entry.name}`;
     let condition;

@@ -55,16 +55,17 @@ def plan_source(s, size, budget, spent, memory):
 def file_read_plan(s, size, budget, available, *, explain_budget=True):
     b, files = size.get("bytes"), size.get("files")
     strategies = settings()["strategies"]
-    mode = s.get("mode", "auto")
-    if mode not in ("auto", "full", "preview"):
+    modes = settings()["file_modes"]
+    mode = s.get("mode", modes["default"])
+    if mode not in modes.values():
         raise ValueError(message("invalid_file_mode"))
     source_rows = s.get("max_rows")
     if "max_rows" in s and (type(source_rows) is not int or source_rows < 1):
         raise ValueError(message("invalid_file_rows"))
-    explicit_preview = mode == "preview" or source_rows is not None or s.get("sample_fraction") is not None
-    if mode == "full" and explicit_preview:
+    explicit_preview = mode == modes["preview"] or source_rows is not None or s.get("sample_fraction") is not None
+    if mode == modes["full"] and explicit_preview:
         raise ValueError(message("conflicting_file_mode"))
-    full = b is not None and b <= available and (mode == "full" or b <= budget["full_scan_max_bytes"]) and not explicit_preview
+    full = b is not None and b <= available and (mode == modes["full"] or b <= budget["full_scan_max_bytes"]) and not explicit_preview
     plan = {
         "strategy": strategies["full"],
         "est_scan_bytes": b,
@@ -82,7 +83,7 @@ def file_read_plan(s, size, budget, available, *, explain_budget=True):
     plan["max_rows"] = cap
     provenance = message("source_row_limit" if source_rows is not None else "catalog_row_limit", rows=cap)
     conflict = None
-    if explain_budget and (mode == "full" or (b is not None and b > available and not explicit_preview)):
+    if explain_budget and (mode == modes["full"] or (b is not None and b > available and not explicit_preview)):
         conflict = message("file_full_budget", size=fmt_bytes(b), available=fmt_bytes(available))
     if b is None:
         plan.update(strategy=strategies["skip"], note=message("unsized_file", rows=cap))

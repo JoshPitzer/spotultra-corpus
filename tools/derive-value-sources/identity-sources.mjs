@@ -3,7 +3,7 @@ import { collectionKey, isAdminPath, isParameter, leafOf, leafPaths, parameterNa
 import { copy, fail } from "./files.mjs";
 import { listOf } from "./indexes.mjs";
 import { onRequestMembers } from "./source-specs.mjs";
-import { ARRAY, CONFIG, DOT, IDENTITY_NAME, MATCH_ON, PARAMETERS, RESPONSE, SWAGGER, TEXT_COMPARE } from "./settings.mjs";
+import { ARRAY, CONFIG, DOT, HEADER, IDENTITY_NAME, MATCH_ON, PARAMETERS, RESPONSE, SWAGGER, TEXT_COMPARE } from "./settings.mjs";
 
 const identityFields = CONFIG.identity;
 const namedParameter = new RegExp(identityFields.named_parameter_pattern);
@@ -126,7 +126,7 @@ export function pagingOf(contract, records) {
   for (const variant of successVariants(contract)) {
     const headers = new Set((variant.headers?.members ?? []).map((header) => header.name.toLowerCase()));
     const pair = (CONFIG.pagination.header_continuation ?? []).find((row) => headers.has(row.header) && query.has(row.query));
-    if (pair) return { by: publishedLabel("paging", "continuation"), token: `header:${pair.header}`, token_query_parameter: pair.query };
+    if (pair) return { by: publishedLabel("paging", "continuation"), token: `${HEADER}${pair.header}`, token_query_parameter: pair.query };
   }
   for (const variant of successVariants(contract)) {
     const next = (variant.members ?? []).find((m) => nextTokens.includes(m.name));

@@ -17,7 +17,7 @@ const statedOutcomes = (row) => Object.keys(refusalOutcomes).filter((key) => row
 
 export function loadRulings(file, kinds) {
   const rulings = readJson(file);
-  if (rulings.document !== "operation-contract-value-source-rulings") fail("rulings_document", file);
+  if (rulings.document !== CONFIG.corpus_inputs.rulings_document) fail("rulings_document", file);
   const unknownKeys = Object.keys(rulings).filter((key) => !["document", ...RULING_GROUPS].includes(key));
   if (unknownKeys.length) fail("rulings_key_unknown", unknownKeys);
   const missingGroups = RULING_GROUPS.filter((group) => !Array.isArray(rulings[group]));
@@ -223,6 +223,6 @@ export function resourceRuling(rulings, input, host, admin) {
           : row.nameRegex.test(input.name)) &&
       (row.section === undefined || row.section === input.section) &&
       (row.host === undefined || row.host === host) &&
-      (row.scope === undefined || row.scope === (admin ? "admin" : "non-admin")),
+      (row.scope === undefined || row.scope === (admin ? CONFIG.input_format.ruling_scopes.admin : CONFIG.input_format.ruling_scopes.non_admin)),
   );
 }

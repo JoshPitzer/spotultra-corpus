@@ -1,13 +1,14 @@
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { loadConfig, repositoryRoot } from "../update-operations/lib/config.mjs";
+import { settings } from "./config.mjs";
 import { readOperations } from "./operations.mjs";
 import { sourceContracts } from "./source-contracts.mjs";
 import { readJson } from "../update-operations/lib/files.mjs";
 import { exact, word } from "../shared/exact-shape.mjs";
 
 const { corpus } = loadConfig();
-const provider = corpus.planes.find(p => p.name === "PowerBI");
+const provider = corpus.planes.find(p => p.name === settings.refresh.plane);
 const words = value => Array.isArray(value) && value.length > 0 && value.every(word) && new Set(value).size === value.length;
 const clientError = value => Number.isInteger(value) && value >= 400 && value < 500;
 const field = (members, name) => members?.find(m => m.name === name);

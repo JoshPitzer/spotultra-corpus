@@ -20,6 +20,8 @@ def protocol_count_requested(item, req):
 def protocol_result(engine, req, state, stage, status):
     tables, columns = [], []
     src = req["source"]["resolved"]
+    statuses, planned_stage = settings()["statuses"], settings()["planned_stage"]
+    declared = kit_data("answers")["read_labels"]["declared"]
     for item in state["objects"].values():
         identity = item["id"]
         supported = item["countable"]
@@ -32,7 +34,7 @@ def protocol_result(engine, req, state, stage, status):
                 "item": identity,
                 "object_name": identity,
                 "format": src["style"],
-                "status": "skipped" if item.get("transport_error") else "planned" if stage == "planned" else "ok",
+                "status": statuses["skipped"] if item.get("transport_error") else statuses["planned"] if stage == planned_stage else statuses["ok"],
                 "location": req["source"]["name"],
                 "rows_total": item.get("count"),
                 "strategy": kind,
@@ -42,7 +44,7 @@ def protocol_result(engine, req, state, stage, status):
             }
         )
         for ordinal, (name, typ) in enumerate(item["fields"].items(), 1):
-            columns.append({"source": identity, "ordinal": ordinal, "column_name": name, "data_type": typ, "measure_source": "declared"})
+            columns.append({"source": identity, "ordinal": ordinal, "column_name": name, "data_type": typ, "measure_source": declared})
     rows = {"tables": tables, "columns": columns, "keys": [], "relationships": [], "values": []}
     head = {
         "run_id": req["run_id"],
@@ -60,7 +62,7 @@ def protocol_result(engine, req, state, stage, status):
         head["transport_errors"] = issues
     if "adapter_runtime" in state:
         head["adapter_runtime"] = state["adapter_runtime"]
-    if stage == "planned":
+    if stage == planned_stage:
         head["protocol_plan"] = {"access": src["access"], "inventory_bytes": state["bytes"]}
         head["protocol_plan"]["method"] = src.get("methods", {}).get("row_count", "GET")
     if state.get("error"):
@@ -87,13 +89,13 @@ def protocol_result(engine, req, state, stage, status):
 
 def protocol_partial(engine, req, state, reason="protocol_incomplete", **fields):
     state.update(stage=settings()["source_done_stage"], error=message(reason, **fields), pending=[])
-    return protocol_result(engine, req, state, state["stage"], "partial")
+    return protocol_result(engine, req, state, state["stage"], settings()["statuses"]["partial"])
 
 
 def protocol_question(req, kind, pos, identity, target):
     answer = "parquet" if req["source"]["resolved"]["sink"] == "parquet" else "text"
     payload = {"wire_fields": target} if "binding_phase" in target else target
-    return new_question(dict(payload, answer=answer), f"{kind}_{pos}", kind, object=identity)
+    return new_question(dict(payload, answer=answer), question_name("protocol", kind=kind, position=pos), kind, object=identity)
 
 
 def protocol_queue(engine, req, state, kind, specs):
@@ -136,7 +138,7 @@ def protocol_absorb(engine, req, state, src, adapter, q):
                 raise ProtocolInventoryLimit
             state["objects"][obj["id"]] = obj
         if cursor is None:
-            state["stage"] = "planned"
+            state["stage"] = settings()["planned_stage"]
         else:
             protocol_text(cursor)
             if cursor in state["cursors"]:
@@ -196,7 +198,7 @@ def protocol_step(engine, req, pipeline_round):
             state["pending"] = [q for q in state["pending"] if answer_file(q) in present]
         if feedback := req.get("_batch_feedback"):
             pending = state["pending"]
-            present = set(engine.list_files(answers_folder(rid))) if feedback[3] == "Failed" else set()
+            present = set(engine.list_files(answers_folder(rid))) if feedback[3] == settings()["fabric_transport"]["activity_statuses"]["failed"] else set()
             completed, _, errors = transport_feedback(state, pending, feedback, present)
             for q in pending:
                 if q["name"] not in errors:
@@ -260,14 +262,16 @@ def protocol_step(engine, req, pipeline_round):
         if issues and not any("approved_target" in o for o in state["objects"].values()):
             return protocol_partial(engine, req, state, "batch_partial", detail=join_notes(*issues))
         state["plan_ready"] = True
-        return protocol_result(engine, req, state, "planned", "planned")
+        return protocol_result(engine, req, state, settings()["planned_stage"], settings()["statuses"]["planned"])
     counts = [
         (o["id"], o["approved_target"])
         for o in state["objects"].values()
         if protocol_count_requested(o, req) and "count" not in o and not o.get("transport_error")
     ]
     if counts:
-        state["stage"] = "measure"
+        state["stage"] = settings()["measure_stage"]
         return protocol_queue(engine, req, state, "row_count", counts)
     state["stage"] = settings()["source_done_stage"]
-    return protocol_result(engine, req, state, state["stage"], "partial" if any(o.get("transport_error") for o in state["objects"].values()) else "ok")
+    statuses = settings()["statuses"]
+    status = statuses["partial"] if any(o.get("transport_error") for o in state["objects"].values()) else statuses["ok"]
+    return protocol_result(engine, req, state, state["stage"], status)

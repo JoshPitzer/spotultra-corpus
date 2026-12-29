@@ -10,17 +10,18 @@ def size_order(o):
 
 def plan_read(o, asker, src, budget, spent):
     e = {"strategy": None, "est_rows": None, "est_bytes": None, "note": None}
+    skip = settings()["strategies"]["skip"]
     if src["sizing"] == "count":
         e.update(strategy="service", note=message("service"))
         return e
     b, rows = (None if o["is_view"] else o["bytes"]), o["row_count"]
     if b is None:
         if not asker.can_cap(o):
-            e.update(strategy="skip", note=message("unsized"))
+            e.update(strategy=skip, note=message("unsized"))
         elif src.get("capped_read_cost") != "streaming":
-            e.update(strategy="skip", note=message("unsized_full_cost"))
+            e.update(strategy=skip, note=message("unsized_full_cost"))
         elif available_bytes(budget, spent) <= 0:
-            e.update(strategy="skip", note=message("no_read_budget"))
+            e.update(strategy=skip, note=message("no_read_budget"))
         else:
             n = row_limit(budget, o, "capped")
             note = message("capped", rows=n)
@@ -50,11 +51,11 @@ def plan_read(o, asker, src, budget, spent):
             note=message("first_rows" if streaming else "first_rows_full_cost", rows=take, cost=fmt_bytes(cost)),
         )
     else:
-        e.update(strategy="skip", note=message("no_sampling", size=fmt_bytes(b)))
+        e.update(strategy=skip, note=message("no_sampling", size=fmt_bytes(b)))
         return e
     over = over_budget(e["est_bytes"], spent, budget, e["note"])
     if over is not None:
-        e.update(strategy="skip", note=over)
+        e.update(strategy=skip, note=over)
     return e
 
 
@@ -134,6 +135,7 @@ def table_plan(o, e, model, src, budget, opts):
 def make_plan(model, setup, req):
     src, budget, opts = setup["src"], req["budget"], req["options"]
     asker = questions_for(src, budget, opts)
+    skip = settings()["strategies"]["skip"]
     asker.forced = req.get("_split_questions", {})
     objs = sorted(model["objects"].values(), key=size_order)
     tables, questions, spent = [], [], 0
@@ -143,7 +145,7 @@ def make_plan(model, setup, req):
         e["columns"], asks = table_plan(o, e, model, src, budget, opts)
         e["measure_note"] = None if e["measurable"] else (src.get("not_measured_reason") or message("no_measure_query"))
         tables.append(e)
-        if e["strategy"] == "skip":
+        if e["strategy"] == skip:
             continue
         first_question = len(questions)
         base = {"object": o["key"], "strategy": e["strategy"], "est_rows": e["est_rows"], "est_bytes": e["est_bytes"]}
@@ -171,14 +173,14 @@ def make_plan(model, setup, req):
         size = sum((o["bytes"] if q["kind"] == "row_count" else q["est_bytes"]) or 0 for q in table_reads)
         over = over_budget(size, spent, budget, e["note"])
         if over is not None:
-            e.update(strategy="skip", note=over)
+            e.update(strategy=skip, note=over)
             del questions[first_question:]
         else:
             spent += size
         e["base_scan_bytes"] = None if e["est_bytes"] is None and table_reads else size
     rels, rel_questions, spent = plan_relationships(model, req, asker, src, objs, spent, tables)
     top_count, spent = reserve_top_reads(tables, model, asker, src, opts, budget, spent)
-    unknown_cost = any(e["strategy"] != "skip" and e.get("base_scan_bytes") is None for e in tables)
+    unknown_cost = any(e["strategy"] != skip and e.get("base_scan_bytes") is None for e in tables)
     return {
         "tables": tables,
         "relationships": rels,
@@ -190,10 +192,10 @@ def make_plan(model, setup, req):
 
 
 def reserve_top_reads(tables, model, asker, src, opts, budget, spent):
-    top_count = 0
+    top_count, skip = 0, settings()["strategies"]["skip"]
     for e in tables:
         e["top_parts"] = 0
-        if not asker.can_top() or not opts["top_values"] or e["strategy"] in ("skip", "service"):
+        if not asker.can_top() or not opts["top_values"] or e["strategy"] in (skip, "service"):
             continue
         obj = model["objects"][e["object"]]
         cols = [c for c in obj["columns"] if c["type_class"] in src["top_values_classes"] and e["columns"][c["name"]]["frequent"] is None]
@@ -229,9 +231,9 @@ def top_value_questions(plan, model, measured, setup, req):
     asker, src, budget, opts = plan["asker"], setup["src"], req["budget"], req["options"]
     if not asker.can_top() or opts["top_values"] <= 0:
         return []
-    out, sep = [], settings()["list_separator"]
+    out, sep, skip = [], settings()["list_separator"], settings()["strategies"]["skip"]
     for e in plan["tables"]:
-        if e["strategy"] in ("skip", "service"):
+        if e["strategy"] in (skip, "service"):
             continue
         o = model["objects"][e["object"]]
         cols = [c for c in o["columns"] if e["columns"][c["name"]]["frequent"] is None and low_variety(e, c, measured["tables"].get(o["key"]), src, opts)]

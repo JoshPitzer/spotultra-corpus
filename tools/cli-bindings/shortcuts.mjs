@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 import { loadConfig, repositoryRoot } from "../update-operations/lib/config.mjs";
 import { operationAnnotation } from "../update-operations/lib/contract/annotations.mjs";
 import { readJson } from "../update-operations/lib/files.mjs";
+import { say } from "./config.mjs";
 import { readOperations } from "./operations.mjs";
 
 const { corpus, contract: rules } = loadConfig();
@@ -14,12 +15,12 @@ export function checkShortcuts(root = repositoryRoot) {
   function target(binding, method) {
     const [plane, number] = binding.id.split("/");
     const entry = ids[plane]?.[number];
-    if (!entry || entry.retired) throw new Error("Missing shortcut operation");
+    if (!entry || entry.retired) throw new Error(say("shortcutOperationMissing", {}));
     const contract = readJson(path.join(root, binding.id, corpus.contract));
     const source = readJson(path.join(root, entry.path)).paths[contract.path]?.[method.toLowerCase()];
     if (!source || !annotation || source.operationId !== contract.operation ||
         contract.plane !== corpus.planes.find(p => p.directory === plane)?.name || contract.spotultra_id !== number ||
-        contract.method !== method || !isDeepStrictEqual(contract.shortcut, source[annotation])) throw new Error("Shortcut source mismatch");
+        contract.method !== method || !isDeepStrictEqual(contract.shortcut, source[annotation])) throw new Error(say("shortcutSourceMismatch", {}));
     return contract;
   }
   const write = target(create.workspace, "POST");
@@ -34,11 +35,11 @@ export function checkShortcuts(root = repositoryRoot) {
       lookup.host !== write.host || write.plane !== lookup.plane || lookup.path !== write.path + relative ||
       slots.item !== linked.item || slots.workspace !== linked.workspace || ![linked.path, linked.name].every(key => key.startsWith("path:")) ||
       !write.body?.required_wrappers?.some(w => w.when === "always" && "body:" + w.path === slots.target) ||
-      !Number.isInteger(parameter?.enum_ref) || parameter.type !== "string") throw new Error("Invalid shortcut binding or read");
+      !Number.isInteger(parameter?.enum_ref) || parameter.type !== "string") throw new Error(say("shortcutBindingInvalid", {}));
   const definition = readJson(path.join(root, corpus.enumDirectory, String(parameter.enum_ref), corpus.enumFiles.definition));
   const source = readJson(path.join(root, create.workspace.id, corpus.valueSource));
   const input = source.members.find(m => m.member === "query_parameters:" + parameter.name);
   if (input?.source?.enum_ref !== parameter.enum_ref || !definition.closed ||
-      !definition.values.includes(policy.conflict_policy)) throw new Error("Invalid shortcut conflict policy");
+      !definition.values.includes(policy.conflict_policy)) throw new Error(say("shortcutPolicyInvalid", {}));
   return { shortcutOperations: 2 };
 }
