@@ -14,6 +14,10 @@ def answer_file(q):
     return q["name"] + settings()["answer_extensions"][q["answer"]]
 
 
+def answer_path(run_id, q):
+    return in_folder(answers_folder(run_id), answer_file(q))
+
+
 def new_question(q, name, kind, **fields):
     out = {
         "name": name,

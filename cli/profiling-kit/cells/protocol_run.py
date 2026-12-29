@@ -119,7 +119,7 @@ def protocol_queue(engine, req, state, kind, specs):
 
 
 def protocol_absorb(engine, req, state, src, adapter, q):
-    rel = in_folder(answers_folder(req["run_id"]), answer_file(q))
+    rel = answer_path(req["run_id"], q)
     raw = engine.protocol_bytes(rel) if adapter else engine.protocol_reply(rel)
     if isinstance(raw, str):
         raw = raw.encode()

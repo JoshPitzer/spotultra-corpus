@@ -9,3 +9,15 @@ def row_limit(budget, table, strategy):
         if known is not None and known > 0:
             return min(size, known)
     return size
+
+
+def available_bytes(budget, spent):
+    return min(budget["max_scan_bytes_per_source"], budget["max_scan_bytes_total"] - spent)
+
+
+def over_budget(size, spent, budget, note):
+    if size > budget["max_scan_bytes_per_source"]:
+        return message("over_source", note=note, cap=fmt_bytes(budget["max_scan_bytes_per_source"]))
+    if spent + size > budget["max_scan_bytes_total"]:
+        return message("over_run", note=note, cap=fmt_bytes(budget["max_scan_bytes_total"]))
+    return None

@@ -48,6 +48,11 @@ def cut_batch(questions, budget, retry_rows=None):
     return batch
 
 
+def with_measurements(problem, q):
+    fields = q.get("expected") or q.get("columns")
+    return message("batch_measure", problem=problem, metrics=", ".join(str(m) for m in fields)) if fields else problem
+
+
 def fitted_queries(groups, render, table, kind, index, budget, forced, can_split=True):
     def fit(group, name):
         query = render(group)
@@ -60,8 +65,7 @@ def fitted_queries(groups, render, table, kind, index, budget, forced, can_split
             yield from fit(group[mid:], name + "_b")
         else:
             if reason:
-                metrics = query.get("expected") or query.get("columns") or []
-                query["transport_error"] = message("batch_measure", problem=reason, metrics=", ".join(str(m) for m in metrics))
+                query["transport_error"] = with_measurements(reason, query)
             yield dict(query, name=name, splittable=can_split and len(group) > 1)
 
     for part, group in enumerate(groups, 1):
@@ -110,7 +114,5 @@ def transport_feedback(state, pending, feedback, present):
 
 
 def rejected_question(q, detail):
-    detail = message("rejected_size", size=json_wire_size(pipeline_item(q)), detail=detail)
-    if fields := q.get("expected") or q.get("columns"):
-        detail = message("batch_measure", problem=detail, metrics=", ".join(str(m) for m in fields))
+    detail = with_measurements(message("rejected_size", size=json_wire_size(pipeline_item(q)), detail=detail), q)
     return message("batch_rejected", name=q["name"], object=q.get("object") or q["name"], kind=q["kind"], detail=detail)

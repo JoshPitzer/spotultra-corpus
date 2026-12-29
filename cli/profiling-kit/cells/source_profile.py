@@ -70,9 +70,10 @@ def source_column_row(o, c, e, t, stage):
     vals = t.get("columns", {}).get(c["name"], {})
     st, read, rows_read = cp["stats"], labels.get(e["strategy"]), t.get("rows")
     used = {read} if vals and read is not None else set()
-    nn = next((as_int(vals[m]) for m in ("nonnull", "nonnull_any") if vals.get(m) is not None), None)
+    nonnull_measures = a["measure_counts"]["table_rows"]
+    nn = next((as_int(vals[m]) for m in nonnull_measures if vals.get(m) is not None), None)
     cover = cp["covered"]
-    nulls_cover = {cover.get("nonnull"), cover.get("nonnull_any")}
+    nulls_cover = {cover.get(m) for m in nonnull_measures}
     nulls = None
     if nn is not None and rows_read is not None:
         nulls = rows_read - nn
