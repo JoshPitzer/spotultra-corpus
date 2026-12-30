@@ -9,6 +9,26 @@ Each entry is headed by its date, opens with one or two sentences on what change
 
 Changes outside the corpus content (tools, docs, repository files) are mentioned in the opening sentences only when they matter to someone reading the corpus.
 
+## 2026-12-29 (0.2.0)
+
+Live tests corrected eight item definitions and the operations that create, run and schedule those items, and four operations were added: the activities of a pipeline run and three reads of a Spark driver log. The update changes files of 98 operations (83 Fabric, 15 Power BI), 8 item definitions and the pages of the Microsoft servers. The corpus now holds 1,302 operations, 1,273 of them live. The MCP build that reads these changes ships with them: MCP 0.8.0 accepts this corpus, but its query tool and 13 operations stop working there (see [compatibility](docs/compatibility.md#the-update-is-accepted-and-some-operations-stop-working)).
+
+- **Shape changes**
+  - A `what-it-does.md` card can carry `note`: what to know before sending the operation. 40 operations carry one ([cards](docs/formats/cards.md)).
+  - A contract's `lifecycle.read` can carry `ended_values` in its `completion`: states in which the job has ended without deciding the request. `fabric/369` carries it.
+  - A `200` answer can carry `names_by_opening`, which names a downloaded file by how it begins. `power-bi/206` and `279` carry it.
+  - `job` can have the role `schedule`, whose job types may have `parameter_name`. `fabric/372` and `375` carry it.
+  - `private_artifact_output` can carry `text`, for a download that is read as text. `fabric/929`, `930` and `931` carry it.
+  - A `service_refusals` entry states either `http_status` or `accepted_then_failed`, for a value the service accepts and then fails on. `fabric/515` carries the second.
+  - A route in `servers/microsoft/query-languages.json` can carry `remedies`: an error text, the operation that helps and the reason. The SQL route names `fabric/633`.
+- **Value changes**
+  - New operations: `fabric/928` lists the activities of a pipeline run, and `fabric/929`, `930` and `931` read the driver log of a session of a notebook, a Spark job definition and a lakehouse.
+  - Item definitions 1 (Spark job definition), 4 (copy job), 8 (data pipeline), 9 (Dataflow Gen2), 28 (notebook) and 41 (paginated report) state the forms that ran in live tests, what an update keeps, and the mistakes that lose data, such as resetting a copy job with SCD2. The variable library and environment definitions are corrected too.
+  - The eleven Livy operations use a new enum with the states Fabric returns.
+  - The start and end of a schedule are in its `localTimeZoneId`, not in UTC.
+  - The ID of a created materialized lake view schedule, domain, connection, semantic model or bulk-imported item is handed over to the later operations that take it.
+  - The OneLake server page names the workspace and item IDs in `context` only, and the server pages name the fields of a catalog search result as the MCP's table shows them.
+
 ## 2026-12-27
 
 A plan can now use the run or refresh it started in its next step for a dbt job and for any Power BI refresh, also one started without settings. Live tests also corrected three item definitions. The update changes files of 12 operations (4 Fabric, 8 Power BI) and 3 item definitions. The MCP build that reads these changes ships with them: MCP 0.8.0 accepts this corpus, but the four refresh operations `power-bi/111`, `113`, `184` and `186` stop working there (see [compatibility](docs/compatibility.md#the-update-is-accepted-and-some-operations-stop-working)).

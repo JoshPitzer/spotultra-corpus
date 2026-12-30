@@ -239,13 +239,13 @@ Do not weaken a check to make it pass. When the corpus legitimately grows, updat
 
 ## Before you push
 
-A push does not reach users; [publishing a version](#publish-a-version) does. Complete every item before pushing to `main`.
+A push does not reach users; [publishing a version](#publish-a-version) does. Complete every item before opening a pull request for `main`.
 
 1. **Review the diff.** Run `git status` and `git diff --staged`, and stage only the files the change needs. `enum/`, `items/` and the plane folders hold only files that ship with the corpus. A new folder or file that installed copies need also goes in the `files` list of [package.json](package.json). Leave out tenant details, credentials, raw live-test output, local notes and dated reports, and follow the [identifier rules](#after-an-update).
 2. **Run every command in [Checks](#checks).** All must pass, and `update.mjs pending` must list nothing.
 3. **Record the change.** Add a [CHANGELOG.md](CHANGELOG.md) entry, in the format its header gives, for the net change the merge brings, with the number of operations, inputs or files affected. Leave out intermediate steps and reverts. Update [NOTICE](NOTICE) for a new upstream or pinned commit.
 4. **Check consumers.** Follow the [compatibility guidance](docs/compatibility.md) for any format change. When files under `cli/` change, the CLI needs its `release-corpus.json` pin moved to the new commit before its next release.
-5. **Push and confirm.** After pushing, confirm the `check` workflow passed with `gh run list --limit 1`. Undo a pushed change with `git revert`, never by rewriting history. If push protection blocks the push, remove the secret from the commit and rotate it through its issuer.
+5. **Push and confirm.** Push the branch once, open the pull request and confirm that its checks passed with `gh pr checks <number>`. They run on the pull request only: the ruleset requires the branch to be up to date with `main`, so the merge holds the files they tested. When a release is planned, set its version in the same pull request. Undo a pushed change with `git revert`, never by rewriting history. If push protection blocks the push, remove the secret from the commit and rotate it through its issuer.
 
 ## Publish a version
 
