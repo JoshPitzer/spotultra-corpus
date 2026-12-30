@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import test from "node:test";
 import { loadConfig, repositoryRoot } from "../../update-operations/lib/config.mjs";
 import { generateContract } from "../../update-operations/lib/contract/generate.mjs";
 import { findOperation } from "../../update-operations/lib/spec/authoring.mjs";
 import { checkRefreshExecution } from "../refresh-execution.mjs";
+import { corpusCopy } from "./support/fixture.mjs";
 
 const read = name => JSON.parse(readFileSync(join(repositoryRoot, name)));
 const { corpus, authoring, contract: rules } = loadConfig();
@@ -48,15 +48,9 @@ test("both variants support the refresh request and observed numeric history ID"
 });
 
 function fixture(t) {
-  const root = mkdtempSync(join(tmpdir(), "cli-refresh-"));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  const copy = name => {
-    mkdirSync(dirname(join(root, name)), { recursive: true });
-    copyFileSync(join(repositoryRoot, name), join(root, name));
-  };
   const ids = [164, 93, 184, 111, 183, 110, 113, 186];
-  for (const path of [corpus.index, corpus.cliBindings, index[164].path, index[183].path, ...ids.map(file),
-    source(110), source(183), ...[158, 160, 164, 243].map(id => join(corpus.enumDirectory, String(id), corpus.enumFiles.definition))]) copy(path);
+  const { root, copy } = corpusCopy(t, "cli-refresh-", [corpus.index, corpus.cliBindings, index[164].path, index[183].path, ...ids.map(file),
+    source(110), source(183), ...[158, 160, 164, 243].map(id => join(corpus.enumDirectory, String(id), corpus.enumFiles.definition))]);
   assert.equal(checkRefreshExecution(root).refreshOperations.length, 2);
   return (name, change, mirrorId) => {
     const value = read(name);

@@ -1,7 +1,8 @@
 import { publishedLabel, recordKind, rulingBasis } from "./published-labels.mjs";
 import { rulingSource } from "./classification.mjs";
 import { fromRuling, namedIdentity } from "./classification.mjs";
-import { conditionPaths, inputsOf, isAdminPath, leafOf, leafPaths, recordMember, segmentsOf } from "./contract.mjs";
+import { conditionPaths, inputsOf, isAdminPath, leafOf, leafPaths, queryInputName, recordMember, segmentsOf } from "./contract.mjs";
+import { allowedValues } from "./corpus.mjs";
 import { copy } from "./files.mjs";
 import { conditionRuling, identitySource, pagingOf, scopeOf, statedText, supplierPathParameters } from "./identity-sources.mjs";
 import { valueNames } from "./member-details.mjs";
@@ -11,6 +12,8 @@ import { describeInput, onRequestMembers, unreturnedArrays } from "./source-spec
 
 const gapResource = (outcome) => ({ gap: outcome.gap ?? outcome.kind, ...(outcome.lookup === undefined ? {} : { lookup: outcome.lookup }), basis: outcome.basis });
 
+const outcomeResource = (outcome) => outcome.kind === recordKind("record_identity") ? { ...outcome.source, basis: outcome.basis } : gapResource(outcome);
+
 function conditionResource(context, records, entry) {
   const { rulings, op } = context;
   const input = {
@@ -18,19 +21,11 @@ function conditionResource(context, records, entry) {
     descriptor: entry.member, required: false,
   };
   const ruled = conditionRuling(rulings, op, records, entry);
-  if (ruled) {
-    const outcome = fromRuling(ruled, context, input, { records });
-    return outcome.kind === recordKind("record_identity")
-      ? { ...outcome.source, basis: outcome.basis }
-      : gapResource(outcome);
-  }
+  if (ruled) return outcomeResource(fromRuling(ruled, context, input, { records }));
   const named = nameRuling(rulings, input, op.contract.host);
   if (named && named.kind === recordKind("record_gap")) { named.used += 1; return { gap: named.gap, basis: rulingBasis(named.id) }; }
   const resource = resourceRuling(rulings, input, op.contract.host, context.admin);
-  if (resource) {
-    const outcome = fromRuling(resource, context, input, { records });
-    return outcome.kind === recordKind("record_identity") ? { ...outcome.source, basis: outcome.basis } : gapResource(outcome);
-  }
+  if (resource) return outcomeResource(fromRuling(resource, context, input, { records }));
   const derived = namedIdentity(context, input);
   if (derived.kind === recordKind("record_identity")) return { ...derived.source, basis: derived.basis };
   return { unresolved: derived.gap };
@@ -79,7 +74,7 @@ export function showOf(records, conditions, name, ownName) {
   ])];
   if (name !== null) return [full(name), ...show.filter((member) => member !== full(name))];
   if (!show.length) {
-    const first = leafPaths(records.members).find((e) => !e.name.includes(DOT) && !["object", "array"].includes(e.member.type));
+    const first = leafPaths(records.members).find((e) => !e.name.includes(DOT) && !CONFIG.container_types.includes(e.member.type));
     if (first) show.push(full(first.name));
   }
   return show;
@@ -97,7 +92,14 @@ export function keyCondition(rulings, supplier, records, named) {
   };
 }
 
-export function listEntry(corpus, indexes, rulings, supplier, records, specs) {
+function takesEveryValue(corpus, inputs, filter, condition) {
+  const record = inputs.find((input) => input.member === filter);
+  if (condition.compare !== publishedLabel("compare", "fixed_values") || record?.kind !== recordKind("record_fixed_values")) return true;
+  const taken = new Set(allowedValues(corpus, record.source));
+  return allowedValues(corpus, condition).every((value) => taken.has(value));
+}
+
+export function listEntry(corpus, indexes, rulings, supplier, records, specs, members) {
   const spec = specs.get(supplier.key);
   const context = {
     corpus, indexes, rulings, specs, op: supplier, inputs: inputsOf(supplier.contract),
@@ -113,7 +115,7 @@ export function listEntry(corpus, indexes, rulings, supplier, records, specs) {
     const top = (head.endsWith(ARRAY) ? head.slice(0, -ARRAY.length) : head).toLowerCase();
     if (requested.has(top) || unreturned.some((array) => entry.name === array || entry.name.startsWith(`${array}${DOT}`))) continue;
     const m = entry.member;
-    if (m.type === "object" || m.type === "array") continue;
+    if (CONFIG.container_types.includes(m.type)) continue;
     const leaf = leafOf(entry.name);
     const member = `${records.prefix}${entry.name}`;
     let condition;
@@ -147,7 +149,7 @@ export function listEntry(corpus, indexes, rulings, supplier, records, specs) {
     }
     const ordered = ORDERED.compare.some((role) => publishedLabel("compare", role) === condition.compare);
     const ruled = inArray || ordered || condition.compare === publishedLabel("compare", TEXT_COMPARE) ? undefined : (rulings.list_conditions ?? []).find(
-      (row) => row.member === entry.name && row.query_inputs.every((q) => query.has(q)),
+      (row) => row.member === entry.name && row.query_inputs.every((q) => query.has(q)) && takesEveryValue(corpus, members, row.filter, condition),
     );
     if (ruled) {
       ruled.used += 1;
@@ -155,8 +157,9 @@ export function listEntry(corpus, indexes, rulings, supplier, records, specs) {
       condition.basis = rulingBasis(ruled.id);
       condition.reason = ruled.reason;
     } else if (condition.compare !== publishedLabel("compare", "value") && !ordered && !inArray) {
-      const camel = entry.name.split(DOT).map((part, index) => (index === 0 ? part : part[0].toUpperCase() + part.slice(1))).join("");
-      if (query.has(camel)) condition.filter = { input: `${PARAMETERS.query}:${camel}` };
+      const camel = queryInputName(entry.name);
+      const input = `${PARAMETERS.query}:${camel}`;
+      if (query.has(camel) && takesEveryValue(corpus, members, input, condition)) condition.filter = { input };
     }
     condition.applied = publishedLabel("applied", condition.filter ? "filter" : "after-reading");
     conditions.push(condition);

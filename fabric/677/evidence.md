@@ -63,3 +63,7 @@ request contract and the create reference.
 ## Operation-scoped format refusal
 
 The service rejected the explicit `PaginatedReportDefinition` value with HTTP 400 `InvalidDefinitionFormat`. Holding the remaining create inputs and valid static RDL parts fixed, omitting only format returned a completed HTTP 201 response. The maintained service-refusal ruling blocks the rejected literal on this create operation. Enum 309 and the separate update operation retain their own schema and independently recorded behavior.
+
+## Copies
+
+PowerBI 202 and PowerBI 276 copy an existing paginated report. Their evidence cards record the tests.

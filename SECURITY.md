@@ -14,7 +14,7 @@ Private vulnerability reporting is enabled for this repository. If the form is u
 
 ## Verify a source snapshot
 
-After both Node checks pass on a push to `main`, the [check workflow](https://github.com/JoshPitzer/spotultra-corpus/actions/workflows/check.yml) archives the full Git commit and signs its digest. Download and extract the `signed-corpus-<commit>` workflow artifact while it is retained. Set `COMMIT` to the full commit ID shown on the run and verify the archive alongside its bundle with a current GitHub CLI.
+Changes reach `main` only through a pull request that is up to date with it and has passed both Node checks. After each merge, the [check workflow](https://github.com/JoshPitzer/spotultra-corpus/actions/workflows/check.yml) archives the full Git commit and signs its digest. Download and extract the `signed-corpus-<commit>` workflow artifact while it is retained. Set `COMMIT` to the full commit ID shown on the run and verify the archive alongside its bundle with a current GitHub CLI.
 
 ```sh
 gh attestation verify "spotultra-corpus-$COMMIT.tar.gz" --bundle provenance.intoto.jsonl \

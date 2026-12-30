@@ -1,18 +1,11 @@
 {
-  "planes": [
-    { "directory": "fabric", "name": "Fabric" },
-    { "directory": "power-bi", "name": "PowerBI" },
-    { "directory": "onelake", "name": "OneLake" },
-    { "directory": "kusto", "name": "Kusto" },
-    { "directory": "microsoft-graph", "name": "Graph" }
-  ],
   "numeric_name": "^[1-9][0-9]*$",
   "local_only": {
     "names": "^(?:\\.DS_Store|Thumbs\\.db|desktop\\.ini|\\.idea|\\.vscode|.*~|.*\\.swp|.*\\.swo|.*\\.dump\\.json)$",
     "folders": ["tools/sources/live-tests/", "docs/reports/"]
   },
   "operation_reference": { "before": "(?<![A-Za-z0-9/-])", "after": "(?![0-9])" },
-  "shape_types": { "separator": ":", "text": "text", "operation": "operation", "integer": "integer", "scalar": "scalar", "boolean": "boolean", "pattern": "pattern", "list": "list", "distinct": "distinct" },
+  "shape_types": { "separator": ":", "text": "text", "integer": "integer", "scalar": "scalar", "boolean": "boolean", "pattern": "pattern", "list": "list", "distinct": "distinct", "constant": "constant" },
   "root": {
     "index_keys": { "ids": "ids", "count": "count", "source": "path" },
     "optional_files": []
@@ -76,7 +69,6 @@
     "enum_ref_roles": ["contract", "valueDirectory"],
     "card_extension": ".md",
     "front_matter": {
-      "keys": ["plane", "spotultra_id", "operation_id", "capability", "method", "path", "host", "is_write", "document"],
       "quoted": ["spotultra_id"],
       "document": "document",
       "path": "path",
@@ -190,11 +182,22 @@
     "entry": "service_refusal",
     "shapes": {
       "service_refusal": {
-        "required": { "member": "pattern:request_address", "values": "distinct:scalar", "http_status": "integer", "error_code": "text", "correction": "text" },
-        "optional": { "evidence": "text" }
+        "required": { "member": "pattern:request_address", "values": "distinct:scalar", "error_code": "text", "correction": "text" },
+        "optional": { "http_status": "integer", "accepted_then_failed": "constant:true", "evidence": "text" },
+        "exactly_one_of": ["http_status", "accepted_then_failed"]
       }
     },
     "patterns": { "request_address": "^(?:host_parameters|path_parameters|query_parameters|header_parameters|body):.+$" }
+  },
+  "names_by_opening": {
+    "key": "names_by_opening",
+    "binary": "binary",
+    "opening": "opening",
+    "entries": "distinct:name_by_opening",
+    "shapes": {
+      "name_by_opening": { "required": { "opening": "pattern:opening", "filename": "pattern:filename" } }
+    },
+    "patterns": { "opening": "^\\S", "filename": "^(?=.{1,128}$)(?!.*\\.\\.)[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$" }
   },
   "principal_pointers": {
     "recorded": { "key": "sign_in_name", "operations": "operations" },

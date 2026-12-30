@@ -295,6 +295,14 @@ export const editJson = (root, relative, edit) => writeJson(root, relative, edit
 export const editText = (root, relative, edit) =>
   writeFile(root, relative, edit(readFileSync(path.join(root, relative), "utf8")));
 
+export function setMarker(root, key, field, marker) {
+  const [plane, id] = key.split("/");
+  editJson(root, "index.json", (index) => {
+    index.ids[plane][id][field] = marker;
+    return index;
+  });
+}
+
 export const removePath = (root, relative) => rmSync(path.join(root, relative), { recursive: true, force: true });
 
 export function createFixtureCorpus() {

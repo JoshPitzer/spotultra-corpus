@@ -2,6 +2,7 @@ import { effectiveConfig } from "./effective.mjs";
 import { releaseSwitchesProblem, validReleaseSwitches } from "./release.mjs";
 import { argumentRules, aspects, documentSyntax, exclusion, formats, matching, pages as pagePolicy, readingTexts, sourceKinds } from "./policy.mjs";
 import { messages, format } from "./text.mjs";
+import { isCalendarDate } from "../calendar-date.mjs";
 import { exclusionKey } from "../compare/keys.mjs";
 import { refProblem } from "../git.mjs";
 
@@ -9,7 +10,6 @@ const KINDS = { [sourceKinds.git]: [formats.swagger, formats.endpoint], [sourceK
 const MATCHES = new Set(Object.values(matching.modes));
 const ASPECTS = new Set(Object.values(aspects));
 const ID = new RegExp(argumentRules.sourceId);
-const DATE = new RegExp(argumentRules.date);
 const CORPUS_ID = new RegExp(exclusion.corpusId);
 const FIELDS = new Set(exclusion.fields);
 const READING_TEXTS = new Set(readingTexts);
@@ -36,11 +36,6 @@ function isUrl(value) {
   } catch {
     return false;
   }
-}
-
-function isDate(value) {
-  const match = typeof value === "string" ? DATE.exec(value) : null;
-  return Boolean(match) && new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))).toISOString().slice(0, 10) === value;
 }
 
 function requireAll(problems, checks) {
@@ -144,7 +139,7 @@ function exclusionEntryProblems(source, config, entry, index) {
     [!unknown.length, format(messages.validate.exclusionKeys, index, label, unknown.join(", "), exclusion.fields.join(", "))],
     [identifies(source, entry), identity],
     [exclusion.bases.includes(entry.basis), format(messages.validate.exclusionBasis, index, label, entry.basis, exclusion.bases.join(", "))],
-    [isDate(entry.date), format(messages.validate.exclusionDate, index, label)],
+    [isCalendarDate(entry.date), format(messages.validate.exclusionDate, index, label)],
     [isText(entry.evidence) && entry.evidence.trim().length > 0, format(messages.validate.exclusionEvidence, index, label)],
   ]);
   const covered = coveredByProblem(entry, config, index, label);

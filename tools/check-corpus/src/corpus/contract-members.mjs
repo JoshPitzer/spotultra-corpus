@@ -1,4 +1,3 @@
-import { loadConfig } from "../config.mjs";
 import { fieldOf, isRecord } from "./json-values.mjs";
 
 export function parentOf(path, keys) {
@@ -20,6 +19,21 @@ export function contractMembers(keys) {
   const memberType = (member) => fieldOf(member, keys.type);
 
   const isRequired = (member) => fieldOf(member, keys.required) === true;
+
+  function addressesIn(members, prefix, anchor) {
+    return members.filter(isRecord).flatMap((member) => {
+      const path = `${prefix}${memberName(member)}`;
+      const found = [{ path, anchor, member }, ...addressesIn(membersOf(member), `${path}${keys.separator}`, path)];
+      let at = path;
+      for (let items = fieldOf(member, keys.items); isRecord(items); items = fieldOf(items, keys.items)) {
+        at = `${at}${keys.element}`;
+        found.push({ path: at }, ...addressesIn(membersOf(items), `${at}${keys.separator}`, at));
+      }
+      return found;
+    });
+  }
+
+  const bodyAddresses = (contract) => addressesIn(sectionMembers(contract, keys.body), "", "");
 
   function containersOf(contract, section) {
     if (section === keys.response) return listOf(fieldOf(fieldOf(contract, keys.response), keys.variants));
@@ -61,9 +75,5 @@ export function contractMembers(keys) {
       .map((container) => resolveIn(container, path))
       .filter((node) => node !== undefined);
   }
-  return { enumHolders, sectionMembers, memberName, memberType, isRequired, resolveMember };
-}
-
-export function resolveMember(contract, address) {
-  return contractMembers(loadConfig().operation.contract_keys).resolveMember(contract, address);
+  return { enumHolders, sectionMembers, memberName, memberType, isRequired, bodyAddresses, resolveMember };
 }

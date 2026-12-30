@@ -1,5 +1,5 @@
 def check_join(engine, j, views, coltypes):
-    rule = file_rules()["join"]
+    rule, text_class = file_rules()["join"], file_rules()["key_types"]["text_class"]
     fv, tv = views[j["from"]], views[j["to_keys"]]
     fc, tc = j["from_columns"], j["to_columns"]
     fq = [file_quote(engine, a) for a in fc]
@@ -9,7 +9,7 @@ def check_join(engine, j, views, coltypes):
         "to_view": tv,
         "target_columns": rule["list"].join(tq),
         "parent_blank": rule["or"].join(
-            fill(rule["blank_text_key" if file_type_class(coltypes[j["to"]][name]) == "string" else "blank_key"], {"column": ref})
+            fill(rule["blank_text_key" if file_type_class(coltypes[j["to"]][name]) == text_class else "blank_key"], {"column": ref})
             for name, ref in zip(tc, tq, strict=True)
         ),
         "on": rule["and"].join(fill(rule["on_item"], {"from_column": a, "index": i}) for i, a in enumerate(fq)),

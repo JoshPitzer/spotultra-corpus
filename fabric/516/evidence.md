@@ -30,8 +30,14 @@ Returns a list of livy sessions from the specified item identifier. This API sup
 Microsoft Entra supported identities: User — Yes; Service principal and Managed identities — Yes.
 Interface: `GET https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/notebooks/{notebookId}/livySessions`, with an optional `continuationToken` query parameter to retrieve the next page of results.
 URI parameters: `notebookId` (path, required, uuid) — the notebook ID; `workspaceId` (path, required, uuid) — the workspace identifier; `continuationToken` (query, optional, string).
-The `LivySession` object returned per item includes `sparkApplicationId`, `state`, `livyId`, `origin`, `attemptNumber`, `maxNumberOfAttempts`, `livyName`, `submitter`, `item` (workspace/item reference), `itemName`, `itemType`, `jobType`, `submittedDateTime`, `startDateTime`, `endDateTime`, queued/running/total duration, `jobInstanceId`, `creatorItem`, `isHighConcurrency`, `cancellationReason`, `capacityId`, `operationName`, `runtimeVersion`, driver/executor resource sizing fields, and dynamic-allocation settings.
+The `LivySession` object returned per item includes `sparkApplicationId`, `state`, `livyId`, `origin`, `attemptNumber`, `maxNumberOfAttempts`, `livyName`, `submitter`, `item` (workspace/item reference), `itemName`, `itemType`, `jobType`, `submittedDateTime`, `startDateTime`, `endDateTime`, queued/running/total duration, `jobInstanceId`, `creatorItem`, `isHighConcurrency`, `cancellationReason`, `capacityId`, `operationName`, `runtimeVersion`. The page also lists driver and executor sizing fields and dynamic-allocation settings, which the service leaves out (see Service behaviour).
 The documented request/response shape carries no `beta` query parameter and no filter query parameters (no `submittedDateTime`, `endDateTime`, `submitter.Id`, or `state` filters) — only `continuationToken`.
+
+## Service behaviour
+
+On 2026-12-28 (UTC), in a development tenant, the session of a notebook that waited for its start had the `state` `Not Started`, with a space. The specification writes `NotStarted`, which was not seen.
+
+On 2026-12-28 (UTC), in a development tenant, the list held none of `driverMemory`, `driverCores`, `executorMemory`, `executorCores` and `numExecutors`, nor the settings of dynamic allocation, for sessions of two notebooks on Spark. Fabric 517 returned the first five for the same sessions.
 
 ## Upstream change
 

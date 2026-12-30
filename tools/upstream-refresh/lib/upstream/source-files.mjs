@@ -8,6 +8,10 @@ function versionedFiles(source, version) {
   return source.files.list.map((file) => file.replace("{version}", version));
 }
 
+export function pinnedFiles(source, directory) {
+  return source.files.glob ? matchingFiles(directory, source.files.glob) : versionedFiles(source, source.files.version);
+}
+
 export function globbedFiles(source, directory) {
   const files = matchingFiles(directory, source.files.glob);
   if (!files.length) throw new Error(format(messages.source_files.missingGlob, source.id, source.files.glob, directory));
@@ -25,5 +29,5 @@ export function swaggerFiles(source, directory) {
   const newer = availableVersions(source, directory);
   const latestVersion = newer.length ? newer[newer.length - 1] : null;
   const latest = latestVersion ? versionedFiles(source, latestVersion).filter((file) => existsSync(path.join(directory, file))) : [];
-  return { pinned: versionedFiles(source, source.files.version), latest, latestVersion };
+  return { pinned: pinnedFiles(source, directory), latest, latestVersion };
 }

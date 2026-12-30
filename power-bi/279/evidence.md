@@ -31,3 +31,16 @@ Limitations: for .pbix reports, export of a report with a Power BI service live 
 Interface: `GET https://api.powerbi.com/v1.0/myorg/reports/{reportId}/Export`. Unlike the group-scoped variant of this operation, no `downloadType` query parameter is documented on this page, and the page states no permissions section allowing service principal profile calls.
 Response: `200 OK`, media types `application/zip` and `application/octet-stream`, body is the exported file itself.
 The operation is not marked deprecated in either the spec or this documentation page.
+
+## File name
+
+Microsoft documents `application/zip` and `application/octet-stream` for this operation and does
+not say which kind of report gets which, so the media type is not relied on. The contract names
+the file by how it begins: `report.rdl` or `report.pbix`.
+
+A paginated report is RDL, an XML text, and begins with `<`. So did every paginated report
+downloaded with PowerBI 206 in tests of 2026-12-27 and 2026-12-28 (UTC), in a development tenant.
+This operation was not called.
+
+An interactive report is a .pbix file, a ZIP package, and begins with `PK`. So did the one interactive
+report downloaded with PowerBI 206 in a test of 2026-12-28 (UTC), in a development tenant.

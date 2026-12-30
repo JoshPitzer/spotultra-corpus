@@ -36,4 +36,6 @@ and service principal or managed identities are supported.
 ## Limitations
 
 The caller must have read permission on the paginated report. The service enforces a rate limit;
-when exceeded, it returns HTTP 429 with a `Retry-After` header.
+when exceeded, it returns HTTP 429 with a `Retry-After` header. The RDL returned keeps the data
+source it was sent with: a source changed since with `power-bi/205` or `power-bi/278` is not in it,
+and sending the RDL back with `fabric/679` restores the old one.

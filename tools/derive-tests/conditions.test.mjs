@@ -160,3 +160,25 @@ test("offers no condition on a member the list returns only when an optional que
   assert.ok(!members.includes("response:value[].details.kind"));
   assert.ok(!members.includes("response:value[].small"));
 });
+
+function withSizeFilter(parts, values) {
+  parts.contracts[1].query_parameters = { members: [{ name: "size", type: "string", required: false }] };
+  parts.spec.paths["/v1/workspaces/{workspaceId}/widgets"].get.parameters.push({ in: "query", name: "size", required: false, type: "string" });
+  if (values !== undefined) parts.rulings.members.push({ id: "M-TEST-SIZE", operation: "fabric/1", member: "query_parameters:size", kind: "fixed_values", source: { values }, reason: "The fixture states the sizes the filter takes." });
+}
+
+for (const [title, values, expected] of [
+  ["takes the values of the record", undefined, { applied: "filter", filter: { input: "query_parameters:size" } }],
+  ["is ruled to take every value", ["Large", "Medium", "Small"], { applied: "filter", filter: { input: "query_parameters:size" } }],
+  ["lacks a value the condition offers", ["Small"], { applied: "after-reading", filter: undefined }],
+]) test(`a condition whose filter ${title} is applied as ${expected.applied}`, (t) => {
+  const corpus = fixture({ change: (parts) => withSizeFilter(parts, values) });
+  t.after(corpus.remove);
+  const build = corpus.run("build");
+  assert.equal(build.status, 0, build.stdout + build.stderr);
+  const document = JSON.parse(readFileSync(corpus.derived("1"), "utf8"));
+  const { applied, filter, enum_ref: offered } = document.lists[0].conditions.find((condition) => condition.member === "response:value[].size");
+  assert.deepEqual({ applied, filter }, expected);
+  assert.equal(offered, 1);
+  assert.equal(corpus.run("check").status, 0);
+});

@@ -1,7 +1,5 @@
 import { fieldOf } from "./json-values.mjs";
 
-export const planeByName = (config, name) => config.planes.find((plane) => plane.name === name);
-
 export const planeByDirectory = (config, directory) => config.planes.find((plane) => plane.directory === directory);
 
 export const contentItems = (config) => [

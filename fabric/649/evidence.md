@@ -55,6 +55,14 @@ request rather than one item type, so the spec copy gives `variableLibrary.Updat
 the contract's body root carries `min_properties: 1`: a request must send at least one of
 `displayName`, `description` and `properties`.
 
+On 2026-12-27 and 2026-12-28 (UTC), in a development tenant, new libraries with and without value
+sets had `Default value set` in `activeValueSetName`. With another value set active, sending that
+name was accepted, and the reply gave it as the active one.
+
+A `description` of 319 characters was refused with 400 `InvalidInput`, whose detail
+`InvalidParameter` gives 256 as the most. The spec copy therefore gives the `description` of
+`variableLibrary.UpdateVariableLibraryRequest` `maxLength: 256`.
+
 ## Upstream change
 
 The spec copy was brought to `variableLibrary/swagger.json` paths["/workspaces/{workspaceId}/variableLibraries/{variableLibraryId}"].patch in https://github.com/microsoft/fabric-rest-api-specs.git at commit `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10 by tools/update-operations.

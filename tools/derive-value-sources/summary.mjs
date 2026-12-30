@@ -1,6 +1,6 @@
 import { isRulingBasis, recordKind } from "./published-labels.mjs";
 import { CONFIG } from "./settings.mjs";
-import { leafOf } from "./contract.mjs";
+import { addressParts, leafOf } from "./contract.mjs";
 import { allRulings } from "./rulings.mjs";
 
 export function summarize(documents, rulings) {
@@ -14,7 +14,7 @@ export function summarize(documents, rulings) {
       if (record.required) requiredKinds[record.kind] = (requiredKinds[record.kind] ?? 0) + 1;
       const where = `${key} ${record.member}${record.required ? " (required)" : ""}`;
       if (record.basis === CONFIG.attribution.basis.unreviewed) {
-        const [section, name] = record.member.split(/:(.*)/s);
+        const { section, name } = addressParts(record.member);
         const group = `${record.gap} ${record.collection ?? `${section}:${leafOf(name)}`}${record.candidates ? ` ${JSON.stringify(record.candidates)}` : ""}`;
         if (!open.has(group)) open.set(group, []);
         open.get(group).push(where);

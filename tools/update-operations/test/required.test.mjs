@@ -36,16 +36,16 @@ const definitions = {
   },
 };
 
-const contract = generateContract({
+const generated = (extra = {}) => generateContract({
   definitions,
-  operation: { operationId: "C_Op", "x-spotultra-full-path": "/v1/c", "x-spotultra-host": "api.fabric.microsoft.com", parameters: [{ in: "body", name: "body", required: true, schema: ref("c.Request") }], responses: { 200: {} } },
+  operation: { operationId: "C_Op", "x-spotultra-full-path": "/v1/c", "x-spotultra-host": "api.fabric.microsoft.com", ...extra, parameters: [{ in: "body", name: "body", required: true, schema: ref("c.Request") }], responses: { 200: {} } },
   method: "post",
   plane: "Fabric",
   id: "1",
   executionIdentity: "either",
   rules: config.contract,
 });
-const body = contract.body;
+const { body } = generated();
 const member = (name) => body.members.find((entry) => entry.name === name);
 const switcher = (path) => body.discriminators.find((entry) => entry.path === path);
 const wrapper = (path) => body.required_wrappers.find((entry) => entry.path === path);
@@ -113,15 +113,7 @@ test("a credential input required inside an optional object gets no required wra
 
 test("an operation's member groups are carried into its body as the spec copy states them", () => {
   const groups = [{ members: ["concrete", "either"], choose: "exactly_one" }, { members: ["blob", "either"], choose: "at_most_one" }];
-  const grouped = generateContract({
-    definitions,
-    operation: { operationId: "C_Op", "x-spotultra-full-path": "/v1/c", "x-spotultra-host": "api.fabric.microsoft.com", "x-spotultra-member-groups": groups, parameters: [{ in: "body", name: "body", required: true, schema: ref("c.Request") }], responses: { 200: {} } },
-    method: "post",
-    plane: "Fabric",
-    id: "1",
-    executionIdentity: "either",
-    rules: config.contract,
-  });
+  const grouped = generated({ "x-spotultra-member-groups": groups });
   assert.deepEqual(grouped.body.member_groups, groups);
   assert.equal(body.member_groups, undefined);
 });

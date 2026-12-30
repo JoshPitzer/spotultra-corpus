@@ -8,6 +8,7 @@ path: /v1/workspaces/{workspaceId}/notebooks/{notebookId}/livySessions/{livyId}
 host: api.fabric.microsoft.com
 is_write: false
 document: what-it-does
+note: The error of a failed Spark session is not in this reply: read its driver log with fabric/929. A plain Python session has no log.
 ---
 
 # Fabric 517 — LivySessions_GetLivySession
@@ -24,7 +25,7 @@ The record returned describes a Spark session or Spark batch/pipeline run that w
 
 ## What it returns or changes
 
-The response is a single Livy session record containing the Spark application ID, the session `state` (for example `InProgress`, `Succeeded`, `Failed`, `Cancelled`, `NotStarted`, `Unknown`), the `livyId`, the job `origin` (`SubmittedJob` or `PendingJob`), attempt counters, the session/batch name, the submitting principal, the item and creator-item references, the item type and name, the job type (`SparkSession`, `SparkBatch`, `JupyterSession`, `Unknown`), submitted/start/end timestamps, queued/running/total duration, the job instance ID, high-concurrency flag, cancellation reason, capacity ID, operation name, runtime version, and the driver/executor sizing fields (driver memory and cores, executor memory and cores, number of executors, dynamic allocation settings). This operation takes no parameters besides the three path identifiers and performs no changes to tenant state.
+The response is a single Livy session record containing the Spark application ID, the session `state` (for example `InProgress`, `Succeeded`, `Failed`, `Cancelled`, `Not Started`, `Unknown`), the `livyId`, the job `origin` (`SubmittedJob` or `PendingJob`), attempt counters, the session/batch name, the submitting principal, the item and creator-item references, the item type and name, the job type (`SparkSession`, `SparkBatch`, `JupyterSession`, `Unknown`), submitted/start/end timestamps, queued/running/total duration, the job instance ID, high-concurrency flag, cancellation reason, capacity ID, operation name, runtime version, and the driver/executor sizing fields (driver memory and cores, executor memory and cores, number of executors, dynamic allocation settings). This operation takes no parameters besides the three path identifiers and performs no changes to tenant state.
 
 ## Who can call it and at what scope
 

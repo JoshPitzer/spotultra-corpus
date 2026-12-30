@@ -4,7 +4,7 @@ Lists the folders and files under one folder of the `context` item, with size, o
 {"server_id":"microsoft/onelake","tool":"onelake_list_files","arguments":{"path":"Files"},"context":{"workspaceId":"<workspace id>","itemId":"<item id>"}}
 ```
 
-Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Lakehouse' or Type eq 'Warehouse' or Type eq 'KQLDatabase'"}`: `itemId` is the item `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.
+Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Lakehouse' or Type eq 'Warehouse' or Type eq 'KQLDatabase'"}`: `itemId` is the item's `id`, `workspaceId` its `hierarchy.workspace.id`.
 
 ## Parameters
 
@@ -21,7 +21,7 @@ Required: none.
 
 | Reply shows | Do |
 |---|---|
-| `Paths[]` with `Name`, `IsDirectory`, `ContentLength` | `Name` starts with `<item id>/`: drop that prefix to use it as `path` in the next call. |
+| `Paths` `{columns, rows}`, such as `Name`, `IsDirectory`, `ContentLength` | One row for each file or folder. A field beside `columns` holds for every row. A single entry comes as `Paths[]` with the same fields. `Name` starts with `<item id>/`: drop that prefix to use it as `path` in the next call. |
 | `Paths: []` | The folder is empty, or the item (SQL analytics endpoint, Activator) exposes no files. |
 | "The requested path or resource was not found." | `path` does not exist: list its parent. |
 | "Operation failed. Please contact support if the issue persists." | `path` starts with the item id: remove it. |

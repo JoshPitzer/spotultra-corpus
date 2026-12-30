@@ -4,7 +4,7 @@ Lists the tables in one schema (namespace) of the `context` item, with their sto
 {"server_id":"microsoft/onelake","tool":"onelake_get_namespace","arguments":{"namespace":"dbo"},"context":{"workspaceId":"<workspace id>","itemId":"<item id>"}}
 ```
 
-Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Lakehouse' or Type eq 'Warehouse' or Type eq 'KQLDatabase'"}`: `itemId` is the item `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.
+Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Lakehouse' or Type eq 'Warehouse' or Type eq 'KQLDatabase'"}`: `itemId` is the item's `id`, `workspaceId` its `hierarchy.workspace.id`.
 
 ## Parameters
 

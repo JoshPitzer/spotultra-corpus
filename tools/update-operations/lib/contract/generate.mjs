@@ -1,3 +1,4 @@
+import diagnostics from "../diagnostics.json" with { type: "json" };
 import { codeUnitCompare } from "../order.mjs";
 import { deref, schemaType } from "../spec/schema.mjs";
 import { objectConstraints, parameterMember, topMembers } from "./members.mjs";
@@ -160,7 +161,7 @@ export function generateContract({ definitions, operation, method, plane, id, ex
   Object.assign(contract, parameterSections(context, operation, fullPath));
   if (contract.transport?.metadata_header !== undefined) {
     const header = contract.header_parameters?.members.find(member => member.name === contract.transport.metadata_header);
-    if (!header || header.type !== "string") throw new Error("Metadata must name a string header in the source operation");
+    if (!header || header.type !== "string") throw new Error(diagnostics.invalidMetadataHeader);
     header.type = "object";
   }
   const body = bodyOf(context, operation);

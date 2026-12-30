@@ -18,7 +18,7 @@ GET `/v1/workspaces/{workspaceId}/dataBuildToolJobs/{dataBuildToolJobId}/jobs/ex
 
 ## What it does
 
-This operation retrieves the details of one specific execute job run for a DataBuildToolJob item, identified by the workspace ID, the DataBuildToolJob item ID, and the job instance ID. It is the job instance resource that the `Location` header addresses when a DataBuildToolJob execute run is started on demand, so it is the read that tells the caller whether that run is still going, has finished, or has failed.
+This operation retrieves the details of one specific execute job run for a DataBuildToolJob item, identified by the workspace ID, the DataBuildToolJob item ID, and the job instance ID. It is the job instance resource that Microsoft documents for the `Location` header of a DataBuildToolJob execute run started on demand, so it is a read that tells the caller whether that run is still going, has finished, or has failed.
 
 The response can include a `Retry-After` header suggesting how long to wait before checking the job instance's status again.
 

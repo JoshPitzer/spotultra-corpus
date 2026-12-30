@@ -1,27 +1,23 @@
-import { recordKind, rulingBasis } from "./published-labels.mjs";
+import { rulingBasis } from "./published-labels.mjs";
 import { recordMember, recordsFromPath } from "./contract.mjs";
 import { matchOn, nameMemberFor } from "./identity-sources.mjs";
 import { keyCondition, showOf } from "./lists.mjs";
-import { personSources } from "./record-sources.mjs";
+import { conditionListSources, recordListSources } from "./record-sources.mjs";
 import { allRulings } from "./rulings.mjs";
 import { CONFIG } from "./settings.mjs";
 
 const listKey = (operation, records) => `${operation} ${records}`;
 
-export function consumingSources(documents) {
+function consumingSources(documents) {
   const out = [];
   const add = (source, basis) => out.push({ source, basis });
   for (const document of documents.values()) {
     for (const record of document.members) {
-      if (record.kind === recordKind("record_identity")) add(record.source, record.basis);
-      for (const source of Object.values(record.lookup?.sources ?? {})) add(source);
-      for (const source of personSources(record)) add(source);
+      for (const source of recordListSources(record)) add(source, source === record.source ? record.basis : undefined);
     }
     for (const list of document.lists ?? []) {
       for (const condition of list.conditions) {
-        if (condition.resource?.operation) add(condition.resource, condition.resource.basis);
-        for (const source of Object.values(condition.resource?.lookup?.sources ?? {})) add(source);
-        if (condition.lookup?.source) add(condition.lookup.source);
+        for (const source of conditionListSources(condition)) add(source, source.basis);
       }
     }
   }

@@ -9,7 +9,12 @@
       "formats": [
         "ipynb"
       ],
-      "note": "Leave writeStrategy out of synapsesql writes: both of its values silently round decimals in columns that contain nulls. synapsesql looks for the warehouse in the default lakehouse's workspace: for one in another workspace, set .option(Constants.WorkspaceId, \"<workspace ID>\") on each read and write."
+      "note": "A lakehouse table that a run has just made can be missing in SQL: refresh the SQL analytics endpoint with fabric/633. In Python, synapsesql needs import com.microsoft.spark.fabric and from com.microsoft.spark.fabric.Constants import Constants, then spark.read.synapsesql(\"<warehouse>.<schema>.<table>\") or df.write.mode(\"append\").synapsesql(\"<warehouse>.<schema>.<table>\"). Leave writeStrategy out of synapsesql writes: both of its values silently round decimals in columns that contain nulls. synapsesql looks for the warehouse in the default lakehouse's workspace: for one in another workspace, set .option(Constants.WorkspaceId, \"<workspace ID>\") on each read and write. Read a variable library with notebookutils.variableLibrary.get(\"$(/**/<library>/<variable>)\"): in Python a reference is a dict of text (workspaceId and itemId, or connectionId), so without .value()."
+    },
+    {
+      "path": ".schedules",
+      "on_create": "Makes every schedule in it, on or off as sent, so a copy with it runs on the same schedules.",
+      "on_update": "Left out, the schedules stay. Sent, it replaces them all: each gets a new ID, and one missing from it is deleted."
     }
   ]
 }

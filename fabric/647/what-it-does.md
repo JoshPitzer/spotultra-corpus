@@ -18,11 +18,11 @@ DELETE `/v1/workspaces/{workspaceId}/variableLibraries/{variableLibraryId}` — 
 
 ## What it does
 
-This operation deletes the specified variable library item from a workspace. By default the deletion is a soft delete: the item is removed from active use but can be recovered, provided the item type supports soft deletion. Setting the `hardDelete` query parameter to `true` instead permanently deletes the library, with no possibility of recovery.
+This operation deletes the specified variable library item from a workspace. By default the deletion is a soft delete: the library is removed from active use but can be recovered until its retention ends (`fabric/725` lists when), unless the tenant admin has turned soft deletion off. Setting the `hardDelete` query parameter to `true` instead permanently deletes the library, with no possibility of recovery.
 
 ## What it returns or changes
 
-This is a write operation that removes a variable library from the workspace's contents. A successful call returns 200 OK with no response body; there is nothing further to read back. The `hardDelete` parameter is the one notable optional input: leaving it unset or `false` performs a recoverable soft delete when the item type supports it, while setting it to `true` performs an unrecoverable permanent delete.
+This is a write operation that removes a variable library from the workspace's contents. A successful call returns 200 OK with no response body; there is nothing further to read back. The `hardDelete` parameter is the one notable optional input: leaving it unset or `false` performs a recoverable soft delete, while setting it to `true` performs an unrecoverable permanent delete.
 
 ## Who can call it and at what scope
 
@@ -30,4 +30,4 @@ The effect is scoped to the single variable library named in the path, within th
 
 ## Limitations
 
-The service enforces a rate limit; when exceeded, it returns a 429 response with a `Retry-After` header indicating how long to wait before retrying. Soft deletion depends on the item type supporting it, on the feature being available, and on it not being disabled by the tenant admin; errors returned include ItemNotFound, InsufficientWorkspaceRole, FeatureNotAvailable, UnsupportedItemType, TenantSwitchDisabled, InvalidTargetItemStateForSoftDeletion, and InvalidParentItemStateForSoftDeletion.
+The service enforces a rate limit; when exceeded, it returns a 429 response with a `Retry-After` header indicating how long to wait before retrying. Soft deletion depends on the feature being available and on it not being disabled by the tenant admin; errors returned include ItemNotFound, InsufficientWorkspaceRole, FeatureNotAvailable, UnsupportedItemType, TenantSwitchDisabled, InvalidTargetItemStateForSoftDeletion, and InvalidParentItemStateForSoftDeletion.

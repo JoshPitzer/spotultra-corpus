@@ -72,7 +72,9 @@ although `credentialType` is `OAuth2`. A stored Azure SQL access
 token (`credentialType` `OAuth2`, an `accessToken` entry, single sign-on off) is also accepted,
 but what a paginated report on the data source then does is not consistent: on the same kinds of
 source it has both rendered and failed with `PaginatedReportInvalidDatasources`. The
-caller-identity setting does not depend on a stored token.
+caller-identity setting does not depend on a stored token. On 2026-12-28 (UTC), in a development
+tenant, one export 63 minutes after it was set, without a renewal, still held all rows. A longer
+time was not tested.
 
 On a file source the same setting was tried once, on 2026-11-22, in a development tenant. The source was a CSV file in a lakehouse's Files, read by an Import semantic model through `AzureStorage.DataLake` on the OneLake `dfs` endpoint. The model's data source listed `datasourceType` `AzureDataLakeStorage`. The service accepted `credentialType` `OAuth2` with `useCallerAADIdentity` `true`, `useEndUserOAuth2Credentials` `false` and an empty `credentials` value (200). An on-demand refresh, started through the API by the same signed-in user, then completed, and the model held the file's rows. A read of the data source shows `credentialType` `OAuth2` but not `useCallerAADIdentity`, so the refresh is what shows the setting took effect. Not tried: a scheduled refresh, a refresh by another user, and any other file or storage source.
 
@@ -93,3 +95,9 @@ carries the user's token (`power-bi/207`, `280`). Turning single sign-on on with
 `credentials` value is refused. The complete `credentials` value with a token is about 2,500
 bytes, within the 4,096-byte bound. The service does not check the token's audience when it
 stores it for a SQL source; a Kusto source does.
+
+## Whose access a paginated report uses
+
+The sign-in belongs to the data source: a paginated report made later on the same source showed
+its rows at once. What a viewer other than the caller sees was not tested. The note warns because
+the setting uses the calling owner's access token.

@@ -10,7 +10,6 @@ export function fixedQueryValues(pathKey, flagNames) {
 
 export function fixQueryValues(operation, pathKey, rules) {
   const fixed = rules.fixedQueryValues;
-  if (!fixed) return operation;
   for (const [name, value] of fixedQueryValues(pathKey, rules.flagParameters)) {
     const parameter = (operation.parameters ?? []).find((candidate) => candidate?.in === fixed.location && candidate.name === name);
     if (!parameter) continue;

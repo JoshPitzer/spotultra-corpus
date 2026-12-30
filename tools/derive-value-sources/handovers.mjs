@@ -1,21 +1,23 @@
 import { recordKind, rulingBasis } from "./published-labels.mjs";
-import { collectionKey, inputsOf, isParameter, leafOf, parameterName, recordsFromPath, segmentsOf } from "./contract.mjs";
+import { addressParts, collectionKey, declaredReads, inputsOf, isParameter, leafOf, parameterName, recordsFromPath, segmentsOf } from "./contract.mjs";
 import { copy, fail } from "./files.mjs";
-import { CONFIG, DOT, HEADER, LIFECYCLE, LOCATION_HEADER, PARAMETERS, PATH_BINDING, PLANE_DIRECTORY } from "./settings.mjs";
+import { identityRecords } from "./record-sources.mjs";
+import { CONFIG, DOT, HEADER, LOCATION_HEADER, PARAMETERS, PATH_BINDING, PLANE_DIRECTORY, RESPONSE } from "./settings.mjs";
+
+function sharedLead(a, b) {
+  const shared = (index) => isParameter(a[index]) || isParameter(b[index])
+    ? isParameter(a[index]) && isParameter(b[index])
+    : a[index].toLowerCase() === b[index].toLowerCase();
+  let length = 0;
+  while (length < Math.min(a.length, b.length) && shared(length)) length += 1;
+  return length;
+}
 
 export function sharedPath(first, second) {
   if (first.contract.host !== second.contract.host) return [];
   const a = segmentsOf(first.contract.path);
   const b = segmentsOf(second.contract.path);
-  const pairs = [];
-  for (let index = 0; index < Math.min(a.length, b.length); index += 1) {
-    if (isParameter(a[index]) && isParameter(b[index])) {
-      pairs.push([parameterName(a[index]), parameterName(b[index]), index]);
-      continue;
-    }
-    if (isParameter(a[index]) || isParameter(b[index]) || a[index].toLowerCase() !== b[index].toLowerCase()) break;
-  }
-  return pairs;
+  return a.slice(0, sharedLead(a, b)).flatMap((segment, index) => isParameter(segment) ? [[parameterName(segment), parameterName(b[index]), index]] : []);
 }
 
 function producerContext(producer, consumer) {
@@ -38,15 +40,11 @@ export function completeHandles(corpus, op, members) {
 export const unboundReason = (nested) => nested ? CONFIG.unbound_reasons.nested : CONFIG.unbound_reasons.outside;
 
 export function readsOf(contract) {
-  return (contract.response?.variants ?? []).flatMap((variant) => {
-    const lifecycle = variant.lifecycle ?? {};
-    if (lifecycle.kind !== LIFECYCLE.kind) return [];
-    return lifecycle.read ? [lifecycle.read] : lifecycle.reads ?? [];
-  });
+  return (contract.response?.variants ?? []).flatMap((variant) => declaredReads(variant));
 }
 
 export function handoverCandidates(producer, consumer, member) {
-  const [section, name] = member.split(/:(.*)/s);
+  const { section, name } = addressParts(member);
   if (section === PARAMETERS.path) {
     const segments = segmentsOf(consumer.contract.path);
     const at = segments.indexOf(`{${name}}`);
@@ -55,26 +53,43 @@ export function handoverCandidates(producer, consumer, member) {
   return { nested: false, at: -1, inputs: sharedPath(producer, consumer).map(([, here]) => `${PARAMETERS.path}:${here}`) };
 }
 
-export function createdRecord(rulings, { operation, returns }) {
+function ruledRecord(rulings, { operation, returns }) {
   return (rulings.handovers ?? []).flatMap((row) => row.handed_over_by).find((entry) => entry.operation === operation && entry.returns === returns && entry.record !== undefined)?.record;
 }
 
-export function refusedByRecordRules(rulings, record, entry) {
-  const created = createdRecord(rulings, entry);
-  if (created === undefined) return false;
-  const stated = (rule) => {
+function finishedStates(corpus, { operation, returns }) {
+  const producer = corpus.operations.get(operation);
+  if (!producer || returns !== `${HEADER}${LOCATION_HEADER}`) return {};
+  const states = {};
+  for (const { completion } of readsOf(producer.contract)) {
+    if (!completion?.path.startsWith(RESPONSE)) continue;
+    const name = completion.path.slice(RESPONSE.length);
+    states[name] = [...(states[name] ?? []), ...completion.succeeded_values];
+  }
+  return states;
+}
+
+function handedRecord(corpus, rulings, entry) {
+  const ruled = Object.entries(ruledRecord(rulings, entry) ?? {}).map(([name, value]) => [name, [value]]);
+  return { ...finishedStates(corpus, entry), ...Object.fromEntries(ruled) };
+}
+
+export function refusedByRecordRules(corpus, rulings, record, entry) {
+  const handed = handedRecord(corpus, rulings, entry);
+  const possible = (rule) => {
     const name = rule.member.slice(`${record.source.records}${DOT}`.length);
-    return Object.hasOwn(created, name) ? rule.values.includes(created[name]) : undefined;
+    return Object.hasOwn(handed, name) ? handed[name] : undefined;
   };
-  return (record.records?.requires ?? []).some((rule) => stated(rule) === false) || (record.records?.excludes ?? []).some((rule) => stated(rule) === true);
+  return (record.records?.requires ?? []).some((rule) => possible(rule)?.every((value) => !rule.values.includes(value))) ||
+    (record.records?.excludes ?? []).some((rule) => possible(rule)?.every((value) => rule.values.includes(value)));
 }
 
 export function completeHandoverContexts(corpus, rulings, op, members) {
   const consumerInputs = inputsOf(op.contract).map((i) => i.member);
-  for (const record of members) {
-    if (record.kind !== recordKind("record_identity") || !record.source.handed_over_by) continue;
-    const [section, name] = record.member.split(/:(.*)/s);
-    const taken = record.source.handed_over_by.filter((entry) => !refusedByRecordRules(rulings, record, entry));
+  for (const record of identityRecords(members)) {
+    if (!record.source.handed_over_by) continue;
+    const { section, name } = addressParts(record.member);
+    const taken = record.source.handed_over_by.filter((entry) => !refusedByRecordRules(corpus, rulings, record, entry));
     if (!taken.length) { delete record.source.handed_over_by; continue; }
     record.source.handed_over_by = taken.map(({ operation, returns }) => {
       const entry = { operation, returns };
@@ -121,13 +136,12 @@ export function completeHandoverContexts(corpus, rulings, op, members) {
 }
 
 export function otherKindHandover(corpus, producer, consumer, record) {
-  const [section, name] = record.member.split(/:(.*)/s);
+  const { section, name } = addressParts(record.member);
   if (section !== PARAMETERS.path || producer.contract.host !== consumer.contract.host) return null;
   const p = segmentsOf(producer.contract.path);
   const c = segmentsOf(consumer.contract.path);
   const at = c.indexOf(`{${name}}`);
-  let i = 0;
-  while (i < Math.min(p.length, c.length) && ((isParameter(p[i]) && isParameter(c[i])) || (!isParameter(p[i]) && !isParameter(c[i]) && p[i].toLowerCase() === c[i].toLowerCase()))) i += 1;
+  const i = sharedLead(p, c);
   if (!(i + 1 < at && i + 1 < p.length && !isParameter(p[i]) && !isParameter(c[i]) && isParameter(p[i + 1]) && isParameter(c[i + 1]))) return null;
   const own = { producer: p[i].toLowerCase(), consumer: c[i].toLowerCase() };
   const consumerKinds = new Set([own.consumer]);
@@ -147,11 +161,10 @@ export function otherKindHandover(corpus, producer, consumer, record) {
 }
 
 export function completeIdentities(corpus, indexes, rulings, op, members) {
-  for (const record of members) {
-    if (record.kind !== recordKind("record_identity")) continue;
+  for (const record of identityRecords(members)) {
     const supplier = corpus.operations.get(record.source.operation);
     const collection = collectionKey(supplier.contract.host, segmentsOf(supplier.contract.path));
-    const parameter = leafOf(record.member.split(/:(.*)/s)[1]);
+    const parameter = leafOf(addressParts(record.member).name);
     const records = recordsFromPath(supplier.contract, record.source.records);
     const identity = record.source.identity.slice(records.prefix.length);
     const ruled = (rulings.handovers ?? []).filter(

@@ -14,7 +14,7 @@ document: use-cases
 
 ## 1. Checking on a known notebook run
 
-An engineer just submitted a notebook run and holds the returned `livyId`. They want to poll that exact session to see whether it has moved from `NotStarted` or `InProgress` to `Succeeded` or `Failed`. Getting the session by its ID returns the current state directly, without listing every other session on the notebook.
+An engineer just submitted a notebook run and holds the returned `livyId`. They want to poll that exact session to see whether it has moved from `Not Started` or `InProgress` to `Succeeded` or `Failed`. Getting the session by its ID returns the current state directly, without listing every other session on the notebook.
 
 ## 2. Investigating why a specific run was cancelled
 

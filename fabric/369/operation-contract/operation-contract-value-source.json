@@ -593,7 +593,7 @@
           }
         ],
         "basis": "ruling:RR-FABRIC-369-JOB-INSTANCE-ITEM-TYPES",
-        "reason": "Live testing of the item's job instances (fabric/367) answered 400 InvalidJobType, \"The requested job type is invalid.\", for items of type ApacheAirflowJob, AppBackend, AzureDatabricksStorage, GraphQLApi, GraphQuerySet, KQLDashboard, KQLQueryset, MLModel, MountedDataFactory, Reflex, Plan, CustomStreamConnector and DeploymentPlan, and 404 ItemNotFound, \"Could not found the requested item.\", for the Power BI types Dashboard, PaginatedReport, Report and SemanticModel. The job scheduler has no job for items of these types, so no job instance can exist and they are not records this operation takes. Running a job on demand (fabric/370) on items of type DigitalTwinBuilder, Map and SQLEndpoint was answered 400 InvalidJobType, \"The requested job type is invalid\", for each of the nine allowed jobType values, so no job instance can exist for them either."
+        "reason": "Live testing of the item's job instances (fabric/367) answered 400 InvalidJobType, \"The requested job type is invalid.\", for items of type ApacheAirflowJob, AppBackend, AzureDatabricksStorage, GraphQLApi, GraphQuerySet, KQLDashboard, KQLQueryset, MLModel, MountedDataFactory, Reflex, Plan, CustomStreamConnector and DeploymentPlan, and 404 ItemNotFound, \"Could not found the requested item.\", for the Power BI types Dashboard, PaginatedReport, Report and SemanticModel. The job scheduler has no job for items of these types, so no job instance can exist and they are not records this operation takes. Running a job on demand (fabric/370) on items of type DigitalTwinBuilder, Map and SQLEndpoint was answered 400 InvalidJobType, \"The requested job type is invalid\", for each of the nine jobType values then allowed, so no job instance can exist for them either."
       }
     },
     {
@@ -627,165 +627,24 @@
             "input": "path_parameters:itemId",
             "from": "path_parameters:itemId"
           }
-        ],
-        "handed_over_by": [
-          {
-            "operation": "fabric/206",
-            "returns": "header:Location",
-            "context": [
-              {
-                "input": "path_parameters:workspaceId",
-                "from_producer": "path_parameters:workspaceId"
-              },
-              {
-                "input": "path_parameters:itemId",
-                "from_producer": "path_parameters:dataPipelineId"
-              }
-            ]
-          },
-          {
-            "operation": "fabric/221",
-            "returns": "header:Location",
-            "context": [
-              {
-                "input": "path_parameters:workspaceId",
-                "from_producer": "path_parameters:workspaceId"
-              },
-              {
-                "input": "path_parameters:itemId",
-                "from_producer": "path_parameters:dataflowId"
-              }
-            ]
-          },
-          {
-            "operation": "fabric/223",
-            "returns": "header:Location",
-            "context": [
-              {
-                "input": "path_parameters:workspaceId",
-                "from_producer": "path_parameters:workspaceId"
-              },
-              {
-                "input": "path_parameters:itemId",
-                "from_producer": "path_parameters:dataflowId"
-              }
-            ]
-          },
-          {
-            "operation": "fabric/327",
-            "returns": "header:Location",
-            "context": [
-              {
-                "input": "path_parameters:workspaceId",
-                "from_producer": "path_parameters:workspaceId"
-              },
-              {
-                "input": "path_parameters:itemId",
-                "from_producer": "path_parameters:graphModelId"
-              }
-            ]
-          },
-          {
-            "operation": "fabric/370",
-            "returns": "header:Location",
-            "context": [
-              {
-                "input": "path_parameters:workspaceId",
-                "from_producer": "path_parameters:workspaceId"
-              },
-              {
-                "input": "path_parameters:itemId",
-                "from_producer": "path_parameters:itemId"
-              }
-            ]
-          },
-          {
-            "operation": "fabric/416",
-            "returns": "header:Location",
-            "context": [
-              {
-                "input": "path_parameters:workspaceId",
-                "from_producer": "path_parameters:workspaceId"
-              },
-              {
-                "input": "path_parameters:itemId",
-                "from_producer": "path_parameters:lakehouseId"
-              }
-            ]
-          },
-          {
-            "operation": "fabric/420",
-            "returns": "header:Location",
-            "context": [
-              {
-                "input": "path_parameters:workspaceId",
-                "from_producer": "path_parameters:workspaceId"
-              },
-              {
-                "input": "path_parameters:itemId",
-                "from_producer": "path_parameters:lakehouseId"
-              }
-            ]
-          },
-          {
-            "operation": "fabric/515",
-            "returns": "header:Location",
-            "context": [
-              {
-                "input": "path_parameters:workspaceId",
-                "from_producer": "path_parameters:workspaceId"
-              },
-              {
-                "input": "path_parameters:itemId",
-                "from_producer": "path_parameters:notebookId"
-              }
-            ]
-          },
-          {
-            "operation": "fabric/610",
-            "returns": "header:Location",
-            "context": [
-              {
-                "input": "path_parameters:workspaceId",
-                "from_producer": "path_parameters:workspaceId"
-              },
-              {
-                "input": "path_parameters:itemId",
-                "from_producer": "path_parameters:sparkJobDefinitionId"
-              }
-            ]
-          },
-          {
-            "operation": "fabric/815",
-            "returns": "header:Location",
-            "context": [
-              {
-                "input": "path_parameters:workspaceId",
-                "from_producer": "path_parameters:workspaceId"
-              },
-              {
-                "input": "path_parameters:itemId",
-                "from_producer": "path_parameters:copyJobId"
-              }
-            ]
-          },
-          {
-            "operation": "fabric/893",
-            "returns": "header:Location",
-            "context": [
-              {
-                "input": "path_parameters:workspaceId",
-                "from_producer": "path_parameters:workspaceId"
-              },
-              {
-                "input": "path_parameters:itemId",
-                "from_producer": "path_parameters:environmentId"
-              }
-            ]
-          }
         ]
       },
-      "basis": "rule:path-collection-list"
+      "basis": "rule:path-collection-list",
+      "records": {
+        "excludes": [
+          {
+            "member": "response:value[].status",
+            "values": [
+              "Completed",
+              "Deduped",
+              "Failed",
+              "Cancelled"
+            ]
+          }
+        ],
+        "basis": "ruling:RR-FABRIC-369-JOB-INSTANCE-RUNNING",
+        "reason": "Only a job instance that has not ended can be cancelled. The spec copy names the error JobAlreadyCompleted for this operation, and in a development tenant on 2026-12-27 cancelling a completed dbt job instance was refused with 400 JobAlreadyCompleted. Deduped, Failed and Cancelled were not tried: the job starts' status reads count them as ended."
+      }
     }
   ]
 }

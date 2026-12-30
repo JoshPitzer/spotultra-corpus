@@ -4,7 +4,7 @@ The report's ID (GUID).
 {"server_id":"microsoft/powerbi","tool":"GetReportMetadata","arguments":{"reportObjectId":"<report id>"}}
 ```
 
-- Find it: `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Report'"}` gives the report as `value[].id`; its workspace is `value[].hierarchy.workspace.id`.
+- Find it: `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Report'"}` gives the `id` of the report; its workspace is `hierarchy.workspace.id`.
 - A report ID only; no workspace ID is needed.
 
 Errors (`upstream_protocol_error`):

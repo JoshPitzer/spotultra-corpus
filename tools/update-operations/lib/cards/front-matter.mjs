@@ -10,7 +10,7 @@ export function cardPath(contract, flags) {
   return query ? `${contract.path}?${query}` : contract.path;
 }
 
-export function frontMatter({ contract, capability, flags, document, contractRules, keys }) {
+export function frontMatter({ contract, capability, flags, document, contractRules, keys, kept }) {
   const values = {
     plane: contract.plane,
     spotultra_id: JSON.stringify(contract.spotultra_id),
@@ -21,8 +21,9 @@ export function frontMatter({ contract, capability, flags, document, contractRul
     host: contract.host,
     is_write: String(isWrite(contract, contractRules)),
     document,
+    ...kept,
   };
-  return ["---", ...keys.map((key) => `${key}: ${values[key]}`), "---"].join("\n");
+  return ["---", ...[...keys, ...Object.keys(kept)].map((key) => `${key}: ${values[key]}`), "---"].join("\n");
 }
 
 export function readFrontMatter(text) {

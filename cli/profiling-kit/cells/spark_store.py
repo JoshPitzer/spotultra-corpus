@@ -21,7 +21,7 @@ class SparkStore(SparkPaths):
         return [r.asDict() for r in df.orderBy(*[spark_functions.col(c).asc() if up else spark_functions.col(c).desc() for c, up in order]).collect()]
 
     def reply_size(self, path):
-        parent, name = path.rsplit("/", 1)
+        parent, name = path.rsplit(settings()["layout"]["separator"], 1)
         size = next((f.size for f in self.fs.ls(parent) if f.name == name and not f.isDir), None)
         if size is None:
             raise ValueError(message("protocol_reply_invalid"))

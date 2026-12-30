@@ -29,7 +29,7 @@ export function commitAll(root) {
 
 export const identityTable = "## Microsoft Entra supported identities\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| [Service principal](/sp) and [Managed identities](/mi) | Yes |\n\n## Interface";
 
-export function widgetSchema(extra = {}) {
+function widgetSchema(extra = {}) {
   return {
     type: "object",
     required: ["id"],

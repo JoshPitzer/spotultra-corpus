@@ -1,13 +1,12 @@
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { loadConfig, repositoryRoot } from "../update-operations/lib/config.mjs";
 import { readJson } from "../update-operations/lib/files.mjs";
+import { settings } from "./config.mjs";
 import { readOperations } from "./operations.mjs";
+import { exact } from "../shared/exact-shape.mjs";
 
 const { corpus } = loadConfig();
-const { schedule: { timezoneForm } } = readJson(fileURLToPath(new URL("config.json", import.meta.url)));
-const exact = (object, keys) => object && typeof object === "object" && !Array.isArray(object) &&
-  Object.keys(object).length === keys.length && keys.every(key => Object.hasOwn(object, key));
+const { timezoneForm } = settings.schedule;
 const valid = (condition, name) => {
   if (!condition) throw new Error("Invalid CLI schedule " + name);
 };

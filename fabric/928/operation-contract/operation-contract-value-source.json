@@ -1,0 +1,352 @@
+{
+  "document": "operation-contract-value-source",
+  "plane": "Fabric",
+  "spotultra_id": "928",
+  "rules": "value-source-rules.json",
+  "lists": [
+    {
+      "records": "response:value[]",
+      "scope": "caller",
+      "paging": {
+        "by": "continuation",
+        "token": "response:continuationToken",
+        "token_body_member": "continuationToken"
+      },
+      "show": [
+        "response:value[].activityName",
+        "response:value[].activityType",
+        "response:value[].status",
+        "response:value[].error.errorCode",
+        "response:value[].error.failureType",
+        "response:value[].error.target",
+        "response:value[].iterationHash",
+        "response:value[].recoveryStatus"
+      ],
+      "conditions": [
+        {
+          "member": "response:value[].activityRunId",
+          "compare": "identity",
+          "resource": {
+            "operation": "fabric/928",
+            "collection": "/v1/workspaces/{workspaceId}/datapipelines/pipelineruns/{jobInstanceId}/queryactivityruns",
+            "scope": "caller",
+            "records": "response:value[]",
+            "identity": "response:value[].activityRunId",
+            "name": "response:value[].activityName",
+            "match_on": [
+              "response:value[].activityName",
+              "response:value[].activityType",
+              "response:value[].status",
+              "response:value[].error.errorCode",
+              "response:value[].error.failureType",
+              "response:value[].error.target",
+              "response:value[].iterationHash",
+              "response:value[].recoveryStatus"
+            ],
+            "paging": {
+              "by": "continuation",
+              "token": "response:continuationToken",
+              "token_body_member": "continuationToken"
+            },
+            "context": [
+              {
+                "input": "path_parameters:workspaceId",
+                "from": "path_parameters:workspaceId"
+              },
+              {
+                "input": "path_parameters:jobInstanceId",
+                "from": "path_parameters:jobInstanceId"
+              }
+            ],
+            "basis": "rule:list-key"
+          },
+          "applied": "after-reading",
+          "basis": "rule:list-key"
+        },
+        {
+          "member": "response:value[].activityName",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].activityType",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].status",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].activityRunStart",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].activityRunEnd",
+          "compare": "date",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].durationInMs",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].error.errorCode",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].error.failureType",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].error.target",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].output.rowsRead",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].output.rowsCopied",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].output.filesRead",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].output.filesWritten",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].output.filesDeleted",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].output.recordsAffected",
+          "compare": "number",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].iterationHash",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].recoveryStatus",
+          "compare": "value",
+          "applied": "after-reading"
+        },
+        {
+          "member": "response:value[].integrationRuntimeNames[]",
+          "compare": "value",
+          "applied": "after-reading"
+        }
+      ],
+      "key": [
+        "response:value[].activityRunId"
+      ],
+      "name": "response:value[].activityName",
+      "match_on": [
+        "response:value[].activityName",
+        "response:value[].activityType",
+        "response:value[].status",
+        "response:value[].error.errorCode",
+        "response:value[].error.failureType",
+        "response:value[].error.target",
+        "response:value[].iterationHash",
+        "response:value[].recoveryStatus"
+      ]
+    }
+  ],
+  "members": [
+    {
+      "member": "path_parameters:workspaceId",
+      "required": true,
+      "kind": "identity",
+      "source": {
+        "operation": "fabric/106",
+        "collection": "/v1/workspaces",
+        "scope": "caller",
+        "records": "response:value[]",
+        "identity": "response:value[].id",
+        "name": "response:value[].displayName",
+        "match_on": [
+          "response:value[].displayName"
+        ],
+        "paging": {
+          "by": "continuation",
+          "uri": "response:continuationUri",
+          "token": "response:continuationToken",
+          "token_query_parameter": "continuationToken"
+        },
+        "handed_over_by": [
+          {
+            "operation": "fabric/107",
+            "returns": "response:id"
+          }
+        ]
+      },
+      "basis": "rule:path-collection-list"
+    },
+    {
+      "member": "path_parameters:jobInstanceId",
+      "required": true,
+      "kind": "person",
+      "existing": "pipeline-run",
+      "lookup": {
+        "source": {
+          "operation": "fabric/205",
+          "collection": "/v1/workspaces/{workspaceId}/dataPipelines/{dataPipelineId}/jobs/execute/instances",
+          "scope": "caller",
+          "records": "response:value[]",
+          "identity": "response:value[].id",
+          "name": null,
+          "match_on": [
+            "response:value[].jobType",
+            "response:value[].failureReason.errorCode",
+            "response:value[].failureReason.relatedResource.resourceType"
+          ],
+          "paging": {
+            "by": "continuation",
+            "uri": "response:continuationUri",
+            "token": "response:continuationToken",
+            "token_query_parameter": "continuationToken"
+          },
+          "context": [
+            {
+              "input": "path_parameters:workspaceId",
+              "from": "path_parameters:workspaceId"
+            }
+          ],
+          "handed_over_by": [
+            {
+              "operation": "fabric/206",
+              "returns": "header:Location",
+              "context": [
+                {
+                  "input": "path_parameters:workspaceId",
+                  "from_producer": "path_parameters:workspaceId"
+                }
+              ]
+            },
+            {
+              "operation": "fabric/370",
+              "returns": "header:Location",
+              "context": [
+                {
+                  "input": "path_parameters:workspaceId",
+                  "from_producer": "path_parameters:workspaceId"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "basis": "ruling:C-PIPELINE-RUN",
+      "reason": "Microsoft's page says that the ID in this path is the one the Job Scheduler API uses, and live tests read runs by their job instance ID. The person may state the ID, and it is sent as stated: this operation read runs that ExecutePipeline started and a run of a pipeline whose list answered 404, and fabric/205 lists neither. A run may instead be named as a record of the pipeline's own runs, whose pipeline is resolved through the list's own source. That list is taken and not the generic one (fabric/367), because the run of another item, tried with a notebook and a copy job, gives an empty answer here and no error. fabric/370 starts a pipeline with values for its parameters."
+    },
+    {
+      "member": "body:filters[].operand",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 457
+      },
+      "basis": "rule:enum-ref",
+      "if_omitted": {
+        "effect": "Fabric refuses a filter without it.",
+        "basis": "ruling:OM-FABRIC-928-B-FILTERS-OPERAND",
+        "evidence": "Fabric refused a filter without its `operand`, `operator` or `values`"
+      }
+    },
+    {
+      "member": "body:filters[].operator",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 458
+      },
+      "basis": "rule:enum-ref",
+      "if_omitted": {
+        "effect": "Fabric refuses a filter without it.",
+        "basis": "ruling:OM-FABRIC-928-B-FILTERS-OPERATOR",
+        "evidence": "Fabric refused a filter without its `operand`, `operator` or `values`"
+      }
+    },
+    {
+      "member": "body:filters[].values",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "if_omitted": {
+        "effect": "Fabric refuses a filter without it.",
+        "basis": "ruling:OM-FABRIC-928-B-FILTERS-VALUES",
+        "evidence": "Fabric refused a filter without its `operand`, `operator` or `values`"
+      }
+    },
+    {
+      "member": "body:orderBy[].orderBy",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 459
+      },
+      "basis": "rule:enum-ref",
+      "if_omitted": {
+        "effect": "Fabric refuses an order without it.",
+        "basis": "ruling:OM-FABRIC-928-B-ORDERBY-ORDERBY",
+        "evidence": "Fabric refused an order without its `orderBy` or `order`"
+      }
+    },
+    {
+      "member": "body:orderBy[].order",
+      "required": false,
+      "kind": "fixed_values",
+      "source": {
+        "enum_ref": 460
+      },
+      "basis": "rule:enum-ref",
+      "if_omitted": {
+        "effect": "Fabric refuses an order without it.",
+        "basis": "ruling:OM-FABRIC-928-B-ORDERBY-ORDER",
+        "evidence": "Fabric refused an order without its `orderBy` or `order`"
+      }
+    },
+    {
+      "member": "body:lastUpdatedAfter",
+      "required": false,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "The time is in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.",
+        "named": "utc-YYYY-MM-DDTHH:mm:ssZ"
+      },
+      "if_omitted": {
+        "documented": false,
+        "basis": "ruling:OM-FABRIC-928-B-LASTUPDATEDAFTER"
+      }
+    },
+    {
+      "member": "body:lastUpdatedBefore",
+      "required": true,
+      "kind": "person",
+      "basis": "rule:free-value",
+      "form": {
+        "evidence": "Send a time in UTC, using the YYYY-MM-DDTHH:mm:ssZ format, that is certain to come after the end of the run, such as a date next year.",
+        "named": "utc-YYYY-MM-DDTHH:mm:ssZ"
+      }
+    }
+  ]
+}

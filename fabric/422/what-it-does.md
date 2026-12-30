@@ -8,6 +8,7 @@ path: /v1/workspaces/{workspaceId}/lakehouses/{lakehouseId}/livySessions/{livyId
 host: api.fabric.microsoft.com
 is_write: false
 document: what-it-does
+note: The error of a failed session is not in this reply; its driver log may hold it: fabric/931.
 ---
 
 # Fabric 422 — LivySessions_GetLivySession

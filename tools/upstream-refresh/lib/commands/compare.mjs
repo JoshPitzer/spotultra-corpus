@@ -18,7 +18,7 @@ function checkedDrops(previous, upstreamBySource, config, accepted) {
   const drops = operationDrops(previous, upstreamBySource, config.comparison.maximumDropShare);
   const refused = drops.filter((drop) => !accepted.has(drop.source));
   if (refused.length) {
-    const listed = refused.map((drop) => `${drop.source} from ${drop.previous} to ${drop.current}`).join(", ");
+    const listed = refused.map((drop) => format(messages.compare.sourceDrop, drop.source, drop.previous, drop.current)).join(", ");
     throw new Error(format(messages.compare.excessiveDrop, config.comparison.maximumDropShare * 100, listed));
   }
   return drops;

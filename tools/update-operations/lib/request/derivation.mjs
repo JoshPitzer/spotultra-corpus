@@ -13,7 +13,7 @@ function checkConditions(problems, where, conditions, rules) {
   const { key, omittedFor } = rules.conditionValue;
   const valued = (condition) => (omittedFor.includes(condition.operator) ? condition[key] === undefined : condition[key] !== undefined);
   if (!Array.isArray(conditions) || !conditions.every((condition) => isObject(condition) && rules.condition.every((name) => condition[name] !== undefined) && valued(condition))) {
-    problems.add(where, "conditions", fill(diagnostics.invalidConditions, { members: rules.condition.join(", "), key, operators: omittedFor.join(" or ") }));
+    problems.add(where, "conditions", fill(diagnostics.invalidConditions, { members: rules.condition.join(", "), key, operators: omittedFor.join(diagnostics.alternative) }));
   }
 }
 

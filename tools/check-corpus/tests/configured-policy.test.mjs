@@ -32,16 +32,16 @@ test("configured contract tokens preserve typed root-array and nested member res
 });
 
 test("shape descriptors keep their type, list, distinctness and nested object checks after renaming", () => {
-  const types = { separator: "::", text: "str", operation: "op", pattern: "matches", integer: "int", scalar: "atom", list: "many", distinct: "unique" };
+  const types = { separator: "::", text: "str", pattern: "matches", integer: "int", scalar: "atom", list: "many", distinct: "unique" };
   const settings = { patterns: { lower: "^[a-z]+$" }, shapes: {
-    root: { required: { id: "matches::lower", label: "str", count: "int", op: "op", rows: "many::row", tags: "unique::atom" } },
+    root: { required: { id: "matches::lower", label: "str", count: "int", rows: "many::row", tags: "unique::atom" } },
     row: { required: { title: "str" } },
   } };
   const inspect = (value) => shapeOf(value, "root", "", settings, types);
-  const valid = { id: "abc", label: "", count: 0, op: "fabric/1", rows: [{ title: "x" }], tags: [true, 2] };
+  const valid = { id: "abc", label: "", count: 0, rows: [{ title: "x" }], tags: [true, 2] };
   assert.deepEqual(inspect(valid), []);
-  assert.deepEqual(inspect({ ...valid, id: "!", label: 2, count: 1.2, op: null, rows: [{}], tags: [false, false, {}] }), [
-    "id does not have the form lower", "label is not text", "count is not an integer", "op is not text",
+  assert.deepEqual(inspect({ ...valid, id: "!", label: 2, count: 1.2, rows: [{}], tags: [false, false, {}] }), [
+    "id does not have the form lower", "label is not text", "count is not an integer",
     "rows[0] lacks the key title", "tags[2] is not a single value", "tags[1] repeats tags[0]",
   ]);
 });

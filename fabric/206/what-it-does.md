@@ -8,6 +8,7 @@ path: /v1/workspaces/{workspaceId}/dataPipelines/{dataPipelineId}/jobs/execute/i
 host: api.fabric.microsoft.com
 is_write: true
 document: what-it-does
+note: This takes no values for the pipeline's parameters: use fabric/370 with the job type `Pipeline`. When the run fails, fabric/928 lists its activities with the error of each; it takes the job instance ID of the run. For a failed run, an empty list means that Fabric refused it before its first activity.
 ---
 
 # Fabric 206 — BackgroundJobs_RunOnDemandExecute
@@ -18,7 +19,7 @@ POST `/v1/workspaces/{workspaceId}/dataPipelines/{dataPipelineId}/jobs/execute/i
 
 ## What it does
 
-This operation starts an immediate, on-demand run of a Fabric data pipeline item, instead of waiting for the pipeline's next scheduled trigger. The call takes no request body — it starts a run of the pipeline as it is currently configured.
+This operation starts an immediate, on-demand run of a Fabric data pipeline item, instead of waiting for the pipeline's next scheduled trigger. The call takes no request body — it starts a run of the pipeline as it is currently configured. It takes no values for the pipeline's parameters; fabric/370 with the job type `Pipeline` does.
 
 ## What it returns or changes
 

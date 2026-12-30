@@ -47,3 +47,7 @@ Other statuses use these common error codes: `MissingMinimalPermissions` when th
 Example: a sample request `POST .../dataBuildToolJobs/{dataBuildToolJobId}/jobs/execute/instances` returns `202` with a `Location` header pointing to `.../dataBuildToolJobs/{dataBuildToolJobId}/jobs/execute/instances/{jobInstanceId}` and a `Retry-After` header giving a number of seconds.
 
 Note: the corpus's spec entry for this operation previously carried a different item type's content verbatim (summary, permissions, `Dataflow.Execute.All` scope, "No" service-principal/managed-identity support, an optional request body, and a `dataflowId` path parameter absent from this operation's own URL) — copied from the Dataflow-service form of the same generically-named `BackgroundJobs_RunOnDemandExecute` operation. That defect has been corrected in the spec; this file is grounded on the DataBuildToolJob-specific documentation above, which has always been this operation's true interface.
+
+## Service behaviour
+
+On 2026-12-27 a dbt job was started twice in a development tenant. The `202` of the first start carried a `Location` on the generic item route, `/v1/workspaces/{workspaceId}/items/{itemId}/jobs/instances/{jobInstanceId}`, with the dbt job's ID as `itemId`, not on the dbt route of the documented example. The second start was not on the dbt route either. The generic route is read by fabric/368. The lifecycle accepts both routes: the documented one through fabric/674 and the observed one through fabric/368.

@@ -6,12 +6,12 @@ import { fixture } from "./support/fixture.mjs";
 const REASON = "The fixture's widget name may be stated as text, or named as a widget of the workspace the same set names.";
 const BINDING = { input: "path_parameters:workspaceId", from_condition: "response:value[].workspaceId" };
 
-function withConditionLookup(parts, context = [BINDING], compare = "value") {
+function withConditionLookup(parts, context = [BINDING]) {
   parts.rulings.condition_resources.push({
     id: "CR-TEST-WIDGET-NAME-LOOKUP",
     operations: ["fabric/1"],
     member: "displayName",
-    compare,
+    compare: "value",
     lookup: { source: { operation: "fabric/1", identity: "displayName", context } },
     reason: REASON,
   });

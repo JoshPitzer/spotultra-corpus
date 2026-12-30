@@ -6,7 +6,7 @@ The GUID of the item to query: a Warehouse, a Lakehouse, or a Lakehouse's SQL an
 {"server_id":"microsoft/warehouse-item","tool":"execute_query","context":{"workspaceId":"<workspace id>","itemId":"<warehouse id>"},"arguments":{"workspaceId":"<workspace id>","itemId":"<sql analytics endpoint id>","query":"SELECT name FROM sys.tables"}}
 ```
 
-- Find it: `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Warehouse' or Type eq 'Lakehouse'"}` gives the Warehouse or Lakehouse as `value[].id`; its workspace is `value[].hierarchy.workspace.id`.
+- Find it: `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Warehouse' or Type eq 'Lakehouse'"}` gives the `id` of the Warehouse or Lakehouse; its workspace is `hierarchy.workspace.id`.
 - A Lakehouse id and its SQL analytics endpoint id reach the same database, named after the lakehouse.
 - Decides the target: `context.itemId` does not. A KQL database here fails even when `context` names a Warehouse.
 - Errors:

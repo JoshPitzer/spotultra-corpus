@@ -2,7 +2,7 @@ import { exclusion } from "../config/policy.mjs";
 import { byCodeUnit, byNumberedCodeUnit } from "../order.mjs";
 import { exclusionKey } from "./keys.mjs";
 
-function identity(sourceId, key) {
+export function identity(sourceId, key) {
   return `${sourceId} ${key}`;
 }
 

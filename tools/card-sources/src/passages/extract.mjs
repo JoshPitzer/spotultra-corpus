@@ -13,7 +13,7 @@ function unitPassages(card, unit, config) {
   const attribution = attributionOf(unit, text, config);
   const base = { file: card.file, card: card.card, line: unit.start + 1, end: unit.start + unit.lines.length, section: unit.section, heading: unit.heading, attribution };
   if (unit.kind === config.vocabulary.kind.code) return [{ ...base, kind: config.vocabulary.kind.code, text, parts: [tokens(unit.lines.slice(1, -1).join("\n"), config.patterns)] }];
-  const quotes = findQuotes(text, config.quote_pairs, config.quote_min_words);
+  const quotes = findQuotes(text, config.quote_pairs, config.quote_min_words, config.patterns.inlineCode);
   const passages = quotes.map((quote) => ({
     ...base,
     kind: config.vocabulary.kind.quote,

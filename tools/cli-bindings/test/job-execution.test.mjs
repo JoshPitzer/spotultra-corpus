@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import test from "node:test";
 import { loadConfig, repositoryRoot } from "../../update-operations/lib/config.mjs";
 import { generateContract } from "../../update-operations/lib/contract/generate.mjs";
 import { findOperation } from "../../update-operations/lib/spec/authoring.mjs";
 import { checkJobExecution } from "../job-execution.mjs";
+import { corpusCopy } from "./support/fixture.mjs";
 
 const { corpus, authoring, contract: rules } = loadConfig();
 const read = name => JSON.parse(readFileSync(join(repositoryRoot, name)));
@@ -40,13 +40,7 @@ test("each job role survives contract regeneration from the owning source annota
 });
 
 function fixture(t) {
-  const root = mkdtempSync(join(tmpdir(), "job-execution-"));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  const copy = name => {
-    mkdirSync(dirname(join(root, name)), { recursive: true });
-    copyFileSync(join(repositoryRoot, name), join(root, name));
-  };
-  for (const name of [corpus.cliBindings, corpus.index, specPath, ...ids.map(file), source, "enum/46/enum.json"]) copy(name);
+  const { root, copy } = corpusCopy(t, "job-execution-", [corpus.cliBindings, corpus.index, specPath, ...ids.map(file), source, "enum/46/enum.json"]);
   assert.equal(checkJobExecution(root).states, 6);
   return (name, change, mirrorId) => {
     if (name === corpus.cliBindings) {

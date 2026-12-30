@@ -93,6 +93,10 @@
         },
         "handed_over_by": [
           {
+            "operation": "fabric/581",
+            "returns": "response:id"
+          },
+          {
             "operation": "power-bi/161",
             "returns": "response:id"
           }
@@ -356,10 +360,11 @@
       "member": "body:paginatedReportConfiguration.formatSettings",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value",
       "form": {
-        "evidence": "A dictionary of format settings."
+        "evidence": "Texts keyed by the format's device information settings, such as StartPage and EndPage, PageWidth and PageHeight (8.5in), and OutputFormat for IMAGE."
       },
+      "basis": "ruling:M-REPORT-FORMAT-SETTINGS",
+      "reason": "Microsoft's page on the export of paginated reports gives these keys, and tests recorded in the evidence cards used them.",
       "if_omitted": {
         "documented": false,
         "basis": "ruling:OM-POWER-BI-280-B-PAGINATEDREPORTCONFIGURATION-FORMATSETTINGS"
@@ -370,28 +375,38 @@
       "required": false,
       "kind": "person",
       "existing": "report-visual-bookmark-or-parameter",
-      "basis": "ruling:M-EXISTING-REPORT-OBJECT",
-      "reason": "The value names an existing visual, bookmark or report parameter of the report. No corpus operation lists them, so no list can confirm it; the person states it exactly.",
+      "basis": "ruling:M-EXISTING-REPORT-PARAMETER",
+      "reason": "The value names a parameter of the paginated report. No list returns the parameters: read the names, defaults and allowed values in the report's RDL (fabric/678).",
       "if_omitted": {
-        "documented": false,
-        "basis": "ruling:OM-POWER-BI-280-B-PAGINATEDREPORTCONFIGURATION-PARAMETERVALUES-NAME"
+        "effect": "The report uses its parameters' own defaults.",
+        "basis": "ruling:OM-POWER-BI-207-B-PAGINATEDREPORTCONFIGURATION-PARAMETERVALUES-NAME",
+        "evidence": "When `parameterValues` is left out, the report uses its parameters' own defaults."
       }
     },
     {
       "member": "body:paginatedReportConfiguration.parameterValues[].value",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value",
+      "form": {
+        "evidence": "One value for each entry: a parameter with several values has an entry, with its name, for each. A date is YYYY-MM-DD."
+      },
+      "basis": "ruling:M-REPORT-PARAMETER-VALUE",
+      "reason": "Tests recorded in the evidence card of power-bi/207 show both forms, and a date in another form that was refused.",
       "if_omitted": {
-        "documented": false,
-        "basis": "ruling:OM-POWER-BI-280-B-PAGINATEDREPORTCONFIGURATION-PARAMETERVALUES-VALUE"
+        "effect": "The report uses its parameters' own defaults.",
+        "basis": "ruling:OM-POWER-BI-207-B-PAGINATEDREPORTCONFIGURATION-PARAMETERVALUES-VALUE",
+        "evidence": "When `parameterValues` is left out, the report uses its parameters' own defaults."
       }
     },
     {
       "member": "body:paginatedReportConfiguration.locale",
       "required": false,
       "kind": "person",
-      "basis": "rule:free-value",
+      "form": {
+        "evidence": "A culture such as de-DE."
+      },
+      "basis": "ruling:M-REPORT-LOCALE",
+      "reason": "The specification only says that the locale is applied; tests showed an effect only where the report's Language follows the user (=User!Language).",
       "if_omitted": {
         "documented": false,
         "basis": "ruling:OM-POWER-BI-280-B-PAGINATEDREPORTCONFIGURATION-LOCALE"

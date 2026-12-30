@@ -8,7 +8,7 @@ export function planeIdKey(value, config) {
   return rest.length === 0 && known && new RegExp(config.corpus.numericName).test(id ?? "") ? value : null;
 }
 
-export function planeIdProblem(value, index, config) {
+function planeIdProblem(value, index, config) {
   if (typeof value !== "string") return diagnostics.planeIdText;
   if (planeIdKey(value, config) === null) return fill(diagnostics.badPlaneId, { value: JSON.stringify(value) });
   const [plane, id] = value.split("/");

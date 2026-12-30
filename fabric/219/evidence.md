@@ -35,3 +35,15 @@ Microsoft Entra supported identities: User — Yes; Service principal and Manage
 Response formats: the `Accept` header selects which media type the response uses. The set of formats it can request may grow over time; at the moment it holds just one, Apache Arrow streaming. Media type `application/vnd.apache.arrow.stream` requires the `pq-arrow-version` parameter: version 2 brings better streaming performance but cannot serve a dataflow behind an on-premises data gateway, whereas version 1 carries no such restriction and suits any dataflow, gateway-connected ones included. A request that sends no `Accept` header gets `application/vnd.apache.arrow.stream;pq-arrow-version=1` by default.
 Interface: `POST https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/dataflows/{dataflowId}/executeQuery`.
 Responses: 200 OK streams the query result as Apache Arrow IPC, with failures during execution or streaming carried in the stream's extra `PQ Arrow Metadata` column (quoted above); 202 Accepted means the query is still running, tracked via `Location`, `x-ms-operation-id`, and `Retry-After` headers; 429 Too Many Requests indicates the rate limit was exceeded; other status codes include the common error `DataflowExecuteQueryError`.
+
+## Service behaviour
+
+On 2026-12-28 (UTC), in a development tenant, a query of 100 seconds answered 200 with the right row. Queries made to last 4 and 9 minutes both ended after about 230 seconds with 200 and a file that held "Timeout expired". No query answered 202.
+
+Queries whose source lacked credentials answered 200, with a file of one row that held the error in the column `PQ Arrow Metadata`. Nothing outside the file showed it.
+
+A query of four rows turned the texts "1", "x", an empty value and "y" into numbers. With `application/vnd.apache.arrow.stream;pq-arrow-version=1`, the rows of "x" and "y" had an empty value and nothing in `PQ Arrow Metadata`, like the row that was really empty. With `application/vnd.apache.arrow.stream;pq-arrow-version=2`, both had their error there. Each version was sent twice, with the same result. No dataflow behind a gateway was tried.
+
+A request for JSON and one for CSV were refused with 400: only the Arrow format is supported.
+
+A file was read with pyarrow. Twice, the rows were read by a temporary Python notebook: it sent the same request with a token from `notebookutils.credentials.getToken('pbi')`, opened the answer with `pyarrow.ipc.open_stream`, and returned the rows as its exit value. Six more notebooks did so with version 2.

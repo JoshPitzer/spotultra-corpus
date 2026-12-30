@@ -1,35 +1,23 @@
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { findOperation } from "../update-operations/lib/spec/authoring.mjs";
 import { loadConfig, repositoryRoot } from "../update-operations/lib/config.mjs";
+import { settings } from "./config.mjs";
 import { readOperations } from "./operations.mjs";
+import { sourceContracts } from "./source-contracts.mjs";
 import { readJson } from "../update-operations/lib/files.mjs";
+import { exact, word } from "../shared/exact-shape.mjs";
 
-const { corpus, authoring, contract: rules } = loadConfig();
-const annotation = rules.operationAnnotations.find(([, field]) => field === "refresh")?.[0];
-const provider = corpus.planes.find(p => p.name === "PowerBI");
-const exact = (value, keys) => value && typeof value === "object" && !Array.isArray(value) && Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
-const word = value => typeof value === "string" && /^[A-Za-z_][A-Za-z0-9_]*$/u.test(value) && !["__proto__", "constructor", "prototype"].includes(value);
+const { corpus } = loadConfig();
+const provider = corpus.planes.find(p => p.name === settings.refresh.plane);
 const words = value => Array.isArray(value) && value.length > 0 && value.every(word) && new Set(value).size === value.length;
 const clientError = value => Number.isInteger(value) && value >= 400 && value < 500;
 const field = (members, name) => members?.find(m => m.name === name);
 
 function contractReader(root) {
-  const index = readJson(path.join(root, corpus.index)).ids[provider.directory];
-  const specs = new Map();
+  const contracts = sourceContracts(root, provider, "refresh");
   return (id, method) => {
-    const number = id?.split("/")[1];
-    const entry = index[number];
-    if (!entry || entry.retired || id !== provider.directory + "/" + number || !/^[1-9][0-9]*$/u.test(number)) throw new Error("Invalid refresh operation " + id);
-    const contract = readJson(path.join(root, id, corpus.contract));
-    if (!specs.has(entry.path)) specs.set(entry.path, readJson(path.join(root, entry.path)));
-    const keys = authoring.operationKeys;
-    const found = findOperation(specs.get(entry.path), provider.name, number, keys);
-    if (!found || contract.plane !== provider.name || contract.spotultra_id !== number || contract.method !== method ||
-        found.method.toUpperCase() !== method || found.operation.operationId !== contract.operation ||
-        found.operation[keys.fullPath] !== contract.path || found.operation[keys.host] !== contract.host ||
-        !annotation || !isDeepStrictEqual(found.operation[annotation], contract.refresh)) throw new Error(id + " refresh source mismatch");
-    return contract;
+    if (!contracts.isLive(id) || !/^[1-9][0-9]*$/u.test(id.split("/")[1])) throw new Error("Invalid refresh operation " + id);
+    return contracts.read(id, method);
   };
 }
 

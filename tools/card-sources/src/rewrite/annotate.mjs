@@ -2,7 +2,7 @@ import { findQuotes } from "../passages/quotes.mjs";
 
 export function annotate(text, passages, config) {
   const located = passages.filter((passage) => passage.kind === config.vocabulary.kind.quote && passage.verdict.locators);
-  const quoted = findQuotes(text, config.quote_pairs, config.quote_min_words)
+  const quoted = findQuotes(text, config.quote_pairs, config.quote_min_words, config.patterns.inlineCode)
     .map((quote) => ({ quote, passage: located.find((passage) => passage.text === quote.text) }))
     .filter(({ passage }) => passage)
     .sort((a, b) => b.quote.end - a.quote.end)

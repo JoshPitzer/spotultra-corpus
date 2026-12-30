@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import test from "node:test";
 import { loadConfig, repositoryRoot } from "../../update-operations/lib/config.mjs";
 import { checkBindings } from "../check.mjs";
 import { parseOperations, readOperations } from "../operations.mjs";
+import { corpusCopy } from "./support/fixture.mjs";
 
 const { corpus } = loadConfig();
 const yaml = readFileSync(join(repositoryRoot, corpus.cliBindings), "utf8");
@@ -45,8 +45,6 @@ test("only unique, safe block mappings can declare roles, variants and slots", (
 });
 
 test("publication rejects invalid identities, routes, retired operations and unusable inputs", t => {
-  const root = mkdtempSync(join(tmpdir(), "cli-bindings-"));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
   const operations = readOperations();
   const files = [corpus.index, corpus.cliBindings];
   const { ids } = JSON.parse(readFileSync(join(repositoryRoot, corpus.index)));
@@ -56,10 +54,7 @@ test("publication rejects invalid identities, routes, retired operations and unu
       files.push(join(id, corpus.contract), join(id, corpus.identity), ids[directory][number].path);
     }
   }
-  for (const file of files) {
-    mkdirSync(dirname(join(root, file)), { recursive: true });
-    copyFileSync(join(repositoryRoot, file), join(root, file));
-  }
+  const { root } = corpusCopy(t, "cli-bindings-", files);
   assert.equal(checkBindings(root).bindings, 45);
   for (const [before, after] of [
     ["fabric/113", "fabric/999999"], ["path:workspaceId", "path:other"],

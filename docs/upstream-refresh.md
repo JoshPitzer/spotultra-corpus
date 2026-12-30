@@ -218,8 +218,8 @@ The refresh tool reads the following maintained files. Paths are relative to the
 
 | File | Change here |
 | --- | --- |
-| `tools/upstream-refresh/config.json` | Sources, planes, release switches, Learn section names and page kinds, lifecycle patterns, fetch scheduling and comparison thresholds. |
-| `tools/shared/corpus-layout/config.json` | Corpus index and contract locations and the annotation keys linking each spec operation to its corpus ID and plane. |
+| `tools/upstream-refresh/config.json` | Sources, release switches, Learn section names and page kinds, lifecycle patterns, fetch scheduling and comparison thresholds. |
+| `tools/shared/corpus-layout/config.json` | The planes, corpus index and contract locations and the annotation keys linking each spec operation to its corpus ID and plane. |
 | `tools/shared/swagger/config.json` | Recognized Swagger methods and path sections, long-running annotations and discriminator key. The active refresh config's inline Swagger values cannot override this shared owner. |
 | `tools/upstream-refresh/policy.json` | Document parsing, normalized parameter locations, matching and classification vocabulary, cache layout, operating limits and display settings. |
 | `tools/upstream-refresh/commands.json` | CLI command and option names, usage and required or allowed options. |
@@ -232,8 +232,7 @@ Older baselines with the shipped document marker still supply their saved record
 
 The main configuration includes these sections.
 
-- `corpus` selects the shared layout file and the retirement-marker fields.
-- `planes`: each plane folder and the `x-spotultra-plane` value its specs use;
+- `corpus` selects the shared layout file and the shared retirement file, which holds the retirement-marker fields.
 - `release`: the release switches (`beta`, `preview`);
 - `formats`: the shared Swagger definition and the Learn page kinds and section headings;
 - `fetch`: retries, backoff and timeouts;

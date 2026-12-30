@@ -1,7 +1,7 @@
 import { checkNames } from "../diagnostics.mjs";
 import { enumDefinitions } from "../corpus/inventory.mjs";
 import { fieldOf, isRecord } from "../corpus/json-values.mjs";
-import { itemDefinitionFile, partContentFiles } from "../corpus/layout.mjs";
+import { contractFile, itemDefinitionFile, partContentFiles } from "../corpus/layout.mjs";
 import { diagnostic, failure } from "./failure.mjs";
 import { shapeOf } from "./shape.mjs";
 
@@ -114,7 +114,7 @@ function placeholderFailures(corpus) {
 }
 
 function referenceFailures(corpus) {
-  const { items, enum: enums, operation: { contract, value_source: valueSource, contract_keys: names } } = corpus.config;
+  const { items, enum: enums, operation: { value_source: valueSource, contract_keys: names } } = corpus.config;
   const { keys } = items;
   const ids = new Set(indexed(corpus).map((entry) => entry[keys.id]));
   const definitions = enumDefinitions(corpus);
@@ -124,7 +124,7 @@ function referenceFailures(corpus) {
       const id = entry[keys.reference];
       if (!ids.has(id)) return [diagnostic("item_definition_unknown", file, { key: keys.reference, id })];
       const address = `${entry[keys.input]}${names.separator}${keys.format}`;
-      const allowed = corpus.members.resolveMember(corpus.json(`${operation.folder}/${contract}`), address)
+      const allowed = corpus.members.resolveMember(corpus.json(contractFile(corpus.config, operation.folder)), address)
         .filter((member) => member[enums.ref_key] !== undefined)
         .map((member) => definitions.get(member[enums.ref_key])?.[enums.definition_keys.values] ?? []);
       const parts = corpus.json(itemDefinitionFile(corpus.config, `${items.definitions}/${id}`))?.[keys.parts] ?? [];

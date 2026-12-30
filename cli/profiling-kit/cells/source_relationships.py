@@ -155,11 +155,9 @@ def plan_check(r, model, asker, src, budget, spent, sampled_parents):
         return spent, []
     est = cb + (0 if r["index_support"] else (pb or 0)) + ((pb or 0) if dup or proof_needed else 0)
     r["est_bytes"] = est
-    if est > budget["max_scan_bytes_per_source"]:
-        r.update(status=outcomes()["skipped"], note=message("over_source", note=r["note"], cap=fmt_bytes(budget["max_scan_bytes_per_source"])))
-        return spent, []
-    if spent + est > budget["max_scan_bytes_total"]:
-        r.update(status=outcomes()["skipped"], note=message("over_run", note=r["note"], cap=fmt_bytes(budget["max_scan_bytes_total"])))
+    over = over_budget(est, spent, budget, r["note"])
+    if over is not None:
+        r.update(status=outcomes()["skipped"], note=over)
         return spent, []
     r["status"] = outcomes()["planned"]
     asks = [("orphans", asker.orphans(child, r["from_columns"], parent, r["to_columns"]))]

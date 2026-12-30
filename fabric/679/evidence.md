@@ -37,9 +37,16 @@ RDL part, on two paginated reports. Both answered 400 with `errorCode` `InvalidD
 and the message `Requested item definition format is invalid`. The same requests, with the same
 parts and targets and only `definition.format` left out, both answered 400
 `PaginatedReportAuthoringError`, an error about importing the RDL. That isolates the format value
-as what was refused; it does not show that an update with the member omitted succeeds, because no
-RDL known to be valid was sent through this operation. Fabric 677's create declined the same
+as what was refused. Updates with valid RDL and the member omitted succeeded in later tests
+(`items/definition/41/evidence.md`). Fabric 677's create declined the same
 explicit value and created a report from valid RDL with the member omitted.
+
+On 2026-12-28 (UTC), in a development tenant, a `.platform` part with another name and description
+was sent. With `updateMetadata` left out, the part was accepted and changed neither. With
+`updateMetadata` `true` and the RDL under the report's current name, the update was refused twice
+with 400 `MissingDefinitionParts`; with the RDL under the new name, both were applied. A report
+whose data source had been changed with `power-bi/205` was sent its stored RDL again, on two
+reports: the data source was then the one in the RDL.
 
 ## Application-owned decisions
 

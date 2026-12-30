@@ -4,13 +4,13 @@ import { cpSync, existsSync, linkSync, symlinkSync, mkdirSync, renameSync, readF
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { test } from "node:test";
-import { codes, fixture, HOST, run, snapshot, SPEC, undocumented } from "./support/fixture.mjs";
+import { fixture, HOST, run, snapshot, SPEC, undocumented } from "./support/fixture.mjs";
 import { generatorFixture } from "./support/generator.mjs";
 
-function refused(t, change, mode = "check") {
+function refused(t, change) {
   const corpus = fixture({ change });
   t.after(corpus.remove);
-  return corpus.run(mode);
+  return corpus.run("check");
 }
 
 const failureOf = (result, code) => (result.json?.detail ?? []).find((failure) => failure.code === code);
@@ -445,7 +445,7 @@ test("relocated corpus layout and annotations drive real reads, writes, checks a
     enumDirectory: "values", enumRegister: "registry/enumerations.md", enumFiles: { ...original.enumFiles, definition: "definition.json" },
     contract: "source/contract.json", valueSource: "published/value.json" };
   const annotations = { id: "x-local-id", plane: "x-local-plane" };
-  writeFileSync(layoutFile, JSON.stringify({ paths, annotations }));
+  writeFileSync(layoutFile, JSON.stringify({ ...layout, paths, annotations }));
   const move = (from, to) => {
     mkdirSync(path.dirname(to), { recursive: true });
     renameSync(from, to);
@@ -493,8 +493,8 @@ test("relocated corpus layout and annotations drive real reads, writes, checks a
   const loadedCorpus = loadCorpus(corpus.root);
   const { refuseOutInsideCorpus } = await import(pathToFileURL(file("derive-value-sources", "files.mjs")));
   const args = { corpus: corpus.root, sources: corpus.file(paths.authoring), rulings: corpus.file("tools/rulings/value-source-rulings.json") };
-  const configured = JSON.parse(readFileSync(file("derive-value-sources.config.json"))).planes;
-  const absentPlane = Object.values(configured).find((plane) => !Object.hasOwn(index.ids, plane));
+  const configured = JSON.parse(readFileSync(layoutFile)).planes;
+  const absentPlane = configured.map((plane) => plane.directory).find((plane) => !Object.hasOwn(index.ids, plane));
   assert.ok(absentPlane);
   for (const out of [layoutFile, specFile, corpus.file(paths.index), corpus.file(paths.enumDirectory, "1", paths.enumFiles.definition),
     corpus.file(paths.enumRegister), corpus.file(absentPlane, "1", paths.contract), corpus.file("fabric", "1", paths.valueSource), corpus.file(rulesName)]) {

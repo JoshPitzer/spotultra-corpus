@@ -1,4 +1,4 @@
-The item's ID (GUID), from `list_items` or `search_catalog` `value[].id`.
+The item's ID (GUID), from `list_items` `value[].id`, or the `id` of a `search_catalog` result.
 
 ```json
 {"server_id":"microsoft/fabric-core","tool":"get_item","arguments":{"WorkspaceId":"<workspace id>","ItemId":"<item id>"}}

@@ -4,7 +4,7 @@ Lists the entity types of the `context` Ontology: description, backing table, ke
 {"server_id":"microsoft/ontology","tool":"list_ontology_entities","arguments":{},"context":{"workspaceId":"<workspace id>","itemId":"<ontology id>"}}
 ```
 
-Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Ontology'"}`: `itemId` is the ontology `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.
+Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'Ontology'"}`: `itemId` is the ontology's `id`, `workspaceId` its `hierarchy.workspace.id`.
 
 ## Parameters
 

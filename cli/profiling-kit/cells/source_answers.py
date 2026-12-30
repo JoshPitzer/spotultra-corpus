@@ -1,5 +1,4 @@
 def read_answers(engine, run_id, questions, present):
-    folder, separator = answers_folder(run_id), settings()["layout"]["separator"]
     out, parquet = {}, {}
     for q in questions:
         name = answer_file(q)
@@ -8,10 +7,10 @@ def read_answers(engine, run_id, questions, present):
         if q["answer"] == "parquet":
             parquet.setdefault(q["kind"], []).append(q)
         else:
-            text = engine.read_text(folder + separator + name)
+            text = engine.read_text(answer_path(run_id, q))
             out[q["name"]] = json.loads(text.lstrip(settings()["strip_chars"])) if q["answer"] == "json" else text
     for qs in parquet.values():
-        paths = {q["name"]: folder + separator + answer_file(q) for q in qs}
+        paths = {q["name"]: answer_path(run_id, q) for q in qs}
         rows = engine.read_rows_many(list(paths.values()))
         for n, p in paths.items():
             out[n] = rows.get(p) or []

@@ -2,7 +2,7 @@ import { publishedLabel, recordKind } from "./published-labels.mjs";
 import { collectionsOf, inputsOf, isParameter, recordsFromPath, recordsOf, segmentsOf, successVariants } from "./contract.mjs";
 import { supplierPathParameters } from "./identity-sources.mjs";
 import { listEntry } from "./lists.mjs";
-import { personSources } from "./record-sources.mjs";
+import { conditionListSources, recordListSources } from "./record-sources.mjs";
 import { ARRAY, CHILD, CONFIG, DOT, PARAMETERS, RESPONSE } from "./settings.mjs";
 
 function listsWhole(contract, records) {
@@ -85,9 +85,7 @@ export function attachLists(corpus, indexes, rulings, documents, sourceSpecs) {
   };
   for (const document of documents.values()) {
     for (const record of document.members) {
-      if (record.kind === recordKind("record_identity")) want(record.source.operation, record.source.records);
-      for (const source of Object.values(record.lookup?.sources ?? {})) want(source.operation, source.records);
-      for (const source of personSources(record)) want(source.operation, source.records);
+      for (const source of recordListSources(record)) want(source.operation, source.records);
     }
   }
   for (const op of corpus.live.values()) {
@@ -104,15 +102,13 @@ export function attachLists(corpus, indexes, rulings, documents, sourceSpecs) {
     if (!document) continue;
     const supplier = corpus.operations.get(operation);
     const records = recordsFromPath(supplier.contract, recordsPath);
-    const entry = listEntry(corpus, indexes, rulings, supplier, records, sourceSpecs);
+    const entry = listEntry(corpus, indexes, rulings, supplier, records, sourceSpecs, document.members);
     const history = historyOf(rulings, operation, recordsPath);
     const ownChildren = children.get(`${operation} ${recordsPath}`) ?? [];
     entry.conditions.push(...ownChildren, ...ofSameKind(operation, recordsPath, ownChildren));
     for (const c of entry.conditions) {
       if (history?.timestamps.includes(c.member)) c.comparison = history.comparison;
-      if (c.resource?.operation) want(c.resource.operation, c.resource.records);
-      for (const source of Object.values(c.resource?.lookup?.sources ?? {})) want(source.operation, source.records);
-      if (c.lookup?.source) want(c.lookup.source.operation, c.lookup.source.records);
+      for (const source of conditionListSources(c)) want(source.operation, source.records);
       if (c.child) {
         const source = historyOf(rulings, c.child.operation, c.child.records);
         if (source) {

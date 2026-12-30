@@ -6,9 +6,18 @@ function distinctScalars(values) {
   return Array.isArray(values) && values.length > 0 && values.every((value) => ["string", "number", "boolean"].includes(typeof value)) && new Set(values.map((value) => JSON.stringify(value))).size === values.length;
 }
 
+const refusalOutcomes = {
+  http_status: Number.isSafeInteger,
+  accepted_then_failed: (value) => value === publishedLabel("accepted_then_failed"),
+};
+
+const fitsOneForm = (forms, keys, value) => keys.length === 1 && Object.hasOwn(forms, keys[0]) && forms[keys[0]](value[keys[0]]);
+
+const statedOutcomes = (row) => Object.keys(refusalOutcomes).filter((key) => row[key] !== undefined);
+
 export function loadRulings(file, kinds) {
   const rulings = readJson(file);
-  if (rulings.document !== "operation-contract-value-source-rulings") fail("rulings_document", file);
+  if (rulings.document !== CONFIG.corpus_inputs.rulings_document) fail("rulings_document", file);
   const unknownKeys = Object.keys(rulings).filter((key) => !["document", ...RULING_GROUPS].includes(key));
   if (unknownKeys.length) fail("rulings_key_unknown", unknownKeys);
   const missingGroups = RULING_GROUPS.filter((group) => !Array.isArray(rulings[group]));
@@ -133,7 +142,7 @@ export function loadRulings(file, kinds) {
   }
   for (const row of rulings.service_refusals ?? []) {
     const texts = [row.operation, row.member, row.error_code, row.correction, row.evidence];
-    if (texts.some((text) => typeof text !== "string" || text.length === 0) || !distinctScalars(row.values) || !Number.isSafeInteger(row.http_status)) fail("service_refusal_ruling_invalid", row.id);
+    if (texts.some((text) => typeof text !== "string" || text.length === 0) || !distinctScalars(row.values) || !fitsOneForm(refusalOutcomes, statedOutcomes(row), row)) fail("service_refusal_ruling_invalid", row.id);
   }
   const sentence = new RegExp(CONFIG.prose.sentence_boundary);
   const statementForms = {
@@ -148,7 +157,7 @@ export function loadRulings(file, kinds) {
     const statement = row.if_omitted;
     const forms = statement !== null && typeof statement === "object" && !Array.isArray(statement) ? Object.keys(statement) : [];
     const operations = Array.isArray(row.operations) && row.operations.length > 0 && row.operations.every((operation) => typeof operation === "string" && operation.length > 0) && new Set(row.operations).size === row.operations.length;
-    const stated = forms.length === 1 && Object.hasOwn(statementForms, forms[0]) && statementForms[forms[0]](statement[forms[0]]);
+    const stated = fitsOneForm(statementForms, forms, statement);
     const quoted = (typeof row.evidence === "string" && row.evidence.length > 0) || (forms[0] === "documented" && row.evidence === undefined);
     if (!operations || typeof row.member !== "string" || row.member.length === 0 || !quoted || !stated || !reviewed(row.reviewed, (operation) => row.operations.includes(operation))) fail("omission_ruling_invalid", row.id);
   }
@@ -171,7 +180,7 @@ export const allRulings = (rulings) => RULING_REPORT_ORDER.flatMap((group) => ru
 export function serviceRefusals(rulings, key) {
   return (rulings.service_refusals ?? []).filter((row) => row.operation === key).map((row) => {
     row.used += 1;
-    return { member: row.member, values: row.values, http_status: row.http_status, error_code: row.error_code, correction: row.correction, evidence: row.evidence };
+    return { member: row.member, values: row.values, ...Object.fromEntries(statedOutcomes(row).map((outcome) => [outcome, row[outcome]])), error_code: row.error_code, correction: row.correction, evidence: row.evidence };
   });
 }
 
@@ -214,6 +223,6 @@ export function resourceRuling(rulings, input, host, admin) {
           : row.nameRegex.test(input.name)) &&
       (row.section === undefined || row.section === input.section) &&
       (row.host === undefined || row.host === host) &&
-      (row.scope === undefined || row.scope === (admin ? "admin" : "non-admin")),
+      (row.scope === undefined || row.scope === (admin ? CONFIG.input_format.ruling_scopes.admin : CONFIG.input_format.ruling_scopes.non_admin)),
   );
 }

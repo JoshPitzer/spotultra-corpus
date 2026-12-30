@@ -42,3 +42,13 @@ Contract members and keys that changed (+ added, - removed):
 
 - `response.variants[200].members[value].items.members[failureReason.moreDetails].items.members[+parameters]`
 - `response.variants[200].members[value].items.members[+failureReason.parameters]`
+
+## Service behaviour
+
+On 2026-12-28 (UTC), in a development tenant, four failed runs of one dataflow were listed with the same `failureReason.requestId`. For another dataflow the ID differed at each read of the same runs. `rootActivityId` differed for each run and stayed the same.
+
+On 2026-12-28 (UTC), in a development tenant, a pipeline was started twice by another one with `ExecutePipeline`, and neither run was in the list.
+
+## Operation note
+
+What the note says about the run of the other pipeline is recorded in the evidence card of Fabric 928. What the note says about the driver log is recorded in the evidence cards of Fabric 929, 930 and 931.

@@ -8,6 +8,7 @@ path: /v1/workspaces/{workspaceId}/dataflows/{dataflowId}/parameters
 host: api.fabric.microsoft.com
 is_write: false
 document: what-it-does
+note: Answers only for a dataflow with `parametric` true that has run or had its changes applied (fabric/221) since it was made.
 ---
 
 # Fabric 225 — Items_DiscoverDataflowParameters
@@ -22,7 +23,7 @@ This operation retrieves all parameters defined in a specified dataflow. A dataf
 
 For each parameter, the response reports its name, a human-readable description, whether it is required, its data type, and its current default value — the value the dataflow uses to refresh itself if no override is supplied. Supported parameter types include String, Boolean, Integer, Number, DateTime, DateTimeZone, Date, Time, and Duration, each with its own defined format (for example, dates as `yyyy-MM-dd` and durations as `\Pd\DTH\Hm\Ms\S`).
 
-If the target dataflow has no parameters defined — because it was not built to be parametric — the API returns an error indicating the dataflow is not parametric, rather than an empty parameter list.
+A dataflow that is not parametric is refused with `DataflowIsNotParametricError`. One whose changes were never applied is refused with `DataflowNeverPublishedError`: run it, or apply its changes (fabric/221), first.
 
 ## What it returns or changes
 
@@ -34,4 +35,4 @@ Results are scoped to the specific dataflow identified by the `workspaceId` and 
 
 ## Limitations
 
-The service enforces a rate limit; when exceeded, it returns a 429 response with a `Retry-After` header indicating how long to wait before retrying. Results are paginated via a continuation token for dataflows with large parameter sets. Calling this operation against a dataflow that has no parameters returns a `DataflowNotParametricError` rather than an empty list.
+The service enforces a rate limit; when exceeded, it returns a 429 response with a `Retry-After` header indicating how long to wait before retrying. Results are paginated via a continuation token for dataflows with large parameter sets. A dataflow that is not parametric is refused with `DataflowIsNotParametricError`, not answered with an empty list.

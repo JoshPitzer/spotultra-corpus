@@ -201,13 +201,13 @@ const fabricRead = (loaded, key) => {
 
 test("a hand-written Fabric read whose binding is lost, comes from nothing the producer has, or is moved to another input, is caught even where contract and source agree", () => {
   for (const [change, pattern] of [
-    [({ read, source }) => { read.bindings.pop(); source.bindings.pop(); }, /fabric\/196: fabric\/674 requires path:dataBuildToolJobId, which no binding gives/u],
-    [({ operation }) => { operation.contract.path_parameters.members.find((member) => member.name === "dataBuildToolJobId").name = "renamedJobId"; }, /fabric\/196: its 202 gives no path:dataBuildToolJobId for its read's binding/u],
-    [({ read, source }) => { for (const entry of [read, source]) entry.bindings[0] = { from: "path:noSuchInput", to: entry.bindings[0].to }; }, /fabric\/196: its 202 gives no path:noSuchInput for its read's binding/u],
-    [({ read, source }) => { for (const entry of [read, source]) entry.bindings[0] = { from: "path:dataBuildToolJobId", to: entry.bindings[0].to }; }, /fabric\/196: its 202 read binds path:workspaceId from path:dataBuildToolJobId, where the Location places path:workspaceId/u],
+    [({ read, source }) => { read.bindings.pop(); source.bindings.pop(); }, /fabric\/206: fabric\/368 requires path:itemId, which no binding gives/u],
+    [({ operation }) => { operation.contract.path_parameters.members.find((member) => member.name === "dataPipelineId").name = "renamedJobId"; }, /fabric\/206: its 202 gives no path:dataPipelineId for its read's binding/u],
+    [({ read, source }) => { for (const entry of [read, source]) entry.bindings[0] = { from: "path:noSuchInput", to: entry.bindings[0].to }; }, /fabric\/206: its 202 gives no path:noSuchInput for its read's binding/u],
+    [({ read, source }) => { for (const entry of [read, source]) entry.bindings[0] = { from: "path:dataPipelineId", to: entry.bindings[0].to }; }, /fabric\/206: its 202 read binds path:workspaceId from path:dataPipelineId, where the Location places path:workspaceId/u],
   ]) {
     const loaded = corpus();
-    change(fabricRead(loaded, "fabric/196"));
+    change(fabricRead(loaded, "fabric/206"));
     assert.equal(matching(check(loaded), pattern).length, 1, String(pattern));
   }
 });
@@ -229,8 +229,8 @@ test("cancellation and job execution cannot exchange success states even when so
 
 test("a state set that contradicts itself or leaves a value of its member unclassified is caught", () => {
   for (const [id, change, pattern] of [
-    ["JT-EXPORT-GROUP", (completion) => { completion.pending_values = completion.pending_values.filter((value) => value !== "Running"); }, /JT-EXPORT-GROUP: power-bi\/212 response:status value Running is neither pending, succeeded, failed nor named undecided/u],
-    ["JT-EXPORT-GROUP", (completion) => { completion.succeeded_values = [...completion.succeeded_values, "NotStarted"]; }, /value NotStarted is in more than one of pending, succeeded, failed and undecided/u],
+    ["JT-EXPORT-GROUP", (completion) => { completion.pending_values = completion.pending_values.filter((value) => value !== "Running"); }, /JT-EXPORT-GROUP: power-bi\/212 response:status value Running is neither pending, succeeded, failed, ended nor named undecided/u],
+    ["JT-EXPORT-GROUP", (completion) => { completion.succeeded_values = [...completion.succeeded_values, "NotStarted"]; }, /value NotStarted is in more than one of pending, succeeded, failed, ended and undecided/u],
     ["JT-PBI-DEPLOY", (completion) => { completion.succeeded_values = [...completion.succeeded_values, "Failed"]; completion.failed_values = []; }, /JT-PBI-DEPLOY: power-bi\/260 response:status value Failed says the work failed, but is not counted as failed/u],
     ["JT-PBI-DEPLOY", (completion) => { completion.failed_values = [...completion.failed_values, "Executing"]; completion.pending_values = ["NotStarted"]; }, /value Executing says work remains, but is counted as settled/u],
     ["JT-IMPORT", (completion) => { completion.pending_values = []; completion.succeeded_values = []; completion.failed_values = []; }, /JT-IMPORT: power-bi\/251 response:importState has no succeeded value/u],
@@ -239,6 +239,21 @@ test("a state set that contradicts itself or leaves a value of its member unclas
     const loaded = corpus();
     change(loaded.rulings.rules.find((rule) => rule.id === id).completion);
     assert.ok(matching(check(loaded), pattern).length >= 1, String(pattern));
+  }
+});
+
+test("a state that ends a job without deciding the request is in ended_values, and in no other set", () => {
+  for (const [change, pattern] of [
+    [(completion) => { delete completion.ended_values; }, /fabric\/369: fabric\/368 response:status value Completed is neither pending, succeeded, failed, ended nor named undecided/u],
+    [(completion) => { completion.failed_values = [...completion.failed_values, "Completed"]; }, /fabric\/369: .* value Completed is in more than one of/u],
+    [(completion) => { completion.ended_values = []; }, /fabric\/369: .* has an empty list of ended values/u],
+    [(completion) => { completion.ended_values = [...completion.ended_values, "InProgress"]; completion.pending_values = ["NotStarted"]; }, /fabric\/369: .* value InProgress says work remains, but is counted as settled/u],
+    [(completion) => { completion.ended_values = [...completion.ended_values, "Failed"]; completion.failed_values = ["Deduped"]; }, /fabric\/369: .* value Failed says the work failed, but is not counted as failed/u],
+  ]) {
+    const loaded = corpus();
+    const { read, source } = fabricRead(loaded, "fabric/369");
+    for (const { completion } of [read, source]) change(completion);
+    assert.equal(matching(check(loaded), pattern).length, 1, String(pattern));
   }
 });
 
@@ -258,7 +273,7 @@ test("an enum's deprecated values are values of its member: a rule may name them
   moved.enums.set(150, { ...status, deprecated_values: deprecated("Running", "Paused") });
   const outcome = check(moved);
   assert.equal(matching(outcome, /JT-EXPORT-GROUP: .* value Running/u).length, 0);
-  assert.equal(matching(outcome, /JT-EXPORT-GROUP: power-bi\/212 response:status value Paused is neither pending, succeeded, failed nor named undecided/u).length, 1);
+  assert.equal(matching(outcome, /JT-EXPORT-GROUP: power-bi\/212 response:status value Paused is neither pending, succeeded, failed, ended nor named undecided/u).length, 1);
   const signalled = corpus();
   signalled.enums.set(110, { document: "enum", id: 110, type: "string", closed: false, values: ["Failed", "Succeeded"], deprecated_values: deprecated("Deleting", "Provisioning", "Updating") });
   const pending = variantOf(signalled.operations.get("fabric/429"), 201).members.find((member) => member.name === "provisioningState");

@@ -47,3 +47,7 @@ Interface: `POST https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/va
 `VariableLibraryPublicDefinitionPart` object fields: `path` (string), the location of this part within the VariableLibrary public definition; `payload` (string), the part's content; `payloadType` (`PayloadType`), the kind of payload, with the documented enum value `InlineBase64`, meaning inline Base64.
 
 The example request is a `POST /v1/workspaces/{workspaceId}/variableLibraries/{variableLibraryId}/updateDefinition` with the optional boolean `updateMetadata` query parameter set to `true` and a body whose required `definition.parts` array holds the parts `variables.json`, `settings.json`, `.platform` and a part under `valueSets/` for a value set, each with the required members `path` (string), `payload` (base64 string) and `payloadType` (string whose only allowed value is `InlineBase64`). The example responses are a 200 status with no body and a 202 status carrying `Location`, `x-ms-operation-id`, and `Retry-After` headers.
+
+## Service behaviour
+
+On 2026-12-28 (UTC), in a development tenant, a definition was sent whose `.platform` part held another name and description. Without `updateMetadata`, the update was accepted and changed neither. With `updateMetadata` true, the same part changed both.

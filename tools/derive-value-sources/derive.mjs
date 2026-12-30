@@ -3,7 +3,7 @@ import { publishedLabel, recordKind } from "./published-labels.mjs";
 import { fill } from "../shared/template.mjs";
 import { attachLists } from "./child-lists.mjs";
 import { choicesOf } from "./choices.mjs";
-import { classify } from "./classification.mjs";
+import { classify, contractValueList } from "./classification.mjs";
 import { contentPairings, getPlacesOf } from "./content.mjs";
 import { inputsOf, isAdminPath, segmentsOf } from "./contract.mjs";
 import { completePersons } from "./forms.mjs";
@@ -37,10 +37,7 @@ export function derive(corpus, rulings, sourceSpecs, rulesName) {
     const members = inputs.map((input) => {
       let outcome = classify(context, input);
       if ([recordKind("record_person"), recordKind("record_option")].includes(outcome.kind)) {
-        const d = input.descriptor;
-        const list = d.enum_ref !== undefined ? { enum_ref: d.enum_ref }
-          : d.items?.enum_ref !== undefined ? { enum_ref: d.items.enum_ref, applies_to: publishedLabel("applies_to") }
-          : d.type === "boolean" ? { values: [false, true] } : undefined;
+        const list = contractValueList(input.descriptor);
         if (list) outcome = { kind: recordKind("record_fixed_values"), source: list, basis: fill(CONFIG.attribution.templates.contract_values, { value: outcome.basis }) };
       }
       if (outcome.kind === recordKind("record_option") && input.required) {

@@ -2,14 +2,13 @@ import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { findOperation } from "../update-operations/lib/spec/authoring.mjs";
 import { loadConfig, repositoryRoot } from "../update-operations/lib/config.mjs";
+import { operationAnnotation } from "../update-operations/lib/contract/annotations.mjs";
 import { readJson } from "../update-operations/lib/files.mjs";
 import { readOperations } from "./operations.mjs";
+import { exact, word } from "../shared/exact-shape.mjs";
 
 const { corpus, authoring, contract: rules } = loadConfig();
-const annotation = rules.operationAnnotations.find(([, key]) => key === "workspace")?.[0];
-const word = name => typeof name === "string" && /^[A-Za-z_][A-Za-z0-9_]*$/u.test(name) && !["__proto__", "constructor", "prototype"].includes(name);
-const exact = (obj, keys) => obj && typeof obj === "object" && !Array.isArray(obj) &&
-  Object.keys(obj).length === keys.length && keys.every(key => Object.hasOwn(obj, key));
+const annotation = operationAnnotation(rules, "workspace");
 
 function field(members, name, uuid = false) {
   const found = members?.find(m => m.name === name);

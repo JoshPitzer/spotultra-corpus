@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import path from "node:path";
 import { test } from "node:test";
 import { main, parseCommandLine } from "../lib/cli.mjs";
 import { acceptedDropSources, asOfArgument, previousBaseline, refOverrides, selectedSources } from "../lib/commands/arguments.mjs";

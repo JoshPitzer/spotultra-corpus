@@ -1,4 +1,4 @@
-import { ARRAY, CONFIG, DOT, RESPONSE, SECTIONS, SUCCESS_STATUS } from "./settings.mjs";
+import { ARRAY, CONFIG, DOT, LIFECYCLE, RESPONSE, SECTIONS, SUCCESS_STATUS } from "./settings.mjs";
 
 const adminPath = new RegExp(CONFIG.operations.admin_pattern, "i");
 const odataSegment = new RegExp(CONFIG.operations.odata_segment_pattern);
@@ -27,6 +27,12 @@ export const isAdminPath = (template) => adminPath.test(template);
 
 export function successVariants(contract) {
   return (contract.response?.variants ?? []).filter((v) => SUCCESS_STATUS.test(v.status));
+}
+
+export function declaredReads(variant) {
+  const lifecycle = variant.lifecycle ?? {};
+  if (lifecycle.kind !== LIFECYCLE.kind) return [];
+  return lifecycle.read ? [lifecycle.read] : lifecycle.reads ?? [];
 }
 
 export function recordsAt(contract, arrayName) {
@@ -107,6 +113,16 @@ export function conditionPaths(members) {
 }
 
 export const recordMember = (records, name) => leafPaths(records.members).find((entry) => entry.name === name)?.member;
+
+export const memberAt = (records, member) => records && member?.startsWith(records.prefix) && recordMember(records, member.slice(records.prefix.length));
+
+export const queryInputName = (name) =>
+  name.split(DOT).map((part, index) => (index === 0 ? part : part[0].toUpperCase() + part.slice(1))).join("");
+
+export function addressParts(member) {
+  const [section, name] = member.split(/:(.*)/s);
+  return { section, name };
+}
 
 export const leafOf = (name) => name.split(DOT).pop().replaceAll(ARRAY, "");
 

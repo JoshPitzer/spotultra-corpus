@@ -39,6 +39,12 @@ Response (`LivySessions`) contains `continuationToken`, `continuationUri`, and a
 Common error codes: `SparkCoreItemNotFound` — Lakehouse identifier does not exist; `SparkCoreUnexpectedException` — unhandled exception occurred.
 The request is `GET /v1/workspaces/{workspaceId}/lakehouses/{lakehouseId}/livySessions` with the required boolean `beta` query parameter, and its 200 response is identical in shape to the non-beta list operation's response.
 
+## Service behaviour
+
+On 2026-12-28 (UTC), in a development tenant, the session of a table maintenance that waited for its start had the `state` `Not Started`, with a space, where the specification writes `NotStarted`.
+
+The filter `state` does not find such a session reliably. With `Not Started` the request was refused with 400. With `NotStarted` the list held the session in the first seconds of its wait; after that it came back empty, while the list without a filter still showed the session as `Not Started`.
+
 ## Upstream change
 
 The spec copy was brought to `lakehouse/swagger.json` paths["/workspaces/{workspaceId}/lakehouses/{lakehouseId}/livySessions?beta=true"].get in https://github.com/microsoft/fabric-rest-api-specs.git at commit `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10 by tools/update-operations.

@@ -1,5 +1,5 @@
 import { recordKind, rulingBasis } from "./published-labels.mjs";
-import { recordMember, recordsFromPath } from "./contract.mjs";
+import { addressParts, recordMember, recordsFromPath } from "./contract.mjs";
 import { describeInput, describeRecordMember } from "./source-specs.mjs";
 import { ARRAY, CONFIG, DOT, PARAMETERS } from "./settings.mjs";
 
@@ -24,8 +24,6 @@ const ownMember = (records, member) => {
 const pathIdentities = (document) =>
   document.members.filter((record) => record.kind === recordKind("record_identity") && record.member.startsWith(`${PARAMETERS.path}:`));
 
-const parameterName = (member) => member.slice(member.indexOf(":") + 1);
-
 const ruledFor = (rulings, key, records) =>
   rulings.restated_inputs.filter((row) => row.operations.includes(key) && row.records === records);
 
@@ -38,7 +36,7 @@ function derivedOf(spec, records, list, inputs) {
     const described = statement(describeRecordMember(spec, records, name));
     if (!described) continue;
     const fitting = inputs.filter((input) => readsSameList(condition.resource, input.source)
-      && statement(describeInput(spec, { section: PARAMETERS.path, name: parameterName(input.member) })) === described);
+      && statement(describeInput(spec, { section: PARAMETERS.path, name: addressParts(input.member).name })) === described);
     if (fitting.length !== 1) continue;
     restated.push({ member: condition.member, input: fitting[0].member, evidence: described, basis: BASIS });
   }

@@ -49,3 +49,7 @@ evidence; it is never inferred from the HTTP method, and no other POST is reclas
 
 Nothing else about this operation changes. The method, path, host, execution identity, request
 members, response variants, lifecycle and pagination are all exactly as they were.
+
+## Service behaviour
+
+On 2026-12-28 (UTC), in a development tenant, a read without `format` of a notebook that holds a `raw` cell failed with `IPynbToPyFailure`. With `ipynb` it was read.

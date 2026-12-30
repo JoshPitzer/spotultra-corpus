@@ -89,7 +89,7 @@ function run(corpus) {
     const schema = found === null ? undefined : bodySchema(found.operation, corpus.config.sources.body_parameter_location);
     if (schema === undefined || fieldOf(fieldOf(fieldOf(contract, keys.body), keys.root), keys.type) !== keys.object) continue;
     const definitions = isRecord(document[corpus.config.sources.definitions_key]) ? document[corpus.config.sources.definitions_key] : {};
-    const reader = schemaReader(definitions, pattern, corpus.config.sources.discriminator_key, generator.rules.swagger.discriminatorValue);
+    const reader = schemaReader(definitions, corpus.config.sources.reference_key, pattern, corpus.config.sources.discriminator_key, generator.rules.swagger.discriminatorValue);
     const obligations = sourceObligations(reader, schema, keys);
     const freshObligations = keys.separator === generatedKeys.separator && keys.element === generatedKeys.element
       ? obligations : sourceObligations(reader, schema, generatedKeys);

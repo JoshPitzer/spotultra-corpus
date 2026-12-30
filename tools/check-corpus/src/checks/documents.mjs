@@ -27,7 +27,6 @@ const targetsIn = (folder, headers, identity) =>
 function targets(corpus) {
   const { config } = corpus;
   return [
-    ...Object.entries(config.root.headers).map(([file, header]) => ({ file, header, identity: {} })),
     ...corpus.operations.flatMap((operation) =>
       targetsIn(operation.folder, config.operation.headers, operationIdentity(config, operation)),
     ),

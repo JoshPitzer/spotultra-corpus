@@ -21,7 +21,7 @@ function step(state, line, index, config) {
     }
     return;
   }
-  const open = state.current && !balanced(state.current.lines.join("\n"), config.quote_pairs);
+  const open = state.current && !balanced(state.current.lines.join("\n"), config.quote_pairs, config.patterns.inlineCode);
   if (open && line.trim() !== "") {
     state.current.lines.push(line);
     return;

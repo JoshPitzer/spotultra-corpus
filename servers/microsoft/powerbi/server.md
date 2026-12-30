@@ -27,5 +27,5 @@ For a tool's full details, call `spotultra_search` with `{"mode":"servers","serv
 ## Across tools
 
 - Order: `GetSemanticModelSchema`, then DAX written yourself or by `GenerateQuery`, then `ExecuteQuery`.
-- IDs: `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'SemanticModel'"}` (or `'Report'`) gives `value[].id`. No workspace ID is needed.
+- IDs: `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'SemanticModel'"}` (or `'Report'`) gives `id`. No workspace ID is needed.
 - Errors arrive as `upstream_protocol_error` with Microsoft's message (e.g. `ArtifactNotFound`).

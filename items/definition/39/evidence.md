@@ -12,7 +12,7 @@
 
 ## Service behaviour
 
-Tested on 2026-12-24 and 2026-12-25 (UTC) in a development tenant, with creates and updates of variable libraries that differed in one file, member or value (except the `DateTime` with an offset, sent with other bad values after it), each accepted one read back unless said otherwise, and with a notebook that read the variables. Most refusals were tested on an update.
+Tested on 2026-12-24, 2026-12-25, 2026-12-27 and 2026-12-28 (UTC) in a development tenant, with creates and updates of variable libraries that differed in one file, member or value (except the `DateTime` with an offset, sent with other bad values after it), each accepted one read back unless said otherwise, and with a notebook that read the variables. Most refusals were tested on an update.
 
 ### Where the service differs from Microsoft's pages, or says more
 
@@ -21,7 +21,7 @@ Keep these as they are when the source is read again. Change one only on a new t
 | Entry | Result |
 | --- | --- |
 | The folder is `valueSets/` | The article's full example has `valueSet/`. The value sets page's Git example has no such folder and puts the library's name in the file names. Fabric refused `valueSet/` with `InvalidContent` (`UnexpectedItem`). The file names of the Git example were not tried. Value sets sent in `valueSets/` were stored |
-| `settings.json` can be left out | The article marks it as required. A create without it worked, and Fabric stored one with an empty order. An update without it worked too |
+| `settings.json` can be left out | The article marks it as required. A create without it worked. Fabric stored one with an empty order for a library without value sets, and with the value sets in alphabetical order for one with them. An update without it worked too |
 | `$schema` is required in each file | The article's tables leave it out. Without it each of the three files was refused, and so was another address |
 | `ConnectionReference` | The connection reference page has `connectionReference`. Fabric refused that with `InvalidVariableType`. A create with `ConnectionReference` and an existing connection was stored |
 | `Boolean` | The article's example has `boolean`, which Fabric refused with `InvalidVariableType` |
@@ -29,6 +29,8 @@ Keep these as they are when the source is read again. Change one only on a new t
 | `Guid` | The article leaves it out. Fabric accepted it, and refused a value that is not a GUID |
 | `value` of an override has the variable's type | The article calls it a string. Overrides that were booleans, numbers and objects were stored and read, and a string for an `Integer` was refused |
 | The name of a value set may hold a space | The schema allows it, the value sets page does not list spaces. `my set` was stored. A name that starts with a digit was refused, and the refusal gave the pattern |
+| The name of a value set has at most 245 characters | The schema allows 255. Fabric refuses a path of more than 260 characters, and `valueSets/` and `.json` take 15. 245 were accepted. 246, 255 and 256 were refused with `InvalidParameter` |
+| Names of value sets are unique, ignoring case | Not in the source. `test` with `Test` was refused with `DuplicateDefinitionParts` |
 | `value_set` equals `name`, case included | The article says "similar". `test.json` holding the name `TEST` was refused with `ValueMismatch` |
 | `Default value set` is reserved | Not in the source. Fabric refused it with `ReservedValue` |
 | An override names a variable in the library, once | Not in the source. An unknown name was refused with `ValueMismatch`, and a repeated one with `DuplicateItems` |
@@ -51,17 +53,13 @@ Keep these as they are when the source is read again. Change one only on a new t
 | `ItemReference` and `ConnectionReference` members | Refused without `workspaceId`, `itemId` or `connectionId` |
 | The pattern of a variable's name | A name with a space and one of 256 characters were refused, and the refusal gave the pattern. 255 characters, a hyphen and a leading underscore were accepted |
 | Variable names are unique, ignoring case | `ab` with `AB` was refused with `DuplicateItems` |
-| `valueSetsOrder` | Can be left out: the update stored both value sets, in alphabetical order. A name with no value set was refused with `SettingsFileValueSetInvalid`. With only `test` listed, the update stored `test`, `alpha`, `prod`. Without `settings.json` it stored `alpha`, `prod`, `test` |
-| The values are read | A notebook read all eight variables of the seven types with their default values and, after another value set was made active, with that set's values. A variable the set does not override kept its default |
-
-### Not tested
-
-- `ConnectionReference` read by an item. No rule in the entry depends on it.
+| `valueSetsOrder` | Can be left out: the update stored both value sets, in alphabetical order. A name with no value set was refused with `SettingsFileValueSetInvalid`. With only `test` listed, a create and an update stored `test`, `alpha`, `prod`. Without `settings.json` both stored `alpha`, `prod`, `test` |
+| The values are read | A notebook read all eight variables of the seven types with their default values and, after another value set was made active, with that set's values. A variable the set does not override kept its default. Pipelines and notebooks read `ConnectionReference` too ([item definition 8](../8/evidence.md), [item definition 28](../28/evidence.md)) |
 
 ## Decisions
 
 - `.platform` is left out. The article says it is optional, and no create or update needed it.
 - `definition.format` is not in the entry. Microsoft names `VariableLibraryV1`. A create and an update with it stored the content, as they did without it. An update with a made-up name also succeeded and was not read back.
 - The size limits are left out and were not tested, because no rule in the entry depends on them: 1,000 variables, 1,000 value sets, fewer than 10,000 overriding values, 1 MB for the item, and 2,048 characters for a note or description.
-- The pages allow 256 characters in a name and the schema 255. The entry keeps to the service's 255.
+- The pages allow 256 characters in a name and the schema 255. The entry keeps to the service's 255 for a variable, and to 245 for a value set.
 - The active value set is set on the item, not in the definition. The entry names it only for what an update refuses.

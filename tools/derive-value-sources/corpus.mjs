@@ -35,6 +35,10 @@ function knownValues(definition) {
   return definition.deprecated_values === undefined ? definition.values : [...definition.values, ...definition.deprecated_values.map((entry) => entry.value)];
 }
 
+export function allowedValues(corpus, { enum_ref: enumRef, values }) {
+  return (enumRef === undefined ? values : corpus.enumKnownValues.get(enumRef)) ?? [];
+}
+
 function isRetired(entry, key) {
   if (entry?.retired === undefined) return false;
   if (entry.retired === null || typeof entry.retired !== "object" || Array.isArray(entry.retired)) fail("index_retired_invalid", key);

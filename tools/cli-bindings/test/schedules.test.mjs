@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import test from "node:test";
-import { loadConfig, repositoryRoot } from "../../update-operations/lib/config.mjs";
+import { loadConfig } from "../../update-operations/lib/config.mjs";
 import { checkSchedules } from "../schedules.mjs";
+import { corpusCopy } from "./support/fixture.mjs";
 
 const { corpus } = loadConfig();
 const contract = n => join("power-bi", String(n), corpus.contract);
@@ -16,13 +16,8 @@ test("schedule defaults are valid for every bound workspace and My Workspace pai
 });
 
 test("invalid defaults, another write role, unmatched reads or inconsistent field choices block publication", t => {
-  const root = mkdtempSync(join(tmpdir(), "cli-schedules-"));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  for (const path of [corpus.cliBindings, corpus.cliSchedules, ...[93, 164, 102, 103, 108, 109, 175, 176, 181, 182].map(contract),
-    ...[103, 109, 176, 182].map(source), ...[152, 156, 267, 277].map(definition)]) {
-    mkdirSync(dirname(join(root, path)), { recursive: true });
-    copyFileSync(join(repositoryRoot, path), join(root, path));
-  }
+  const { root } = corpusCopy(t, "cli-schedules-", [corpus.cliBindings, corpus.cliSchedules, ...[93, 164, 102, 103, 108, 109, 175, 176, 181, 182].map(contract),
+    ...[103, 109, 176, 182].map(source), ...[152, 156, 267, 277].map(definition)]);
   assert.equal(checkSchedules(root).schedulePairs, 4);
   for (const [path, mutate] of [
     [corpus.cliSchedules, p => { p.defaults.days = ["Other"]; }],

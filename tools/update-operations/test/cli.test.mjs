@@ -10,7 +10,7 @@ const ENTRY = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "
 
 function run(...args) {
   const result = spawnSync(process.execPath, [ENTRY, ...args], { encoding: "utf8" });
-  return { status: result.status, stdout: result.stdout, stderr: result.stderr, json: result.stdout ? JSON.parse(result.stdout) : null };
+  return { status: result.status, stderr: result.stderr, json: result.stdout ? JSON.parse(result.stdout) : null };
 }
 
 test("allocates the next unused ids, past reserved ones", (t) => {

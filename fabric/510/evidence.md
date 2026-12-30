@@ -33,3 +33,7 @@ Interface: `DELETE https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/
 429 response returns a `Retry-After` header.
 Common error codes: `ItemNotFound` — the requested item was not found; `InsufficientWorkspaceRole` — user doesn't have sufficient workspace role; `FeatureNotAvailable` — the soft deletion feature may not be available; `UnsupportedItemType` — the soft deletion feature may not be supported by the requested item type; `TenantSwitchDisabled` — the soft deletion feature may be disabled by the tenant admin; `InvalidTargetItemStateForSoftDeletion` — the item is in an invalid state for soft deletion; `InvalidParentItemStateForSoftDeletion` — the item's parent item is not in an Active state.
 Documented examples show both a plain delete request and one that sets the optional boolean query parameter `hardDelete` to true, each returning status code 200.
+
+## Service behaviour
+
+On 2026-12-28 (UTC), in a development tenant, a notebook deleted without `hardDelete` was listed by Fabric 725 with the time its retention ends. One deleted with `hardDelete` true was not listed. Fabric 729 recovered the first with the same ID, name and content.

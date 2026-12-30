@@ -83,6 +83,6 @@ export async function regenerateContracts({ root, since, config }) {
   if (conflicts.length || untouchedChanges.length) return { applied: false, since, conflicts, untouchedChanges };
   reconcileSelectors(workspace, sink, changed);
   saveEnums(workspace.enums, sink);
-  const files = sink.flush().map((file) => path.relative(root, file).split(path.sep).join("/"));
+  const files = sink.flush();
   return { applied: true, since, changed: changed.length, operations: changed.map((result) => ({ operation: `${result.plane}/${result.id}`, contractNotes: result.contractNotes, enumActions: result.enumActions })), enums: enumSummary(changed, config.enums.outcomes), files };
 }

@@ -13,6 +13,11 @@ const read = path => JSON.parse(readFileSync(join(repositoryRoot, path)));
 const { ids } = read(corpus.index);
 const annotation = "x-spotultra-diagnostics";
 
+function write(root, file, data) {
+  mkdirSync(dirname(join(root, file)), {recursive: true});
+  writeFileSync(join(root, file), JSON.stringify(data, null, 2) + "\n");
+}
+
 test("each reviewed GET regenerates its own diagnostic and retains its original recovery semantics", () => {
   assert.deepEqual(checkItemDiagnostics(), { itemDiagnostics: 18, pathDiagnostics: 1 });
   for (const [plane, numbers, ...codes] of [
@@ -39,17 +44,13 @@ test("each reviewed GET regenerates its own diagnostic and retains its original 
 test("stale, malformed or mixed-purpose diagnostic settings are rejected", t => {
   const root = mkdtempSync(join(tmpdir(), "item-diagnostics-"));
   t.after(() => rmSync(root, {recursive: true, force: true}));
-  function write(file, data) {
-    mkdirSync(dirname(join(root, file)), {recursive: true});
-    writeFileSync(join(root, file), JSON.stringify(data, null, 2) + "\n");
-  }
   const entry = ids["power-bi"]["201"];
   const path = join("power-bi/201", corpus.contract);
   mkdirSync(dirname(join(root, corpus.cliBindings)), {recursive: true});
   writeFileSync(join(root, corpus.cliBindings), readFileSync(join(repositoryRoot, corpus.cliBindings)));
-  write(corpus.index, { ids: { "power-bi": { "201": entry } } });
-  write(path, read(path));
-  write(entry.path, read(entry.path));
+  write(root, corpus.index, { ids: { "power-bi": { "201": entry } } });
+  write(root, path, read(path));
+  write(root, entry.path, read(entry.path));
   assert.equal(checkItemDiagnostics(root).itemDiagnostics, 1);
   for (const change of [
     d => { d.status = 403; }, d => { d.error_codes = []; }, d => { d.error_codes = [""]; },
@@ -60,14 +61,14 @@ test("stale, malformed or mixed-purpose diagnostic settings are rejected", t => 
     const source = read(entry.path);
     change(contract.diagnostics.item_not_found);
     source.paths[contract.path].get[annotation] = contract.diagnostics;
-    write(path, contract);
-    write(entry.path, source);
+    write(root, path, contract);
+    write(root, entry.path, source);
     assert.throws(() => checkItemDiagnostics(root), /invalid item diagnostic/u);
   }
-  write(entry.path, read(entry.path));
+  write(root, entry.path, read(entry.path));
   const contract = read(path);
   delete contract.diagnostics;
-  write(path, contract);
+  write(root, path, contract);
   assert.throws(() => checkItemDiagnostics(root), /source mismatch/u);
 });
 
@@ -85,19 +86,15 @@ test("the OneLake file read regenerates a path diagnostic without declaring writ
   assert.deepEqual(generated.diagnostics, contract.diagnostics);
   assert.deepEqual(contract.diagnostics, {path_not_found: {status: 404, error_codes: ["PathNotFound"]}});
   assert.ok(contract.response.variants.every(v => v.lifecycle.kind !== "absent"));
-  function write(name, data) {
-    mkdirSync(dirname(join(root, name)), {recursive: true});
-    writeFileSync(join(root, name), JSON.stringify(data, null, 2) + "\n");
-  }
-  write(corpus.index, {ids: {onelake: {[id]: entry}}});
+  write(root, corpus.index, {ids: {onelake: {[id]: entry}}});
   mkdirSync(dirname(join(root, corpus.cliBindings)), {recursive: true});
   writeFileSync(join(root, corpus.cliBindings), readFileSync(join(repositoryRoot, corpus.cliBindings)));
   const rule = contract.diagnostics.path_not_found;
   for (const diagnostics of [undefined, {item_not_found: rule}, {item_not_found: rule, path_not_found: rule},
     {path_not_found: {...rule, status: 403}}, {path_not_found: {...rule, retry: true}}]) {
     operation[annotation] = diagnostics;
-    write(entry.path, source);
-    write(file, {...contract, diagnostics});
+    write(root, entry.path, source);
+    write(root, file, {...contract, diagnostics});
     assert.throws(() => checkItemDiagnostics(root), /diagnostic/u);
   }
 });

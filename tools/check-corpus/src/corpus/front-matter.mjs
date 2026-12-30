@@ -9,7 +9,7 @@ export function parseFrontMatter(text) {
   const fields = {};
   for (const line of lines.slice(1, end)) {
     const match = fieldLine.exec(line);
-    if (match === null) return undefined;
+    if (match === null || Object.hasOwn(fields, match[1])) return undefined;
     fields[match[1]] = match[2];
   }
   return fields;

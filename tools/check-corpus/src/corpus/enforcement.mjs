@@ -8,30 +8,12 @@ const under = (path, object, keys) => object === "" || path === object || path.s
 
 function contractView(contract, enumValues, keys) {
   const body = fieldOf(contract, keys.body);
-  const members = listOf(fieldOf(body, keys.members));
   const discriminators = listOf(fieldOf(body, keys.discriminators)).filter(isRecord);
   const wrappers = listOf(fieldOf(body, keys.required_wrappers)).filter(isRecord);
-  const { resolveMember } = contractMembers(keys);
+  const { bodyAddresses, isRequired, resolveMember } = contractMembers(keys);
   const memberAt = (path) => resolveMember(contract, `${keys.body}${keys.section_separator}${path}`)[0];
-  const required = [];
-  const paths = [];
-  const walk = (list, prefix, anchor) => {
-    for (const member of list.filter(isRecord)) {
-      const path = `${prefix}${member[keys.name]}`;
-      paths.push(path);
-      if (member[keys.required] === true) required.push({ path, anchor });
-      if (Array.isArray(member[keys.members])) walk(member[keys.members], `${path}${keys.separator}`, path);
-      let items = member[keys.items];
-      let at = path;
-      while (isRecord(items)) {
-        at = `${at}${keys.element}`;
-        paths.push(at);
-        walk(listOf(items[keys.members]), `${at}${keys.separator}`, at);
-        items = items[keys.items];
-      }
-    }
-  };
-  walk(members, "", "");
+  const addresses = bodyAddresses(contract);
+  const required = addresses.filter(({ member }) => isRequired(member));
   const domainOf = (definition) => {
     if (definition[keys.ownership] === keys.derived) return [definition[keys.derived_value]];
     const tag = memberAt(definition[keys.path]);
@@ -39,7 +21,7 @@ function contractView(contract, enumValues, keys) {
     const values = isRecord(placeholder) ? { values: placeholder[keys.enum_values], closed: true } : enumValues(fieldOf(tag, keys.enum_ref));
     return values === undefined || values.closed !== true ? null : values.values;
   };
-  const carries = (object) => object === "" || paths.some((path) => under(path, object, keys));
+  const carries = (object) => object === "" || addresses.some(({ path }) => under(path, object, keys));
   return { memberAt, required, discriminators, wrappers, domainOf, carries };
 }
 

@@ -28,7 +28,7 @@ export function completeMany(spec, rulings, key, inputs, members) {
     }
     if (container.max_items !== undefined) {
       many.max_items = container.max_items;
-      many.max_items_basis = "contract";
+      many.max_items_basis = CONFIG.attribution.max_items_basis.contract;
     } else if (limit && limit.max_items !== undefined) {
       limitUsed = true;
       many.max_items = limit.max_items;
@@ -41,7 +41,7 @@ export function completeMany(spec, rulings, key, inputs, members) {
       const found = evidence && LIMIT.exec(evidence);
       if (found) {
         many.max_items = Number(found[1].replaceAll(CONFIG.prose.cardinality_group_separator, ""));
-        many.max_items_basis = "evidence";
+        many.max_items_basis = CONFIG.attribution.max_items_basis.evidence;
         many.max_items_evidence = evidence.slice(0, CONFIG.array_cardinality_evidence_limit);
       }
     }

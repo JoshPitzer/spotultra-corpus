@@ -614,9 +614,9 @@
     {
       "id": "R-COPYJOB-ENTITY",
       "name": "copyJobEntityId",
-      "kind": "gap",
-      "gap": "no-list-in-corpus",
-      "reason": "A copy job entity id names one table or object inside a copy job; the corpus has no operation that lists copy job entities."
+      "kind": "person",
+      "existing": "copy-job-activity-id",
+      "reason": "A copy job entity id is the id of an activity in the copy job's definition, which fabric/172 returns encoded, so no list supplies it. An id that names no activity is answered with 200 and resets nothing (fabric/173 evidence.md, Service behaviour)."
     },
     {
       "id": "R-PBI-PIPELINE-STAGE-WORKSPACE",
@@ -1154,14 +1154,14 @@
           "DefaultJob",
           "Execute",
           "Refresh",
-          "Publish",
+          "ApplyChanges",
           "RefreshMaterializedLakeViews",
           "TableMaintenance",
           "RunNotebook",
           "sparkjob"
         ]
       },
-      "reason": "The contracts and spec copies state no list of job types: jobType is a plain string on fabric/370-375. Microsoft documents a value per item type only in examples. The generic route's spec says the job type moved from a query parameter into the path and the query form is still accepted, so an example of /items/{itemId}/jobs/instances?jobType=X shows a value of this input. The allowed values are the union of the documented values, each in its documented case, because the case is significant (the Airflow tutorial says so): Pipeline for a DataPipeline (https://learn.microsoft.com/fabric/data-factory/pipeline-rest-api-capabilities and https://learn.microsoft.com/fabric/data-factory/apache-airflow-jobs-run-fabric-item-job); DefaultJob, the other documented form for a DataPipeline (the schedule example on the pipeline page) and the value of the generic operation's own examples (https://learn.microsoft.com/rest/api/fabric/core/job-scheduler/run-on-demand-item-job); Execute for a CopyJob (https://learn.microsoft.com/fabric/data-factory/copy-job-rest-api-capabilities) and in the generic operation's examples; Refresh and Publish for a Dataflow (https://learn.microsoft.com/fabric/data-factory/dataflow-gen2-public-apis); RefreshMaterializedLakeViews for a Lakehouse, which the materialized lake views page names for the generic job scheduler APIs (https://learn.microsoft.com/fabric/data-engineering/materialized-lake-views/materialized-lake-views-public-api); TableMaintenance for a Lakehouse, the job type a table maintenance run reports (https://learn.microsoft.com/fabric/data-engineering/lakehouse-api); RunNotebook for a Notebook and sparkjob for a SparkJobDefinition (the Airflow tutorial). Which value an item takes depends on its type. One list is given for every item: the service answers InvalidJobType to a value the item's type does not take. The item-specific routes put a job segment in their path (execute, applyChanges, refreshGraph, refreshMaterializedLakeViews, tableMaintenance, sparkjob). background-jobs.json says of the lakehouse and Spark job definition routes that the job type moved into the path, but the spelling of these segments differs in case or in word from the documented values and no source says the generic route accepts them, so only sparkjob, which the Airflow tutorial also documents, is a value here. GraphModel and DataBuildToolJob have no documented generic value."
+      "reason": "The contracts and spec copies state no list of job types: jobType is a plain string on fabric/370-375. Microsoft documents a value per item type only in examples. The generic route's spec says the job type moved from a query parameter into the path and the query form is still accepted, so an example of /items/{itemId}/jobs/instances?jobType=X shows a value of this input. The allowed values, except ApplyChanges, are the union of the documented values, each in its documented case, because the case is significant (the Airflow tutorial says so): Pipeline for a DataPipeline (https://learn.microsoft.com/fabric/data-factory/pipeline-rest-api-capabilities and https://learn.microsoft.com/fabric/data-factory/apache-airflow-jobs-run-fabric-item-job); DefaultJob, the other documented form for a DataPipeline (the schedule example on the pipeline page) and the value of the generic operation's own examples (https://learn.microsoft.com/rest/api/fabric/core/job-scheduler/run-on-demand-item-job); Execute for a CopyJob (https://learn.microsoft.com/fabric/data-factory/copy-job-rest-api-capabilities) and in the generic operation's examples; for a Dataflow, Execute or Refresh runs it and ApplyChanges applies its changes, as the service was seen to take them (fabric/370 evidence.md), and fabric/367 lists those runs as Refresh and Publish, while Publish itself is refused, although Microsoft names it (https://learn.microsoft.com/fabric/data-factory/dataflow-gen2-public-apis); RefreshMaterializedLakeViews for a Lakehouse, which the materialized lake views page names for the generic job scheduler APIs (https://learn.microsoft.com/fabric/data-engineering/materialized-lake-views/materialized-lake-views-public-api); TableMaintenance for a Lakehouse, the job type a table maintenance run reports (https://learn.microsoft.com/fabric/data-engineering/lakehouse-api); RunNotebook for a Notebook and sparkjob for a SparkJobDefinition (the Airflow tutorial). Which value an item takes depends on its type. One list is given for every item: the service answers InvalidJobType to a value the item's type does not take. The item-specific routes put a job segment in their path (execute, applyChanges, refreshGraph, refreshMaterializedLakeViews, tableMaintenance, sparkjob). background-jobs.json says of the lakehouse and Spark job definition routes that the job type moved into the path, but the spelling of these segments differs in case or in word from the documented values and no source says the generic route accepts them, so only sparkjob, which the Airflow tutorial also documents, and ApplyChanges, which the service took for a dataflow, are values here. GraphModel and DataBuildToolJob have no documented generic value."
     },
     {
       "id": "C-MLV-SCHEDULE",
@@ -1378,17 +1378,41 @@
       "id": "C-PBI-REFRESHES",
       "collection": "api.powerbi.com|/v1.0/myorg/datasets/{}/refreshes",
       "parameter": "refreshId",
-      "kind": "gap",
-      "reason": "A refresh is listed by the refresh history only by its request id, times and status: no name a person could match, and the refresh request (power-bi/111, power-bi/184) is accepted untrackable with no request id captured in its contract, so no earlier call hands it over.",
-      "gap": "unselectable-identity"
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/110",
+        "identity": "requestId",
+        "name": null,
+        "context": [
+          {
+            "input": "path_parameters:datasetId",
+            "from": "path_parameters:datasetId"
+          }
+        ]
+      },
+      "reason": "The refresh start (power-bi/111) hands over the ID of the refresh it started: its contract takes it from the 202's RequestId header and follows the execution details read (power-bi/113) with it, whether or not the reply also carries that read's Location (ruling JT-REFRESH). The refresh history (power-bi/110) lists the same model's refreshes with requestId, 'The identifier of the refresh request.'; its entries have no name, and requestId is optional, so an entry without one supplies no value."
     },
     {
       "id": "C-PBI-GROUP-REFRESHES",
       "collection": "api.powerbi.com|/v1.0/myorg/groups/{}/datasets/{}/refreshes",
       "parameter": "refreshId",
-      "kind": "gap",
-      "reason": "A refresh is listed by the refresh history only by its request id, times and status: no name a person could match, and the refresh request (power-bi/111, power-bi/184) is accepted untrackable with no request id captured in its contract, so no earlier call hands it over.",
-      "gap": "unselectable-identity"
+      "kind": "identity",
+      "source": {
+        "operation": "power-bi/183",
+        "identity": "requestId",
+        "name": null,
+        "context": [
+          {
+            "input": "path_parameters:groupId",
+            "from": "path_parameters:groupId"
+          },
+          {
+            "input": "path_parameters:datasetId",
+            "from": "path_parameters:datasetId"
+          }
+        ]
+      },
+      "reason": "The refresh start (power-bi/184) hands over the ID of the refresh it started: its contract takes it from the 202's RequestId header and follows the execution details read (power-bi/186) with it, whether or not the reply also carries that read's Location (ruling JT-REFRESH-GROUP). The refresh history (power-bi/183) lists the same model's refreshes with requestId, 'The identifier of the refresh request.'; its entries have no name, and requestId is optional, so an entry without one supplies no value."
     },
     {
       "id": "C-PBI-DATASOURCE-USERS",
@@ -1570,6 +1594,33 @@
       ],
       "kind": "person",
       "reason": "The create-or-replace operations take the path the written resource is to have: Contexts_CreateOrUpdateContext (fabric/925) 'Creates the context, or replaces an existing context entirely. The section and group must already exist.'; Groups_CreateOrUpdateGroup (fabric/926) and Sections_CreateOrUpdateSection (fabric/927) create or replace the group or section 'when x-ms-rename-source is omitted' and rename it when the header is supplied, path then being its new path (the Playbook spec copy). The path may name a resource that does not exist yet, so no list confirms it; the person states the path, rooted at the Playbook display name."
+    },
+    {
+      "id": "C-PIPELINE-RUN",
+      "collection": "api.fabric.microsoft.com|/v1/workspaces/{}/datapipelines/pipelineruns",
+      "parameter": "jobInstanceId",
+      "kind": "person",
+      "existing": "pipeline-run",
+      "lookup": {
+        "source": {
+          "operation": "fabric/205",
+          "identity": "id",
+          "name": null,
+          "context": [
+            {
+              "input": "path_parameters:workspaceId",
+              "from": "path_parameters:workspaceId"
+            }
+          ]
+        }
+      },
+      "handed_over_by": [
+        {
+          "operation": "fabric/370",
+          "returns": "header:Location"
+        }
+      ],
+      "reason": "Microsoft's page says that the ID in this path is the one the Job Scheduler API uses, and live tests read runs by their job instance ID. The person may state the ID, and it is sent as stated: this operation read runs that ExecutePipeline started and a run of a pipeline whose list answered 404, and fabric/205 lists neither. A run may instead be named as a record of the pipeline's own runs, whose pipeline is resolved through the list's own source. That list is taken and not the generic one (fabric/367), because the run of another item, tried with a notebook and a copy job, gives an empty answer here and no error. fabric/370 starts a pipeline with values for its parameters."
     }
   ],
   "members": [
@@ -3174,6 +3225,27 @@
       "enclosing_record": true
     },
     {
+      "id": "M-LIVY-STATE-FILTER",
+      "operations": [
+        "fabric/423",
+        "fabric/518",
+        "fabric/596",
+        "fabric/613"
+      ],
+      "member": "query_parameters:state",
+      "kind": "fixed_values",
+      "source": {
+        "values": [
+          "Cancelled",
+          "Failed",
+          "InProgress",
+          "Succeeded",
+          "Unknown"
+        ]
+      },
+      "reason": "The filter does not take every state a session can have. A waiting session has the state Not Started; all four lists refused this value as the filter with 400. NotStarted, which the specification lists for it, found a waiting session on fabric/423, fabric/596 and fabric/613 only in the first seconds of its wait and returned nothing later; on fabric/518 it was tried only with no session waiting (evidence.md). So the two spellings are left out, and a waiting session is found by comparing the sessions after they are read."
+    },
+    {
       "id": "M-EXISTING-ONELAKE-PATH",
       "operations": [
         "fabric/377",
@@ -3203,10 +3275,60 @@
         "power-bi/207",
         "power-bi/280"
       ],
-      "member_pattern": "^body:(powerBIReportConfiguration\\.(pages\\[\\]\\.visualName|defaultBookmark\\.name|pages\\[\\]\\.bookmark\\.name)|paginatedReportConfiguration\\.parameterValues\\[\\]\\.name)$",
+      "member_pattern": "^body:powerBIReportConfiguration\\.(pages\\[\\]\\.visualName|defaultBookmark\\.name|pages\\[\\]\\.bookmark\\.name)$",
       "kind": "person",
       "existing": "report-visual-bookmark-or-parameter",
       "reason": "The value names an existing visual, bookmark or report parameter of the report. No corpus operation lists them, so no list can confirm it; the person states it exactly."
+    },
+    {
+      "id": "M-EXISTING-REPORT-PARAMETER",
+      "operations": [
+        "power-bi/207",
+        "power-bi/280"
+      ],
+      "member": "body:paginatedReportConfiguration.parameterValues[].name",
+      "kind": "person",
+      "existing": "report-visual-bookmark-or-parameter",
+      "reason": "The value names a parameter of the paginated report. No list returns the parameters: read the names, defaults and allowed values in the report's RDL (fabric/678)."
+    },
+    {
+      "id": "M-REPORT-PARAMETER-VALUE",
+      "operations": [
+        "power-bi/207",
+        "power-bi/280"
+      ],
+      "member": "body:paginatedReportConfiguration.parameterValues[].value",
+      "kind": "person",
+      "form": {
+        "evidence": "One value for each entry: a parameter with several values has an entry, with its name, for each. A date is YYYY-MM-DD."
+      },
+      "reason": "Tests recorded in the evidence card of power-bi/207 show both forms, and a date in another form that was refused."
+    },
+    {
+      "id": "M-REPORT-FORMAT-SETTINGS",
+      "operations": [
+        "power-bi/207",
+        "power-bi/280"
+      ],
+      "member": "body:paginatedReportConfiguration.formatSettings",
+      "kind": "person",
+      "form": {
+        "evidence": "Texts keyed by the format's device information settings, such as StartPage and EndPage, PageWidth and PageHeight (8.5in), and OutputFormat for IMAGE."
+      },
+      "reason": "Microsoft's page on the export of paginated reports gives these keys, and tests recorded in the evidence cards used them."
+    },
+    {
+      "id": "M-REPORT-LOCALE",
+      "operations": [
+        "power-bi/207",
+        "power-bi/280"
+      ],
+      "member": "body:paginatedReportConfiguration.locale",
+      "kind": "person",
+      "form": {
+        "evidence": "A culture such as de-DE."
+      },
+      "reason": "The specification only says that the locale is applied; tests showed an effect only where the report's Language follows the user (=User!Language)."
     },
     {
       "id": "M-EXISTING-DATAFLOW-QUERY",
@@ -3258,7 +3380,7 @@
       "member_pattern": "^body:properties\\.activeValueSetName$",
       "kind": "person",
       "existing": "variable-library-value-set",
-      "reason": "The value names an existing value set of the variable library. No corpus operation lists value sets; the person states it exactly."
+      "reason": "The value names a value set of the variable library, or \"Default value set\" for the values in variables.json, which a new library uses. No list returns the value sets; fabric/650 returns each as a part under valueSets/. The person states it exactly."
     },
     {
       "id": "M-EXISTING-POOL-NAME",
@@ -3343,10 +3465,21 @@
         "power-bi/195",
         "power-bi/249"
       ],
-      "member_pattern": "^body:(filePath|fileUrl)$",
+      "member": "body:filePath",
       "kind": "person",
       "existing": "onedrive-file",
       "reason": "The value names an existing file in OneDrive for Business or SharePoint. No corpus operation lists those files; the person states the path or URL exactly."
+    },
+    {
+      "id": "M-IMPORT-TEMPORARY-LOCATION",
+      "operations": [
+        "power-bi/195",
+        "power-bi/249"
+      ],
+      "member": "body:fileUrl",
+      "kind": "person",
+      "existing": "external-storage-location",
+      "reason": "The value is the address of a large .pbix file in the temporary blob storage that Microsoft gives for the import. No list returns it; the person states it exactly."
     },
     {
       "id": "M-EXISTING-EXTERNAL-DATABASE",
@@ -3562,6 +3695,21 @@
         "record_member": "response:value[].id"
       },
       "reason": "Microsoft's OneLake Delta metadata API page gives the list schemas and list tables calls as .../<ItemName or ItemID>/api/2.1/unity-catalog/...?catalog_name=<ItemName or ItemID> (https://learn.microsoft.com/fabric/onelake/table-apis/delta-table-apis-overview, read on 2026-12-07): the catalog name is the data item, named the same way as in the path. The item in the path is the record selected for path_parameters:item from the items list (fabric/343), so the catalog name is that record's id. The samples page shows the other form, the item's name with its type (testlh.Lakehouse, https://learn.microsoft.com/fabric/onelake/table-apis/delta-table-apis-get-started), which would have to be composed and is not used."
+    },
+    {
+      "id": "M-DRIVER-LOG-APPLICATION",
+      "operations": [
+        "fabric/929",
+        "fabric/930",
+        "fabric/931"
+      ],
+      "member": "path_parameters:appId",
+      "kind": "same_record",
+      "source": {
+        "input": "path_parameters:livyId",
+        "record_member": "response:value[].sparkApplicationId"
+      },
+      "reason": "The application ID must be that of the same session selected for livyId. Fabric has no list of the applications of a session, and live tests read the log with the sparkApplicationId of the session."
     },
     {
       "id": "M-SHARE-PREVIEW-PRODUCER",
@@ -4577,6 +4725,90 @@
         }
       ],
       "reason": "fabric/700 creates a staging datasource and returns its identifier as Id, not as the id that the datasource reads return, so the rule that matches a producer's identity by name does not find it."
+    },
+    {
+      "id": "H-MLV-SCHEDULE",
+      "collection": "api.fabric.microsoft.com|/v1/workspaces/{}/items/{}/jobs/{}/schedules",
+      "parameter": "scheduleId",
+      "handed_over_by": [
+        {
+          "operation": "fabric/417",
+          "returns": "response:id"
+        }
+      ],
+      "reason": "A materialized lake view refresh schedule is created by fabric/417 ('Create a new Refresh MaterializedLakeViews schedule for a lakehouse.'), whose 201 response returns the schedule's id. The delete (fabric/418) and the update (fabric/419) take the schedule at the same URL, under the same workspace and lakehouse. That collection has no list of its own, so ruling C-MLV-SCHEDULE reads it through the generic item schedules list."
+    },
+    {
+      "id": "H-ADMIN-DOMAIN",
+      "collection": "api.fabric.microsoft.com|/v1/domains",
+      "parameter": "domainId",
+      "handed_over_by": [
+        {
+          "operation": "fabric/63",
+          "returns": "response:id"
+        }
+      ],
+      "reason": "A domain is created by fabric/63 through the admin path, whose 201 response is the created domain with its id. The domains list (fabric/44) returns the tenant's domains as the caller can read them, each with its id: the admin path and this one name the same domain by the same id."
+    },
+    {
+      "id": "H-ADMIN-CONNECTION",
+      "collection": "api.fabric.microsoft.com|/v1/admin/connections",
+      "parameter": "connectionId",
+      "handed_over_by": [
+        {
+          "operation": "fabric/16",
+          "returns": "response:id"
+        }
+      ],
+      "reason": "A connection is created by fabric/16, whose 201 response is the connection with its id, 'The object ID of the connection.' The admin connections list (fabric/745) returns every connection of the tenant, whether or not the caller has a role on it, as the same Connection object with that id."
+    },
+    {
+      "id": "H-ADMIN-DATASET-SEMANTIC-MODEL",
+      "collection": "api.powerbi.com|/v1.0/myorg/admin/datasets",
+      "parameter": "datasetId",
+      "handed_over_by": [
+        {
+          "operation": "fabric/581",
+          "returns": "response:id"
+        }
+      ],
+      "reason": "A semantic model is created by fabric/581, whose 201 response, also the result of its 202, returns the model's id. A semantic model's id is its Power BI dataset id (ruling M-PBI-DATASET-BY-ID-SEMANTIC-MODELS records the comparison in a development tenant). The admin datasets are tenant-wide, and the inputs that take one name it by its id alone, without a workspace."
+    },
+    {
+      "id": "H-EXPORT-DATASET-SEMANTIC-MODEL",
+      "collection": "api.powerbi.com|/v1.0/myorg/groups/{}/datasets",
+      "parameter": "datasetToBind",
+      "handed_over_by": [
+        {
+          "operation": "fabric/581",
+          "returns": "response:id"
+        }
+      ],
+      "reason": "A semantic model is created by fabric/581, whose 201 response, also the result of its 202, returns the model's id. A semantic model's id is its Power BI dataset id (ruling M-PBI-DATASET-BY-ID-SEMANTIC-MODELS records the comparison in a development tenant). datasetToBind is 'The dataset ID to export the report with.': it names a dataset in some workspace, and that workspace is not an input of the export (rulings M-PBI-EXPORT-DATASET-GROUP and M-PBI-EXPORT-DATASET)."
+    },
+    {
+      "id": "H-IMPORTED-ITEMS-MOVE",
+      "collection": "api.fabric.microsoft.com|/v1/workspaces/{}/items",
+      "parameter": "items",
+      "handed_over_by": [
+        {
+          "operation": "fabric/827",
+          "returns": "response:importItemDefinitionsDetails[].itemId"
+        }
+      ],
+      "reason": "Items are created or updated by fabric/827 (bulk import item definitions), whose 200 response, also the result of its 202, lists them in importItemDefinitionsDetails[], each with its itemId, 'The item object Id', and its display name. The workspace items list (fabric/343) returns the same items. The bulk move takes a list of item ids of any type ('The IDs of requested items to move.'), so each returned element's itemId is one of its elements."
+    },
+    {
+      "id": "H-IMPORTED-ITEMS-EXPORT",
+      "collection": "api.fabric.microsoft.com|/v1/workspaces/{}/items",
+      "parameter": "id",
+      "handed_over_by": [
+        {
+          "operation": "fabric/827",
+          "returns": "response:importItemDefinitionsDetails[].itemId"
+        }
+      ],
+      "reason": "Items are created or updated by fabric/827 (bulk import item definitions), whose 200 response, also the result of its 202, lists them in importItemDefinitionsDetails[], each with its itemId, 'The item object Id', and its display name. The workspace items list (fabric/343) returns the same items. The bulk export takes a list of items by id, and refers to the same item definition overview for its supported item types as the import does, so an item the import made from a definition is of a type the export takes."
     }
   ],
   "condition_resources": [
@@ -4761,7 +4993,7 @@
       "id": "CR-TRACE-LAST-REFRESH",
       "member": "lastRefresh.requestId",
       "exclude": true,
-      "reason": "The last refresh's request id identifies one refresh run, which no list makes selectable (refreshes are unselectable identities); it is not a set condition."
+      "reason": "The last refresh's request id identifies one refresh run. The refresh history that lists refreshes is read for one model at a time, and this member belongs to records of many models, so no single list resolves it; it is not a set condition."
     },
     {
       "id": "CR-SHORTCUT-TARGET-TABLE-PATH",
@@ -5579,7 +5811,7 @@
         "power-bi/110",
         "power-bi/183"
       ],
-      "reason": "'The identifier of the refresh request.' (the refresh history spec copies): the value that starting an enhanced refresh returns, so a caller that holds it can find that run in the history. No list of its own returns refresh requests. It is compared for equality with the value stated, which needs no proof that it is unique or on every record: every record that carries it is selected.",
+      "reason": "'The identifier of the refresh request.' (the refresh history spec copies): the value that starting an enhanced refresh returns, so a caller that holds it can find that run in the history. This list itself is where refreshes are found by it, so no other list resolves it. It is compared for equality with the value stated, which needs no proof that it is unique or on every record: every record that carries it is selected.",
       "compare": "value",
       "match": false
     },
@@ -6634,7 +6866,7 @@
       "operations": [
         "fabric/822"
       ],
-      "reason": "A migration error's request id identifies one service request, which no list makes selectable; it is not a set condition, as ruling CR-TRACE-LAST-REFRESH records for a refresh."
+      "reason": "A migration error's request id identifies one service request, which no list makes selectable; it is not a set condition."
     },
     {
       "id": "CR-GATEWAY-CLUSTER",
@@ -6676,6 +6908,42 @@
       "compare": "value",
       "reason": "'The unique id for the Data access role.' (OneLakeDataAccessSecurity_ListDataAccessRoles spec copy): the record's own ID, which the schema marks optional. It is compared for equality with the value stated, which needs no proof that it is unique or on every record: every record that carries it is selected.",
       "match": false
+    },
+    {
+      "id": "CR-ACTIVITY-RUN-ACTIVITYRUN-ID",
+      "member": "activityRunId",
+      "operations": [
+        "fabric/928"
+      ],
+      "exclude": true,
+      "reason": "activityRunId is the entry's own identity on this list; selecting by it is matching, not a condition."
+    },
+    {
+      "id": "CR-ACTIVITY-RUN-PIPELINERUN-ID",
+      "member": "pipelineRunId",
+      "operations": [
+        "fabric/928"
+      ],
+      "exclude": true,
+      "reason": "Every entry holds the ID of the run that was asked for, so it narrows nothing."
+    },
+    {
+      "id": "CR-ACTIVITY-RUN-PIPELINE-ID",
+      "member": "pipelineId",
+      "operations": [
+        "fabric/928"
+      ],
+      "exclude": true,
+      "reason": "Every entry holds the ID of the pipeline whose run was asked for, so it narrows nothing."
+    },
+    {
+      "id": "CR-ACTIVITY-RUN-OUTPUT-PIPELINERUN-ID",
+      "member": "output.pipelineRunId",
+      "operations": [
+        "fabric/928"
+      ],
+      "exclude": true,
+      "reason": "It names the run that an ExecutePipeline activity started. It is read to follow that run, not stated to narrow this list."
     }
   ],
   "stated_text": [
@@ -7230,6 +7498,25 @@
       ],
       "evidence": "fabric/910: 'Adds one or more policies to the specified share.'; fabric/911: 'Removes one or more policies from the specified share by policy identifier.'; both take the share as path_parameters:workspaceId and path_parameters:shareId (the Share spec copy, Policies_Bulk_Add_(beta) and Policies_Bulk_Remove_(beta)).",
       "reason": "A share policy belongs to one share: a policy added by fabric/910 is a policy of the share in the workspace 910 was called on, so removing it with fabric/911 names that same workspace and share."
+    },
+    {
+      "id": "HC-IMPORTED-ITEMS-WORKSPACE",
+      "producer": "fabric/827",
+      "sections": [
+        "body"
+      ],
+      "members": [
+        "items",
+        "id"
+      ],
+      "context": [
+        {
+          "input": "path_parameters:workspaceId",
+          "from_producer": "path_parameters:workspaceId"
+        }
+      ],
+      "evidence": "fabric/827: 'Bulk import item definitions into the workspace.'; fabric/826: 'Exports item definitions from multiple items in a workspace in a single operation.'; fabric/347: 'Moves multiple items to a folder.', with targetFolderId: 'The destination folder ID. If not provided, the workspace is used as the destination folder.'; all three take the workspace as path_parameters:workspaceId (the bulk item spec copy).",
+      "reason": "An item lives in one workspace: an item imported by fabric/827 is in the workspace 827 was called on, and the bulk export and the bulk move take items of the workspace in their own path, so that workspace is the same one."
     }
   ],
   "match_filters": [
@@ -7593,7 +7880,7 @@
           ]
         }
       ],
-      "reason": "Live testing of the item's job instances (fabric/367) answered 400 InvalidJobType, \"The requested job type is invalid.\", for items of type ApacheAirflowJob, AppBackend, AzureDatabricksStorage, GraphQLApi, GraphQuerySet, KQLDashboard, KQLQueryset, MLModel, MountedDataFactory, Reflex, Plan, CustomStreamConnector and DeploymentPlan, and 404 ItemNotFound, \"Could not found the requested item.\", for the Power BI types Dashboard, PaginatedReport, Report and SemanticModel. The job scheduler has no job for items of these types, so no job instance can exist and they are not records this operation takes. Running a job on demand (fabric/370) on items of type DigitalTwinBuilder, Map and SQLEndpoint was answered 400 InvalidJobType, \"The requested job type is invalid\", for each of the nine allowed jobType values, so no job instance can exist for them either."
+      "reason": "Live testing of the item's job instances (fabric/367) answered 400 InvalidJobType, \"The requested job type is invalid.\", for items of type ApacheAirflowJob, AppBackend, AzureDatabricksStorage, GraphQLApi, GraphQuerySet, KQLDashboard, KQLQueryset, MLModel, MountedDataFactory, Reflex, Plan, CustomStreamConnector and DeploymentPlan, and 404 ItemNotFound, \"Could not found the requested item.\", for the Power BI types Dashboard, PaginatedReport, Report and SemanticModel. The job scheduler has no job for items of these types, so no job instance can exist and they are not records this operation takes. Running a job on demand (fabric/370) on items of type DigitalTwinBuilder, Map and SQLEndpoint was answered 400 InvalidJobType, \"The requested job type is invalid\", for each of the nine jobType values then allowed, so no job instance can exist for them either."
     },
     {
       "id": "RR-FABRIC-369-JOB-INSTANCE-ITEM-TYPES",
@@ -7626,7 +7913,7 @@
           ]
         }
       ],
-      "reason": "Live testing of the item's job instances (fabric/367) answered 400 InvalidJobType, \"The requested job type is invalid.\", for items of type ApacheAirflowJob, AppBackend, AzureDatabricksStorage, GraphQLApi, GraphQuerySet, KQLDashboard, KQLQueryset, MLModel, MountedDataFactory, Reflex, Plan, CustomStreamConnector and DeploymentPlan, and 404 ItemNotFound, \"Could not found the requested item.\", for the Power BI types Dashboard, PaginatedReport, Report and SemanticModel. The job scheduler has no job for items of these types, so no job instance can exist and they are not records this operation takes. Running a job on demand (fabric/370) on items of type DigitalTwinBuilder, Map and SQLEndpoint was answered 400 InvalidJobType, \"The requested job type is invalid\", for each of the nine allowed jobType values, so no job instance can exist for them either."
+      "reason": "Live testing of the item's job instances (fabric/367) answered 400 InvalidJobType, \"The requested job type is invalid.\", for items of type ApacheAirflowJob, AppBackend, AzureDatabricksStorage, GraphQLApi, GraphQuerySet, KQLDashboard, KQLQueryset, MLModel, MountedDataFactory, Reflex, Plan, CustomStreamConnector and DeploymentPlan, and 404 ItemNotFound, \"Could not found the requested item.\", for the Power BI types Dashboard, PaginatedReport, Report and SemanticModel. The job scheduler has no job for items of these types, so no job instance can exist and they are not records this operation takes. Running a job on demand (fabric/370) on items of type DigitalTwinBuilder, Map and SQLEndpoint was answered 400 InvalidJobType, \"The requested job type is invalid\", for each of the nine jobType values then allowed, so no job instance can exist for them either."
     },
     {
       "id": "RR-FABRIC-371-JOB-SCHEDULE-ITEM-TYPES",
@@ -7660,7 +7947,7 @@
           ]
         }
       ],
-      "reason": "Live testing of the schedules of a GraphModel item (fabric/371) answered 400 InvalidJobType for every allowed jobType value (Pipeline, DefaultJob, Execute, Refresh, Publish, RefreshMaterializedLakeViews, TableMaintenance, RunNotebook, sparkjob). No job of these types, and so no schedule, can exist for a GraphModel, so it is not a record this operation takes. Live testing sent each of the nine allowed jobType values (Pipeline, DefaultJob, Execute, Refresh, Publish, RefreshMaterializedLakeViews, TableMaintenance, RunNotebook, sparkjob) to fabric/370-375 for items of these types: every value was answered 400 InvalidJobType, \"The requested job type is invalid\", for ApacheAirflowJob, AppBackend, AzureDatabricksStorage, DigitalTwinBuilder, GraphQLApi, GraphQuerySet, KQLDashboard, KQLQueryset, Map, MLModel, MountedDataFactory, Reflex, SQLEndpoint, Plan, CustomStreamConnector and DeploymentPlan, and 404 ItemNotFound, \"Could not found the requested item\", for the Power BI types Dashboard, PaginatedReport, Report and SemanticModel. No schedule of these types can exist, so they are not records this operation takes either."
+      "reason": "Live testing of the schedules of a GraphModel item (fabric/371) answered 400 InvalidJobType for every jobType value then allowed (Pipeline, DefaultJob, Execute, Refresh, Publish, RefreshMaterializedLakeViews, TableMaintenance, RunNotebook, sparkjob). No job of these types, and so no schedule, can exist for a GraphModel, so it is not a record this operation takes. Live testing sent each of the nine jobType values then allowed (Pipeline, DefaultJob, Execute, Refresh, Publish, RefreshMaterializedLakeViews, TableMaintenance, RunNotebook, sparkjob) to fabric/370-375 for items of these types: every value was answered 400 InvalidJobType, \"The requested job type is invalid\", for ApacheAirflowJob, AppBackend, AzureDatabricksStorage, DigitalTwinBuilder, GraphQLApi, GraphQuerySet, KQLDashboard, KQLQueryset, Map, MLModel, MountedDataFactory, Reflex, SQLEndpoint, Plan, CustomStreamConnector and DeploymentPlan, and 404 ItemNotFound, \"Could not found the requested item\", for the Power BI types Dashboard, PaginatedReport, Report and SemanticModel. No schedule of these types can exist, so they are not records this operation takes either."
     },
     {
       "id": "RR-FABRIC-372-JOB-SCHEDULE-ITEM-TYPES",
@@ -7694,7 +7981,7 @@
           ]
         }
       ],
-      "reason": "Live testing of the schedules of a GraphModel item (fabric/371) answered 400 InvalidJobType for every allowed jobType value (Pipeline, DefaultJob, Execute, Refresh, Publish, RefreshMaterializedLakeViews, TableMaintenance, RunNotebook, sparkjob). No job of these types, and so no schedule, can exist for a GraphModel, so it is not a record this operation takes. Live testing sent each of the nine allowed jobType values (Pipeline, DefaultJob, Execute, Refresh, Publish, RefreshMaterializedLakeViews, TableMaintenance, RunNotebook, sparkjob) to fabric/370-375 for items of these types: every value was answered 400 InvalidJobType, \"The requested job type is invalid\", for ApacheAirflowJob, AppBackend, AzureDatabricksStorage, DigitalTwinBuilder, GraphQLApi, GraphQuerySet, KQLDashboard, KQLQueryset, Map, MLModel, MountedDataFactory, Reflex, SQLEndpoint, Plan, CustomStreamConnector and DeploymentPlan, and 404 ItemNotFound, \"Could not found the requested item\", for the Power BI types Dashboard, PaginatedReport, Report and SemanticModel. No schedule of these types can exist, so they are not records this operation takes either."
+      "reason": "Live testing of the schedules of a GraphModel item (fabric/371) answered 400 InvalidJobType for every jobType value then allowed (Pipeline, DefaultJob, Execute, Refresh, Publish, RefreshMaterializedLakeViews, TableMaintenance, RunNotebook, sparkjob). No job of these types, and so no schedule, can exist for a GraphModel, so it is not a record this operation takes. Live testing sent each of the nine jobType values then allowed (Pipeline, DefaultJob, Execute, Refresh, Publish, RefreshMaterializedLakeViews, TableMaintenance, RunNotebook, sparkjob) to fabric/370-375 for items of these types: every value was answered 400 InvalidJobType, \"The requested job type is invalid\", for ApacheAirflowJob, AppBackend, AzureDatabricksStorage, DigitalTwinBuilder, GraphQLApi, GraphQuerySet, KQLDashboard, KQLQueryset, Map, MLModel, MountedDataFactory, Reflex, SQLEndpoint, Plan, CustomStreamConnector and DeploymentPlan, and 404 ItemNotFound, \"Could not found the requested item\", for the Power BI types Dashboard, PaginatedReport, Report and SemanticModel. No schedule of these types can exist, so they are not records this operation takes either."
     },
     {
       "id": "RR-FABRIC-373-JOB-SCHEDULE-ITEM-TYPES",
@@ -7728,7 +8015,7 @@
           ]
         }
       ],
-      "reason": "Live testing of the schedules of a GraphModel item (fabric/371) answered 400 InvalidJobType for every allowed jobType value (Pipeline, DefaultJob, Execute, Refresh, Publish, RefreshMaterializedLakeViews, TableMaintenance, RunNotebook, sparkjob). No job of these types, and so no schedule, can exist for a GraphModel, so it is not a record this operation takes. Live testing sent each of the nine allowed jobType values (Pipeline, DefaultJob, Execute, Refresh, Publish, RefreshMaterializedLakeViews, TableMaintenance, RunNotebook, sparkjob) to fabric/370-375 for items of these types: every value was answered 400 InvalidJobType, \"The requested job type is invalid\", for ApacheAirflowJob, AppBackend, AzureDatabricksStorage, DigitalTwinBuilder, GraphQLApi, GraphQuerySet, KQLDashboard, KQLQueryset, Map, MLModel, MountedDataFactory, Reflex, SQLEndpoint, Plan, CustomStreamConnector and DeploymentPlan, and 404 ItemNotFound, \"Could not found the requested item\", for the Power BI types Dashboard, PaginatedReport, Report and SemanticModel. No schedule of these types can exist, so they are not records this operation takes either."
+      "reason": "Live testing of the schedules of a GraphModel item (fabric/371) answered 400 InvalidJobType for every jobType value then allowed (Pipeline, DefaultJob, Execute, Refresh, Publish, RefreshMaterializedLakeViews, TableMaintenance, RunNotebook, sparkjob). No job of these types, and so no schedule, can exist for a GraphModel, so it is not a record this operation takes. Live testing sent each of the nine jobType values then allowed (Pipeline, DefaultJob, Execute, Refresh, Publish, RefreshMaterializedLakeViews, TableMaintenance, RunNotebook, sparkjob) to fabric/370-375 for items of these types: every value was answered 400 InvalidJobType, \"The requested job type is invalid\", for ApacheAirflowJob, AppBackend, AzureDatabricksStorage, DigitalTwinBuilder, GraphQLApi, GraphQuerySet, KQLDashboard, KQLQueryset, Map, MLModel, MountedDataFactory, Reflex, SQLEndpoint, Plan, CustomStreamConnector and DeploymentPlan, and 404 ItemNotFound, \"Could not found the requested item\", for the Power BI types Dashboard, PaginatedReport, Report and SemanticModel. No schedule of these types can exist, so they are not records this operation takes either."
     },
     {
       "id": "RR-FABRIC-374-JOB-SCHEDULE-ITEM-TYPES",
@@ -7762,7 +8049,7 @@
           ]
         }
       ],
-      "reason": "Live testing of the schedules of a GraphModel item (fabric/371) answered 400 InvalidJobType for every allowed jobType value (Pipeline, DefaultJob, Execute, Refresh, Publish, RefreshMaterializedLakeViews, TableMaintenance, RunNotebook, sparkjob). No job of these types, and so no schedule, can exist for a GraphModel, so it is not a record this operation takes. Live testing sent each of the nine allowed jobType values (Pipeline, DefaultJob, Execute, Refresh, Publish, RefreshMaterializedLakeViews, TableMaintenance, RunNotebook, sparkjob) to fabric/370-375 for items of these types: every value was answered 400 InvalidJobType, \"The requested job type is invalid\", for ApacheAirflowJob, AppBackend, AzureDatabricksStorage, DigitalTwinBuilder, GraphQLApi, GraphQuerySet, KQLDashboard, KQLQueryset, Map, MLModel, MountedDataFactory, Reflex, SQLEndpoint, Plan, CustomStreamConnector and DeploymentPlan, and 404 ItemNotFound, \"Could not found the requested item\", for the Power BI types Dashboard, PaginatedReport, Report and SemanticModel. No schedule of these types can exist, so they are not records this operation takes either."
+      "reason": "Live testing of the schedules of a GraphModel item (fabric/371) answered 400 InvalidJobType for every jobType value then allowed (Pipeline, DefaultJob, Execute, Refresh, Publish, RefreshMaterializedLakeViews, TableMaintenance, RunNotebook, sparkjob). No job of these types, and so no schedule, can exist for a GraphModel, so it is not a record this operation takes. Live testing sent each of the nine jobType values then allowed (Pipeline, DefaultJob, Execute, Refresh, Publish, RefreshMaterializedLakeViews, TableMaintenance, RunNotebook, sparkjob) to fabric/370-375 for items of these types: every value was answered 400 InvalidJobType, \"The requested job type is invalid\", for ApacheAirflowJob, AppBackend, AzureDatabricksStorage, DigitalTwinBuilder, GraphQLApi, GraphQuerySet, KQLDashboard, KQLQueryset, Map, MLModel, MountedDataFactory, Reflex, SQLEndpoint, Plan, CustomStreamConnector and DeploymentPlan, and 404 ItemNotFound, \"Could not found the requested item\", for the Power BI types Dashboard, PaginatedReport, Report and SemanticModel. No schedule of these types can exist, so they are not records this operation takes either."
     },
     {
       "id": "RR-FABRIC-375-JOB-SCHEDULE-ITEM-TYPES",
@@ -7796,7 +8083,7 @@
           ]
         }
       ],
-      "reason": "Live testing of the schedules of a GraphModel item (fabric/371) answered 400 InvalidJobType for every allowed jobType value (Pipeline, DefaultJob, Execute, Refresh, Publish, RefreshMaterializedLakeViews, TableMaintenance, RunNotebook, sparkjob). No job of these types, and so no schedule, can exist for a GraphModel, so it is not a record this operation takes. Live testing sent each of the nine allowed jobType values (Pipeline, DefaultJob, Execute, Refresh, Publish, RefreshMaterializedLakeViews, TableMaintenance, RunNotebook, sparkjob) to fabric/370-375 for items of these types: every value was answered 400 InvalidJobType, \"The requested job type is invalid\", for ApacheAirflowJob, AppBackend, AzureDatabricksStorage, DigitalTwinBuilder, GraphQLApi, GraphQuerySet, KQLDashboard, KQLQueryset, Map, MLModel, MountedDataFactory, Reflex, SQLEndpoint, Plan, CustomStreamConnector and DeploymentPlan, and 404 ItemNotFound, \"Could not found the requested item\", for the Power BI types Dashboard, PaginatedReport, Report and SemanticModel. No schedule of these types can exist, so they are not records this operation takes either."
+      "reason": "Live testing of the schedules of a GraphModel item (fabric/371) answered 400 InvalidJobType for every jobType value then allowed (Pipeline, DefaultJob, Execute, Refresh, Publish, RefreshMaterializedLakeViews, TableMaintenance, RunNotebook, sparkjob). No job of these types, and so no schedule, can exist for a GraphModel, so it is not a record this operation takes. Live testing sent each of the nine jobType values then allowed (Pipeline, DefaultJob, Execute, Refresh, Publish, RefreshMaterializedLakeViews, TableMaintenance, RunNotebook, sparkjob) to fabric/370-375 for items of these types: every value was answered 400 InvalidJobType, \"The requested job type is invalid\", for ApacheAirflowJob, AppBackend, AzureDatabricksStorage, DigitalTwinBuilder, GraphQLApi, GraphQuerySet, KQLDashboard, KQLQueryset, Map, MLModel, MountedDataFactory, Reflex, SQLEndpoint, Plan, CustomStreamConnector and DeploymentPlan, and 404 ItemNotFound, \"Could not found the requested item\", for the Power BI types Dashboard, PaginatedReport, Report and SemanticModel. No schedule of these types can exist, so they are not records this operation takes either."
     },
     {
       "id": "RR-FABRIC-377-SHORTCUT-ITEM-TYPES",
@@ -8285,7 +8572,7 @@
           ]
         }
       ],
-      "reason": "Live testing sent each of the nine allowed jobType values (Pipeline, DefaultJob, Execute, Refresh, Publish, RefreshMaterializedLakeViews, TableMaintenance, RunNotebook, sparkjob) to fabric/370-375 for items of these types: every value was answered 400 InvalidJobType, \"The requested job type is invalid\", for ApacheAirflowJob, AppBackend, AzureDatabricksStorage, DigitalTwinBuilder, GraphQLApi, GraphQuerySet, KQLDashboard, KQLQueryset, Map, MLModel, MountedDataFactory, Reflex, SQLEndpoint, Plan, CustomStreamConnector and DeploymentPlan, and 404 ItemNotFound, \"Could not found the requested item\", for the Power BI types Dashboard, PaginatedReport, Report and SemanticModel. No job of these types can be run on demand, so they are not records this operation takes. AnomalyDetector and UserDataFunction accept Execute and stay."
+      "reason": "Live testing sent each of the nine jobType values then allowed (Pipeline, DefaultJob, Execute, Refresh, Publish, RefreshMaterializedLakeViews, TableMaintenance, RunNotebook, sparkjob) to fabric/370-375 for items of these types: every value was answered 400 InvalidJobType, \"The requested job type is invalid\", for ApacheAirflowJob, AppBackend, AzureDatabricksStorage, DigitalTwinBuilder, GraphQLApi, GraphQuerySet, KQLDashboard, KQLQueryset, Map, MLModel, MountedDataFactory, Reflex, SQLEndpoint, Plan, CustomStreamConnector and DeploymentPlan, and 404 ItemNotFound, \"Could not found the requested item\", for the Power BI types Dashboard, PaginatedReport, Report and SemanticModel. No job of these types can be run on demand, so they are not records this operation takes. AnomalyDetector and UserDataFunction accept Execute and stay."
     },
     {
       "id": "RR-CLONE-TILE-SOURCE-DASHBOARD",
@@ -8373,6 +8660,57 @@
         }
       ],
       "reason": "Microsoft item-identity support documentation limits candidates to Lakehouse and Eventstream; Eventstreams that use Azure or Fabric Events sources are excluded. The generic item list exposes type, but not that Eventstream source qualification. This rule enforces only the type boundary; check the Eventstream definition before assignment. DataPipeline and Notebook probes returned OperationNotSupportedForItem. An already-associated Lakehouse reached an identity-state refusal, not a successful reassignment. General inventory and its item-type enum remain unchanged. Source: https://learn.microsoft.com/en-us/rest/api/fabric/articles/item-management/associate-item-identity ."
+    },
+    {
+      "id": "RR-PBI-112-REFRESH-RUNNING",
+      "operation": "power-bi/112",
+      "member": "path_parameters:refreshId",
+      "excludes": [
+        {
+          "member": "response:value[].status",
+          "values": [
+            "Completed",
+            "Failed",
+            "Cancelled",
+            "Disabled"
+          ]
+        }
+      ],
+      "reason": "Only a refresh that is still running can be cancelled. In a development tenant on 2026-12-27, power-bi/185 cancelled a running standard refresh and refused a completed enhanced refresh, a completed standard refresh and a cancelled one with 409 InvalidRequest, saying that the refresh has that status and cannot be cancelled. Failed and Disabled were not tried: the history (power-bi/110) describes them as an unsuccessful refresh and one disabled by a selective refresh, neither of which is running. A running refresh has the status Unknown there. power-bi/112 is the same request for a model addressed without its workspace; it was not tried itself."
+    },
+    {
+      "id": "RR-PBI-185-REFRESH-RUNNING",
+      "operation": "power-bi/185",
+      "member": "path_parameters:refreshId",
+      "excludes": [
+        {
+          "member": "response:value[].status",
+          "values": [
+            "Completed",
+            "Failed",
+            "Cancelled",
+            "Disabled"
+          ]
+        }
+      ],
+      "reason": "Only a refresh that is still running can be cancelled. In a development tenant on 2026-12-27, power-bi/185 cancelled a running standard refresh and refused a completed enhanced refresh, a completed standard refresh and a cancelled one with 409 InvalidRequest, saying that the refresh has that status and cannot be cancelled. Failed and Disabled were not tried: the history (power-bi/183) describes them as an unsuccessful refresh and one disabled by a selective refresh, neither of which is running. A running refresh has the status Unknown there."
+    },
+    {
+      "id": "RR-FABRIC-369-JOB-INSTANCE-RUNNING",
+      "operation": "fabric/369",
+      "member": "path_parameters:jobInstanceId",
+      "excludes": [
+        {
+          "member": "response:value[].status",
+          "values": [
+            "Completed",
+            "Deduped",
+            "Failed",
+            "Cancelled"
+          ]
+        }
+      ],
+      "reason": "Only a job instance that has not ended can be cancelled. The spec copy names the error JobAlreadyCompleted for this operation, and in a development tenant on 2026-12-27 cancelling a completed dbt job instance was refused with 400 JobAlreadyCompleted. Deduped, Failed and Cancelled were not tried: the job starts' status reads count them as ended."
     }
   ],
   "sign_in_names": [
@@ -9262,6 +9600,33 @@
       "correction": "Leave definition.format out.",
       "evidence": "fabric/638 evidence.md, Service behaviour: On 2026-12-25 (UTC), in a development tenant, this operation was sent with definition.format JSON. It was refused with 400 InvalidDefinitionFormat, and no item was left. With definition.format left out, creates succeeded.",
       "reason": "This operation was seen to refuse JSON and to succeed without a format. The refusal covers only this operation and this value."
+    },
+    {
+      "id": "SR-NOTEBOOK-RUN-PARAMETER-TYPE",
+      "operation": "fabric/515",
+      "member": "body:parameters[].type",
+      "values": [
+        "DateTime",
+        "Guid"
+      ],
+      "accepted_then_failed": true,
+      "error_code": "InvalidRequest",
+      "correction": "Send it as Text. With this type the start is accepted, but the run then fails.",
+      "evidence": "fabric/515 evidence.md, Service behaviour: on 2026-12-28 (UTC), in a development tenant, each type was sent for a notebook on Spark and for one in plain Python. The start itself was accepted. The run then failed with InvalidRequest. That error names Text, Boolean, Integer and Number as the only types supported.",
+      "reason": "The run of a notebook refuses these two of the types that enum 93 lists. Its error leaves VariableReference out of the supported ones too, but a live test ran with it, so that type is still offered. The general item run, fabric/370, shares the enum for other items, so the enum stays and the refusal is bound to fabric/515."
+    },
+    {
+      "id": "SR-NOTEBOOK-RUN-PARAMETER-AUTOMATIC",
+      "operation": "fabric/515",
+      "member": "body:parameters[].type",
+      "values": [
+        "Automatic"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidJobParameters",
+      "correction": "Name the type: Text, Integer, Number or Boolean.",
+      "evidence": "fabric/515 evidence.md, Service behaviour: on 2026-12-28 (UTC), in a development tenant, a text and a number were each sent with this type for a notebook in plain Python, and a number for one on Spark. Every start was refused with 400 InvalidJobParameters, because the type is not supported for this job type.",
+      "reason": "The start of a notebook run refuses this type, while enum 93 lists it for the general item run, fabric/370. The enum stays and the refusal is bound to fabric/515."
     }
   ],
   "list_names": [
@@ -10708,6 +11073,16 @@
       ],
       "name": "name",
       "reason": "An item whose endpoints were discovered, listed beside the discovery's own metadata. id is the 'Resolved item GUID.' (OneLakeTable_DiscoverEndpoints spec copy), which the service assigns, and name is the 'Item name.'"
+    },
+    {
+      "id": "L-FABRIC-928",
+      "operation": "fabric/928",
+      "records": "response:value[]",
+      "key": [
+        "activityRunId"
+      ],
+      "name": "activityName",
+      "reason": "Each attempt of an activity has its own activityRunId: three attempts of one activity gave three entries with different IDs. activityName is what a person calls the activity, and it repeats for attempts and for the passes of a loop."
     }
   ],
   "held_records": [
@@ -44222,13 +44597,13 @@
       ],
       "member": "query_parameters:format",
       "if_omitted": {
-        "value": "fabricGitSource"
+        "effect": "The notebook comes as Git source, not as ipynb, and one with a raw cell cannot be read."
       },
       "evidence": "If no format is provided, `fabricGitSource` is used.",
       "reviewed": {
-        "fabric/513": "f23b2bdc6ffe8c409ac59d1e6d81ac5b12f724d7534f7b8c17005e24cae2eb53"
+        "fabric/513": "3e06db972ab160f170197f07febd5640025f25c05e17e55f144807c8490bb373"
       },
-      "reason": "The description names the format value the service uses when none is provided."
+      "reason": "The description names the format used when none is provided, which is the Git source format. The evidence card records that a read without a format failed for a notebook with a raw cell, and that ipynb read it."
     },
     {
       "id": "OM-CREATE-ORG-APP-AUDIENCE-FOLDER-ID",
@@ -44724,8 +45099,8 @@
       },
       "evidence": "If not provided, the default behavior is to exclude hidden pages.",
       "reviewed": {
-        "power-bi/207": "63cdd6ec5719211a6884b2365ecc4fcd0584c88798b05156904610aa3e512a22",
-        "power-bi/280": "63cdd6ec5719211a6884b2365ecc4fcd0584c88798b05156904610aa3e512a22"
+        "power-bi/207": "610df832bd71cdb2d76d6e19fc310b61621d146efedbc3f49b605c4bd0415a92",
+        "power-bi/280": "610df832bd71cdb2d76d6e19fc310b61621d146efedbc3f49b605c4bd0415a92"
       },
       "reason": "The description states the default behaviour when the setting is not provided as an action, not as a value of the boolean."
     },
@@ -45181,7 +45556,6 @@
         "fabric/117",
         "fabric/130",
         "fabric/160",
-        "fabric/169",
         "fabric/177",
         "fabric/185",
         "fabric/201",
@@ -45206,17 +45580,14 @@
         "fabric/471",
         "fabric/476",
         "fabric/491",
-        "fabric/510",
         "fabric/529",
         "fabric/536",
         "fabric/561",
         "fabric/569",
         "fabric/582",
         "fabric/590",
-        "fabric/606",
         "fabric/618",
         "fabric/639",
-        "fabric/647",
         "fabric/654",
         "fabric/664",
         "fabric/739"
@@ -45230,7 +45601,6 @@
         "fabric/117": "3db43d7dbf78250210d88d41072cf528ab7d11ee5d8f46dbc2fa1acbae0f2059",
         "fabric/130": "49841ff7bc390863f520d8e4ef0e5c58e2fd00f7ea97dbb6b6f6fcbe142d66d3",
         "fabric/160": "fd4cde29c7760332be172cb752c7bda25a805b9f5779c0508cd85e2ba5f64cd1",
-        "fabric/169": "681782e409f327875fc06ad79b058ec32efc7e2f0cb574420d947f04534c8da1",
         "fabric/177": "f347315843b9cb2b20c20e2bd9ba7b86cc16bb50ea2a91bd45ccbcf28b3d0b61",
         "fabric/185": "1ced1427053f0f8ff9d7be287309b2c36182eaa371173b4cb4a624f1ceafb525",
         "fabric/201": "be6cfccc8818ad9c36c62b67482b925f743c760aa6256fa4c11129ed9f421f9a",
@@ -45255,22 +45625,40 @@
         "fabric/471": "1281fa60dd0fe7fa98ccfca8823fbbf937ac861113ab47e1cc682cc74cd60842",
         "fabric/476": "490e1f54daa48090a41b555c778763c15fbb1a58d35b9613db1a92b0dbd218ef",
         "fabric/491": "5df5cd6250c327471de425772ad66e6f47c284646a6e779ad5b4d36fe92a9e50",
-        "fabric/510": "199c82b6d7835942d7e5cc03c3b90de5cb90bf6ca6cea15cef4fe86f0b52a7c5",
         "fabric/529": "3268d7e1c3ed85fc114c3c198babb3e837623b928690369fecfb171936ab4cdb",
         "fabric/536": "8ebea13c257043e08da540e2b5f8f533634fd07b757c0ac59872a5a6d487a8f8",
         "fabric/561": "125f0344b15acf63317ce56c22d33e5c68fae15238845275af9cfceee75e3652",
         "fabric/569": "2c1d318468ab8a155ce282ba6acf45cf0801ebc834c4aa302b96eb477c07e138",
         "fabric/582": "35707deae68901d2d421adaf959f8880c25cb4f806a0b647a8a85067f427c354",
         "fabric/590": "d382daf9111041f2762345095e6eb99c06321a51db29ae661fec8709b9acbd15",
-        "fabric/606": "adb803781c17149939933add9757aaaa422dbe5c0f026278f75671cce10e088a",
         "fabric/618": "ebefe750e6e476ac216237d5bee8520d99e298a7fa8052de879f3e42fbde650d",
         "fabric/639": "625fdc9c89b98d432fb99d45aa5c7cad57e160c6ce6ef17a82f5cb0e4db46f91",
-        "fabric/647": "16623c6235214424f10dfc870cbad7a98ba62a6fd85d684deb87396c2764c9f6",
         "fabric/654": "6de57bee205eb584b454b813be230b3a80e02db4d806e65ae20c7b618bd86358",
         "fabric/664": "1a369a5b43d512b3dfbabc2056279886f07c2df7103eac31e936c6caf94549cc",
         "fabric/739": "a1d55042c8b994658d5b9deea91bf7e68224a3c459b81a44ff5f00d1911bdd15"
       },
       "reason": "The description gives the same behaviour for false and for not specified, so leaving it out applies false."
+    },
+    {
+      "id": "OM-FABRIC-169-Q-HARDDELETE",
+      "operations": [
+        "fabric/169",
+        "fabric/510",
+        "fabric/606",
+        "fabric/647"
+      ],
+      "member": "query_parameters:hardDelete",
+      "if_omitted": {
+        "effect": "The item can be recovered until its retention ends, which fabric/725 lists, unless the tenant admin has turned soft deletion off."
+      },
+      "evidence": "deleted without `hardDelete` was listed by Fabric 725 with the time its retention ends",
+      "reviewed": {
+        "fabric/169": "28e4c1d25123862cce1f0e22ab0c880fc0cb30de1d91007ccd092934ddd867e2",
+        "fabric/510": "5d336096c35d98f4f7a2a641a4efa52b46702b2ea35e06064016fecdfcc3ed42",
+        "fabric/606": "2bd2562a32962804054c668d24ac2715cfc222eb69959599caf0b799cb24d753",
+        "fabric/647": "71be56ef49bdb343535f2d2cdc68419c5def9398b3499b70331d37e082b3ec29"
+      },
+      "reason": "The description soft-deletes the item only if its type supports it. The evidence card of each operation records that an item of its type deleted without hardDelete was listed as recoverable and was recovered, so these types do."
     },
     {
       "id": "OM-ENVIRONMENT-REQUIREMENTS-FILE-PATH",
@@ -46003,7 +46391,7 @@
       "evidence": "If this parameter isn't provided, the new report will be cloned within the same workspace as the source report.",
       "reviewed": {
         "power-bi/202": "e1008dc287351bb5fce7625e981087c5fc5d60ed35fe95169c4e56d53a14614a",
-        "power-bi/276": "07aaa453316cb29dbc25bef07e20b2655c9d52ed44b57f819f38ce2d30e4f582"
+        "power-bi/276": "08cc1b04451fafc2f6493d3a54f1e64dc812ac7c99bdcb834afd154f07adc580"
       },
       "reason": "The description states that when the target workspace is not provided the report is cloned within the source report's workspace."
     },
@@ -46168,13 +46556,13 @@
       ],
       "member": "body:executionData.executeOption",
       "if_omitted": {
-        "value": "SkipApplyChanges"
+        "effect": "The newest definition runs, as with ApplyChangesIfNeeded; SkipApplyChanges runs the last applied one and ignores any update sent since."
       },
-      "evidence": "Default Value. Apply Changes operation is skipped.",
+      "evidence": "With `executeOption` left out, the run used the newest definition",
       "reviewed": {
-        "fabric/223": "9db26d2323a6dce71976efbb00075267d72f4979c96619684582c8143d47ad73"
+        "fabric/223": "32581fae648fecc653b56903ab6cb73bd29d6bab717afdca98c28afb768a8c84"
       },
-      "reason": "The description of the enum value SkipApplyChanges marks it as the default value of executeOption."
+      "reason": "The value description calls SkipApplyChanges the default, but the service was seen to apply changes when the option is left out. The evidence card records the runs. The effect also says what SkipApplyChanges does, because a plan shows no descriptions of values."
     },
     {
       "id": "OM-DATAFLOW-EXECUTE-PARAMETER-VALUE",
@@ -46412,7 +46800,7 @@
       },
       "evidence": "default lakehouse",
       "reviewed": {
-        "fabric/515": "999a3decbe4308de191de0a89c1d93f10fb1421275308c5bcfb14df6a893dbfc"
+        "fabric/515": "8e9789f16f3abdd4d2c89ca6dff26d982ce595bccfe279a3194fad9f3a905c8f"
       },
       "reason": "\"default lakehouse\" is one of the compute configuration settings listed; nothing states what happens when a parameter's name is left out."
     },
@@ -46427,7 +46815,7 @@
       },
       "evidence": "please use the default format: \"D\"",
       "reviewed": {
-        "fabric/515": "7cc8d15c9000275ab8992795916a8dfe6452d4367cc670f3e9bad339288c1a50"
+        "fabric/515": "a032a299684036b820f0b8d78786b4ab01e7bf21d66ccd2f04acf7d307d8aeac"
       },
       "reason": "\"default format\" is the GUID string formatting to use for a Guid parameter's value, not a parameter type applied when the type is left out."
     },
@@ -46457,7 +46845,7 @@
       },
       "evidence": "default lakehouse",
       "reviewed": {
-        "fabric/515": "a0566608299841e01253a94bc152ec5a6c026ad5fea58989ffe02371a002ad35"
+        "fabric/515": "bb923659099f8dd1d12ba8c7eafd9cfebb4a0d1e712a598c075aafa6dfcab2a1"
       },
       "reason": "\"default lakehouse\" is another compute configuration setting listed beside `driverMemory`; nothing states what happens when the driver memory is left out."
     },
@@ -46543,13 +46931,13 @@
       ],
       "member": "query_parameters:format",
       "if_omitted": {
-        "value": "SparkJobDefinitionV1"
+        "effect": "The definition comes as SparkJobDefinitionV1, without the script and the libraries: ask for SparkJobDefinitionV2 to get them."
       },
-      "evidence": "The default format for spark job definitions.",
+      "evidence": "a read without `format` of a job with a script and two libraries returned neither the script nor the libraries.",
       "reviewed": {
-        "fabric/609": "8b9d9a15afcc3b5b253065629c2c27851f3df4fa572604b2a1a1240c968f1d59"
+        "fabric/609": "12b6738e0c5fcd410279b20d6b56ce4954af0f86d1fb19ce7dd148c722bec1c2"
       },
-      "reason": "The description of the enum value SparkJobDefinitionV1 marks it as the default format for spark job definitions."
+      "reason": "The description of the enum value SparkJobDefinitionV1 marks it as the default format. The evidence card records that a read without a format left out the script and the libraries, and that SparkJobDefinitionV2 returned them."
     },
     {
       "id": "OM-SPARK-JOB-DEFINITION-RUN-EXECUTABLE-FILE",
@@ -46558,13 +46946,13 @@
       ],
       "member": "body:executionData.executableFile",
       "if_omitted": {
-        "documented": false
+        "effect": "The run uses the job's own file."
       },
-      "evidence": "ExecutionData for spark job definition run if customer wants to override default values.",
+      "evidence": "Runs without `executableFile` used the job's own file.",
       "reviewed": {
-        "fabric/610": "7e129c0a56644784502e9a08ffc23819c52e1884d3a3e2ddd8c19a0769ba30fe"
+        "fabric/610": "5aa8c229307d8cdc37a3f692bb5ff6036ce090f682333325c7122a5816c78e69"
       },
-      "reason": "The sentence describes the purpose of the executionData object as a whole; it does not state what the run uses when executableFile is left out."
+      "reason": "The evidence card records runs that sent other settings and left this one out: they used the job's own file."
     },
     {
       "id": "OM-SPARK-JOB-DEFINITION-UPDATE-DEFINITION-FORMAT",
@@ -46682,7 +47070,7 @@
       },
       "evidence": "`definition` — the VariableLibrary public definition (format `VariableLibraryV1` with definition parts)",
       "reviewed": {
-        "fabric/646": "a1ee32a7ea70043b18db3f1e4e249e04f8927f8ffb8dcec196ab67d9966cd1ee"
+        "fabric/646": "8bd35a99b78113b96fe7c954005977953e561ba01a747312c2f8553a086df4c5"
       },
       "reason": "The clause names the definition's format but says nothing about leaving `definition.format` out; the \"if not specified\" wording in the sentence belongs to `folderId`."
     },
@@ -46753,13 +47141,13 @@
       ],
       "member": "body:definition.format",
       "if_omitted": {
-        "documented": false
+        "effect": "With valid RDL parts, the update succeeds."
       },
-      "evidence": "it does not show that an update with the member omitted succeeds",
+      "evidence": "Updates with valid RDL and the member omitted succeeded in later tests",
       "reviewed": {
-        "fabric/679": "aa50f0634d82b70c2fcaa74753e477730796764d63488f36ccfba6322875ab76"
+        "fabric/679": "6a96479fcee64059d7301f49ed183c82b9f3184d6e1b67c855eaa72c77854f3f"
       },
-      "reason": "The card says the observed 400 with the member left out came with RDL not known to be valid and does not establish the omission result; the enum's \"default format\" is a value the service refused when sent, so no value is given."
+      "reason": "The evidence card records updates that succeeded with the format left out."
     },
     {
       "id": "OM-GIT-CONNECTION-SETTINGS-ADDITIONAL-ROLES",
@@ -50074,16 +50462,30 @@
       "reviewed": {
         "fabric/247": "194fd059a1d192ccf586ac8233ff0b465b65279befa5df8b7c6673ec43097080",
         "fabric/473": "a42f494d63dad49577800d29a0669acc453f543c6949f8c641ea702868addd4e",
-        "fabric/556": "10bd9605e10dda9f6603c54f7752d2e6ab74ca938ed923f37df5ac57046bc15d",
+        "fabric/556": "ea6dcbad6aeeb3aa2028952e174600d3e55d468ebb3d91d286f15b2e39e5afa2",
         "fabric/584": "dbbef4b9bf788d4e558d2519e1d9f4878c33472b23641107529499caf480d271",
         "fabric/641": "9c8ecc495a3ec0b41bde0614a3d0248bd33c2920a6c0d7890a85d7f1f20077f7"
       },
       "reason": "The texts describe the property and state that at least one of displayName and description must be sent; none says what happens when this input alone is left out."
     },
     {
+      "id": "OM-PAGINATED-REPORT-UPDATE-B-DESCRIPTION",
+      "operations": [
+        "fabric/556"
+      ],
+      "member": "body:description",
+      "if_omitted": {
+        "effect": "The stored description is emptied: send the current one with a new name to keep it."
+      },
+      "evidence": "When `description` is left out, the stored description is emptied.",
+      "reviewed": {
+        "fabric/556": "d80e33e78496186005c42dbc0902673831b55e078be8598dd05d2e56d9ce9ca1"
+      },
+      "reason": "The evidence card records that a name sent alone emptied the description on every report tried."
+    },
+    {
       "id": "OM-FABRIC-556-B-DESCRIPTION",
       "operations": [
-        "fabric/556",
         "fabric/641",
         "fabric/473",
         "fabric/584",
@@ -50096,7 +50498,6 @@
       "reviewed": {
         "fabric/247": "0742889ace67109bf9aeaf5fcef1f54e6f26f6de777bfa547d59307c51758c96",
         "fabric/473": "ff770a6113cacc78b44b9866a2fa3f86d3ca83d42cc74ca3f6edc144ea416515",
-        "fabric/556": "1c6ebef1ef74bb0e57f5ed7d475ab2f8edebca41003a887edede5723a7eaa717",
         "fabric/584": "00db57e2dc1442089026d5ee63279101e7bcf9c45bf3d505557afc3f9e22c73e",
         "fabric/641": "b9c1d6a7f249c2965da8b89c7d12db2ef7d9a8796215c6583857a6980f6252a9"
       },
@@ -50266,7 +50667,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/423": "942358ea40c6eee97c2ab0eb51802f20413bec08a800abc20ed2e007103cfee8"
+        "fabric/423": "690a7eb1752508eb411cffc67c34f0f5f224d494c79b075c2ac7bd00aadbc49b"
       },
       "reason": "The texts describe the session filter and list it as an optional query parameter; none says what happens when it is left out."
     },
@@ -50930,7 +51331,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/372": "b109aaba537231915627aefdbfc36121d634e591ea23b05767799ba6f0d4178b"
+        "fabric/372": "25176042e681b560cc58da65b1592b3ce92c4a5ef89b58070e032e0078cacd42"
       },
       "reason": "The texts say executionData is optional fixed static data defined by the job type; none says what happens when it is left out."
     },
@@ -52318,7 +52719,7 @@
       "reviewed": {
         "fabric/330": "566bc271f1b1c54e5ea4a656479eaab0f9e866a7b942ba00730f10a2ec6d7f5e",
         "fabric/344": "4d634ad8161bd73a07ad46ed9dfae598b1eb60c5d2fbae2103721ac3c51bc036",
-        "fabric/646": "6a447632fd1dca7cba230c19e3df8005e4c6045bf60fb5f98d03400603343f7c"
+        "fabric/646": "79ce6668a6e1ef2cb81ef948e6cfcf8a21f33144c77852869334af845362420e"
       },
       "reason": "The texts describe the definition part or format and point to the definition article; none says what happens when this input is left out."
     },
@@ -52336,7 +52737,7 @@
       "reviewed": {
         "fabric/330": "8334a99d72b40e491234caa5c0bed0de1084bc1e5fb91085d1c89d51c86a7f14",
         "fabric/344": "5f48f7bb5d349ee5198403a46bee0577c64f00910e31aa849951e018f5858ad2",
-        "fabric/646": "b75c183436bab685900f9a9cdbd25640cf79f3f4ba8c98dd72a2008f5e60817d"
+        "fabric/646": "a737aa0e5ab8f39d4eed69062b107cdeed29c8468f90f258d0cb2b40338200f5"
       },
       "reason": "The texts describe the definition part or format and point to the definition article; none says what happens when this input is left out."
     },
@@ -52354,7 +52755,7 @@
       "reviewed": {
         "fabric/330": "7e9d7bb5c5c4528c5d97dbdef810a7c4dfd035298480f1e6423e383497f301b3",
         "fabric/344": "9784a9139c93054ba1b833c657389d0222c7818f137071370a817f1839678f1a",
-        "fabric/646": "ac4613fb33f3857310a1623e68978395e8d2bc37e21129070b34c2899faf56c6"
+        "fabric/646": "1c60ba1d4e144ae33d910218c175f7c012c26537f5057cdd0316b0183b6a328c"
       },
       "reason": "The texts describe the definition part or format and point to the definition article; none says what happens when this input is left out."
     },
@@ -52460,7 +52861,6 @@
       "id": "OM-FABRIC-344-B-DESCRIPTION",
       "operations": [
         "fabric/344",
-        "fabric/646",
         "fabric/528",
         "fabric/330",
         "fabric/114",
@@ -52475,10 +52875,24 @@
         "fabric/330": "d7b495c5bda012a071e5f97802e3cf09716205f5bd1908abbb4d7bb6e2be4b9f",
         "fabric/344": "edb3e5e8fc08c0dec85e0e684b6b29d1e498d5ba7db5e8303da9d776b966c0f5",
         "fabric/528": "c17b027c254e4cf6f8686a335691f79cafac05161ebb21016d3c08e14f595006",
-        "fabric/646": "92d74b10aa7a1e6453e513d4d030c8515865b22432c395de6c3702eec982be32",
         "fabric/669": "70efb5aa15d31b10b21328103ac753a1f151da297c20a76430e55f896a9d8b25"
       },
       "reason": "The texts describe what the input is and list it among the request's fields; none says what happens when it is left out."
+    },
+    {
+      "id": "OM-FABRIC-646-B-DESCRIPTION",
+      "operations": [
+        "fabric/646"
+      ],
+      "member": "body:description",
+      "if_omitted": {
+        "effect": "A `.platform` part in the definition can be sent as it was read: its description is used, and its name is not."
+      },
+      "evidence": "Creates without `description`, whose definition held the `.platform` part of another library, took the description from that part.",
+      "reviewed": {
+        "fabric/646": "e63e686b93ed46b3260ba90a2dc5687de345d213b8bda48eedf8c1e18838e598"
+      },
+      "reason": "The evidence card records creates without a description whose definition held the .platform part of another library: the description came from the part, and the name from the request."
     },
     {
       "id": "OM-FABRIC-344-B-CREATIONPAYLOAD",
@@ -53440,7 +53854,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/16": "3d95d7eb823840587593c9a6cb99699b8a4190c240e9882d453cc5874e205ac9"
+        "fabric/16": "37133ec2c8e45f248e5afb57b6361a78fed14c8b0701088005e2457ed67e5d77"
       },
       "reason": "The texts describe the connection request body and this input's meaning or its credential family; none says what happens when this input is left out."
     },
@@ -55274,7 +55688,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/649": "f2e70f3c676dc8bc41b6a70bcc6012f0ecb1e18b6ab5ddbd165eddaab2e91dbd"
+        "fabric/649": "8ac4934e81fafb97c3b5ba5183a284faeb29c4c7c418279a2eb60fb8011779c5"
       },
       "reason": "The texts describe the variable library update body and that at least one field must be sent; none says what happens when this input alone is left out."
     },
@@ -55288,7 +55702,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/649": "1a0d3696b575348a073510c9ebf7095d298859a02892db8e87d09dbce25a8252"
+        "fabric/649": "b1db6ddc2619cc058ea60df50d989e92aa54457bf6ffb9253b160c68d0732834"
       },
       "reason": "The texts describe the variable library update body and that at least one field must be sent; none says what happens when this input alone is left out."
     },
@@ -58157,12 +58571,13 @@
       ],
       "member": "body:executionData.compute",
       "if_omitted": {
-        "documented": false
+        "effect": "The run uses the notebook's own kernel."
       },
+      "evidence": "Without `compute`, each run used the notebook's own kernel",
       "reviewed": {
-        "fabric/515": "84eed745f7daee7ec0c8f3ec1fdd87a8fb128d968cb7f273a3a0f36353550880"
+        "fabric/515": "64f64e7531715339201d17ccd5872442eb06e550ee5a468163fbe9a9153ce4f8"
       },
-      "reason": "The texts describe the run-notebook payload, its compute configuration fields and their allowed values; none says what happens when this input is left out."
+      "reason": "The evidence card records runs without compute of a Spark, a plain Python and a T-SQL notebook, each on the kernel its definition names."
     },
     {
       "id": "OM-FABRIC-515-B-PARAMETERS-VALUE",
@@ -58174,7 +58589,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/515": "7ae1958c8d2c352b2b0486891d9813a062afd90ed633668ce35e37e6bcd9941f"
+        "fabric/515": "7ddf595c63ca59ba45a3548328b14b4c73a9c7808b77927c4fb3634b40f5fb08"
       },
       "reason": "The texts describe the run-notebook payload, its compute configuration fields and their allowed values; none says what happens when this input is left out."
     },
@@ -58314,7 +58729,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/515": "6488ee8a631580bc13983315d65af35195e926b6e5d5a4388c2b5e0eaf4421df"
+        "fabric/515": "f977fcd38231ec490f3d1f79618979b4a3e7e530c66eec1b596c8da62650d551"
       },
       "reason": "The texts describe the run-notebook payload, its compute configuration fields and their allowed values; none says what happens when this input is left out."
     },
@@ -58440,7 +58855,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/515": "832a5e72823264b5d2d01e1da9917d6fa247e0deab6daf66ec8483ca78135f1d"
+        "fabric/515": "48c2d3627ae3bc25bdde764eab95e91f1ce792e886c08685dac9485b9a9cbea4"
       },
       "reason": "The texts describe the run-notebook payload, its compute configuration fields and their allowed values; none says what happens when this input is left out."
     },
@@ -58454,7 +58869,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/515": "4f73ca82d96afba9009b598768fa2caeb1ee1d6309b95c64372555af5011789e"
+        "fabric/515": "368ff638d7c432b81850ea352d5d3295edbde7cc91fec672419f98d94c45648a"
       },
       "reason": "The texts describe the run-notebook payload, its compute configuration fields and their allowed values; none says what happens when this input is left out."
     },
@@ -58577,12 +58992,13 @@
       ],
       "member": "body:executionData.commandLineArguments",
       "if_omitted": {
-        "documented": false
+        "effect": "The run uses the job's own arguments."
       },
+      "evidence": "Runs without `commandLineArguments` used the job's own arguments.",
       "reviewed": {
-        "fabric/610": "40ca464cabd13d75a5eb12bcdd5de7f041d0ab152b5f4a73ffc143e5a10dc084"
+        "fabric/610": "14d965b89fce9f2c748b37bd1fa48989faa8106506834dc7733014b399c76b05"
       },
-      "reason": "The texts say omitting the whole executionData object runs with saved settings, but none says what this member becomes when it alone is left out."
+      "reason": "The evidence card records runs that sent other settings and left this one out: they used the job's own arguments."
     },
     {
       "id": "OM-FABRIC-610-B-EXECUTIONDATA-ADDITIONALLIBRARYURIS",
@@ -58591,12 +59007,13 @@
       ],
       "member": "body:executionData.additionalLibraryUris",
       "if_omitted": {
-        "documented": false
+        "effect": "The run uses the job's own libraries."
       },
+      "evidence": "Runs without `additionalLibraryUris` used the job's own libraries.",
       "reviewed": {
-        "fabric/610": "16a7f40fa2c374b38d95c55f4f73f3fd14b05ef9dc29d0e241d328cd08ae60cc"
+        "fabric/610": "10472cc6575fd4e103f9efc2dd3724796a78cd4004bf3918e4ac8f703298e15f"
       },
-      "reason": "The texts say omitting the whole executionData object runs with saved settings, but none says what this member becomes when it alone is left out."
+      "reason": "The evidence card records runs that sent other settings and left this one out: they used the job's own libraries."
     },
     {
       "id": "OM-FABRIC-610-B-EXECUTIONDATA-ENVIRONMENTID-ITEMID",
@@ -58605,12 +59022,13 @@
       ],
       "member": "body:executionData.environmentId.itemId",
       "if_omitted": {
-        "documented": false
+        "effect": "Without environmentId, the run uses the job's own environment."
       },
+      "evidence": "Runs without `environmentId` used the job's own environment.",
       "reviewed": {
-        "fabric/610": "4c470be9ba99863f62b1cab55c198e4d78923dbfb6cf4ddc4ec6ef6b23aa3558"
+        "fabric/610": "819418a4949b82047c96022652241d73ddc5c9f052145f2c3f6489d3e4bdd3c3"
       },
-      "reason": "The texts say omitting the whole executionData object runs with saved settings, but none says what this member becomes when it alone is left out."
+      "reason": "The evidence card records runs that sent other settings and left this one out: they used the job's own environment."
     },
     {
       "id": "OM-FABRIC-610-B-EXECUTIONDATA-ENVIRONMENTID-WORKSPACEID",
@@ -58622,7 +59040,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/610": "ef391271e1c1f19ca61aa659960e5a0f9138709e69085df046502558e7623692"
+        "fabric/610": "5d5a2145eef7a59b04a2910ae31f9d960b009f7856bd59eaef61d1862c06fa3d"
       },
       "reason": "The texts say omitting the whole executionData object runs with saved settings, but none says what this member becomes when it alone is left out."
     },
@@ -58636,7 +59054,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/610": "b23639bf6b4c32e42a49642cc202e289c80aee0c122f17dd62bca7a8c8e36ba0"
+        "fabric/610": "47add02af4c541e3a71a084d4c5bbe727e1ba46f5e14aa3b45b46962da829747"
       },
       "reason": "The texts say omitting the whole executionData object runs with saved settings, but none says what this member becomes when it alone is left out."
     },
@@ -58647,12 +59065,13 @@
       ],
       "member": "body:executionData.defaultLakehouseId.itemId",
       "if_omitted": {
-        "documented": false
+        "effect": "Without defaultLakehouseId, the run uses the job's own default lakehouse."
       },
+      "evidence": "Runs without `defaultLakehouseId` used the job's own default lakehouse.",
       "reviewed": {
-        "fabric/610": "bb8aa3b3ba587e2a04a2624dea6394968e26dcc53281598e9988e4a83f9a5aec"
+        "fabric/610": "1cfef531dd2fce6b50080874d443cf260d69f89dd589b93d67d809ad7748cc69"
       },
-      "reason": "The texts say omitting the whole executionData object runs with saved settings, but none says what this member becomes when it alone is left out."
+      "reason": "The evidence card records runs that sent other settings and left this one out: they used the job's own default lakehouse."
     },
     {
       "id": "OM-FABRIC-610-B-EXECUTIONDATA-DEFAULTLAKEHOUSEID-WORKSPACEID",
@@ -58664,7 +59083,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/610": "8a954b55f9ac944ded1c6cf48c94b889c830781a8de46125965d120409d953fa"
+        "fabric/610": "a07ba0741eead3e8659ea3dcf47f0bfd1461c861807c74f75d7b94b99a4c5cf4"
       },
       "reason": "The texts say omitting the whole executionData object runs with saved settings, but none says what this member becomes when it alone is left out."
     },
@@ -58678,7 +59097,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/610": "8e3c6e8b4bfbc1958c8b46bbbb8e3dd32a2990682a4cb4353763f65a2c86cb41"
+        "fabric/610": "4374a3be9d899a09f02a8057025a9fd470dddd3ebd915db6f8933d58f9502719"
       },
       "reason": "The texts say omitting the whole executionData object runs with saved settings, but none says what this member becomes when it alone is left out."
     },
@@ -61369,7 +61788,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/596": "8f5b5aeb72ebf9fb3445d06fcc57c81222af9fdfa3623eabf98961e51cee591b"
+        "fabric/596": "094b082c86405d188571cb89cd2b6bb0e3304f95e48caa47c5c8ce581cbcf452"
       },
       "reason": "The texts describe what the input is, its allowed values or constraints, and name it among the request's inputs; none says what happens when it is left out."
     },
@@ -62655,7 +63074,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/249": "113659e34ecf5207f1f66191961902dfb7af03caafe432a2bd3cca109ce5c6a4"
+        "power-bi/249": "ced726b412c13c60d702acb9fee9ee1269ee88430181301626fd91e6357ab59d"
       },
       "reason": "The texts describe what the input is, its format or allowed values, and list it among the request fields; none says what happens when it is left out."
     },
@@ -62683,7 +63102,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/249": "d484996abc6f2edd876f1810f2912b35b4b41ce38b48525c614dfa6390192c55"
+        "power-bi/249": "f0f5a018356aa24432c6c9347eb359908ff1567e7331aba1027504f360581d26"
       },
       "reason": "The texts describe what the input is, its format or allowed values, and list it among the request fields; none says what happens when it is left out."
     },
@@ -62741,7 +63160,7 @@
       },
       "reviewed": {
         "fabric/105": "b92e7d77f577e23a849f6a0b5b753e69545b89fb6784d5c9a9a58ee78ec86d1e",
-        "fabric/518": "e81388f7640cff5549b8ff37685937a0cd94eeb14f1ecdfc2152ddcd02f24900"
+        "fabric/518": "c52c5b34e26ce63ca3672089a0f4d62eb9d741ad4d061aa151608e3576b9a8f7"
       },
       "reason": "The texts describe what the input is, its format or allowed values, and list it among the request fields; none says what happens when it is left out."
     },
@@ -63441,7 +63860,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/207": "d04fc888d06d005e2d29d6b5a748e91cf6d927dad9d16c290fd51ede46738aaa"
+        "power-bi/207": "2b24fe597f8ac53193a8ca1a240e0d331bddd0c5a0e5a2ad46ea4543e34b4400"
       },
       "reason": "The texts describe the export request body, its identity rules and status tracking; none says what happens when this input is left out."
     },
@@ -63455,7 +63874,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/207": "4590162eabd0703b240b6146a7b9952645439fd747db1ff313a52b8783bc6e6b"
+        "power-bi/207": "f8aa63849df3ad15e953641dbd2473c1266d6bf36f2378efe2df0c81dae26572"
       },
       "reason": "The texts describe the export request body, its identity rules and status tracking; none says what happens when this input is left out."
     },
@@ -63525,7 +63944,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/207": "0d82d29969ff9f7181297f9fe3c1fa48377cfa546618280ed00239801da3cd66"
+        "power-bi/207": "6836a7d8cf517af6b14bd71fd22842f64b49a34659e6f6bb350f552d1be4b504"
       },
       "reason": "The texts describe the export request body, its identity rules and status tracking; none says what happens when this input is left out."
     },
@@ -63595,7 +64014,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/207": "26d130b24a40bf417dc6b9c49c78d1a7d7aebefe694b9e6af72a075e73826a60"
+        "power-bi/207": "c18bce58e7b582e02d2540fe880d8d0eb0e2513ed64cc380b4602362a789aa77"
       },
       "reason": "The texts describe the export request body, its identity rules and status tracking; none says what happens when this input is left out."
     },
@@ -63609,7 +64028,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/207": "6c44047c2fc60ad9b80cce875dac95080b187bfa2bb5313cdf976df297136dfd"
+        "power-bi/207": "f2f25b6730da02535678c1c93b3b694bd29e33e7b0002149bec5d014e1b1b7a1"
       },
       "reason": "The texts describe the export request body, its identity rules and status tracking; none says what happens when this input is left out."
     },
@@ -63680,7 +64099,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/207": "e8031a6fff3ce0922e66446282250e62343c8c2758d259c25fd7dde85c303112"
+        "power-bi/207": "639d8a95615c07e87f196e49b13938c9ada2d8486dde0212ffdc4c0670cf83a9"
       },
       "reason": "The texts describe the export request body, its identity rules and status tracking; none says what happens when this input is left out."
     },
@@ -63694,7 +64113,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/207": "77d585c4e7c42aa051c01e183cd0d717a5b5b964324fdbb7fe0ac34c32494da0"
+        "power-bi/207": "fd5724017b30ea368e7aec296ebec792608c7a1b2696bef5007b54063056963b"
       },
       "reason": "The texts describe the export request body, its identity rules and status tracking; none says what happens when this input is left out."
     },
@@ -63708,37 +64127,43 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/207": "b2ba7611faca7cf33128b5ce3860a9f7e5e66a4e7b48f0730c2802fef49cb4ad"
+        "power-bi/207": "83d85fc03a834d395d9ebd443d9891d3a10b34eaf43e313a4bde9a4e29ae9f2e"
       },
       "reason": "The texts describe the export request body, its identity rules and status tracking; none says what happens when this input is left out."
     },
     {
       "id": "OM-POWER-BI-207-B-PAGINATEDREPORTCONFIGURATION-PARAMETERVALUES-NAME",
       "operations": [
-        "power-bi/207"
+        "power-bi/207",
+        "power-bi/280"
       ],
       "member": "body:paginatedReportConfiguration.parameterValues[].name",
       "if_omitted": {
-        "documented": false
+        "effect": "The report uses its parameters' own defaults."
       },
+      "evidence": "When `parameterValues` is left out, the report uses its parameters' own defaults.",
       "reviewed": {
-        "power-bi/207": "70b505e2ad139f27580af6b0b05ff068a1bfc099a67949efa8234c29ed469bf1"
+        "power-bi/207": "d6b79fbd09e7bcbeb50a9dde035eda0120b920245ab931e8b6de60299c9d7698",
+        "power-bi/280": "fe22c7ac5e415df289b360065873c5b1aaffc5cd19d3d1c58f7bba8ff168af86"
       },
-      "reason": "The texts describe the export request body, its identity rules and status tracking; none says what happens when this input is left out."
+      "reason": "The evidence card records exports without parameter values, which used the defaults stated in the report."
     },
     {
       "id": "OM-POWER-BI-207-B-PAGINATEDREPORTCONFIGURATION-PARAMETERVALUES-VALUE",
       "operations": [
-        "power-bi/207"
+        "power-bi/207",
+        "power-bi/280"
       ],
       "member": "body:paginatedReportConfiguration.parameterValues[].value",
       "if_omitted": {
-        "documented": false
+        "effect": "The report uses its parameters' own defaults."
       },
+      "evidence": "When `parameterValues` is left out, the report uses its parameters' own defaults.",
       "reviewed": {
-        "power-bi/207": "8d869ca714ed5f7de3abe8427f16e4e3b26c7d3633018b522be8590fd067db46"
+        "power-bi/207": "ff6a1e44d6c686e4954c9ea35505e27054c6d4eb618a80022bfa7d1fda5331c3",
+        "power-bi/280": "58eb428f99638e50eacc4313d7daba692262b1c0a35c2f215d168146e67a5b85"
       },
-      "reason": "The texts describe the export request body, its identity rules and status tracking; none says what happens when this input is left out."
+      "reason": "The evidence card records exports without parameter values, which used the defaults stated in the report."
     },
     {
       "id": "OM-POWER-BI-207-B-PAGINATEDREPORTCONFIGURATION-LOCALE",
@@ -63750,7 +64175,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/207": "9df7146abbf647b636b1f8de5cf5ce270e494b038869eab9d394fe9c1f5a52fb"
+        "power-bi/207": "5fdccb0765e66e83794c51afa5e5386acc47b512d372871cad6e0022c6980648"
       },
       "reason": "The texts describe the export request body, its identity rules and status tracking; none says what happens when this input is left out."
     },
@@ -64881,12 +65306,13 @@
       ],
       "member": "query_parameters:updateMetadata",
       "if_omitted": {
-        "documented": false
+        "effect": "A `.platform` part in the body does not take effect."
       },
+      "evidence": "With `updateMetadata` left out, the part was accepted and changed neither.",
       "reviewed": {
-        "fabric/679": "910641201553a853f55948ae3230d5d21267bab706db295addf30971d31f96fa"
+        "fabric/679": "3220e6e863c1966e13db48ebfbc0bc2008a50eae0f4d7f563058be9ec5d0244d"
       },
-      "reason": "The texts describe the update-definition request and definition parts; none says what happens when this input is left out."
+      "reason": "The evidence card records that a .platform part with another name and description changed neither without the parameter."
     },
     {
       "id": "OM-FABRIC-573-Q-UPDATEMETADATA",
@@ -65239,7 +65665,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/205": "ae15321acafd573d335a2e3bdacb30ce3d031175156c4cca7f83762a6426b792"
+        "power-bi/205": "c2bf1fb51de26cdf7dceb88b1ee7048cbda643a6734647aad778b75e4f89e498"
       },
       "reason": "The texts describe the paginated data source update body and limitations; none says what happens when this input is left out."
     },
@@ -65365,7 +65791,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/280": "d04fc888d06d005e2d29d6b5a748e91cf6d927dad9d16c290fd51ede46738aaa"
+        "power-bi/280": "67f8a270c56411b2eec65f8136160eb7f0c373fe6e14c73747f0b9fb9699e83c"
       },
       "reason": "The texts describe what the input is and name it in the request's field lists; none says what happens when it is left out."
     },
@@ -65632,35 +66058,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/280": "b2ba7611faca7cf33128b5ce3860a9f7e5e66a4e7b48f0730c2802fef49cb4ad"
-      },
-      "reason": "The texts describe what the input is and name it in the request's field lists; none says what happens when it is left out."
-    },
-    {
-      "id": "OM-POWER-BI-280-B-PAGINATEDREPORTCONFIGURATION-PARAMETERVALUES-NAME",
-      "operations": [
-        "power-bi/280"
-      ],
-      "member": "body:paginatedReportConfiguration.parameterValues[].name",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "power-bi/280": "70b505e2ad139f27580af6b0b05ff068a1bfc099a67949efa8234c29ed469bf1"
-      },
-      "reason": "The texts describe what the input is and name it in the request's field lists; none says what happens when it is left out."
-    },
-    {
-      "id": "OM-POWER-BI-280-B-PAGINATEDREPORTCONFIGURATION-PARAMETERVALUES-VALUE",
-      "operations": [
-        "power-bi/280"
-      ],
-      "member": "body:paginatedReportConfiguration.parameterValues[].value",
-      "if_omitted": {
-        "documented": false
-      },
-      "reviewed": {
-        "power-bi/280": "dccec444abcc13cda90c182b5b4d6daf001174703e98c00dc07e0939a4227a4a"
+        "power-bi/280": "b48bc097e4a006abce5ceb6272cac57c300f5f40078baec9f97300ecc8cf9532"
       },
       "reason": "The texts describe what the input is and name it in the request's field lists; none says what happens when it is left out."
     },
@@ -65674,7 +66072,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/280": "9df7146abbf647b636b1f8de5cf5ce270e494b038869eab9d394fe9c1f5a52fb"
+        "power-bi/280": "7cc8d0b207378b17f06446fefa446d39e6e9f6a637ce212fe063b9c1c56a9757"
       },
       "reason": "The texts describe what the input is and name it in the request's field lists; none says what happens when it is left out."
     },
@@ -66657,7 +67055,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/613": "4806f098e06be9e7b379f7d64ed56736d5c27de46cb4d8478e3765201475281f"
+        "fabric/613": "17c2263e8d093c032219f5411ea1ee00eb605f7a2bc7316706540ae2cd4f3069"
       },
       "reason": "The texts describe what the input is and name it in the request's field lists; none says what happens when it is left out."
     },
@@ -66769,7 +67167,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/725": "d209bc201caab9458b5b0eb068b67d1dd332c4a14de0b9f55a5503584796115a"
+        "fabric/725": "bc72bedf96dbfd7282a9ebcf8b0f79ac77d1d3f0f88b991c32507e7c9dfd791a"
       },
       "reason": "The texts describe what the input is and name it in the request's field lists; none says what happens when it is left out."
     },
@@ -67623,7 +68021,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/184": "5757338dd1b31dde653395e974f5e48df61fe0b432128d218148a668dac1d066"
+        "power-bi/184": "555b24acc94ab59662c1a6d6262810f374362b6bffadc5339f32bdf5bf9e8407"
       },
       "reason": "The texts say when notifyOption is allowed or must be excluded and what each value sends; none says which value applies when it is left out."
     },
@@ -67903,7 +68301,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/195": "741d148863ec76078fa2d1b2c4b67fc4923420425c584f338b12b838996037aa"
+        "power-bi/195": "d1b5c3e5fc87cdfd831127e0ad24a5669f70e4ca4c4f1cef58798a49148663b8"
       },
       "reason": "The texts describe what the input is and list it as an optional import parameter or ImportInfo field; none says what happens when it is left out."
     },
@@ -67931,7 +68329,7 @@
         "documented": false
       },
       "reviewed": {
-        "power-bi/195": "fc63edecc0f80e6bcbab64bbf90f3ef31d7e42181b4e84f2d0c9a65729c191bf"
+        "power-bi/195": "2b6579bbb22aa66374fdd95cf025c09ed7bdaa5dadce51a35239729dd2286012"
       },
       "reason": "The texts describe what the input is and list it as an optional import parameter or ImportInfo field; none says what happens when it is left out."
     },
@@ -72626,7 +73024,21 @@
     {
       "id": "OM-FABRIC-651-Q-UPDATEMETADATA",
       "operations": [
-        "fabric/651",
+        "fabric/651"
+      ],
+      "member": "query_parameters:updateMetadata",
+      "if_omitted": {
+        "effect": "A `.platform` part in the body does not take effect."
+      },
+      "evidence": "Without `updateMetadata`, the update was accepted and changed neither.",
+      "reviewed": {
+        "fabric/651": "166ec4803b7719bfff161326e512b0ea6c22343fb73355acd11dd3641d306ac5"
+      },
+      "reason": "The evidence card records an update whose .platform part held another name and description: without updateMetadata it changed neither."
+    },
+    {
+      "id": "OM-FABRIC-554-Q-UPDATEMETADATA",
+      "operations": [
         "fabric/554",
         "fabric/402",
         "fabric/825"
@@ -72638,7 +73050,6 @@
       "reviewed": {
         "fabric/402": "de437db21aeee92815ab11335f48943e69ed8164634cce28c36f83b2fe63745d",
         "fabric/554": "74f807672947b95572b91801d97b23004a0c1cdb7e3c6d9c2ea006a221852d42",
-        "fabric/651": "3767cd43a67852a8579406b0581aa8bc6183af9b253db98c1ff5509da12fa483",
         "fabric/825": "0725d9fab1c52f86f1e7657a3424d3e82089f034a9561b9918da48c7618c3fef"
       },
       "reason": "The texts say what happens when the parameter is set to true; none says what happens when it is left out."
@@ -72654,7 +73065,7 @@
         "documented": false
       },
       "reviewed": {
-        "fabric/651": "ba886d51b29a22cc151eb58f0517b353246005d1de16cac738441219b6938519",
+        "fabric/651": "2d9bc4c1a34505125aa68639b5680a689a95d4e54958e36999d99afc229756c8",
         "fabric/825": "0730d1f249679d2161fdac8a6bf9bf37c82a01975294706eed53ba1f50cf9510"
       },
       "reason": "The texts describe what the input is and name it in the operation's request field list; none says what happens when it is left out."
@@ -74100,18 +74511,31 @@
     {
       "id": "OM-FABRIC-222-B-EXECUTIONDATA",
       "operations": [
-        "fabric/222",
-        "fabric/375"
+        "fabric/222"
       ],
       "member": "body:executionData",
       "if_omitted": {
         "documented": false
       },
       "reviewed": {
-        "fabric/222": "c99f9485244d5c472b751cb4199f4939b298e59cfdb3ff0b9afe2a2392cbae35",
-        "fabric/375": "a7516c748ed59042a1ec1c834a678df44ae65b249fff7adfa0f1ce6589a0cf58"
+        "fabric/222": "c99f9485244d5c472b751cb4199f4939b298e59cfdb3ff0b9afe2a2392cbae35"
       },
       "reason": "The texts describe what the input is and name it in the request's field list or enclosing objects; none says what happens when it is left out."
+    },
+    {
+      "id": "OM-FABRIC-375-B-EXECUTIONDATA",
+      "operations": [
+        "fabric/375"
+      ],
+      "member": "body:executionData",
+      "if_omitted": {
+        "effect": "The schedule keeps the run settings it has."
+      },
+      "evidence": "An update without `executionData` kept the settings the schedule had.",
+      "reviewed": {
+        "fabric/375": "56d077d4506c1a0ceb2e0e58733f2ca1c6df7ec49ca313636529cfd03efd599f"
+      },
+      "reason": "The evidence card records an update of a Spark job's schedule that left executionData out: the reply still held it. The typed route of a dataflow, fabric/222, was not tested."
     },
     {
       "id": "OM-FABRIC-222-B-CONFIGURATION-INTERVAL",
@@ -75690,6 +76114,95 @@
         "fabric/638": "f6cc825365ccbc31b48d2df0afbb5f221d2888e2a4a4ec4fb514d58ad26d3179"
       },
       "reason": "The evidence card records that a request without a format succeeded where one that named a format was refused. No source says which format the service then uses, so the statement is the effect and no value."
+    },
+    {
+      "id": "OM-FABRIC-928-B-FILTERS-OPERAND",
+      "operations": [
+        "fabric/928"
+      ],
+      "member": "body:filters[].operand",
+      "if_omitted": {
+        "effect": "Fabric refuses a filter without it."
+      },
+      "evidence": "Fabric refused a filter without its `operand`, `operator` or `values`",
+      "reviewed": {
+        "fabric/928": "e2d54b62a127cafcd3680f704b294c7286544b5b71b6e53f279713b2f95d5c57"
+      },
+      "reason": "Live tests sent the entry without this member, and each request was refused."
+    },
+    {
+      "id": "OM-FABRIC-928-B-FILTERS-OPERATOR",
+      "operations": [
+        "fabric/928"
+      ],
+      "member": "body:filters[].operator",
+      "if_omitted": {
+        "effect": "Fabric refuses a filter without it."
+      },
+      "evidence": "Fabric refused a filter without its `operand`, `operator` or `values`",
+      "reviewed": {
+        "fabric/928": "8a8666f7b3adb9af234cad82b40429aa410263ce3a853925508595daec09c677"
+      },
+      "reason": "Live tests sent the entry without this member, and each request was refused."
+    },
+    {
+      "id": "OM-FABRIC-928-B-FILTERS-VALUES",
+      "operations": [
+        "fabric/928"
+      ],
+      "member": "body:filters[].values",
+      "if_omitted": {
+        "effect": "Fabric refuses a filter without it."
+      },
+      "evidence": "Fabric refused a filter without its `operand`, `operator` or `values`",
+      "reviewed": {
+        "fabric/928": "e1d5a9143f2e44bc79825e389912579a7b2520e08cf0840312e964d2dbc3a102"
+      },
+      "reason": "Live tests sent the entry without this member, and each request was refused."
+    },
+    {
+      "id": "OM-FABRIC-928-B-ORDERBY-ORDERBY",
+      "operations": [
+        "fabric/928"
+      ],
+      "member": "body:orderBy[].orderBy",
+      "if_omitted": {
+        "effect": "Fabric refuses an order without it."
+      },
+      "evidence": "Fabric refused an order without its `orderBy` or `order`",
+      "reviewed": {
+        "fabric/928": "b91cf66ea87f38c6c3646375ddab3fd910196a2b687a5c56bc47fbaa6db4ed5b"
+      },
+      "reason": "Live tests sent the entry without this member, and each request was refused."
+    },
+    {
+      "id": "OM-FABRIC-928-B-ORDERBY-ORDER",
+      "operations": [
+        "fabric/928"
+      ],
+      "member": "body:orderBy[].order",
+      "if_omitted": {
+        "effect": "Fabric refuses an order without it."
+      },
+      "evidence": "Fabric refused an order without its `orderBy` or `order`",
+      "reviewed": {
+        "fabric/928": "13af07d24959bbde56bd878ecc8d1e5a307230fd1fcd85ebe1c79f49a07224fa"
+      },
+      "reason": "Live tests sent the entry without this member, and each request was refused."
+    },
+    {
+      "id": "OM-FABRIC-928-B-LASTUPDATEDAFTER",
+      "operations": [
+        "fabric/928"
+      ],
+      "member": "body:lastUpdatedAfter",
+      "if_omitted": {
+        "documented": false
+      },
+      "reviewed": {
+        "fabric/928": "278772480a827c476c092b051bce2363c652d76955ba275126c320b72760222e"
+      },
+      "reason": "The evidence card says that what leaving it out does for an old run is not known."
     }
   ]
 }

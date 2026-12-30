@@ -36,6 +36,10 @@ function producerOf(corpus, rule, problems) {
     problems.push(say("invalidRecovery", { rule: rule.id }));
     return undefined;
   }
+  if (rule.poll_delay_seconds !== undefined && (!rule.read || !Number.isSafeInteger(rule.poll_delay_seconds) || rule.poll_delay_seconds < 1)) {
+    problems.push(say("invalidPollDelay", { rule: rule.id }));
+    return undefined;
+  }
   const absent = rule.statuses.filter((status) => variantOf(producer.contract, status) === undefined);
   for (const status of absent) problems.push(say("absentStatus", { rule: rule.id, key: rule.producer, status }));
   if (absent.length) return undefined;
@@ -57,7 +61,7 @@ export function deriveTracking(corpus) {
     const follow = followed(corpus, rule, producer, problems);
     if (follow === undefined) continue;
     for (const status of rule.statuses) set(rule.producer, status, follow.lifecycle, rule.id);
-    if (variantOf(follow.read.contract, acceptedStatus(corpus)) !== undefined) set(rule.read, acceptedStatus(corpus), itself(corpus, follow.read, rule.completion), rule.id);
+    if (variantOf(follow.read.contract, acceptedStatus(corpus)) !== undefined) set(rule.read, acceptedStatus(corpus), itself(corpus, follow.read, rule), rule.id);
   }
   return { annotations, problems };
 }

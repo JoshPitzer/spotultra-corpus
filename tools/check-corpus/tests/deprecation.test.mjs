@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { checkCorpus } from "../src/check-corpus.mjs";
-import { createFixtureCorpus, editJson, removeFixtureCorpus } from "./support/fixture-corpus.mjs";
+import { createFixtureCorpus, removeFixtureCorpus, setMarker } from "./support/fixture-corpus.mjs";
 import { retire } from "./support/retire.mjs";
 import { checkFixture, codesOf } from "./support/run-check.mjs";
 
@@ -18,13 +18,7 @@ const without = (key) => {
   return value;
 };
 
-function deprecate(root, key, marker) {
-  const [plane, id] = key.split("/");
-  editJson(root, "index.json", (index) => {
-    index.ids[plane][id].deprecated = marker;
-    return index;
-  });
-}
+const deprecate = (root, key, marker) => setMarker(root, key, "deprecated", marker);
 
 const withMarker = (marker) => checkFixture("deprecation", (root) => deprecate(root, "fabric/2", marker));
 

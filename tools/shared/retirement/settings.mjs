@@ -19,6 +19,8 @@ export function retirementSettings(file, readJson, config = readJson(file), layo
 }
 
 export function deprecationSettings(file, readJson, config = readJson(file)) {
-  if (config.retirement_config === undefined) return config.deprecation;
-  return readJson(path.resolve(path.dirname(file), config.retirement_config)).deprecation;
+  const source = config.retirement_config === undefined
+    ? config
+    : readJson(path.resolve(path.dirname(file), config.retirement_config));
+  return { ...source.deprecation, date: source.retirement.date };
 }

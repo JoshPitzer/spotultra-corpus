@@ -8,6 +8,7 @@ path: /v1/workspaces/{workspaceId}/dataPipelines/{dataPipelineId}/jobs/execute/i
 host: api.fabric.microsoft.com
 is_write: false
 document: what-it-does
+note: For the activities of this run and the error of each, use fabric/928 with the same job instance ID. For a failed run, an empty list means that Fabric refused it before its first activity.
 ---
 
 # Fabric 207 — BackgroundJobs_GetExecuteJobInstance

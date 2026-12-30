@@ -12,14 +12,13 @@ const WORKSPACES = { operation: "fabric/3", records: RECORDS, identity: `${RECOR
 const OTHER = { operation: "fabric/9", records: RECORDS, identity: `${RECORDS}.id` };
 const uuid = (name) => ({ name, type: "string", format: "uuid" });
 
-function unit({ memberText = "The workspace ID.", inputText = "The workspace ID.", inputs, conditions, parameters, specParameters = {}, rows = [], extraRecord = [] } = {}) {
+function unit({ memberText = "The workspace ID.", inputText = "The workspace ID.", inputs, conditions, parameters, specParameters = {}, rows = [] } = {}) {
   const contract = {
     path: "/v1/workspaces/{workspaceId}/widgets",
     response: { variants: [{ status: 200, members: [{ name: "value", type: "array", items: { type: "object", members: [
       uuid("id"), uuid("workspaceId"), uuid("homeWorkspaceId"),
       { name: "target", type: "object", members: [uuid("workspaceId")] },
       { name: "tags", type: "array", items: { type: "object", members: [uuid("workspaceId")] } },
-      ...extraRecord,
     ] } }] }] },
   };
   const described = (description) => (description === null ? {} : { description });
@@ -51,7 +50,7 @@ function unit({ memberText = "The workspace ID.", inputText = "The workspace ID.
   return { restates: document.lists[0].restates, rulings, problems: found };
 }
 
-const derived = (member = OWN, input = INPUT, evidence = "The workspace ID.") => [{ member, input, evidence, basis: "rule:restated-input" }];
+const derived = () => [{ member: OWN, input: INPUT, evidence: "The workspace ID.", basis: "rule:restated-input" }];
 
 test("a member of the record described in the input's own words restates it", () => {
   const { restates, problems } = unit();

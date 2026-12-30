@@ -32,7 +32,7 @@
           "name": "queryName",
           "type": "string",
           "required": true,
-          "note": "A shared query in mashup.pq."
+          "note": "A shared query in mashup.pq. Not allowed: \\ / : | < > * ? ' [ ] . \""
         },
         {
           "name": "queryGroupId",
@@ -44,7 +44,8 @@
         },
         {
           "name": "loadEnabled",
-          "type": "boolean"
+          "type": "boolean",
+          "note": "Left out: true. True stages the result first, false writes it directly. A parameter needs false, or the run fails. With false and no destination, a run does not check the query."
         }
       ]
     },
@@ -79,7 +80,7 @@
       "name": "connections",
       "type": "array",
       "items": "object",
-      "note": "A run fails when a source or destination in mashup.pq that needs credentials has none here.",
+      "note": "Every source and destination in mashup.pq needs one, a public address too (an anonymous connection); one can serve several. Its type is Lakehouse for Lakehouse.Contents, Warehouse for Fabric.Warehouse, SQL for Sql.Database.",
       "members": [
         {
           "name": "connectionId",
@@ -92,6 +93,7 @@
     {
       "name": "computeEngineSettings",
       "type": "object",
+      "note": "Left out, allowFastCopy is false. Sent, even as {}, it is true unless given.",
       "members": [
         {
           "name": "allowFastCopy",
@@ -106,7 +108,7 @@
     {
       "name": "documentLocale",
       "type": "string",
-      "note": "A BCP-47 language code."
+      "note": "A BCP-47 language code. Decides how text becomes dates and numbers where a step names no culture. Left out: en-US. de-CH takes the curly apostrophe between thousands, not the straight one."
     },
     {
       "name": "gatewayObjectId",
@@ -114,7 +116,13 @@
     },
     {
       "name": "allowNativeQueries",
-      "type": "boolean"
+      "type": "boolean",
+      "note": "False makes a run with an SQL statement in mashup.pq fail. Left out, statements run."
+    },
+    {
+      "name": "parametric",
+      "type": "boolean",
+      "note": "True lets a run give values for parameters. It is dropped unless computeEngineSettings is sent too; {} is enough."
     }
   ]
 }

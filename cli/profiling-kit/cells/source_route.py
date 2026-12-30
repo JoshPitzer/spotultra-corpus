@@ -7,11 +7,11 @@ def reuse_stored(engine, req, adapter_runtime=None):
     held, skipped = stored_profile(engine, req["store"])
     if held is None:
         return skipped, None
-    if not reusable_inventory(engine, req, held):
+    if not reusable_inventory(req, held):
         return skipped, None
     proof = settings()["inventory_provenance"]
     head = {
-        proof["field"]: held["stored"].get(proof["field"], proof["current"]),
+        proof["field"]: held["stored"][proof["field"]],
         "run_id": req["run_id"],
         "request_file": request_file,
         "status": held["stored"]["status"],
@@ -109,7 +109,7 @@ def source_step(engine, req, pipeline_round):
     else:
         view = run_view(engine, req, setup, meta, present, asked, empty)
         known = view["known"]
-        if budget["size_only"] and state["stage"] == "measure":
+        if budget["size_only"] and state["stage"] == settings()["measure_stage"]:
             put_json(engine, run_file(run_id, "next"), [])
             write_result(engine, req, state, view, present)
             return json.dumps(status_doc(state, known, present), separators=(",", ":"))
@@ -144,11 +144,11 @@ def source_step(engine, req, pipeline_round):
         return send_batch(engine, req, state, more_meta, meta, present)
     if view is None or missing:
         view = run_view(engine, req, setup, meta, present, asked, empty)
-    if state["stage"] in (settings()["metadata_stage"], "planned") and budget["size_only"]:
+    if state["stage"] in (settings()["metadata_stage"], settings()["planned_stage"]) and budget["size_only"]:
         state["approved_scan_bytes"] = view["plan"]["spent"]
-        return finish_source(engine, req, state, view, present, "planned")
+        return finish_source(engine, req, state, view, present, settings()["planned_stage"])
     remaining = [q for q in sorted(view["plan"]["questions"] + view["tops"], key=lambda q: q["order"]) if q["name"] not in asked and not q["skip"]]
     if remaining:
-        state["stage"] = "measure"
+        state["stage"] = settings()["measure_stage"]
         return send_batch(engine, req, state, remaining, view["known"], present)
     return finish_source(engine, req, state, view, present, settings()["source_done_stage"])

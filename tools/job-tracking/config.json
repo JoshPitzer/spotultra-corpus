@@ -2,6 +2,10 @@
   "rulings": "tools/rulings/job-tracking-rulings.json",
   "reconciliationAnnotation": "x-spotultra-reconciliation-reads",
   "successStatus": "^2[0-9][0-9]$",
+  "resultStatusRange": {
+    "minimum": 200,
+    "maximum": 599
+  },
   "lifecycle": {
     "kind": "accepted_with_reconciliation_read"
   },
@@ -81,6 +85,7 @@
     "recover_uncertain_write",
     "location",
     "completion",
+    "poll_delay_seconds",
     "undecided",
     "initial",
     "match",
@@ -140,6 +145,7 @@
   },
   "messages": {
     "unruledRecovery": "{key} declares uncertain write recovery without a matching job-tracking rule.",
+    "invalidPollDelay": "{rule} states its poll delay as a whole number of seconds, 1 or more.",
     "invalidRecovery": "{rule} needs a 202 write with a contracted Location and a single response header bound to a UUID path parameter of a same-scope GET.",
     "notLive": "{rule}: {key} is not a live operation",
     "notRead": "{rule}: {key} is not a {methods}",
@@ -151,13 +157,14 @@
     "bindingSource": "{key}: its {status} gives no {address} for its read's binding",
     "bindingMisplaced": "{key}: its {status} read binds {to} from {from}, where the Location places {expected}",
     "noValue": "{rule}: {key} {address} has no value {value}",
-    "stateTwice": "{rule}: {key} {address} value {value} is in more than one of pending, succeeded, failed and undecided",
+    "stateTwice": "{rule}: {key} {address} value {value} is in more than one of pending, succeeded, failed, ended and undecided",
     "noSuccess": "{rule}: {key} {address} has no succeeded value",
+    "noEnded": "{rule}: {key} {address} has an empty list of ended values; leave the key out",
     "noPending": "{rule}: {key} {address} has no pending value, and the read has no pending answer of its own",
     "pendingDecides": "{rule}: {key} {address} value {value} says work remains, but is counted as settled",
     "cancellationOutcome": "{rule}: {key} {address} must count only {value} as successful cancellation",
     "failureNotFailed": "{rule}: {key} {address} value {value} says the work failed, but is not counted as failed",
-    "unclassified": "{rule}: {key} {address} value {value} is neither pending, succeeded, failed nor named undecided",
+    "unclassified": "{rule}: {key} {address} value {value} is neither pending, succeeded, failed, ended nor named undecided",
     "unstated": "{rule}: {key} {address} has no enum, and the evidence does not state the value {value}",
     "twoWays": "{rule}: {key} {status} is followed in two different ways ({other})",
     "unknownKeys": "{id}: unknown keys {keys}",
@@ -185,6 +192,21 @@
     "signalMember": "member {name} ({values})",
     "handleBody": "a body {name}",
     "handleHeader": "header {name}",
-    "handleLink": "header {name} naming an operation"
+    "handleLink": "header {name} naming an operation",
+    "trackingAnnotationMissing": "Missing lifecycle_tracking annotation mapping",
+    "trackingDiffers": "{key} lifecycle_tracking differs from {annotation}",
+    "trackingShape": "{key} invalid lifecycle policy shape",
+    "trackingDuplicate": "{key} duplicate {kind} {role} read",
+    "trackingReadMissing": "Missing {kind} {role} read",
+    "trackingReadsInvalid": "{kind} invalid status or result read",
+    "stateGroupsInvalid": "{kind} invalid state groups",
+    "statesOverlap": "{kind} overlapping or repeated states",
+    "statesMismatch": "{kind} states must match the status member and its enum",
+    "trackingNotTerminal": "{kind} tracking reads must return terminal responses",
+    "producerIncompatible": "{kind} {key} cannot use these lifecycle reads",
+    "resultVariantMissing": "{kind} {key} has no terminal result variant",
+    "operationHeaderAbsent": "{kind} operation ID header is absent from all producers",
+    "transientStatusesInvalid": "{kind} invalid transient result statuses",
+    "resultAliasesUnconnected": "{kind} result status aliases do not connect the result read to the declared schemas"
   }
 }

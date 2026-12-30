@@ -48,3 +48,15 @@ its pages show a data error.
 ## Observed individual write scope
 
 An independent registered SpotUltra producer POST created a new PDF export for a separately cloned report in a named test workspace. The group get established the report identity and synthetic model binding. The producer reached Succeeded and returned an explicit file-result handoff; the exact returned status and file reads succeeded, with a locally validated PDF signature and matching tool-exposed digest. The observed final HTTP status was 200; the initial producer status and headers were not separately exposed. The source description refers to My Workspace; scope guidance records this observed additional acceptance with caller-access and fixture limits.
+
+## Paginated report settings
+
+On 2026-12-28 (UTC), in a development tenant, a paginated report with parameters was exported to PDF
+with `formatSettings` for one page and a `locale`, and without parameter values: the export
+succeeded. When `parameterValues` is left out, the report uses its parameters' own defaults. How
+values and dates are given was tested on PowerBI 207, which takes the same request.
+
+Microsoft's [page on the
+export](https://learn.microsoft.com/power-bi/developer/embedded/export-paginated-report) lists PNG
+among the `OutputFormat` values of `IMAGE`. In the tests the tenant's settings blocked `IMAGE`, so
+no image was rendered.

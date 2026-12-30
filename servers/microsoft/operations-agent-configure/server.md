@@ -35,7 +35,7 @@ For a tool's full details, call `spotultra_search` with `{"mode":"servers","serv
 
 ## Across tools
 
-- Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'OperationsAgent'"}`: `itemId` is `value[].id`, `workspaceId` its `value[].hierarchy.workspace.id`.
+- Find the `context` IDs with `microsoft/fabric-core` `search_catalog` `{"search":"<name words>","filter":"Type eq 'OperationsAgent'"}`: `itemId` is the result's `id`, `workspaceId` its `hierarchy.workspace.id`.
 - Writes are saved at once; a started agent can run actions that message people: get the person's agreement.
 - In tests no playbook generation completed (trial: `Failed` with `MlWorkloadClientException`; F2: `InProgress` for over 30 minutes) and `add_or_update_agent_action` returned HTTP 500; `start_agent` fails without a playbook.
 - An unknown playbook or rule ID returns `-32000` internal error, not a not-found message.

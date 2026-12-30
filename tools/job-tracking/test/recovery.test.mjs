@@ -15,7 +15,7 @@ test("only opted-in writes recover, using their own scoped tracking bindings", (
       if (!lifecycle.read?.recover_uncertain_write) continue;
       const { read } = lifecycle;
       enabled.push([key, status, read.spotultra_id]);
-      assert.deepEqual(read.bindings.at(-1), { from: "response_header:x-ms-request-id", to: "path:refreshId" });
+      assert.deepEqual(read.bindings.at(-1), { from: "response_header:requestid", to: "path:refreshId" });
     }
   }
   assert.deepEqual(enabled.sort(), [["power-bi/111", "202", "113"], ["power-bi/184", "202", "186"]]);
@@ -40,5 +40,16 @@ test("unsafe recovery rulings block generation before the source copy is written
     change(rule, corpus.operations.get(rule.read).contract, corpus.operations.get(rule.producer).contract);
     const result = build(corpus, () => assert.fail("unsafe recovery must not publish"));
     assert.ok(result.problems.some(p => p.includes("JT-REFRESH-GROUP") && p.includes("UUID")), JSON.stringify(result));
+  }
+});
+
+test("a stated poll delay reaches the start and its own status read, and one that is not a whole number of seconds is refused", () => {
+  const corpus = loadCorpus();
+  const rule = corpus.rulings.rules.find((row) => row.id === "JT-REFRESH-GROUP");
+  const read = (key) => deriveTracking(corpus).annotations.get(key).lifecycles["202"].read;
+  assert.deepEqual([rule.producer, rule.read].map((key) => read(key).poll_delay_seconds), [rule.poll_delay_seconds, rule.poll_delay_seconds]);
+  for (const delay of [0, -5, 1.5, "15", null]) {
+    rule.poll_delay_seconds = delay;
+    assert.ok(deriveTracking(corpus).problems.some((problem) => problem.includes("JT-REFRESH-GROUP") && problem.includes("poll delay")), String(delay));
   }
 });

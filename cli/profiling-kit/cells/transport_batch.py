@@ -14,9 +14,9 @@ def question_problem(q, item_bytes, budget):
     limits = settings()["fabric_transport"]
     ceiling = budget.get("batch_max_bytes")
     output = lookup_size(item_bytes + 2, 1)
-    checks = [("Fabric Lookup output", output, limits["lookup_output_bytes"])]
+    checks = [(message("lookup_boundary"), output, limits["lookup_output_bytes"])]
     if ceiling is not None:
-        checks.append(("configured batch", item_bytes + 2, ceiling))
+        checks.append((message("configured_boundary"), item_bytes + 2, ceiling))
     for boundary, size, limit in checks:
         if size > limit:
             return message("batch_limit", name=q["name"], object=q.get("object") or q["name"], kind=q["kind"], size=size, boundary=boundary, limit=limit)
@@ -48,6 +48,11 @@ def cut_batch(questions, budget, retry_rows=None):
     return batch
 
 
+def with_measurements(problem, q):
+    fields = q.get("expected") or q.get("columns")
+    return message("batch_measure", problem=problem, metrics=", ".join(str(m) for m in fields)) if fields else problem
+
+
 def fitted_queries(groups, render, table, kind, index, budget, forced, can_split=True):
     def fit(group, name):
         query = render(group)
@@ -56,12 +61,11 @@ def fitted_queries(groups, render, table, kind, index, budget, forced, can_split
         reason = forced.get(name) or question_problem(q, json_wire_size(item), budget)
         if reason and can_split and len(group) > 1:
             mid = len(group) // 2
-            yield from fit(group[:mid], name + "_a")
-            yield from fit(group[mid:], name + "_b")
+            yield from fit(group[:mid], question_name("split_first", name=name))
+            yield from fit(group[mid:], question_name("split_second", name=name))
         else:
             if reason:
-                metrics = query.get("expected") or query.get("columns") or []
-                query["transport_error"] = message("batch_measure", problem=reason, metrics=", ".join(str(m) for m in metrics))
+                query["transport_error"] = with_measurements(reason, query)
             yield dict(query, name=name, splittable=can_split and len(group) > 1)
 
     for part, group in enumerate(groups, 1):
@@ -71,19 +75,20 @@ def fitted_queries(groups, render, table, kind, index, budget, forced, can_split
 def transport_feedback(state, pending, feedback, present):
     lookup, returned, lookup_error, each, each_error, copy_errors = feedback
     size_pattern = settings()["fabric_transport"]["size_error"]
-    if lookup == "Failed":
+    statuses = settings()["fabric_transport"]["activity_statuses"]
+    if lookup == statuses["failed"]:
         if not re.search(size_pattern, lookup_error):
             raise ValueError(message("batch_activity_failed", detail=lookup_error))
         delivered, rejection = 0, lookup_error
-    elif lookup == "Succeeded" and 0 <= int(returned) <= len(pending):
+    elif lookup == statuses["succeeded"] and 0 <= int(returned) <= len(pending):
         delivered, rejection = int(returned), None
     else:
         raise ValueError(message("batch_feedback"))
-    if each == "Failed":
+    if each == statuses["failed"]:
         if not re.search(size_pattern, each_error):
             raise ValueError(message("batch_activity_failed", detail=each_error))
         rejection = each_error
-    elif each != "Succeeded" and not (lookup == "Failed" and each == "Skipped"):
+    elif each != statuses["succeeded"] and not (lookup == statuses["failed"] and each == statuses["skipped"]):
         raise ValueError(message("batch_feedback"))
     names = {q["name"] for q in pending[:delivered]}
     errors = {}
@@ -95,7 +100,7 @@ def transport_feedback(state, pending, feedback, present):
     for i, q in enumerate(pending):
         if q["name"] in errors:
             continue
-        if i >= delivered or (each == "Failed" and answer_file(q) not in present):
+        if i >= delivered or (each == statuses["failed"] and answer_file(q) not in present):
             retry.append(q)
         else:
             completed.append(q)
@@ -110,7 +115,5 @@ def transport_feedback(state, pending, feedback, present):
 
 
 def rejected_question(q, detail):
-    detail = message("rejected_size", size=json_wire_size(pipeline_item(q)), detail=detail)
-    if fields := q.get("expected") or q.get("columns"):
-        detail = message("batch_measure", problem=detail, metrics=", ".join(str(m) for m in fields))
+    detail = with_measurements(message("rejected_size", size=json_wire_size(pipeline_item(q)), detail=detail), q)
     return message("batch_rejected", name=q["name"], object=q.get("object") or q["name"], kind=q["kind"], detail=detail)

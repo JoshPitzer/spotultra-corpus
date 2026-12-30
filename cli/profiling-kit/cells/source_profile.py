@@ -9,9 +9,9 @@ def table_row(o, e, t, setup, stage):
     statuses = settings()["statuses"]
     status = (
         statuses["skipped"]
-        if e["strategy"] == "skip"
+        if e["strategy"] == settings()["strategies"]["skip"]
         else statuses["planned"]
-        if stage == "planned"
+        if stage == settings()["planned_stage"]
         else statuses["failed"]
         if failed or t.get("incomplete")
         else statuses["ok"]
@@ -37,7 +37,7 @@ def table_row(o, e, t, setup, stage):
 
 
 def column_note(e, t, used, stage):
-    if e["strategy"] == "skip":
+    if e["strategy"] == settings()["strategies"]["skip"]:
         return message("table_skipped", note=e["note"])
     if not e["measurable"]:
         return e["measure_note"]
@@ -45,7 +45,7 @@ def column_note(e, t, used, stage):
         return message("incomplete_aggregate", name=t["incomplete"])
     if used:
         return None
-    if stage == "planned":
+    if stage == settings()["planned_stage"]:
         return message("planned")
     if t.get("failed"):
         return message("empty_answer", name=t["failed"][0])
@@ -70,9 +70,10 @@ def source_column_row(o, c, e, t, stage):
     vals = t.get("columns", {}).get(c["name"], {})
     st, read, rows_read = cp["stats"], labels.get(e["strategy"]), t.get("rows")
     used = {read} if vals and read is not None else set()
-    nn = next((as_int(vals[m]) for m in ("nonnull", "nonnull_any") if vals.get(m) is not None), None)
+    nonnull_measures = a["measure_counts"]["table_rows"]
+    nn = next((as_int(vals[m]) for m in nonnull_measures if vals.get(m) is not None), None)
     cover = cp["covered"]
-    nulls_cover = {cover.get("nonnull"), cover.get("nonnull_any")}
+    nulls_cover = {cover.get(m) for m in nonnull_measures}
     nulls = None
     if nn is not None and rows_read is not None:
         nulls = rows_read - nn
@@ -193,7 +194,7 @@ def key_rows(o):
 def source_status(stage, tables):
     statuses = settings()["statuses"]
     states = {t["status"] for t in tables}
-    if stage == "planned":
+    if stage == settings()["planned_stage"]:
         return statuses["planned"]
     if statuses["failed"] in states:
         return statuses["partial"] if states - {statuses["failed"]} else statuses["failed"]

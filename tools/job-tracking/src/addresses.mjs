@@ -6,7 +6,7 @@ const headers = (variant) => variant?.headers?.members ?? [];
 
 export const bodyAddress = (name) => `${body}${name}`;
 export const headerAddress = (name) => `${header}${name.toLowerCase()}`;
-export const parameterAddress = (kind, name) => `${kind}${separator}${name}`;
+const parameterAddress = (kind, name) => `${kind}${separator}${name}`;
 export const hasMember = (variant, name) => members(variant).some((member) => member.name === name);
 export const hasHeader = (variant, name) => headers(variant).some((member) => member.name === name.toLowerCase());
 

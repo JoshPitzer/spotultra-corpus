@@ -20,7 +20,7 @@ export function rulingPassages(root, config) {
     const document = JSON.parse(readFileSync(path.join(root, file), "utf8"));
     return texts(document, fields, "", []).flatMap(({ text, at }) => {
       const attribution = attributionOf({}, text, config);
-      return findQuotes(text, config.quote_pairs, config.quote_min_words).map((quote) => ({ file, line: at, kind: config.vocabulary.kind.quote, text: quote.text, attribution }));
+      return findQuotes(text, config.quote_pairs, config.quote_min_words, config.patterns.inlineCode).map((quote) => ({ file, line: at, kind: config.vocabulary.kind.quote, text: quote.text, attribution }));
     });
   });
 }

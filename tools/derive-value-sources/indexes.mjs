@@ -1,5 +1,5 @@
-import { collectionKey, isParameter, parameterName, recordsOf, segmentsOf, successVariants } from "./contract.mjs";
-import { CONFIG, DOT, HEADER, LIFECYCLE, PATH_BINDING, PLANE_DIRECTORY, PREVIEW_MARK, RESPONSE } from "./settings.mjs";
+import { collectionKey, declaredReads, isParameter, parameterName, recordsOf, segmentsOf, successVariants } from "./contract.mjs";
+import { CONFIG, DOT, HEADER, HEADER_BINDING, PATH_BINDING, PLANE_DIRECTORY, PREVIEW_MARK, RESPONSE } from "./settings.mjs";
 
 export function buildIndexes(corpus) {
   const lists = new Map();
@@ -30,12 +30,11 @@ export function buildIndexes(corpus) {
   };
   for (const op of corpus.live.values()) {
     for (const variant of op.contract.response?.variants ?? []) {
-      const lifecycle = variant.lifecycle ?? {};
-      if (lifecycle.kind !== LIFECYCLE.kind) continue;
-      for (const read of lifecycle.read ? [lifecycle.read] : lifecycle.reads ?? []) {
+      for (const read of declaredReads(variant)) {
         const target = corpus.operations.get(`${PLANE_DIRECTORY[read.plane]}/${read.spotultra_id}`);
         if (!target) continue;
-        const bound = new Set(read.bindings.filter((b) => b.to.startsWith(PATH_BINDING)).map((b) => b.to.slice(PATH_BINDING.length)));
+        const located = (binding) => read.target !== undefined && binding.from.startsWith(HEADER_BINDING);
+        const bound = new Set(read.bindings.filter((b) => b.to.startsWith(PATH_BINDING) && !located(b)).map((b) => b.to.slice(PATH_BINDING.length)));
         const segments = segmentsOf(target.contract.path);
         segments.forEach((segment, index) => {
           if (!isParameter(segment) || index === 0 || isParameter(segments[index - 1]) || bound.has(parameterName(segment))) return;
@@ -48,7 +47,7 @@ export function buildIndexes(corpus) {
     if (op.contract.method === CONFIG.operations.producer_method) {
       for (const variant of successVariants(op.contract)) {
         for (const member of variant.members ?? []) {
-          if (member.name.includes(DOT) || member.type === "array" || member.type === "object") continue;
+          if (member.name.includes(DOT) || CONFIG.container_types.includes(member.type)) continue;
           add(`${collectionKey(op.contract.host, segmentsOf(op.contract.path))}@${member.name}`, {
             operation: op.key, returns: `${RESPONSE}${member.name}`,
           });

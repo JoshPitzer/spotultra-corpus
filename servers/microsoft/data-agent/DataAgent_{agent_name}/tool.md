@@ -8,7 +8,7 @@ The server serves one data agent at a time, chosen by `context`, and has one too
    ```json
    {"server_id":"microsoft/fabric-core","tool":"search_catalog","arguments":{"search":"","filter":"Type eq 'DataAgent'"}}
    ```
-   Each `value[]` entry gives `id` (the data agent) and `hierarchy.workspace.id`. Narrow with `"search":"<name words>"`. In one known workspace, `list_items` without `Type` also lists them (`type: "DataAgent"`; `Type` cannot be `DataAgent`).
+   Each result gives `id` (the data agent) and `hierarchy.workspace.id`. Narrow with `"search":"<name words>"`. In one known workspace, `list_items` without `Type` also lists them (`type: "DataAgent"`; `Type` cannot be `DataAgent`).
 2. Get the tool name by calling the server with that `context` and any tool name:
    ```json
    {"server_id":"microsoft/data-agent","tool":"<any name>","context":{"workspaceId":"<workspace id>","itemId":"<data agent id>"}}

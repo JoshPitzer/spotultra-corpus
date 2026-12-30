@@ -58,7 +58,7 @@ function section(text, label, boundary) {
   return lines.slice(start + 1, end < 0 ? lines.length : end).join("\n");
 }
 
-export function principalPairs(corpus) {
+function principalPairs(corpus) {
   const rule = corpus.config.principal_pointers;
   const placeholder = new RegExp(`^${corpus.config.operation.template_placeholder}$`);
   const retired = retiredOperations(corpus);

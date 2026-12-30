@@ -1,11 +1,11 @@
 import { publishedLabel, recordKind, rulingBasis } from "./published-labels.mjs";
 import { fill } from "../shared/template.mjs";
-import { collectionKey, isAdminPath, isParameter, leafPaths, parameterName, recordsAt, recordsOf, segmentsOf } from "./contract.mjs";
+import { collectionKey, isAdminPath, isParameter, leafPaths, parameterName, queryInputName, recordsAt, recordsOf, segmentsOf } from "./contract.mjs";
 import { copy, fail } from "./files.mjs";
 import { identityMemberFor, identitySource, lookupOf, nameContext, offsetPaging, prefixContext } from "./identity-sources.mjs";
 import { listOf } from "./indexes.mjs";
 import { collectionRuling, memberRuling, nameRuling, resourceRuling } from "./rulings.mjs";
-import { ARRAY, CONFIG, DOT, IDENTITY_NAME, PARAMETERS, RELEASE_SWITCHES, SWAGGER } from "./settings.mjs";
+import { ARRAY, CONFIG, IDENTITY_NAME, PARAMETERS, RELEASE_SWITCHES, SWAGGER } from "./settings.mjs";
 
 export function fromRuling(row, context, input, options = {}) {
   row.used += 1;
@@ -79,13 +79,19 @@ export function rulingSource(row, spec, context, input, options = {}) {
   const source = identitySource(context, supplier, records, wanted, bindings);
   if (spec?.match) source.match = copy(spec.match);
   if (row.scope_limitation) source.scope_limitation = row.scope_limitation;
-  if (row.handed_over_by && spec === row.source) source.handed_over_by = copy(row.handed_over_by);
+  if (row.handed_over_by && (spec === row.source || spec === row.lookup?.source)) source.handed_over_by = copy(row.handed_over_by);
   if (spec?.composed) source.composed = copy(spec.composed);
   if (spec?.identity_part) source.identity_part = copy(spec.identity_part);
   return source;
 }
 
 const unreviewed = (gap, extra = {}) => ({ kind: recordKind("record_gap"), gap, basis: CONFIG.attribution.basis.unreviewed, ...extra });
+
+export function contractValueList(descriptor) {
+  if (descriptor.enum_ref !== undefined) return { enum_ref: descriptor.enum_ref };
+  if (descriptor.items?.enum_ref !== undefined) return { enum_ref: descriptor.items.enum_ref, applies_to: publishedLabel("applies_to") };
+  return descriptor.type === "boolean" ? { values: [false, true] } : undefined;
+}
 
 export function classify(context, input) {
   const { rulings, op } = context;
@@ -115,11 +121,10 @@ export function classify(context, input) {
     }
   }
 
-  if (d.enum_ref !== undefined) return { kind: recordKind("record_fixed_values"), source: { enum_ref: d.enum_ref }, basis: CONFIG.attribution.basis.enum_ref };
-  if (d.items?.enum_ref !== undefined) {
-    return { kind: recordKind("record_fixed_values"), source: { enum_ref: d.items.enum_ref, applies_to: publishedLabel("applies_to") }, basis: CONFIG.attribution.basis.enum_ref };
+  const list = contractValueList(d);
+  if (list) {
+    return { kind: recordKind("record_fixed_values"), source: list, basis: list.enum_ref === undefined ? CONFIG.attribution.basis.boolean : CONFIG.attribution.basis.enum_ref };
   }
-  if (d.type === "boolean") return { kind: recordKind("record_fixed_values"), source: { values: [false, true] }, basis: CONFIG.attribution.basis.boolean };
 
   const named = nameRuling(rulings, input, contract.host);
   if (named) return fromRuling(named, context, input);
@@ -144,11 +149,9 @@ export function classify(context, input) {
 function listFilterEnum(contract, input) {
   const records = recordsOf(contract);
   if (!records) return undefined;
-  const camel = (name) =>
-    name.split(DOT).map((part, index) => (index === 0 ? part : part[0].toUpperCase() + part.slice(1))).join("");
   for (const entry of leafPaths(records.members)) {
     if (entry.member.enum_ref === undefined || entry.name.includes(ARRAY)) continue;
-    if (entry.name === input.name || camel(entry.name) === input.name) {
+    if (entry.name === input.name || queryInputName(entry.name) === input.name) {
       return { enum_ref: entry.member.enum_ref, member: `${records.prefix}${entry.name}` };
     }
   }

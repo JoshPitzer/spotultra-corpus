@@ -2,7 +2,7 @@ import path from "node:path";
 import { loadConfig, repositoryRoot } from "../update-operations/lib/config.mjs";
 import { readJson } from "../update-operations/lib/files.mjs";
 import { say, settings } from "./config.mjs";
-import { operationProblems, toolProblems } from "./targets.mjs";
+import { livenessProblems, operationProblems, toolProblems } from "./targets.mjs";
 
 const { corpus } = loadConfig();
 
@@ -31,6 +31,11 @@ function targetProblems(root, where, { tool, operation, input }) {
   return tool === undefined ? operationProblems(root, where, operation, input) : toolProblems(root, where, tool, input);
 }
 
+function remedyProblems(root, where, { text, operation, reason }) {
+  const complete = typeof text?.flags === "string" && [text.source, reason].every((value) => typeof value === "string" && value.length > 0);
+  return [...(complete ? patternProblems(where, text) : [say("remedyInvalid", { where })]), ...livenessProblems(root, where, operation)];
+}
+
 function resultProblems(where, { result, row_limit: rowLimit }) {
   const format = result?.format;
   const limited = rowLimit === undefined || Number.isSafeInteger(rowLimit) && rowLimit > 0 ? [] : [say("rowLimitInvalid", { where })];
@@ -50,7 +55,7 @@ function languageProblems(root, name, { lookup, routes }) {
     ...(lookup === undefined ? [] : [...operationProblems(root, looked, lookup.operation, lookup.input), ...referenceProblems(looked, lookup.input, requestFields)]),
     ...routes.flatMap((route, position) => {
       const where = `${name}.routes[${position}]`;
-      return [...patternProblems(where, route.when), ...targetProblems(root, where, route), ...referenceProblems(where, route.input, known), ...resultProblems(where, route)];
+      return [...patternProblems(where, route.when), ...targetProblems(root, where, route), ...referenceProblems(where, route.input, known), ...resultProblems(where, route), ...(route.remedies ?? []).flatMap((remedy, at) => remedyProblems(root, `${where}.remedies[${at}]`, remedy))];
     }),
     ...lastRouteProblems(name, routes),
   ];

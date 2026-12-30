@@ -42,7 +42,7 @@ non-support.
 
 ## Limitations
 
-Whether service-principal or managed-identity callers can invoke this depends on the specific
+A paginated report cannot be recovered: deleting it (fabric/675) is permanent. Whether service-principal or managed-identity callers can invoke this depends on the specific
 item type being recovered — check the corresponding item-type API to confirm support. A child
 item that fails to recover, and its descendants, remain soft-deleted even when the rest of the
 recovery succeeds.

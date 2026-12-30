@@ -32,6 +32,10 @@ Interface: `GET https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/not
 URI parameters: `livyId` (path, required, string) — the session identifier; `notebookId` (path, required, uuid) — the notebook ID; `workspaceId` (path, required, uuid) — the workspace identifier. There are no query parameters.
 The returned `LivySession` object includes `sparkApplicationId`, `state`, `livyId`, `origin`, `attemptNumber`, `maxNumberOfAttempts`, `livyName`, `submitter`, `item`, `itemName`, `itemType`, `jobType`, `submittedDateTime`, `startDateTime`, `endDateTime`, queued/running/total duration, `jobInstanceId`, `creatorItem`, `isHighConcurrency`, `cancellationReason`, `capacityId`, `operationName`, `runtimeVersion`, and the driver/executor resource-sizing fields — the same shape as one item in the list operation's `value` array, returned directly rather than wrapped in a paginated list.
 
+## Service behaviour
+
+On 2026-12-28 (UTC), in a development tenant, Fabric 516 returned the `state` `Not Started`, with a space, for a session that waited for its start, where the specification writes `NotStarted`. This operation returns the same record. It was not read while a session waited.
+
 ## Upstream change
 
 The spec copy was brought to `notebook/swagger.json` paths["/workspaces/{workspaceId}/notebooks/{notebookId}/livySessions/{livyId}"].get in https://github.com/microsoft/fabric-rest-api-specs.git at commit `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10 by tools/update-operations.
@@ -40,3 +44,7 @@ Contract members and keys that changed (+ added, - removed):
 
 - `response.variants[200].members[+item.variableReference]`
 - `response.variants[200].members[+creatorItem.variableReference]`
+
+## Operation note
+
+What the note says about the driver log is recorded in the evidence card of Fabric 929.

@@ -8,6 +8,7 @@ path: /v1/workspaces/{workspaceId}/items/{itemId}/jobs/instances/{jobInstanceId}
 host: api.fabric.microsoft.com
 is_write: true
 document: what-it-does
+note: Notebook: a cancelled run can end as `Completed`. On Spark and in plain Python, find its session with fabric/516, the one whose `jobInstanceId` is the ID of the run: the cancel stopped the run only if `cancellationReason` is "User cancelled the Spark session". Copy job: a cancelled copy can leave empty tables and unused files; check the destination.
 ---
 
 # Fabric 369 — JobScheduler_CancelItemJobInstance
@@ -26,7 +27,9 @@ Cancellation is accepted and processed asynchronously: the call itself only conf
 
 This changes tenant state: it requests that the specified job instance stop running. A successful call returns a 202 Accepted with a `Location` header pointing to the job instance resource and a `Retry-After` header indicating how long to wait before checking whether the cancellation has taken effect. There is no response body.
 
-Follow the same job instance with `fabric/368`. Only `Cancelled` confirms cancellation. Keep polling while the status is `NotStarted` or `InProgress`. If the job reaches `Completed`, `Failed` or `Deduped`, the cancellation did not succeed.
+Follow the same job instance with `fabric/368`. `Cancelled` confirms cancellation. Keep polling while the status is `NotStarted` or `InProgress`. If the job reaches `Failed` or `Deduped`, the cancellation did not succeed.
+
+`Completed` decides nothing: the run can have ended before the request took effect, but a cancelled notebook run can also end as `Completed`. For a notebook on Spark or in plain Python, read the run's session with `fabric/516`, the one whose `jobInstanceId` is the ID of the run: `cancellationReason` is `User cancelled the Spark session` when the run was stopped. On Spark it has another text when the run ended by itself or failed.
 
 ## Who can call it and at what scope
 

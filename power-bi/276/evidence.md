@@ -35,3 +35,9 @@ Response: `200 OK` with a `Report` object.
 ## Observed write scope
 
 An independent actual request through this individual route succeeded against an accessible named-workspace resource, with separate group ownership checks and a fresh state readback. The scope guidance reflects that write-specific evidence. It does not infer write access from related GET behavior or establish arbitrary workspace access.
+
+## Paginated reports
+
+On 2026-12-28 (UTC), in a development tenant, a paginated report of a named workspace was cloned
+with `name` and `targetWorkspaceId`. The call answered 200 with `reportType` `PaginatedReport`, and
+the copy had the original's description and data source.

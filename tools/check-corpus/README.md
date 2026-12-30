@@ -1,6 +1,6 @@
 # check-corpus
 
-A read-only structural check of the hand-edited corpus content: `index.json`, `enum/`, `items/` and the plane folders listed in `planes` in [config.json](config.json), including `microsoft-graph/`. These files are sources of record, not derived, so this check is what keeps them consistent with each other and with the source spec copies under `tools/sources/authoring/` that they were written from.
+A read-only structural check of the hand-edited corpus content: `index.json`, `enum/`, `items/` and the plane folders listed in `planes` in [the shared layout file](../shared/corpus-layout/config.json), including `microsoft-graph/`. These files are sources of record, not derived, so this check is what keeps them consistent with each other and with the source spec copies under `tools/sources/authoring/` that they were written from.
 
 It does not repeat what `tools/derive-value-sources.mjs --mode check` covers. That script derives every `operation-contract-value-source.json` and `planning/value-source-rules.json` and refuses any byte that differs, so this tool only confirms that those two kinds of file exist where expected and parse as JSON, that no live operation's value source names a retired operation (check `retired-references`), and that every `service_refusals` entry has the shape Spotultra MCP reads and names a member of the operation's contract (check `service-refusals`); it does not check their headers or other contents.
 
@@ -197,6 +197,16 @@ The routing check compares every indexed contract with the method and full path 
 | `contract_host_parameters_mismatch` | the placeholders of `host`, in order, differ from the names of the `host_parameters` members, or `host` is not a string |
 | `contract_path_parameters_mismatch` | the placeholders of `path`, in order, differ from the names of the `path_parameters` members, or `path` is not a string |
 
+### names-by-opening (`src/checks/names-by-opening.mjs`)
+
+Reads `names_by_opening` of every response variant of a contract. The shape in `names_by_opening.shapes` is closed, and the file name has the form Spotultra MCP takes.
+
+| code | when |
+| --- | --- |
+| `names_by_opening_root` | the variant's root type is not `names_by_opening.binary` |
+| `names_by_opening_shape` | the value is not a list, is empty or repeats an entry, or an entry has an unknown key, lacks a key, or holds a value of the wrong form |
+| `names_by_opening_hidden` | an earlier entry's opening begins this one's, so this one is never reached |
+
 ### execution-identity (`src/checks/execution-identity.mjs`)
 
 | code | when |
@@ -295,8 +305,9 @@ Front matter is read as `key: value` lines, each value being the raw text after 
 
 | code | when |
 | --- | --- |
-| `card_front_matter_invalid` | a card does not start with a `---` block of `key: value` lines separated by LF |
-| `card_keys_mismatch` | the keys are not exactly `front_matter.keys`, in that order |
+| `card_front_matter_invalid` | a card does not start with a `---` block of `key: value` lines separated by LF, each key once |
+| `card_keys_mismatch` | the keys are not exactly `front_matter.keys`, in that order, followed in the card `front_matter.optional.card_index` selects by any of `front_matter.optional.keys` |
+| `card_optional_blank` | an optional key has no text |
 | `card_field_mismatch` | `plane` or `spotultra_id` (written in double quotes, `front_matter.quoted`) disagrees with the folder; `operation_id`, `method` or `host` with the contract's `operation`, `method` or `host` (`front_matter.from_contract`); or `document` with the card's own name |
 | `card_capability_invalid` | `capability` is absent or does not match `front_matter.capability_pattern` (`domain/area/action`, no quotes) |
 
@@ -399,7 +410,7 @@ Checker settings name the layout roles for expected documents, headers and enum-
 
 [diagnostics.json](diagnostics.json) owns the checker’s CLI flag, report check names and diagnostic text. The contract-controls templates remain with their check settings. The checker reads its member-address tokens from `operation.contract_keys`, its shape descriptor names from `shape_types`, and its operation-reference boundaries from `operation_reference`.
 
-`config.json` and the retirement settings it names in `retirement_config` hold the expectations the modules compare against: the planes (folder and in-file name), the numeric-name pattern, the local-only names and folders, the root files, the optional root files, the service-refusals file, key, entry shape and address form, the principal-pointer rule (which inputs make each side, the path prefix, the segment names read as one, and the cards and phrase checked), the operation files and cards, the contract keys the checks read, the operation identity keys, the keys `execution-identity.json` shares with the contract, the path placeholder pattern, the release-flag rule, the card front matter keys, quoting, capability pattern and contract-derived keys, the enum layout and keys, the item definitions' keys, shapes and patterns, the `document` expected of each document kind, the files searched for `enum_ref`, the rule that makes an operation a read for the cards' `is_write`, the register's columns, key, derived values and status words, the `deprecated_values` key, entry shape, reason limit and value types, the retirement marker's fields, date form, absent files, statement card and heading and the value-source keys that name an operation, the deprecation marker's key, fields, date field, date form, code prefix and messages and the marker it may not sit beside, the source spec prefix and annotation keys, the citation pattern, and the GUID pattern, hash lengths and allowlist. Change the configuration, not the modules, when an expectation changes. The tool reads nothing outside this repository.
+`config.json`, the shared layout file and the retirement settings that `config.json` names in `retirement_config` hold the expectations the modules compare against: the planes (folder and in-file name), the numeric-name pattern, the local-only names and folders, the root files, the optional root files, the service-refusals file, key, entry shape and address form, the principal-pointer rule (which inputs make each side, the path prefix, the segment names read as one, and the cards and phrase checked), the operation files and cards, the contract keys the checks read, the operation identity keys, the keys `execution-identity.json` shares with the contract, the path placeholder pattern, the release-flag rule, the card front matter keys, quoting, capability pattern and contract-derived keys, the enum layout and keys, the item definitions' keys, shapes and patterns, the `document` expected of each document kind, the files searched for `enum_ref`, the rule that makes an operation a read for the cards' `is_write`, the register's columns, key, derived values and status words, the `deprecated_values` key, entry shape, reason limit and value types, the retirement marker's fields, date form, absent files, statement card and heading and the value-source keys that name an operation, the deprecation marker's key, fields, date field, date form, code prefix and messages and the marker it may not sit beside, the source spec prefix and annotation keys, the citation pattern, and the GUID pattern, hash lengths and allowlist. Change the configuration, not the modules, when an expectation changes. The tool reads nothing outside this repository.
 
 ## Layout
 

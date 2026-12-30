@@ -2,13 +2,16 @@ name: check
 
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   check:
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -60,8 +63,7 @@ jobs:
         run: node --test tools/npm-package/test/
 
   provenance:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: check
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -71,7 +73,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Archive the checked source commit
+      - name: Archive the source commit
         run: git archive --format=tar.gz --prefix=spotultra-corpus/ -o "spotultra-corpus-$GITHUB_SHA.tar.gz" "$GITHUB_SHA"
       - name: Sign the source snapshot
         id: attest

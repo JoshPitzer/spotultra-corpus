@@ -1,9 +1,6 @@
 import { aspects, errorAspect } from "../config/policy.mjs";
 import { byCodeUnit } from "../order.mjs";
-
-function unmarked(entry) {
-  return entry.replace(/!$/, "");
-}
+import { unmarked } from "../upstream/parameter.mjs";
 
 function setDifference(aspect, corpus, upstream) {
   const corpusSet = new Set(corpus);

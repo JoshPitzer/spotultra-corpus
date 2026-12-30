@@ -1,9 +1,9 @@
-function maskCode(text) {
-  return text.replace(/`[^`\n]*`/g, (match) => " ".repeat(match.length));
+function maskCode(text, inlineCode) {
+  return text.replace(inlineCode, (match) => " ".repeat(match.length));
 }
 
-export function balanced(text, pairs) {
-  const masked = maskCode(text);
+export function balanced(text, pairs, inlineCode) {
+  const masked = maskCode(text, inlineCode);
   return pairs.every(([open, close]) => (open === close ? count(masked, open) % 2 === 0 : count(masked, open) === count(masked, close)));
 }
 
@@ -11,8 +11,8 @@ function count(text, character) {
   return text.split(character).length - 1;
 }
 
-export function findQuotes(text, pairs, minWords) {
-  const masked = maskCode(text);
+export function findQuotes(text, pairs, minWords, inlineCode) {
+  const masked = maskCode(text, inlineCode);
   return pairs
     .flatMap(([open, close]) => spans(masked, open, close))
     .sort((a, b) => a.start - b.start)

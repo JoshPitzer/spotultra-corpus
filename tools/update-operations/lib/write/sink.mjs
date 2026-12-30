@@ -32,7 +32,7 @@ export function createSink(root) {
         .sort((left, right) => codeUnitCompare(left.file, right.file));
       guardWrites(root, changes.map((change) => change.file));
       writeAtomically(changes);
-      return changes.map((change) => change.file);
+      return changes.map((change) => path.relative(root, change.file).split(path.sep).join("/"));
     },
   };
 }

@@ -664,7 +664,7 @@
           }
         ],
         "basis": "ruling:RR-FABRIC-372-JOB-SCHEDULE-ITEM-TYPES",
-        "reason": "Live testing of the schedules of a GraphModel item (fabric/371) answered 400 InvalidJobType for every allowed jobType value (Pipeline, DefaultJob, Execute, Refresh, Publish, RefreshMaterializedLakeViews, TableMaintenance, RunNotebook, sparkjob). No job of these types, and so no schedule, can exist for a GraphModel, so it is not a record this operation takes. Live testing sent each of the nine allowed jobType values (Pipeline, DefaultJob, Execute, Refresh, Publish, RefreshMaterializedLakeViews, TableMaintenance, RunNotebook, sparkjob) to fabric/370-375 for items of these types: every value was answered 400 InvalidJobType, \"The requested job type is invalid\", for ApacheAirflowJob, AppBackend, AzureDatabricksStorage, DigitalTwinBuilder, GraphQLApi, GraphQuerySet, KQLDashboard, KQLQueryset, Map, MLModel, MountedDataFactory, Reflex, SQLEndpoint, Plan, CustomStreamConnector and DeploymentPlan, and 404 ItemNotFound, \"Could not found the requested item\", for the Power BI types Dashboard, PaginatedReport, Report and SemanticModel. No schedule of these types can exist, so they are not records this operation takes either."
+        "reason": "Live testing of the schedules of a GraphModel item (fabric/371) answered 400 InvalidJobType for every jobType value then allowed (Pipeline, DefaultJob, Execute, Refresh, Publish, RefreshMaterializedLakeViews, TableMaintenance, RunNotebook, sparkjob). No job of these types, and so no schedule, can exist for a GraphModel, so it is not a record this operation takes. Live testing sent each of the nine jobType values then allowed (Pipeline, DefaultJob, Execute, Refresh, Publish, RefreshMaterializedLakeViews, TableMaintenance, RunNotebook, sparkjob) to fabric/370-375 for items of these types: every value was answered 400 InvalidJobType, \"The requested job type is invalid\", for ApacheAirflowJob, AppBackend, AzureDatabricksStorage, DigitalTwinBuilder, GraphQLApi, GraphQuerySet, KQLDashboard, KQLQueryset, Map, MLModel, MountedDataFactory, Reflex, SQLEndpoint, Plan, CustomStreamConnector and DeploymentPlan, and 404 ItemNotFound, \"Could not found the requested item\", for the Power BI types Dashboard, PaginatedReport, Report and SemanticModel. No schedule of these types can exist, so they are not records this operation takes either."
       }
     },
     {
@@ -677,7 +677,7 @@
           "DefaultJob",
           "Execute",
           "Refresh",
-          "Publish",
+          "ApplyChanges",
           "RefreshMaterializedLakeViews",
           "TableMaintenance",
           "RunNotebook",
@@ -685,7 +685,7 @@
         ]
       },
       "basis": "ruling:C-JOB-TYPE",
-      "reason": "The contracts and spec copies state no list of job types: jobType is a plain string on fabric/370-375. Microsoft documents a value per item type only in examples. The generic route's spec says the job type moved from a query parameter into the path and the query form is still accepted, so an example of /items/{itemId}/jobs/instances?jobType=X shows a value of this input. The allowed values are the union of the documented values, each in its documented case, because the case is significant (the Airflow tutorial says so): Pipeline for a DataPipeline (https://learn.microsoft.com/fabric/data-factory/pipeline-rest-api-capabilities and https://learn.microsoft.com/fabric/data-factory/apache-airflow-jobs-run-fabric-item-job); DefaultJob, the other documented form for a DataPipeline (the schedule example on the pipeline page) and the value of the generic operation's own examples (https://learn.microsoft.com/rest/api/fabric/core/job-scheduler/run-on-demand-item-job); Execute for a CopyJob (https://learn.microsoft.com/fabric/data-factory/copy-job-rest-api-capabilities) and in the generic operation's examples; Refresh and Publish for a Dataflow (https://learn.microsoft.com/fabric/data-factory/dataflow-gen2-public-apis); RefreshMaterializedLakeViews for a Lakehouse, which the materialized lake views page names for the generic job scheduler APIs (https://learn.microsoft.com/fabric/data-engineering/materialized-lake-views/materialized-lake-views-public-api); TableMaintenance for a Lakehouse, the job type a table maintenance run reports (https://learn.microsoft.com/fabric/data-engineering/lakehouse-api); RunNotebook for a Notebook and sparkjob for a SparkJobDefinition (the Airflow tutorial). Which value an item takes depends on its type. One list is given for every item: the service answers InvalidJobType to a value the item's type does not take. The item-specific routes put a job segment in their path (execute, applyChanges, refreshGraph, refreshMaterializedLakeViews, tableMaintenance, sparkjob). background-jobs.json says of the lakehouse and Spark job definition routes that the job type moved into the path, but the spelling of these segments differs in case or in word from the documented values and no source says the generic route accepts them, so only sparkjob, which the Airflow tutorial also documents, is a value here. GraphModel and DataBuildToolJob have no documented generic value."
+      "reason": "The contracts and spec copies state no list of job types: jobType is a plain string on fabric/370-375. Microsoft documents a value per item type only in examples. The generic route's spec says the job type moved from a query parameter into the path and the query form is still accepted, so an example of /items/{itemId}/jobs/instances?jobType=X shows a value of this input. The allowed values, except ApplyChanges, are the union of the documented values, each in its documented case, because the case is significant (the Airflow tutorial says so): Pipeline for a DataPipeline (https://learn.microsoft.com/fabric/data-factory/pipeline-rest-api-capabilities and https://learn.microsoft.com/fabric/data-factory/apache-airflow-jobs-run-fabric-item-job); DefaultJob, the other documented form for a DataPipeline (the schedule example on the pipeline page) and the value of the generic operation's own examples (https://learn.microsoft.com/rest/api/fabric/core/job-scheduler/run-on-demand-item-job); Execute for a CopyJob (https://learn.microsoft.com/fabric/data-factory/copy-job-rest-api-capabilities) and in the generic operation's examples; for a Dataflow, Execute or Refresh runs it and ApplyChanges applies its changes, as the service was seen to take them (fabric/370 evidence.md), and fabric/367 lists those runs as Refresh and Publish, while Publish itself is refused, although Microsoft names it (https://learn.microsoft.com/fabric/data-factory/dataflow-gen2-public-apis); RefreshMaterializedLakeViews for a Lakehouse, which the materialized lake views page names for the generic job scheduler APIs (https://learn.microsoft.com/fabric/data-engineering/materialized-lake-views/materialized-lake-views-public-api); TableMaintenance for a Lakehouse, the job type a table maintenance run reports (https://learn.microsoft.com/fabric/data-engineering/lakehouse-api); RunNotebook for a Notebook and sparkjob for a SparkJobDefinition (the Airflow tutorial). Which value an item takes depends on its type. One list is given for every item: the service answers InvalidJobType to a value the item's type does not take. The item-specific routes put a job segment in their path (execute, applyChanges, refreshGraph, refreshMaterializedLakeViews, tableMaintenance, sparkjob). background-jobs.json says of the lakehouse and Spark job definition routes that the job type moved into the path, but the spelling of these segments differs in case or in word from the documented values and no source says the generic route accepts them, so only sparkjob, which the Airflow tutorial also documents, and ApplyChanges, which the service took for a dataflow, are values here. GraphModel and DataBuildToolJob have no documented generic value."
     },
     {
       "member": "body:executionData",
@@ -729,8 +729,8 @@
       "kind": "person",
       "basis": "rule:free-value",
       "form": {
-        "evidence": "The time is in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.",
-        "named": "utc-YYYY-MM-DDTHH:mm:ssZ"
+        "evidence": "The schedule's start date and time in `localTimeZoneId`.",
+        "named": "YYYY-MM-DDTHH:mm:ss-without-Z-or-offset-in-the-zone-beside-it"
       }
     },
     {
@@ -739,8 +739,8 @@
       "kind": "person",
       "basis": "rule:free-value",
       "form": {
-        "evidence": "It has to be in UTC, using the YYYY-MM-DDTHH:mm:ssZ format.",
-        "named": "utc-YYYY-MM-DDTHH:mm:ssZ"
+        "evidence": "The schedule's end date and time in `localTimeZoneId`.",
+        "named": "YYYY-MM-DDTHH:mm:ss-without-Z-or-offset-in-the-zone-beside-it"
       }
     },
     {
@@ -754,6 +754,8 @@
       "basis": "ruling:N-B-TIMEZONE",
       "reason": "A schedule's time zone is something a person can state (for example 'Pacific Standard Time' or 'UTC'). The value is a Windows time zone id; the contract carries no list of them, so the consumer asks the person and sends the id they confirm.",
       "qualifies": [
+        "body:configuration.startDateTime",
+        "body:configuration.endDateTime",
         "body:configuration.times",
         "body:configuration.weekdays"
       ]

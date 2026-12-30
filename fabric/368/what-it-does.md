@@ -8,6 +8,7 @@ path: /v1/workspaces/{workspaceId}/items/{itemId}/jobs/instances/{jobInstanceId}
 host: api.fabric.microsoft.com
 is_write: false
 document: what-it-does
+note: Notebook: the exit value is not in this reply; fabric/514 returns it. Pipeline: for the activities of the run and the error of each, use fabric/928 with the same job instance ID. For a failed run, an empty list means that Fabric refused it before its first activity. Dataflow: `failureReason.requestId` changes with each reading; the job instance ID and `rootActivityId` name the run. Why a Spark run failed is in its driver log: fabric/929 for a notebook, 930 for a Spark job definition. For table maintenance it may be in that of fabric/931.
 ---
 
 # Fabric 368 — JobScheduler_GetItemJobInstance

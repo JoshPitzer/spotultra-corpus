@@ -262,6 +262,128 @@
         "x-spotultra-base-path": "/v1",
         "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/sparkJobDefinitions/{sparkJobDefinitionId}/livySessions/{livyId}"
       }
+    },
+    "/v1/workspaces/{workspaceId}/sparkJobDefinitions/{sparkJobDefinitionId}/livySessions/{livyId}/applications/{appId}/logs": {
+      "get": {
+        "tags": [
+          "LivySessions"
+        ],
+        "operationId": "LivySessions_GetSparkJobDefinitionDriverLog",
+        "summary": "Returns the driver log of one Spark session of a Spark job definition, which holds the error of a failed run.",
+        "description": "The log is that of the last attempt of the application.\n\n## Permissions\n\n The caller must have *read* permissions for the Spark job definition. \n\n## Required Delegated Scopes \n\n SparkJobDefinition.Read.All or SparkJobDefinition.ReadWrite.All or Item.Read.All or Item.ReadWrite.All\n\n## Microsoft Entra supported identities\n\n| Identity | Support |\n|-|-|\n| User | Yes |\n| Service principal and Managed identities | Yes |\n\n## Interface",
+        "produces": [
+          "application/octet-stream"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "description": "The workspace ID.",
+            "type": "string",
+            "required": true,
+            "format": "uuid"
+          },
+          {
+            "in": "path",
+            "name": "sparkJobDefinitionId",
+            "description": "The Spark job definition ID.",
+            "type": "string",
+            "required": true,
+            "format": "uuid"
+          },
+          {
+            "in": "path",
+            "name": "livyId",
+            "description": "The ID of the Livy session. The session of a run is the one whose `jobInstanceId` is the ID of the run. A retried run has one session for each attempt.",
+            "type": "string",
+            "required": true,
+            "format": "uuid"
+          },
+          {
+            "in": "path",
+            "name": "appId",
+            "description": "The Spark application ID of the same session, its `sparkApplicationId`.",
+            "type": "string",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "description": "The kind of log.",
+            "type": "string",
+            "required": true,
+            "x-spotultra-fixed-value": "driver"
+          },
+          {
+            "in": "query",
+            "name": "fileName",
+            "description": "The file of the log. `stdout` holds what the code printed and the error of Python code. `stderr` holds Spark's own messages and the error of a SQL cell.",
+            "type": "string",
+            "required": true,
+            "enum": [
+              "stdout",
+              "stderr"
+            ],
+            "x-ms-enum": {
+              "name": "SparkDriverLogFile",
+              "modelAsString": false
+            }
+          },
+          {
+            "in": "query",
+            "name": "isDownload",
+            "description": "Returns the log as a file.",
+            "type": "string",
+            "required": true,
+            "x-spotultra-fixed-value": "true"
+          },
+          {
+            "in": "query",
+            "name": "isPartial",
+            "description": "Sent with `size`, as Microsoft documents it.",
+            "type": "string",
+            "required": true,
+            "x-spotultra-fixed-value": "true"
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "description": "The most bytes to return, counted from the beginning of the log. Without it the service returns the first 1,048,576 bytes and leaves out the end.",
+            "type": "string",
+            "required": true,
+            "x-spotultra-fixed-value": "1073741824"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The log as text. Its first lines name the container and the length of the log.",
+            "schema": {
+              "type": "string",
+              "format": "binary"
+            },
+            "x-spotultra-private-artifact-output": {
+              "maximum_bytes": 1073741824,
+              "allowed_media_types": [
+                "application/octet-stream"
+              ],
+              "logical_filename": "driver-log.txt",
+              "text": true
+            }
+          },
+          "default": {
+            "description": "Error codes:\n\n* NotFound - There is no log for this application ID.",
+            "schema": {
+              "$ref": "#/definitions/common.ErrorResponse"
+            }
+          }
+        },
+        "x-spotultra-operation": "get-driver-log",
+        "x-spotultra-spotultra-id": "930",
+        "x-spotultra-plane": "Fabric",
+        "x-spotultra-host": "api.fabric.microsoft.com",
+        "x-spotultra-base-path": "/v1",
+        "x-spotultra-full-path": "/v1/workspaces/{workspaceId}/sparkJobDefinitions/{sparkJobDefinitionId}/livySessions/{livyId}/applications/{appId}/logs"
+      }
     }
   },
   "definitions": {
@@ -428,7 +550,7 @@
       "enum": [
         "InProgress",
         "Cancelled",
-        "NotStarted",
+        "Not Started",
         "Succeeded",
         "Failed",
         "Unknown"
@@ -446,7 +568,7 @@
             "description": "Job got cancelled."
           },
           {
-            "value": "NotStarted",
+            "value": "Not Started",
             "description": "Job is queued, is starting or in library packaging state."
           },
           {

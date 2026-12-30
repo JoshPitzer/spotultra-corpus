@@ -1,5 +1,8 @@
 import { createHash } from "node:crypto";
 import rulings from "../rulings/permission-rulings.json" with { type: "json" };
+import settings from "./config.json" with { type: "json" };
+
+const { phrases } = settings;
 
 export function scopeSection(description = "") {
   const sections = description.split(/^[ \t]*#{1,6}[ \t]+/mu).slice(1);
@@ -8,7 +11,7 @@ export function scopeSection(description = "") {
   return (matches[0] ?? "").split("\n").slice(1).join(" ").replace(/<br\s*\/?>/giu, " ").replace(/\s+/gu, " ").trim();
 }
 
-export const fingerprint = section => createHash("sha256").update(section).digest("hex");
+const fingerprint = section => createHash("sha256").update(section).digest("hex");
 const scope = /^(?:[A-Za-z][A-Za-z0-9]*|\{itemType\})(?:\.[A-Za-z][A-Za-z0-9]*)+$/u;
 const group = text => ({ any_of: text.split(" or ") });
 const required = all_of => ({ kind: "required", all_of });
@@ -33,11 +36,11 @@ export function deriveScopes(operation, contract, ruling) {
     if (!ruling.reason?.trim() || fingerprint(section) !== ruling.section_sha256) throw new Error("Review the scope ruling against the changed source");
     return required(ruling.all_of);
   }
-  if (!section && operation.description?.includes("This API call doesn't require any scopes.")) return { kind: "none" };
+  if (!section && operation.description?.includes(phrases.none)) return { kind: "none" };
   if (!section || section.startsWith("Unresolved.")) return { kind: "unspecified" };
-  if (section === "Same as the scopes required for the API that initiated the operation.") return { kind: "inherited" };
+  if (section === phrases.inherited) return { kind: "inherited" };
   if (section.includes("*itemType*")) return itemScopes(section, contract);
-  if (section.startsWith("All of the following: - ") || section.startsWith("All of the below scopes are required: - ")) {
+  if (phrases.all.some(opening => section.startsWith(opening))) {
     return required(section.split(" - ").slice(1).map(group));
   }
   const text = section.split(/ (?:Relevant only when authenticating via a standard delegated admin access token\.|Set the .beta. query parameter|\*\*When calling this API|[Ff]or more information about scopes)/u)[0]

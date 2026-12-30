@@ -6,6 +6,7 @@ import { config } from "./helpers.mjs";
 
 const fabric = { id: "specs", plane: "fabric", kind: "git", format: "swagger", match: "path-with-query", compare: ["parameters", "body", "responses", "longRunning", "preview", "subtypes", "notice"] };
 const plain = { deprecated: false, preview: false };
+const asOf = "2026-11-13";
 
 export function signature(overrides = {}) {
   return { parameters: [], body: [], responses: { 200: ["value"] }, longRunning: false, subtypes: { body: [], responses: {} }, ...overrides };
@@ -42,7 +43,7 @@ export function baselineOf(recordsBySource, configuration) {
   return { document: "upstream-refresh-baseline", ...(configuration ? { configuration } : {}), sources };
 }
 
-export function compare({ sources = [fabric], corpus, upstream, previous = null, asOf = "2026-11-13" }) {
+export function compare({ sources = [fabric], corpus, upstream, previous = null }) {
   return runComparison({ sources, release: config.release, settings: config.comparison, corpus, upstreamBySource: new Map(Object.entries(upstream).map(([id, records]) => [id, catalogue(records)])), previous, asOf });
 }
 
@@ -56,7 +57,7 @@ export function result(options, extra = {}) {
     digests: Object.fromEntries(ids.map((id) => [id, "digest-now"])),
     previous: options.previous ?? null,
     previousFile: options.previous ? "baseline/previous.json" : null,
-    asOf: options.asOf ?? "2026-11-13",
+    asOf,
     acceptedDrops: [],
     comparison,
     notes: {},

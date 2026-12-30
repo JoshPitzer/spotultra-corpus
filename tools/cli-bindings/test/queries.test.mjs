@@ -1,25 +1,17 @@
 import assert from "node:assert/strict";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import test from "node:test";
-import { loadConfig, repositoryRoot } from "../../update-operations/lib/config.mjs";
+import { loadConfig } from "../../update-operations/lib/config.mjs";
 import { serializeJson } from "../../update-operations/lib/files.mjs";
 import { readOperations } from "../operations.mjs";
 import { checkQueries } from "../queries.mjs";
+import { corpusCopy } from "./support/fixture.mjs";
 
 const { corpus } = loadConfig();
 const contracts = Object.values(readOperations().execute_queries).map(row => join(row.id, corpus.contract));
 
-function fixture(t) {
-  const root = mkdtempSync(join(tmpdir(), "model-queries-"));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  for (const filename of [corpus.cliBindings, corpus.cliQueries, ...contracts]) {
-    mkdirSync(dirname(join(root, filename)), { recursive: true });
-    copyFileSync(join(repositoryRoot, filename), join(root, filename));
-  }
-  return root;
-}
+const fixture = t => corpusCopy(t, "model-queries-", [corpus.cliBindings, corpus.cliQueries, ...contracts]).root;
 
 function rejected(root, name, change) {
   const path = join(root, name);

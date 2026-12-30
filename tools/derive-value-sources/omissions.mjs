@@ -23,7 +23,7 @@ const stated = (text) => typeof text === "string" && text.trim().length > 0;
 const evidenced = (statement) => !Object.hasOwn(statement, "documented");
 const defaultEvidence = (value) => fill(CONFIG.omissions.default_evidence, { value: JSON.stringify(value) });
 
-export const takesOmission = (record) => !record.required && record.kind !== recordKind("record_runtime");
+const takesOmission = (record) => !record.required && record.kind !== recordKind("record_runtime");
 
 const sentencesOf = (text) => text.split(BLOCK).flatMap((block) => block.split(SENTENCE)).map((sentence) => sentence.trim()).filter(Boolean);
 
@@ -57,7 +57,7 @@ function namedIn(sentence, patterns) {
   return named;
 }
 
-export function omissionBundles(spec, card, inputs) {
+function omissionBundles(spec, card, inputs) {
   const patterns = new Map(inputs.flatMap(levelsOf).map((parts) => [parts.join(DOT), parts]));
   for (const [level, parts] of patterns) patterns.set(level, mentionPattern(parts));
   const [operation, evidenceCard] = [spec?.operation.description ?? "", cardText(card)]
@@ -78,7 +78,7 @@ export function omissionBundles(spec, card, inputs) {
 
 export const bundleDigest = (bundle) => createHash(REVIEW_DIGEST.algorithm).update(JSON.stringify(bundle)).digest("hex");
 
-export const emptyBundle = (bundle) => bundle.description === null && [bundle.enum_values, bundle.enclosing_descriptions, bundle.operation_sentences, bundle.card_sentences].every((entries) => entries.length === 0);
+const emptyBundle = (bundle) => bundle.description === null && [bundle.enum_values, bundle.enclosing_descriptions, bundle.operation_sentences, bundle.card_sentences].every((entries) => entries.length === 0);
 
 function evidenceTexts(spec, card, bundle) {
   return [bundle.description, ...bundle.enum_values.map((entry) => entry.description), ...bundle.enclosing_descriptions.map((entry) => entry.description), spec?.operation.description, cardText(card)].filter((text) => typeof text === "string");

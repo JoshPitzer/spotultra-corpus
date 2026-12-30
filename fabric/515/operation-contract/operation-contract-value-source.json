@@ -130,6 +130,29 @@
       "basis": "contract:discriminators"
     }
   ],
+  "service_refusals": [
+    {
+      "member": "body:parameters[].type",
+      "values": [
+        "DateTime",
+        "Guid"
+      ],
+      "accepted_then_failed": true,
+      "error_code": "InvalidRequest",
+      "correction": "Send it as Text. With this type the start is accepted, but the run then fails.",
+      "evidence": "fabric/515 evidence.md, Service behaviour: on 2026-12-28 (UTC), in a development tenant, each type was sent for a notebook on Spark and for one in plain Python. The start itself was accepted. The run then failed with InvalidRequest. That error names Text, Boolean, Integer and Number as the only types supported."
+    },
+    {
+      "member": "body:parameters[].type",
+      "values": [
+        "Automatic"
+      ],
+      "http_status": 400,
+      "error_code": "InvalidJobParameters",
+      "correction": "Name the type: Text, Integer, Number or Boolean.",
+      "evidence": "fabric/515 evidence.md, Service behaviour: on 2026-12-28 (UTC), in a development tenant, a text and a number were each sent with this type for a notebook in plain Python, and a number for one on Spark. Every start was refused with 400 InvalidJobParameters, because the type is not supported for this job type."
+    }
+  ],
   "members": [
     {
       "member": "path_parameters:workspaceId",
@@ -222,8 +245,9 @@
       },
       "basis": "rule:enum-ref",
       "if_omitted": {
-        "documented": false,
-        "basis": "ruling:OM-FABRIC-515-B-EXECUTIONDATA-COMPUTE"
+        "effect": "The run uses the notebook's own kernel.",
+        "basis": "ruling:OM-FABRIC-515-B-EXECUTIONDATA-COMPUTE",
+        "evidence": "Without `compute`, each run used the notebook's own kernel"
       }
     },
     {

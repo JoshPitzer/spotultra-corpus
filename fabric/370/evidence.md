@@ -44,3 +44,11 @@ How a run takes its parameters depends on the job type. On 2026-12-25 (UTC), in 
 - `Pipeline`: the `parameters` list was refused with 403 `FeatureNotAvailable`, and no run started. `executionData` with `parameters` as an object of plain values reached the pipeline.
 - `Execute` of a user data function takes the list, as above.
 - `ExecuteOperations`, the job type that the job list shows for runs of a digital twin builder flow started in the portal, was refused with 400 `InvalidJobType`, and no run started. No source documents a value for such a flow.
+- A dataflow, on 2026-12-28 (UTC): `Execute` and `Refresh` ran it, and both runs were listed as `Refresh`. `ApplyChanges` applied its changes, and that run was listed as `Publish`. `Publish` was refused with 400 `InvalidJobType`.
+- A Spark job definition, on 2026-12-28 (UTC): `sparkjob` ran it, and `SparkJob` too, listed as `sparkjob`. `DefaultJob` was refused with 400 `InvalidJobType`.
+
+On 2026-12-28 (UTC), in a development tenant, the runs of a copy job were listed by Fabric 367 as `CopyJob` and by Fabric 761 as `execute`.
+
+## Operation note
+
+What the note says about a pipeline is recorded in the evidence card of Fabric 928, and what it says about a notebook in the evidence of item definition 28 and the card of Fabric 514. What it says about a notebook in SQL was seen for runs started with Fabric 515 and for runs of a schedule, not with this operation. What the note says about the driver log is recorded in the evidence cards of Fabric 929, 930 and 931.

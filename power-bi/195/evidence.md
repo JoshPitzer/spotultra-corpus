@@ -37,3 +37,12 @@ Interface: `POST https://api.powerbi.com/v1.0/myorg/groups/{groupId}/imports?dat
 Request body — `ImportInfo`: `connectionType`, `filePath`, `fileUrl`.
 Responses: 200 OK or 202 Accepted, both returning an `Import` object.
 Sample: `POST .../groups/{groupId}/imports?datasetDisplayName={datasetDisplayName}&nameConflict={nameConflict}&skipReport={skipReport}` (`datasetDisplayName` required string, `nameConflict` optional enum, `skipReport` optional boolean) returns 202 with an `Import` object carrying only its `id` (string, uuid).
+
+## Request body
+
+The JSON body names a file that is already in the cloud: `filePath` for a workbook in OneDrive
+for Business, or `fileUrl` for a large .pbix file in the temporary upload location. The spec
+record marks every member optional. On 2026-12-28 (UTC), in a development tenant, a request with
+neither was refused twice with 400 `BadRequestException`. The spec copy therefore gives
+`ImportInfo` `minProperties: 1`, and a request must send at least one member. A file sent as
+`multipart/form-data` is not part of the contract.

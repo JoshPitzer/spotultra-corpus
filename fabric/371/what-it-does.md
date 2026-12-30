@@ -8,6 +8,7 @@ path: /v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/schedules
 host: api.fabric.microsoft.com
 is_write: false
 document: what-it-does
+note: The list leaves out the values a schedule passes to its runs (`executionData`): read one schedule with fabric/374 for them. Copy job: `jobType` is `Execute`.
 ---
 
 # Fabric 371 — JobScheduler_ListItemSchedules

@@ -35,6 +35,12 @@ function relocate(from, to, names, replacements, relative = "") {
   }
 }
 
+function runInstalled(installed, root, statuses) {
+  const result = spawnSync(process.execPath, [path.join(installed, "check-corpus/cli.mjs"), "--corpus", root], { encoding: "utf8" });
+  assert.ok(statuses.includes(result.status), result.stderr + result.stdout);
+  return JSON.parse(result.stdout).detail;
+}
+
 test("the public checker reads shared paths, card stems, source annotations and the published rules filename", (t) => {
   const scratch = mkdtempSync(path.join(os.tmpdir(), "checker-layout-"));
   const original = createFixtureCorpus();
@@ -51,7 +57,7 @@ test("the public checker reads shared paths, card stems, source annotations and 
     contract: "definitions/body.json", valueDirectory: "inputs/directory.json", valueSource: "published/value.json", identity: "auth/identity.json",
     cards: old.cards.map((card) => "guide-" + card) };
   const annotations = { id: "x-local-id", plane: "x-local-plane" };
-  writeFileSync(layoutFile, JSON.stringify({ paths, annotations }));
+  writeFileSync(layoutFile, JSON.stringify({ ...layout, paths, annotations }));
   const manifestFile = path.join(installed, "derive-value-sources.manifest.json");
   const manifest = read(manifestFile);
   const [oldRules] = manifest.vocabularies.rules_file;
@@ -68,12 +74,8 @@ test("the public checker reads shared paths, card stems, source annotations and 
     [oldRules, rules], ...old.cards.map((card, i) => [card + ".md", paths.cards[i] + ".md"])];
   relocate(original, root, names, [[sourceSpec, spec], [layout.annotations.id, annotations.id], [layout.annotations.plane, annotations.plane],
     [oldRules, rules], ...old.cards.map((card, i) => ["document: " + card, "document: " + paths.cards[i]])]);
-  const cli = () => {
-    const result = spawnSync(process.execPath, [path.join(installed, "check-corpus/cli.mjs"), "--corpus", root], { encoding: "utf8" });
-    assert.ok([0, 1].includes(result.status), result.stderr);
-    return JSON.parse(result.stdout);
-  };
-  assert.deepEqual(cli().detail, []);
+  const cli = () => runInstalled(installed, root, [0, 1]);
+  assert.deepEqual(cli(), []);
   const checkerFile = path.join(installed, "check-corpus/config.json");
   const checker = read(checkerFile);
   Object.assign(checker.sources, { prefix: old.authoring + "/", id_key: layout.annotations.id, plane_key: layout.annotations.plane });
@@ -81,7 +83,7 @@ test("the public checker reads shared paths, card stems, source annotations and 
   Object.assign(checker.enum, { directory: old.enumDirectory, register: old.enumRegister, ...old.enumFiles });
   Object.assign(checker.root, { files: [old.index], index: old.index });
   writeFileSync(checkerFile, JSON.stringify(checker));
-  assert.deepEqual(cli().detail, []);
+  assert.deepEqual(cli(), []);
 
   const contract = "power-bi/1/" + paths.contract;
   editJson(root, spec, (doc) => {
@@ -101,7 +103,7 @@ test("the public checker reads shared paths, card stems, source annotations and 
   editJson(root, identity, (doc) => ({ ...doc, operation: "wrong" }));
   const directory = "fabric/1/" + paths.valueDirectory;
   rmSync(path.join(root, directory));
-  const detail = cli().detail;
+  const detail = cli();
   for (const [code, file] of [["source_requirement_missing", contract], ["retired_file_present", retired],
     ["enum_file_missing", paths.enumRegister], ["citation_missing", card], ["enum_mapping_member_unlisted", mapping],
     ["execution_identity_mismatch", identity], ["operation_file_missing", directory]]) {
@@ -124,11 +126,7 @@ test("public citations distinguish external links and resolve the complete confi
     writeFileSync(layoutFile, JSON.stringify({ ...layout, paths: { ...layout.paths, authoring } }));
     const changes = [[layout.paths.authoring, authoring]];
     relocate(original, root, changes, changes);
-    const cli = (expectedStatus) => {
-      const result = spawnSync(process.execPath, [path.join(installed, "check-corpus/cli.mjs"), "--corpus", root], { encoding: "utf8" });
-      assert.equal(result.status, expectedStatus, result.stderr + result.stdout);
-      return JSON.parse(result.stdout).detail;
-    };
+    const cli = (status) => runInstalled(installed, root, [status]);
     const note = authoring + "/demo/field notes.md";
     writeFile(root, note, "A local note.");
     const nested = "https://example.test/reference/(API_(overview))/" + authoring.replaceAll(" ", "%20") + "/summary";
@@ -196,11 +194,7 @@ test("only the shared Swagger extension selects the required members of publishe
   const { body } = generateContract({ operation, definitions, method: "get", plane: "Fabric", id: "1", executionIdentity: "either", rules: loadConfig().contract });
   const contract = "fabric/1/operation-contract/operation-contract.json";
   editJson(root, contract, (doc) => ({ ...doc, body }));
-  const cli = (status) => {
-    const result = spawnSync(process.execPath, [path.join(installed, "check-corpus/cli.mjs"), "--corpus", root], { encoding: "utf8" });
-    assert.equal(result.status, status, result.stderr + result.stdout);
-    return JSON.parse(result.stdout).detail;
-  };
+  const cli = (status) => runInstalled(installed, root, [status]);
   assert.deepEqual(cli(0), []);
   const blue = body.discriminators[0].branches.find((branch) => branch.value === "Blue");
   assert.deepEqual(blue.required, ["shade"]);

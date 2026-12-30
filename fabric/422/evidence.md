@@ -36,6 +36,10 @@ Responses: 200 OK returns a `LivySession` by its ID, with the same fields as the
 Common error codes: `SparkCoreSessionNotFound` — Livy identifier does not exist; `SparkCoreUnexpectedException` — unhandled exception occurred.
 The 200 response is a single `LivySession` object with full job, submitter, timing, and driver/executor resource fields, including the optional string `cancellationReason`.
 
+## Service behaviour
+
+On 2026-12-28 (UTC), in a development tenant, the session of a table maintenance that waited for its start had the `state` `Not Started`, with a space. The specification writes `NotStarted`, which was not seen.
+
 ## Upstream change
 
 The spec copy was brought to `lakehouse/swagger.json` paths["/workspaces/{workspaceId}/lakehouses/{lakehouseId}/livySessions/{livyId}"].get in https://github.com/microsoft/fabric-rest-api-specs.git at commit `3f8600f9cbe3105b91015db31a6cd96915eeebd4`, committed 2026-11-10 by tools/update-operations.
@@ -44,3 +48,7 @@ Contract members and keys that changed (+ added, - removed):
 
 - `response.variants[200].members[+item.variableReference]`
 - `response.variants[200].members[+creatorItem.variableReference]`
+
+## Operation note
+
+What the note says about the driver log is recorded in the evidence card of Fabric 931.

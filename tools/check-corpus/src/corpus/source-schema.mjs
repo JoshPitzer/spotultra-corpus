@@ -1,7 +1,7 @@
 import { isRecord } from "./json-values.mjs";
 
-export function schemaReader(definitions, pattern, tagKey, valueKey) {
-  const nameOf = (schema) => (typeof schema?.$ref === "string" ? pattern.exec(schema.$ref)?.[1] ?? null : null);
+export function schemaReader(definitions, referenceKey, pattern, tagKey, valueKey) {
+  const nameOf = (schema) => (typeof schema?.[referenceKey] === "string" ? pattern.exec(schema[referenceKey])?.[1] ?? null : null);
   const named = (name) => (name !== null && isRecord(definitions) && Object.hasOwn(definitions, name) ? definitions[name] : undefined);
   const resolved = (schema) => {
     let current = schema ?? {};

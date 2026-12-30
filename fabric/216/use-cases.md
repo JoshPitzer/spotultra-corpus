@@ -12,9 +12,9 @@ document: use-cases
 
 # Fabric 216 — Items_DeleteDataflow
 
-## 1. Removing a retired dataflow with recovery still possible
+## 1. Removing a retired dataflow
 
-A team retires a data prep process but wants a safety net in case it was removed too soon, so the Dataflow item is deleted with the default soft-deletion behavior.
+A team retires a data prep process and no longer needs its dataflow, so the Dataflow item is deleted with the defaults.
 
 ## 2. Permanently purging a dataflow that must not be recoverable
 

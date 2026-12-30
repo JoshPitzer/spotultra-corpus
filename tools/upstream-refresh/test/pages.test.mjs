@@ -12,11 +12,10 @@ import { configurationProblems } from "../lib/config/validate.mjs";
 import { readItemPages } from "../lib/corpus/item-pages.mjs";
 import { fetchPages } from "../lib/fetch/pages.mjs";
 import { readJson, readText } from "../lib/files.mjs";
-import { repositoryRoot, toolRoot } from "../lib/locations.mjs";
-import { config, withTemporary, write } from "./helpers.mjs";
+import { repositoryRoot } from "../lib/locations.mjs";
+import { config, shipped, withTemporary, write } from "./helpers.mjs";
 import { withServer } from "./local-server.mjs";
 
-const shipped = readJson(path.join(toolRoot, "config.json"));
 const article = (updated, text) => `---\nupdated_at: ${updated}\n---\n${text}\n`;
 const itemsOf = (...items) => ({ items: items.map((urls, position) => ({ id: position + 1, definition_sources: urls.map((url) => ({ url })) })) });
 

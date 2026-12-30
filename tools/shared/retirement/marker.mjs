@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { isCalendarDate } from "../calendar-date.mjs";
 import { fill } from "../template.mjs";
 
 let shippedMessages;
@@ -13,19 +14,13 @@ const isRecord = (value) => typeof value === "object" && value !== null && !Arra
 
 const isBlank = (value) => typeof value !== "string" || value.trim() === "";
 
-function isCalendarDate(value, pattern) {
-  if (typeof value !== "string" || !new RegExp(pattern).test(value)) return false;
-  const time = Date.parse(`${value}T00:00:00Z`);
-  return !Number.isNaN(time) && new Date(time).toISOString().slice(0, 10) === value;
-}
-
 const unknownKeys = (value, allowed, code, prefix, problem) =>
   Object.keys(value)
     .filter((key) => !allowed.includes(key))
     .map((key) => problem(code, `${prefix}${key}`));
 
 function dateProblems(marker, { rules, problem }) {
-  const role = rules.date_field ?? "removed_on";
+  const role = rules.date_field;
   const field = rules.fields[role];
   if (!Object.hasOwn(marker, field)) return [problem(`${role}_missing`, field)];
   const value = marker[field];
@@ -109,7 +104,7 @@ function replacementProblems(marker, context) {
 
 export function markerProblems(marker, context) {
   const messages = messagesFor(context.rules);
-  const prefix = context.rules.code_prefix ?? "retired";
+  const prefix = context.rules.code_prefix;
   const problem = (name, field, values = {}) => {
     const code = `${prefix}_${name}`;
     return { code, field, message: fill(messages[code], values) };

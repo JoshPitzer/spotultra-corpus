@@ -1,4 +1,5 @@
 import path from "node:path";
+import { knownValues } from "../../update-operations/lib/corpus/enums.mjs";
 import { readJson } from "../../update-operations/lib/files.mjs";
 import { settings } from "./config.mjs";
 
@@ -17,7 +18,4 @@ const enumDefinition = (corpus, id) => {
   if (!corpus.enums.has(id)) corpus.enums.set(id, readJson(path.join(corpus.root, corpus.config.corpus.enumDirectory, String(id), corpus.config.corpus.enumFiles.definition)));
   return corpus.enums.get(id);
 };
-export const enumValues = (corpus, id) => {
-  const definition = enumDefinition(corpus, id);
-  return [...definition.values, ...(definition.deprecated_values ?? []).map((entry) => entry.value)];
-};
+export const enumValues = (corpus, id) => knownValues(enumDefinition(corpus, id));

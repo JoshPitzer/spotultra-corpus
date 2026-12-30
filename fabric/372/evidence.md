@@ -30,3 +30,23 @@ Microsoft Entra supported identities: User — Yes; Service principal and Manage
 Interface: `POST https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/items/{itemId}/jobs/{jobType}/schedules`.
 Request body (`CreateScheduleRequest`): `enabled` (boolean, required) — whether the schedule is enabled; `configuration` (required) — the recurrence settings (Cron, Daily, Weekly, or Monthly, each with start/end time and time zone); `executionData` (optional) — fixed static data defined by the item's job type.
 Response 201 returns the created `ItemSchedule` and a `Location` header pointing to the new schedule's URL.
+
+## Service behaviour
+
+On 2026-12-28 (UTC), in a development tenant, two pipeline schedules were created with `localTimeZoneId` `Eastern Standard Time`, one with its window written in UTC and one in local time, both with a `Z`. Only the second ran, and it stopped at its end. The replies gave both back without the `Z`.
+
+The second passed its `executionData` `{"parameters": {…}}` to each run; parameters it left out had their defaults.
+
+A notebook takes a list there. Schedules created with `{"parameters": [{"name": …, "type": …, "value": …}]}` and the type `Integer`, `Number` or `Boolean` gave each scheduled run its value; with `Int`, `Float` or `Bool` the runs failed. An object with one entry for each name was accepted for a notebook, and the scheduled run failed. The types for text were sent when a schedule was changed (fabric/375).
+
+On 2026-12-28 (UTC), in a development tenant, a disabled schedule for `ApplyChanges` was created for a dataflow. Two schedules of a copy job were created with `Execute`.
+
+On 2026-12-28 (UTC), in a development tenant, schedules of Spark job definitions were created with the job type `sparkjob`. `DefaultJob` was refused with 400 `InvalidJobType`.
+
+Two of them held `{"commandLineArguments": …}` as `executionData`, and their runs used these arguments and the job's own other settings. No other setting was tried.
+
+A schedule of the type `Cron` with ten minutes from 05:30 to 06:00 started runs at 05:30, 05:40, 05:50 and 06:00. One from 05:24 to 05:33 started one, at 05:24. Both starts were in the future, and the time zone was UTC.
+
+## Operation note
+
+What the note says about a notebook is recorded in the evidence of item definition 28. The type `String` was sent when a schedule was changed (Fabric 375). What it says about a notebook in SQL was seen for schedules made with this operation.

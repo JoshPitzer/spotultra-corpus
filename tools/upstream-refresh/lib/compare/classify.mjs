@@ -1,7 +1,7 @@
 import { classes } from "../config/policy.mjs";
 import { byCodeUnit } from "../order.mjs";
 import { differenceKey, differences, isErrorDifference } from "./diff.mjs";
-import { described } from "./exclusions.mjs";
+import { described, identity } from "./exclusions.mjs";
 import { locate, locateIn } from "./match.mjs";
 
 function deprecation(lifecycle, asOf) {
@@ -116,6 +116,6 @@ export function classifyExcluded(excluded, index) {
     source: upstream.source,
     key: upstream.key,
     ...upstreamSummary(upstream),
-    exclusion: described(index.get(`${upstream.source} ${upstream.key}`).entry),
+    exclusion: described(index.get(identity(upstream.source, upstream.key)).entry),
   }));
 }

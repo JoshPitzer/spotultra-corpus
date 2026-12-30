@@ -1,22 +1,23 @@
 import path from "node:path";
 import { loadConfig, repositoryRoot } from "../update-operations/lib/config.mjs";
 import { readJson, readText } from "../update-operations/lib/files.mjs";
+import { settings } from "./config.mjs";
 import { readOperations } from "./operations.mjs";
+import { exact } from "../shared/exact-shape.mjs";
+import { fill } from "../shared/template.mjs";
 
 const { corpus } = loadConfig();
-const exact = (obj, keys) => obj && typeof obj === "object" && !Array.isArray(obj) &&
-  Object.keys(obj).length === keys.length && keys.every(key => Object.hasOwn(obj, key));
+const { formatDefinition, operations: names } = settings.deployment;
 const field = (members, name) => members?.find(member => member.name === name);
 const invalid = context => { throw new Error("Invalid deployment " + context); };
 
 function exchangeFields(root) {
-  const cli = path.join(root, "cli");
-  const kinds = readText(path.join(cli, "exchange/kinds.yaml"));
-  const layout = readText(path.join(cli, "exchange/layout.yaml"));
+  const kinds = readText(path.join(root, corpus.cliKinds));
+  const layout = readText(path.join(root, corpus.cliLayout));
   const part = /^definition_part:\n((?:  [a-z_]+: \w+\n)+)/mu.exec(layout)?.[1];
   const url = /^  report_url: (?:&\w+ )?(\w+)$/mu.exec(layout)?.[1];
   const reportId = /^  report_id: (?:&\w+ )?(\w+)$/mu.exec(layout)?.[1];
-  const format = /^format: (\w+)$/mu.exec(readText(path.join(cli, "profiling-kit/notebook.yaml")))?.[1];
+  const format = /^format: (\w+)$/mu.exec(readText(path.join(root, corpus.cliNotebook)))?.[1];
   const pairs = text => Object.fromEntries([...text.matchAll(/^ *(\w+): (\w+)$/gmu)].map(([, key, value]) => [key, value]));
   const fields = pairs(part ?? "");
   if (!exact(fields, ["path", "payload", "payload_type", "inline"]) || !url || !reportId || !format) invalid("exchange");
@@ -49,7 +50,7 @@ export function checkDeployment(root = repositoryRoot, policy = readJson(path.jo
       if (slots.format) {
         const formatField = input(slots.format);
         const spec = readJson(path.join(root, index[contract.spotultra_id].path));
-        const evidence = spec.definitions["notebook.NotebookDefinition"]?.properties.format?.description;
+        const evidence = spec.definitions[formatDefinition]?.properties.format?.description;
         if (formatField?.type !== "string" || (formatField.enum_ref && !values(formatField.enum_ref).includes(format)) ||
             !evidence?.includes("`" + format + "`")) invalid("format " + role);
       }
@@ -62,12 +63,12 @@ export function checkDeployment(root = repositoryRoot, policy = readJson(path.jo
       }
       return contract;
     };
-    const create = bound(mapping.create, "Items_Create" + type);
+    const create = bound(mapping.create, fill(names.create, { type }));
     const created = create.response.variants.filter(v => v.lifecycle.kind === "terminal");
     if (!created.length || !created.every(v => field(v.members, policy.item_id)?.format === "uuid" &&
         values(field(v.members, policy.item_type)?.enum_ref).includes(type))) invalid("result " + type);
     if (parts) {
-      const update = bound(mapping.update, "Items_Update" + type + "Definition");
+      const update = bound(mapping.update, fill(names.update, { type }));
       if (update.host !== create.host || !update.path.startsWith(create.path + "/")) invalid("update " + type);
     }
   }
