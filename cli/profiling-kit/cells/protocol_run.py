@@ -60,11 +60,9 @@ def protocol_result(engine, req, state, stage, status):
     }
     if issues := {o["id"]: o["transport_error"] for o in state["objects"].values() if o.get("transport_error")}:
         head["transport_errors"] = issues
-    if "adapter_runtime" in state:
-        head["adapter_runtime"] = state["adapter_runtime"]
     if stage == planned_stage:
         head["protocol_plan"] = {"access": src["access"], "inventory_bytes": state["bytes"]}
-        head["protocol_plan"]["method"] = src.get("methods", {}).get("row_count", "GET")
+        head["protocol_plan"]["method"] = "GET"
     if state.get("error"):
         head["protocol_error"] = state["error"]
 
@@ -74,8 +72,6 @@ def protocol_result(engine, req, state, stage, status):
     if stage == settings()["source_done_stage"]:
         proof = settings()["inventory_provenance"]
         provenance = {"protocol_signature": req["store"]["protocol_signature"]}
-        if "adapter_runtime" in state:
-            provenance["adapter_runtime"] = state["adapter_runtime"]
         if state["plan_ready"]:
             provenance[proof["field"]] = proof["opaque"]
             head.update(provenance)
@@ -92,15 +88,13 @@ def protocol_partial(engine, req, state, reason="protocol_incomplete", **fields)
     return protocol_result(engine, req, state, state["stage"], settings()["statuses"]["partial"])
 
 
-def protocol_question(req, kind, pos, identity, target):
-    answer = "parquet" if req["source"]["resolved"]["sink"] == "parquet" else "text"
-    payload = {"wire_fields": target} if "binding_phase" in target else target
-    return new_question(dict(payload, answer=answer), question_name("protocol", kind=kind, position=pos), kind, object=identity)
+def protocol_question(kind, pos, identity, target):
+    return new_question(dict(target, answer="text"), question_name("protocol", kind=kind, position=pos), kind, object=identity)
 
 
 def protocol_queue(engine, req, state, kind, specs):
     questions = [
-        protocol_question(req, kind, state["objects"][identity]["question_pos"] if kind == "row_count" else pos, identity, target)
+        protocol_question(kind, state["objects"][identity]["question_pos"] if kind == "row_count" else pos, identity, target)
         for pos, (identity, target) in enumerate(specs, state["answered"])
     ]
     try:
@@ -113,25 +107,22 @@ def protocol_queue(engine, req, state, kind, specs):
     put_json(engine, run_file(req["run_id"], "next"), [pipeline_item(q) for q in batch])
     head = {"run_id": req["run_id"], "request_file": request_file, "stage": state["stage"], "questions": {"answered": state["answered"]}}
     head.update(batch_progress(state))
-    if "adapter_runtime" in state:
-        head["adapter_runtime"] = state["adapter_runtime"]
     put_json(engine, run_file(req["run_id"], "result"), head)
     put_json(engine, run_file(req["run_id"], "state"), state)
     return json.dumps(head)
 
 
-def protocol_absorb(engine, req, state, src, adapter, q):
+def protocol_absorb(engine, req, state, src, q):
     rel = answer_path(req["run_id"], q)
-    raw = engine.protocol_bytes(rel) if adapter else engine.protocol_reply(rel)
+    raw = engine.protocol_reply(rel)
     if isinstance(raw, str):
         raw = raw.encode()
     if not isinstance(raw, bytes):
         raise ValueError(message("protocol_reply_invalid"))
     state["bytes"] += len(raw)
     if q["kind"] == "inventory":
-        objects, cursor = protocol_inventory(raw, src, adapter)
+        objects, cursor = protocol_inventory(raw, src)
         for obj in objects:
-            protocol_object(obj)
             if obj["id"] in state["objects"]:
                 raise ValueError(message("protocol_duplicate_object"))
             if len(state["objects"]) >= req["budget"]["max_inventory_objects"]:
@@ -145,7 +136,7 @@ def protocol_absorb(engine, req, state, src, adapter, q):
                 raise ValueError(message("protocol_page_limit"))
             state["cursors"].append(cursor)
     else:
-        count = adapter.count(src["options"], raw) if adapter else protocol_select(json.loads(raw, object_pairs_hook=protocol_members), src["count"]["value"])
+        count = protocol_select(json.loads(raw, object_pairs_hook=protocol_members), src["count"]["value"])
         if type(count) is not int or count < 0:
             raise ValueError(message("protocol_count"))
         if count.bit_length() > 63:
@@ -156,7 +147,6 @@ def protocol_absorb(engine, req, state, src, adapter, q):
 
 def protocol_step(engine, req, pipeline_round):
     rid, src = req["run_id"], req["source"]["resolved"]
-    adapter, observed = protocol_adapter(src)
     check_store(req["store"])
     limit = req["budget"]["max_inventory_objects"]
     if type(limit) is not int or limit < 1:
@@ -169,7 +159,7 @@ def protocol_step(engine, req, pipeline_round):
         if not req["budget"]["size_only"]:
             raise ValueError(message("protocol_plan_required"))
         if not req["refresh"]:
-            _, reused = reuse_stored(engine, req, observed)
+            _, reused = reuse_stored(engine, req)
             if reused is not None:
                 return reused
         state = {
@@ -182,8 +172,6 @@ def protocol_step(engine, req, pipeline_round):
             "pending": [],
             "stage": settings()["metadata_stage"],
         }
-    if observed:
-        state["adapter_runtime"] = observed
     if state["signature"] != signature or (not req["budget"]["size_only"] and not state["plan_ready"]):
         raise ValueError(message("protocol_plan_required"))
     if state["stage"] == settings()["source_done_stage"]:
@@ -211,7 +199,7 @@ def protocol_step(engine, req, pipeline_round):
             state["pending"] = completed
         for q in state["pending"]:
             try:
-                protocol_absorb(engine, req, state, src, adapter, q)
+                protocol_absorb(engine, req, state, src, q)
             except ProtocolInventoryLimit:
                 return protocol_partial(engine, req, state, "protocol_object_limit", limit=limit)
             except ProtocolCountOverflow:
@@ -234,7 +222,7 @@ def protocol_step(engine, req, pipeline_round):
     if state["stage"] == settings()["metadata_stage"]:
         cursor = state["cursors"][-1] if state["cursors"] else None
         try:
-            target = protocol_target(req, adapter, "inventory", cursor=cursor)
+            target = protocol_target(req, "inventory", cursor=cursor)
         except (LookupError, TypeError, ValueError, RecursionError):
             if cursor is None:
                 raise
@@ -245,14 +233,14 @@ def protocol_step(engine, req, pipeline_round):
             candidates = (obj for obj in state["objects"].values() if protocol_count_requested(obj, req))
             for pos, obj in enumerate(candidates, state["answered"]):
                 try:
-                    target = protocol_target(req, adapter, "row_count", identity=obj["id"])
+                    target = protocol_target(req, "row_count", identity=obj["id"])
                 except ProtocolRequestSize as error:
                     obj["transport_error"] = message("batch_rejected", name="row_count", object=obj["id"], kind="row_count", detail=str(error))
                     continue
                 except (LookupError, TypeError, ValueError, RecursionError):
                     return protocol_partial(engine, req, state)
                 try:
-                    cut_batch([protocol_question(req, "row_count", pos, obj["id"], target)], req["budget"])
+                    cut_batch([protocol_question("row_count", pos, obj["id"], target)], req["budget"])
                 except OversizeQuestion as error:
                     obj["transport_error"] = str(error)
                     continue

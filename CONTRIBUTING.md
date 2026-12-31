@@ -244,14 +244,14 @@ A push does not reach users; [publishing a version](#publish-a-version) does. Co
 1. **Review the diff.** Run `git status` and `git diff --staged`, and stage only the files the change needs. `enum/`, `items/` and the plane folders hold only files that ship with the corpus. A new folder or file that installed copies need also goes in the `files` list of [package.json](package.json). Leave out tenant details, credentials, raw live-test output, local notes and dated reports, and follow the [identifier rules](#after-an-update).
 2. **Run every command in [Checks](#checks).** All must pass, and `update.mjs pending` must list nothing.
 3. **Record the change.** Add a [CHANGELOG.md](CHANGELOG.md) entry, in the format its header gives, for the net change the merge brings, with the number of operations, inputs or files affected. Leave out intermediate steps and reverts. Update [NOTICE](NOTICE) for a new upstream or pinned commit.
-4. **Check consumers.** Follow the [compatibility guidance](docs/compatibility.md) for any format change. When files under `cli/` change, the CLI needs its `release-corpus.json` pin moved to the new commit before its next release.
+4. **Check consumers.** Follow the [compatibility guidance](docs/compatibility.md) for any format change. The CLI reads the files under `cli/` from the installed corpus, so a change to them reaches it with the next corpus version. Check it with the CLI's tests before publishing.
 5. **Push and confirm.** Push the branch once, open the pull request and confirm that its checks passed with `gh pr checks <number>`. They run on the pull request only: the ruleset requires the branch to be up to date with `main`, so the merge holds the files they tested. When a release is planned, set its version in the same pull request. Undo a pushed change with `git revert`, never by rewriting history. If push protection blocks the push, remove the secret from the commit and rotate it through its issuer.
 
 ## Publish a version
 
 Users get the corpus from the npm package `spotultra-corpus`. Its version is the `version` in [package.json](package.json), and it is the corpus's own: it moves only when the corpus changes, and it neither names nor depends on a version of the MCP or the CLI. Raise the minor version for a release with [shape changes](docs/compatibility.md#shape-changes) and the patch version for any other. A published version is never replaced; a correction gets a new one.
 
-Each publication needs the maintainer's approval. The examples use `0.1.0`.
+Each publication needs the maintainer's approval. The examples use `0.3.0`.
 
 1. **Set the version.** Set `version` in `package.json`, add it to the heading of the newest [CHANGELOG.md](CHANGELOG.md) entry, and complete [Before you push](#before-you-push).
 2. **Build.** Run the workflow on that commit with `publish` unselected. It checks, packs and signs the package:
@@ -266,45 +266,26 @@ Each publication needs the maintainer's approval. The examples use `0.1.0`.
    ```sh
    gh run download <run-id> --name npm-release --dir release
    gh run download <run-id> --name release-provenance --dir release
-   tar -tzf release/spotultra-corpus-0.1.0.tgz
+   tar -tzf release/spotultra-corpus-0.3.0.tgz
    ```
 
 4. **Create the release** on the commit the run built, with the changelog entries as its notes:
 
    ```sh
-   gh release create v0.1.0 --target <commit> --prerelease --title "SpotUltra corpus 0.1.0" --notes-file <notes.md> \
-     release/spotultra-corpus-0.1.0.tgz release/provenance.intoto.jsonl
+   gh release create v0.3.0 --target <commit> --prerelease --title "SpotUltra corpus 0.3.0" --notes-file <notes.md> \
+     release/spotultra-corpus-0.3.0.tgz release/provenance.intoto.jsonl
    ```
 
-5. **Publish.** The first version is [published by hand](#publish-the-first-version). For every later one, run the workflow with `publish` selected. The job waits until the maintainer approves it on the run's page. It then checks that the tag names the package version and that the archive was built and signed from the tagged commit, and publishes that archive under `latest`:
+5. **Publish.** Check the [trusted publisher](#trusted-publisher), then run the workflow with `publish` selected. The job waits until the maintainer approves it on the run's page. It then checks that the tag names the package version and that the archive was built and signed from the tagged commit, and publishes that archive under `latest`:
 
    ```sh
-   gh workflow run publish-npm.yml --ref main -f release_tag=v0.1.0 -f publish=true
+   gh workflow run publish-npm.yml --ref main -f release_tag=v0.3.0 -f publish=true
    ```
 
 6. **Confirm** that `npm view spotultra-corpus version` reports the new version.
 
 Publishing uses npm's trusted publisher for this repository, the workflow `publish-npm.yml` and the GitHub environment `npm`, with no long-lived token. When a release of the MCP needs a corpus change, publish the corpus first.
 
-### Publish the first version
+### Trusted publisher
 
-npm sets up a trusted publisher only for a package that already exists, so the maintainer publishes `0.1.0` by hand. Follow the steps above, with these in place of step 5:
-
-1. **Verify the release archive**, where `<commit>` is the full SHA of the commit the run built:
-
-   ```sh
-   gh release download v0.1.0 --repo JoshPitzer/spotultra-corpus --dir reviewed
-   gh attestation verify reviewed/spotultra-corpus-0.1.0.tgz --bundle reviewed/provenance.intoto.jsonl \
-     --repo JoshPitzer/spotultra-corpus \
-     --signer-workflow JoshPitzer/spotultra-corpus/.github/workflows/publish-npm.yml \
-     --source-ref refs/heads/main --source-digest <commit> --deny-self-hosted-runners
-   ```
-
-2. **Publish that archive** from an npm account with two-factor authentication:
-
-   ```sh
-   npm login
-   npm publish ./reviewed/spotultra-corpus-0.1.0.tgz --access public --tag latest --ignore-scripts
-   ```
-
-3. **Add the trusted publisher** when the release of the second version is ready to publish, because npm drops one that has not published within 2 days. In the package's settings on npmjs.com, choose GitHub Actions and enter the user `JoshPitzer`, the repository `spotultra-corpus`, the workflow `publish-npm.yml` and the environment `npm`, and allow `npm publish`.
+The workflow can publish only while npm trusts it. In the package's settings on npmjs.com, the trusted publisher is GitHub Actions with the user `JoshPitzer`, the repository `spotultra-corpus`, the workflow `publish-npm.yml` and the environment `npm`, allowed to `npm publish`. npm drops a new one that has not published within 2 days, so add it when a release is ready to publish. A publish step that fails with `E404` on the `PUT` usually means npm did not accept the workflow: check these settings, then run it again.

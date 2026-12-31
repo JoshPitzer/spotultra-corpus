@@ -3,7 +3,7 @@ def save_state(engine, state, progress):
     return json.dumps(progress, separators=(",", ":"))
 
 
-def reuse_stored(engine, req, adapter_runtime=None):
+def reuse_stored(engine, req):
     held, skipped = stored_profile(engine, req["store"])
     if held is None:
         return skipped, None
@@ -17,8 +17,6 @@ def reuse_stored(engine, req, adapter_runtime=None):
         "status": held["stored"]["status"],
         "route": settings()["source_route"],
     }
-    if adapter_runtime is not None:
-        head["adapter_runtime"] = adapter_runtime
     put_json(engine, run_file(req["run_id"], "result"), dict(head, **held, skipped=skipped))
     put_json(engine, run_file(req["run_id"], "next"), [])
     return skipped, json.dumps(head, separators=(",", ":"))

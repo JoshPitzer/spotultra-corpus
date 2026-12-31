@@ -23,4 +23,4 @@ See [CONTRIBUTING.md](https://github.com/JoshPitzer/spotultra-corpus/blob/main/C
 - [ ] [NOTICE](https://github.com/JoshPitzer/spotultra-corpus/blob/main/NOTICE) is updated for any new upstream or pinned commit.
 - [ ] No tenant details, credentials, raw live-test output, local notes, or GUIDs outside the allowlist.
 - [ ] `enum/`, `items/` and the plane folders contain only files that ship with the corpus.
-- [ ] For changes under `cli/`: the CLI's `release-corpus.json` pin needs moving before its next release.
+- [ ] For changes under `cli/`: the CLI's tests pass against this corpus.
