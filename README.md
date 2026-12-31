@@ -20,7 +20,7 @@ Part of the SpotUltra family: [MCP](https://github.com/JoshPitzer/spotultra-mcp)
 - **Who can call what.** Each operation records which kinds of identity Microsoft allows to call it.
 - **A record of what Microsoft retired.** When Microsoft withdraws an operation, or the service turns out not to serve one Microsoft publishes, it stays in the corpus, marked retired, with its replacement or the reason there is none. Your assistant is pointed to the replacement instead of calling a dead endpoint.
 
-As of 12 December 2026, the corpus covers 918 Fabric, 290 Power BI and 85 OneLake operations, plus 3 Microsoft Graph lists that find a user, group or service principal by name. [index.json](index.json) has the current count.
+As of 31 December 2026, the corpus covers 922 Fabric, 290 Power BI and 85 OneLake operations, plus 2 Kusto operations that run KQL queries and management commands, and 3 Microsoft Graph lists that find a user, group or service principal by name. [index.json](index.json) has the current count.
 
 ## How it reaches you
 
@@ -47,7 +47,7 @@ planning/
   value-source-rules.json  rules applied to every input's value source (derived)
 enum/                    the enums the contracts use, and where each is used
 items/                   the files each Fabric item type takes as its definition
-fabric/ power-bi/ onelake/ microsoft-graph/
+fabric/ power-bi/ onelake/ kusto/ microsoft-graph/
   {id}/                  one folder per operation: contract, value directory, value sources,
                          execution identity with delegated scopes, and the six written cards
 cli/                     the profiler's files, the report templates, and what SpotUltra CLI shares with the MCP
