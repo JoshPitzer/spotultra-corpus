@@ -27,15 +27,6 @@ class SparkStore(SparkPaths):
             raise ValueError(message("protocol_reply_invalid"))
         return size
 
-    def protocol_bytes(self, rel):
-        path = self.resolve(rel)
-        size = self.reply_size(path)
-        frame = self.spark.read.format("binaryFile").load(path)
-        rows = frame.where(frame.length == size).select("length", "content").take(2)
-        if len(rows) != 1 or rows[0]["length"] != size or len(rows[0]["content"]) != size:
-            raise ValueError(message("protocol_reply_invalid"))
-        return bytes(rows[0]["content"])
-
     def protocol_reply(self, rel):
         path = self.resolve(rel)
         size = self.reply_size(path)

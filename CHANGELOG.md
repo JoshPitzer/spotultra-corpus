@@ -9,6 +9,15 @@ Each entry is headed by its date, opens with one or two sentences on what change
 
 Changes outside the corpus content (tools, docs, repository files) are mentioned in the opening sentences only when they matter to someone reading the corpus.
 
+## 2026-12-31 (0.3.0)
+
+The package now ships the files SpotUltra CLI reads: the profiler's source files and notebook, the report templates with their preview and visual definitions, and the names and settings the CLI shares with the MCP. `cli/` in the package grows from five files to 129. The CLI's own guides, help and messages moved to the CLI's repository. No operation, enum or item definition changed.
+
+- **Shape changes**: None in the files the MCP reads.
+- **Value changes**
+  - `cli/` ships whole: `profiling/`, `profiling-kit/`, `settings/`, `exchange/` and `model/`. SpotUltra CLI 0.5.0 reads them from the installed corpus and needs this version.
+  - The `release_adapter` profiling style is removed from the profiling notebook, its settings and its guide. No shipped source file used it.
+
 ## 2026-12-29 (0.2.0)
 
 Live tests corrected eight item definitions and the operations that create, run and schedule those items, and four operations were added: the activities of a pipeline run and three reads of a Spark driver log. The update changes files of 98 operations (83 Fabric, 15 Power BI), 8 item definitions and the pages of the Microsoft servers. The corpus now holds 1,302 operations, 1,273 of them live. The MCP build that reads these changes ships with them: MCP 0.8.0 accepts this corpus, but its query tool and 13 operations stop working there (see [compatibility](docs/compatibility.md#the-update-is-accepted-and-some-operations-stop-working)).

@@ -69,48 +69,20 @@ def protocol_objects(page, spec, count):
         yield {"id": identity, "fields": columns, "countable": when}
 
 
-def protocol_adapter(src):
-    if src["style"] != settings()["adapter_style"]:
-        return None, None
-    try:
-        from spotultra_source_adapters.runtime import identity, installed
-    except ImportError as error:
-        raise ValueError(message("adapter_environment")) from error
-    adapter, digest = installed(src["adapter"], src["adapter_digest"], src["release_identity"]["binding_sha256"])
-    observed = identity(adapter, digest)
-    if observed != src["release_identity"] or src["methods"] != adapter.METHODS or src["count"]["kind"] != adapter.COUNT_KIND:
-        raise ValueError(message("adapter_environment"))
-    adapter.validate(src["options"])
-    return adapter, observed
-
-
-def protocol_target(req, adapter, kind, identity=None, cursor=None):
+def protocol_target(req, kind, identity=None, cursor=None):
     src, budget = req["source"]["resolved"], req["budget"]
     request_limit = budget.get("request_bytes")
     if request_limit is not None and (type(request_limit) is not int or request_limit < 1):
         raise ValueError(message("protocol_request_limit"))
-    if adapter is None:
-        if kind == "inventory":
-            meta = src["metadata"]
-            path, query = protocol_request(meta["request"], request_limit, cursor=cursor, parameter=meta.get("paging", {}).get("parameter"))
-        else:
-            path, query = protocol_request(src["count"]["request"], request_limit, identity)
-        return {"path": path, "query": query}
-
-    from spotultra_source_adapters.runtime import read_request
-
-    try:
-        return read_request(adapter, src["options"], kind, identity, cursor, request_limit if request_limit is not None else float("inf"))
-    except ValueError as error:
-        if request_limit is not None and "byte limit" in str(error):
-            raise ProtocolRequestSize(str(error)) from error
-        raise
+    if kind == "inventory":
+        meta = src["metadata"]
+        path, query = protocol_request(meta["request"], request_limit, cursor=cursor, parameter=meta.get("paging", {}).get("parameter"))
+    else:
+        path, query = protocol_request(src["count"]["request"], request_limit, identity)
+    return {"path": path, "query": query}
 
 
-def protocol_inventory(raw, src, adapter):
-    if adapter is not None:
-        objects, cursor = adapter.inventory(src["options"], raw)
-        return objects, cursor
+def protocol_inventory(raw, src):
     page = json.loads(raw, object_pairs_hook=protocol_members)
     spec = src["metadata"]
     paging = spec.get("paging")
@@ -122,12 +94,3 @@ def protocol_inventory(raw, src, adapter):
             if not paging["missing_is_end"]:
                 raise
     return protocol_objects(page, spec, src.get("count", {})), cursor
-
-
-def protocol_object(obj):
-    if not isinstance(obj, dict) or set(obj) != {"id", "fields", "countable"} or type(obj["countable"]) is not bool or not isinstance(obj["fields"], dict):
-        raise ValueError(message("adapter_output"))
-    protocol_text(obj["id"])
-    for name, native_type in obj["fields"].items():
-        protocol_text(name)
-        protocol_text(native_type)

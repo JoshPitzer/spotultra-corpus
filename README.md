@@ -4,9 +4,11 @@
 
 When you ask your assistant to do something in your tenant that Microsoft's own MCP tools don't cover, such as refreshing every semantic model in a workspace, granting workspace access by email address or exporting a report to PDF, [SpotUltra MCP](https://github.com/JoshPitzer/spotultra-mcp) finds the operation here. The corpus tells the MCP what each operation does, which inputs it needs, where each input's value comes from and who is allowed to call it. With that, the MCP can turn the names you use into IDs, chain several operations into one plan and check each request before it is sent.
 
-The corpus also holds the guides, help text, report templates and rules that ship inside [SpotUltra CLI](https://github.com/JoshPitzer/spotultra-cli).
+The corpus also holds the files [SpotUltra CLI](https://github.com/JoshPitzer/spotultra-cli) reads from it: the profiler's source files and notebook, the report templates, and the names and settings the CLI shares with the MCP.
 
-You don't install or edit this repository to use SpotUltra. Setup installs it for you. This page is for people who want to know what's inside or to contribute.
+> **Install SpotUltra MCP, not this package.** The corpus is a set of reference files and does nothing on its own. [SpotUltra MCP](https://github.com/JoshPitzer/spotultra-mcp) (npm `spotultra-mcp`) downloads it to the right place during setup, so `npm install spotultra-corpus` is never needed. The guided setup at [Try SpotUltra](https://www.spotultra.com/try-now/) installs everything in the right order.
+
+This page is for people who want to know what's inside or to contribute.
 
 Part of the SpotUltra family: [MCP](https://github.com/JoshPitzer/spotultra-mcp) · [CLI](https://github.com/JoshPitzer/spotultra-cli) · **Corpus** (this repository)
 
@@ -24,7 +26,7 @@ As of 12 December 2026, the corpus covers 918 Fabric, 290 Power BI and 85 OneLak
 
 - **SpotUltra MCP installs it.** During setup, the MCP installs the npm package `spotultra-corpus` into your `spotultra-data/_operations` folder. The package holds the operation content of this repository, not its tooling or docs.
 - **Updates come only when you agree.** Each published version has its own number, and the MCP never updates by itself. About once a week, the MCP status suggests that your assistant check for updates. Your assistant tells you what an update would add, change or retire, and applies it with your agreement. If the new content fails validation, the MCP keeps the copy you already had.
-- **The CLI builds it in.** Each CLI release carries the `cli/` folder from a pinned corpus commit.
+- **The CLI reads it.** SpotUltra CLI is installed after the corpus and the MCP and reads its `cli/` files from the installed corpus.
 
 ## How the SpotUltra family fits together
 
@@ -32,7 +34,7 @@ As of 12 December 2026, the corpus covers 918 Fabric, 290 Power BI and 85 OneLak
 | --- | --- | --- |
 | **[SpotUltra MCP](https://github.com/JoshPitzer/spotultra-mcp)** | Signs in to Microsoft and runs your assistant's work in Fabric, Power BI and OneLake: discovery, queries, changes, plans and bulk runs. | npm `spotultra-mcp` |
 | **[SpotUltra CLI](https://github.com/JoshPitzer/spotultra-cli)** | Builds Power BI semantic models and interactive reports from a business requirement and its source documentation, and deploys them through the MCP. | PyPI `spotultra` |
-| **SpotUltra corpus** | The reference behind both: every REST operation the MCP can find, plan and call, plus the CLI's guides, templates and rules. | npm `spotultra-corpus`, installed by the MCP |
+| **SpotUltra corpus** | The reference behind both: every REST operation the MCP can find, plan and call, plus the CLI's profiler, report templates and shared files. | npm `spotultra-corpus`, installed by the MCP |
 
 To start using SpotUltra, go to [Try SpotUltra](https://www.spotultra.com/try-now/).
 
@@ -48,7 +50,7 @@ items/                   the files each Fabric item type takes as its definition
 fabric/ power-bi/ onelake/ microsoft-graph/
   {id}/                  one folder per operation: contract, value directory, value sources,
                          execution identity with delegated scopes, and the six written cards
-cli/                     the SpotUltra CLI's shipped guides, help, templates, rules and defaults
+cli/                     the profiler's files, the report templates, and what SpotUltra CLI shares with the MCP
   exchange/operations.yaml  CLI roles, operation IDs and request slot mappings
 tools/                   maintenance tooling (not in the package)
 docs/                    format and process documentation (not in the package)
